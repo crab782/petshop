@@ -1,0 +1,206 @@
+mysql> DESC admin;
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| Field      | Type         | Null | Key | Default           | Extra                                         |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| id         | int          | NO   | PRI | NULL              | auto_increment                                |
+| username   | varchar(50)  | NO   | UNI | NULL              |                                               |
+| password   | varchar(255) | NO   |     | NULL              |                                               |
+| created_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+5 rows in set (0.03 sec)
+
+mysql> DESC announcement;
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| Field      | Type         | Null | Key | Default           | Extra                                         |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| id         | int          | NO   | PRI | NULL              | auto_increment                                |
+| title      | varchar(255) | NO   |     | NULL              |                                               |
+| content    | text         | NO   |     | NULL              |                                               |
+| created_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+5 rows in set (0.03 sec)
+
+mysql> DESC appointment;
++------------------+-----------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| Field            | Type                                                | Null | Key | Default           | Extra                                         |
++------------------+-----------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| id               | int                                                 | NO   | PRI | NULL              | auto_increment                                |
+| user_id          | int                                                 | NO   | MUL | NULL              |                                               |
+| merchant_id      | int                                                 | NO   | MUL | NULL              |                                               |
+| service_id       | int                                                 | NO   | MUL | NULL              |                                               |
+| pet_id           | int                                                 | NO   | MUL | NULL              |                                               |
+| appointment_time | datetime                                            | NO   |     | NULL              |                                               |
+| status           | enum('pending','confirmed','completed','cancelled') | YES  |     | pending           |                                               |
+| total_price      | decimal(10,2)                                       | NO   |     | NULL              |                                               |
+| notes            | text                                                | YES  |     | NULL              |                                               |
+| created_at       | timestamp                                           | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at       | timestamp                                           | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------------+-----------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+11 rows in set (0.03 sec)
+
+mysql> DESC favorite;
++-------------+-----------+------+-----+-------------------+-------------------+
+| Field       | Type      | Null | Key | Default           | Extra             |
++-------------+-----------+------+-----+-------------------+-------------------+
+| id          | int       | NO   | PRI | NULL              | auto_increment    |
+| user_id     | int       | NO   | MUL | NULL              |                   |
+| merchant_id | int       | NO   | MUL | NULL              |                   |
+| created_at  | timestamp | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++-------------+-----------+------+-----+-------------------+-------------------+
+4 rows in set (0.02 sec)
+
+mysql> DESC forum_comment;
++------------+-----------+------+-----+-------------------+-------------------+
+| Field      | Type      | Null | Key | Default           | Extra             |
++------------+-----------+------+-----+-------------------+-------------------+
+| id         | int       | NO   | PRI | NULL              | auto_increment    |
+| post_id    | int       | NO   | MUL | NULL              |                   |
+| user_id    | int       | NO   | MUL | NULL              |                   |
+| content    | text      | NO   |     | NULL              |                   |
+| created_at | timestamp | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++------------+-----------+------+-----+-------------------+-------------------+
+5 rows in set (0.03 sec)
+
+mysql> DESC forum_post;
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| Field      | Type         | Null | Key | Default           | Extra                                         |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| id         | int          | NO   | PRI | NULL              | auto_increment                                |
+| user_id    | int          | NO   | MUL | NULL              |                                               |
+| title      | varchar(255) | NO   |     | NULL              |                                               |
+| content    | text         | NO   |     | NULL              |                                               |
+| view_count | int          | YES  |     | 0                 |                                               |
+| like_count | int          | YES  |     | 0                 |                                               |
+| created_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+8 rows in set (0.03 sec)
+
+mysql> DESC merchant;
++----------------+---------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| Field          | Type                                  | Null | Key | Default           | Extra                                         |
++----------------+---------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| id             | int                                   | NO   | PRI | NULL              | auto_increment                                |
+| name           | varchar(100)                          | NO   |     | NULL              |                                               |
+| contact_person | varchar(50)                           | NO   |     | NULL              |                                               |
+| phone          | varchar(20)                           | NO   |     | NULL              |                                               |
+| email          | varchar(100)                          | NO   | UNI | NULL              |                                               |
+| password       | varchar(255)                          | NO   |     | NULL              |                                               |
+| address        | varchar(255)                          | NO   |     | NULL              |                                               |
+| logo           | varchar(255)                          | YES  |     | NULL              |                                               |
+| status         | enum('pending','approved','rejected') | YES  |     | pending           |                                               |
+| created_at     | timestamp                             | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at     | timestamp                             | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++----------------+---------------------------------------+------+-----+-------------------+-----------------------------------------------+
+11 rows in set (0.03 sec)
+
+mysql> DESC pet;
++-------------+-----------------------+------+-----+-------------------+-----------------------------------------------+
+| Field       | Type                  | Null | Key | Default           | Extra                                         |
++-------------+-----------------------+------+-----+-------------------+-----------------------------------------------+
+| id          | int                   | NO   | PRI | NULL              | auto_increment                                |
+| user_id     | int                   | NO   | MUL | NULL              |                                               |
+| name        | varchar(50)           | NO   |     | NULL              |                                               |
+| type        | varchar(50)           | NO   |     | NULL              |                                               |
+| breed       | varchar(50)           | YES  |     | NULL              |                                               |
+| age         | int                   | YES  |     | NULL              |                                               |
+| gender      | enum('male','female') | YES  |     | NULL              |                                               |
+| avatar      | varchar(255)          | YES  |     | NULL              |                                               |
+| description | text                  | YES  |     | NULL              |                                               |
+| created_at  | timestamp             | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at  | timestamp             | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++-------------+-----------------------+------+-----+-------------------+-----------------------------------------------+
+11 rows in set (0.03 sec)
+
+mysql> DESC product;
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+| Field       | Type          | Null | Key | Default           | Extra                                         |
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+| id          | int           | NO   | PRI | NULL              | auto_increment                                |
+| merchant_id | int           | NO   | MUL | NULL              |                                               |
+| name        | varchar(100)  | NO   |     | NULL              |                                               |
+| description | text          | YES  |     | NULL              |                                               |
+| price       | decimal(10,2) | NO   |     | NULL              |                                               |
+| stock       | int           | NO   |     | NULL              |                                               |
+| image       | varchar(255)  | YES  |     | NULL              |                                               |
+| created_at  | timestamp     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at  | timestamp     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+9 rows in set (0.03 sec)
+
+mysql> DESC product_order;
++------------------+----------------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| Field            | Type                                                     | Null | Key | Default           | Extra                                         |
++------------------+----------------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+| id               | int                                                      | NO   | PRI | NULL              | auto_increment                                |
+| user_id          | int                                                      | NO   | MUL | NULL              |                                               |
+| merchant_id      | int                                                      | NO   | MUL | NULL              |                                               |
+| total_price      | decimal(10,2)                                            | NO   |     | NULL              |                                               |
+| status           | enum('pending','paid','shipped','completed','cancelled') | YES  |     | pending           |                                               |
+| shipping_address | varchar(255)                                             | NO   |     | NULL              |                                               |
+| created_at       | timestamp                                                | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at       | timestamp                                                | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------------+----------------------------------------------------------+------+-----+-------------------+-----------------------------------------------+
+8 rows in set (0.03 sec)
+
+mysql> DESC product_order_item;
++------------+---------------+------+-----+---------+----------------+
+| Field      | Type          | Null | Key | Default | Extra          |
++------------+---------------+------+-----+---------+----------------+
+| id         | int           | NO   | PRI | NULL    | auto_increment |
+| order_id   | int           | NO   | MUL | NULL    |                |
+| product_id | int           | NO   | MUL | NULL    |                |
+| quantity   | int           | NO   |     | NULL    |                |
+| price      | decimal(10,2) | NO   |     | NULL    |                |
++------------+---------------+------+-----+---------+----------------+
+5 rows in set (0.03 sec)
+
+mysql> DESC review;
++----------------+-----------+------+-----+-------------------+-------------------+
+| Field          | Type      | Null | Key | Default           | Extra             |
++----------------+-----------+------+-----+-------------------+-------------------+
+| id             | int       | NO   | PRI | NULL              | auto_increment    |
+| user_id        | int       | NO   | MUL | NULL              |                   |
+| merchant_id    | int       | NO   | MUL | NULL              |                   |
+| service_id     | int       | NO   | MUL | NULL              |                   |
+| appointment_id | int       | NO   | MUL | NULL              |                   |
+| rating         | int       | NO   |     | NULL              |                   |
+| comment        | text      | YES  |     | NULL              |                   |
+| created_at     | timestamp | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++----------------+-----------+------+-----+-------------------+-------------------+
+8 rows in set (0.02 sec)
+
+mysql> DESC service;
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+| Field       | Type          | Null | Key | Default           | Extra                                         |
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+| id          | int           | NO   | PRI | NULL              | auto_increment                                |
+| merchant_id | int           | NO   | MUL | NULL              |                                               |
+| name        | varchar(100)  | NO   |     | NULL              |                                               |
+| description | text          | YES  |     | NULL              |                                               |
+| price       | decimal(10,2) | NO   |     | NULL              |                                               |
+| duration    | int           | YES  |     | NULL              |                                               |
+| image       | varchar(255)  | YES  |     | NULL              |                                               |
+| created_at  | timestamp     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at  | timestamp     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++-------------+---------------+------+-----+-------------------+-----------------------------------------------+
+9 rows in set (0.04 sec)
+
+mysql> DESC user;
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| Field      | Type         | Null | Key | Default           | Extra                                         |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+| id         | int          | NO   | PRI | NULL              | auto_increment                                |
+| username   | varchar(50)  | NO   |     | NULL              |                                               |
+| email      | varchar(100) | NO   | UNI | NULL              |                                               |
+| password   | varchar(255) | NO   |     | NULL              |                                               |
+| phone      | varchar(20)  | NO   |     | NULL              |                                               |
+| avatar     | varchar(255) | YES  |     | NULL              |                                               |
+| created_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED                             |
+| updated_at | timestamp    | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED on update CURRENT_TIMESTAMP |
++------------+--------------+------+-----+-------------------+-----------------------------------------------+
+8 rows in set (0.02 sec)
+
+mysql> 

@@ -4,127 +4,198 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>用户中心 - 宠物服务平台</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#4CAF50',
-                        secondary: '#FF9800',
-                        dark: '#333333',
-                        light: '#F5F5F5'
-                    },
-                    fontFamily: {
-                        sans: ['Arial', 'sans-serif']
-                    }
-                }
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #FF9800;
+            --dark-color: #333333;
+            --light-color: #F5F5F5;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--light-color);
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .border-primary {
+            border-color: var(--primary-color) !important;
+        }
+        
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #45a049;
+            border-color: #45a049;
+        }
+        
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding-top: 80px;
+            transition: all 0.3s ease;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding-top: 80px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            .main-content {
+                margin-left: 200px;
             }
         }
-    </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .text-shadow {
-                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        
+        @media (max-width: 576px) {
+            .sidebar {
+                width: 100%;
+                transform: translateX(-100%);
             }
-            .card-hover {
-                transition: all 0.3s ease;
+            .sidebar.active {
+                transform: translateX(0);
             }
-            .card-hover:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            .main-content {
+                margin-left: 0;
             }
         }
     </style>
 </head>
-<body class="bg-light font-sans">
+<body class="bg-light">
     <!-- 顶部导航栏 -->
-    <nav class="bg-white shadow-md fixed w-full z-50">
-        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center">
-                <i class="fa fa-paw text-primary text-3xl mr-2"></i>
-                <span class="text-2xl font-bold text-dark">宠物家园</span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <div class="relative">
-                    <button class="flex items-center space-x-2">
-                        <i class="fa fa-bell text-gray-500"></i>
-                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">3</span>
-                    </button>
+    <nav class="top-nav">
+        <div class="container px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-paw text-primary text-3xl me-2"></i>
+                    <span class="text-2xl font-bold text-dark">宠物家园</span>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20asian%20user%20avatar%2C%20professional%20headshot&image_size=square" alt="用户头像" class="w-8 h-8 rounded-full">
-                    <span class="text-gray-700">用户名</span>
-                    <i class="fa fa-caret-down text-gray-500"></i>
+                <div class="d-flex align-items-center">
+                    <div class="position-relative me-4">
+                        <button class="d-flex align-items-center">
+                            <i class="fa fa-bell text-gray-500"></i>
+                            <span class="position-absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full text-white text-xs d-flex align-items-center justify-content-center">3</span>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20asian%20user%20avatar%2C%20professional%20headshot&image_size=square" alt="用户头像" class="w-8 h-8 rounded-full me-2">
+                        <span class="text-gray-700 me-2">用户名</span>
+                        <i class="fa fa-caret-down text-gray-500"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
     <!-- 主内容区域 -->
-    <div class="flex pt-16 min-h-screen">
+    <div class="min-h-screen">
         <!-- 左侧导航栏 -->
-        <aside class="w-64 bg-white shadow-md fixed h-screen pt-16">
+        <aside class="sidebar">
             <nav class="p-4">
-                <ul class="space-y-2">
-                    <li>
-                        <a href="#dashboard" class="flex items-center space-x-3 p-3 bg-primary/10 text-primary rounded-lg">
-                            <i class="fa fa-home text-xl"></i>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="#dashboard" class="d-flex align-items-center p-3 bg-primary bg-opacity-10 text-primary rounded-lg">
+                            <i class="fa fa-home text-xl me-3"></i>
                             <span class="font-medium">后台首页</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#forum" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-comments text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#forum" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-comments text-xl text-gray-600 me-3"></i>
                             <span>交流论坛</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#announcement" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-bullhorn text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#announcement" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-bullhorn text-xl text-gray-600 me-3"></i>
                             <span>公告通知</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#appointment" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-calendar text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#appointment" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-calendar text-xl text-gray-600 me-3"></i>
                             <span>预约服务</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#shops" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-shopping-bag text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#shops" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-shopping-bag text-xl text-gray-600 me-3"></i>
                             <span>店铺信息</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#profile" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-user text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#profile" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-user text-xl text-gray-600 me-3"></i>
                             <span>个人中心</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#pets" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-paw text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#pets" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-paw text-xl text-gray-600 me-3"></i>
                             <span>我的宠物</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#favorites" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-heart text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#favorites" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-heart text-xl text-gray-600 me-3"></i>
                             <span>收藏评价</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#reviews" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-star text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#reviews" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-star text-xl text-gray-600 me-3"></i>
                             <span>服务评价</span>
                         </a>
                     </li>
                     <li class="mt-8">
-                        <a href="login.html" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-sign-out text-xl text-gray-600"></i>
+                        <a href="login.html" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-sign-out text-xl text-gray-600 me-3"></i>
                             <span>退出登录</span>
                         </a>
                     </li>
@@ -133,7 +204,7 @@
         </aside>
 
         <!-- 右侧内容区域 -->
-        <main class="flex-1 ml-64 p-8">
+        <main class="main-content p-8">
             <!-- 欢迎区域 -->
             <div class="bg-white rounded-lg shadow-md p-6 mb-8">
                 <h1 class="text-2xl font-bold text-dark mb-2">欢迎回来，用户名！</h1>
@@ -141,36 +212,42 @@
             </div>
 
             <!-- 统计卡片 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">我的宠物</h3>
-                        <div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
-                            <i class="fa fa-paw text-primary text-2xl"></i>
+            <div class="row mb-8">
+                <div class="col-12 col-md-4 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">我的宠物</h3>
+                            <div class="w-12 h-12 bg-primary bg-opacity-20 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-paw text-primary text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">3</p>
+                        <p class="text-gray-600 mt-2">只可爱的宠物</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">3</p>
-                    <p class="text-gray-600 mt-2">只可爱的宠物</p>
                 </div>
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">待处理预约</h3>
-                        <div class="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center">
-                            <i class="fa fa-calendar-check-o text-secondary text-2xl"></i>
+                <div class="col-12 col-md-4 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">待处理预约</h3>
+                            <div class="w-12 h-12 bg-secondary bg-opacity-20 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-calendar-check-o text-secondary text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">2</p>
+                        <p class="text-gray-600 mt-2">个待处理预约</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">2</p>
-                    <p class="text-gray-600 mt-2">个待处理预约</p>
                 </div>
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">服务评价</h3>
-                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <i class="fa fa-star text-blue-500 text-2xl"></i>
+                <div class="col-12 col-md-4 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">服务评价</h3>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-star text-blue-500 text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">5</p>
+                        <p class="text-gray-600 mt-2">条服务评价</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">5</p>
-                    <p class="text-gray-600 mt-2">条服务评价</p>
                 </div>
             </div>
 
@@ -178,9 +255,9 @@
             <div class="bg-white rounded-lg shadow-md p-6 mb-8">
                 <h2 class="text-xl font-bold text-dark mb-4">最近活动</h2>
                 <div class="overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="table table-striped">
                         <thead>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">活动类型</th>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">详情</th>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">时间</th>
@@ -188,7 +265,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">预约</span>
                                 </td>
@@ -198,7 +275,7 @@
                                     <span class="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">已完成</span>
                                 </td>
                             </tr>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">评价</span>
                                 </td>
@@ -226,38 +303,44 @@
             <!-- 推荐服务 -->
             <div class="bg-white rounded-lg shadow-md p-6">
                 <h2 class="text-xl font-bold text-dark mb-4">推荐服务</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div class="border border-gray-200 rounded-lg p-4 card-hover">
-                        <div class="w-full h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
-                            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20pet%20grooming%20service%2C%20clean%20modern%20salon&image_size=square" alt="宠物美容" class="w-full h-full object-cover">
-                        </div>
-                        <h3 class="font-semibold text-dark mb-2">宠物美容套餐</h3>
-                        <p class="text-gray-600 text-sm mb-3">专业的宠物美容服务，包括洗澡、剪毛、指甲修剪等</p>
-                        <div class="flex justify-between items-center">
-                            <span class="text-primary font-bold">¥128</span>
-                            <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition">立即预约</button>
-                        </div>
-                    </div>
-                    <div class="border border-gray-200 rounded-lg p-4 card-hover">
-                        <div class="w-full h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
-                            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20boarding%20facility%2C%20comfortable%20cages%2C%20play%20area&image_size=square" alt="宠物寄养" class="w-full h-full object-cover">
-                        </div>
-                        <h3 class="font-semibold text-dark mb-2">宠物寄养服务</h3>
-                        <p class="text-gray-600 text-sm mb-3">安全舒适的寄养环境，24小时专人照顾</p>
-                        <div class="flex justify-between items-center">
-                            <span class="text-primary font-bold">¥80/天</span>
-                            <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition">立即预约</button>
+                <div class="row">
+                    <div class="col-12 col-md-4 mb-6">
+                        <div class="border border-gray-200 rounded-lg p-4 card-hover">
+                            <div class="w-100 h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20pet%20grooming%20service%2C%20clean%20modern%20salon&image_size=square" alt="宠物美容" class="w-100 h-100 object-cover">
+                            </div>
+                            <h3 class="font-semibold text-dark mb-2">宠物美容套餐</h3>
+                            <p class="text-gray-600 text-sm mb-3">专业的宠物美容服务，包括洗澡、剪毛、指甲修剪等</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-primary font-bold">¥128</span>
+                                <button class="btn btn-primary text-white px-4 py-2 rounded-lg">立即预约</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="border border-gray-200 rounded-lg p-4 card-hover">
-                        <div class="w-full h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
-                            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=veterinarian%20examining%20pet%2C%20professional%20clinic&image_size=square" alt="健康体检" class="w-full h-full object-cover">
+                    <div class="col-12 col-md-4 mb-6">
+                        <div class="border border-gray-200 rounded-lg p-4 card-hover">
+                            <div class="w-100 h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20boarding%20facility%2C%20comfortable%20cages%2C%20play%20area&image_size=square" alt="宠物寄养" class="w-100 h-100 object-cover">
+                            </div>
+                            <h3 class="font-semibold text-dark mb-2">宠物寄养服务</h3>
+                            <p class="text-gray-600 text-sm mb-3">安全舒适的寄养环境，24小时专人照顾</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-primary font-bold">¥80/天</span>
+                                <button class="btn btn-primary text-white px-4 py-2 rounded-lg">立即预约</button>
+                            </div>
                         </div>
-                        <h3 class="font-semibold text-dark mb-2">健康体检套餐</h3>
-                        <p class="text-gray-600 text-sm mb-3">全面的宠物健康检查，及早发现潜在问题</p>
-                        <div class="flex justify-between items-center">
-                            <span class="text-primary font-bold">¥198</span>
-                            <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition">立即预约</button>
+                    </div>
+                    <div class="col-12 col-md-4 mb-6">
+                        <div class="border border-gray-200 rounded-lg p-4 card-hover">
+                            <div class="w-100 h-40 bg-gray-200 rounded-lg mb-4 overflow-hidden">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=veterinarian%20examining%20pet%2C%20professional%20clinic&image_size=square" alt="健康体检" class="w-100 h-100 object-cover">
+                            </div>
+                            <h3 class="font-semibold text-dark mb-2">健康体检套餐</h3>
+                            <p class="text-gray-600 text-sm mb-3">全面的宠物健康检查，及早发现潜在问题</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-primary font-bold">¥198</span>
+                                <button class="btn btn-primary text-white px-4 py-2 rounded-lg">立即预约</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -265,6 +348,7 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // 设置当前日期
         document.getElementById('currentDate').textContent = new Date().toLocaleDateString('zh-CN');
@@ -274,9 +358,9 @@
         navLinks.forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
-                navLinks.forEach(item => item.classList.remove('bg-primary/10', 'text-primary'));
+                navLinks.forEach(item => item.classList.remove('bg-primary', 'bg-opacity-10', 'text-primary'));
                 navLinks.forEach(item => item.classList.add('hover:bg-gray-100'));
-                this.classList.add('bg-primary/10', 'text-primary');
+                this.classList.add('bg-primary', 'bg-opacity-10', 'text-primary');
                 this.classList.remove('hover:bg-gray-100');
             });
         });

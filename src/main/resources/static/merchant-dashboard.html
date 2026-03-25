@@ -4,103 +4,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>商家中心 - 宠物服务平台</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#4CAF50',
-                        secondary: '#FF9800',
-                        dark: '#333333',
-                        light: '#F5F5F5'
-                    },
-                    fontFamily: {
-                        sans: ['Arial', 'sans-serif']
-                    }
-                }
-            }
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #FF9800;
+            --dark-color: #333333;
+            --light-color: #F5F5F5;
         }
-    </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .text-shadow {
-                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-            }
-            .card-hover {
-                transition: all 0.3s ease;
-            }
-            .card-hover:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--light-color);
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .border-primary {
+            border-color: var(--primary-color) !important;
+        }
+        
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #45a049;
+            border-color: #45a049;
+        }
+        
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding-top: 80px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+        
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
     </style>
 </head>
-<body class="bg-light font-sans">
+<body class="bg-light">
     <!-- 顶部导航栏 -->
-    <nav class="bg-white shadow-md fixed w-full z-50">
-        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center">
-                <i class="fa fa-paw text-primary text-3xl mr-2"></i>
-                <span class="text-2xl font-bold text-dark">宠物家园</span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <div class="relative">
-                    <button class="flex items-center space-x-2">
-                        <i class="fa fa-bell text-gray-500"></i>
-                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">5</span>
-                    </button>
+    <nav class="top-nav">
+        <div class="container px-4 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-paw text-primary text-3xl me-2"></i>
+                    <span class="text-2xl font-bold text-dark">宠物家园</span>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20merchant%20avatar%2C%20business%20person&image_size=square" alt="商家头像" class="w-8 h-8 rounded-full">
-                    <span class="text-gray-700">商家名称</span>
-                    <i class="fa fa-caret-down text-gray-500"></i>
+                <div class="d-flex align-items-center">
+                    <div class="position-relative me-4">
+                        <button class="d-flex align-items-center">
+                            <i class="fa fa-bell text-gray-500"></i>
+                            <span class="position-absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full text-white text-xs d-flex align-items-center justify-content-center">5</span>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20merchant%20avatar%2C%20business%20person&image_size=square" alt="商家头像" class="w-8 h-8 rounded-full me-2">
+                        <span class="text-gray-700 me-2">商家名称</span>
+                        <i class="fa fa-caret-down text-gray-500"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
     <!-- 主内容区域 -->
-    <div class="flex pt-16 min-h-screen">
+    <div class="min-h-screen">
         <!-- 左侧导航栏 -->
-        <aside class="w-64 bg-white shadow-md fixed h-screen pt-16">
+        <aside class="sidebar">
             <nav class="p-4">
-                <ul class="space-y-2">
-                    <li>
-                        <a href="#dashboard" class="flex items-center space-x-3 p-3 bg-primary/10 text-primary rounded-lg">
-                            <i class="fa fa-home text-xl"></i>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="#dashboard" class="d-flex align-items-center p-3 bg-primary bg-opacity-10 text-primary rounded-lg">
+                            <i class="fa fa-home text-xl me-3"></i>
                             <span class="font-medium">后台首页</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#shop" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-shopping-bag text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#shop" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-shopping-bag text-xl text-gray-600 me-3"></i>
                             <span>店铺管理</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#appointment" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-calendar text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#appointment" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-calendar text-xl text-gray-600 me-3"></i>
                             <span>预约订单列表</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#product" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-cubes text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#product" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-cubes text-xl text-gray-600 me-3"></i>
                             <span>商品订单列表</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="#review" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-star text-xl text-gray-600"></i>
+                    <li class="mb-2">
+                        <a href="#review" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-star text-xl text-gray-600 me-3"></i>
                             <span>服务评价列表</span>
                         </a>
                     </li>
                     <li class="mt-8">
-                        <a href="login.html" class="flex items-center space-x-3 p-3 hover:bg-gray-100 rounded-lg transition">
-                            <i class="fa fa-sign-out text-xl text-gray-600"></i>
+                        <a href="login.html" class="d-flex align-items-center p-3 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fa fa-sign-out text-xl text-gray-600 me-3"></i>
                             <span>退出登录</span>
                         </a>
                     </li>
@@ -109,7 +156,7 @@
         </aside>
 
         <!-- 右侧内容区域 -->
-        <main class="flex-1 ml-64 p-8">
+        <main class="main-content p-8">
             <!-- 欢迎区域 -->
             <div class="bg-white rounded-lg shadow-md p-6 mb-8">
                 <h1 class="text-2xl font-bold text-dark mb-2">欢迎回来，商家名称！</h1>
@@ -117,46 +164,54 @@
             </div>
 
             <!-- 统计卡片 -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">今日订单</h3>
-                        <div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
-                            <i class="fa fa-shopping-cart text-primary text-2xl"></i>
+            <div class="row mb-8">
+                <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">今日订单</h3>
+                            <div class="w-12 h-12 bg-primary bg-opacity-20 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-shopping-cart text-primary text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">12</p>
+                        <p class="text-gray-600 mt-2">笔订单</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">12</p>
-                    <p class="text-gray-600 mt-2">笔订单</p>
                 </div>
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">待处理预约</h3>
-                        <div class="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center">
-                            <i class="fa fa-calendar-check-o text-secondary text-2xl"></i>
+                <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">待处理预约</h3>
+                            <div class="w-12 h-12 bg-secondary bg-opacity-20 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-calendar-check-o text-secondary text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">8</p>
+                        <p class="text-gray-600 mt-2">个待处理</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">8</p>
-                    <p class="text-gray-600 mt-2">个待处理</p>
                 </div>
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">今日收入</h3>
-                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <i class="fa fa-money text-green-500 text-2xl"></i>
+                <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">今日收入</h3>
+                            <div class="w-12 h-12 bg-green-100 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-money text-green-500 text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">¥2,580</p>
+                        <p class="text-gray-600 mt-2">今日收入</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">¥2,580</p>
-                    <p class="text-gray-600 mt-2">今日收入</p>
                 </div>
-                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-700">服务评价</h3>
-                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <i class="fa fa-star text-blue-500 text-2xl"></i>
+                <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">服务评价</h3>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full d-flex align-items-center justify-content-center">
+                                <i class="fa fa-star text-blue-500 text-2xl"></i>
+                            </div>
                         </div>
+                        <p class="text-3xl font-bold text-dark">4.8</p>
+                        <p class="text-gray-600 mt-2">平均评分</p>
                     </div>
-                    <p class="text-3xl font-bold text-dark">4.8</p>
-                    <p class="text-gray-600 mt-2">平均评分</p>
                 </div>
             </div>
 
@@ -164,9 +219,9 @@
             <div class="bg-white rounded-lg shadow-md p-6 mb-8">
                 <h2 class="text-xl font-bold text-dark mb-4">最近订单</h2>
                 <div class="overflow-x-auto">
-                    <table class="min-w-full">
+                    <table class="table table-striped">
                         <thead>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">订单号</th>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">订单类型</th>
                                 <th class="py-3 px-4 text-left text-gray-600 font-medium">客户</th>
@@ -177,7 +232,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <td class="py-3 px-4">ORD20260325001</td>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">预约</span>
@@ -192,7 +247,7 @@
                                     <button class="text-primary hover:underline">查看</button>
                                 </td>
                             </tr>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <td class="py-3 px-4">ORD20260325002</td>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">商品</span>
@@ -207,7 +262,7 @@
                                     <button class="text-primary hover:underline">查看</button>
                                 </td>
                             </tr>
-                            <tr class="border-b border-gray-200">
+                            <tr>
                                 <td class="py-3 px-4">ORD20260324001</td>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">预约</span>
@@ -247,9 +302,9 @@
                 <h2 class="text-xl font-bold text-dark mb-4">最新评价</h2>
                 <div class="space-y-4">
                     <div class="border border-gray-200 rounded-lg p-4">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center">
-                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20happy%20expression&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full mr-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20happy%20expression&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full me-3">
                                 <div>
                                     <h4 class="font-semibold text-dark">张先生</h4>
                                     <div class="text-yellow-400">
@@ -269,9 +324,9 @@
                         </div>
                     </div>
                     <div class="border border-gray-200 rounded-lg p-4">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center">
-                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20female&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full mr-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20female&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full me-3">
                                 <div>
                                     <h4 class="font-semibold text-dark">李女士</h4>
                                     <div class="text-yellow-400">
@@ -291,9 +346,9 @@
                         </div>
                     </div>
                     <div class="border border-gray-200 rounded-lg p-4">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="flex items-center">
-                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20young%20man&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full mr-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=friendly%20customer%20avatar%2C%20young%20man&image_size=square" alt="客户头像" class="w-10 h-10 rounded-full me-3">
                                 <div>
                                     <h4 class="font-semibold text-dark">王先生</h4>
                                     <div class="text-yellow-400">
@@ -317,6 +372,7 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // 设置当前日期
         document.getElementById('currentDate').textContent = new Date().toLocaleDateString('zh-CN');
@@ -326,9 +382,9 @@
         navLinks.forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
-                navLinks.forEach(item => item.classList.remove('bg-primary/10', 'text-primary'));
+                navLinks.forEach(item => item.classList.remove('bg-primary', 'bg-opacity-10', 'text-primary'));
                 navLinks.forEach(item => item.classList.add('hover:bg-gray-100'));
-                this.classList.add('bg-primary/10', 'text-primary');
+                this.classList.add('bg-primary', 'bg-opacity-10', 'text-primary');
                 this.classList.remove('hover:bg-gray-100');
             });
         });
