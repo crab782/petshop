@@ -8,11 +8,11 @@
 
 使用示例：
     from tests.testdata import TestDataBuilder, TestDataManager
-
+    
     # 构建测试数据
     builder = TestDataBuilder()
     user_data = builder.build_user(username="test_user")
-
+    
     # 管理测试数据
     manager = TestDataManager()
     user = manager.prepare_test_data('user', username="test_user")
@@ -21,29 +21,29 @@
 """
 
 from tests.testdata.data_builder import TestDataBuilder
-from tests.testdata.data_cleanup import (
-    cleanup_all,
-    cleanup_appointments,
-    cleanup_merchants,
-    cleanup_orders,
-    cleanup_products,
-    cleanup_reviews,
-    cleanup_services,
-    cleanup_users,
-)
 from tests.testdata.data_manager import TestDataManager
+from tests.testdata.data_cleanup import (
+    cleanup_users,
+    cleanup_merchants,
+    cleanup_services,
+    cleanup_products,
+    cleanup_appointments,
+    cleanup_orders,
+    cleanup_reviews,
+    cleanup_all
+)
 
 __all__ = [
-    "TestDataBuilder",
-    "TestDataManager",
-    "cleanup_users",
-    "cleanup_merchants",
-    "cleanup_services",
-    "cleanup_products",
-    "cleanup_appointments",
-    "cleanup_orders",
-    "cleanup_reviews",
-    "cleanup_all",
+    'TestDataBuilder',
+    'TestDataManager',
+    'cleanup_users',
+    'cleanup_merchants',
+    'cleanup_services',
+    'cleanup_products',
+    'cleanup_appointments',
+    'cleanup_orders',
+    'cleanup_reviews',
+    'cleanup_all'
 ]
 
-__version__ = "1.0.0"
+__version__ = '1.0.0'
