@@ -1,0 +1,39 @@
+{
+  "api_modules": [
+    {
+      "name": "auth",
+      "description": "认证模块",
+      "output_file": "docs/api/auth-api.md"
+    },
+    {
+      "name": "user",
+      "description": "用户模块",
+      "output_file": "docs/api/user-api.md"
+    },
+    {
+      "name": "merchant",
+      "description": "商家模块",
+      "output_file": "docs/api/merchant-api.md"
+    },
+    {
+      "name": "admin",
+      "description": "管理员模块",
+      "output_file": "docs/api/admin-api.md"
+    },
+    {
+      "name": "public",
+      "description": "公共模块",
+      "output_file": "docs/api/public-api.md"
+    }
+  ],
+  "document_format": {
+    "template": "openapi",
+    "version": "3.0.0",
+    "go_compatibility": true,
+    "include_technical_details": true
+  },
+  "parallel_processing": {
+    "enabled": true,
+    "max_workers": 5
+  }
+}
