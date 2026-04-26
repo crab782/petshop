@@ -53,6 +53,15 @@ public class DataExportServiceImpl implements DataExportService {
     @Autowired
     private ProductOrderItemMapper productOrderItemMapper;
 
+    @Autowired
+    private ServiceMapper serviceMapper;
+
+    @Autowired
+    private PlatformSatisfactionSurveyMapper platformSatisfactionSurveyMapper;
+
+    @Autowired
+    private PlatformSurveyResponseMapper platformSurveyResponseMapper;
+
     private static final String EXPORT_DIR = "exports";
 
     @Override
@@ -70,6 +79,11 @@ public class DataExportServiceImpl implements DataExportService {
             case "users" -> exportUsers(startDate, endDate, format);
             case "shops" -> exportShops(startDate, endDate, format);
             case "products" -> exportProducts(startDate, endDate, format);
+            case "reviews" -> exportReviews(startDate, endDate, format);
+            case "services" -> exportServices(startDate, endDate, format);
+            case "surveys" -> exportSurveys(startDate, endDate, format);
+            case "appointments" -> exportAppointments(startDate, endDate, format);
+            case "merchantDetails" -> exportMerchantDetails(startDate, endDate, format);
             default -> createErrorResponse("不支持的导出类型：" + request.getExportType());
         };
     }

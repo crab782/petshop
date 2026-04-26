@@ -78,4 +78,53 @@ public interface DataExportService {
      */
     DataExportResponse exportProducts(LocalDate startDate, LocalDate endDate, String format);
 
- 
+    /**
+     * 导出评价数据
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param format    导出格式
+     * @return 导出响应
+     */
+    DataExportResponse exportReviews(LocalDate startDate, LocalDate endDate, String format);
+
+    /**
+     * 导出服务数据
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param format    导出格式
+     * @return 导出响应
+     */
+    DataExportResponse exportServices(LocalDate startDate, LocalDate endDate, String format);
+
+    /**
+     * 导出满意度调查数据
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param format    导出格式
+     * @return 导出响应
+     */
+    DataExportResponse exportSurveys(LocalDate startDate, LocalDate endDate, String format);
+
+    /**
+     * 导出预约数据
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param format    导出格式
+     * @return 导出响应
+     */
+    DataExportResponse exportAppointments(LocalDate startDate, LocalDate endDate, String format);
+
+    /**
+     * 导出商家数据（带详细统计）
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param format    导出格式
+     * @return 导出响应
+     */
+    DataExportResponse exportMerchantDetails(LocalDate startDate, LocalDate endDate, String format);
+}

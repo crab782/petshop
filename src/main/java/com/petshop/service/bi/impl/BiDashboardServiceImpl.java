@@ -313,39 +313,79 @@ public class BiDashboardServiceImpl implements BiDashboardService {
     }
 
     private List<Map<String, Object>> fetchUserTrendData(String startDate, String endDate) {
-        String sql = "SELECT DATE(created_at) as date, COUNT(*) as value FROM user " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? " +
-                    "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-        return jdbcTemplate.queryForList(sql, startDate, endDate);
+        String sql = """
+            SELECT stat_date as date, new_users as value 
+            FROM bi_daily_stats 
+            WHERE stat_date BETWEEN ? AND ? AND new_users > 0
+            ORDER BY stat_date
+            """;
+        List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, startDate, endDate);
+        if (results.isEmpty()) {
+            String fallbackSql = "SELECT DATE(created_at) as date, COUNT(*) as value FROM user " +
+                                "WHERE DATE(created_at) BETWEEN ? AND ? " +
+                                "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+            return jdbcTemplate.queryForList(fallbackSql, startDate, endDate);
+        }
+        return results;
     }
 
     private List<Map<String, Object>> fetchOrderTrendData(String startDate, String endDate) {
-        String sql = "SELECT date, COUNT as value FROM (" +
-                    "SELECT DATE(created_at) as date, COUNT(*) as count FROM appointment " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? GROUP BY DATE(created_at) " +
-                    "UNION ALL " +
-                    "SELECT DATE(created_at) as date, COUNT(*) as count FROM product_order " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? GROUP BY DATE(created_at)) t " +
-                    "ORDER BY date";
-        return jdbcTemplate.queryForList(sql, startDate, endDate, startDate, endDate);
+        String sql = """
+            SELECT stat_date as date, (total_appointments + total_product_orders) as value
+            FROM bi_daily_stats
+            WHERE stat_date BETWEEN ? AND ?
+            ORDER BY stat_date
+            """;
+        List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, startDate, endDate);
+        if (results.isEmpty()) {
+            String fallbackSql = "SELECT date, COUNT as value FROM (" +
+                        "SELECT DATE(created_at) as date, COUNT(*) as count FROM appointment " +
+                        "WHERE DATE(created_at) BETWEEN ? AND ? GROUP BY DATE(created_at) " +
+                        "UNION ALL " +
+                        "SELECT DATE(created_at) as date, COUNT(*) as count FROM product_order " +
+                        "WHERE DATE(created_at) BETWEEN ? AND ? GROUP BY DATE(created_at)) t " +
+                        "ORDER BY date";
+            return jdbcTemplate.queryForList(fallbackSql, startDate, endDate, startDate, endDate);
+        }
+        return results;
     }
 
     private List<Map<String, Object>> fetchRevenueTrendData(String startDate, String endDate) {
-        String sql = "SELECT date, SUM(amount) as value FROM (" +
-                    "SELECT DATE(created_at) as date, COALESCE(SUM(total_price), 0) as amount FROM appointment " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? AND status = 'completed' GROUP BY DATE(created_at) " +
-                    "UNION ALL " +
-                    "SELECT DATE(created_at) as date, COALESCE(SUM(total_price), 0) as amount FROM product_order " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? AND status IN ('completed', 'shipped') GROUP BY DATE(created_at)) t " +
-                    "GROUP BY date ORDER BY date";
-        return jdbcTemplate.queryForList(sql, startDate, endDate, startDate, endDate);
+        String sql = """
+            SELECT stat_date as date, total_revenue as value
+            FROM bi_daily_stats
+            WHERE stat_date BETWEEN ? AND ?
+            ORDER BY stat_date
+            """;
+        List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, startDate, endDate);
+        if (results.isEmpty()) {
+            String fallbackSql = "SELECT date, SUM(amount) as value FROM (" +
+                        "SELECT DATE(created_at) as date, COALESCE(SUM(total_price), 0) as amount FROM appointment " +
+                        "WHERE DATE(created_at) BETWEEN ? AND ? AND status = 'completed' GROUP BY DATE(created_at) " +
+                        "UNION ALL " +
+                        "SELECT DATE(created_at) as date, COALESCE(SUM(total_price), 0) as amount FROM product_order " +
+                        "WHERE DATE(created_at) BETWEEN ? AND ? AND status IN ('completed', 'shipped') GROUP BY DATE(created_at)) t " +
+                        "GROUP BY date ORDER BY date";
+            return jdbcTemplate.queryForList(fallbackSql, startDate, endDate, startDate, endDate);
+        }
+        return results;
     }
 
     private List<Map<String, Object>> fetchAppointmentTrendData(String startDate, String endDate) {
-        String sql = "SELECT DATE(created_at) as date, COUNT(*) as value FROM appointment " +
-                    "WHERE DATE(created_at) BETWEEN ? AND ? " +
-                    "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
-        return jdbcTemplate.queryForList(sql, startDate, endDate);
+        String sql = """
+            SELECT stat_date as date, total_appointments as value
+            FROM bi_daily_stats
+            WHERE stat_date BETWEEN ? AND ?
+            ORDER BY stat_date
+            """;
+        List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, startDate, endDate);
+        if (results.isEmpty()) {
+            String fallbackSql = "SELECT DATE(created_at) as date, COUNT(*) as value FROM appointment " +
+                                "WHERE DATE(created_at) BETWEEN ? AND ? " +
+                                "GROUP BY DATE(created_at) ORDER BY DATE(created_at)";
+            return jdbcTemplate.queryForList(fallbackSql, startDate, endDate);
+        }
+        return results;
     }
 
     private List<Map<String, Object>> fetchTopShops(Integer limit) {
@@ -431,4 +471,58 @@ public class BiDashboardServiceImpl implements BiDashboardService {
         String sql = "SELECT r.id, r.rating, r.comment, u.username, m.name as merchant_name, r.created_at " +
                     "FROM review r " +
                     "LEFT JOIN user u ON r.user_id = u.id " +
-                    "LEFT JOIN merchant m ON r.merchant_id
+                    "LEFT JOIN merchant m ON r.merchant_id = m.id " +
+                    "WHERE r.rating <= 2 " +
+                    "ORDER BY r.created_at DESC LIMIT ?";
+        return jdbcTemplate.queryForList(sql, limit);
+    }
+
+    private Integer getActiveOrders() {
+        String sql = "SELECT COUNT(*) FROM appointment WHERE status IN ('pending', 'confirmed') " +
+                    "UNION ALL SELECT COUNT(*) FROM product_order WHERE status IN ('pending', 'paid', 'shipped')";
+        List<Integer> results = jdbcTemplate.queryForList(sql, Integer.class);
+        return results.stream().mapToInt(Integer::intValue).sum();
+    }
+
+    private List<Map<String, Object>> fetchRecentTransactions(Integer limit) {
+        String sql = "SELECT id, total_price as amount, created_at, 'appointment' as type FROM appointment " +
+                    "WHERE status = 'completed' ORDER BY created_at DESC LIMIT ?";
+        return jdbcTemplate.queryForList(sql, limit);
+    }
+
+    private Double calculateAverage(List<Map<String, Object>> dataPoints, String key) {
+        return dataPoints.stream()
+            .mapToDouble(point -> ((Number) point.get(key)).doubleValue())
+            .average()
+            .orElse(0.0);
+    }
+
+    private Object findMax(List<Map<String, Object>> dataPoints, String key) {
+        return dataPoints.stream()
+            .mapToDouble(point -> ((Number) point.get(key)).doubleValue())
+            .max()
+            .orElse(0.0);
+    }
+
+    private Object findMin(List<Map<String, Object>> dataPoints, String key) {
+        return dataPoints.stream()
+            .mapToDouble(point -> ((Number) point.get(key)).doubleValue())
+            .min()
+            .orElse(0.0);
+    }
+
+    private Double calculateTrendGrowthRate(List<Map<String, Object>> dataPoints) {
+        if (dataPoints.size() < 2) return 0.0;
+        
+        double firstValue = ((Number) dataPoints.get(0).get("value")).doubleValue();
+        double lastValue = ((Number) dataPoints.get(dataPoints.size() - 1).get("value")).doubleValue();
+        
+        if (firstValue == 0) return 0.0;
+        
+        return Math.round(((lastValue - firstValue) / firstValue * 100) * 100.0) / 100.0;
+    }
+
+    private Integer getRandomValue(int min, int max) {
+        return new Random().nextInt(max - min + 1) + min;
+    }
+}
