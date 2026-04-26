@@ -242,7 +242,7 @@
   - `programmatic` TR-13.3: 权限验证正常
 - **Notes**: 左侧导航新增 PMS 系统入口
 
-## [ ] Task 14: 集成测试
+## [x] Task 14: 集成测试
 - **Priority**: P0
 - **Depends On**: Task 3, Task 4, Task 5, Task 6, Task 7
 - **Description**:
