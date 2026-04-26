@@ -3,6 +3,7 @@ package com.petshop.controller.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.BatchOperationRequest;
 import com.petshop.dto.PageResponse;
 import com.petshop.entity.Department;
 import com.petshop.entity.HealthPackage;
@@ -127,6 +128,27 @@ public class AdminMedicalApiController {
         return ApiResponse.success(category);
     }
 
+    @PostMapping("/service-categories/batch-delete")
+    @Operation(summary = "批量删除服务分类", description = "批量删除多个服务分类")
+    public ApiResponse<Boolean> batchDeleteServiceCategories(@RequestBody BatchOperationRequest request) {
+        serviceCategoryService.batchDelete(request.getIds());
+        return ApiResponse.success(true);
+    }
+
+    @PostMapping("/service-categories/batch-enable")
+    @Operation(summary = "批量启用服务分类", description = "批量启用多个服务分类")
+    public ApiResponse<Integer> batchEnableServiceCategories(@RequestBody BatchOperationRequest request) {
+        int count = serviceCategoryService.batchEnable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
+    @PostMapping("/service-categories/batch-disable")
+    @Operation(summary = "批量禁用服务分类", description = "批量禁用多个服务分类")
+    public ApiResponse<Integer> batchDisableServiceCategories(@RequestBody BatchOperationRequest request) {
+        int count = serviceCategoryService.batchDisable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
     // ==================== Pet Type Management ====================
 
     @GetMapping("/pet-types")
@@ -181,6 +203,27 @@ public class AdminMedicalApiController {
             @Parameter(description = "宠物类型ID") @PathVariable Integer id) {
         PetType petType = petTypeService.toggleStatus(id);
         return ApiResponse.success(petType);
+    }
+
+    @PostMapping("/pet-types/batch-delete")
+    @Operation(summary = "批量删除宠物类型", description = "批量删除多个宠物类型")
+    public ApiResponse<Boolean> batchDeletePetTypes(@RequestBody BatchOperationRequest request) {
+        petTypeService.batchDelete(request.getIds());
+        return ApiResponse.success(true);
+    }
+
+    @PostMapping("/pet-types/batch-enable")
+    @Operation(summary = "批量启用宠物类型", description = "批量启用多个宠物类型")
+    public ApiResponse<Integer> batchEnablePetTypes(@RequestBody BatchOperationRequest request) {
+        int count = petTypeService.batchEnable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
+    @PostMapping("/pet-types/batch-disable")
+    @Operation(summary = "批量禁用宠物类型", description = "批量禁用多个宠物类型")
+    public ApiResponse<Integer> batchDisablePetTypes(@RequestBody BatchOperationRequest request) {
+        int count = petTypeService.batchDisable(request.getIds());
+        return ApiResponse.success(count);
     }
 
     // ==================== Department Management ====================

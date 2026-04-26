@@ -660,4 +660,286 @@ public class ProductOrderService {
         dto.setTimeline(timeline);
         return dto;
     }
+
+    private int getUserPurchasedQuantity(Integer productId, Integer userId) {
+        LambdaQueryWrapper<ProductOrder> orderWrapper = new LambdaQueryWrapper<>();
+        orderWrapper.eq(ProductOrder::getUserId, userId)
+                .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"));
+        List<ProductOrder> orders = productOrderMapper.selectList(orderWrapper);
+        
+        int total = 0;
+        for (ProductOrder order : orders) {
+            LambdaQueryWrapper<ProductOrderItem> itemWrapper = new LambdaQueryWrapper<>();
+            itemWrapper.eq(ProductOrderItem::getOrderId, order.getId())
+                       .eq(ProductOrderItem::getProductId, productId);
+            List<ProductOrderItem> items = productOrderItemMapper.selectList(itemWrapper);
+            for (ProductOrderItem item : items) {
+                total += item.getQuantity();
+            }
+        }
+        return total;
+    }
+
+    private String generateVerificationCode() {
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        Random random = new Random();
+        StringBuilder code = new StringBuilder("PET-");
+        for (int i = 0; i < 8; i++) {
+            code.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getVerificationCode, code.toString());
+        while (productOrderMapper.selectCount(wrapper) > 0) {
+            code = new StringBuilder("PET-");
+            for (int i = 0; i < 8; i++) {
+                code.append(chars.charAt(random.nextInt(chars.length())));
+            }
+            wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(ProductOrder::getVerificationCode, code.toString());
+        }
+        return code.toString();
+    }
+
+    public ProductOrder verifyOrder(Integer orderId, String code) {
+        ProductOrder order = productOrderMapper.selectById(orderId);
+        if (order == null) {
+            throw new ResourceNotFoundException("Order not found");
+        }
+        
+        if (order.getVerificationCode() == null || !order.getVerificationCode().equals(code)) {
+            throw new BadRequestException("Verification code does not match");
+        }
+        
+        if ("verified".equals(order.getVerificationStatus())) {
+            throw new BadRequestException("Order already verified");
+        }
+        
+        order.setVerificationStatus("verified");
+        productOrderMapper.updateById(order);
+        return order;
+    }
+
+    public Map<String, Object> getVerificationStatus(Integer orderId) {
+        ProductOrder order = productOrderMapper.selectById(orderId);
+        if (order == null) {
+            throw new ResourceNotFoundException("Order not found");
+        }
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("verificationCode", order.getVerificationCode());
+        result.put("verificationStatus", order.getVerificationStatus());
+        return result;
+    }
+
+    public PageResponse<OrderDTO> getOrdersByCategory(Integer userId, Integer categoryId, String status,
+            Integer page, Integer pageSize) {
+        Page<ProductOrder> orderPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getUserId, userId);
+        if (categoryId != null) {
+            wrapper.eq(ProductOrder::getCategoryId, categoryId);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(ProductOrder::getStatus, status);
+        }
+        wrapper.orderByDesc(ProductOrder::getCreatedAt);
+        IPage<ProductOrder> result = productOrderMapper.selectPage(orderPage, wrapper);
+        List<OrderDTO> orders = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return PageResponse.<OrderDTO>builder()
+                .data(orders)
+                .total(result.getTotal())
+                .page((int) result.getCurrent())
+                .pageSize((int) result.getSize())
+                .totalPages((int) result.getPages())
+                .build();
+    }
+
+    public PageResponse<OrderDTO> getOrdersByTradeMode(Integer userId, String tradeMode, String status,
+            Integer page, Integer pageSize) {
+        Page<ProductOrder> orderPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getUserId, userId);
+        if (tradeMode != null && !tradeMode.isEmpty()) {
+            wrapper.eq(ProductOrder::getTradeMode, tradeMode);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(ProductOrder::getStatus, status);
+        }
+        wrapper.orderByDesc(ProductOrder::getCreatedAt);
+        IPage<ProductOrder> result = productOrderMapper.selectPage(orderPage, wrapper);
+        List<OrderDTO> orders = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return PageResponse.<OrderDTO>builder()
+                .data(orders)
+                .total(result.getTotal())
+                .page((int) result.getCurrent())
+                .pageSize((int) result.getSize())
+                .totalPages((int) result.getPages())
+                .build();
+    }
+
+    public PageResponse<OrderDTO> getOrdersByDeliveryMethod(Integer userId, String deliveryMethod, String status,
+            Integer page, Integer pageSize) {
+        Page<ProductOrder> orderPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getUserId, userId);
+        if (deliveryMethod != null && !deliveryMethod.isEmpty()) {
+            wrapper.eq(ProductOrder::getDeliveryMethod, deliveryMethod);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(ProductOrder::getStatus, status);
+        }
+        wrapper.orderByDesc(ProductOrder::getCreatedAt);
+        IPage<ProductOrder> result = productOrderMapper.selectPage(orderPage, wrapper);
+        List<OrderDTO> orders = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return PageResponse.<OrderDTO>builder()
+                .data(orders)
+                .total(result.getTotal())
+                .page((int) result.getCurrent())
+                .pageSize((int) result.getSize())
+                .totalPages((int) result.getPages())
+                .build();
+    }
+
+    public PageResponse<OrderDTO> getOrdersByVerificationStatus(Integer userId, String verificationStatus,
+            Integer page, Integer pageSize) {
+        Page<ProductOrder> orderPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getUserId, userId);
+        if (verificationStatus != null && !verificationStatus.isEmpty()) {
+            wrapper.eq(ProductOrder::getVerificationStatus, verificationStatus);
+        }
+        wrapper.orderByDesc(ProductOrder::getCreatedAt);
+        IPage<ProductOrder> result = productOrderMapper.selectPage(orderPage, wrapper);
+        List<OrderDTO> orders = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return PageResponse.<OrderDTO>builder()
+                .data(orders)
+                .total(result.getTotal())
+                .page((int) result.getCurrent())
+                .pageSize((int) result.getSize())
+                .totalPages((int) result.getPages())
+                .build();
+    }
+
+    public PageResponse<OrderDTO> getMerchantOrdersWithFilters(Integer merchantId, String status, String keyword,
+            Integer categoryId, String tradeMode, String deliveryMethod, String verificationStatus,
+            LocalDateTime startDate, LocalDateTime endDate, Integer page, Integer pageSize) {
+        Page<ProductOrder> orderPage = new Page<>(page, pageSize);
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getMerchantId, merchantId);
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(ProductOrder::getStatus, status);
+        }
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(ProductOrder::getOrderNo, keyword);
+        }
+        if (categoryId != null) {
+            wrapper.eq(ProductOrder::getCategoryId, categoryId);
+        }
+        if (tradeMode != null && !tradeMode.isEmpty()) {
+            wrapper.eq(ProductOrder::getTradeMode, tradeMode);
+        }
+        if (deliveryMethod != null && !deliveryMethod.isEmpty()) {
+            wrapper.eq(ProductOrder::getDeliveryMethod, deliveryMethod);
+        }
+        if (verificationStatus != null && !verificationStatus.isEmpty()) {
+            wrapper.eq(ProductOrder::getVerificationStatus, verificationStatus);
+        }
+        if (startDate != null) {
+            wrapper.ge(ProductOrder::getCreatedAt, startDate);
+        }
+        if (endDate != null) {
+            wrapper.le(ProductOrder::getCreatedAt, endDate);
+        }
+        wrapper.orderByDesc(ProductOrder::getCreatedAt);
+        IPage<ProductOrder> result = productOrderMapper.selectPage(orderPage, wrapper);
+        List<OrderDTO> orders = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return PageResponse.<OrderDTO>builder()
+                .data(orders)
+                .total(result.getTotal())
+                .page((int) result.getCurrent())
+                .pageSize((int) result.getSize())
+                .totalPages((int) result.getPages())
+                .build();
+    }
+
+    public OrderDTO getOrderDetailWithNewFields(Integer orderId, Integer userId) {
+        ProductOrder order = productOrderMapper.selectById(orderId);
+        if (order == null) {
+            throw new ResourceNotFoundException("Order not found with id: " + orderId);
+        }
+        if (userId != null && !order.getUserId().equals(userId)) {
+            throw new BadRequestException("You don't have permission to view this order");
+        }
+        OrderDTO dto = convertToDetailDTOWithNewFields(order);
+        return dto;
+    }
+
+    private OrderDTO convertToDetailDTOWithNewFields(ProductOrder order) {
+        OrderDTO dto = convertToDTO(order);
+        
+        String[] addressParts = order.getShippingAddress().split("\\s+");
+        OrderAddressDTO addressDTO = OrderAddressDTO.builder()
+                .address(order.getShippingAddress())
+                .build();
+        dto.setAddress(addressDTO);
+        dto.setCategoryId(order.getCategoryId());
+        dto.setTradeMode(order.getTradeMode());
+        dto.setDeliveryMethod(order.getDeliveryMethod());
+        dto.setIsLivePetOrder(order.getIsLivePetOrder());
+        
+        List<OrderTimelineItemDTO> timeline = new ArrayList<>();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        
+        timeline.add(OrderTimelineItemDTO.builder()
+                .status("created")
+                .time(order.getCreatedAt() != null ? order.getCreatedAt().format(formatter) : null)
+                .description("Order created")
+                .build());
+        
+        if (order.getPaidAt() != null) {
+            timeline.add(OrderTimelineItemDTO.builder()
+                    .status("paid")
+                    .time(order.getPaidAt().format(formatter))
+                    .description("Payment completed")
+                    .build());
+        }
+        
+        if (order.getShippedAt() != null) {
+            timeline.add(OrderTimelineItemDTO.builder()
+                    .status("shipped")
+                    .time(order.getShippedAt().format(formatter))
+                    .description("Order shipped")
+                    .build());
+        }
+        
+        if (order.getCompletedAt() != null) {
+            timeline.add(OrderTimelineItemDTO.builder()
+                    .status("completed")
+                    .time(order.getCompletedAt().format(formatter))
+                    .description("Order completed")
+                    .build());
+        }
+        
+        if (order.getCancelledAt() != null) {
+            timeline.add(OrderTimelineItemDTO.builder()
+                    .status("cancelled")
+                    .time(order.getCancelledAt().format(formatter))
+                    .description("Order cancelled")
+                    .build());
+        }
+        
+        dto.setTimeline(timeline);
+        return dto;
+    }
 }
