@@ -134,6 +134,13 @@ public class CompliancePolicyServiceImpl extends ServiceImpl<CompliancePolicyMap
         return policy != null ? convertToDTO(policy) : null;
     }
 
+    @Override
+    public void batchDeletePolicies(List<Integer> ids) {
+        if (ids != null && !ids.isEmpty()) {
+            this.removeByIds(ids);
+        }
+    }
+
     private CompliancePolicyDTO convertToDTO(CompliancePolicy policy) {
         CompliancePolicyDTO dto = new CompliancePolicyDTO();
         BeanUtils.copyProperties(policy, dto);

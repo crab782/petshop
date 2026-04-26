@@ -31,4 +31,6 @@ public interface PrivacyConfigService extends IService<PrivacyConfig> {
     List<ConsentDTO> getAllConsents();
 
     void withdrawConsent(Integer consentId, String reason);
+
+    void batchDeleteConfigs(List<Integer> ids);
 }

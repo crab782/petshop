@@ -30,4 +30,6 @@ public interface CompliancePolicyService extends IService<CompliancePolicy> {
     List<PolicyConsentDTO> getAllPolicyConsents();
 
     CompliancePolicyDTO getLatestPolicyByType(String policyType);
+
+    void batchDeletePolicies(List<Integer> ids);
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.category.CategoryOperationLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.category.CategoryOperationLog">
+        <id column="id" property="id"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_type" property="operatorType"/>
+        <result column="operation_type" property="operationType"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="operation_detail" property="operationDetail" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByTargetId" resultMap="BaseResultMap">
+        SELECT * FROM category_operation_log 
+        WHERE target_id = #{targetId}
+        AND target_type = #{targetType}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByOperatorId" resultMap="BaseResultMap">
+        SELECT * FROM category_operation_log 
+        WHERE operator_id = #{operatorId}
+        AND operator_type = #{operatorType}
+        ORDER BY created_at DESC
+    </select>
+</mapper>

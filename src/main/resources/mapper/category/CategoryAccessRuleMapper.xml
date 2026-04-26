@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.category.CategoryAccessRuleMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.category.CategoryAccessRule">
+        <id column="id" property="id"/>
+        <result column="category_type" property="categoryType"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="rule_type" property="ruleType"/>
+        <result column="rule_name" property="ruleName"/>
+        <result column="rule_description" property="ruleDescription"/>
+        <result column="required_materials" property="requiredMaterials" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="is_mandatory" property="isMandatory"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM category_access_rule WHERE id = #{id}
+    </select>
+
+    <select id="selectByCategoryId" resultMap="BaseResultMap">
+        SELECT * FROM category_access_rule 
+        WHERE category_id = #{categoryId} 
+        AND category_type = #{categoryType}
+        AND status = 'enabled'
+        ORDER BY sort_order ASC
+    </select>
+</mapper>

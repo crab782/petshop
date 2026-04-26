@@ -153,6 +153,13 @@ public class QualificationAuditServiceImpl extends ServiceImpl<QualificationAudi
         this.updateById(audit);
     }
 
+    @Override
+    public void batchDeleteAudits(List<Integer> ids) {
+        if (ids != null && !ids.isEmpty()) {
+            this.removeByIds(ids);
+        }
+    }
+
     private QualificationAuditDTO convertToDTO(QualificationAudit audit) {
         QualificationAuditDTO dto = new QualificationAuditDTO();
         BeanUtils.copyProperties(audit, dto);

@@ -397,6 +397,321 @@ public class DataExportServiceImpl implements DataExportService {
         }
     }
 
+    @Override
+    public DataExportResponse exportReviews(LocalDate startDate, LocalDate endDate, String format) {
+        log.info("导出评价数据：{} 至 {}", startDate, endDate);
+        
+        try {
+            Workbook workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("评价数据");
+
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {"评价 ID", "用户 ID", "商家 ID", "服务 ID", "预约 ID", "评分", "评价内容", "评价时间"};
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            LambdaQueryWrapper<Review> reviewWrapper = new LambdaQueryWrapper<>();
+            reviewWrapper.ge(Review::getCreatedAt, startDate.atStartOfDay())
+                        .le(Review::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<Review> reviews = reviewMapper.selectList(reviewWrapper);
+
+            int rowNum = 1;
+            for (Review review : reviews) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(review.getId());
+                row.createCell(1).setCellValue(review.getUserId());
+                row.createCell(2).setCellValue(review.getMerchantId());
+                row.createCell(3).setCellValue(review.getServiceId() != null ? review.getServiceId() : 0);
+                row.createCell(4).setCellValue(review.getAppointmentId() != null ? review.getAppointmentId() : 0);
+                row.createCell(5).setCellValue(review.getRating() != null ? review.getRating() : 0);
+                row.createCell(6).setCellValue(review.getComment() != null ? review.getComment() : "");
+                row.createCell(7).setCellValue(review.getCreatedAt() != null ? 
+                        review.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+            }
+
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            return saveWorkbook(workbook, "reviews", format);
+        } catch (Exception e) {
+            log.error("导出评价数据失败", e);
+            return createErrorResponse("导出失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    public DataExportResponse exportServices(LocalDate startDate, LocalDate endDate, String format) {
+        log.info("导出服务数据：{} 至 {}", startDate, endDate);
+        
+        try {
+            Workbook workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("服务数据");
+
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {"服务 ID", "商家 ID", "服务名称", "描述", "价格", "时长", "状态", "创建时间"};
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            LambdaQueryWrapper<Service> serviceWrapper = new LambdaQueryWrapper<>();
+            serviceWrapper.ge(Service::getCreatedAt, startDate.atStartOfDay())
+                         .le(Service::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<Service> services = serviceMapper.selectList(serviceWrapper);
+
+            int rowNum = 1;
+            for (Service service : services) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(service.getId());
+                row.createCell(1).setCellValue(service.getMerchantId());
+                row.createCell(2).setCellValue(service.getName() != null ? service.getName() : "");
+                row.createCell(3).setCellValue(service.getDescription() != null ? service.getDescription() : "");
+                row.createCell(4).setCellValue(service.getPrice() != null ? service.getPrice().doubleValue() : 0);
+                row.createCell(5).setCellValue(service.getDuration() != null ? service.getDuration() : 0);
+                row.createCell(6).setCellValue(service.getStatus() != null ? service.getStatus() : "");
+                row.createCell(7).setCellValue(service.getCreatedAt() != null ? 
+                        service.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+            }
+
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            return saveWorkbook(workbook, "services", format);
+        } catch (Exception e) {
+            log.error("导出服务数据失败", e);
+            return createErrorResponse("导出失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    public DataExportResponse exportSurveys(LocalDate startDate, LocalDate endDate, String format) {
+        log.info("导出满意度调查数据：{} 至 {}", startDate, endDate);
+        
+        try {
+            Workbook workbook = new XSSFWorkbook();
+            Sheet surveySheet = workbook.createSheet("调查问卷");
+            Sheet responseSheet = workbook.createSheet("调查回复");
+
+            String[] surveyHeaders = {"调查 ID", "调查名称", "调查类型", "描述", "触发类型", "目标受众", "开始时间", "结束时间", "最大回复数", "奖励积分", "总回复数", "平均评分", "状态", "创建时间"};
+            Row surveyHeaderRow = surveySheet.createRow(0);
+            for (int i = 0; i < surveyHeaders.length; i++) {
+                Cell cell = surveyHeaderRow.createCell(i);
+                cell.setCellValue(surveyHeaders[i]);
+            }
+
+            LambdaQueryWrapper<PlatformSatisfactionSurvey> surveyWrapper = new LambdaQueryWrapper<>();
+            surveyWrapper.ge(PlatformSatisfactionSurvey::getCreatedAt, startDate.atStartOfDay())
+                        .le(PlatformSatisfactionSurvey::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<PlatformSatisfactionSurvey> surveys = platformSatisfactionSurveyMapper.selectList(surveyWrapper);
+
+            int rowNum = 1;
+            for (PlatformSatisfactionSurvey survey : surveys) {
+                Row row = surveySheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(survey.getId());
+                row.createCell(1).setCellValue(survey.getSurveyName() != null ? survey.getSurveyName() : "");
+                row.createCell(2).setCellValue(survey.getSurveyType() != null ? survey.getSurveyType() : "");
+                row.createCell(3).setCellValue(survey.getDescription() != null ? survey.getDescription() : "");
+                row.createCell(4).setCellValue(survey.getTriggerType() != null ? survey.getTriggerType() : "");
+                row.createCell(5).setCellValue(survey.getTargetAudience() != null ? survey.getTargetAudience() : "");
+                row.createCell(6).setCellValue(survey.getStartTime() != null ? 
+                        survey.getStartTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+                row.createCell(7).setCellValue(survey.getEndTime() != null ? 
+                        survey.getEndTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+                row.createCell(8).setCellValue(survey.getMaxResponses() != null ? survey.getMaxResponses() : 0);
+                row.createCell(9).setCellValue(survey.getRewardPoints() != null ? survey.getRewardPoints() : 0);
+                row.createCell(10).setCellValue(survey.getTotalResponses() != null ? survey.getTotalResponses() : 0);
+                row.createCell(11).setCellValue(survey.getAvgScore() != null ? survey.getAvgScore().doubleValue() : 0);
+                row.createCell(12).setCellValue(survey.getStatus() != null ? survey.getStatus() : "");
+                row.createCell(13).setCellValue(survey.getCreatedAt() != null ? 
+                        survey.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+            }
+
+            String[] responseHeaders = {"回复 ID", "调查 ID", "用户 ID", "预约 ID", "商品订单 ID", "商家 ID", "总体评分", "满意度等级", "建议", "是否匿名", "奖励积分", "奖励优惠券", "IP 地址", "提交时间"};
+            Row responseHeaderRow = responseSheet.createRow(0);
+            for (int i = 0; i < responseHeaders.length; i++) {
+                Cell cell = responseHeaderRow.createCell(i);
+                cell.setCellValue(responseHeaders[i]);
+            }
+
+            LambdaQueryWrapper<PlatformSurveyResponse> responseWrapper = new LambdaQueryWrapper<>();
+            responseWrapper.ge(PlatformSurveyResponse::getCreatedAt, startDate.atStartOfDay())
+                         .le(PlatformSurveyResponse::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<PlatformSurveyResponse> responses = platformSurveyResponseMapper.selectList(responseWrapper);
+
+            rowNum = 1;
+            for (PlatformSurveyResponse response : responses) {
+                Row row = responseSheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(response.getId());
+                row.createCell(1).setCellValue(response.getSurveyId());
+                row.createCell(2).setCellValue(response.getUserId() != null ? response.getUserId() : 0);
+                row.createCell(3).setCellValue(response.getAppointmentId() != null ? response.getAppointmentId() : 0);
+                row.createCell(4).setCellValue(response.getProductOrderId() != null ? response.getProductOrderId() : 0);
+                row.createCell(5).setCellValue(response.getMerchantId() != null ? response.getMerchantId() : 0);
+                row.createCell(6).setCellValue(response.getOverallScore() != null ? response.getOverallScore().doubleValue() : 0);
+                row.createCell(7).setCellValue(response.getSatisfactionLevel() != null ? response.getSatisfactionLevel() : "");
+                row.createCell(8).setCellValue(response.getSuggestions() != null ? response.getSuggestions() : "");
+                row.createCell(9).setCellValue(response.getIsAnonymous() != null && response.getIsAnonymous() ? "是" : "否");
+                row.createCell(10).setCellValue(response.getRewardPointsAwarded() != null && response.getRewardPointsAwarded() ? "是" : "否");
+                row.createCell(11).setCellValue(response.getRewardCouponAwarded() != null && response.getRewardCouponAwarded() ? "是" : "否");
+                row.createCell(12).setCellValue(response.getIpAddress() != null ? response.getIpAddress() : "");
+                row.createCell(13).setCellValue(response.getCreatedAt() != null ? 
+                        response.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+            }
+
+            for (int i = 0; i < surveyHeaders.length; i++) {
+                surveySheet.autoSizeColumn(i);
+            }
+            for (int i = 0; i < responseHeaders.length; i++) {
+                responseSheet.autoSizeColumn(i);
+            }
+
+            return saveWorkbook(workbook, "surveys", format);
+        } catch (Exception e) {
+            log.error("导出满意度调查数据失败", e);
+            return createErrorResponse("导出失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    public DataExportResponse exportAppointments(LocalDate startDate, LocalDate endDate, String format) {
+        log.info("导出预约数据：{} 至 {}", startDate, endDate);
+        
+        try {
+            Workbook workbook = new XSSFWorkbook();
+            Sheet sheet = workbook.createSheet("预约数据");
+
+            Row headerRow = sheet.createRow(0);
+            String[] headers = {"预约 ID", "用户 ID", "商家 ID", "服务 ID", "宠物 ID", "预约时间", "状态", "总金额", "备注", "创建时间"};
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
+            }
+
+            LambdaQueryWrapper<Appointment> appointmentWrapper = new LambdaQueryWrapper<>();
+            appointmentWrapper.ge(Appointment::getCreatedAt, startDate.atStartOfDay())
+                           .le(Appointment::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<Appointment> appointments = appointmentMapper.selectList(appointmentWrapper);
+
+            int rowNum = 1;
+            for (Appointment appointment : appointments) {
+                Row row = sheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(appointment.getId());
+                row.createCell(1).setCellValue(appointment.getUserId());
+                row.createCell(2).setCellValue(appointment.getMerchantId());
+                row.createCell(3).setCellValue(appointment.getServiceId() != null ? appointment.getServiceId() : 0);
+                row.createCell(4).setCellValue(appointment.getPetId() != null ? appointment.getPetId() : 0);
+                row.createCell(5).setCellValue(appointment.getAppointmentTime() != null ? 
+                        appointment.getAppointmentTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+                row.createCell(6).setCellValue(appointment.getStatus() != null ? appointment.getStatus() : "");
+                row.createCell(7).setCellValue(appointment.getTotalPrice() != null ? appointment.getTotalPrice().doubleValue() : 0);
+                row.createCell(8).setCellValue(appointment.getNotes() != null ? appointment.getNotes() : "");
+                row.createCell(9).setCellValue(appointment.getCreatedAt() != null ? 
+                        appointment.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+            }
+
+            for (int i = 0; i < headers.length; i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            return saveWorkbook(workbook, "appointments", format);
+        } catch (Exception e) {
+            log.error("导出预约数据失败", e);
+            return createErrorResponse("导出失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    public DataExportResponse exportMerchantDetails(LocalDate startDate, LocalDate endDate, String format) {
+        log.info("导出商家详细数据：{} 至 {}", startDate, endDate);
+        
+        try {
+            Workbook workbook = new XSSFWorkbook();
+            Sheet merchantSheet = workbook.createSheet("商家列表");
+            Sheet statsSheet = workbook.createSheet("商家统计");
+
+            String[] merchantHeaders = {"商家 ID", "商家名称", "联系人", "电话", "邮箱", "地址", "状态", "注册时间"};
+            Row merchantHeaderRow = merchantSheet.createRow(0);
+            for (int i = 0; i < merchantHeaders.length; i++) {
+                Cell cell = merchantHeaderRow.createCell(i);
+                cell.setCellValue(merchantHeaders[i]);
+            }
+
+            LambdaQueryWrapper<Merchant> merchantWrapper = new LambdaQueryWrapper<>();
+            merchantWrapper.ge(Merchant::getCreatedAt, startDate.atStartOfDay())
+                          .le(Merchant::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<Merchant> merchants = merchantMapper.selectList(merchantWrapper);
+
+            int rowNum = 1;
+            for (Merchant merchant : merchants) {
+                Row row = merchantSheet.createRow(rowNum++);
+                row.createCell(0).setCellValue(merchant.getId());
+                row.createCell(1).setCellValue(merchant.getName() != null ? merchant.getName() : "");
+                row.createCell(2).setCellValue(merchant.getContactPerson() != null ? merchant.getContactPerson() : "");
+                row.createCell(3).setCellValue(merchant.getPhone() != null ? merchant.getPhone() : "");
+                row.createCell(4).setCellValue(merchant.getEmail() != null ? merchant.getEmail() : "");
+                row.createCell(5).setCellValue(merchant.getAddress() != null ? merchant.getAddress() : "");
+                row.createCell(6).setCellValue(merchant.getStatus() != null ? merchant.getStatus() : "");
+                row.createCell(7).setCellValue(merchant.getCreatedAt() != null ? 
+                        merchant.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
+
+                String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
+                
+                long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<Service>()
+                        .eq(Service::getMerchantId, merchant.getId()));
+                long productCount = productMapper.selectCount(new LambdaQueryWrapper<Product>()
+                        .eq(Product::getMerchantId, merchant.getId()));
+                long appointmentCount = appointmentMapper.selectCount(new LambdaQueryWrapper<Appointment>()
+                        .eq(Appointment::getMerchantId, merchant.getId()));
+                long orderCount = productOrderMapper.selectCount(new LambdaQueryWrapper<ProductOrder>()
+                        .eq(ProductOrder::getMerchantId, merchant.getId()));
+                long reviewCount = reviewMapper.selectCount(new LambdaQueryWrapper<Review>()
+                        .eq(Review::getMerchantId, merchant.getId()));
+                
+                double avgRating = reviewMapper.selectList(new LambdaQueryWrapper<Review>()
+                        .eq(Review::getMerchantId, merchant.getId())
+                        .select(Review::getRating))
+                        .stream()
+                        .filter(r -> r.getRating() != null)
+                        .mapToInt(Review::getRating)
+                        .average()
+                        .orElse(0.0);
+
+                Row statsRow = statsSheet.createRow(statsSheet.getLastRowNum() + 1);
+                if (statsSheet.getLastRowNum() == 0) {
+                    for (int i = 0; i < statsHeaders.length; i++) {
+                        Cell cell = statsRow.createCell(i);
+                        cell.setCellValue(statsHeaders[i]);
+                    }
+                    statsRow = statsSheet.createRow(statsSheet.getLastRowNum() + 1);
+                }
+                statsRow.createCell(0).setCellValue(merchant.getId());
+                statsRow.createCell(1).setCellValue(merchant.getName() != null ? merchant.getName() : "");
+                statsRow.createCell(2).setCellValue(serviceCount);
+                statsRow.createCell(3).setCellValue(productCount);
+                statsRow.createCell(4).setCellValue(appointmentCount);
+                statsRow.createCell(5).setCellValue(orderCount);
+                statsRow.createCell(6).setCellValue(reviewCount);
+                statsRow.createCell(7).setCellValue(avgRating);
+            }
+
+            for (int i = 0; i < merchantHeaders.length; i++) {
+                merchantSheet.autoSizeColumn(i);
+            }
+            for (int i = 0; i < statsHeaders.length; i++) {
+                statsSheet.autoSizeColumn(i);
+            }
+
+            return saveWorkbook(workbook, "merchant_details", format);
+        } catch (Exception e) {
+            log.error("导出商家详细数据失败", e);
+            return createErrorResponse("导出失败：" + e.getMessage());
+        }
+    }
+
     private DataExportResponse saveWorkbook(Workbook workbook, String prefix, String format) {
         try {
             Path exportDir = Paths.get(EXPORT_DIR);

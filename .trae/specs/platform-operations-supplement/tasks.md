@@ -39,71 +39,71 @@
 
 ## Phase 3: 后端 Service 层（并行执行）
 
-### Task 7: 营销运营 Service
-- [ ] Task 7.1: 创建 MarketingChannelService 接口和实现
-- [ ] Task 7.2: 创建 GroupBuyingService 接口和实现
-- [ ] Task 7.3: 创建 FlashSaleService 接口和实现
-- [ ] Task 7.4: 创建 DistributionService 接口和实现
+### [x] Task 7: 营销运营 Service
+- [x] Task 7.1: 创建 MarketingChannelService 接口和实现
+- [x] Task 7.2: 创建 GroupBuyingService 接口和实现
+- [x] Task 7.3: 创建 FlashSaleService 接口和实现
+- [x] Task 7.4: 创建 DistributionService 接口和实现
 
-### Task 8: 合规运营 Service
-- [ ] Task 8.1: 创建 PrivacyConfigService 接口和实现
-- [ ] Task 8.2: 创建 CompliancePolicyService 接口和实现
-- [ ] Task 8.3: 创建 QualificationAuditService 接口和实现
+### [x] Task 8: 合规运营 Service
+- [x] Task 8.1: 创建 PrivacyConfigService 接口和实现
+- [x] Task 8.2: 创建 CompliancePolicyService 接口和实现
+- [x] Task 8.3: 创建 QualificationAuditService 接口和实现
 
-### Task 9: 服务运营 Service
-- [ ] Task 9.1: 创建 ServiceDisputeService 接口和实现（如已存在则增强）
+### [x] Task 9: 服务运营 Service
+- [x] Task 9.1: 创建 ServiceDisputeService 接口和实现（如已存在则增强）
 
-### Task 10: 店铺运营 Service
-- [ ] Task 10.1: 创建 ShopQualificationService 接口和实现（如已存在则增强）
-- [ ] Task 10.2: 创建 ShopClosureService 接口和实现（如已存在则增强）
-- [ ] Task 10.3: 创建 MerchantStatsService 接口和实现（商家统计）
+### [x] Task 10: 店铺运营 Service
+- [x] Task 10.1: 创建 ShopQualificationService 接口和实现（如已存在则增强）
+- [x] Task 10.2: 创建 ShopClosureService 接口和实现（如已存在则增强）
+- [x] Task 10.3: 创建 MerchantStatsService 接口和实现（商家统计）
 
-### Task 11: 用户运营 Service
-- [ ] Task 11.1: 创建 SatisfactionSurveyService 接口和实现（如已存在则增强）
-- [ ] Task 11.2: 创建 DataExportService 接口和实现（数据导出）
+### [x] Task 11: 用户运营 Service
+- [x] Task 11.1: 创建 SatisfactionSurveyService 接口和实现（如已存在则增强）
+- [x] Task 11.2: 创建 DataExportService 接口和实现（数据导出）
 
 ## Phase 4: 后端 Controller 层（并行执行）
 
-### Task 12: 营销运营 Controller
-- [ ] Task 12.1: 创建 MarketingChannelController
-- [ ] Task 12.2: 创建 GroupBuyingController
-- [ ] Task 12.3: 创建 FlashSaleController
-- [ ] Task 12.4: 创建 DistributionController
+### [x] Task 12: 营销运营 Controller
+- [x] Task 12.1: 创建 MarketingChannelController
+- [x] Task 12.2: 创建 GroupBuyingController
+- [x] Task 12.3: 创建 FlashSaleController
+- [x] Task 12.4: 创建 DistributionController
 
-### Task 13: 合规运营 Controller
-- [ ] Task 13.1: 创建 PrivacyConfigController
-- [ ] Task 13.2: 创建 CompliancePolicyController
-- [ ] Task 13.3: 创建 QualificationAuditController
+### [x] Task 13: 合规运营 Controller
+- [x] Task 13.1: 创建 PrivacyConfigController
+- [x] Task 13.2: 创建 CompliancePolicyController
+- [x] Task 13.3: 创建 QualificationAuditController
 
-### Task 14: 服务运营 Controller
-- [ ] Task 14.1: 创建 ServiceDisputeController（如已存在则增强）
+### [x] Task 14: 服务运营 Controller
+- [x] Task 14.1: 创建 ServiceDisputeController（如已存在则增强）
 
-### Task 15: 店铺运营 Controller
-- [ ] Task 15.1: 创建 ShopQualificationController（如已存在则增强）
-- [ ] Task 15.2: 创建 ShopClosureController（如已存在则增强）
-- [ ] Task 15.3: 创建 MerchantStatsController（商家统计 API）
+### [x] Task 15: 店铺运营 Controller
+- [x] Task 15.1: 创建 ShopQualificationController（如已存在则增强）
+- [x] Task 15.2: 创建 ShopClosureController（如已存在则增强）
+- [x] Task 15.3: 创建 MerchantStatsController（商家统计 API）
 
-### Task 16: 用户运营 Controller
-- [ ] Task 16.1: 创建 SatisfactionSurveyController（如已存在则增强）
-- [ ] Task 16.2: 创建 DataExportController（数据导出）
+### [x] Task 16: 用户运营 Controller
+- [x] Task 16.1: 创建 SatisfactionSurveyController（如已存在则增强）
+- [x] Task 16.2: 创建 DataExportController（数据导出）
 
 ## Phase 5: 后端 DTO 层（并行执行）
 
-### Task 17: 创建 DTO 类
-- [ ] Task 17.1: 创建营销运营 DTO（12 个）
-- [ ] Task 17.2: 创建合规运营 DTO（6 个）
-- [ ] Task 17.3: 创建服务运营 DTO（4 个）
-- [ ] Task 17.4: 创建店铺运营 DTO（6 个）
-- [ ] Task 17.5: 创建用户运营 DTO（6 个）
+### [x] Task 17: 创建 DTO 类
+- [x] Task 17.1: 创建营销运营 DTO（12 个）- 已存在
+- [x] Task 17.2: 创建合规运营 DTO（6 个）- 已存在
+- [x] Task 17.3: 创建服务运营 DTO（4 个）- 已存在
+- [x] Task 17.4: 创建店铺运营 DTO（6 个）- 已存在
+- [x] Task 17.5: 创建用户运营 DTO（6 个）- 已存在
 
 ## Phase 6: 前端 API 层（并行执行）
 
-### Task 18: 前端 API 封装
-- [ ] Task 18.1: 在 platform-operations.ts 中添加营销运营 API 函数（16 个）
-- [ ] Task 18.2: 在 platform-operations.ts 中添加合规运营 API 函数（12 个）
-- [ ] Task 18.3: 在 platform-operations.ts 中添加服务运营 API 函数（8 个）
-- [ ] Task 18.4: 在 platform-operations.ts 中添加店铺运营 API 函数（12 个）
-- [ ] Task 18.5: 在 platform-operations.ts 中添加用户运营 API 函数（12 个）
+### [x] Task 18: 前端 API 封装
+- [x] Task 18.1: 在 platform-operations.ts 中添加营销运营 API 函数（16 个）
+- [x] Task 18.2: 在 platform-operations.ts 中添加合规运营 API 函数（12 个）
+- [x] Task 18.3: 在 platform-operations.ts 中添加服务运营 API 函数（8 个）
+- [x] Task 18.4: 在 platform-operations.ts 中添加店铺运营 API 函数（12 个）
+- [x] Task 18.5: 在 platform-operations.ts 中添加用户运营 API 函数（12 个）
 
 ## Phase 7: 前端页面组件（并行执行）
 

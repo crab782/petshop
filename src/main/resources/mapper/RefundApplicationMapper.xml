@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.RefundApplicationMapper">
+
+    <resultMap id="RefundApplicationMap" type="com.petshop.entity.RefundApplication">
+        <id column="id" property="id"/>
+        <result column="refund_no" property="refundNo"/>
+        <result column="order_type" property="orderType"/>
+        <result column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="refund_type" property="refundType"/>
+        <result column="refund_amount" property="refundAmount"/>
+        <result column="original_amount" property="originalAmount"/>
+        <result column="reason_type" property="reasonType"/>
+        <result column="reason" property="reason"/>
+        <result column="evidence" property="evidence"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="priority_level" property="priorityLevel"/>
+        <result column="auto_review_result" property="autoReviewResult"/>
+        <result column="auto_review_reason" property="autoReviewReason"/>
+        <result column="review_result" property="reviewResult"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="reviewer_name" property="reviewerName"/>
+        <result column="reviewed_at" property="reviewedAt"/>
+        <result column="arbitrator_id" property="arbitratorId"/>
+        <result column="arbitrator_name" property="arbitratorName"/>
+        <result column="assigned_at" property="assignedAt"/>
+        <result column="decision_result" property="decisionResult"/>
+        <result column="decision_reason" property="decisionReason"/>
+        <result column="decided_at" property="decidedAt"/>
+        <result column="refund_method" property="refundMethod"/>
+        <result column="refund_transaction_id" property="refundTransactionId"/>
+        <result column="refunded_at" property="refundedAt"/>
+        <result column="escrow_account_id" property="escrowAccountId"/>
+        <result column="completion_status" property="completionStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="selectRefundApplicationVo">
+        SELECT id, refund_no, order_type, order_id, order_no, user_id, merchant_id, refund_type, 
+               refund_amount, original_amount, reason_type, reason, evidence, description, status, 
+               priority_level, auto_review_result, auto_review_reason, review_result, reviewer_id, 
+               reviewer_name, reviewed_at, arbitrator_id, arbitrator_name, assigned_at, decision_result, 
+               decision_reason, decided_at, refund_method, refund_transaction_id, refunded_at, 
+               escrow_account_id, completion_status, created_at, updated_at
+        FROM refund_application
+    </sql>
+
+    <select id="selectByUserId" resultMap="RefundApplicationMap">
+        <include refid="selectRefundApplicationVo"/>
+        WHERE user_id = #{userId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByMerchantId" resultMap="RefundApplicationMap">
+        <include refid="selectRefundApplicationVo"/>
+        WHERE merchant_id = #{merchantId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="RefundApplicationMap">
+        <include refid="selectRefundApplicationVo"/>
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByStatus" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM refund_application WHERE status = #{status}
+    </select>
+
+    <select id="countByUserId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM refund_application WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByMerchantId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM refund_application WHERE merchant_id = #{merchantId}
+    </select>
+
+    <select id="getRefundStats" resultType="java.util.Map">
+        SELECT 
+            COUNT(*) as total_count,
+            SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN status = 'AUTO_APPROVED' THEN 1 ELSE 0 END) as auto_approved_count,
+            SUM(CASE WHEN status = 'MANUAL_REVIEW' THEN 1 ELSE 0 END) as manual_review_count,
+            SUM(CASE WHEN status = 'APPROVED' THEN 1 ELSE 0 END) as approved_count,
+            SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END) as rejected_count,
+            SUM(CASE WHEN status = 'REFUNDED' THEN 1 ELSE 0 END) as refunded_count,
+            SUM(refund_amount) as total_refund_amount,
+            AVG(refund_amount) as avg_refund_amount
+        FROM refund_application
+        WHERE created_at >= #{startTime} AND created_at &lt;= #{endTime}
+    </select>
+
+    <select id="getRefundTrend" resultType="java.util.Map">
+        SELECT 
+            DATE_FORMAT(created_at, #{groupBy}) as period,
+            COUNT(*) as count,
+            SUM(refund_amount) as amount
+        FROM refund_application
+        WHERE created_at >= #{startTime} AND created_at &lt;= #{endTime}
+        GROUP BY DATE_FORMAT(created_at, #{groupBy})
+        ORDER BY period
+    </select>
+
+    <select id="getRefundReasons" resultType="java.util.Map">
+        SELECT 
+            reason_type,
+            COUNT(*) as count,
+            SUM(refund_amount) as total_amount
+        FROM refund_application
+        WHERE created_at >= #{startTime} AND created_at &lt;= #{endTime}
+        GROUP BY reason_type
+        ORDER BY count DESC
+    </select>
+
+</mapper>

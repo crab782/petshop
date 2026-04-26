@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.orderhub.OrderUnifiedMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.orderhub.OrderUnified">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="orderType" column="order_type"/>
+        <result property="userId" column="user_id"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="payAmount" column="pay_amount"/>
+        <result property="freightAmount" column="freight_amount"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="couponAmount" column="coupon_amount"/>
+        <result property="pointsAmount" column="points_amount"/>
+        <result property="status" column="status"/>
+        <result property="payMethod" column="pay_method"/>
+        <result property="payStatus" column="pay_status"/>
+        <result property="transactionId" column="transaction_id"/>
+        <result property="paidAt" column="paid_at"/>
+        <result property="shippingAddress" column="shipping_address"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="receiverPhone" column="receiver_phone"/>
+        <result property="remark" column="remark"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="cancelledAt" column="cancelled_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, order_type, user_id, merchant_id, total_amount, pay_amount,
+        freight_amount, discount_amount, coupon_amount, points_amount, status, pay_method,
+        pay_status, transaction_id, paid_at, shipping_address, receiver_name, receiver_phone,
+        remark, cancel_reason, completed_at, cancelled_at, created_at, updated_at
+    </sql>
+
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectUserOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="startTime != null">
+            AND created_at &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND created_at &lt;= #{endTime}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectMerchantOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE merchant_id = #{merchantId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="startTime != null">
+            AND created_at &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND created_at &lt;= #{endTime}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM order_unified
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="statisticsOrderAmount" resultType="java.util.Map">
+        SELECT 
+            COUNT(*) as total_count,
+            COALESCE(SUM(pay_amount), 0) as total_amount,
+            COALESCE(SUM(freight_amount), 0) as total_freight,
+            COALESCE(SUM(discount_amount), 0) as total_discount
+        FROM order_unified
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="statisticsByOrderType" resultType="java.util.Map">
+        SELECT 
+            order_type,
+            COUNT(*) as total_count,
+            COALESCE(SUM(pay_amount), 0) as total_amount
+        FROM order_unified
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY order_type
+    </select>
+
+    <select id="statisticsOrderStatus" resultType="java.util.Map">
+        SELECT 
+            status,
+            COUNT(*) as total_count
+        FROM order_unified
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY status
+    </select>
+
+    <select id="selectPendingPaymentOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE user_id = #{userId}
+        AND pay_status = 'pending'
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectPendingShipmentOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE merchant_id = #{merchantId}
+        AND status = 'paid'
+        ORDER BY created_at ASC
+    </select>
+
+    <select id="selectPendingReceiptOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE user_id = #{userId}
+        AND status = 'shipped'
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE order_unified
+        SET status = #{status}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="cancelOrder">
+        UPDATE order_unified
+        SET status = 'cancelled',
+            cancel_reason = #{cancelReason},
+            cancelled_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectOrderWithItems" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE id = #{id}
+    </select>
+
+    <select id="groupOrdersByDate" resultType="java.util.Map">
+        SELECT 
+            DATE(created_at) as order_date,
+            COUNT(*) as total_count,
+            COALESCE(SUM(pay_amount), 0) as total_amount
+        FROM order_unified
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY DATE(created_at)
+        ORDER BY order_date
+    </select>
+
+    <select id="selectPendingMerchantOrders" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM order_unified
+        WHERE merchant_id = #{merchantId}
+        AND status IN ('pending', 'paid')
+        ORDER BY created_at ASC
+    </select>
+
+</mapper>

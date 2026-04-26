@@ -8,15 +8,37 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+/**
+ * 商户资质 Mapper 接口
+ */
 @Mapper
 public interface MerchantQualificationMapper extends BaseMapper<MerchantQualification> {
-    
-    @Select("SELECT * FROM `merchant_qualification` WHERE merchant_id = #{merchantId}")
+
+    /**
+     * 根据商户 ID 查询资质列表
+     *
+     * @param merchantId 商户 ID
+     * @return 资质列表
+     */
+    @Select("SELECT * FROM `merchant_qualification` WHERE merchant_id = #{merchantId} ORDER BY created_at DESC")
     List<MerchantQualification> selectByMerchantId(@Param("merchantId") Integer merchantId);
 
-    @Select("SELECT * FROM `merchant_qualification` WHERE merchant_id = #{merchantId} AND qualification_type = #{type}")
-    MerchantQualification selectByMerchantIdAndType(@Param("merchantId") Integer merchantId, @Param("type") String type);
+    /**
+     * 根据商户 ID 和审核状态查询资质列表
+     *
+     * @param merchantId 商户 ID
+     * @param reviewStatus 审核状态
+     * @return 资质列表
+     */
+    @Select("SELECT * FROM `merchant_qualification` WHERE merchant_id = #{merchantId} AND review_status = #{reviewStatus}")
+    List<MerchantQualification> selectByMerchantIdAndStatus(@Param("merchantId") Integer merchantId, @Param("reviewStatus") String reviewStatus);
 
-    @Select("SELECT * FROM `merchant_qualification` WHERE status = #{status}")
-    List<MerchantQualification> selectByStatus(@Param("status") String status);
+    /**
+     * 查询过期的资质
+     *
+     * @param date 日期
+     * @return 过期资质列表
+     */
+    @Select("SELECT * FROM `merchant_qualification` WHERE expiry_date < #{date} AND is_verified = 1")
+    List<MerchantQualification> selectExpiredQualifications(@Param("date") LocalDate date);
 }

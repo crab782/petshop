@@ -42,282 +42,282 @@
 
 ## 任务 2: 后端实体层和 Mapper 层
 
-- [ ] **任务 2.1: 店铺信息 Entity**
-  - [ ] 创建 MerchantShop 实体类
-  - [ ] 创建 MerchantQualification 实体类
-  - [ ] 创建 ShopEmployee 实体类
-  - [ ] 创建 ShopPosition 实体类
-  - [ ] 创建 ShopPricing 实体类
+- [x] **任务 2.1: 店铺信息 Entity**
+  - [x] 创建 MerchantShop 实体类
+  - [x] 创建 MerchantQualification 实体类
+  - [x] 创建 ShopEmployee 实体类
+  - [x] 创建 ShopPosition 实体类
+  - [x] 创建 ShopPricing 实体类
 
-- [ ] **任务 2.2: 店铺信息 Mapper**
-  - [ ] 创建 MerchantShopMapper 接口
-  - [ ] 创建 MerchantQualificationMapper 接口
-  - [ ] 创建 ShopEmployeeMapper 接口
-  - [ ] 创建 ShopPositionMapper 接口
-  - [ ] 创建 ShopPricingMapper 接口
+- [x] **任务 2.2: 店铺信息 Mapper**
+  - [x] 创建 MerchantShopMapper 接口
+  - [x] 创建 MerchantQualificationMapper 接口
+  - [x] 创建 ShopEmployeeMapper 接口
+  - [x] 创建 ShopPositionMapper 接口
+  - [x] 创建 ShopPricingMapper 接口
 
-- [ ] **任务 2.3: 统计相关 Entity**
-  - [ ] 创建 ShopStatisticsDaily 实体类
-  - [ ] 创建 ShopStatisticsMonthly 实体类
-  - [ ] 创建 ShopDataWarning 实体类
+- [x] **任务 2.3: 统计相关 Entity**
+  - [x] 创建 ShopStatisticsDaily 实体类
+  - [x] 创建 ShopStatisticsMonthly 实体类
+  - [x] 创建 ShopDataWarning 实体类
 
-- [ ] **任务 2.4: 统计相关 Mapper**
-  - [ ] 创建 ShopStatisticsMapper 接口
-  - [ ] 创建 ShopDataWarningMapper 接口
-  - [ ] 编写统计查询 SQL
+- [x] **任务 2.4: 统计相关 Mapper**
+  - [x] 创建 ShopStatisticsMapper 接口
+  - [x] 创建 ShopDataWarningMapper 接口
+  - [x] 编写统计查询 SQL
 
 ## 任务 3: 后端 DTO 层
 
-- [ ] **任务 3.1: 店铺信息 DTO**
-  - [ ] 创建 MerchantShopDTO
-  - [ ] 创建 MerchantShopListDTO
-  - [ ] 创建 MerchantShopUpdateDTO
-  - [ ] 创建 QualificationDTO
-  - [ ] 创建 ShopStatusDTO
+- [x] **任务 3.1: 店铺信息 DTO**
+  - [x] 创建 MerchantShopDTO
+  - [x] 创建 MerchantShopListDTO
+  - [x] 创建 MerchantShopUpdateDTO
+  - [x] 创建 QualificationDTO
+  - [x] 创建 ShopStatusDTO
 
-- [ ] **任务 3.2: 人员管理 DTO**
-  - [ ] 创建 ShopEmployeeDTO
-  - [ ] 创建 ShopEmployeeListDTO
-  - [ ] 创建 ShopPositionDTO
-  - [ ] 创建 ShopAttendanceDTO
-  - [ ] 创建 ShopSalaryDTO
-  - [ ] 创建 ShopPerformanceDTO
+- [x] **任务 3.2: 人员管理 DTO**
+  - [x] 创建 ShopEmployeeDTO
+  - [x] 创建 ShopEmployeeListDTO
+  - [x] 创建 ShopPositionDTO
+  - [x] 创建 ShopAttendanceDTO
+  - [x] 创建 ShopSalaryDTO
+  - [x] 创建 ShopPerformanceDTO
 
-- [ ] **任务 3.3: 店铺设置 DTO**
-  - [ ] 创建 ShopPricingDTO
-  - [ ] 创建 ShopAppointmentRuleDTO
-  - [ ] 创建 ShopPromotionDTO
-  - [ ] 创建 ShopAnnouncementDTO
+- [x] **任务 3.3: 店铺设置 DTO**
+  - [x] 创建 ShopPricingDTO
+  - [x] 创建 ShopAppointmentRuleDTO
+  - [x] 创建 ShopPromotionDTO
+  - [x] 创建 ShopAnnouncementDTO
 
-- [ ] **任务 3.4: 统计相关 DTO**
-  - [ ] 创建 RevenueStatisticsDTO（营收统计）
-  - [ ] 创建 OrderStatisticsDTO（订单统计）
-  - [ ] 创建 UserStatisticsDTO（用户统计）
-  - [ ] 创建 ServiceStatisticsDTO（服务统计）
-  - [ ] 创建 ProductSalesStatisticsDTO（商品销量统计）
-  - [ ] 创建 DataWarningDTO（数据预警）
+- [x] **任务 3.4: 统计相关 DTO**
+  - [x] 创建 RevenueStatisticsDTO（营收统计）
+  - [x] 创建 OrderStatisticsDTO（订单统计）
+  - [x] 创建 UserStatisticsDTO（用户统计）
+  - [x] 创建 ServiceStatisticsDTO（服务统计）
+  - [x] 创建 ProductSalesStatisticsDTO（商品销量统计）
+  - [x] 创建 DataWarningDTO（数据预警）
 
 ## 任务 4: 后端 Service 层
 
-- [ ] **任务 4.1: 店铺信息服务**
-  - [ ] 创建 MerchantShopService 接口
-  - [ ] 创建 MerchantShopServiceImpl 实现类
-  - [ ] 实现店铺信息 CRUD
-  - [ ] 实现资质管理
-  - [ ] 实现图片上传
+- [x] **任务 4.1: 店铺信息服务**
+  - [x] 创建 MerchantShopService 接口
+  - [x] 创建 MerchantShopServiceImpl 实现类
+  - [x] 实现店铺信息 CRUD
+  - [x] 实现资质管理
+  - [x] 实现图片上传
 
-- [ ] **任务 4.2: 人员管理服务**
-  - [ ] 创建 ShopEmployeeService 接口
-  - [ ] 创建 ShopEmployeeServiceImpl 实现类
-  - [ ] 实现员工 CRUD
-  - [ ] 实现岗位管理
-  - [ ] 实现考勤管理
-  - [ ] 实现薪资计算
-  - [ ] 实现绩效考核
+- [x] **任务 4.2: 人员管理服务**
+  - [x] 创建 ShopEmployeeService 接口
+  - [x] 创建 ShopEmployeeServiceImpl 实现类
+  - [x] 实现员工 CRUD
+  - [x] 实现岗位管理
+  - [x] 实现考勤管理
+  - [x] 实现薪资计算
+  - [x] 实现绩效考核
 
-- [ ] **任务 4.3: 店铺设置服务**
-  - [ ] 创建 ShopSettingService 接口
-  - [ ] 创建 ShopSettingServiceImpl 实现类
-  - [ ] 实现定价管理
-  - [ ] 实现预约规则管理
-  - [ ] 实现优惠活动管理
-  - [ ] 实现公告管理
+- [x] **任务 4.3: 店铺设置服务**
+  - [x] 创建 ShopSettingService 接口
+  - [x] 创建 ShopSettingServiceImpl 实现类
+  - [x] 实现定价管理
+  - [x] 实现预约规则管理
+  - [x] 实现优惠活动管理
+  - [x] 实现公告管理
 
-- [ ] **任务 4.4: 数据统计服务**
-  - [ ] 创建 ShopStatisticsService 接口
-  - [ ] 创建 ShopStatisticsServiceImpl 实现类
-  - [ ] 实现营收统计
-  - [ ] 实现订单统计
-  - [ ] 实现用户统计
-  - [ ] 实现服务统计
-  - [ ] 实现商品销量统计
-  - [ ] 实现数据预警
+- [x] **任务 4.4: 数据统计服务**
+  - [x] 创建 ShopStatisticsService 接口
+  - [x] 创建 ShopStatisticsServiceImpl 实现类
+  - [x] 实现营收统计
+  - [x] 实现订单统计
+  - [x] 实现用户统计
+  - [x] 实现服务统计
+  - [x] 实现商品销量统计
+  - [x] 实现数据预警
 
 ## 任务 5: 后端 Controller 层
 
-- [ ] **任务 5.1: 店铺信息 Controller**
-  - [ ] 创建 MerchantShopController
-  - [ ] 实现 GET /api/merchant/shop/info（获取店铺信息）
-  - [ ] 实现 PUT /api/merchant/shop/info（更新店铺信息）
-  - [ ] 实现 POST /api/merchant/shop/qualification（上传资质）
-  - [ ] 实现 PUT /api/merchant/shop/status（更新状态）
+- [x] **任务 5.1: 店铺信息 Controller**
+  - [x] 创建 MerchantShopController
+  - [x] 实现 GET /api/merchant/shop/info（获取店铺信息）
+  - [x] 实现 PUT /api/merchant/shop/info（更新店铺信息）
+  - [x] 实现 POST /api/merchant/shop/qualification（上传资质）
+  - [x] 实现 PUT /api/merchant/shop/status（更新状态）
 
-- [ ] **任务 5.2: 人员管理 Controller**
-  - [ ] 创建 ShopEmployeeController
-  - [ ] 实现 GET /api/merchant/employees（获取员工列表）
-  - [ ] 实现 POST /api/merchant/employees（添加员工）
-  - [ ] 实现 PUT /api/merchant/employees/{id}（更新员工）
-  - [ ] 实现 DELETE /api/merchant/employees/{id}（删除员工）
-  - [ ] 实现 POST /api/merchant/employees/{id}/position（分配岗位）
-  - [ ] 实现 GET /api/merchant/attendance（获取考勤记录）
-  - [ ] 实现 GET /api/merchant/salary（获取薪资信息）
+- [x] **任务 5.2: 人员管理 Controller**
+  - [x] 创建 ShopEmployeeController
+  - [x] 实现 GET /api/merchant/employees（获取员工列表）
+  - [x] 实现 POST /api/merchant/employees（添加员工）
+  - [x] 实现 PUT /api/merchant/employees/{id}（更新员工）
+  - [x] 实现 DELETE /api/merchant/employees/{id}（删除员工）
+  - [x] 实现 POST /api/merchant/employees/{id}/position（分配岗位）
+  - [x] 实现 GET /api/merchant/attendance（获取考勤记录）
+  - [x] 实现 GET /api/merchant/salary（获取薪资信息）
 
-- [ ] **任务 5.3: 店铺设置 Controller**
-  - [ ] 创建 ShopSettingController
-  - [ ] 实现 GET /api/merchant/shop/pricing（获取定价）
-  - [ ] 实现 PUT /api/merchant/shop/pricing（更新定价）
-  - [ ] 实现 GET /api/merchant/shop/rules（获取规则）
-  - [ ] 实现 PUT /api/merchant/shop/rules（更新规则）
-  - [ ] 实现 GET /api/merchant/shop/promotions（获取优惠活动）
-  - [ ] 实现 POST /api/merchant/shop/promotions（创建优惠活动）
+- [x] **任务 5.3: 店铺设置 Controller**
+  - [x] 创建 ShopSettingController
+  - [x] 实现 GET /api/merchant/shop/pricing（获取定价）
+  - [x] 实现 PUT /api/merchant/shop/pricing（更新定价）
+  - [x] 实现 GET /api/merchant/shop/rules（获取规则）
+  - [x] 实现 PUT /api/merchant/shop/rules（更新规则）
+  - [x] 实现 GET /api/merchant/shop/promotions（获取优惠活动）
+  - [x] 实现 POST /api/merchant/shop/promotions（创建优惠活动）
 
-- [ ] **任务 5.4: 数据统计 Controller**
-  - [ ] 创建 ShopStatisticsController
-  - [ ] 实现 GET /api/merchant/statistics/revenue（获取营收统计）
-  - [ ] 实现 GET /api/merchant/statistics/orders（获取订单统计）
-  - [ ] 实现 GET /api/merchant/statistics/users（获取用户统计）
-  - [ ] 实现 GET /api/merchant/statistics/services（获取服务统计）
-  - [ ] 实现 GET /api/merchant/statistics/products（获取商品统计）
-  - [ ] 实现 GET /api/merchant/statistics/warnings（获取预警信息）
-  - [ ] 实现 GET /api/merchant/statistics/export（导出数据）
+- [x] **任务 5.4: 数据统计 Controller**
+  - [x] 创建 ShopStatisticsController
+  - [x] 实现 GET /api/merchant/statistics/revenue（获取营收统计）
+  - [x] 实现 GET /api/merchant/statistics/orders（获取订单统计）
+  - [x] 实现 GET /api/merchant/statistics/users（获取用户统计）
+  - [x] 实现 GET /api/merchant/statistics/services（获取服务统计）
+  - [x] 实现 GET /api/merchant/statistics/products（获取商品统计）
+  - [x] 实现 GET /api/merchant/statistics/warnings（获取预警信息）
+  - [x] 实现 GET /api/merchant/statistics/export（导出数据）
 
 ## 任务 6: 前端店铺信息管理页面
 
-- [ ] **任务 6.1: 店铺信息页面**
-  - [ ] 创建 merchant/shop-info/index.vue
-  - [ ] 实现店铺基本信息表单
-  - [ ] 实现营业时间设置组件
-  - [ ] 实现联系方式编辑
-  - [ ] 实现地图位置标注
+- [x] **任务 6.1: 店铺信息页面**
+  - [x] 创建 merchant/shop-info/index.vue
+  - [x] 实现店铺基本信息表单
+  - [x] 实现营业时间设置组件
+  - [x] 实现联系方式编辑
+  - [x] 实现地图位置标注
 
-- [ ] **任务 6.2: 资质管理页面**
-  - [ ] 创建 merchant/shop-info/qualification.vue
-  - [ ] 实现营业执照上传
-  - [ ] 实现资质认证管理
-  - [ ] 实现图片预览和裁剪
+- [x] **任务 6.2: 资质管理页面**
+  - [x] 创建 merchant/shop-info/qualification.vue
+  - [x] 实现营业执照上传
+  - [x] 实现资质认证管理
+  - [x] 实现图片预览和裁剪
 
-- [ ] **任务 6.3: 店铺状态管理**
-  - [ ] 创建 merchant/shop-info/status.vue
-  - [ ] 实现营业/休息/暂停状态切换
-  - [ ] 实现状态说明设置
-  - [ ] 实现自动状态切换
+- [x] **任务 6.3: 店铺状态管理**
+  - [x] 创建 merchant/shop-info/status.vue
+  - [x] 实现营业/休息/暂停状态切换
+  - [x] 实现状态说明设置
+  - [x] 实现自动状态切换
 
 ## 任务 7: 前端人员管理页面
 
-- [ ] **任务 6.4: 员工列表页面**
-  - [ ] 创建 merchant/staff/index.vue
-  - [ ] 实现员工表格展示
-  - [ ] 实现员工搜索和筛选
-  - [ ] 实现员工状态管理
+- [x] **任务 6.4: 员工列表页面**
+  - [x] 创建 merchant/staff/index.vue
+  - [x] 实现员工表格展示
+  - [x] 实现员工搜索和筛选
+  - [x] 实现员工状态管理
 
-- [ ] **任务 6.5: 员工详情页面**
-  - [ ] 创建 merchant/staff/detail.vue
-  - [ ] 实现员工信息编辑
-  - [ ] 实现岗位分配
-  - [ ] 实现权限设置
+- [x] **任务 6.5: 员工详情页面**
+  - [x] 创建 merchant/staff/detail.vue
+  - [x] 实现员工信息编辑
+  - [x] 实现岗位分配
+  - [x] 实现权限设置
 
-- [ ] **任务 6.6: 考勤管理页面**
-  - [ ] 创建 merchant/staff/attendance.vue
-  - [ ] 实现考勤记录展示
-  - [ ] 实现请假管理
-  - [ ] 实现排班管理
+- [x] **任务 6.6: 考勤管理页面**
+  - [x] 创建 merchant/staff/attendance.vue
+  - [x] 实现考勤记录展示
+  - [x] 实现请假管理
+  - [x] 实现排班管理
 
-- [ ] **任务 6.7: 薪资绩效页面**
-  - [ ] 创建 merchant/staff/salary.vue
-  - [ ] 实现薪资计算和发放
-  - [ ] 实现绩效考核
-  - [ ] 实现绩效报表
+- [x] **任务 6.7: 薪资绩效页面**
+  - [x] 创建 merchant/staff/salary.vue
+  - [x] 实现薪资计算和发放
+  - [x] 实现绩效考核
+  - [x] 实现绩效报表
 
 ## 任务 8: 前端店铺设置页面
 
-- [ ] **任务 8.1: 定价设置页面**
-  - [ ] 创建 merchant/settings/pricing.vue
-  - [ ] 实现服务定价设置
-  - [ ] 实现商品定价设置
-  - [ ] 实现会员价格设置
+- [x] **任务 8.1: 定价设置页面**
+  - [x] 创建 merchant/settings/pricing.vue
+  - [x] 实现服务定价设置
+  - [x] 实现商品定价设置
+  - [x] 实现会员价格设置
 
-- [ ] **任务 8.2: 规则设置页面**
-  - [ ] 创建 merchant/settings/rules.vue
-  - [ ] 实现预约规则设置
-  - [ ] 实现排队规则设置
-  - [ ] 实现取消规则设置
+- [x] **任务 8.2: 规则设置页面**
+  - [x] 创建 merchant/settings/rules.vue
+  - [x] 实现预约规则设置
+  - [x] 实现排队规则设置
+  - [x] 实现取消规则设置
 
-- [ ] **任务 8.3: 优惠活动页面**
-  - [ ] 创建 merchant/settings/promotions.vue
-  - [ ] 实现优惠活动列表
-  - [ ] 实现活动创建和编辑
-  - [ ] 实现活动状态管理
+- [x] **任务 8.3: 优惠活动页面**
+  - [x] 创建 merchant/settings/promotions.vue
+  - [x] 实现优惠活动列表
+  - [x] 实现活动创建和编辑
+  - [x] 实现活动状态管理
 
-- [ ] **任务 8.4: 公告和消息页面**
-  - [ ] 创建 merchant/settings/announcements.vue
-  - [ ] 实现店铺公告管理
-  - [ ] 实现消息推送设置
-  - [ ] 实现评价管理和回复
+- [x] **任务 8.4: 公告和消息页面**
+  - [x] 创建 merchant/settings/announcements.vue
+  - [x] 实现店铺公告管理
+  - [x] 实现消息推送设置
+  - [x] 实现评价管理和回复
 
 ## 任务 9: 前端数据统计页面
 
-- [ ] **任务 9.1: 营收统计页面**
-  - [ ] 创建 merchant/statistics/revenue.vue
-  - [ ] 实现营收概览卡片
-  - [ ] 实现营收趋势图表（ECharts）
-  - [ ] 实现营收构成饼图
-  - [ ] 实现数据导出功能
+- [x] **任务 9.1: 营收统计页面**
+  - [x] 创建 merchant/statistics/revenue.vue
+  - [x] 实现营收概览卡片
+  - [x] 实现营收趋势图表（ECharts）
+  - [x] 实现营收构成饼图
+  - [x] 实现数据导出功能
 
-- [ ] **任务 9.2: 订单统计页面**
-  - [ ] 创建 merchant/statistics/orders.vue
-  - [ ] 实现订单概览
-  - [ ] 实现订单趋势图表
-  - [ ] 实现订单类型分析
+- [x] **任务 9.2: 订单统计页面**
+  - [x] 创建 merchant/statistics/orders.vue
+  - [x] 实现订单概览
+  - [x] 实现订单趋势图表
+  - [x] 实现订单类型分析
 
-- [ ] **任务 9.3: 用户统计页面**
-  - [ ] 创建 merchant/statistics/users.vue
-  - [ ] 实现用户增长图表
-  - [ ] 实现用户画像分析
-  - [ ] 实现活跃度统计
+- [x] **任务 9.3: 用户统计页面**
+  - [x] 创建 merchant/statistics/users.vue
+  - [x] 实现用户增长图表
+  - [x] 实现用户画像分析
+  - [x] 实现活跃度统计
 
-- [ ] **任务 9.4: 服务统计页面**
-  - [ ] 创建 merchant/statistics/services.vue
-  - [ ] 实现服务项目统计
-  - [ ] 实现技师工作量统计
-  - [ ] 实现服务满意度统计
+- [x] **任务 9.4: 服务统计页面**
+  - [x] 创建 merchant/statistics/services.vue
+  - [x] 实现服务项目统计
+  - [x] 实现技师工作量统计
+  - [x] 实现服务满意度统计
 
-- [ ] **任务 9.5: 商品统计页面**
-  - [ ] 创建 merchant/statistics/products.vue
-  - [ ] 实现商品销量排行
-  - [ ] 实现库存预警
-  - [ ] 实现利润分析
+- [x] **任务 9.5: 商品统计页面**
+  - [x] 创建 merchant/statistics/products.vue
+  - [x] 实现商品销量排行
+  - [x] 实现库存预警
+  - [x] 实现利润分析
 
-- [ ] **任务 9.6: 数据预警页面**
-  - [ ] 创建 merchant/statistics/warnings.vue
-  - [ ] 实现预警信息列表
-  - [ ] 实现预警级别展示
-  - [ ] 实现预警处理
+- [x] **任务 9.6: 数据预警页面**
+  - [x] 创建 merchant/statistics/warnings.vue
+  - [x] 实现预警信息列表
+  - [x] 实现预警级别展示
+  - [x] 实现预警处理
 
 ## 任务 10: 公共组件和工具
 
-- [ ] **任务 10.1: 图片上传组件**
-  - [ ] 创建 ImageUpload 组件（支持裁剪）
-  - [ ] 创建 ImageCrop 组件
-  - [ ] 创建 ImagePreview 组件
+- [x] **任务 10.1: 图片上传组件**
+  - [x] 创建 ImageUpload 组件（支持裁剪）
+  - [x] 创建 ImageCrop 组件
+  - [x] 创建 ImagePreview 组件
 
-- [ ] **任务 10.2: 统计图表组件**
-  - [ ] 创建 RevenueChart 组件
-  - [ ] 创建 TrendChart 组件
-  - [ ] 创建 PieChart 组件
-  - [ ] 创建 BarChart 组件
+- [x] **任务 10.2: 统计图表组件**
+  - [x] 创建 RevenueChart 组件
+  - [x] 创建 TrendChart 组件
+  - [x] 创建 PieChart 组件
+  - [x] 创建 BarChart 组件
 
-- [ ] **任务 10.3: 数据导出工具**
-  - [ ] 实现 Excel 导出功能
-  - [ ] 实现 PDF 导出功能
-  - [ ] 实现 CSV 导出功能
+- [x] **任务 10.3: 数据导出工具**
+  - [x] 实现 Excel 导出功能
+  - [x] 实现 PDF 导出功能
+  - [x] 实现 CSV 导出功能
 
-- [ ] **任务 10.4: API 调用模块**
-  - [ ] 创建 src/api/merchant/shop.ts
-  - [ ] 创建 src/api/merchant/staff.ts
-  - [ ] 创建 src/api/merchant/settings.ts
-  - [ ] 创建 src/api/merchant/statistics.ts
+- [x] **任务 10.4: API 调用模块**
+  - [x] 创建 src/api/merchant/shop.ts
+  - [x] 创建 src/api/merchant/staff.ts
+  - [x] 创建 src/api/merchant/settings.ts
+  - [x] 创建 src/api/merchant/statistics.ts
 
 ## 任务 11: 路由和菜单配置
 
-- [ ] **任务 11.1: 路由配置**
-  - [ ] 在 router/index.ts 中添加店铺管理路由
-  - [ ] 配置路由元信息（权限、标题）
-  - [ ] 配置路由懒加载
+- [x] **任务 11.1: 路由配置**
+  - [x] 在 router/index.ts 中添加店铺管理路由
+  - [x] 配置路由元信息（权限、标题）
+  - [x] 配置路由懒加载
 
-- [ ] **任务 11.2: 菜单配置**
-  - [ ] 在商家端菜单中添加店铺管理一级菜单
-  - [ ] 添加子菜单项（信息管理、人员管理、设置、统计）
-  - [ ] 配置菜单权限
+- [x] **任务 11.2: 菜单配置**
+  - [x] 在商家端菜单中添加店铺管理一级菜单
+  - [x] 添加子菜单项（信息管理、人员管理、设置、统计）
+  - [x] 配置菜单权限
 
 ## 任务 12: 测试和优化
 

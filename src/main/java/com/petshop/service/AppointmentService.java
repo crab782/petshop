@@ -932,4 +932,10 @@ public class AppointmentService {
                 return "";
         }
     }
+    
+    public List<Appointment> findAll() {
+        LambdaQueryWrapper<Appointment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByDesc(Appointment::getCreatedAt);
+        return appointmentMapper.selectList(wrapper);
+    }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid as GridIcon, Location, Temperature, DocumentCopy, Coin } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid as GridIcon, Location, Temperature, DocumentCopy, Coin, Shop } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -23,7 +23,17 @@ const { loading, error, execute: fetchMerchantInfo } = useAsync(getMerchantInfo)
 // 静态菜单数据，避免每次渲染重新创建
 const menuItems = [
   { key: '/merchant/home', icon: HomeFilled, label: '后台首页' },
-  { key: '/merchant/shop/edit', icon: ShoppingBag, label: '店铺管理' },
+  { 
+    key: '/merchant/shop', 
+    icon: Shop, 
+    label: '店铺管理',
+    children: [
+      { key: '/merchant/shop/info', label: '店铺信息' },
+      { key: '/merchant/shop/staff', label: '人员管理' },
+      { key: '/merchant/shop/settings', label: '店铺设置' },
+      { key: '/merchant/shop/statistics', label: '数据统计' }
+    ]
+  },
   { key: '/merchant/appointments', icon: Calendar, label: '预约订单列表' },
   { key: '/merchant/services', icon: Grid, label: '服务管理' },
   { key: '/merchant/medical-record', icon: Notebook, label: '病历管理' },
@@ -32,7 +42,6 @@ const menuItems = [
   { key: '/merchant/products', icon: Goods, label: '商品管理' },
   { key: '/merchant/product-orders', icon: Document, label: '商品订单' },
   { key: '/merchant/categories', icon: FolderOpened, label: '分类管理' },
-  { key: '/merchant/shop/settings', icon: Setting, label: '店铺设置' },
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
   { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' },
   {
@@ -410,6 +419,22 @@ onUnmounted(() => {
             <el-icon><component :is="item.icon" /></el-icon>
             <template #title>{{ item.label }}</template>
           </el-menu-item>
+          
+          <!-- 店铺管理主菜单 -->
+          <el-sub-menu index="/merchant/shop">
+            <template #title>
+              <el-icon><Shop /></el-icon>
+              <span>店铺管理</span>
+            </template>
+            <el-menu-item
+              v-for="item in menuItems.find(m => m.key === '/merchant/shop')?.children"
+              :key="item.key"
+              :index="item.key"
+            >
+              <el-icon><Document /></el-icon>
+              <template #title>{{ item.label }}</template>
+            </el-menu-item>
+          </el-sub-menu>
           
           <!-- HIS 系统主菜单 -->
           <el-sub-menu index="/merchant/his">

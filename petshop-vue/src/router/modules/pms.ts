@@ -176,6 +176,15 @@ const PMSRoutes: RouteRecordRaw[] = [
               title: '服务异常',
               requiresAuth: true
             }
+          },
+          {
+            path: 'process-monitor',
+            name: 'pms-service-process-monitor',
+            component: () => import('@/views/merchant/pms/service-process-monitor/index.vue'),
+            meta: {
+              title: '服务过程监控',
+              requiresAuth: true
+            }
           }
         ]
       },
@@ -209,16 +218,25 @@ const PMSRoutes: RouteRecordRaw[] = [
           {
             path: 'schedule',
             name: 'pms-technicians-schedule',
-            component: () => import('@/views/merchant/pms/technicians/schedule.vue'),
+            component: () => import('@/views/merchant/pms/technicians/schedule/index.vue'),
             meta: {
               title: '排班管理',
               requiresAuth: true
             }
           },
           {
+            path: 'schedule/stats',
+            name: 'pms-technicians-schedule-stats',
+            component: () => import('@/views/merchant/pms/technicians/schedule/stats.vue'),
+            meta: {
+              title: '排班统计',
+              requiresAuth: true
+            }
+          },
+          {
             path: 'leave',
             name: 'pms-technicians-leave',
-            component: () => import('@/views/merchant/pms/technicians/leave.vue'),
+            component: () => import('@/views/merchant/pms/technicians/leave/index.vue'),
             meta: {
               title: '请假管理',
               requiresAuth: true
@@ -239,6 +257,62 @@ const PMSRoutes: RouteRecordRaw[] = [
             component: () => import('@/views/merchant/pms/technicians/commission.vue'),
             meta: {
               title: '佣金管理',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'staff',
+        name: 'pms-staff',
+        redirect: '/merchant/pms/staff',
+        meta: {
+          title: '人员管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: '',
+            name: 'pms-staff-list',
+            component: () => import('@/views/merchant/staff/index.vue'),
+            meta: {
+              title: '员工列表',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'edit',
+            name: 'pms-staff-edit',
+            component: () => import('@/views/merchant/staff/edit.vue'),
+            meta: {
+              title: '员工编辑',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'detail',
+            name: 'pms-staff-detail',
+            component: () => import('@/views/merchant/staff/detail.vue'),
+            meta: {
+              title: '员工详情',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'attendance',
+            name: 'pms-staff-attendance',
+            component: () => import('@/views/merchant/staff/attendance.vue'),
+            meta: {
+              title: '考勤管理',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'salary',
+            name: 'pms-staff-salary',
+            component: () => import('@/views/merchant/staff/salary.vue'),
+            meta: {
+              title: '薪资绩效',
               requiresAuth: true
             }
           }

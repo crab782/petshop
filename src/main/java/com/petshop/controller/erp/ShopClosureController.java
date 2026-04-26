@@ -129,4 +129,92 @@ public class ShopClosureController {
     public ApiResponse<Map<String, Object>> getStatistics() {
         return shopClosureService.getClosureStatistics();
     }
+
+    /**
+     * 查询店铺关闭历史
+     */
+    @GetMapping("/shop/{shopId}/history")
+    @Operation(summary = "查询店铺关闭历史", description = "获取指定店铺的所有关闭记录")
+    public ApiResponse<List<ShopClosure>> getShopClosureHistory(
+            @Parameter(description = "店铺 ID") @PathVariable Long shopId) {
+        return shopClosureService.getShopClosureHistory(shopId);
+    }
+
+    /**
+     * 查询正在关闭中的店铺
+     */
+    @GetMapping("/closing")
+    @Operation(summary = "查询正在关闭中的店铺", description = "获取所有正在关闭流程中的店铺")
+    public ApiResponse<List<ShopClosure>> getClosingShops() {
+        return shopClosureService.getClosingShops();
+    }
+
+    /**
+     * 申请关店
+     */
+    @PostMapping("/apply")
+    @Operation(summary = "申请关店", description = "商家主动申请关店")
+    public ApiResponse<String> applyClosure(
+            @Parameter(description = "店铺 ID") @RequestParam Long shopId,
+            @Parameter(description = "关闭原因") @RequestParam String reason,
+            @Parameter(description = "关闭类型：1-主动关店，2-违规关店，3-申请关店") @RequestParam Integer type,
+            @Parameter(description = "预计关闭天数") @RequestParam(required = false) Integer days) {
+        return shopClosureService.applyClosure(shopId, reason, type, days);
+    }
+
+    /**
+     * 审批关店申请
+     */
+    @PutMapping("/{id}/audit")
+    @Operation(summary = "审批关店申请", description = "平台管理员审批关店申请")
+    public ApiResponse<String> approveClosure(
+            @Parameter(description = "关闭申请 ID") @PathVariable Long id,
+            @Parameter(description = "是否批准") @RequestParam Boolean approved,
+            @Parameter(description = "审批意见") @RequestParam String opinion) {
+        return shopClosureService.approveClosure(id, approved, opinion);
+    }
+
+    /**
+     * 重新开店
+     */
+    @PutMapping("/shop/{shopId}/reopen")
+    @Operation(summary = "重新开店", description = "允许已关闭的店铺重新营业")
+    public ApiResponse<String> reopenShop(
+            @Parameter(description = "店铺 ID") @PathVariable Long shopId,
+            @Parameter(description = "开店原因") @RequestParam String reason) {
+        return shopClosureService.reopenShop(shopId, reason);
+    }
+
+    /**
+     * 强制关店
+     */
+    @PostMapping("/force-close")
+    @Operation(summary = "强制关店", description = "平台强制关闭违规店铺")
+    public ApiResponse<String> forceCloseShop(
+            @Parameter(description = "店铺 ID") @RequestParam Long shopId,
+            @Parameter(description = "强制关店原因") @RequestParam String reason,
+            @Parameter(description = "封禁天数（0 为永久）") @RequestParam(defaultValue = "0") Integer banDays) {
+        return shopClosureService.forceCloseShop(shopId, reason, banDays);
+    }
+
+    /**
+     * 取消关店申请
+     */
+    @PutMapping("/{id}/cancel")
+    @Operation(summary = "取消关店申请", description = "商家取消关店申请")
+    public ApiResponse<String> cancelClosure(
+            @Parameter(description = "关闭申请 ID") @PathVariable Long id) {
+        return shopClosureService.cancelClosure(id);
+    }
+
+    /**
+     * 导出关闭记录
+     */
+    @GetMapping("/export")
+    @Operation(summary = "导出关闭记录", description = "导出店铺关闭记录为 Excel")
+    public ApiResponse<List<Map<String, Object>>> exportClosureRecords(
+            @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        return shopClosureService.exportClosureRecords(startDate, endDate);
+    }
 }

@@ -142,6 +142,104 @@ public class PmsTechnicianScheduleServiceImpl implements PmsTechnicianScheduleSe
         return false;
     }
 
+    @Override
+    public TechnicianScheduleStatsDTO getStatistics(Integer merchantId, LocalDate startDate, LocalDate endDate) {
+        log.info("获取排班统计：merchantId={}, startDate={}, endDate={}", merchantId, startDate, endDate);
+
+        List<PmsTechnicianSchedule> schedules = scheduleMapper.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PmsTechnicianSchedule>()
+                .eq(PmsTechnicianSchedule::getMerchantId, merchantId)
+                .ge(PmsTechnicianSchedule::getWorkDate, startDate)
+                .le(PmsTechnicianSchedule::getWorkDate, endDate)
+                .in(PmsTechnicianSchedule::getStatus, "scheduled", "working", "completed")
+        );
+
+        TechnicianScheduleStatsDTO stats = new TechnicianScheduleStatsDTO();
+        
+        Integer totalSchedules = schedules.size();
+        BigDecimal totalWorkHours = schedules.stream()
+                .map(PmsTechnicianSchedule::getWorkHours)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal avgWorkHours = totalSchedules > 0 
+                ? totalWorkHours.divide(BigDecimal.valueOf(totalSchedules), 1, BigDecimal.ROUND_HALF_UP)
+                : BigDecimal.ZERO;
+        
+        Set<Integer> uniqueTechnicians = schedules.stream()
+                .map(PmsTechnicianSchedule::getTechnicianId)
+                .collect(Collectors.toSet());
+        
+        long totalDays = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        BigDecimal maxPossibleHours = BigDecimal.valueOf(uniqueTechnicians.size())
+                .multiply(BigDecimal.valueOf(totalDays))
+                .multiply(BigDecimal.valueOf(8));
+        
+        BigDecimal utilizationRate = maxPossibleHours.compareTo(BigDecimal.ZERO) > 0
+                ? totalWorkHours.multiply(BigDecimal.valueOf(100))
+                        .divide(maxPossibleHours, 1, BigDecimal.ROUND_HALF_UP)
+                : BigDecimal.ZERO;
+        
+        stats.setTotalSchedules(totalSchedules);
+        stats.setTotalWorkHours(totalWorkHours);
+        stats.setAvgWorkHours(avgWorkHours);
+        stats.setUtilizationRate(utilizationRate);
+        
+        Map<LocalDate, List<PmsTechnicianSchedule>> byDateMap = schedules.stream()
+                .collect(Collectors.groupingBy(PmsTechnicianSchedule::getWorkDate));
+        
+        List<TechnicianScheduleByDateDTO> byDateList = byDateMap.entrySet().stream()
+                .map(entry -> {
+                    TechnicianScheduleByDateDTO dto = new TechnicianScheduleByDateDTO();
+                    dto.setDate(entry.getKey());
+                    dto.setTotalSchedules(entry.getValue().size());
+                    dto.setTotalWorkHours(entry.getValue().stream()
+                            .map(PmsTechnicianSchedule::getWorkHours)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add));
+                    dto.setTechnicianCount((int) entry.getValue().stream()
+                            .map(PmsTechnicianSchedule::getTechnicianId)
+                            .distinct().count());
+                    return dto;
+                })
+                .sorted(Comparator.comparing(TechnicianScheduleByDateDTO::getDate))
+                .collect(Collectors.toList());
+        
+        stats.setByDate(byDateList.toArray(new TechnicianScheduleByDateDTO[0]));
+        
+        Map<Integer, List<PmsTechnicianSchedule>> byTechnicianMap = schedules.stream()
+                .collect(Collectors.groupingBy(PmsTechnicianSchedule::getTechnicianId));
+        
+        List<TechnicianScheduleByTechnicianDTO> byTechnicianList = byTechnicianMap.entrySet().stream()
+                .map(entry -> {
+                    TechnicianScheduleByTechnicianDTO dto = new TechnicianScheduleByTechnicianDTO();
+                    dto.setTechnicianId(entry.getKey());
+                    
+                    PmsTechnician technician = technicianMapper.selectById(entry.getKey());
+                    dto.setTechnicianName(technician != null ? technician.getName() : "Unknown");
+                    
+                    dto.setTotalSchedules(entry.getValue().size());
+                    dto.setTotalWorkHours(entry.getValue().stream()
+                            .map(PmsTechnicianSchedule::getWorkHours)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add));
+                    
+                    dto.setAvgWorkHours(entry.getValue().size() > 0
+                            ? dto.getTotalWorkHours().divide(BigDecimal.valueOf(entry.getValue().size()), 1, BigDecimal.ROUND_HALF_UP)
+                            : BigDecimal.ZERO);
+                    
+                    BigDecimal techMaxHours = BigDecimal.valueOf(totalDays).multiply(BigDecimal.valueOf(8));
+                    dto.setUtilizationRate(techMaxHours.compareTo(BigDecimal.ZERO) > 0
+                            ? dto.getTotalWorkHours().multiply(BigDecimal.valueOf(100))
+                                    .divide(techMaxHours, 1, BigDecimal.ROUND_HALF_UP)
+                            : BigDecimal.ZERO);
+                    
+                    return dto;
+                })
+                .collect(Collectors.toList());
+        
+        stats.setByTechnician(byTechnicianList.toArray(new TechnicianScheduleByTechnicianDTO[0]));
+        
+        return stats;
+    }
+
     private TechnicianScheduleDTO convertToDTO(PmsTechnicianSchedule schedule) {
         TechnicianScheduleDTO dto = new TechnicianScheduleDTO();
         dto.setId(schedule.getId());

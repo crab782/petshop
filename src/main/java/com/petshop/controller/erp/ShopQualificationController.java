@@ -10,7 +10,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -105,9 +107,78 @@ public class ShopQualificationController {
      * 查询即将过期的资质
      */
     @GetMapping("/expiring")
-    @Operation(summary = "查询即将过期的资质", description = "获取 30 天内即将过期的店铺资质")
-    public ApiResponse<Page<ShopQualification>> getExpiringQualifications(
+    @Operation(summary = "查询即将过期的资质", description = "获取指定天数内即将过期的店铺资质")
+    public ApiResponse<List<ShopQualification>> getExpiringQualifications(
             @Parameter(description = "天数") @RequestParam(defaultValue = "30") Integer days) {
         return shopQualificationService.getExpiringQualifications(days);
+    }
+
+    /**
+     * 查询店铺的资质列表
+     */
+    @GetMapping("/shop/{shopId}")
+    @Operation(summary = "查询店铺的资质列表", description = "获取指定店铺的所有资质")
+    public ApiResponse<List<ShopQualification>> getShopQualifications(
+            @Parameter(description = "店铺 ID") @PathVariable Long shopId) {
+        return shopQualificationService.getShopQualifications(shopId);
+    }
+
+    /**
+     * 上传资质图片
+     */
+    @PostMapping("/upload")
+    @Operation(summary = "上传资质图片", description = "上传资质证书图片")
+    public ApiResponse<Map<String, String>> uploadImage(
+            @Parameter(description = "资质图片文件") @RequestParam("file") MultipartFile file) {
+        return shopQualificationService.uploadQualificationImage(file);
+    }
+
+    /**
+     * 批量删除资质
+     */
+    @DeleteMapping("/batch")
+    @Operation(summary = "批量删除资质", description = "批量删除指定的店铺资质")
+    public ApiResponse<String> batchDelete(
+            @Parameter(description = "资质 ID 列表") @RequestParam List<Long> ids) {
+        return shopQualificationService.batchDelete(ids);
+    }
+
+    /**
+     * 统计资质数据
+     */
+    @GetMapping("/statistics")
+    @Operation(summary = "统计资质数据", description = "统计店铺资质的数量、状态分布等")
+    public ApiResponse<Map<String, Object>> getStatistics(
+            @Parameter(description = "店铺 ID") @RequestParam(required = false) Long shopId) {
+        return shopQualificationService.getStatistics(shopId);
+    }
+
+    /**
+     * 查询已过期的资质
+     */
+    @GetMapping("/expired")
+    @Operation(summary = "查询已过期的资质", description = "获取所有已过期的店铺资质")
+    public ApiResponse<List<ShopQualification>> getExpiredQualifications() {
+        return shopQualificationService.getExpiredQualifications();
+    }
+
+    /**
+     * 更新资质状态
+     */
+    @PutMapping("/{id}/status")
+    @Operation(summary = "更新资质状态", description = "手动更新资质状态")
+    public ApiResponse<String> updateStatus(
+            @Parameter(description = "资质 ID") @PathVariable Long id,
+            @Parameter(description = "状态：0-无效，1-有效，2-过期") @RequestParam Integer status) {
+        return shopQualificationService.updateStatus(id, status);
+    }
+
+    /**
+     * 查询待审核的资质
+     */
+    @GetMapping("/pending")
+    @Operation(summary = "查询待审核的资质", description = "获取所有待审核的店铺资质")
+    public ApiResponse<List<ShopQualification>> getPendingQualifications() {
+        return shopQualificationService.getPendingQualifications();
     }
 }

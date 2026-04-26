@@ -343,4 +343,10 @@ public class ReviewService {
         
         return reviewMapper.selectPage(mpPage, wrapper);
     }
+    
+    public List<Review> findAll() {
+        LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByDesc(Review::getCreatedAt);
+        return reviewMapper.selectList(wrapper);
+    }
 }

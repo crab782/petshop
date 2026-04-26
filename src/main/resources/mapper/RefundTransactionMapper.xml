@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.RefundTransactionMapper">
+
+    <resultMap id="RefundTransactionMap" type="com.petshop.entity.RefundTransaction">
+        <id column="id" property="id"/>
+        <result column="refund_id" property="refundId"/>
+        <result column="refund_no" property="refundNo"/>
+        <result column="transaction_id" property="transactionId"/>
+        <result column="refund_amount" property="refundAmount"/>
+        <result column="status" property="status"/>
+        <result column="refund_method" property="refundMethod"/>
+        <result column="original_payment_method" property="originalPaymentMethod"/>
+        <result column="failure_reason" property="failureReason"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="escrow_transaction_id" property="escrowTransactionId"/>
+        <result column="refund_proof" property="refundProof"/>
+        <result column="refunded_at" property="refundedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="selectRefundTransactionVo">
+        SELECT id, refund_id, refund_no, transaction_id, refund_amount, status, refund_method, 
+               original_payment_method, failure_reason, retry_count, escrow_transaction_id, 
+               refund_proof, refunded_at, created_at, updated_at
+        FROM refund_transaction
+    </sql>
+
+    <select id="selectByRefundId" resultMap="RefundTransactionMap">
+        <include refid="selectRefundTransactionVo"/>
+        WHERE refund_id = #{refundId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="RefundTransactionMap">
+        <include refid="selectRefundTransactionVo"/>
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByStatus" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM refund_transaction WHERE status = #{status}
+    </select>
+
+</mapper>

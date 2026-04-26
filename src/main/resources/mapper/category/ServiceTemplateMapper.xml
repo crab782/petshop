@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.category.ServiceTemplateMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.category.ServiceTemplate">
+        <id column="id" property="id"/>
+        <result column="template_name" property="templateName"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="description" property="description"/>
+        <result column="base_price" property="basePrice"/>
+        <result column="base_duration" property="baseDuration"/>
+        <result column="template_type" property="templateType"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByCategoryId" resultMap="BaseResultMap">
+        SELECT * FROM service_template 
+        WHERE category_id = #{categoryId}
+        AND status = 'enabled'
+        ORDER BY created_at DESC
+    </select>
+</mapper>

@@ -7,24 +7,26 @@ import com.petshop.service.operations.ServiceDisputeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 服务纠纷管理 Controller
+ * 提供纠纷处理的全流程管理：分配、审核、协调、仲裁、商家回应等
  */
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/admin/operations/service-dispute")
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "服务纠纷管理", description = "服务纠纷处理、仲裁管理")
 public class ServiceDisputeController {
 
-    @Autowired
-    private ServiceDisputeService serviceDisputeService;
+    private final ServiceDisputeService serviceDisputeService;
 
     /**
      * 分页查询服务纠纷列表
@@ -157,5 +159,131 @@ public class ServiceDisputeController {
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "商家 ID") @RequestParam(required = false) Long merchantId) {
         return serviceDisputeService.getDisputeStatistics(merchantId);
+    }
+
+    /**
+     * 分配处理人
+     */
+    @PutMapping("/{id}/assign")
+    @Operation(summary = "分配处理人", description = "为纠纷分配客服或仲裁员处理")
+    public ApiResponse<String> assignHandler(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "处理人 ID") @RequestParam Long handlerId,
+            @Parameter(description = "处理人姓名") @RequestParam String handlerName,
+            @Parameter(description = "处理人类型：1-客服，2-仲裁员") @RequestParam Integer handlerType) {
+        return serviceDisputeService.assignHandler(id, handlerId, handlerName, handlerType);
+    }
+
+    /**
+     * 审核纠纷
+     */
+    @PutMapping("/{id}/audit")
+    @Operation(summary = "审核纠纷", description = "平台管理员审核纠纷申请")
+    public ApiResponse<String> auditDispute(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "审核人 ID") @RequestParam Long auditorId,
+            @Parameter(description = "审核结果：1-通过，2-驳回") @RequestParam Integer auditResult,
+            @Parameter(description = "审核意见") @RequestParam String auditOpinion) {
+        return serviceDisputeService.auditDispute(id, auditorId, auditResult, auditOpinion);
+    }
+
+    /**
+     * 协调纠纷
+     */
+    @PutMapping("/{id}/mediate")
+    @Operation(summary = "协调纠纷", description = "平台客服协调双方的纠纷")
+    public ApiResponse<String> mediateDispute(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "处理人 ID") @RequestParam Long handlerId,
+            @Parameter(description = "协调结果：1-协商成功，2-协商失败") @RequestParam Integer mediationResult,
+            @Parameter(description = "协调意见") @RequestParam String mediationOpinion,
+            @Parameter(description = "退款金额") @RequestParam(required = false) BigDecimal refundAmount) {
+        return serviceDisputeService.mediateDispute(id, handlerId, mediationResult, mediationOpinion, refundAmount);
+    }
+
+    /**
+     * 仲裁纠纷
+     */
+    @PutMapping("/{id}/arbitrate")
+    @Operation(summary = "仲裁纠纷", description = "平台仲裁员对纠纷进行最终仲裁")
+    public ApiResponse<String> arbitrateDispute(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "仲裁员 ID") @RequestParam Long arbitratorId,
+            @Parameter(description = "仲裁结果：1-支持用户，2-支持商家，3-部分支持") @RequestParam Integer arbitrationResult,
+            @Parameter(description = "仲裁意见") @RequestParam String arbitrationOpinion,
+            @Parameter(description = "退款金额") @RequestParam(required = false) BigDecimal refundAmount,
+            @Parameter(description = "赔偿金额") @RequestParam(required = false) BigDecimal compensationAmount) {
+        return serviceDisputeService.arbitrateDispute(id, arbitratorId, arbitrationResult, arbitrationOpinion, refundAmount, compensationAmount);
+    }
+
+    /**
+     * 商家回应纠纷
+     */
+    @PutMapping("/{id}/merchant-response")
+    @Operation(summary = "商家回应纠纷", description = "商家对用户的纠纷申请进行回应")
+    public ApiResponse<String> merchantResponse(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "商家 ID") @RequestParam Long merchantId,
+            @Parameter(description = "回应内容") @RequestParam String response,
+            @Parameter(description = "回应附件（JSON 数组）") @RequestParam(required = false) String responseAttachments) {
+        return serviceDisputeService.merchantResponse(id, merchantId, response, responseAttachments);
+    }
+
+    /**
+     * 用户确认处理结果
+     */
+    @PutMapping("/{id}/confirm")
+    @Operation(summary = "用户确认处理结果", description = "用户对纠纷处理结果进行确认和评分")
+    public ApiResponse<String> confirmResult(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "用户 ID") @RequestParam Long userId,
+            @Parameter(description = "满意度（1-5）") @RequestParam Integer satisfaction) {
+        return serviceDisputeService.confirmResult(id, userId, satisfaction);
+    }
+
+    /**
+     * 关闭纠纷
+     */
+    @PutMapping("/{id}/close")
+    @Operation(summary = "关闭纠纷", description = "关闭已处理的纠纷记录")
+    public ApiResponse<String> closeDispute(
+            @Parameter(description = "纠纷 ID") @PathVariable Long id,
+            @Parameter(description = "操作人 ID") @RequestParam Long operatorId,
+            @Parameter(description = "关闭原因") @RequestParam String closeReason) {
+        return serviceDisputeService.closeDispute(id, operatorId, closeReason);
+    }
+
+    /**
+     * 批量分配处理人
+     */
+    @PutMapping("/batch-assign")
+    @Operation(summary = "批量分配处理人", description = "批量为多个纠纷分配同一个处理人")
+    public ApiResponse<String> batchAssignHandler(
+            @Parameter(description = "纠纷 ID 列表") @RequestBody List<Long> ids,
+            @Parameter(description = "处理人 ID") @RequestParam Long handlerId,
+            @Parameter(description = "处理人姓名") @RequestParam String handlerName) {
+        return serviceDisputeService.batchAssignHandler(ids, handlerId, handlerName);
+    }
+
+    /**
+     * 查询商家纠纷列表
+     */
+    @GetMapping("/merchant/{merchantId}")
+    @Operation(summary = "查询商家纠纷列表", description = "获取指定商家的所有纠纷")
+    public ApiResponse<List<ServiceDispute>> getMerchantDisputes(
+            @Parameter(description = "商家 ID") @PathVariable Long merchantId,
+            @Parameter(description = "纠纷状态") @RequestParam(required = false) Integer status) {
+        return serviceDisputeService.getMerchantDisputes(merchantId, status);
+    }
+
+    /**
+     * 查询用户纠纷列表
+     */
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "查询用户纠纷列表", description = "获取指定用户的所有纠纷")
+    public ApiResponse<List<ServiceDispute>> getUserDisputes(
+            @Parameter(description = "用户 ID") @PathVariable Long userId,
+            @Parameter(description = "纠纷状态") @RequestParam(required = false) Integer status) {
+        return serviceDisputeService.getUserDisputes(userId, status);
     }
 }

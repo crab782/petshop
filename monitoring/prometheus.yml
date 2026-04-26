@@ -1,0 +1,129 @@
+# ================================================================
+# Prometheus 监控配置
+# Prometheus Monitoring Configuration
+# 
+# 任务：14.6 - 监控体系建设
+# 版本：1.0.0
+# 创建日期：2026-04-26
+# 说明：配置 Prometheus 监控 PetShop 系统
+# ================================================================
+
+global:
+  # 数据抓取间隔
+  scrape_interval: 15s
+  
+  # 评估规则间隔
+  evaluation_interval: 15s
+  
+  # 外部标签
+  external_labels:
+    monitor: 'petshop-monitor'
+    environment: 'production'
+
+# 告警管理器配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# 规则文件路径
+rule_files:
+  - "alert_rules.yml"
+  - "recording_rules.yml"
+
+# 抓取配置
+scrape_configs:
+  # Prometheus 自监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          instance: 'prometheus-server'
+          application: 'monitoring'
+
+  # Spring Boot Actuator 监控（应用指标）
+  - job_name: 'spring-boot-actuator'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['localhost:8080']
+        labels:
+          instance: 'petshop-app-1'
+          application: 'petshop-backend'
+          environment: 'development'
+    
+    # 如果应用有多个实例，可以使用服务发现
+    # 例如：Kubernetes, Consul, Eureka 等
+    
+    # 重标签配置
+    relabel_configs:
+      # 添加应用名称标签
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+):\d+'
+        replacement: '${1}'
+
+  # MySQL 数据库监控
+  - job_name: 'mysql'
+    static_configs:
+      - targets: ['localhost:9104']
+        labels:
+          instance: 'mysql-primary'
+          database: 'petshop'
+    
+    # MySQL 导出器指标路径
+    metrics_path: /metrics
+    
+    # 认证配置（如果 MySQL 导出器需要）
+    # basic_auth:
+    #   username: 'exporter'
+    #   password: 'password'
+
+  # Redis 监控
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['localhost:9121']
+        labels:
+          instance: 'redis-primary'
+          role: 'cache'
+
+  # Node Exporter（服务器指标）
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['localhost:9100']
+        labels:
+          instance: 'petshop-server-1'
+          environment: 'development'
+          datacenter: 'local'
+
+  # JVM 监控（如果单独部署）
+  - job_name: 'jvm'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['localhost:8080']
+        labels:
+          instance: 'petshop-jvm'
+          application: 'petshop-backend'
+
+  # HikariCP 连接池监控
+  - job_name: 'hikaricp'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['localhost:8080']
+        labels:
+          instance: 'petshop-hikaricp'
+          pool: 'PetShopHikariCP'
+
+# 远程写入配置（可选，用于长期存储）
+# remote_write:
+#   - url: "http://thanos-receive:19291/api/v1/receive"
+#     remote_timeout: 30s
+#     queue_config:
+#       capacity: 10000
+#       max_shards: 50
+#       max_samples_per_send: 5000
+
+# 远程读取配置（可选）
+# remote_read:
+#   - url: "http://thanos-query:9090/api/v1/read"
+#     read_recent: true

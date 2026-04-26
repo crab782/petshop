@@ -130,6 +130,13 @@ public class PrivacyConfigServiceImpl extends ServiceImpl<PrivacyConfigMapper, P
         privacyConsentMapper.updateById(consent);
     }
 
+    @Override
+    public void batchDeleteConfigs(List<Integer> ids) {
+        if (ids != null && !ids.isEmpty()) {
+            this.removeByIds(ids);
+        }
+    }
+
     private PrivacyConfigDTO convertToDTO(PrivacyConfig config) {
         PrivacyConfigDTO dto = new PrivacyConfigDTO();
         BeanUtils.copyProperties(config, dto);

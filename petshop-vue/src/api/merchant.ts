@@ -2232,3 +2232,383 @@ export const getFinanceReports = (params: FinanceReportQuery) => {
 export const getInvoiceList = (params: InvoiceQuery) => {
   return request.get<Invoice[]>('/api/merchant/erp/finance/invoices', { params })
 }
+
+export interface ShopBusinessHours {
+  businessDays: number[]
+  startTime: string
+  endTime: string
+  breakStartTime: string | null
+  breakEndTime: string | null
+  holidayHours: boolean | null
+}
+
+export interface MerchantShopInfo {
+  id?: number
+  name: string
+  description?: string
+  logo?: string
+  contactPerson: string
+  phone: string
+  email: string
+  address: string
+  latitude?: number | null
+  longitude?: number | null
+  businessHours?: ShopBusinessHours
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface MerchantQualification {
+  id: number
+  type: 'business_license' | 'other'
+  name: string
+  imageUrl: string
+  fileName?: string
+  status: 'pending' | 'approved' | 'rejected' | 'deleted'
+  rejectReason?: string
+  uploadedAt: string
+  approvedAt?: string
+}
+
+export interface MerchantShopStatus {
+  isOpen: boolean
+  status: 'open' | 'closed' | 'paused'
+  statusDescription?: string
+  lastStatusChange: string
+}
+
+export const getMerchantShopInfo = () => {
+  return request.get<MerchantShopInfo>('/api/merchant/shop/info')
+}
+
+export const updateMerchantShopInfo = (data: Partial<MerchantShopInfo>) => {
+  return request.put<MerchantShopInfo>('/api/merchant/shop/info', data)
+}
+
+export const getMerchantQualifications = () => {
+  return request.get<MerchantQualification[]>('/api/merchant/shop/qualifications')
+}
+
+export const updateMerchantQualifications = (id: number, data: Partial<MerchantQualification>) => {
+  return request.put<MerchantQualification>(`/api/merchant/shop/qualifications/${id}`, data)
+}
+
+export const uploadQualificationImage = (data: FormData) => {
+  return request.post<{ id: number; imageUrl: string }>('/api/merchant/shop/qualifications/upload', data, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
+
+export const getMerchantShopStatus = () => {
+  return request.get<MerchantShopStatus>('/api/merchant/shop/status')
+}
+
+export const updateMerchantShopStatus = (data: Partial<MerchantShopStatus>) => {
+  return request.put<MerchantShopStatus>('/api/merchant/shop/status', data)
+}
+
+// ==================== 店铺设置相关 API ====================
+
+// 定价设置
+export interface PricingSettings {
+  servicePricing: {
+    defaultPriceStrategy: 'cost_plus' | 'market_based' | 'value_based'
+    memberDiscountRate: number
+    peakHourMultiplier: number
+    weekendMultiplier: number
+    holidayMultiplier: number
+    bulkDiscounts: {
+      minQuantity: number
+      discountRate: number
+    }[]
+  }
+  productPricing: {
+    defaultPriceStrategy: 'cost_plus' | 'market_based' | 'competition_based'
+    memberDiscountRate: number
+    bulkDiscounts: {
+      minQuantity: number
+      discountRate: number
+    }[]
+    clearanceThreshold: number
+    clearanceDiscountRate: number
+  }
+  memberPricing: {
+    levels: {
+      level: number
+      name: string
+      serviceDiscountRate: number
+      productDiscountRate: number
+    }[]
+  }
+}
+
+export const getPricingSettings = () => {
+  return request.get<PricingSettings>('/api/merchant/settings/pricing')
+}
+
+export const updatePricingSettings = (data: PricingSettings) => {
+  return request.put<PricingSettings>('/api/merchant/settings/pricing', data)
+}
+
+export const batchUpdatePrices = (data: {
+  type: 'service' | 'product'
+  ids: number[]
+  priceAdjustmentType: 'increase' | 'decrease' | 'fixed'
+  adjustmentValue: number
+}) => {
+  return request.post('/api/merchant/settings/pricing/batch-update', data)
+}
+
+// 规则设置
+export interface RuleSettings {
+  appointmentRules: {
+    minAdvanceHours: number
+    maxAdvanceDays: number
+    cancellationDeadlineHours: number
+    cancellationFeeRate: number
+    noShowFeeRate: number
+    allowSameDayBooking: boolean
+    maxAppointmentsPerSlot: number
+    slotDurationMinutes: number
+  }
+  queueRules: {
+    autoCallEnabled: boolean
+    callAheadMinutes: number
+    maxQueueSize: number
+    vipPriority: boolean
+    estimatedWaitTimeEnabled: boolean
+  }
+  cancellationRules: {
+    freeCancellationHours: number
+    partialRefundRate: number
+    noRefundHours: number
+    merchantCancellationPenalty: number
+    forceMajeurePolicy: 'full_refund' | 'reschedule' | 'credit'
+  }
+}
+
+export const getRuleSettings = () => {
+  return request.get<RuleSettings>('/api/merchant/settings/rules')
+}
+
+export const updateRuleSettings = (data: RuleSettings) => {
+  return request.put<RuleSettings>('/api/merchant/settings/rules', data)
+}
+
+// 优惠活动
+export interface Promotion {
+  id: number
+  name: string
+  description?: string
+  type: 'discount' | 'coupon' | 'package' | 'membership' | 'referral'
+  scope: 'all' | 'service' | 'product' | 'category'
+  applicableIds?: number[]
+  discountType: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'bundle'
+  discountValue: number
+  minPurchaseAmount: number
+  maxDiscountAmount?: number
+  usageLimit?: number
+  usedCount: number
+  userLimit?: number
+  userUsageLimit?: number
+  startDate: string
+  endDate: string
+  status: 'draft' | 'active' | 'paused' | 'expired' | 'disabled'
+  terms?: string
+  image?: string
+  createdBy?: number
+  createdByName?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface PromotionQuery extends PaginationParams {
+  keyword?: string
+  type?: 'discount' | 'coupon' | 'package' | 'membership' | 'referral'
+  status?: 'all' | 'draft' | 'active' | 'paused' | 'expired' | 'disabled'
+  startDate?: string
+  endDate?: string
+}
+
+export interface PromotionListResponse {
+  list: Promotion[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export const getPromotions = (params: PromotionQuery) => {
+  return request.get<PromotionListResponse>('/api/merchant/promotions', { params })
+}
+
+export const getPromotionDetail = (id: number) => {
+  return request.get<Promotion>(`/api/merchant/promotions/${id}`)
+}
+
+export const createPromotion = (data: Omit<Promotion, 'id' | 'usedCount' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<Promotion>('/api/merchant/promotions', data)
+}
+
+export const updatePromotion = (id: number, data: Partial<Promotion>) => {
+  return request.put<Promotion>(`/api/merchant/promotions/${id}`, data)
+}
+
+export const deletePromotion = (id: number) => {
+  return request.delete(`/api/merchant/promotions/${id}`)
+}
+
+export const updatePromotionStatus = (id: number, status: 'active' | 'paused' | 'disabled') => {
+  return request.put<Promotion>(`/api/merchant/promotions/${id}/status`, { status })
+}
+
+// 店铺公告
+export interface MerchantAnnouncement {
+  id: number
+  title: string
+  content: string
+  type: 'notice' | 'promotion' | 'system' | 'emergency'
+  priority: 'low' | 'normal' | 'high' | 'urgent'
+  scope: 'all' | 'customers' | 'members' | 'staff'
+  status: 'draft' | 'published' | 'archived'
+  publishTime?: string
+  expireTime?: string
+  viewCount: number
+  image?: string
+  attachments?: string[]
+  createdBy?: number
+  createdByName?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface MerchantAnnouncementQuery extends PaginationParams {
+  keyword?: string
+  type?: 'notice' | 'promotion' | 'system' | 'emergency'
+  status?: 'all' | 'draft' | 'published' | 'archived'
+  startDate?: string
+  endDate?: string
+}
+
+export interface MerchantAnnouncementListResponse {
+  list: MerchantAnnouncement[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export const getMerchantAnnouncements = (params: MerchantAnnouncementQuery) => {
+  return request.get<MerchantAnnouncementListResponse>('/api/merchant/announcements', { params })
+}
+
+export const getMerchantAnnouncementDetail = (id: number) => {
+  return request.get<MerchantAnnouncement>(`/api/merchant/announcements/${id}`)
+}
+
+export const createMerchantAnnouncement = (data: Omit<MerchantAnnouncement, 'id' | 'viewCount' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<MerchantAnnouncement>('/api/merchant/announcements', data)
+}
+
+export const updateMerchantAnnouncement = (id: number, data: Partial<MerchantAnnouncement>) => {
+  return request.put<MerchantAnnouncement>(`/api/merchant/announcements/${id}`, data)
+}
+
+export const deleteMerchantAnnouncement = (id: number) => {
+  return request.delete(`/api/merchant/announcements/${id}`)
+}
+
+export const publishAnnouncement = (id: number, publishTime?: string) => {
+  return request.post<MerchantAnnouncement>(`/api/merchant/announcements/${id}/publish`, { publishTime })
+}
+
+export const archiveAnnouncement = (id: number) => {
+  return request.post<MerchantAnnouncement>(`/api/merchant/announcements/${id}/archive`)
+}
+
+// 消息推送设置
+export interface MessagePushSettings {
+  appointmentReminders: {
+    enabled: boolean
+    remindBeforeMinutes: number[]
+    viaSms: boolean
+    viaWechat: boolean
+    viaPhone: boolean
+  }
+  orderNotifications: {
+    enabled: boolean
+    newOrder: boolean
+    orderStatusChange: boolean
+    paymentReceived: boolean
+    viaSms: boolean
+    viaWechat: boolean
+  }
+  promotionNotifications: {
+    enabled: boolean
+    newPromotion: boolean
+    expiringPromotion: boolean
+    viaSms: boolean
+    viaWechat: boolean
+  }
+  reviewNotifications: {
+    enabled: boolean
+    newReview: boolean
+    lowRatingAlert: boolean
+    lowRatingThreshold: number
+    viaSms: boolean
+    viaWechat: boolean
+  }
+  quietHours: {
+    enabled: boolean
+    startTime: string
+    endTime: string
+  }
+}
+
+export const getMessagePushSettings = () => {
+  return request.get<MessagePushSettings>('/api/merchant/settings/message-push')
+}
+
+export const updateMessagePushSettings = (data: MessagePushSettings) => {
+  return request.put<MessagePushSettings>('/api/merchant/settings/message-push', data)
+}
+
+// 评价管理
+export interface ReviewManagementStats {
+  totalReviews: number
+  averageRating: number
+  ratingDistribution: {
+    five: number
+    four: number
+    three: number
+    two: number
+    one: number
+  }
+  pendingReplies: number
+  repliedRate: number
+  recentTrend: {
+    date: string
+    rating: number
+    count: number
+  }[]
+}
+
+export const getReviewManagementStats = () => {
+  return request.get<ReviewManagementStats>('/api/merchant/reviews/management/stats')
+}
+
+export const getReviewsForManagement = (params: ReviewQuery) => {
+  return request.get<ReviewListResponse>('/api/merchant/reviews/management', { params })
+}
+
+export const replyToReview = (id: number, replyContent: string) => {
+  return request.post<Review>(`/api/merchant/reviews/${id}/reply`, { replyContent })
+}
+
+export const deleteReview = (id: number) => {
+  return request.delete(`/api/merchant/reviews/${id}`)
+}
+
+export const markReviewAsRead = (ids: number[]) => {
+  return request.post('/api/merchant/reviews/mark-read', { ids })
+}

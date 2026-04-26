@@ -443,17 +443,57 @@ const router = createRouter({
           component: () => import('../views/merchant/categories/index.vue'),
           meta: { title: '分类管理' },
         },
+        // 店铺管理路由
+        {
+          path: 'shop',
+          name: 'merchant-shop',
+          redirect: '/merchant/shop/info',
+          meta: { title: '店铺管理' },
+          children: [
+            {
+              path: 'info',
+              name: 'shop-info',
+              component: () => import('../views/merchant/shop-info/index.vue'),
+              meta: { title: '店铺信息' },
+            },
+            {
+              path: 'staff',
+              name: 'shop-staff',
+              component: () => import('../views/merchant/shop-staff/index.vue'),
+              meta: { title: '人员管理' },
+            },
+            {
+              path: 'settings',
+              name: 'shop-settings',
+              component: () => import('../views/merchant/shop-settings/index.vue'),
+              meta: { title: '店铺设置' },
+            },
+            {
+              path: 'qualification',
+              name: 'shop-qualification',
+              component: () => import('../views/merchant/shop-info/qualification.vue'),
+              meta: { title: '资质管理' },
+            },
+            {
+              path: 'status',
+              name: 'shop-status',
+              component: () => import('../views/merchant/shop-info/status.vue'),
+              meta: { title: '店铺状态管理' },
+            },
+            {
+              path: 'statistics',
+              name: 'shop-statistics',
+              component: () => import('../views/merchant/shop-statistics/index.vue'),
+              meta: { title: '数据统计' },
+            },
+          ],
+        },
+        // 保留旧的店铺信息路由，兼容现有链接
         {
           path: 'shop/edit',
           name: 'shop-edit',
           component: () => import('../views/merchant/shop-edit/index.vue'),
           meta: { title: '店铺信息' },
-        },
-        {
-          path: 'shop/settings',
-          name: 'shop-settings',
-          component: () => import('../views/merchant/shop-settings/index.vue'),
-          meta: { title: '店铺设置' },
         },
         {
           path: 'stats/appointments',
@@ -618,6 +658,45 @@ const router = createRouter({
           name: 'logs',
           component: () => import('../views/admin/logs/index.vue'),
           meta: { title: '操作日志' },
+        },
+        // 异常管理路由
+        {
+          path: 'exceptions',
+          name: 'exception-management',
+          redirect: '/admin/exceptions/list',
+          meta: { title: '异常管理' },
+          children: [
+            {
+              path: 'list',
+              name: 'exception-list',
+              component: () => import('../views/admin/exception-management/list/index.vue'),
+              meta: { title: '异常列表' },
+            },
+            {
+              path: ':id',
+              name: 'exception-detail',
+              component: () => import('../views/admin/exception-management/detail/index.vue'),
+              meta: { title: '异常详情' },
+            },
+            {
+              path: 'statistics',
+              name: 'exception-statistics',
+              component: () => import('../views/admin/exception-management/statistics/index.vue'),
+              meta: { title: '异常统计' },
+            },
+            {
+              path: 'rules',
+              name: 'exception-rules',
+              component: () => import('../views/admin/exception-management/rules/index.vue'),
+              meta: { title: '异常规则' },
+            },
+            {
+              path: 'audit',
+              name: 'exception-audit',
+              component: () => import('../views/admin/exception-management/audit/index.vue'),
+              meta: { title: '审计日志' },
+            },
+          ]
         },
         {
           path: 'reviews',
@@ -824,6 +903,38 @@ const router = createRouter({
         },
         // 合规管理路由
         ...ComplianceRoutes,
+        // 店铺运营管理
+        {
+          path: 'operations/qualifications',
+          name: 'shop-qualification',
+          component: () => import('../views/admin/operations/shop-qualification/index.vue'),
+          meta: { title: '店铺资质管理' },
+        },
+        {
+          path: 'operations/closures',
+          name: 'shop-closure',
+          component: () => import('../views/admin/operations/shop-closure/index.vue'),
+          meta: { title: '店铺关闭管理' },
+        },
+        // 营销运营
+        {
+          path: 'operations/marketing-activity',
+          name: 'marketing-activity',
+          component: () => import('../views/admin/marketing-activity/index.vue'),
+          meta: { title: '营销活动管理' },
+        },
+        {
+          path: 'operations/satisfaction-survey',
+          name: 'satisfaction-survey',
+          component: () => import('../views/admin/satisfaction-survey/index.vue'),
+          meta: { title: '满意度调查管理' },
+        },
+        {
+          path: 'operations/data-export',
+          name: 'data-export',
+          component: () => import('../views/admin/data-export/index.vue'),
+          meta: { title: '数据导出' },
+        },
       ],
     },
   ],

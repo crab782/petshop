@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.category.CategoryAttributeMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.category.CategoryAttribute">
+        <id column="id" property="id"/>
+        <result column="category_type" property="categoryType"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="attribute_name" property="attributeName"/>
+        <result column="attribute_type" property="attributeType"/>
+        <result column="attribute_values" property="attributeValues" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="default_value" property="defaultValue"/>
+        <result column="is_required" property="isRequired"/>
+        <result column="is_searchable" property="isSearchable"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM category_attribute WHERE id = #{id}
+    </select>
+
+    <select id="selectByCategoryId" resultMap="BaseResultMap">
+        SELECT * FROM category_attribute 
+        WHERE category_id = #{categoryId} 
+        AND category_type = #{categoryType}
+        AND status = 'enabled'
+        ORDER BY sort_order ASC
+    </select>
+</mapper>

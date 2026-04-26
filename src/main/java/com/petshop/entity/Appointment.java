@@ -166,6 +166,8 @@ public class Appointment implements Serializable {
     public void setRefundAmount(BigDecimal refundAmount) { this.refundAmount = refundAmount; }
     public String getTransactionId() { return transactionId; }
     public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
+    public String getEscrowStatus() { return escrowStatus; }
+    public void setEscrowStatus(String escrowStatus) { this.escrowStatus = escrowStatus; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

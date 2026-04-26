@@ -28,4 +28,6 @@ public interface QualificationAuditService extends IService<QualificationAudit> 
     List<QualificationAuditDTO> getExpiringAudits(Integer days);
 
     void sendExpirationReminder(Integer auditId);
+
+    void batchDeleteAudits(List<Integer> ids);
 }

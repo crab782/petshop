@@ -161,6 +161,8 @@ public class ProductOrder implements Serializable {
     public void setVerificationCode(String verificationCode) { this.verificationCode = verificationCode; }
     public String getVerificationStatus() { return verificationStatus; }
     public void setVerificationStatus(String verificationStatus) { this.verificationStatus = verificationStatus; }
+    public String getEscrowStatus() { return escrowStatus; }
+    public void setEscrowStatus(String escrowStatus) { this.escrowStatus = escrowStatus; }
     public String getPrescriptionUrl() { return prescriptionUrl; }
     public void setPrescriptionUrl(String prescriptionUrl) { this.prescriptionUrl = prescriptionUrl; }
     public String getAuditStatus() { return auditStatus; }

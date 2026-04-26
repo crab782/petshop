@@ -1,0 +1,34 @@
+# ================================================================
+# Grafana 数据源配置
+# Grafana Datasources Configuration
+# 
+# 任务：14.6 - 监控体系建设
+# 版本：1.0.0
+# 创建日期：2026-04-26
+# ================================================================
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      queryTimeout: 60s
+      manageAlerts: true
+      alertmanagerUid: alertmanager
+    version: 1
+
+  - name: Alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://alertmanager:9093
+    editable: true
+    jsonData:
+      implementation: prometheus
+    version: 1

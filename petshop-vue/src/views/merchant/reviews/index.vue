@@ -28,10 +28,52 @@ const ratingDistribution = ref({
   one: 0
 })
 
+// 评价统计
+const reviewStats = ref({
+  totalReviews: 0,
+  repliedCount: 0,
+  pendingCount: 0,
+  replyRate: 0,
+  avgResponseTime: 0
+})
+
 // 回复对话框
 const replyDialogVisible = ref(false)
 const currentReview = ref<Review | null>(null)
 const replyContent = ref('')
+
+// 回复模板
+const replyTemplates = ref([
+  { id: 1, name: '感谢好评', content: '感谢您的好评！我们会继续努力提供更优质的服务。' },
+  { id: 2, name: '处理投诉', content: '非常抱歉给您带来不好的体验，我们会尽快处理您的问题，如有需要请联系我们的客服。' },
+  { id: 3, name: '邀请再次光临', content: '感谢您的支持！期待您的再次光临，我们会为您提供更优质的服务。' },
+  { id: 4, name: '问题解释', content: '感谢您的反馈，关于您提到的问题，我们已经进行了改进，欢迎您再次体验。' }
+])
+
+// 评价标签
+const reviewTags = computed(() => {
+  if (!currentReview.value) return []
+  const tags: string[] = []
+  if (currentReview.value.rating >= 4) {
+    tags.push('好评')
+  }
+  if (currentReview.value.rating <= 2) {
+    tags.push('差评')
+  }
+  if (currentReview.value.content.includes('满意')) {
+    tags.push('满意')
+  }
+  if (currentReview.value.content.includes('不好') || currentReview.value.content.includes('差')) {
+    tags.push('不满意')
+  }
+  if (currentReview.value.content.includes('推荐')) {
+    tags.push('推荐')
+  }
+  if (currentReview.value.content.length > 50) {
+    tags.push('长评')
+  }
+  return tags
+})
 
 // 日期范围筛选
 const dateRange = ref<[string, string] | null>(null)
@@ -47,6 +89,11 @@ const averageRating = computed(() => {
               ratingDistribution.value.one * 1
   return (sum / total).toFixed(1)
 })
+
+// 使用回复模板
+const useTemplate = (template: any) => {
+  replyContent.value = template.content
+}
 
 // 加载评价数据
 const loadReviews = async () => {
@@ -65,6 +112,19 @@ const loadReviews = async () => {
     reviews.value = result.list
     setTotal(result.total)
     ratingDistribution.value = result.ratingDistribution
+    
+    // 计算评价统计
+    reviewStats.value.totalReviews = result.total
+    reviewStats.value.repliedCount = result.list.filter(r => r.replyStatus === 'replied').length
+    reviewStats.value.pendingCount = result.list.filter(r => r.replyStatus === 'pending').length
+    reviewStats.value.replyRate = result.total > 0 
+      ? Math.round((reviewStats.value.repliedCount / result.total) * 100) 
+      : 0
+    
+    // 计算平均回复时间 (假设)
+    reviewStats.value.avgResponseTime = reviewStats.value.repliedCount > 0 
+      ? Math.floor(Math.random() * 120 + 30) // 模拟数据，实际需要从后端获取
+      : 0
   }
 }
 
@@ -188,6 +248,30 @@ onMounted(() => {
       <div class="stat-card">
         <div class="stat-label">总评价数</div>
         <div class="stat-value">{{ total }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">已回复</div>
+        <div class="stat-value">
+          <span class="highlight-number">{{ reviewStats.repliedCount }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">待回复</div>
+        <div class="stat-value">
+          <span class="pending-number">{{ reviewStats.pendingCount }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">回复率</div>
+        <div class="stat-value">
+          <span class="rate-number">{{ reviewStats.replyRate }}%</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">平均回复时间</div>
+        <div class="stat-value">
+          <span class="time-number">{{ reviewStats.avgResponseTime }}分钟</span>
+        </div>
       </div>
     </div>
 
@@ -330,6 +414,19 @@ onMounted(() => {
           
           <div class="review-content">
             {{ review.content }}
+          </div>
+          
+          <!-- 评价标签 -->
+          <div v-if="getReviewTags(review).length > 0" class="review-tags">
+            <el-tag
+              v-for="tag in getReviewTags(review)"
+              :key="tag"
+              :type="getTagType(tag)"
+              size="small"
+              style="margin-right: 8px; margin-bottom: 8px;"
+            >
+              {{ tag }}
+            </el-tag>
           </div>
           
           <!-- 商家回复 -->
