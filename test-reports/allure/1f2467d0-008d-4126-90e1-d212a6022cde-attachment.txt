@@ -1,0 +1,15 @@
+2026-04-26 14:01:46,018 - tests.utils - INFO - ============================================================
+2026-04-26 14:01:46,019 - tests.utils - INFO - Test Case: test_change_password_invalid_new_password[]
+2026-04-26 14:01:46,019 - tests.utils - INFO - ============================================================
+2026-04-26 14:01:46,019 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:46,020 - tests.unit.conftest - INFO - 开始单元测试: test_change_password_invalid_new_password[]
+2026-04-26 14:01:46,020 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:46,021 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:01:46,021 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:01:46,168 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:01:46,169 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:01:46,170 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:01:46,171 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:01:46,173 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:46,173 - tests.unit.conftest - INFO - 完成单元测试: test_change_password_invalid_new_password[]
+2026-04-26 14:01:46,173 - tests.unit.conftest - INFO - ============================================================

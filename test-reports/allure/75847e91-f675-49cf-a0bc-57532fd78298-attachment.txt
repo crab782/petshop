@@ -1,0 +1,15 @@
+2026-04-26 14:00:35,546 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:35,546 - tests.utils - INFO - Test Case: test_user_logout_success
+2026-04-26 14:00:35,547 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:35,547 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,548 - tests.unit.conftest - INFO - 开始单元测试: test_user_logout_success
+2026-04-26 14:00:35,548 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,549 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:00:35,549 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:00:35,672 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:00:35,673 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:00:35,675 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:00:35,675 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:00:35,677 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,677 - tests.unit.conftest - INFO - 完成单元测试: test_user_logout_success
+2026-04-26 14:00:35,678 - tests.unit.conftest - INFO - ============================================================

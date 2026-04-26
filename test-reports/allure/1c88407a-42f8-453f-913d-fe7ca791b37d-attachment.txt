@@ -1,0 +1,15 @@
+2026-04-26 14:00:35,334 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:35,335 - tests.utils - INFO - Test Case: test_admin_register_success
+2026-04-26 14:00:35,335 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:35,336 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,336 - tests.unit.conftest - INFO - 开始单元测试: test_admin_register_success
+2026-04-26 14:00:35,336 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,337 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:00:35,337 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:00:35,428 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:00:35,429 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:00:35,431 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:00:35,431 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:00:35,432 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:35,433 - tests.unit.conftest - INFO - 完成单元测试: test_admin_register_success
+2026-04-26 14:00:35,433 - tests.unit.conftest - INFO - ============================================================

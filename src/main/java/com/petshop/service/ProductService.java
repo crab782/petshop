@@ -1,5 +1,6 @@
 package com.petshop.service;
 
+import com.petshop.dto.ProductDTO;
 import com.petshop.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -84,7 +85,17 @@ public interface ProductService {
             int page, int pageSize);
 
     List<Product> searchProducts(
-            String keyword, Integer merchantId, 
-            String sortBy, String sortOrder, 
+            String keyword, Integer merchantId,
+            String sortBy, String sortOrder,
             int page, int pageSize);
+
+    ProductDTO createProduct(ProductDTO productDTO);
+
+    ProductDTO updateProduct(Integer id, ProductDTO productDTO);
+
+    ProductDTO getProductDTOById(Integer id);
+
+    List<ProductDTO> listProductsByType(String productType, Integer merchantId);
+
+    List<ProductDTO> listAllProducts(String productType, String status, String category, String keyword);
 }

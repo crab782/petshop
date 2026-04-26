@@ -1,1 +1,1346 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="PetShop Test Suite" errors="0" failures="0" skipped="0" tests="0" time="10.994" timestamp="2026-04-26T13:28:46.157482+08:00" hostname="DESKTOP-9I0IQRG" /></testsuites>
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="PetShop Test Suite" errors="20" failures="0" skipped="0" tests="20" time="43.512" timestamp="2026-04-26T14:00:58.694793+08:00" hostname="DESKTOP-9I0IQRG"><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_complete_workflow" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\pytest_asyncio\plugin.py:730: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+INFO     tests.utils:utils.py:102 POST http://localhost:8080/api/auth/login - Data: {"phone": "13800138000", "password": "testpass123"}
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (1): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/login'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (2): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/login'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (3): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/login'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (4): localhost:8080
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+2026-04-26 14:00:58,943 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"phone": "13800138000", "password": "testpass123"}
+2026-04-26 14:00:58,954 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 14:01:03,075 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 14:01:03,076 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 14:01:03,079 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 14:01:07,151 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 14:01:09,152 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 14:01:09,153 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 14:01:13,240 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 14:01:17,241 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 14:01:17,241 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_status_transitions" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_cancellation_from_pending" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_refund_from_paid" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_timeout_auto_cancel" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_stock_deduction_and_rollback" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_data_consistency" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_multiple_orders_workflow" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_payment_methods" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_concurrent_stock_deduction" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_payment_timeout_auto_cancel" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_refund_amount_calculation" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_order_workflow.TestOrderWorkflow" name="test_order_status_transition_invalid" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_full_workflow" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_cancellation_by_user" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_cancellation_by_merchant" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_status_transition_rules" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_time_conflict" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_permission_control" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.integration.test_appointment_workflow.TestAppointmentWorkflow" name="test_appointment_notification" time="0.000"><error message="failed on setup with &quot;requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError(&quot;HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。&quot;))&quot;">C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:204: in _new_conn
+    sock = connection.create_connection(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:85: in create_connection
+    raise err
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\connection.py:73: in create_connection
+    sock.connect(sa)
+E   ConnectionRefusedError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:787: in urlopen
+    response = self._make_request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:493: in _make_request
+    conn.request(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:500: in request
+    self.endheaders()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1093: in _send_output
+    self.send(msg)
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\http\client.py:1037: in send
+    self.connect()
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:331: in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connection.py:219: in _new_conn
+    raise NewConnectionError(
+E   urllib3.exceptions.NewConnectionError: HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+
+The above exception was the direct cause of the following exception:
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:645: in send
+    resp = conn.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:871: in urlopen
+    return self.urlopen(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\connectionpool.py:841: in urlopen
+    retries = retries.increment(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\urllib3\util\retry.py:535: in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+
+During handling of the above exception, another exception occurred:
+tests\conftest.py:56: in user_token
+    response = http_client.post(
+tests\utils.py:104: in post
+    response = self.session.post(
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:640: in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:592: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\sessions.py:706: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\a\AppData\Local\Programs\Python\Python313\Lib\site-packages\requests\adapters.py:678: in send
+    raise ConnectionError(e, request=request)
+E   requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/login (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))</error><system-out>--------------------------------- Captured Log ---------------------------------
+INFO     tests.utils:utils.py:145 HTTP Client session closed
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+2026-04-26 14:01:31,767 - tests.utils - INFO - HTTP Client session closed
+
+</system-err></testcase></testsuite></testsuites>

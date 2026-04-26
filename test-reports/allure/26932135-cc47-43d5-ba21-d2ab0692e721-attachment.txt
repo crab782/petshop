@@ -1,0 +1,15 @@
+2026-04-26 14:00:11,748 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:11,749 - tests.utils - INFO - Test Case: test_merchant_register_duplicate_name
+2026-04-26 14:00:11,749 - tests.utils - INFO - ============================================================
+2026-04-26 14:00:11,750 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:11,750 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_register_duplicate_name
+2026-04-26 14:00:11,750 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:11,751 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:00:11,752 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:00:11,874 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:00:11,875 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:00:11,876 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:00:11,877 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:00:11,878 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:00:11,878 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_register_duplicate_name
+2026-04-26 14:00:11,879 - tests.unit.conftest - INFO - ============================================================

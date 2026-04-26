@@ -1,0 +1,15 @@
+2026-04-26 14:01:45,407 - tests.utils - INFO - ============================================================
+2026-04-26 14:01:45,407 - tests.utils - INFO - Test Case: test_update_user_info_validation[invalid_data2-\u7a7a\u6570\u636e]
+2026-04-26 14:01:45,407 - tests.utils - INFO - ============================================================
+2026-04-26 14:01:45,408 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:45,409 - tests.unit.conftest - INFO - 开始单元测试: test_update_user_info_validation[invalid_data2-\u7a7a\u6570\u636e]
+2026-04-26 14:01:45,409 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:45,410 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:01:45,411 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:01:45,523 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:01:45,523 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:01:45,525 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:01:45,525 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:01:45,527 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:01:45,527 - tests.unit.conftest - INFO - 完成单元测试: test_update_user_info_validation[invalid_data2-\u7a7a\u6570\u636e]
+2026-04-26 14:01:45,528 - tests.unit.conftest - INFO - ============================================================

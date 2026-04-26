@@ -1,0 +1,25 @@
+2026-04-26 13:59:25,239 - tests.utils - INFO - ============================================================
+2026-04-26 13:59:25,239 - tests.utils - INFO - Test Case: test_user_register_validation_failure[invalid_data4-\u90ae\u7bb1\u683c\u5f0f\u9519\u8bef]
+2026-04-26 13:59:25,240 - tests.utils - INFO - ============================================================
+2026-04-26 13:59:25,240 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:59:25,240 - tests.unit.conftest - INFO - 开始单元测试: test_user_register_validation_failure[invalid_data4-\u90ae\u7bb1\u683c\u5f0f\u9519\u8bef]
+2026-04-26 13:59:25,241 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:59:25,241 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:59:25,244 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"email": "invalid_email", "password": "password123"}
+2026-04-26 13:59:25,245 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:59:29,339 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:59:29,339 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:59:29,340 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:59:33,431 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:59:35,432 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:59:35,433 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:59:39,532 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:59:43,533 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:59:43,533 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:59:48,233 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:59:48,233 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:59:48,235 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:59:48,235 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:59:48,236 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:59:48,237 - tests.unit.conftest - INFO - 完成单元测试: test_user_register_validation_failure[invalid_data4-\u90ae\u7bb1\u683c\u5f0f\u9519\u8bef]
+2026-04-26 13:59:48,237 - tests.unit.conftest - INFO - ============================================================
