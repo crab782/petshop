@@ -68,12 +68,12 @@ public class MerchantController {
     }
 
     @GetMapping("/merchant/{id}/services")
-    public ResponseEntity<ApiResponse<List<Service>>> getMerchantServices(
+    public ResponseEntity<ApiResponse<List<PetService>>> getMerchantServices(
             @PathVariable Integer id,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int pageSize) {
-        List<Service> services = serviceService.findByMerchantId(id);
+        List<PetService> services = serviceService.findByMerchantId(id);
         return ResponseEntity.ok(ApiResponse.success(services));
     }
 

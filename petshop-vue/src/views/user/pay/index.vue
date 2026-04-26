@@ -267,6 +267,23 @@ const hasLivePetOrder = computed(() => {
   return order.value.items.some((item: any) => item.productType === 'live_pet')
 })
 
+const hasPrescriptionItems = computed(() => {
+  if (!order.value) return false
+  return order.value.items.some((item: any) => item.prescriptionRequired)
+})
+
+const hasColdChainItems = computed(() => {
+  if (!order.value) return false
+  return order.value.items.some((item: any) => item.coldChain)
+})
+
+const hasNearExpiryItems = computed(() => {
+  if (!order.value) return false
+  return order.value.items.some((item: any) => item.isNearExpiry)
+})
+
+const prescriptionAuditStatus = ref<'pending' | 'approved' | 'rejected'>('pending')
+
 const generateQRCodeURL = () => {
   const baseURL = 'https://api.qrserver.com/v1/create-qr-code/'
   const size = '200x200'
@@ -338,6 +355,49 @@ onUnmounted(() => {
             <div class="live-pet-order-info">
               <el-icon><Van /></el-icon>
               <span>该订单包含活体宠物商品，将使用专用物流配送</span>
+            </div>
+          </template>
+        </el-alert>
+
+        <!-- 处方商品审核状态 -->
+        <el-alert
+          v-if="hasPrescriptionItems"
+          :title="prescriptionAuditStatus === 'pending' ? '处方待审核' : prescriptionAuditStatus === 'approved' ? '处方已审核通过' : '处方审核未通过'"
+          :type="prescriptionAuditStatus === 'pending' ? 'info' : prescriptionAuditStatus === 'approved' ? 'success' : 'error'"
+          :closable="false"
+          show-icon
+          class="prescription-alert"
+        >
+          <template #title>
+            <div class="prescription-status-info">
+              <el-icon v-if="prescriptionAuditStatus === 'pending'"><Timer /></el-icon>
+              <el-icon v-else-if="prescriptionAuditStatus === 'approved'"><Check /></el-icon>
+              <el-icon v-else><Close /></el-icon>
+              <span>
+                {{ prescriptionAuditStatus === 'pending' ? '处方待审核，审核通过后方可发货' : prescriptionAuditStatus === 'approved' ? '处方已审核通过，可以正常发货' : '处方审核未通过，请联系客服' }}
+              </span>
+            </div>
+          </template>
+        </el-alert>
+
+        <!-- 特殊商品提示 -->
+        <el-alert
+          v-if="hasColdChainItems || hasNearExpiryItems"
+          type="info"
+          :closable="false"
+          show-icon
+          class="special-items-alert"
+        >
+          <template #title>
+            <div class="special-items-info">
+              <span v-if="hasColdChainItems">
+                <el-icon><Van /></el-icon>
+                <span>该订单包含冷链商品，将使用冷链物流配送</span>
+              </span>
+              <span v-if="hasNearExpiryItems">
+                <el-icon><Timer /></el-icon>
+                <span>该订单包含临期商品，请注意及时使用</span>
+              </span>
             </div>
           </template>
         </el-alert>
@@ -866,6 +926,35 @@ onUnmounted(() => {
   gap: 8px;
   font-size: 14px;
   font-weight: 500;
+}
+
+.prescription-alert {
+  margin-bottom: 16px;
+}
+
+.prescription-status-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.special-items-alert {
+  margin-bottom: 16px;
+}
+
+.special-items-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.special-items-info span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 @media (max-width: 768px) {

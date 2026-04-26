@@ -3,6 +3,7 @@ package com.petshop.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.MedicalRecord;
+import com.petshop.entity.MedicalRecordAttachment;
 
 import java.util.List;
 

@@ -17,22 +17,6 @@ interface GroupedCartItems {
   pet_supplies: CartItem[]
 }
 
-interface CartItemExtended extends CartItem {
-  category?: string
-  categoryId?: number
-  expiryDate?: string
-  isNearExpiry?: boolean
-  prescriptionRequired?: boolean
-  prescriptionUploaded?: boolean
-  purchaseLimit?: number
-  restrictedRegions?: string
-  customFields?: string
-  customInfoFilled?: boolean
-  coldChain?: boolean
-  largeSize?: boolean
-  userRegion?: string
-}
-
 const hasLivePets = computed(() => {
   return cartItems.value.some(item => item.productType === 'live_pet')
 })
@@ -156,7 +140,7 @@ const canCheckout = computed(() => {
   return true
 })
 
-const getCannotCheckoutReason = (item: CartItemExtended) => {
+const getCannotCheckoutReason = (item: CartItem) => {
   if (item.prescriptionRequired && !item.prescriptionUploaded) {
     return '需上传处方'
   }

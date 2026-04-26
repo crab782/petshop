@@ -36,7 +36,7 @@ import com.petshop.service.SystemSettingsService;
 import com.petshop.mapper.UserMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.AppointmentMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import com.petshop.mapper.AnnouncementMapper;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.mapper.SystemConfigMapper;

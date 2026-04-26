@@ -370,6 +370,20 @@ export interface CartItem {
   productType?: 'live_pet' | 'pet_supplies'
   petBreed?: string
   petGender?: 'male' | 'female'
+  category?: string
+  categoryId?: number
+  expiryDate?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
+  prescriptionUploaded?: boolean
+  prescriptionImage?: string
+  purchaseLimit?: number
+  restrictedRegions?: string
+  customFields?: string
+  customInfo?: string
+  customInfoFilled?: boolean
+  coldChain?: boolean
+  largeSize?: boolean
 }
 
 export const getCart = () => {

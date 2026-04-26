@@ -604,6 +604,14 @@ onMounted(() => {
         </div>
       </div>
     </el-card>
+    
+    <RecommendProductsDialog
+      v-model="showRecommendDialog"
+      :recommend-products="recommendProducts"
+      title="接猫必备推荐"
+      @add-to-cart="handleRecommendAddToCart"
+      @close="handleRecommendClose"
+    />
   </div>
 </template>
 
@@ -873,6 +881,71 @@ onMounted(() => {
   padding: 2px 8px;
   background-color: #f0f9ff;
   border-radius: 4px;
+}
+
+.category-tag {
+  margin: 6px 0;
+}
+
+.special-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.attr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.attr-tag .el-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.prescription-display,
+.custom-info-display {
+  margin: 8px 0;
+  padding: 8px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+}
+
+.prescription-title,
+.custom-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #606266;
+  margin-bottom: 6px;
+}
+
+.prescription-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.custom-content {
+  font-size: 13px;
+  color: #303133;
+  line-height: 1.5;
+}
+
+.region-restriction {
+  margin-top: 6px;
+}
+
+.region-warning {
+  padding: 6px 10px;
+  font-size: 12px;
 }
 
 .product-quantity {
