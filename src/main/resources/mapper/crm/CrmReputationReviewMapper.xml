@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.crm.CrmReputationReviewMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.crm.CrmReputationReview">
+        <id column="id" property="id"/>
+        <result column="review_id" property="reviewId"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="appointment_id" property="appointmentId"/>
+        <result column="rating" property="rating"/>
+        <result column="comment" property="comment"/>
+        <result column="reply_content" property="replyContent"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="verify_status" property="verifyStatus"/>
+        <result column="verify_remark" property="verifyRemark"/>
+        <result column="verified_by" property="verifiedBy"/>
+        <result column="verified_at" property="verifiedAt"/>
+        <result column="is_incentivized" property="isIncentivized"/>
+        <result column="incentive_id" property="incentiveId"/>
+        <result column="incentive_amount" property="incentiveAmount"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="username" property="username"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="merchant_name" property="merchantName"/>
+        <result column="service_name" property="serviceName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        crr.id, crr.review_id, crr.user_id, crr.merchant_id, crr.service_id, crr.appointment_id,
+        crr.rating, crr.comment, crr.reply_content, crr.reply_time, crr.verify_status,
+        crr.verify_remark, crr.verified_by, crr.verified_at, crr.is_incentivized,
+        crr.incentive_id, crr.incentive_amount, crr.is_deleted, crr.created_at, crr.updated_at
+    </sql>
+
+    <select id="selectByIdWithDetails" resultMap="BaseResultMap">
+        SELECT 
+            crr.*,
+            u.username,
+            u.avatar AS user_avatar,
+            m.name AS merchant_name,
+            s.name AS service_name
+        FROM crm_reputation_review crr
+        LEFT JOIN user u ON crr.user_id = u.id
+        LEFT JOIN merchant m ON crr.merchant_id = m.id
+        LEFT JOIN pet_service s ON crr.service_id = s.id
+        WHERE crr.id = #{id} AND crr.is_deleted = 0
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        SELECT 
+            crr.*,
+            u.username,
+            u.avatar AS user_avatar,
+            m.name AS merchant_name,
+            s.name AS service_name
+        FROM crm_reputation_review crr
+        LEFT JOIN user u ON crr.user_id = u.id
+        LEFT JOIN merchant m ON crr.merchant_id = m.id
+        LEFT JOIN pet_service s ON crr.service_id = s.id
+        WHERE crr.is_deleted = 0
+        <if test="merchantId != null">
+            AND crr.merchant_id = #{merchantId}
+        </if>
+        <if test="userId != null">
+            AND crr.user_id = #{userId}
+        </if>
+        <if test="verifyStatus != null and verifyStatus != ''">
+            AND crr.verify_status = #{verifyStatus}
+        </if>
+        <if test="minRating != null">
+            AND crr.rating &gt;= #{minRating}
+        </if>
+        <if test="maxRating != null">
+            AND crr.rating &lt;= #{maxRating}
+        </if>
+        <if test="startDate != null">
+            AND crr.created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND crr.created_at &lt;= #{endDate}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (crr.comment LIKE CONCAT('%', #{keyword}, '%') 
+                 OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                 OR m.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY crr.created_at DESC
+    </select>
+
+    <select id="getRatingDistribution" resultType="java.util.Map">
+        SELECT 
+            rating,
+            COUNT(*) AS count
+        FROM crm_reputation_review
+        WHERE verify_status = 'approved' AND is_deleted = 0
+        GROUP BY rating
+        ORDER BY rating DESC
+    </select>
+
+    <update id="updateVerifyStatus">
+        UPDATE crm_reputation_review
+        SET verify_status = #{verifyStatus},
+            verify_remark = #{verifyRemark},
+            verified_by = #{verifiedBy},
+            verified_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateIncentiveStatus">
+        UPDATE crm_reputation_review
+        SET is_incentivized = #{isIncentivized},
+            incentive_id = #{incentiveId},
+            incentive_amount = #{incentiveAmount},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

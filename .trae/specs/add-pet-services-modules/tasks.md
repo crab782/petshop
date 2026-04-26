@@ -2,57 +2,43 @@
 
 ## Phase 1: 数据库和服务配置
 
-### [ ] Task 1: 更新服务分类数据
-- **Priority**: P0
-- **Depends On**: None
-- **Description**:
-  - 创建 SQL 脚本初始化新增服务分类
-  - 插入寄养服务分类 (boarding services)
-  - 插入训练服务分类 (training services)
-  - 插入出行服务分类 (transportation services)
-  - 插入殡葬服务分类 (funeral services)
-  - 插入其他服务分类 (other services)
-  - 为每个大类添加子服务项
-- **Acceptance Criteria**: 数据库中有完整的服务分类数据
+### [x] Task 1: 更新服务分类数据
+- **Status**: 已完成
+- **Files**: 
+  - `src/main/resources/db/migration/V7__add_pet_services.sql` - 创建
+  - 添加 5 个父分类和 15 个子分类
 
-### [ ] Task 2: 扩展服务实体类
-- **Priority**: P0
-- **Depends On**: Task 1
-- **Description**:
-  - 在 PetService 实体中添加服务类型字段 (serviceType)
-  - 添加扩展属性字段 (如 boardingDays, trainingType, distance 等)
-  - 更新相关 DTO 类
-- **Acceptance Criteria**: 实体类支持新服务的所有属性
+### [x] Task 2: 扩展服务实体类
+- **Status**: 已完成
+- **Files**:
+  - `entity/PetService.java` - 添加 6 个新字段
+  - `dto/PetServiceDTO.java` - 新建
+  - `dto/ServiceDTO.java` - 更新
 
 ## Phase 2: 后端实现
 
-### [ ] Task 3: 创建服务管理 API
-- **Priority**: P0
-- **Depends On**: Task 2
-- **Description**:
-  - 扩展 AdminApiController 支持新服务管理
-  - 添加服务分类的 CRUD 接口
-  - 添加按类型筛选服务的接口
-  - 添加服务搜索和过滤接口
-- **Acceptance Criteria**: API 接口完整，支持所有新服务的管理
+### [x] Task 3: 创建服务管理 API
+- **Status**: 已完成
+- **Files**:
+  - `controller/api/AdminApiController.java` - 新增 2 个接口
+  - `controller/api/MerchantApiController.java` - 新增 2 个接口，更新 3 个接口
+  - `controller/ServiceController.java` - 新增 3 个接口，更新 2 个接口
 
-### [ ] Task 4: 扩展预约服务 API
-- **Priority**: P0
-- **Depends On**: Task 3
-- **Description**:
-  - 扩展 AppointmentService 支持新服务类型
-  - 添加预约验证逻辑
-  - 添加服务特有参数处理
-  - 更新预约状态管理
-- **Acceptance Criteria**: 预约 API 支持所有新服务
+### [x] Task 4: 扩展预约服务 API
+- **Status**: 已完成
+- **Files**:
+  - `entity/Appointment.java` - 添加 6 个新字段
+  - `service/AppointmentService.java` - 新增 6 个方法
+  - `controller/api/UserApiController.java` - 更新预约接口
+  - `mapper/AppointmentMapper.xml` - 更新映射
+  - `migrations/add_appointment_service_fields.sql` - 数据库迁移
 
 ### [ ] Task 5: 添加商家端服务管理
 - **Priority**: P0
-- **Depends On**: Task 3
+- **Depends On**: Task 3 (已完成)
 - **Description**:
-  - 扩展 MerchantApiController 的服务管理接口
-  - 添加商家创建/编辑新服务的接口
-  - 添加服务库存管理（如床位数量）
+  - 实现商家端服务管理页面的前端部分
+  - 添加容量管理界面
   - 添加服务排期管理
 - **Acceptance Criteria**: 商家可以完整管理新服务
 

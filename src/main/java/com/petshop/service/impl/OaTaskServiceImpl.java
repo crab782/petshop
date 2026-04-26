@@ -4,13 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.OaTaskDTO;
 import com.petshop.dto.OaTaskRequest;
+import com.petshop.entity.OaReminder;
 import com.petshop.entity.OaTask;
 import com.petshop.entity.OaTaskLog;
-import com.petshop.entity.OaReminder;
+import com.petshop.enums.ReminderType;
 import com.petshop.exception.BusinessException;
-import com.petshop.mapper.OaTaskMapper;
-import com.petshop.mapper.OaTaskLogMapper;
 import com.petshop.mapper.OaReminderMapper;
+import com.petshop.mapper.OaTaskLogMapper;
+import com.petshop.mapper.OaTaskMapper;
 import com.petshop.service.OaTaskService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -38,31 +39,46 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         OaTask task = new OaTask();
         BeanUtils.copyProperties(request, task);
         task.setMerchantId(merchantId);
-        task.setCreatorId(userId);
+        task.setCreatorId(userId.intValue());
         task.setStatus("pending");
         task.setProgress(0);
         
         save(task);
         
-        OaTaskLog log = new OaTaskLog();
-        log.setTaskId(task.getId());
-        log.setLogType("create");
-        log.setOperatorId(userId);
-        log.setContent("创建任务");
+        OaTaskLog log = OaTaskLog.builder()
+                .taskId(task.getId())
+                .operatorId(userId.intValue())
+                .operatorName("")
+                .action("CREATE")
+                .content("创建任务")
+                .previousStatus(null)
+                .newStatus("pending")
+                .remark("")
+                .ipAddress("")
+                .createdAt(LocalDateTime.now())
+                .build();
         taskLogMapper.insert(log);
         
         if (request.getAssigneeId() != null) {
-            OaReminder reminder = new OaReminder();
-            reminder.setUserId(request.getAssigneeId());
-            reminder.setReminderType("task");
-            reminder.setTitle("新任务通知");
-            reminder.setContent("您有一个新任务：" + task.getTitle());
-            reminder.setRelatedId(task.getId());
-            reminder.setIsRead(false);
+            task.setOwnerId(request.getAssigneeId().intValue());
+            updateById(task);
+            
+            OaReminder reminder = OaReminder.builder()
+                    .receiverId(request.getAssigneeId().intValue())
+                    .type(ReminderType.TASK)
+                    .relatedType("TASK")
+                    .relatedId(task.getId())
+                    .title("新任务通知")
+                    .content("您有一个新任务：" + task.getTitle())
+                    .senderId(userId.intValue())
+                    .isRead(false)
+                    .remindAt(LocalDateTime.now())
+                    .createdAt(LocalDateTime.now())
+                    .build();
             reminderMapper.insert(reminder);
         }
         
-        return task.getId();
+        return task.getId().longValue();
     }
 
     @Override
@@ -157,15 +173,23 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
             throw new BusinessException("已完成的任务不能取消");
         }
         
+        String previousStatus = task.getStatus();
         task.setStatus("cancelled");
-        task.setEndTime(LocalDateTime.now());
+        task.setActualEndTime(LocalDateTime.now());
         updateById(task);
         
-        OaTaskLog log = new OaTaskLog();
-        log.setTaskId(taskId);
-        log.setLogType("cancel");
-        log.setOperatorId(userId);
-        log.setContent("取消任务：" + (reason != null ? reason : ""));
+        OaTaskLog log = OaTaskLog.builder()
+                .taskId(taskId)
+                .operatorId(userId.intValue())
+                .operatorName("")
+                .action("CANCEL")
+                .content("取消任务：" + (reason != null ? reason : ""))
+                .previousStatus(previousStatus)
+                .newStatus("cancelled")
+                .remark(reason)
+                .ipAddress("")
+                .createdAt(LocalDateTime.now())
+                .build();
         taskLogMapper.insert(log);
         
         return true;
@@ -179,13 +203,44 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         for (OaTask task : tasks) {
             if (status == null || status.isEmpty() || status.equals(task.getStatus())) {
                 OaTaskDTO dto = new OaTaskDTO();
-                BeanUtils.copyProperties(task, dto);
+                dto.setId(task.getId());
+                dto.setMerchantId(task.getMerchantId());
+                dto.setTitle(task.getTitle());
+                dto.setDescription(task.getDescription());
+                dto.setType(task.getType());
+                dto.setPriority(task.getPriority() != null ? task.getPriority().name() : null);
+                dto.setStatus(task.getStatus() != null ? task.getStatus() : null);
+                dto.setCreatorId(task.getCreatorId());
+                dto.setCreatorName(task.getCreatorName());
+                dto.setOwnerId(task.getOwnerId());
+                dto.setOwnerName(task.getOwnerName());
+                dto.setParticipantIds(task.getParticipantIds());
+                dto.setParticipantNames(task.getParticipantNames());
+                dto.setPlannedStartTime(task.getPlannedStartTime());
+                dto.setPlannedEndTime(task.getPlannedEndTime());
+                dto.setActualStartTime(task.getActualStartTime());
+                dto.setActualEndTime(task.getActualEndTime());
+                dto.setAttachmentUrl(task.getAttachmentUrl());
+                dto.setProgress(task.getProgress());
+                dto.setRemark(task.getRemark());
+                dto.setCreatedAt(task.getCreatedAt());
+                dto.setUpdatedAt(task.getUpdatedAt());
                 
                 List<OaTaskLog> logs = taskLogMapper.findByTaskId(task.getId());
-                List<com.petshop.dto.OaTaskLogDTO> logDTOs = new ArrayList<>();
+                List<OaTaskLogDTO> logDTOs = new ArrayList<>();
                 for (OaTaskLog log : logs) {
-                    com.petshop.dto.OaTaskLogDTO logDTO = new com.petshop.dto.OaTaskLogDTO();
-                    BeanUtils.copyProperties(log, logDTO);
+                    OaTaskLogDTO logDTO = new OaTaskLogDTO();
+                    logDTO.setId(log.getId());
+                    logDTO.setTaskId(log.getTaskId());
+                    logDTO.setOperatorId(log.getOperatorId());
+                    logDTO.setOperatorName(log.getOperatorName());
+                    logDTO.setAction(log.getAction());
+                    logDTO.setContent(log.getContent());
+                    logDTO.setPreviousStatus(log.getPreviousStatus());
+                    logDTO.setNewStatus(log.getNewStatus());
+                    logDTO.setRemark(log.getRemark());
+                    logDTO.setIpAddress(log.getIpAddress());
+                    logDTO.setCreatedAt(log.getCreatedAt());
                     logDTOs.add(logDTO);
                 }
                 dto.setLogs(logDTOs);
@@ -204,7 +259,24 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         
         for (OaTask task : tasks) {
             OaTaskDTO dto = new OaTaskDTO();
-            BeanUtils.copyProperties(task, dto);
+            dto.setId(task.getId());
+            dto.setMerchantId(task.getMerchantId());
+            dto.setTitle(task.getTitle());
+            dto.setDescription(task.getDescription());
+            dto.setType(task.getType());
+            dto.setPriority(task.getPriority() != null ? task.getPriority().name() : null);
+            dto.setStatus(task.getStatus() != null ? task.getStatus() : null);
+            dto.setCreatorId(task.getCreatorId());
+            dto.setCreatorName(task.getCreatorName());
+            dto.setOwnerId(task.getOwnerId());
+            dto.setOwnerName(task.getOwnerName());
+            dto.setPlannedStartTime(task.getPlannedStartTime());
+            dto.setPlannedEndTime(task.getPlannedEndTime());
+            dto.setActualStartTime(task.getActualStartTime());
+            dto.setActualEndTime(task.getActualEndTime());
+            dto.setProgress(task.getProgress());
+            dto.setCreatedAt(task.getCreatedAt());
+            dto.setUpdatedAt(task.getUpdatedAt());
             result.add(dto);
         }
         
@@ -237,28 +309,35 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     public int getTaskStats(Long merchantId, Long userId) {
         return baseMapper.countMyTasks(merchantId, userId);
     }
-
+    
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void generateReminders() {
         List<OaTask> activeTasks = list(new LambdaQueryWrapper<OaTask>()
-            .in(OaTask::getStatus, "pending", "in_progress"));
+            .in(OaTask::getStatus, "pending", "in_progress")
+            .isNotNull(OaTask::getPlannedEndTime));
+        
+        LocalDateTime now = LocalDateTime.now();
         
         for (OaTask task : activeTasks) {
-            if (task.getDueDate() != null) {
-                LocalDateTime now = LocalDateTime.now();
-                LocalDateTime dueDate = task.getDueDate();
+            if (task.getPlannedEndTime() != null) {
+                LocalDateTime dueDate = task.getPlannedEndTime();
                 
+                // 到期前 1 天提醒
                 if (dueDate.isAfter(now) && dueDate.minusDays(1).isBefore(now)) {
-                    Long assigneeId = task.getAssigneeId() != null ? task.getAssigneeId() : task.getCreatorId();
+                    Integer receiverId = task.getOwnerId() != null ? task.getOwnerId() : task.getCreatorId();
                     
-                    OaReminder reminder = new OaReminder();
-                    reminder.setUserId(assigneeId);
-                    reminder.setReminderType("task");
-                    reminder.setTitle("任务即将到期提醒");
-                    reminder.setContent("任务 \"" + task.getTitle() + "\" 即将到期，请及时完成");
-                    reminder.setRelatedId(task.getId());
-                    reminder.setIsRead(false);
+                    OaReminder reminder = OaReminder.builder()
+                            .receiverId(receiverId)
+                            .type(ReminderType.TASK)
+                            .relatedType("TASK")
+                            .relatedId(task.getId())
+                            .title("任务即将到期提醒")
+                            .content("任务 \"" + task.getTitle() + "\" 即将到期，请及时完成")
+                            .isRead(false)
+                            .remindAt(now)
+                            .createdAt(now)
+                            .build();
                     reminderMapper.insert(reminder);
                 }
             }

@@ -77,7 +77,7 @@
   - `programmatic` TR-4.4: WebSocket 通知正常
 - **Notes**: 需要处理并发预约冲突
 
-## [ ] Task 5: 服务过程管理 Service 和 API
+## [x] Task 5: 服务过程管理 Service 和 API
 - **Priority**: P1
 - **Depends On**: Task 4
 - **Description**:
@@ -95,7 +95,7 @@
   - `programmatic` TR-5.3: 质量监控 API 正常
 - **Notes**: 支持多媒体文件上传
 
-## [ ] Task 6: 技师/兽医管理 Service 和 API
+## [x] Task 6: 技师/兽医管理 Service 和 API
 - **Priority**: P1
 - **Depends On**: Task 2
 - **Description**:

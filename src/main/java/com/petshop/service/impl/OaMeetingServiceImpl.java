@@ -32,6 +32,13 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createMeeting(OaMeetingRequest request, Long merchantId, Long userId) {
+        // 检查时间冲突
+        if (request.getMeetingRoomId() != null) {
+            if (hasTimeConflict(request.getMeetingRoomId(), request.getStartTime(), request.getEndTime(), null)) {
+                throw new BusinessException("该时间段会议室已被预订，请选择其他时间或会议室");
+            }
+        }
+        
         OaMeeting meeting = new OaMeeting();
         BeanUtils.copyProperties(request, meeting);
         meeting.setMerchantId(merchantId);
@@ -60,6 +67,13 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         }
         if ("cancelled".equals(meeting.getStatus())) {
             throw new BusinessException("已取消的会议不能修改");
+        }
+        
+        // 如果修改了会议室或时间，检查时间冲突
+        if (request.getMeetingRoomId() != null) {
+            if (hasTimeConflict(request.getMeetingRoomId(), request.getStartTime(), request.getEndTime(), meetingId)) {
+                throw new BusinessException("该时间段会议室已被预订，请选择其他时间或会议室");
+            }
         }
         
         BeanUtils.copyProperties(request, meeting);
@@ -105,6 +119,71 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         }
         updateById(meeting);
         return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean checkIn(Long meetingId, Long userId) {
+        OaMeeting meeting = getById(meetingId);
+        if (meeting == null) {
+            throw new BusinessException("会议不存在");
+        }
+        
+        // 检查会议是否已开始
+        if (meeting.getStartTime().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("会议尚未开始，无法签到");
+        }
+        
+        // 检查会议是否已结束
+        if (meeting.getEndTime().isBefore(LocalDateTime.now())) {
+            throw new BusinessException("会议已结束，无法签到");
+        }
+        
+        // 检查用户是否是参会人员
+        boolean isParticipant = false;
+        if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
+            List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
+                .map(Long::parseLong)
+                .toList();
+            isParticipant = participantIds.contains(userId) || userId.equals(meeting.getCreatorId());
+        }
+        
+        if (!isParticipant) {
+            throw new BusinessException("您不是该会议的参会人员，无法签到");
+        }
+        
+        // 更新会议状态为进行中（如果当前状态是未开始）
+        if (meeting.getStatus() == 0) {
+            meeting.setStatus(1); // 进行中
+        }
+        
+        updateById(meeting);
+        return true;
+    }
+
+    @Override
+    public boolean hasTimeConflict(Integer meetingRoomId, LocalDateTime startTime, LocalDateTime endTime, Long excludeMeetingId) {
+        if (meetingRoomId == null || startTime == null || endTime == null) {
+            return false;
+        }
+        
+        if (startTime.isAfter(endTime) || startTime.isEqual(endTime)) {
+            throw new BusinessException("开始时间必须早于结束时间");
+        }
+        
+        // 查询在该时间段内已存在的会议
+        LambdaQueryWrapper<OaMeeting> queryWrapper = new LambdaQueryWrapper<OaMeeting>()
+                .eq(OaMeeting::getMeetingRoomId, meetingRoomId)
+                .ne(excludeMeetingId != null, OaMeeting::getId, excludeMeetingId)
+                .ne(OaMeeting::getStatus, "cancelled") // 排除已取消的会议
+                .and(wrapper -> wrapper
+                        .and(w -> w.le(OaMeeting::getStartTime, startTime).ge(OaMeeting::getEndTime, endTime)) // 完全包含
+                        .or(w -> w.between(OaMeeting::getStartTime, startTime, endTime)) // 开始时间在范围内
+                        .or(w -> w.between(OaMeeting::getEndTime, startTime, endTime)) // 结束时间在范围内
+                        .or(w -> w.le(OaMeeting::getStartTime, startTime).ge(OaMeeting::getEndTime, endTime)) // 跨时间段
+                );
+        
+        return count(queryWrapper) > 0;
     }
 
     @Override

@@ -10,6 +10,13 @@ export interface MerchantService {
   image?: string
   status?: 'enabled' | 'disabled'
   createdAt?: string
+  // 新增字段
+  serviceType?: 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other'
+  maxCapacity?: number
+  availableCapacity?: number
+  distance?: number
+  requirements?: string
+  equipment?: string
 }
 
 export interface Order {

@@ -53,7 +53,7 @@ const fetchService = async () => {
       loading.value = false
       return
     }
-    
+
     const res = await getServiceById(id)
     // request.ts拦截器已解包，res直接是数据对象
     service.value = res
@@ -207,7 +207,18 @@ onMounted(() => {
           </el-col>
           <el-col :xs="24" :sm="24" :md="14">
             <div class="service-info">
-              <h2 class="service-name">{{ service.name }}</h2>
+              <div class="service-title-row">
+                <h2 class="service-name">{{ service.name }}</h2>
+                <el-tag
+                  v-if="service.serviceType"
+                  class="service-type-tag"
+                  :color="getServiceTypeColor(service.serviceType)"
+                  effect="dark"
+                  size="large"
+                >
+                  {{ getServiceTypeLabel(service.serviceType) }}
+                </el-tag>
+              </div>
 
               <div class="service-rating">
                 <el-rate :model-value="Number(averageRating)" disabled show-score size="small" />
@@ -220,6 +231,17 @@ onMounted(() => {
                   <el-icon><Clock /></el-icon>
                   {{ service.duration || 60 }}分钟
                 </span>
+              </div>
+
+              <div v-if="service.serviceType === 'boarding'" class="service-capacity-info">
+                <el-icon><Van /></el-icon>
+                <span>床位容量：{{ service.availableCapacity }}/{{ service.maxCapacity }}</span>
+                <span class="capacity-detail">（剩余 {{ service.availableCapacity }} 个床位）</span>
+              </div>
+
+              <div v-if="service.serviceType === 'transportation'" class="service-distance-info">
+                <el-icon><Location /></el-icon>
+                <span>服务距离：{{ service.distance }}km</span>
               </div>
 
               <p class="service-description">{{ service.description || '暂无描述' }}</p>
@@ -290,12 +312,32 @@ onMounted(() => {
     </el-card>
 
     <el-card class="detail-tabs">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="服务介绍" name="description">
-          <div class="description-content">
-            <p>{{ service?.description || '暂无服务介绍' }}</p>
-          </div>
-        </el-tab-pane>
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="服务介绍" name="description">
+            <div class="description-content">
+              <p>{{ service?.description || '暂无服务介绍' }}</p>
+              
+              <div v-if="service?.requirements" class="requirements-section">
+                <h4 class="section-title">
+                  <el-icon><Warning /></el-icon>
+                  服务要求
+                </h4>
+                <div class="requirements-content">
+                  {{ service.requirements }}
+                </div>
+              </div>
+
+              <div v-if="service?.equipment" class="equipment-section">
+                <h4 class="section-title">
+                  <el-icon><Plus /></el-icon>
+                  设备设施
+                </h4>
+                <div class="equipment-content">
+                  {{ service.equipment }}
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
         <el-tab-pane name="reviews">
           <template #label>
             <span class="tab-label">
@@ -451,11 +493,25 @@ onMounted(() => {
   padding: 10px 0;
 }
 
+.service-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
 .service-name {
-  margin: 0 0 16px 0;
+  margin: 0;
   font-size: 24px;
   font-weight: bold;
   color: #303133;
+  flex: 1;
+}
+
+.service-type-tag {
+  flex-shrink: 0;
 }
 
 .service-rating {
@@ -496,6 +552,64 @@ onMounted(() => {
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 24px;
+}
+
+.service-capacity-info,
+.service-distance-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.service-capacity-info {
+  color: #e6a23c;
+}
+
+.service-capacity-info .capacity-detail {
+  color: #909399;
+  font-size: 12px;
+}
+
+.service-distance-info {
+  color: #409eff;
+}
+
+.requirements-section,
+.equipment-section {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #fdf6ec;
+  border-left: 4px solid #e6a23c;
+  border-radius: 4px;
+}
+
+.equipment-section {
+  background-color: #ecf5ff;
+  border-left-color: #409eff;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin: 0 0 12px 0;
+}
+
+.requirements-content,
+.equipment-content {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  white-space: pre-wrap;
 }
 
 .action-buttons {
@@ -705,8 +819,17 @@ onMounted(() => {
     height: 250px;
   }
 
+  .service-title-row {
+    flex-direction: column;
+  }
+
   .service-name {
     font-size: 20px;
+  }
+
+  .service-type-tag {
+    width: 100%;
+    text-align: center;
   }
 
   .service-price {

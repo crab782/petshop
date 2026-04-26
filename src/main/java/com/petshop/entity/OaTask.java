@@ -32,6 +32,12 @@ public class OaTask {
     private Integer id;
 
     /**
+     * 商家 ID
+     */
+    @Schema(description = "商家 ID")
+    private Integer merchantId;
+
+    /**
      * 任务标题
      */
     @Schema(description = "任务标题")

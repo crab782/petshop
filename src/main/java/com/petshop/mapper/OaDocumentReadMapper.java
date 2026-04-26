@@ -25,4 +25,13 @@ public interface OaDocumentReadMapper extends BaseMapper<OaDocumentRead> {
     
     @Select("SELECT * FROM oa_document_read WHERE user_id = #{userId} ORDER BY read_at DESC")
     List<OaDocumentRead> findByUser(@Param("userId") Long userId);
+    
+    /**
+     * 统计已确认人数
+     *
+     * @param documentId 公文 ID
+     * @return 已确认人数
+     */
+    @Select("SELECT COUNT(*) FROM oa_document_read WHERE document_id = #{documentId} AND is_confirmed = 1")
+    int countConfirmed(@Param("documentId") Long documentId);
 }

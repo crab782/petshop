@@ -48,6 +48,12 @@ public class OaMeeting {
     private String location;
 
     /**
+     * 会议室 ID
+     */
+    @Schema(description = "会议室 ID")
+    private Integer meetingRoomId;
+
+    /**
      * 开始时间
      */
     @Schema(description = "开始时间")

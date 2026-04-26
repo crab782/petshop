@@ -122,6 +122,82 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           }
         ]
+      },
+      {
+        path: 'service',
+        name: 'CRMService',
+        redirect: '/merchant/crm/service/requests',
+        meta: {
+          title: '客户服务',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: 'requests',
+            name: 'CRMServiceRequests',
+            component: () => import('@/views/merchant/crm/service/requests/index.vue'),
+            meta: {
+              title: '服务请求',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'satisfaction',
+            name: 'CRMSatisfaction',
+            component: () => import('@/views/merchant/crm/service/satisfaction/index.vue'),
+            meta: {
+              title: '满意度调查',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'complaints',
+            name: 'CRMComplaints',
+            component: () => import('@/views/merchant/crm/service/complaints/index.vue'),
+            meta: {
+              title: '投诉处理',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'repurchase',
+        name: 'CRMRepurchase',
+        redirect: '/merchant/crm/repurchase/analysis',
+        meta: {
+          title: '复购管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: 'analysis',
+            name: 'CRMRepurchaseAnalysis',
+            component: () => import('@/views/merchant/crm/repurchase/analysis/index.vue'),
+            meta: {
+              title: '复购分析',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'reminder',
+            name: 'CRMRepurchaseReminder',
+            component: () => import('@/views/merchant/crm/repurchase/reminder/index.vue'),
+            meta: {
+              title: '复购提醒',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'recommendation',
+            name: 'CRMRepurchaseRecommendation',
+            component: () => import('@/views/merchant/crm/repurchase/recommendation/index.vue'),
+            meta: {
+              title: '推荐管理',
+              requiresAuth: true
+            }
+          }
+        ]
       }
     ]
   }

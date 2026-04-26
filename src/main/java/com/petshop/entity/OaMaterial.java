@@ -30,6 +30,12 @@ public class OaMaterial {
     private Integer id;
 
     /**
+     * 商家 ID
+     */
+    @Schema(description = "商家 ID")
+    private Integer merchantId;
+
+    /**
      * 资料标题
      */
     @Schema(description = "资料标题")

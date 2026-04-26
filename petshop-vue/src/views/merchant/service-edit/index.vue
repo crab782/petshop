@@ -11,6 +11,17 @@ import { Picture } from '@element-plus/icons-vue'
 const route = useRoute()
 const router = useRouter()
 
+// 服务类型选项
+const serviceTypes = [
+  { value: 'grooming', label: '美容洗护' },
+  { value: 'medical', label: '医疗服务' },
+  { value: 'boarding', label: '寄养服务' },
+  { value: 'training', label: '训练服务' },
+  { value: 'transportation', label: '出行服务' },
+  { value: 'funeral', label: '殡葬服务' },
+  { value: 'other', label: '其他服务' }
+]
+
 const serviceId = computed(() => {
   const id = route.params.id || route.query.id
   return id ? Number(id) : null
@@ -25,21 +36,30 @@ const initialFormData = {
   description: '',
   price: 0,
   duration: 0,
-  image: ''
+  image: '',
+  serviceType: 'other' as 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other',
+  maxCapacity: 0,
+  availableCapacity: 0,
+  distance: 0,
+  requirements: '',
+  equipment: ''
 }
 
 const rules = reactive<FormRules>({
   name: [
     { required: true, message: '请输入服务名称', trigger: 'blur' },
-    { max: 100, message: '服务名称最多100个字符', trigger: 'blur' }
+    { max: 100, message: '服务名称最多 100 个字符', trigger: 'blur' }
   ],
   price: [
     { required: true, message: '请输入价格', trigger: 'blur' },
-    { type: 'number', min: 0, message: '价格最小为0', trigger: 'blur' }
+    { type: 'number', min: 0, message: '价格最小为 0', trigger: 'blur' }
   ],
   duration: [
     { required: true, message: '请输入时长', trigger: 'blur' },
-    { type: 'number', min: 1, message: '时长最少1分钟', trigger: 'blur' }
+    { type: 'number', min: 1, message: '时长最少 1 分钟', trigger: 'blur' }
+  ],
+  serviceType: [
+    { required: true, message: '请选择服务类型', trigger: 'change' }
   ]
 })
 
@@ -67,6 +87,33 @@ const {
 
 const loading = computed(() => fetchLoading.value || submitLoading.value)
 
+// 字段可见性逻辑
+const isBoardingService = computed(() => formData.serviceType === 'boarding')
+const isTransportationService = computed(() => formData.serviceType === 'transportation')
+const isTrainingService = computed(() => formData.serviceType === 'training')
+const isFuneralService = computed(() => formData.serviceType === 'funeral')
+
+// 显示容量字段（寄养服务）
+const showCapacityFields = computed(() => isBoardingService.value)
+
+// 显示距离字段（出行服务）
+const showDistanceField = computed(() => isTransportationService.value)
+
+// 显示要求字段（寄养、出行、训练、殡葬服务）
+const showRequirementsField = computed(() => 
+  isBoardingService.value || 
+  isTransportationService.value || 
+  isTrainingService.value || 
+  isFuneralService.value
+)
+
+// 显示设备字段（出行、训练、殡葬服务）
+const showEquipmentField = computed(() => 
+  isTransportationService.value || 
+  isTrainingService.value || 
+  isFuneralService.value
+)
+
 const fetchServiceData = async () => {
   if (!serviceId.value) return
 
@@ -77,7 +124,13 @@ const fetchServiceData = async () => {
       description: result.description || '',
       price: result.price || 0,
       duration: result.duration || 0,
-      image: result.image || ''
+      image: result.image || '',
+      serviceType: result.serviceType || 'other',
+      maxCapacity: result.maxCapacity || 0,
+      availableCapacity: result.availableCapacity || 0,
+      distance: result.distance || 0,
+      requirements: result.requirements || '',
+      equipment: result.equipment || ''
     })
   } else if (fetchError.value) {
     ElMessage.error('获取服务信息失败')
@@ -100,7 +153,13 @@ const handleSubmit = async () => {
     description: formData.description,
     price: formData.price,
     duration: formData.duration,
-    image: formData.image
+    image: formData.image,
+    serviceType: formData.serviceType,
+    maxCapacity: formData.maxCapacity,
+    availableCapacity: formData.availableCapacity,
+    distance: formData.distance,
+    requirements: formData.requirements,
+    equipment: formData.equipment
   }
 
   const result = await executeSubmit(data)
@@ -159,6 +218,22 @@ onMounted(() => {
           />
         </el-form-item>
 
+        <el-form-item label="服务类型" prop="serviceType">
+          <el-select
+            v-model="formData.serviceType"
+            placeholder="请选择服务类型"
+            style="width: 100%"
+            :disabled="loading"
+          >
+            <el-option
+              v-for="type in serviceTypes"
+              :key="type.value"
+              :label="type.label"
+              :value="type.value"
+            />
+          </el-select>
+        </el-form-item>
+
         <el-form-item label="服务描述" prop="description">
           <el-input
             v-model="formData.description"
@@ -194,10 +269,80 @@ onMounted(() => {
           <span class="input-suffix">分钟</span>
         </el-form-item>
 
+        <!-- 容量字段（仅寄养服务显示） -->
+        <template v-if="showCapacityFields">
+          <el-form-item label="最大容量" prop="maxCapacity">
+            <el-input-number
+              v-model="formData.maxCapacity"
+              :min="0"
+              :step="1"
+              placeholder="请输入最大容量"
+              class="capacity-input"
+              :disabled="loading"
+            />
+            <span class="input-suffix">个</span>
+          </el-form-item>
+
+          <el-form-item label="可用容量" prop="availableCapacity">
+            <el-input-number
+              v-model="formData.availableCapacity"
+              :min="0"
+              :step="1"
+              placeholder="请输入可用容量"
+              class="capacity-input"
+              :disabled="loading"
+              :max="formData.maxCapacity"
+            />
+            <span class="input-suffix">个</span>
+          </el-form-item>
+        </template>
+
+        <!-- 距离字段（仅出行服务显示） -->
+        <template v-if="showDistanceField">
+          <el-form-item label="服务距离" prop="distance">
+            <el-input-number
+              v-model="formData.distance"
+              :min="0"
+              :precision="1"
+              :step="0.1"
+              placeholder="请输入服务距离"
+              class="distance-input"
+              :disabled="loading"
+            />
+            <span class="input-suffix">公里</span>
+          </el-form-item>
+        </template>
+
+        <!-- 要求字段（寄养、出行、训练、殡葬服务显示） -->
+        <template v-if="showRequirementsField">
+          <el-form-item label="服务要求" prop="requirements">
+            <el-input
+              v-model="formData.requirements"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入服务要求（选填）"
+              :disabled="loading"
+            />
+          </el-form-item>
+        </template>
+
+        <!-- 设备字段（出行、训练、殡葬服务显示） -->
+        <template v-if="showEquipmentField">
+          <el-form-item label="服务设备" prop="equipment">
+            <el-input
+              v-model="formData.equipment"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入服务设备（选填）"
+              :disabled="loading"
+            />
+          </el-form-item>
+        </template>
+
         <el-form-item label="服务图片" prop="image">
           <el-input
             v-model="formData.image"
-            placeholder="请输入图片URL"
+            placeholder="请输入图片 URL"
             :disabled="loading"
           />
           <div v-if="formData.image" class="image-preview">
@@ -250,7 +395,9 @@ onMounted(() => {
 }
 
 .price-input,
-.duration-input {
+.duration-input,
+.capacity-input,
+.distance-input {
   width: 200px;
 }
 

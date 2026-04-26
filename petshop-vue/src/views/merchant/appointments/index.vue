@@ -1,456 +1,842 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getMerchantAppointments, updateAppointmentStatus, type Appointment } from '@/api/merchant'
-import { useAsync } from '@/composables/useAsync'
-import { useSearch } from '@/composables/useSearch'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  ElTable,
+  ElTableColumn,
+  ElButton,
+  ElTag,
+  ElDialog,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElSelect,
+  ElOption,
+  ElMessage,
+  ElCard,
+  ElPagination,
+  ElDatePicker,
+  ElEmpty,
+  ElTabs,
+  ElTabPane,
+  ElStatistic,
+  ElRow,
+  ElCol,
+  ElTimePicker,
+  ElRadioGroup,
+  ElRadioButton,
+  ElIcon
+} from 'element-plus'
+import {
+  Refresh,
+  Download,
+  User,
+  Timer,
+  Check,
+  Close,
+  Bell,
+  Edit,
+  Delete,
+  Calendar,
+  List,
+  VideoPlay
+} from '@element-plus/icons-vue'
+import {
+  getAppointmentList,
+  updateAppointment,
+  cancelAppointment,
+  confirmAppointment,
+  callNumber,
+  completeService,
+  getAppointmentStats
+} from '@/api/merchant/pms/appointment'
 import { usePagination } from '@/composables/usePagination'
+import dayjs from 'dayjs'
 
-// 预约数据
+interface Appointment {
+  id: number
+  userId: number
+  userName: string
+  userPhone: string
+  petId: number
+  petName: string
+  serviceItemId: number
+  serviceItemName: string
+  technicianId?: number
+  technicianName?: string
+  veterinarianId?: number
+  veterinarianName?: string
+  appointmentTime: string
+  duration: number
+  status: string
+  source: string
+  totalPrice: number
+  deposit: number
+  queueNumber?: number
+  remark?: string
+  cancelReason?: string
+  createdAt: string
+  updatedAt: string
+}
+
+const router = useRouter()
 const appointments = ref<Appointment[]>([])
+const loading = ref(false)
+const filterStatus = ref('all')
+const dialogVisible = ref(false)
+const currentAppointment = ref<Appointment | null>(null)
+const cancelReason = ref('')
+const cancelDialogVisible = ref(false)
 
-// 使用 composables
-const { data, loading, error, execute: fetchAppointments } = useAsync<Appointment[]>(getMerchantAppointments)
-const { keyword, filters, debouncedKeyword, setKeyword, setFilter, clearFilters } = useSearch(300)
-const { page, pageSize, total, setTotal, setPageSize, setPage } = usePagination(1, 10)
+const searchKeyword = ref('')
+const searchUserName = ref('')
+const selectedDateRange = ref<[string, string] | null>(null)
+const searchStatus = ref('')
+const searchSource = ref('')
 
-// 状态选项
-const statusOptions = [
-  { value: '', label: '全部状态' },
-  { value: 'pending', label: '待处理' },
+const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
+
+// 统计刷新定时器
+let statsTimer: number | null = null
+
+const statusTabs = [
+  { value: 'all', label: '全部' },
+  { value: 'pending', label: '待确认' },
   { value: 'confirmed', label: '已确认' },
+  { value: 'checked_in', label: '排队中' },
+  { value: 'in_service', label: '服务中' },
   { value: 'completed', label: '已完成' },
   { value: 'cancelled', label: '已取消' }
 ]
 
-// 日期范围筛选
-const dateRange = ref<[Date, Date] | null>(null)
+const todayAppointments = computed(() => {
+  const today = dayjs().format('YYYY-MM-DD')
+  return appointments.value.filter(item =>
+    dayjs(item.appointmentTime).format('YYYY-MM-DD') === today
+  )
+})
 
-// 获取预约列表
-const loadAppointments = async () => {
-  await fetchAppointments()
-  if (data.value) {
-    appointments.value = data.value
-    setTotal(data.value.length)
+const todayStats = computed(() => {
+  const today = todayAppointments.value
+  return {
+    total: today.length,
+    waiting: today.filter(item => ['confirmed', 'checked_in'].includes(item.status)).length,
+    completed: today.filter(item => item.status === 'completed').length,
+    inService: today.filter(item => item.status === 'in_service').length
   }
-}
+})
 
-// 筛选后的预约列表
-const filteredAppointments = ref<Appointment[]>([])
+const queueCount = computed(() => {
+  return appointments.value.filter(item => item.status === 'checked_in').length
+})
 
-// 应用筛选
-const applyFilters = () => {
-  let result = [...appointments.value]
+const filteredAppointments = computed(() => {
+  let result = appointments.value
 
-  // 关键字搜索
-  if (debouncedKeyword.value) {
-    const searchLower = debouncedKeyword.value.toLowerCase()
-    result = result.filter(apt => 
-      apt.id.toString().includes(searchLower) ||
-      apt.userName.toLowerCase().includes(searchLower) ||
-      apt.serviceName.toLowerCase().includes(searchLower) ||
-      apt.petName.toLowerCase().includes(searchLower)
+  if (filterStatus.value !== 'all') {
+    result = result.filter(item => item.status === filterStatus.value)
+  }
+
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    result = result.filter(item =>
+      item.id.toString().includes(keyword) ||
+      item.serviceItemName.toLowerCase().includes(keyword)
     )
   }
 
-  // 状态筛选
-  if (filters.value.status) {
-    result = result.filter(apt => apt.status === filters.value.status)
+  if (searchUserName.value) {
+    const userName = searchUserName.value.toLowerCase()
+    result = result.filter(item => item.userName.toLowerCase().includes(userName))
   }
 
-  // 日期范围筛选
-  if (dateRange.value && dateRange.value.length === 2) {
-    const startDate = new Date(dateRange.value[0])
-    const endDate = new Date(dateRange.value[1])
-    endDate.setHours(23, 59, 59, 999)
-    
-    result = result.filter(apt => {
-      const aptDate = new Date(apt.appointmentTime)
-      return aptDate >= startDate && aptDate <= endDate
+  if (selectedDateRange.value && selectedDateRange.value[0] && selectedDateRange.value[1]) {
+    const startDate = dayjs(selectedDateRange.value[0])
+    const endDate = dayjs(selectedDateRange.value[1]).endOf('day')
+    result = result.filter(item => {
+      const appointmentTime = dayjs(item.appointmentTime)
+      return appointmentTime.isAfter(startDate) && appointmentTime.isBefore(endDate)
     })
   }
 
-  filteredAppointments.value = result
-  setTotal(result.length)
-}
-
-// 监听筛选条件变化
-watch([debouncedKeyword, filters, dateRange], applyFilters, { deep: true })
-
-// 监听数据加载完成
-watch(data, (newData) => {
-  if (newData) {
-    appointments.value = newData
-    applyFilters()
+  if (searchStatus.value) {
+    result = result.filter(item => item.status === searchStatus.value)
   }
+
+  if (searchSource.value) {
+    result = result.filter(item => item.source === searchSource.value)
+  }
+
+  return result
 })
 
-// 监听错误
-watch(error, (newError) => {
-  if (newError) {
-    ElMessage.error(`加载预约列表失败: ${newError.message}`)
-  }
+const paginatedAppointments = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return filteredAppointments.value.slice(start, end)
 })
 
-// 格式化日期时间
-const formatDateTime = (dateTime: string) => {
-  const date = new Date(dateTime)
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+const totalCount = computed(() => filteredAppointments.value.length)
 
-// 格式化金额
-const formatPrice = (price: number) => {
-  return `¥${price.toFixed(2)}`
-}
-
-// 获取状态标签类型
-const getStatusType = (status: string) => {
-  const statusMap: Record<string, string> = {
+const getStatusType = (status: string): 'primary' | 'danger' | 'success' | 'warning' | 'info' => {
+  const map: Record<string, 'primary' | 'danger' | 'success' | 'warning' | 'info'> = {
     pending: 'warning',
     confirmed: 'primary',
+    checked_in: 'warning',
+    in_service: 'primary',
     completed: 'success',
     cancelled: 'info'
   }
-  return statusMap[status] || 'info'
+  return map[status] || 'info'
 }
 
-// 获取状态文本
 const getStatusText = (status: string) => {
-  const statusMap: Record<string, string> = {
-    pending: '待处理',
+  const map: Record<string, string> = {
+    pending: '待确认',
     confirmed: '已确认',
+    checked_in: '排队中',
+    in_service: '服务中',
     completed: '已完成',
     cancelled: '已取消'
   }
-  return statusMap[status] || status
+  return map[status] || status
 }
 
-// 获取状态颜色
-const getStatusColor = (status: string) => {
-  const colorMap: Record<string, string> = {
-    pending: '#E6A23C',
-    confirmed: '#409EFF',
-    completed: '#67C23A',
-    cancelled: '#909399'
+const getSourceText = (source: string) => {
+  const map: Record<string, string> = {
+    online: '线上预约',
+    offline: '到店预约',
+    phone: '电话预约'
   }
-  return colorMap[status] || '#909399'
+  return map[source] || source
 }
 
-// 更新预约状态
-const handleUpdateStatus = async (appointment: Appointment, newStatus: string) => {
-  const statusText = getStatusText(newStatus)
-  
+const getTimeSlot = (appointmentTime: string) => {
+  const hour = dayjs(appointmentTime).hour()
+  if (hour >= 8 && hour < 12) return '上午'
+  if (hour >= 12 && hour < 14) return '中午'
+  if (hour >= 14 && hour < 18) return '下午'
+  if (hour >= 18 && hour < 22) return '晚间'
+  return '其他时段'
+}
+
+const fetchAppointments = async () => {
+  loading.value = true
   try {
-    await ElMessageBox.confirm(
-      `确定要将预约 #${appointment.id} 的状态更改为"${statusText}"吗？`,
-      '确认操作',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    // 如果是取消操作，询问取消原因
-    let rejectReason = ''
-    if (newStatus === 'cancelled') {
-      const { value } = await ElMessageBox.prompt(
-        '请输入取消原因',
-        '取消预约',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          inputPattern: /\S+/,
-          inputErrorMessage: '请输入取消原因'
-        }
-      )
-      rejectReason = value
+    const params: any = {
+      page: page.value,
+      pageSize: pageSize.value
     }
 
-    await updateAppointmentStatus(appointment.id, newStatus, rejectReason)
-    ElMessage.success('状态更新成功')
-    
-    // 重新加载列表
-    await loadAppointments()
+    if (filterStatus.value !== 'all') {
+      params.status = filterStatus.value
+    }
+
+    if (searchKeyword.value) {
+      params.keyword = searchKeyword.value
+    }
+
+    if (searchUserName.value) {
+      params.keyword = searchUserName.value
+    }
+
+    if (selectedDateRange.value && selectedDateRange.value[0]) {
+      params.startDate = selectedDateRange.value[0]
+    }
+
+    if (selectedDateRange.value && selectedDateRange.value[1]) {
+      params.endDate = selectedDateRange.value[1]
+    }
+
+    const res = await getAppointmentList(params)
+    appointments.value = res || []
+    setTotal(appointments.value.length)
   } catch (error) {
-    if (error !== 'cancel' && error !== 'close') {
-      ElMessage.error('状态更新失败')
-    }
+    console.error('获取预约列表失败:', error)
+    ElMessage.error('获取预约列表失败，请稍后重试')
+    appointments.value = []
+  } finally {
+    loading.value = false
   }
 }
 
-// 查看详情
-const handleViewDetail = (appointment: Appointment) => {
-  ElMessageBox.alert(
-    `
-    <div style="line-height: 2;">
-      <p><strong>预约编号：</strong>${appointment.id}</p>
-      <p><strong>用户名称：</strong>${appointment.userName}</p>
-      <p><strong>宠物名称：</strong>${appointment.petName}</p>
-      <p><strong>服务名称：</strong>${appointment.serviceName}</p>
-      <p><strong>预约时间：</strong>${formatDateTime(appointment.appointmentTime)}</p>
-      <p><strong>预约金额：</strong>${formatPrice(appointment.totalPrice)}</p>
-      <p><strong>预约状态：</strong>${getStatusText(appointment.status)}</p>
-      ${appointment.remark ? `<p><strong>备注：</strong>${appointment.remark}</p>` : ''}
-    </div>
-    `,
-    '预约详情',
-    {
-      dangerouslyUseHTMLString: true,
-      confirmButtonText: '关闭'
-    }
-  )
-}
-
-// 获取可执行的状态操作
-const getAvailableActions = (status: string) => {
-  const actions: Array<{ status: string; text: string; type: string }> = []
-  
-  if (status === 'pending') {
-    actions.push({ status: 'confirmed', text: '确认', type: 'primary' })
-    actions.push({ status: 'cancelled', text: '取消', type: 'danger' })
-  } else if (status === 'confirmed') {
-    actions.push({ status: 'completed', text: '完成', type: 'success' })
-    actions.push({ status: 'cancelled', text: '取消', type: 'danger' })
+const fetchStats = async () => {
+  try {
+    const startDate = dayjs().format('YYYY-MM-DD')
+    const endDate = startDate
+    const stats = await getAppointmentStats({ startDate, endDate })
+    console.log('今日统计:', stats)
+  } catch (error) {
+    console.error('获取统计数据失败:', error)
   }
-  
-  return actions
 }
 
-// 重置筛选
-const handleReset = () => {
-  setKeyword('')
-  clearFilters()
-  dateRange.value = null
+const handleViewDetail = (row: Appointment) => {
+  currentAppointment.value = row
+  dialogVisible.value = true
 }
 
-// 组件挂载时加载数据
+const handleEdit = (row: Appointment) => {
+  router.push(`/merchant/appointments/edit/${row.id}`)
+}
+
+const handleCallNumber = async (row: Appointment) => {
+  try {
+    await callNumber(row.id)
+    ElMessage.success('叫号成功，请开始服务')
+    fetchAppointments()
+  } catch (error) {
+    console.error('叫号失败:', error)
+    ElMessage.error('叫号失败，请稍后重试')
+  }
+}
+
+const handleComplete = async (row: Appointment) => {
+  try {
+    await completeService(row.id)
+    ElMessage.success('服务已完成')
+    fetchAppointments()
+  } catch (error) {
+    console.error('完成服务失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
+}
+
+const handleCancel = () => {
+  if (!currentAppointment.value) return
+  cancelDialogVisible.value = true
+}
+
+const confirmCancel = async () => {
+  if (!currentAppointment.value) return
+  if (!cancelReason.value.trim()) {
+    ElMessage.warning('请填写取消原因')
+    return
+  }
+  try {
+    await cancelAppointment(currentAppointment.value.id, cancelReason.value)
+    ElMessage.success('已取消')
+    dialogVisible.value = false
+    cancelDialogVisible.value = false
+    cancelReason.value = ''
+    fetchAppointments()
+  } catch (error) {
+    console.error('取消失败:', error)
+    ElMessage.error('取消失败，请稍后重试')
+  }
+}
+
+const handleConfirm = async (row: Appointment) => {
+  try {
+    await confirmAppointment(row.id)
+    ElMessage.success('已确认')
+    fetchAppointments()
+  } catch (error) {
+    console.error('确认失败:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
+}
+
+const closeDialog = () => {
+  dialogVisible.value = false
+  cancelReason.value = ''
+  currentAppointment.value = null
+}
+
+const closeCancelDialog = () => {
+  cancelDialogVisible.value = false
+  cancelReason.value = ''
+}
+
+const handlePageChange = (newPage: number) => {
+  setPage(newPage)
+}
+
+const handleSizeChange = (newSize: number) => {
+  setPageSize(newSize)
+}
+
+const resetFilters = () => {
+  searchKeyword.value = ''
+  searchUserName.value = ''
+  selectedDateRange.value = null
+  searchStatus.value = ''
+  searchSource.value = ''
+  filterStatus.value = 'all'
+  setPage(1)
+}
+
+const goToQueueManagement = () => {
+  router.push('/merchant/appointments/queue')
+}
+
+const goToCalendar = () => {
+  router.push('/merchant/appointments/calendar')
+}
+
+const goToAllocation = () => {
+  router.push('/merchant/appointments/allocation')
+}
+
+const handleTabChange = () => {
+  setPage(1)
+  fetchAppointments()
+}
+
+const exportAppointments = () => {
+  const data = filteredAppointments.value
+  if (data.length === 0) {
+    ElMessage.warning('没有可导出的数据')
+    return
+  }
+
+  const headers = ['预约编号', '用户名称', '用户电话', '宠物名称', '服务名称', '技师', '预约时间', '时段', '排队号', '总价', '状态', '来源', '备注']
+  const rows = data.map(item => [
+    item.id,
+    item.userName,
+    item.userPhone || '-',
+    item.petName,
+    item.serviceItemName,
+    item.technicianName || item.veterinarianName || '-',
+    dayjs(item.appointmentTime).format('YYYY-MM-DD HH:mm:ss'),
+    getTimeSlot(item.appointmentTime),
+    item.queueNumber || '-',
+    `¥${item.totalPrice.toFixed(2)}`,
+    getStatusText(item.status),
+    getSourceText(item.source),
+    item.remark || '-'
+  ])
+
+  const csvContent = [headers, ...rows]
+    .map(row => row.map(cell => `"${cell}"`).join(','))
+    .join('\n')
+
+  const BOM = '\uFEFF'
+  const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `预约订单_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`
+  link.click()
+  URL.revokeObjectURL(link.href)
+  ElMessage.success('导出成功')
+}
+
+const startAutoRefresh = () => {
+  // 每 30 秒刷新一次统计数据
+  statsTimer = window.setInterval(() => {
+    fetchStats()
+  }, 30000)
+}
+
+const stopAutoRefresh = () => {
+  if (statsTimer) {
+    clearInterval(statsTimer)
+    statsTimer = null
+  }
+}
+
 onMounted(() => {
-  loadAppointments()
+  fetchAppointments()
+  fetchStats()
+  startAutoRefresh()
+})
+
+onUnmounted(() => {
+  stopAutoRefresh()
 })
 </script>
 
 <template>
-  <div class="appointments-container">
-    <div class="header">
-      <h2>预约订单列表</h2>
-    </div>
+  <div class="pms-appointments">
+    <el-card shadow="hover" class="stats-card">
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-statistic title="今日预约" :value="todayStats.total">
+            <template #prefix>
+              <el-icon><User /></el-icon>
+            </template>
+          </el-statistic>
+        </el-col>
+        <el-col :span="6">
+          <el-statistic title="等待中" :value="todayStats.waiting">
+            <template #prefix>
+              <el-icon><Timer /></el-icon>
+            </template>
+          </el-statistic>
+        </el-col>
+        <el-col :span="6">
+          <el-statistic title="服务中" :value="todayStats.inService">
+            <template #prefix>
+              <el-icon><Bell /></el-icon>
+            </template>
+          </el-statistic>
+        </el-col>
+        <el-col :span="6">
+          <el-statistic title="已完成" :value="todayStats.completed">
+            <template #prefix>
+              <el-icon><Check /></el-icon>
+            </template>
+          </el-statistic>
+        </el-col>
+      </el-row>
+    </el-card>
 
-    <!-- 搜索和筛选区域 -->
-    <div class="filter-section">
-      <div class="filter-row">
+    <el-card shadow="hover" class="appointments-card">
+      <template #header>
+        <div class="card-header">
+          <span class="card-title">PMS 预约管理</span>
+          <div class="header-actions">
+            <el-button type="warning" @click="goToQueueManagement">
+              <el-icon><Bell /></el-icon>
+              排队管理
+              <el-tag v-if="queueCount > 0" type="danger" size="small" style="margin-left: 8px;">
+                {{ queueCount }}人
+              </el-tag>
+            </el-button>
+            <el-button type="info" @click="goToCalendar">
+              <el-icon><Calendar /></el-icon>
+              日历视图
+            </el-button>
+            <el-button type="primary" @click="goToAllocation">
+              <el-icon><List /></el-icon>
+              预约分配
+            </el-button>
+            <el-button type="primary" :icon="Refresh" @click="fetchAppointments">刷新</el-button>
+            <el-button type="success" :icon="Download" @click="exportAppointments">
+              导出
+            </el-button>
+          </div>
+        </div>
+      </template>
+
+      <el-tabs v-model="filterStatus" @tab-change="handleTabChange">
+        <el-tab-pane
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          :label="tab.label"
+          :name="tab.value"
+        />
+      </el-tabs>
+
+      <div class="search-bar">
         <el-input
-          v-model="keyword"
-          placeholder="搜索预约编号、用户、服务或宠物"
+          v-model="searchKeyword"
+          placeholder="搜索预约编号/服务名称"
+          style="width: 180px"
           clearable
-          class="search-input"
-          @clear="setKeyword('')"
-        >
-          <template #prefix>
-            <el-icon><i-ep-search /></el-icon>
-          </template>
-        </el-input>
-
-        <el-select
-          v-model="filters.status"
-          placeholder="选择状态"
+          @keyup.enter="setPage(1)"
+        />
+        <el-input
+          v-model="searchUserName"
+          placeholder="搜索用户名称"
+          style="width: 160px"
           clearable
-          class="status-select"
-          @change="(val: string) => setFilter('status', val)"
-        >
-          <el-option
-            v-for="option in statusOptions"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
-          />
-        </el-select>
-
+          @keyup.enter="setPage(1)"
+        />
         <el-date-picker
-          v-model="dateRange"
+          v-model="selectedDateRange"
           type="daterange"
           range-separator="至"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          class="date-picker"
           value-format="YYYY-MM-DD"
+          style="width: 240px"
+          @change="setPage(1)"
         />
-
-        <el-button @click="handleReset">重置</el-button>
+        <el-select
+          v-model="searchStatus"
+          placeholder="预约状态"
+          clearable
+          style="width: 120px"
+        >
+          <el-option label="待确认" value="pending" />
+          <el-option label="已确认" value="confirmed" />
+          <el-option label="排队中" value="checked_in" />
+          <el-option label="服务中" value="in_service" />
+          <el-option label="已完成" value="completed" />
+          <el-option label="已取消" value="cancelled" />
+        </el-select>
+        <el-select
+          v-model="searchSource"
+          placeholder="预约来源"
+          clearable
+          style="width: 120px"
+        >
+          <el-option label="线上预约" value="online" />
+          <el-option label="到店预约" value="offline" />
+          <el-option label="电话预约" value="phone" />
+        </el-select>
+        <el-button @click="resetFilters">重置</el-button>
       </div>
-    </div>
 
-    <!-- 数据表格 -->
-    <div class="table-container">
-      <el-table
-        :data="filteredAppointments.slice((page - 1) * pageSize, page * pageSize)"
-        v-loading="loading"
-        stripe
-        border
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="预约编号" width="100" align="center" />
-        
-        <el-table-column label="用户信息" width="150">
+      <el-table :data="paginatedAppointments" v-loading="loading" style="width: 100%">
+        <el-table-column prop="id" label="预约编号" width="100" />
+        <el-table-column prop="userName" label="用户名称" width="120" />
+        <el-table-column prop="petName" label="宠物名称" width="100" />
+        <el-table-column prop="serviceItemName" label="服务项目" min-width="150" />
+        <el-table-column label="技师/兽医" min-width="120">
           <template #default="{ row }">
-            <div class="user-info">
-              <div class="user-name">{{ row.userName }}</div>
-            </div>
+            <span v-if="row.technicianName">{{ row.technicianName }}</span>
+            <span v-else-if="row.veterinarianName">{{ row.veterinarianName }}</span>
+            <span v-else>-</span>
           </template>
         </el-table-column>
-
-        <el-table-column prop="petName" label="宠物名称" width="120" />
-
-        <el-table-column prop="serviceName" label="服务名称" min-width="150" />
-
-        <el-table-column label="预约时间" width="160">
+        <el-table-column label="预约时间" width="180">
           <template #default="{ row }">
-            {{ formatDateTime(row.appointmentTime) }}
+            <div>{{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}</div>
+            <el-tag size="small" type="info">{{ getTimeSlot(row.appointmentTime) }}</el-tag>
           </template>
         </el-table-column>
-
-        <el-table-column label="金额" width="100" align="right">
+        <el-table-column label="排队号" width="80" align="center">
           <template #default="{ row }">
-            <span class="price">{{ formatPrice(row.totalPrice) }}</span>
+            <el-tag v-if="row.queueNumber" type="warning" size="large">
+              {{ row.queueNumber }}
+            </el-tag>
+            <span v-else>-</span>
           </template>
         </el-table-column>
-
-        <el-table-column label="状态" width="100" align="center">
+        <el-table-column label="总价" width="100">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
+            ¥{{ row.totalPrice.toFixed(2) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="来源" width="100">
+          <template #default="{ row }">
+            <el-tag size="small" type="info">{{ getSourceText(row.source) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="getStatusType(row.status)" size="small">
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-
-        <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip />
-
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <div class="action-buttons">
+            <el-button
+              type="primary"
+              size="small"
+              link
+              @click="handleViewDetail(row)"
+            >
+              详情
+            </el-button>
+            <el-button
+              v-if="['pending', 'confirmed'].includes(row.status)"
+              type="primary"
+              size="small"
+              link
+              @click="handleEdit(row)"
+            >
+              编辑
+            </el-button>
+            <template v-if="row.status === 'checked_in'">
               <el-button
-                type="primary"
+                type="success"
                 size="small"
                 link
-                @click="handleViewDetail(row)"
+                @click="handleCallNumber(row)"
               >
-                查看
+                叫号
               </el-button>
-              
-              <template v-for="action in getAvailableActions(row.status)" :key="action.status">
-                <el-button
-                  :type="action.type as any"
-                  size="small"
-                  link
-                  @click="handleUpdateStatus(row, action.status)"
-                >
-                  {{ action.text }}
-                </el-button>
-              </template>
-            </div>
+            </template>
+            <el-button
+              v-if="row.status === 'in_service'"
+              type="success"
+              size="small"
+              link
+              @click="handleComplete(row)"
+            >
+              完成
+            </el-button>
+            <el-button
+              v-if="row.status === 'pending'"
+              type="success"
+              size="small"
+              link
+              @click="handleConfirm(row)"
+            >
+              确认
+            </el-button>
+            <el-button
+              v-if="['pending', 'confirmed'].includes(row.status)"
+              type="danger"
+              size="small"
+              link
+              @click="handleCancel()"
+            >
+              取消
+            </el-button>
           </template>
         </el-table-column>
+        <template #empty>
+          <el-empty description="暂无预约数据" />
+        </template>
       </el-table>
 
-      <!-- 分页 -->
-      <div class="pagination-container">
+      <div class="pagination-wrapper">
         <el-pagination
           v-model:current-page="page"
           v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
+          :page-sizes="[10, 20, 50]"
+          :total="totalCount"
           layout="total, sizes, prev, pager, next, jumper"
-          background
-          @size-change="setPageSize"
-          @current-change="setPage"
+          @current-change="handlePageChange"
+          @size-change="handleSizeChange"
         />
       </div>
-    </div>
+    </el-card>
+
+    <el-dialog
+      v-model="dialogVisible"
+      title="预约详情"
+      width="600px"
+      @close="closeDialog"
+    >
+      <el-form v-if="currentAppointment" label-width="120px">
+        <el-form-item label="预约编号">
+          <span>{{ currentAppointment.id }}</span>
+        </el-form-item>
+        <el-form-item label="用户名称">
+          <span>{{ currentAppointment.userName }}</span>
+        </el-form-item>
+        <el-form-item label="用户电话">
+          <span>{{ currentAppointment.userPhone || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="宠物名称">
+          <span>{{ currentAppointment.petName }}</span>
+        </el-form-item>
+        <el-form-item label="服务项目">
+          <span>{{ currentAppointment.serviceItemName }}</span>
+        </el-form-item>
+        <el-form-item label="技师/兽医">
+          <span v-if="currentAppointment.technicianName">{{ currentAppointment.technicianName }}</span>
+          <span v-else-if="currentAppointment.veterinarianName">{{ currentAppointment.veterinarianName }}</span>
+          <span v-else>未分配</span>
+        </el-form-item>
+        <el-form-item label="预约时间">
+          <span>{{ dayjs(currentAppointment.appointmentTime).format('YYYY-MM-DD HH:mm') }}</span>
+          <el-tag size="small" type="info" style="margin-left: 8px;">
+            {{ getTimeSlot(currentAppointment.appointmentTime) }}
+          </el-tag>
+        </el-form-item>
+        <el-form-item v-if="currentAppointment.queueNumber" label="排队号">
+          <el-tag type="warning" size="large">{{ currentAppointment.queueNumber }}</el-tag>
+        </el-form-item>
+        <el-form-item label="预约来源">
+          <el-tag size="small" type="info">{{ getSourceText(currentAppointment.source) }}</el-tag>
+        </el-form-item>
+        <el-form-item label="总价">
+          <span>¥{{ currentAppointment.totalPrice.toFixed(2) }}</span>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-tag :type="getStatusType(currentAppointment.status)" size="small">
+            {{ getStatusText(currentAppointment.status) }}
+          </el-tag>
+        </el-form-item>
+        <el-form-item v-if="currentAppointment.remark" label="备注">
+          <span>{{ currentAppointment.remark }}</span>
+        </el-form-item>
+        <el-form-item v-if="currentAppointment.cancelReason" label="取消原因">
+          <span>{{ currentAppointment.cancelReason }}</span>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <div v-if="currentAppointment && currentAppointment.status === 'pending'">
+          <el-button type="success" :icon="Check" @click="handleConfirm(currentAppointment)">
+            确认
+          </el-button>
+          <el-button type="danger" :icon="Close" @click="handleCancel">
+            取消
+          </el-button>
+        </div>
+        <div v-else>
+          <el-button @click="closeDialog">关闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="cancelDialogVisible"
+      title="取消预约"
+      width="400px"
+      @close="closeCancelDialog"
+    >
+      <el-form>
+        <el-form-item label="取消原因">
+          <el-input
+            v-model="cancelReason"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入取消原因"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="closeCancelDialog">取消</el-button>
+        <el-button type="danger" @click="confirmCancel">确认取消</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.appointments-container {
-  padding: 20px;
+.pms-appointments {
+  padding: 0;
 }
 
-.header {
-  margin-bottom: 20px;
+.stats-card {
+  border-radius: 12px;
+  margin-bottom: 16px;
 }
 
-.header h2 {
-  margin: 0;
-  font-size: 24px;
+.appointments-card {
+  border-radius: 12px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 18px;
   font-weight: 600;
   color: #303133;
 }
 
-.filter-section {
-  margin-bottom: 20px;
-  padding: 20px;
-  background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 
-.filter-row {
+.search-bar {
   display: flex;
   gap: 12px;
-  align-items: center;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
-.search-input {
-  width: 300px;
-}
-
-.status-select {
-  width: 150px;
-}
-
-.date-picker {
-  width: 260px;
-}
-
-.table-container {
-  background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-.user-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.user-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.price {
-  font-weight: 600;
-  color: #F56C6C;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-}
-
-.pagination-container {
-  padding: 20px;
+.pagination-wrapper {
   display: flex;
   justify-content: flex-end;
-  background: #fff;
-  border-top: 1px solid #EBEEF5;
+  margin-top: 16px;
+}
+
+:deep(.el-tabs__header) {
+  margin-bottom: 16px;
+}
+
+:deep(.el-statistic__head) {
+  font-size: 14px;
+  color: #909399;
+}
+
+:deep(.el-statistic__content) {
+  font-size: 24px;
+  font-weight: 600;
 }
 </style>

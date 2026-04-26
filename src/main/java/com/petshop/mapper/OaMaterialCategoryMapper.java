@@ -41,11 +41,11 @@ public interface OaMaterialCategoryMapper extends BaseMapper<OaMaterialCategory>
     List<OaMaterialCategory> findByParentId(@Param("parentId") Integer parentId);
     
     /**
-     * 统计分类下的办公用品数量
+     * 统计分类下的资料数量
      *
      * @param categoryId 分类 ID
-     * @return 办公用品数量
+     * @return 资料数量
      */
-    @Select("SELECT COUNT(*) FROM oa_material WHERE category_id = #{categoryId} AND status = 1")
+    @Select("SELECT COUNT(*) FROM oa_material WHERE category = #{categoryId} AND status = 1")
     int countMaterials(@Param("categoryId") Integer categoryId);
 }

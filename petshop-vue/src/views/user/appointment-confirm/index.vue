@@ -3,7 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { Clock, Money, User, Phone, Location, Calendar, CreditCard } from '@element-plus/icons-vue'
+import { Clock, Money, User, Phone, Location, Calendar, CreditCard, House, School, Car, PhoneFilled } from '@element-plus/icons-vue'
 import { getUserPets, getMerchantInfo, type Pet as PetType, type Service, type MerchantInfo } from '@/api/user'
 import { getAvailableSlots, createAppointment, payAppointment, type TimeSlot } from '@/api/appointment'
 
@@ -30,6 +30,63 @@ const selectedPayMethod = ref<'wechat' | 'alipay'>('wechat')
 const paying = ref(false)
 const appointmentId = ref<number | null>(null)
 
+// 服务类型
+const serviceType = ref<string>('')
+
+// 服务特定表单数据
+const serviceFormData = ref({
+  // 寄养服务
+  boardingDays: 1,
+  petSize: '',
+  specialCare: '',
+  
+  // 训练服务
+  trainingGoal: '',
+  behaviorIssues: '',
+  trainingDuration: '',
+  
+  // 出行服务
+  pickupAddress: '',
+  dropoffAddress: '',
+  flightNumber: '',
+  distance: 0,
+  
+  // 殡葬服务
+  petAge: 0,
+  funeralType: '',
+  memorialPreferences: '',
+  
+  // 其他服务
+  customRequirements: '',
+  
+  // 紧急联系人
+  emergencyContact: ''
+})
+
+// 宠物体型选项
+const petSizeOptions = [
+  { value: 'small', label: '小型犬 (0-10kg)' },
+  { value: 'medium', label: '中型犬 (10-20kg)' },
+  { value: 'large', label: '大型犬 (20-40kg)' },
+  { value: 'giant', label: '巨型犬 (40kg+)' }
+]
+
+// 训练时长选项
+const trainingDurationOptions = [
+  { value: '1week', label: '1 周' },
+  { value: '2weeks', label: '2 周' },
+  { value: '1month', label: '1 个月' },
+  { value: '3months', label: '3 个月' }
+]
+
+// 殡葬服务类型选项
+const funeralTypeOptions = [
+  { value: 'euthanasia', label: '安乐死' },
+  { value: 'cremation', label: '火化' },
+  { value: 'memorial', label: '纪念品制作' },
+  { value: 'ceremony', label: '告别仪式' }
+]
+
 const formData = computed(() => ({
   petId: selectedPetId.value,
   date: selectedDate.value,
@@ -37,17 +94,59 @@ const formData = computed(() => ({
   notes: notes.value
 }))
 
-const formRules: FormRules = {
-  petId: [
-    { required: true, message: '请选择预约宠物', trigger: 'change' }
-  ],
-  date: [
-    { required: true, message: '请选择预约日期', trigger: 'change' }
-  ],
-  timeSlotId: [
-    { required: true, message: '请选择预约时间段', trigger: 'change' }
-  ]
-}
+// 动态验证规则
+const formRules = computed<FormRules>(() => {
+  const rules: FormRules = {
+    petId: [
+      { required: true, message: '请选择预约宠物', trigger: 'change' }
+    ],
+    date: [
+      { required: true, message: '请选择预约日期', trigger: 'change' }
+    ],
+    timeSlotId: [
+      { required: true, message: '请选择预约时间段', trigger: 'change' }
+    ]
+  }
+
+  // 根据服务类型添加特定验证规则
+  if (serviceType.value === 'boarding') {
+    rules.boardingDays = [
+      { required: true, message: '请输入寄养天数', trigger: 'blur' },
+      { type: 'number', min: 1, message: '寄养天数至少为 1 天', trigger: 'blur' }
+    ]
+    rules.petSize = [
+      { required: true, message: '请选择宠物体型', trigger: 'change' }
+    ]
+  } else if (serviceType.value === 'training') {
+    rules.trainingGoal = [
+      { required: true, message: '请输入训练目标', trigger: 'blur' }
+    ]
+    rules.behaviorIssues = [
+      { required: true, message: '请描述行为问题', trigger: 'blur' }
+    ]
+  } else if (serviceType.value === 'transportation') {
+    rules.pickupAddress = [
+      { required: true, message: '请输入接送地址', trigger: 'blur' }
+    ]
+    rules.dropoffAddress = [
+      { required: true, message: '请输入送达地址', trigger: 'blur' }
+    ]
+  } else if (serviceType.value === 'funeral') {
+    rules.petAge = [
+      { required: true, message: '请输入宠物年龄', trigger: 'blur' },
+      { type: 'number', min: 0, message: '宠物年龄不能为负数', trigger: 'blur' }
+    ]
+    rules.funeralType = [
+      { required: true, message: '请选择服务类型', trigger: 'change' }
+    ]
+  } else if (serviceType.value === 'other') {
+    rules.customRequirements = [
+      { required: true, message: '请输入定制需求', trigger: 'blur' }
+    ]
+  }
+
+  return rules
+})
 
 const disabledDate = (time: Date) => {
   return time.getTime() < Date.now() - 8.64e7
@@ -55,9 +154,12 @@ const disabledDate = (time: Date) => {
 
 const fetchServiceInfo = async () => {
   const serviceData = route.query.service
+  const typeFromQuery = route.query.serviceType as string
+  
   if (serviceData) {
     try {
       service.value = JSON.parse(serviceData as string)
+      serviceType.value = typeFromQuery || service.value.serviceType || service.value.category || ''
       if (service.value?.merchantId) {
         await fetchMerchantInfo(service.value.merchantId)
       }
@@ -74,7 +176,6 @@ const fetchServiceInfo = async () => {
 const fetchMerchantInfo = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    // request.ts拦截器已解包，res直接是数据对象
     merchant.value = res || null
   } catch {
     ElMessage.error('获取商家信息失败')
@@ -84,7 +185,6 @@ const fetchMerchantInfo = async (merchantId: number) => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    // request.ts拦截器已解包，res直接是数据数组
     pets.value = res || []
     if (pets.value.length > 0) {
       selectedPetId.value = pets.value[0].id
@@ -127,6 +227,65 @@ const handleTimeSlotSelect = (slot: TimeSlot) => {
   selectedTimeSlot.value = slot
 }
 
+// 计算距离费用
+const calculateDistanceFee = (distance: number) => {
+  if (distance <= 5) return 0
+  if (distance <= 10) return distance * 5
+  return distance * 8
+}
+
+// 计算总价格
+const totalPrice = computed(() => {
+  if (!service.value) return 0
+  
+  let total = service.value.price
+  
+  // 寄养服务：按天数计算
+  if (serviceType.value === 'boarding' && serviceFormData.value.boardingDays > 1) {
+    total = service.value.price * serviceFormData.value.boardingDays
+  }
+  
+  // 出行服务：添加距离费用
+  if (serviceType.value === 'transportation' && serviceFormData.value.distance > 0) {
+    total += calculateDistanceFee(serviceFormData.value.distance)
+  }
+  
+  return total
+})
+
+// 价格明细
+const priceBreakdown = computed(() => {
+  const breakdown: Array<{ label: string; amount: number }> = []
+  
+  if (!service.value) return breakdown
+  
+  breakdown.push({
+    label: '基础价格',
+    amount: service.value.price
+  })
+  
+  // 寄养服务明细
+  if (serviceType.value === 'boarding' && serviceFormData.value.boardingDays > 1) {
+    breakdown.push({
+      label: `天数 (${serviceFormData.value.boardingDays}天)`,
+      amount: service.value.price * (serviceFormData.value.boardingDays - 1)
+    })
+  }
+  
+  // 出行服务明细
+  if (serviceType.value === 'transportation' && serviceFormData.value.distance > 0) {
+    const distanceFee = calculateDistanceFee(serviceFormData.value.distance)
+    if (distanceFee > 0) {
+      breakdown.push({
+        label: '距离附加费',
+        amount: distanceFee
+      })
+    }
+  }
+  
+  return breakdown
+})
+
 const handleSubmit = async () => {
   if (!formRef.value) return
 
@@ -148,12 +307,43 @@ const handleSubmit = async () => {
 
     submitting.value = true
     try {
-      const res = await createAppointment({
-        serviceId: service.value!.id,
+      // 收集服务特定字段
+      const serviceRequirements: any = {}
+      
+      if (serviceType.value === 'boarding') {
+        serviceRequirements.boardingDays = serviceFormData.value.boardingDays
+        serviceRequirements.petSize = serviceFormData.value.petSize
+        serviceRequirements.specialCare = serviceFormData.value.specialCare
+      } else if (serviceType.value === 'training') {
+        serviceRequirements.trainingGoal = serviceFormData.value.trainingGoal
+        serviceRequirements.behaviorIssues = serviceFormData.value.behaviorIssues
+        serviceRequirements.trainingDuration = serviceFormData.value.trainingDuration
+      } else if (serviceType.value === 'transportation') {
+        serviceRequirements.pickupAddress = serviceFormData.value.pickupAddress
+        serviceRequirements.dropoffAddress = serviceFormData.value.dropoffAddress
+        serviceRequirements.flightNumber = serviceFormData.value.flightNumber
+        serviceRequirements.distance = serviceFormData.value.distance
+      } else if (serviceType.value === 'funeral') {
+        serviceRequirements.petAge = serviceFormData.value.petAge
+        serviceRequirements.funeralType = serviceFormData.value.funeralType
+        serviceRequirements.memorialPreferences = serviceFormData.value.memorialPreferences
+      } else if (serviceType.value === 'other') {
+        serviceRequirements.customRequirements = serviceFormData.value.customRequirements
+      }
+
+      const appointmentData = {
+        serviceId: service.value.id,
         timeSlotId: selectedTimeSlot.value.id,
         petId: selectedPetId.value,
-        notes: notes.value
-      })
+        notes: notes.value,
+        serviceType: serviceType.value,
+        serviceRequirements: JSON.stringify(serviceRequirements),
+        address: serviceFormData.value.pickupAddress || serviceFormData.value.dropoffAddress,
+        distance: serviceFormData.value.distance > 0 ? serviceFormData.value.distance : undefined,
+        emergencyContact: serviceFormData.value.emergencyContact
+      }
+
+      const res = await createAppointment(appointmentData)
 
       appointmentId.value = res.appointmentId
       ElMessage.success('预约创建成功')
@@ -205,7 +395,7 @@ const handleCancel = () => {
 }
 
 const formatDuration = (minutes: number | undefined) => {
-  if (!minutes) return '60分钟'
+  if (!minutes) return '60 分钟'
   if (minutes >= 60) {
     const hours = Math.floor(minutes / 60)
     const mins = minutes % 60
@@ -222,6 +412,34 @@ const getSlotStatusClass = (slot: TimeSlot) => {
     return 'slot-selected'
   }
   return 'slot-available'
+}
+
+// 获取服务类型名称
+const getServiceTypeName = (type: string) => {
+  const typeMap: Record<string, string> = {
+    'boarding': '寄养服务',
+    'training': '训练服务',
+    'transportation': '出行服务',
+    'funeral': '殡葬服务',
+    'grooming': '美容服务',
+    'medical': '医疗服务',
+    'other': '其他服务'
+  }
+  return typeMap[type] || type || '宠物服务'
+}
+
+// 获取服务类型标签颜色
+const getServiceTypeTagType = (type: string) => {
+  const typeMap: Record<string, string> = {
+    'boarding': 'success',
+    'training': 'primary',
+    'transportation': 'warning',
+    'funeral': 'info',
+    'grooming': 'success',
+    'medical': 'danger',
+    'other': 'info'
+  }
+  return (typeMap[type] || '') as any
 }
 
 onMounted(() => {
@@ -256,7 +474,9 @@ onMounted(() => {
               {{ formatDuration(service.duration) }}
             </el-descriptions-item>
             <el-descriptions-item label="服务类型">
-              {{ service.category || '宠物服务' }}
+              <el-tag :type="getServiceTypeTagType(serviceType)">
+                {{ getServiceTypeName(serviceType) }}
+              </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="服务描述" :span="2">
               {{ service.description || '暂无描述' }}
@@ -306,7 +526,7 @@ onMounted(() => {
             ref="formRef"
             :model="formData"
             :rules="formRules"
-            label-width="100px"
+            label-width="120px"
             class="form"
           >
             <el-form-item label="选择宠物" prop="petId">
@@ -382,6 +602,199 @@ onMounted(() => {
               </div>
             </el-form-item>
 
+            <!-- 寄养服务特定字段 -->
+            <template v-if="serviceType === 'boarding'">
+              <el-form-item label="寄养天数" prop="boardingDays">
+                <el-input-number
+                  v-model="serviceFormData.boardingDays"
+                  :min="1"
+                  :max="365"
+                  :step="1"
+                  class="full-width"
+                  placeholder="请输入寄养天数"
+                />
+                <div class="form-tip">最少 1 天，最长 365 天</div>
+              </el-form-item>
+
+              <el-form-item label="宠物体型" prop="petSize">
+                <el-select
+                  v-model="serviceFormData.petSize"
+                  placeholder="请选择宠物体型"
+                  class="full-width"
+                >
+                  <el-option
+                    v-for="option in petSizeOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+                <div class="form-tip">宠物体型会影响寄养空间和费用</div>
+              </el-form-item>
+
+              <el-form-item label="特殊护理要求" prop="specialCare">
+                <el-input
+                  v-model="serviceFormData.specialCare"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="如有特殊护理需求请说明（如定时喂药、特殊饮食等）..."
+                  maxlength="500"
+                  show-word-limit
+                />
+              </el-form-item>
+            </template>
+
+            <!-- 训练服务特定字段 -->
+            <template v-else-if="serviceType === 'training'">
+              <el-form-item label="训练目标" prop="trainingGoal">
+                <el-input
+                  v-model="serviceFormData.trainingGoal"
+                  placeholder="请输入训练目标（如基本服从、技能训练等）"
+                  maxlength="200"
+                  show-word-limit
+                />
+              </el-form-item>
+
+              <el-form-item label="行为问题描述" prop="behaviorIssues">
+                <el-input
+                  v-model="serviceFormData.behaviorIssues"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="请详细描述宠物的行为问题（如吠叫、攻击性、分离焦虑等）..."
+                  maxlength="500"
+                  show-word-limit
+                />
+              </el-form-item>
+
+              <el-form-item label="训练时长" prop="trainingDuration">
+                <el-select
+                  v-model="serviceFormData.trainingDuration"
+                  placeholder="请选择训练时长（可选）"
+                  class="full-width"
+                  clearable
+                >
+                  <el-option
+                    v-for="option in trainingDurationOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+                <div class="form-tip">训练时长会影响最终费用</div>
+              </el-form-item>
+            </template>
+
+            <!-- 出行服务特定字段 -->
+            <template v-else-if="serviceType === 'transportation'">
+              <el-form-item label="接送地址" prop="pickupAddress">
+                <el-input
+                  v-model="serviceFormData.pickupAddress"
+                  placeholder="请输入详细的接送地址"
+                  maxlength="255"
+                  show-word-limit
+                />
+              </el-form-item>
+
+              <el-form-item label="送达地址" prop="dropoffAddress">
+                <el-input
+                  v-model="serviceFormData.dropoffAddress"
+                  placeholder="请输入详细的送达地址"
+                  maxlength="255"
+                  show-word-limit
+                />
+              </el-form-item>
+
+              <el-form-item label="航班号" prop="flightNumber">
+                <el-input
+                  v-model="serviceFormData.flightNumber"
+                  placeholder="如有航班请填写（可选）"
+                  maxlength="50"
+                  show-word-limit
+                />
+              </el-form-item>
+
+              <el-form-item label="预估距离" prop="distance">
+                <el-input-number
+                  v-model="serviceFormData.distance"
+                  :min="0"
+                  :precision="2"
+                  :step="0.5"
+                  class="full-width"
+                  placeholder="请输入预估距离（km）"
+                />
+                <div class="form-tip">超过 5km 会收取距离附加费</div>
+              </el-form-item>
+            </template>
+
+            <!-- 殡葬服务特定字段 -->
+            <template v-else-if="serviceType === 'funeral'">
+              <el-form-item label="宠物年龄" prop="petAge">
+                <el-input-number
+                  v-model="serviceFormData.petAge"
+                  :min="0"
+                  :precision="1"
+                  :step="0.5"
+                  class="full-width"
+                  placeholder="请输入宠物年龄（岁）"
+                />
+              </el-form-item>
+
+              <el-form-item label="服务类型" prop="funeralType">
+                <el-select
+                  v-model="serviceFormData.funeralType"
+                  placeholder="请选择服务类型"
+                  class="full-width"
+                >
+                  <el-option
+                    v-for="option in funeralTypeOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
+              </el-form-item>
+
+              <el-form-item label="纪念偏好" prop="memorialPreferences">
+                <el-input
+                  v-model="serviceFormData.memorialPreferences"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="如有特殊纪念需求请说明（如纪念品类型、仪式要求等）..."
+                  maxlength="500"
+                  show-word-limit
+                />
+              </el-form-item>
+            </template>
+
+            <!-- 其他服务特定字段 -->
+            <template v-else-if="serviceType === 'other'">
+              <el-form-item label="定制需求" prop="customRequirements">
+                <el-input
+                  v-model="serviceFormData.customRequirements"
+                  type="textarea"
+                  :rows="4"
+                  placeholder="请详细描述您的定制需求..."
+                  maxlength="500"
+                  show-word-limit
+                />
+              </el-form-item>
+            </template>
+
+            <!-- 紧急联系人（所有服务类型都显示） -->
+            <el-form-item label="紧急联系人">
+              <el-input
+                v-model="serviceFormData.emergencyContact"
+                placeholder="请输入紧急联系人姓名和电话（格式：张三 13800138000）"
+                maxlength="100"
+                show-word-limit
+              >
+                <template #prefix>
+                  <el-icon><PhoneFilled /></el-icon>
+                </template>
+              </el-input>
+              <div class="form-tip">以便在紧急情况下及时联系您</div>
+            </el-form-item>
+
             <el-form-item label="备注信息">
               <el-input
                 v-model="notes"
@@ -401,24 +814,20 @@ onMounted(() => {
           <h3 class="section-title">费用说明</h3>
           <el-card shadow="never" class="fee-card">
             <div class="fee-detail">
-              <div class="fee-row">
+              <div
+                v-for="(item, index) in priceBreakdown"
+                :key="index"
+                class="fee-row"
+              >
                 <span class="fee-label">
-                  <el-icon><Money /></el-icon>
-                  服务费用：
+                  {{ item.label }}：
                 </span>
-                <span class="fee-value">¥{{ service.price }}</span>
-              </div>
-              <div class="fee-row">
-                <span class="fee-label">
-                  <el-icon><Clock /></el-icon>
-                  服务时长：
-                </span>
-                <span class="fee-value">{{ formatDuration(service.duration) }}</span>
+                <span class="fee-value">¥{{ item.amount.toFixed(2) }}</span>
               </div>
               <el-divider style="margin: 16px 0" />
               <div class="fee-row total">
                 <span class="fee-label">合计费用：</span>
-                <span class="fee-value total-price">¥{{ service.price }}</span>
+                <span class="fee-value total-price">¥{{ totalPrice.toFixed(2) }}</span>
               </div>
             </div>
           </el-card>
@@ -461,7 +870,7 @@ onMounted(() => {
               {{ selectedDate }} {{ selectedTimeSlot?.timeRange }}
             </el-descriptions-item>
             <el-descriptions-item label="订单金额">
-              <span class="price">¥{{ service?.price }}</span>
+              <span class="price">¥{{ totalPrice.toFixed(2) }}</span>
             </el-descriptions-item>
           </el-descriptions>
         </div>
@@ -489,7 +898,7 @@ onMounted(() => {
         <div class="dialog-footer">
           <el-button @click="handleCancelPay">取消支付</el-button>
           <el-button type="primary" :loading="paying" @click="handlePay">
-            确认支付 ¥{{ service?.price }}
+            确认支付 ¥{{ totalPrice.toFixed(2) }}
           </el-button>
         </div>
       </template>
@@ -499,7 +908,7 @@ onMounted(() => {
 
 <style scoped>
 .confirm-page {
-  max-width: 800px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -662,6 +1071,13 @@ onMounted(() => {
 
 .slot-selected .slot-time {
   color: #409eff;
+}
+
+.form-tip {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.5;
 }
 
 .fee-info {

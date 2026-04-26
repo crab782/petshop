@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
+import { getUnreadCount } from '@/api/merchant/oa/reminder'
+import OaMessageCenter from '@/components/OaMessageCenter.vue'
 
 const router = useRouter()
 const route = useRoute()
 const isCollapse = ref(false)
+const messageCenterVisible = ref(false)
+const oaUnreadCount = ref(0)
 
 // 商家信息
 const merchantInfo = ref<MerchantInfo | null>(null)
@@ -30,16 +34,77 @@ const menuItems = [
   { key: '/merchant/categories', icon: FolderOpened, label: '分类管理' },
   { key: '/merchant/shop/settings', icon: Setting, label: '店铺设置' },
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
-  { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' }
+  { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' },
+  { 
+    key: '/merchant/pms-analysis', 
+    icon: DataAnalysis, 
+    label: 'PMS 数据分析',
+    children: [
+      { key: '/merchant/pms-analysis', label: '数据分析概览' },
+      { key: '/merchant/pms-analysis/service-volume', label: '服务量分析' },
+      { key: '/merchant/pms-analysis/revenue', label: '营收分析' },
+      { key: '/merchant/pms-analysis/satisfaction', label: '满意度分析' },
+      { key: '/merchant/pms-analysis/performance', label: '技师绩效' },
+      { key: '/merchant/pms-analysis/popularity', label: '项目热度' }
+    ]
+  }
 ]
 
 // CRM 管理子菜单
 const crmMenuItems = [
-  { key: '/merchant/crm', icon: User, label: 'CRM 会员管理' },
-  { key: '/merchant/crm/members', label: '会员管理', icon: Wallet },
-  { key: '/merchant/crm/members/expiring', label: '即将过期', icon: Bell },
-  { key: '/merchant/crm/levels', label: '会员等级', icon: VipCard },
-  { key: '/merchant/crm/points', label: '积分管理', icon: TrendCharts }
+  { key: '/merchant/crm', icon: User, label: 'CRM 客户管理' },
+  { key: '/merchant/crm/dashboard', label: 'CRM 数据看板', icon: DataAnalysis },
+  { 
+    key: '/merchant/crm/customers', 
+    label: '客户管理', 
+    icon: User,
+    children: [
+      { key: '/merchant/crm/customers', label: '客户列表' },
+      { key: '/merchant/crm/tags', label: '标签管理' },
+      { key: '/merchant/crm/followups', label: '跟进记录' }
+    ]
+  },
+  { 
+    key: '/merchant/crm/members', 
+    label: '会员管理', 
+    icon: Wallet,
+    children: [
+      { key: '/merchant/crm/members', label: '会员列表' },
+      { key: '/merchant/crm/levels', label: '会员等级' },
+      { key: '/merchant/crm/points', label: '积分管理' },
+      { key: '/merchant/crm/members/expiring', label: '即将过期' }
+    ]
+  },
+  { 
+    key: '/merchant/crm/marketing', 
+    label: '营销管理', 
+    icon: Ticket,
+    children: [
+      { key: '/merchant/crm/marketing/campaigns', label: '营销活动' },
+      { key: '/merchant/crm/marketing/coupons', label: '优惠券' },
+      { key: '/merchant/crm/marketing/stats', label: '营销统计' }
+    ]
+  },
+  { 
+    key: '/merchant/crm/service', 
+    label: '客户服务', 
+    icon: Service,
+    children: [
+      { key: '/merchant/crm/service/requests', label: '服务请求' },
+      { key: '/merchant/crm/service/satisfaction', label: '满意度调查' },
+      { key: '/merchant/crm/service/complaints', label: '投诉处理' }
+    ]
+  },
+  { 
+    key: '/merchant/crm/repurchase', 
+    label: '复购管理', 
+    icon: Connection,
+    children: [
+      { key: '/merchant/crm/repurchase/analysis', label: '复购分析' },
+      { key: '/merchant/crm/repurchase/reminder', label: '复购提醒' },
+      { key: '/merchant/crm/repurchase/recommendation', label: '推荐管理' }
+    ]
+  }
 ]
 
 // OA 管理子菜单
@@ -95,9 +160,28 @@ watch(() => route.path, (newPath) => {
   routePath.value = newPath
 }, { deep: false })
 
+// 加载 OA 未读消息数量
+const loadOaUnreadCount = async () => {
+  try {
+    const result = await getUnreadCount()
+    oaUnreadCount.value = result.data?.count || 0
+  } catch (error) {
+    console.error('获取 OA 未读消息失败:', error)
+  }
+}
+
 // 组件挂载时获取商家信息
 onMounted(() => {
   loadMerchantInfo()
+  loadOaUnreadCount()
+  // 定时刷新未读消息数量
+  const timer = setInterval(() => {
+    loadOaUnreadCount()
+  }, 30000)
+  
+  onUnmounted(() => {
+    clearInterval(timer)
+  })
 })
 
 // 优化：确保组件销毁时清理资源
@@ -120,9 +204,11 @@ onUnmounted(() => {
       </div>
       <div class="header-right">
         <div class="relative mr-4">
-          <el-button text class="notification-btn">
-            <el-icon><Bell /></el-icon>
-          </el-button>
+          <el-badge :value="oaUnreadCount" :hidden="oaUnreadCount === 0" type="danger">
+            <el-button text class="notification-btn" @click="messageCenterVisible = true">
+              <el-icon><Bell /></el-icon>
+            </el-button>
+          </el-badge>
         </div>
         <el-dropdown trigger="click">
           <div class="user-info">
@@ -168,21 +254,104 @@ onUnmounted(() => {
             <template #title>{{ item.label }}</template>
           </el-menu-item>
           
-          <el-sub-menu index="/merchant/crm">
+          <!-- CRM 管理主菜单 -->
+          <el-sub-menu index="/merchant/crm-main">
             <template #title>
               <el-icon><User /></el-icon>
-              <span>CRM 会员管理</span>
+              <span>CRM 管理</span>
             </template>
+            
+            <!-- CRM 数据看板 -->
             <el-menu-item
-              v-for="item in crmMenuItems.slice(1)"
-              :key="item.key"
-              :index="item.key"
+              key="/merchant/crm/dashboard"
+              :index="'/merchant/crm/dashboard'"
             >
-              <el-icon><component :is="item.icon || Document" /></el-icon>
-              <template #title>{{ item.label }}</template>
+              <el-icon><DataAnalysis /></el-icon>
+              <template #title>CRM 数据看板</template>
             </el-menu-item>
+            
+            <!-- 客户管理 -->
+            <el-sub-menu index="/merchant/crm/customers-parent">
+              <template #title>
+                <el-icon><User /></el-icon>
+                <span>客户管理</span>
+              </template>
+              <el-menu-item
+                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/customers')?.children"
+                :key="subItem.key"
+                :index="subItem.key"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>{{ subItem.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 会员管理 -->
+            <el-sub-menu index="/merchant/crm/members-parent">
+              <template #title>
+                <el-icon><Wallet /></el-icon>
+                <span>会员管理</span>
+              </template>
+              <el-menu-item
+                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/members')?.children"
+                :key="subItem.key"
+                :index="subItem.key"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>{{ subItem.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 营销管理 -->
+            <el-sub-menu index="/merchant/crm/marketing-parent">
+              <template #title>
+                <el-icon><Ticket /></el-icon>
+                <span>营销管理</span>
+              </template>
+              <el-menu-item
+                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/marketing')?.children"
+                :key="subItem.key"
+                :index="subItem.key"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>{{ subItem.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 客户服务 -->
+            <el-sub-menu index="/merchant/crm/service-parent">
+              <template #title>
+                <el-icon><Service /></el-icon>
+                <span>客户服务</span>
+              </template>
+              <el-menu-item
+                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/service')?.children"
+                :key="subItem.key"
+                :index="subItem.key"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>{{ subItem.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 复购管理 -->
+            <el-sub-menu index="/merchant/crm/repurchase-parent">
+              <template #title>
+                <el-icon><Connection /></el-icon>
+                <span>复购管理</span>
+              </template>
+              <el-menu-item
+                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/repurchase')?.children"
+                :key="subItem.key"
+                :index="subItem.key"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>{{ subItem.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
           </el-sub-menu>
           
+          <!-- OA 管理 -->
           <el-sub-menu index="/merchant/oa">
             <template #title>
               <el-icon><OfficeBuilding /></el-icon>
@@ -204,6 +373,9 @@ onUnmounted(() => {
         <router-view />
       </el-main>
     </el-container>
+    
+    <!-- OA 消息中心 -->
+    <OaMessageCenter v-model:visible="messageCenterVisible" />
   </el-container>
 </template>
 

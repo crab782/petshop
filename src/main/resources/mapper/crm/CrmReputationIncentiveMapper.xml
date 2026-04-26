@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.crm.CrmReputationIncentiveMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.crm.CrmReputationIncentive">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="type" property="type"/>
+        <result column="min_rating" property="minRating"/>
+        <result column="min_comment_length" property="minCommentLength"/>
+        <result column="incentive_type" property="incentiveType"/>
+        <result column="incentive_amount" property="incentiveAmount"/>
+        <result column="incentive_points" property="incentivePoints"/>
+        <result column="incentive_coupon_id" property="incentiveCouponId"/>
+        <result column="max_daily_count" property="maxDailyCount"/>
+        <result column="used_daily_count" property="usedDailyCount"/>
+        <result column="max_total_count" property="maxTotalCount"/>
+        <result column="used_total_count" property="usedTotalCount"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="status" property="status"/>
+        <result column="auto_approve" property="autoApprove"/>
+        <result column="applicable_merchants" property="applicableMerchants"/>
+        <result column="applicable_services" property="applicableServices"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="status_name" property="statusName"/>
+        <result column="type_name" property="typeName"/>
+        <result column="incentive_type_name" property="incentiveTypeName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, description, type, min_rating, min_comment_length, incentive_type,
+        incentive_amount, incentive_points, incentive_coupon_id, max_daily_count,
+        used_daily_count, max_total_count, used_total_count, start_date, end_date,
+        status, auto_approve, applicable_merchants, applicable_services, created_by,
+        updated_by, created_at, updated_at
+    </sql>
+
+    <select id="selectByIdWithDetails" resultMap="BaseResultMap">
+        SELECT 
+            cri.*,
+            CASE cri.status
+                WHEN 'active' THEN '启用'
+                WHEN 'inactive' THEN '禁用'
+                ELSE '未知'
+            END AS status_name,
+            CASE cri.type
+                WHEN 'points' THEN '积分激励'
+                WHEN 'coupon' THEN '优惠券激励'
+                WHEN 'cash' THEN '现金激励'
+                WHEN 'discount' THEN '折扣激励'
+                ELSE '其他'
+            END AS type_name,
+            CASE cri.incentive_type
+                WHEN 'points' THEN '积分'
+                WHEN 'coupon' THEN '优惠券'
+                WHEN 'cash' THEN '现金'
+                WHEN 'discount' THEN '折扣'
+                ELSE '其他'
+            END AS incentive_type_name
+        FROM crm_reputation_incentive cri
+        WHERE cri.id = #{id}
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        SELECT *
+        FROM crm_reputation_incentive
+        WHERE 1=1
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') 
+                 OR description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="updateUsedCount">
+        UPDATE crm_reputation_incentive
+        SET used_daily_count = #{usedDailyCount},
+            used_total_count = #{usedTotalCount},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="resetDailyCount">
+        UPDATE crm_reputation_incentive
+        SET used_daily_count = 0,
+            updated_at = NOW()
+        WHERE status = 'active'
+        AND DATE(start_date) &lt;= CURDATE()
+        AND (DATE(end_date) IS NULL OR DATE(end_date) &gt;= CURDATE())
+    </update>
+
+</mapper>

@@ -48,6 +48,12 @@ export interface Service {
   status?: 'enabled' | 'disabled'
   createdAt?: string
   updatedAt?: string
+  serviceType?: 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other'
+  maxCapacity?: number
+  availableCapacity?: number
+  distance?: number
+  requirements?: string
+  equipment?: string
 }
 
 export interface MerchantReview {
@@ -187,7 +193,7 @@ export const createAppointment = (data: {
   return request.post('/api/user/appointments', data)
 }
 
-export const getServices = (params?: { type?: string }) => {
+export const getServices = (params?: { type?: string; serviceType?: string }) => {
   return request.get<Service[]>('/api/services', { params })
 }
 

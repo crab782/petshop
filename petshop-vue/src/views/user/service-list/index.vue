@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Sort } from '@element-plus/icons-vue'
+import { Search, Sort, Van, Location } from '@element-plus/icons-vue'
 import { getServices, getServicesByKeyword, getProducts, type Service, type Product } from '@/api/user'
 import { ElMessage } from 'element-plus'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
@@ -11,6 +11,7 @@ import ProductTypeTag from '@/components/ProductTypeTag.vue'
 const router = useRouter()
 
 const searchKeyword = ref('')
+const currentType = ref<'all' | 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other'>('all')
 const selectedCategory = ref('all')
 const productType = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
 const priceRange = ref<[number, number]>([0, 1000])
@@ -30,6 +31,26 @@ const activeView = ref<'services' | 'products'>('services')
 const categories = ref<Array<{ label: string; value: string }>>([])
 
 const sortOptions = ref<Array<{ label: string; value: string }>>([])
+
+const serviceTypeLabels: Record<string, string> = {
+  grooming: '美容洗护',
+  medical: '医疗服务',
+  boarding: '寄养服务',
+  training: '训练服务',
+  transportation: '出行服务',
+  funeral: '殡葬服务',
+  other: '其他服务'
+}
+
+const serviceTypeColors: Record<string, string> = {
+  grooming: '#67c23a',
+  medical: '#409eff',
+  boarding: '#e6a23c',
+  training: '#909399',
+  transportation: '#f56c6c',
+  funeral: '#606266',
+  other: '#dcdfe6'
+}
 
 const filteredAndSortedList = computed(() => {
   let list = activeView.value === 'services' ? [...serviceList.value] : [...productList.value]
@@ -59,10 +80,12 @@ const filteredAndSortedList = computed(() => {
     return price >= priceRange.value[0] && price <= priceRange.value[1]
   })
 
-  list = list.filter(s => {
-    const duration = s.duration || 60
-    return duration >= durationRange.value[0] && duration <= durationRange.value[1]
-  })
+  if (activeView.value === 'services') {
+    list = list.filter(s => {
+      const duration = (s as Service).duration || 60
+      return duration >= durationRange.value[0] && duration <= durationRange.value[1]
+    })
+  }
 
   if (ratingFilter.value > 0) {
     list = list.filter(s => {
@@ -86,10 +109,10 @@ const filteredAndSortedList = computed(() => {
       })
       break
     case 'duration_asc':
-      list.sort((a, b) => (a.duration || 60) - (b.duration || 60))
+      list.sort((a, b) => ((a as Service).duration || 60) - ((b as Service).duration || 60))
       break
     case 'duration_desc':
-      list.sort((a, b) => (b.duration || 60) - (a.duration || 60))
+      list.sort((a, b) => ((b as Service).duration || 60) - ((a as Service).duration || 60))
       break
     default:
       break
@@ -113,14 +136,14 @@ const fetchServices = async () => {
       if (searchKeyword.value) {
         res = await getServicesByKeyword(searchKeyword.value)
       } else {
-        const type = selectedCategory.value === 'all' ? undefined : selectedCategory.value
+        const type = currentType.value !== 'all' ? currentType.value : undefined
         res = await getServices({ type })
       }
-      // request.ts拦截器已解包，res直接是数据数组
+      // request.ts 拦截器已解包，res 直接是数据数组
       serviceList.value = res || []
     } else {
       res = await getProducts({ petType: productType.value !== 'all' ? productType.value : undefined })
-      // request.ts拦截器已解包，res直接是数据数组
+      // request.ts 拦截器已解包，res 直接是数据数组
       productList.value = res || []
     }
 
@@ -163,7 +186,7 @@ const handlePageChange = (page: number) => {
 }
 
 const handleBook = (service: Service) => {
-  router.push(`/user/appointments/book?serviceId=${service.id}`)
+  router.push(`/user/appointments/book?serviceId=${service.id}&serviceType=${service.serviceType || 'other'}`)
 }
 
 const handleViewMerchant = (merchantId: number) => {
@@ -203,6 +226,16 @@ const formatDuration = (minutes: number) => {
   return `${minutes}分钟`
 }
 
+const getServiceTypeLabel = (type?: string) => {
+  if (!type) return '其他服务'
+  return serviceTypeLabels[type] || '其他服务'
+}
+
+const getServiceTypeColor = (type?: string) => {
+  if (!type) return serviceTypeColors.other
+  return serviceTypeColors[type] || serviceTypeColors.other
+}
+
 watch([selectedCategory, priceRange, durationRange, ratingFilter, sortBy], () => {
   currentPage.value = 1
 })
@@ -231,13 +264,15 @@ onMounted(() => {
       </div>
     </div>
 
-    <el-tabs v-if="activeView === 'services'" v-model="selectedCategory" @tab-change="handleTabChange" class="category-tabs">
-      <el-tab-pane
-        v-for="cat in categories"
-        :key="cat.value"
-        :label="cat.label"
-        :name="cat.value"
-      />
+    <el-tabs v-if="activeView === 'services'" v-model="currentType" @tab-change="handleTabChange" class="category-tabs">
+      <el-tab-pane label="全部" name="all" />
+      <el-tab-pane label="美容洗护" name="grooming" />
+      <el-tab-pane label="医疗服务" name="medical" />
+      <el-tab-pane label="寄养服务" name="boarding" />
+      <el-tab-pane label="训练服务" name="training" />
+      <el-tab-pane label="出行服务" name="transportation" />
+      <el-tab-pane label="殡葬服务" name="funeral" />
+      <el-tab-pane label="其他服务" name="other" />
     </el-tabs>
 
     <el-select v-if="activeView === 'products'" v-model="productType" @change="handleViewChange" class="product-type-filter">
@@ -359,6 +394,15 @@ onMounted(() => {
               </div>
               <div v-else class="service-image">
                 <div class="image-placeholder">{{ getServiceImage(item as Service) }}</div>
+                <el-tag
+                  v-if="(item as Service).serviceType"
+                  class="service-type-tag"
+                  :color="getServiceTypeColor((item as Service).serviceType)"
+                  size="small"
+                  effect="dark"
+                >
+                  {{ getServiceTypeLabel((item as Service).serviceType) }}
+                </el-tag>
               </div>
 
               <div class="service-info">
@@ -370,11 +414,22 @@ onMounted(() => {
                   {{ (item as Service).merchantName }}
                 </p>
 
+                <div v-if="!isProduct(item)" class="service-extended-info">
+                  <div v-if="(item as Service).serviceType === 'boarding'" class="capacity-info">
+                    <el-icon><Van /></el-icon>
+                    <span>剩余床位：{{ (item as Service).availableCapacity }}/{{ (item as Service).maxCapacity }}</span>
+                  </div>
+                  <div v-if="(item as Service).serviceType === 'transportation'" class="distance-info">
+                    <el-icon><Location /></el-icon>
+                    <span>服务距离：{{ (item as Service).distance }}km</span>
+                  </div>
+                </div>
+
                 <div class="service-meta">
                   <span class="service-price">¥{{ item.price }}</span>
                   <span v-if="!isProduct(item)" class="service-duration">{{ formatDuration((item as Service).duration || 60) }}</span>
                   <span v-else class="product-stock-info" :class="{ 'low-stock': (item as Product).stock < 10 }">
-                    库存: {{ (item as Product).stock }}
+                    库存：{{ (item as Product).stock }}
                   </span>
                 </div>
 
@@ -501,6 +556,14 @@ onMounted(() => {
   border-radius: 8px;
   margin-bottom: 12px;
   overflow: hidden;
+  position: relative;
+}
+
+.service-type-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
 }
 
 .product-image-wrapper {
@@ -557,6 +620,31 @@ onMounted(() => {
 
 .merchant-name:hover {
   text-decoration: underline;
+}
+
+.service-extended-info {
+  margin-bottom: 8px;
+}
+
+.capacity-info,
+.distance-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #606266;
+  padding: 4px 8px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.capacity-info {
+  color: #e6a23c;
+}
+
+.distance-info {
+  color: #409eff;
 }
 
 .service-meta {

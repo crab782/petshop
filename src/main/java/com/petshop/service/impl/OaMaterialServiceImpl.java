@@ -39,10 +39,30 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
             throw new BusinessException("文件不能为空");
         }
         
+        // 验证文件大小（限制 50MB）
+        long maxSize = 50 * 1024 * 1024;
+        if (file.getSize() > maxSize) {
+            throw new BusinessException("文件大小不能超过 50MB");
+        }
+        
+        // 验证文件类型
         String originalFilename = file.getOriginalFilename();
-        String fileExtension = originalFilename != null && originalFilename.contains(".") 
-            ? originalFilename.substring(originalFilename.lastIndexOf(".")) 
-            : "";
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BusinessException("不支持的文件格式");
+        }
+        
+        String fileExtension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+        String[] allowedExtensions = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".png", ".jpg", ".jpeg"};
+        boolean isAllowed = false;
+        for (String ext : allowedExtensions) {
+            if (fileExtension.equals(ext)) {
+                isAllowed = true;
+                break;
+            }
+        }
+        if (!isAllowed) {
+            throw new BusinessException("不支持的文件类型，仅支持：" + String.join(", ", allowedExtensions));
+        }
         
         String fileName = UUID.randomUUID().toString().replace("-", "") + fileExtension;
         
@@ -57,20 +77,24 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
             Path filePath = uploadPath.resolve(fileName);
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
             
-            OaMaterial material = new OaMaterial();
-            material.setMerchantId(merchantId);
-            material.setUploaderId(userId);
-            material.setTitle(title);
-            material.setDescription(description);
-            material.setFileName(originalFilename);
-            material.setFilePath(filePath.toString());
-            material.setFileSize(file.getSize());
-            material.setFileType(file.getContentType());
-            material.setPermission(permission != null ? permission : "private");
-            material.setDownloadCount(0);
+            OaMaterial material = OaMaterial.builder()
+                    .merchantId(merchantId.intValue())
+                    .uploaderId(userId.intValue())
+                    .title(title)
+                    .description(description)
+                    .fileUrl(filePath.toString())
+                    .fileType(file.getContentType())
+                    .fileSize(file.getSize())
+                    .isPublic("public".equals(permission))
+                    .status(1)
+                    .downloadCount(0)
+                    .viewCount(0)
+                    .createdAt(LocalDateTime.now())
+                    .updatedAt(LocalDateTime.now())
+                    .build();
             
             save(material);
-            return material.getId();
+            return material.getId().longValue();
             
         } catch (IOException e) {
             throw new BusinessException("上传文件失败：" + e.getMessage());
@@ -102,11 +126,12 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
         if (material == null) {
             throw new BusinessException("资料不存在");
         }
-        if (!userId.equals(material.getUploaderId())) {
+        if (!userId.equals(material.getUploaderId().longValue())) {
             throw new BusinessException("只有上传者可以修改权限");
         }
         
-        material.setPermission(permission);
+        material.setIsPublic("public".equals(permission));
+        material.setUpdatedAt(LocalDateTime.now());
         updateById(material);
         return true;
     }
@@ -118,16 +143,17 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
         if (material == null) {
             throw new BusinessException("资料不存在");
         }
-        if (!userId.equals(material.getUploaderId())) {
+        if (!userId.equals(material.getUploaderId().longValue())) {
             throw new BusinessException("只有上传者可以删除资料");
         }
         
         try {
-            Path filePath = Paths.get(material.getFilePath());
+            Path filePath = Paths.get(material.getFileUrl());
             if (Files.exists(filePath)) {
                 Files.delete(filePath);
             }
         } catch (IOException e) {
+            // 文件删除失败不抛出异常
         }
         
         removeById(materialId);
@@ -141,7 +167,24 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
         
         for (OaMaterial material : materials) {
             OaMaterialDTO dto = new OaMaterialDTO();
-            BeanUtils.copyProperties(material, dto);
+            dto.setId(material.getId());
+            dto.setMerchantId(material.getMerchantId());
+            dto.setTitle(material.getTitle());
+            dto.setDescription(material.getDescription());
+            dto.setCategory(material.getCategory());
+            dto.setTags(material.getTags());
+            dto.setFileUrl(material.getFileUrl());
+            dto.setFileType(material.getFileType());
+            dto.setFileSize(material.getFileSize());
+            dto.setUploaderId(material.getUploaderId());
+            dto.setUploaderName(material.getUploaderName());
+            dto.setDepartment(material.getDepartment());
+            dto.setDownloadCount(material.getDownloadCount());
+            dto.setViewCount(material.getViewCount());
+            dto.setIsPublic(material.getIsPublic());
+            dto.setStatus(material.getStatus());
+            dto.setCreatedAt(material.getCreatedAt());
+            dto.setUpdatedAt(material.getUpdatedAt());
             result.add(dto);
         }
         

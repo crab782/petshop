@@ -270,7 +270,7 @@
   - `programmatic` TR-11.3: 预警功能生效
 - **Notes**: 使用看板组件（如 Vue.Draggable）
 
-## [ ] Task 12: 创建资料管理前端页面
+## [x] Task 12: 创建资料管理前端页面
 - **Priority**: P0
 - **Depends On**: Task 6, Task 7
 - **Description**:

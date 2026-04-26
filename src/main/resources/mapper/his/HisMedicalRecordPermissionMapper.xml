@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisMedicalRecordPermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisMedicalRecordPermission">
+        <id column="id" property="id"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_type" property="userType"/>
+        <result column="permission_type" property="permissionType"/>
+        <result column="granted_by" property="grantedBy"/>
+        <result column="granted_at" property="grantedAt"/>
+        <result column="expire_at" property="expireAt"/>
+        <result column="is_valid" property="isValid"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 根据病历 ID 查询权限列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record_permission 
+        WHERE medical_record_id = #{medicalRecordId}
+        AND is_valid = 1
+        ORDER BY granted_at DESC
+    </select>
+
+    <!-- 检查用户是否有权限 -->
+    <select id="checkPermission" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record_permission 
+        WHERE medical_record_id = #{medicalRecordId}
+        AND user_id = #{userId}
+        AND permission_type = #{permissionType}
+        AND is_valid = 1
+        AND (expire_at IS NULL OR expire_at &gt; NOW())
+        LIMIT 1
+    </select>
+
+    <!-- 撤销用户权限 -->
+    <update id="revokePermission">
+        UPDATE his_medical_record_permission 
+        SET is_valid = 0, updated_at = NOW()
+        WHERE medical_record_id = #{medicalRecordId}
+        AND user_id = #{userId}
+        AND is_valid = 1
+    </update>
+
+</mapper>

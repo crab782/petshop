@@ -10,6 +10,28 @@ import { useSearch } from '@/composables/useSearch'
 
 const router = useRouter()
 
+// 服务类型选项
+const serviceTypes = [
+  { value: 'grooming', label: '美容洗护' },
+  { value: 'medical', label: '医疗服务' },
+  { value: 'boarding', label: '寄养服务' },
+  { value: 'training', label: '训练服务' },
+  { value: 'transportation', label: '出行服务' },
+  { value: 'funeral', label: '殡葬服务' },
+  { value: 'other', label: '其他服务' }
+]
+
+// 服务类型标签颜色映射
+const serviceTypeColors: Record<string, string> = {
+  grooming: '#1890ff',
+  medical: '#f5222d',
+  boarding: '#faad14',
+  training: '#722ed1',
+  transportation: '#13c2c2',
+  funeral: '#8c8c8c',
+  other: '#52c41a'
+}
+
 // 服务列表数据
 const services = ref<MerchantService[]>([])
 const loading = ref(false)
@@ -25,7 +47,13 @@ const formData = ref({
   price: 0,
   duration: 0,
   image: '',
-  status: 'enabled' as 'enabled' | 'disabled'
+  status: 'enabled' as 'enabled' | 'disabled',
+  serviceType: 'other' as 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other',
+  maxCapacity: 0,
+  availableCapacity: 0,
+  distance: 0,
+  requirements: '',
+  equipment: ''
 })
 const formRef = ref()
 
@@ -42,6 +70,9 @@ const { keyword, debouncedKeyword, filters, setKeyword, setFilter, clearFilters 
 // 价格筛选
 const minPrice = ref<number | undefined>(undefined)
 const maxPrice = ref<number | undefined>(undefined)
+
+// 服务类型筛选
+const serviceTypeFilter = ref<string>('all')
 
 // 分页
 const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
@@ -70,6 +101,11 @@ const filteredServices = computed(() => {
   // 状态筛选
   if (filters.value.status && filters.value.status !== 'all') {
     result = result.filter(s => s.status === filters.value.status)
+  }
+
+  // 服务类型筛选
+  if (serviceTypeFilter.value && serviceTypeFilter.value !== 'all') {
+    result = result.filter(s => s.serviceType === serviceTypeFilter.value)
   }
 
   return result
@@ -220,6 +256,7 @@ const handleReset = () => {
   setKeyword('')
   minPrice.value = undefined
   maxPrice.value = undefined
+  serviceTypeFilter.value = 'all'
   clearFilters()
   setPage(1)
 }
@@ -247,6 +284,26 @@ const formatDuration = (duration: number | undefined) => {
     return minutes > 0 ? `${hours}小时${minutes}分钟` : `${hours}小时`
   }
   return `${duration}分钟`
+}
+
+// 格式化服务类型
+const formatServiceType = (type: string | undefined) => {
+  if (!type) return '其他'
+  const found = serviceTypes.find(t => t.value === type)
+  return found ? found.label : '其他'
+}
+
+// 格式化容量
+const formatCapacity = (maxCapacity: number | undefined, availableCapacity: number | undefined) => {
+  if (maxCapacity === undefined || maxCapacity === 0) return '-'
+  if (availableCapacity === undefined) return `${maxCapacity}`
+  return `${availableCapacity}/${maxCapacity}`
+}
+
+// 格式化距离
+const formatDistance = (distance: number | undefined) => {
+  if (!distance) return '-'
+  return `${distance}km`
 }
 
 // 格式化日期
@@ -281,6 +338,22 @@ onMounted(() => {
             clearable 
             style="width: 200px" 
           />
+        </el-form-item>
+        <el-form-item label="服务类型">
+          <el-select 
+            v-model="serviceTypeFilter" 
+            placeholder="全部类型" 
+            clearable
+            style="width: 150px"
+          >
+            <el-option label="全部" value="all" />
+            <el-option
+              v-for="type in serviceTypes"
+              :key="type.value"
+              :label="type.label"
+              :value="type.value"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="价格区间">
           <el-input-number 
@@ -345,6 +418,14 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column prop="name" label="服务名称" min-width="150" show-overflow-tooltip />
+      <el-table-column label="服务类型" width="120">
+        <template #default="{ row }">
+          <el-tag v-if="row.serviceType" :type="serviceTypeColors[row.serviceType] || ''" size="small">
+            {{ formatServiceType(row.serviceType) }}
+          </el-tag>
+          <span v-else>其他</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
       <el-table-column label="价格" width="120">
         <template #default="{ row }">
@@ -354,6 +435,16 @@ onMounted(() => {
       <el-table-column label="时长" width="120">
         <template #default="{ row }">
           {{ formatDuration(row.duration) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="容量" width="120">
+        <template #default="{ row }">
+          {{ formatCapacity(row.maxCapacity, row.availableCapacity) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="距离" width="100">
+        <template #default="{ row }">
+          {{ formatDistance(row.distance) }}
         </template>
       </el-table-column>
       <el-table-column label="状态" width="100">

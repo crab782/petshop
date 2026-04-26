@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+
 public interface CrmMemberStatisticsService {
     
     CrmMemberStatistics getStatisticsByDate(LocalDate date);

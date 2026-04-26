@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.crm.CrmReputationStatisticsMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.crm.CrmReputationStatistics">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="total_reviews" property="totalReviews"/>
+        <result column="positive_reviews" property="positiveReviews"/>
+        <result column="neutral_reviews" property="neutralReviews"/>
+        <result column="negative_reviews" property="negativeReviews"/>
+        <result column="average_rating" property="averageRating"/>
+        <result column="five_star_count" property="fiveStarCount"/>
+        <result column="four_star_count" property="fourStarCount"/>
+        <result column="three_star_count" property="threeStarCount"/>
+        <result column="two_star_count" property="twoStarCount"/>
+        <result column="one_star_count" property="oneStarCount"/>
+        <result column="verified_reviews" property="verifiedReviews"/>
+        <result column="incentivized_reviews" property="incentivizedReviews"/>
+        <result column="total_incentive_amount" property="totalIncentiveAmount"/>
+        <result column="reply_rate" property="replyRate"/>
+        <result column="positive_rate" property="positiveRate"/>
+        <result column="complaint_count" property="complaintCount"/>
+        <result column="improvement_suggestions" property="improvementSuggestions"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="merchant_name" property="merchantName"/>
+        <result column="rating_trend" property="ratingTrend"/>
+        <result column="positive_rate_trend" property="positiveRateTrend"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, stat_date, total_reviews, positive_reviews, neutral_reviews,
+        negative_reviews, average_rating, five_star_count, four_star_count, three_star_count,
+        two_star_count, one_star_count, verified_reviews, incentivized_reviews,
+        total_incentive_amount, reply_rate, positive_rate, complaint_count,
+        improvement_suggestions, created_at, updated_at
+    </sql>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        SELECT 
+            crs.*,
+            m.name AS merchant_name
+        FROM crm_reputation_statistics crs
+        LEFT JOIN merchant m ON crs.merchant_id = m.id
+        WHERE 1=1
+        <if test="merchantId != null">
+            AND crs.merchant_id = #{merchantId}
+        </if>
+        <if test="startDate != null">
+            AND crs.stat_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND crs.stat_date &lt;= #{endDate}
+        </if>
+        ORDER BY crs.stat_date DESC
+    </select>
+
+    <select id="getRatingDistribution" resultType="java.util.Map">
+        SELECT 
+            rating,
+            COUNT(*) AS count,
+            COUNT(*) * 100.0 / (SELECT COUNT(*) FROM crm_reputation_review WHERE verify_status = 'approved') AS percentage
+        FROM crm_reputation_review
+        WHERE verify_status = 'approved' AND is_deleted = 0
+        GROUP BY rating
+        ORDER BY rating DESC
+    </select>
+
+    <select id="getMerchantRanking" resultType="java.util.Map">
+        SELECT 
+            crs.merchant_id,
+            m.name AS merchant_name,
+            m.logo,
+            AVG(crs.average_rating) AS avg_rating,
+            AVG(crs.positive_rate) AS avg_positive_rate,
+            SUM(crs.total_reviews) AS total_reviews
+        FROM crm_reputation_statistics crs
+        LEFT JOIN merchant m ON crs.merchant_id = m.id
+        WHERE crs.stat_date &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        GROUP BY crs.merchant_id, m.name, m.logo
+        HAVING SUM(crs.total_reviews) &gt; 0
+        ORDER BY avg_rating DESC, total_reviews DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getTrendAnalysis" resultType="java.util.Map">
+        SELECT 
+            DATE_FORMAT(stat_date, '%Y-%m') AS period,
+            AVG(average_rating) AS avg_rating,
+            AVG(positive_rate) AS positive_rate,
+            SUM(total_reviews) AS total_reviews,
+            SUM(positive_reviews) AS positive_reviews,
+            SUM(negative_reviews) AS negative_reviews
+        FROM crm_reputation_statistics
+        WHERE merchant_id = #{merchantId}
+        AND stat_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY DATE_FORMAT(stat_date, '%Y-%m')
+        ORDER BY period ASC
+    </select>
+
+    <insert id="insertOrUpdate" parameterType="com.petshop.entity.crm.CrmReputationStatistics">
+        INSERT INTO crm_reputation_statistics (
+            merchant_id, stat_date, total_reviews, positive_reviews, neutral_reviews,
+            negative_reviews, average_rating, five_star_count, four_star_count,
+            three_star_count, two_star_count, one_star_count, verified_reviews,
+            incentivized_reviews, total_incentive_amount, reply_rate, positive_rate,
+            complaint_count, improvement_suggestions, created_at, updated_at
+        ) VALUES (
+            #{merchantId}, #{statDate}, #{totalReviews}, #{positiveReviews}, #{neutralReviews},
+            #{negativeReviews}, #{averageRating}, #{fiveStarCount}, #{fourStarCount},
+            #{threeStarCount}, #{twoStarCount}, #{oneStarCount}, #{verifiedReviews},
+            #{incentivizedReviews}, #{totalIncentiveAmount}, #{replyRate}, #{positiveRate},
+            #{complaintCount}, #{improvementSuggestions}, NOW(), NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            total_reviews = VALUES(total_reviews),
+            positive_reviews = VALUES(positive_reviews),
+            neutral_reviews = VALUES(neutral_reviews),
+            negative_reviews = VALUES(negative_reviews),
+            average_rating = VALUES(average_rating),
+            five_star_count = VALUES(five_star_count),
+            four_star_count = VALUES(four_star_count),
+            three_star_count = VALUES(three_star_count),
+            two_star_count = VALUES(two_star_count),
+            one_star_count = VALUES(one_star_count),
+            verified_reviews = VALUES(verified_reviews),
+            incentivized_reviews = VALUES(incentivized_reviews),
+            total_incentive_amount = VALUES(total_incentive_amount),
+            reply_rate = VALUES(reply_rate),
+            positive_rate = VALUES(positive_rate),
+            complaint_count = VALUES(complaint_count),
+            improvement_suggestions = VALUES(improvement_suggestions),
+            updated_at = NOW()
+    </insert>
+
+</mapper>

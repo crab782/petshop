@@ -53,56 +53,56 @@
 
 ## Phase 6: 前端 API 调用层 (Frontend API Layer)
 
-- [ ] Task 7: 创建前端 CRM API 模块
-  - [ ] Task 7.1: 在 src/api/ 创建 crm.ts 文件
-  - [ ] Task 7.2: 实现客户管理 API 调用函数
-  - [ ] Task 7.3: 实现会员管理 API 调用函数
-  - [ ] Task 7.4: 实现营销管理 API 调用函数
-  - [ ] Task 7.5: 实现客户服务 API 调用函数
-  - [ ] Task 7.6: 实现复购管理 API 调用函数
+- [x] Task 7: 创建前端 CRM API 模块
+  - [x] Task 7.1: 在 src/api/ 创建 crm.ts 文件
+  - [x] Task 7.2: 实现客户管理 API 调用函数
+  - [x] Task 7.3: 实现会员管理 API 调用函数
+  - [x] Task 7.4: 实现营销管理 API 调用函数
+  - [x] Task 7.5: 实现客户服务 API 调用函数
+  - [x] Task 7.6: 实现复购管理 API 调用函数
 
 ## Phase 7: 前端页面组件 - 客户管理 (Frontend - Customer Management)
 
-- [ ] Task 8: 创建客户管理页面
-  - [ ] Task 8.1: 创建 merchant/crm/customers/index.vue（客户列表页）
-  - [ ] Task 8.2: 创建 merchant/crm/customers/detail.vue（客户详情页）
-  - [ ] Task 8.3: 创建 merchant/crm/customers/edit.vue（客户编辑页）
-  - [ ] Task 8.4: 创建 merchant/crm/tags/index.vue（标签管理页）
-  - [ ] Task 8.5: 创建 merchant/crm/followups/index.vue（跟进记录页）
+- [x] Task 8: 创建客户管理页面
+  - [x] Task 8.1: 创建 merchant/crm/customers/index.vue（客户列表页）
+  - [x] Task 8.2: 创建 merchant/crm/customers/detail.vue（客户详情页）
+  - [x] Task 8.3: 创建 merchant/crm/customers/edit.vue（客户编辑页）
+  - [x] Task 8.4: 创建 merchant/crm/tags/index.vue（标签管理页）
+  - [x] Task 8.5: 创建 merchant/crm/followups/index.vue（跟进记录页）
 
 ## Phase 8: 前端页面组件 - 会员管理 (Frontend - Member Management)
 
-- [ ] Task 9: 创建会员管理页面
-  - [ ] Task 9.1: 创建 merchant/crm/members/index.vue（会员列表页）
-  - [ ] Task 9.2: 创建 merchant/crm/members/detail.vue（会员详情页）
-  - [ ] Task 9.3: 创建 merchant/crm/levels/index.vue（会员等级管理页）
-  - [ ] Task 9.4: 创建 merchant/crm/points/index.vue（积分管理页）
-  - [ ] Task 9.5: 创建 merchant/crm/members/expiring.vue（即将过期会员页）
+- [x] Task 9: 创建会员管理页面
+  - [x] Task 9.1: 创建 merchant/crm/members/index.vue（会员列表页）
+  - [x] Task 9.2: 创建 merchant/crm/members/detail.vue（会员详情页）
+  - [x] Task 9.3: 创建 merchant/crm/levels/index.vue（会员等级管理页）
+  - [x] Task 9.4: 创建 merchant/crm/points/index.vue（积分管理页）
+  - [x] Task 9.5: 创建 merchant/crm/members/expiring.vue（即将过期会员页）
 
 ## Phase 9: 前端页面组件 - 营销管理 (Frontend - Marketing Management)
 
-- [ ] Task 10: 创建营销管理页面
-  - [ ] Task 10.1: 创建 merchant/crm/marketing/campaigns/index.vue（活动列表页）
-  - [ ] Task 10.2: 创建 merchant/crm/marketing/campaigns/edit.vue（活动编辑页）
-  - [ ] Task 10.3: 创建 merchant/crm/marketing/coupons/index.vue（优惠券列表页）
-  - [ ] Task 10.4: 创建 merchant/crm/marketing/coupons/edit.vue（优惠券编辑页）
-  - [ ] Task 10.5: 创建 merchant/crm/marketing/stats/index.vue（营销统计页）
+- [x] Task 10: 创建营销管理页面
+  - [x] Task 10.1: 创建 merchant/crm/marketing/campaigns/index.vue（活动列表页）
+  - [x] Task 10.2: 创建 merchant/crm/marketing/campaigns/edit.vue（活动编辑页）
+  - [x] Task 10.3: 创建 merchant/crm/marketing/coupons/index.vue（优惠券列表页）
+  - [x] Task 10.4: 创建 merchant/crm/marketing/coupons/edit.vue（优惠券编辑页）
+  - [x] Task 10.5: 创建 merchant/crm/marketing/stats/index.vue（营销统计页）
 
 ## Phase 10: 前端页面组件 - 客户服务 (Frontend - Customer Service)
 
-- [ ] Task 11: 创建客户服务页面
-  - [ ] Task 11.1: 创建 merchant/crm/service/requests/index.vue（服务请求列表页）
-  - [ ] Task 11.2: 创建 merchant/crm/service/requests/detail.vue（请求详情页）
-  - [ ] Task 11.3: 创建 merchant/crm/service/surveys/index.vue（满意度调查页）
-  - [ ] Task 11.4: 创建 merchant/crm/service/complaints/index.vue（投诉处理页）
+- [x] Task 11: 创建客户服务页面
+  - [x] Task 11.1: 创建 merchant/crm/service/requests/index.vue（服务请求列表页）
+  - [x] Task 11.2: 创建 merchant/crm/service/requests/detail.vue（请求详情页）
+  - [x] Task 11.3: 创建 merchant/crm/service/surveys/index.vue（满意度调查页）
+  - [x] Task 11.4: 创建 merchant/crm/service/complaints/index.vue（投诉处理页）
 
 ## Phase 11: 前端页面组件 - 复购管理 (Frontend - Repurchase Management)
 
-- [ ] Task 12: 创建复购管理页面
-  - [ ] Task 12.1: 创建 merchant/crm/repurchase/index.vue（复购管理页）
-  - [ ] Task 12.2: 创建 merchant/crm/repurchase/reminders/index.vue（复购提醒页）
-  - [ ] Task 12.3: 创建 merchant/crm/repurchase/referrals/index.vue（推荐管理页）
-  - [ ] Task 12.4: 创建 merchant/crm/dashboard/index.vue（CRM 数据看板页）
+- [x] Task 12: 创建复购管理页面
+  - [x] Task 12.1: 创建 merchant/crm/repurchase/index.vue（复购管理页）
+  - [x] Task 12.2: 创建 merchant/crm/repurchase/reminders/index.vue（复购提醒页）
+  - [x] Task 12.3: 创建 merchant/crm/repurchase/referrals/index.vue（推荐管理页）
+  - [x] Task 12.4: 创建 merchant/crm/dashboard/index.vue（CRM 数据看板页）
 
 ## Phase 12: 路由和菜单集成 (Routing & Menu Integration)
 

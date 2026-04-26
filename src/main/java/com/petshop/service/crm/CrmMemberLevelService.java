@@ -1,7 +1,7 @@
 package com.petshop.service.crm;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.crm.CrmMemberLevel;
+import com.petshop.entity.CrmMemberLevel;
 
 import java.util.List;
 import java.util.Map;

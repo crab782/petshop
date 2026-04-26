@@ -1,7 +1,7 @@
 package com.petshop.mapper.crm;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.crm.CrmMemberLevel;
+import com.petshop.entity.CrmMemberLevel;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

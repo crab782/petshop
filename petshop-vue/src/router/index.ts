@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import OARoutes from './modules/oa'
 import CRMRoutes from './modules/crm'
+import ERPRoutes from './modules/erp'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -460,6 +461,50 @@ const router = createRouter({
           meta: { title: '营收统计' },
         },
         {
+          path: 'pms-analysis',
+          name: 'pms-analysis',
+          redirect: '/merchant/pms-analysis',
+          meta: { title: 'PMS 数据分析' },
+          children: [
+            {
+              path: '',
+              name: 'pms-analysis-overview',
+              component: () => import('../views/merchant/pms-analysis/index.vue'),
+              meta: { title: '数据分析概览' },
+            },
+            {
+              path: 'service-volume',
+              name: 'pms-service-volume',
+              component: () => import('../views/merchant/pms-analysis/service-volume.vue'),
+              meta: { title: '服务量分析' },
+            },
+            {
+              path: 'revenue',
+              name: 'pms-revenue',
+              component: () => import('../views/merchant/pms-analysis/revenue.vue'),
+              meta: { title: '营收分析' },
+            },
+            {
+              path: 'satisfaction',
+              name: 'pms-satisfaction',
+              component: () => import('../views/merchant/pms-analysis/satisfaction.vue'),
+              meta: { title: '满意度分析' },
+            },
+            {
+              path: 'performance',
+              name: 'pms-performance',
+              component: () => import('../views/merchant/pms-analysis/performance.vue'),
+              meta: { title: '技师绩效' },
+            },
+            {
+              path: 'popularity',
+              name: 'pms-popularity',
+              component: () => import('../views/merchant/pms-analysis/popularity.vue'),
+              meta: { title: '项目热度' },
+            },
+          ]
+        },
+        {
           path: 'queue',
           name: 'MerchantQueue',
           component: () => import('../views/merchant/queue/index.vue'),
@@ -477,6 +522,8 @@ const router = createRouter({
           component: () => import('../views/merchant/schedule/edit.vue'),
           meta: { title: '编辑排班' },
         },
+        // ERP 系统路由
+        ...ERPRoutes.children,
         {
           path: 'crm',
           name: 'merchant-crm',
