@@ -44,7 +44,7 @@ public class AdminCategoryController {
     
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryDTO>> createCategory(
-            @Validated @RequestBody CategoryCreateRequest request) {
+            @RequestBody CategoryCreateRequest request) {
         Category category = new Category();
         BeanUtils.copyProperties(request, category);
         Category createdCategory = adminCategoryService.createCategory(category);
@@ -56,7 +56,7 @@ public class AdminCategoryController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryDTO>> updateCategory(
             @PathVariable Integer id,
-            @Validated @RequestBody CategoryUpdateRequest request) {
+            @RequestBody CategoryUpdateRequest request) {
         Category existingCategory = adminCategoryService.findById(id);
         if (existingCategory == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
