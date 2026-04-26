@@ -2,14 +2,54 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, ShoppingTrolley } from '@element-plus/icons-vue'
+import { Delete, ShoppingTrolley, Warning } from '@element-plus/icons-vue'
 import { getCart, updateCartItem, removeFromCart, type CartItem } from '@/api/user'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
 const router = useRouter()
 
 const loading = ref(false)
 const cartItems = ref<CartItem[]>([])
 const selectedItems = ref<number[]>([])
+
+interface GroupedCartItems {
+  live_pet: CartItem[]
+  pet_supplies: CartItem[]
+}
+
+const hasLivePets = computed(() => {
+  return cartItems.value.some(item => item.productType === 'live_pet')
+})
+
+const hasMixedCart = computed(() => {
+  const hasPets = cartItems.value.some(item => item.productType === 'live_pet')
+  const hasSupplies = cartItems.value.some(item => item.productType === 'pet_supplies')
+  return hasPets && hasSupplies
+})
+
+const groupedItems = computed<GroupedCartItems>(() => {
+  const groups: GroupedCartItems = { live_pet: [], pet_supplies: [] }
+  cartItems.value.forEach(item => {
+    if (item.productType === 'live_pet') {
+      groups.live_pet.push(item)
+    } else {
+      groups.pet_supplies.push(item)
+    }
+  })
+  return groups
+})
+
+const livePetTotal = computed(() => {
+  return groupedItems.value.live_pet
+    .filter(item => selectedItems.value.includes(item.id))
+    .reduce((sum, item) => sum + item.price * item.quantity, 0)
+})
+
+const petSuppliesTotal = computed(() => {
+  return groupedItems.value.pet_supplies
+    .filter(item => selectedItems.value.includes(item.id))
+    .reduce((sum, item) => sum + item.price * item.quantity, 0)
+})
 
 const allSelected = computed({
   get: () => cartItems.value.length > 0 && selectedItems.value.length === cartItems.value.length,
@@ -39,6 +79,12 @@ const subtotal = (item: CartItem) => {
   return item.price * item.quantity
 }
 
+const groupSubtotal = (items: CartItem[]) => {
+  return items
+    .filter(item => selectedItems.value.includes(item.id))
+    .reduce((sum, item) => sum + item.price * item.quantity, 0)
+}
+
 const fetchCart = async () => {
   loading.value = true
   try {
@@ -55,6 +101,11 @@ const fetchCart = async () => {
 
 const handleQuantityChange = async (item: CartItem, quantity: number) => {
   if (quantity < 1) return
+  if (item.productType === 'live_pet' && quantity > 1) {
+    quantity = 1
+    ElMessage.warning('活体宠物商品限购1件')
+    return
+  }
   try {
     await updateCartItem(item.id, quantity)
     item.quantity = quantity
@@ -133,7 +184,10 @@ const handleSettle = () => {
           price: item.price,
           quantity: item.quantity,
           merchantId: item.merchantId,
-          merchantName: item.merchantName
+          merchantName: item.merchantName,
+          productType: item.productType,
+          petBreed: item.petBreed,
+          petGender: item.petGender
         }))
       )
     }
@@ -173,83 +227,320 @@ onMounted(() => {
 
         <div v-else class="cart-container">
           <div class="cart-main">
-            <el-table :data="cartItems" style="width: 100%" row-key="id">
-              <el-table-column width="60" align="center">
-                <template #header>
-                  <el-checkbox
-                    :model-value="allSelected"
-                    :indeterminate="isIndeterminate"
-                    @change="handleSelectAll"
-                  />
-                </template>
-                <template #default="{ row }">
-                  <el-checkbox
-                    v-model="selectedItems"
-                    :value="row.id"
-                    :checked="selectedItems.includes(row.id)"
-                  />
-                </template>
-              </el-table-column>
+            <!-- 活体宠物警告提示 -->
+            <el-alert
+              v-if="hasLivePets"
+              title="注意：活体宠物商品仅支持专用物流配送或线下自提"
+              type="warning"
+              :closable="false"
+              show-icon
+              class="live-pet-warning"
+            />
 
-              <el-table-column label="商品" min-width="300">
-                <template #default="{ row }">
-                  <div class="product-cell">
-                    <el-image
-                      :src="row.productImage || 'https://placeholder.com/80x80'"
-                      fit="cover"
-                      class="product-image"
-                    >
-                      <template #error>
-                        <div class="image-error">
-                          <span>🐾</span>
+            <!-- 混合购物车分组显示 -->
+            <template v-if="hasMixedCart">
+              <!-- 活体宠物组 -->
+              <div v-if="groupedItems.live_pet.length > 0" class="cart-group">
+                <div class="group-header">
+                  <ProductTypeTag type="live_pet" />
+                  <span class="group-title">活体宠物</span>
+                  <span class="group-count">({{ groupedItems.live_pet.length }}件)</span>
+                  <span class="group-subtotal">
+                    小计: ¥{{ groupSubtotal(groupedItems.live_pet).toFixed(2) }}
+                  </span>
+                </div>
+                <el-table :data="groupedItems.live_pet" style="width: 100%" row-key="id">
+                  <el-table-column width="60" align="center">
+                    <template #header>
+                      <el-checkbox
+                        :model-value="groupedItems.live_pet.every(item => selectedItems.includes(item.id))"
+                        @change="(val: boolean) => {
+                          if (val) {
+                            groupedItems.live_pet.forEach(item => {
+                              if (!selectedItems.includes(item.id)) selectedItems.push(item.id)
+                            })
+                          } else {
+                            groupedItems.live_pet.forEach(item => {
+                              const idx = selectedItems.indexOf(item.id)
+                              if (idx > -1) selectedItems.splice(idx, 1)
+                            })
+                          }
+                        }"
+                      />
+                    </template>
+                    <template #default="{ row }">
+                      <el-checkbox
+                        v-model="selectedItems"
+                        :value="row.id"
+                        :checked="selectedItems.includes(row.id)"
+                      />
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="商品" min-width="300">
+                    <template #default="{ row }">
+                      <div class="product-cell">
+                        <el-image
+                          :src="row.productImage || 'https://placeholder.com/80x80'"
+                          fit="cover"
+                          class="product-image"
+                        >
+                          <template #error>
+                            <div class="image-error">
+                              <span>🐾</span>
+                            </div>
+                          </template>
+                        </el-image>
+                        <div class="product-info">
+                          <div class="product-name-row">
+                            <span class="product-name">{{ row.productName }}</span>
+                            <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                          </div>
+                          <span class="product-merchant">{{ row.merchantName }}</span>
+                          <div v-if="row.productType === 'live_pet'" class="pet-info">
+                            <span v-if="row.petBreed" class="pet-breed">品种: {{ row.petBreed }}</span>
+                            <span v-if="row.petGender" class="pet-gender">
+                              性别: {{ row.petGender === 'male' ? '公' : '母' }}
+                            </span>
+                          </div>
                         </div>
-                      </template>
-                    </el-image>
-                    <div class="product-info">
-                      <span class="product-name">{{ row.productName }}</span>
-                      <span class="product-merchant">{{ row.merchantName }}</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column prop="price" label="单价" width="120" align="center">
+                    <template #default="{ row }">
+                      <span class="price">¥{{ row.price.toFixed(2) }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="数量" width="180" align="center">
+                    <template #default="{ row }">
+                      <el-input-number
+                        :model-value="row.quantity"
+                        :min="1"
+                        :max="row.productType === 'live_pet' ? 1 : 99"
+                        size="small"
+                        @change="(val: number) => handleQuantityChange(row, val)"
+                      />
+                      <span v-if="row.productType === 'live_pet'" class="limit-note">限购1件</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="小计" width="120" align="center">
+                    <template #default="{ row }">
+                      <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="操作" width="100" align="center">
+                    <template #default="{ row }">
+                      <el-button
+                        type="danger"
+                        :icon="Delete"
+                        text
+                        @click="handleRemove(row)"
+                      >
+                        删除
+                      </el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </div>
+
+              <!-- 宠物周边组 -->
+              <div v-if="groupedItems.pet_supplies.length > 0" class="cart-group">
+                <div class="group-header">
+                  <ProductTypeTag type="pet_supplies" />
+                  <span class="group-title">宠物周边</span>
+                  <span class="group-count">({{ groupedItems.pet_supplies.length }}件)</span>
+                  <span class="group-subtotal">
+                    小计: ¥{{ groupSubtotal(groupedItems.pet_supplies).toFixed(2) }}
+                  </span>
+                </div>
+                <el-table :data="groupedItems.pet_supplies" style="width: 100%" row-key="id">
+                  <el-table-column width="60" align="center">
+                    <template #header>
+                      <el-checkbox
+                        :model-value="groupedItems.pet_supplies.every(item => selectedItems.includes(item.id))"
+                        @change="(val: boolean) => {
+                          if (val) {
+                            groupedItems.pet_supplies.forEach(item => {
+                              if (!selectedItems.includes(item.id)) selectedItems.push(item.id)
+                            })
+                          } else {
+                            groupedItems.pet_supplies.forEach(item => {
+                              const idx = selectedItems.indexOf(item.id)
+                              if (idx > -1) selectedItems.splice(idx, 1)
+                            })
+                          }
+                        }"
+                      />
+                    </template>
+                    <template #default="{ row }">
+                      <el-checkbox
+                        v-model="selectedItems"
+                        :value="row.id"
+                        :checked="selectedItems.includes(row.id)"
+                      />
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="商品" min-width="300">
+                    <template #default="{ row }">
+                      <div class="product-cell">
+                        <el-image
+                          :src="row.productImage || 'https://placeholder.com/80x80'"
+                          fit="cover"
+                          class="product-image"
+                        >
+                          <template #error>
+                            <div class="image-error">
+                              <span>🐾</span>
+                            </div>
+                          </template>
+                        </el-image>
+                        <div class="product-info">
+                          <div class="product-name-row">
+                            <span class="product-name">{{ row.productName }}</span>
+                            <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                          </div>
+                          <span class="product-merchant">{{ row.merchantName }}</span>
+                        </div>
+                      </div>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column prop="price" label="单价" width="120" align="center">
+                    <template #default="{ row }">
+                      <span class="price">¥{{ row.price.toFixed(2) }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="数量" width="180" align="center">
+                    <template #default="{ row }">
+                      <el-input-number
+                        :model-value="row.quantity"
+                        :min="1"
+                        :max="99"
+                        size="small"
+                        @change="(val: number) => handleQuantityChange(row, val)"
+                      />
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="小计" width="120" align="center">
+                    <template #default="{ row }">
+                      <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="操作" width="100" align="center">
+                    <template #default="{ row }">
+                      <el-button
+                        type="danger"
+                        :icon="Delete"
+                        text
+                        @click="handleRemove(row)"
+                      >
+                        删除
+                      </el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </div>
+            </template>
+
+            <!-- 非混合购物车，统一显示 -->
+            <template v-else>
+              <el-table :data="cartItems" style="width: 100%" row-key="id">
+                <el-table-column width="60" align="center">
+                  <template #header>
+                    <el-checkbox
+                      :model-value="allSelected"
+                      :indeterminate="isIndeterminate"
+                      @change="handleSelectAll"
+                    />
+                  </template>
+                  <template #default="{ row }">
+                    <el-checkbox
+                      v-model="selectedItems"
+                      :value="row.id"
+                      :checked="selectedItems.includes(row.id)"
+                    />
+                  </template>
+                </el-table-column>
+
+                <el-table-column label="商品" min-width="300">
+                  <template #default="{ row }">
+                    <div class="product-cell">
+                      <el-image
+                        :src="row.productImage || 'https://placeholder.com/80x80'"
+                        fit="cover"
+                        class="product-image"
+                      >
+                        <template #error>
+                          <div class="image-error">
+                            <span>🐾</span>
+                          </div>
+                        </template>
+                      </el-image>
+                      <div class="product-info">
+                        <div class="product-name-row">
+                          <span class="product-name">{{ row.productName }}</span>
+                          <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                        </div>
+                        <span class="product-merchant">{{ row.merchantName }}</span>
+                        <div v-if="row.productType === 'live_pet'" class="pet-info">
+                          <span v-if="row.petBreed" class="pet-breed">品种: {{ row.petBreed }}</span>
+                          <span v-if="row.petGender" class="pet-gender">
+                            性别: {{ row.petGender === 'male' ? '公' : '母' }}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </template>
-              </el-table-column>
+                  </template>
+                </el-table-column>
 
-              <el-table-column prop="price" label="单价" width="120" align="center">
-                <template #default="{ row }">
-                  <span class="price">¥{{ row.price.toFixed(2) }}</span>
-                </template>
-              </el-table-column>
+                <el-table-column prop="price" label="单价" width="120" align="center">
+                  <template #default="{ row }">
+                    <span class="price">¥{{ row.price.toFixed(2) }}</span>
+                  </template>
+                </el-table-column>
 
-              <el-table-column label="数量" width="180" align="center">
-                <template #default="{ row }">
-                  <el-input-number
-                    :model-value="row.quantity"
-                    :min="1"
-                    :max="99"
-                    size="small"
-                    @change="(val: number) => handleQuantityChange(row, val)"
-                  />
-                </template>
-              </el-table-column>
+                <el-table-column label="数量" width="180" align="center">
+                  <template #default="{ row }">
+                    <el-input-number
+                      :model-value="row.quantity"
+                      :min="1"
+                      :max="row.productType === 'live_pet' ? 1 : 99"
+                      size="small"
+                      @change="(val: number) => handleQuantityChange(row, val)"
+                    />
+                    <span v-if="row.productType === 'live_pet'" class="limit-note">限购1件</span>
+                  </template>
+                </el-table-column>
 
-              <el-table-column label="小计" width="120" align="center">
-                <template #default="{ row }">
-                  <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
-                </template>
-              </el-table-column>
+                <el-table-column label="小计" width="120" align="center">
+                  <template #default="{ row }">
+                    <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
+                  </template>
+                </el-table-column>
 
-              <el-table-column label="操作" width="100" align="center">
-                <template #default="{ row }">
-                  <el-button
-                    type="danger"
-                    :icon="Delete"
-                    text
-                    @click="handleRemove(row)"
-                  >
-                    删除
-                  </el-button>
-                </template>
-              </el-table-column>
-            </el-table>
+                <el-table-column label="操作" width="100" align="center">
+                  <template #default="{ row }">
+                    <el-button
+                      type="danger"
+                      :icon="Delete"
+                      text
+                      @click="handleRemove(row)"
+                    >
+                      删除
+                    </el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
           </div>
 
           <div class="cart-sidebar">
@@ -265,6 +556,25 @@ onMounted(() => {
                 <span class="settlement-label">商品总数</span>
                 <span class="settlement-value">{{ totalQuantity }} 件</span>
               </div>
+
+              <!-- 混合购物车显示分组小计 -->
+              <template v-if="hasMixedCart">
+                <el-divider style="margin: 12px 0" />
+                <div class="settlement-row">
+                  <div class="type-label">
+                    <ProductTypeTag type="live_pet" />
+                    <span>活体宠物</span>
+                  </div>
+                  <span class="settlement-value">¥{{ livePetTotal.toFixed(2) }}</span>
+                </div>
+                <div class="settlement-row">
+                  <div class="type-label">
+                    <ProductTypeTag type="pet_supplies" />
+                    <span>宠物周边</span>
+                  </div>
+                  <span class="settlement-value">¥{{ petSuppliesTotal.toFixed(2) }}</span>
+                </div>
+              </template>
 
               <el-divider style="margin: 16px 0" />
 
@@ -341,6 +651,43 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+.live-pet-warning {
+  margin-bottom: 16px;
+}
+
+.cart-group {
+  margin-bottom: 24px;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid #ebeef5;
+  border-bottom: none;
+}
+
+.group-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.group-count {
+  font-size: 12px;
+  color: #909399;
+}
+
+.group-subtotal {
+  margin-left: auto;
+  font-size: 14px;
+  color: #f56c6c;
+  font-weight: bold;
+}
+
 .product-cell {
   display: flex;
   align-items: center;
@@ -371,6 +718,13 @@ onMounted(() => {
   min-width: 0;
 }
 
+.product-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .product-name {
   font-size: 14px;
   font-weight: 500;
@@ -378,11 +732,34 @@ onMounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
 }
 
 .product-merchant {
   font-size: 12px;
   color: #909399;
+}
+
+.pet-info {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.pet-breed,
+.pet-gender {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background-color: #f0f9ff;
+  border-radius: 4px;
+}
+
+.limit-note {
+  font-size: 12px;
+  color: #e6a23c;
+  margin-left: 8px;
 }
 
 .price {
@@ -423,6 +800,14 @@ onMounted(() => {
 .settlement-value {
   color: #303133;
   font-size: 14px;
+}
+
+.type-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #606266;
 }
 
 .total-row {

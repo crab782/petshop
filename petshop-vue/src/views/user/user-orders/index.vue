@@ -3,6 +3,7 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Delete, Refresh } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
   getProductOrders,
   getUserAppointments,
@@ -25,6 +26,7 @@ const appointments = ref<Appointment[]>([])
 
 const productStatusFilter = ref('')
 const appointmentStatusFilter = ref('')
+const orderTypeFilter = ref('')
 const dateRange = ref<[Date, Date] | null>(null)
 const searchKeyword = ref('')
 const currentPage = ref(1)
@@ -49,6 +51,12 @@ const appointmentStatusOptions = [
   { label: '已确认', value: 'confirmed' },
   { label: '已完成', value: 'completed' },
   { label: '已取消', value: 'cancelled' }
+]
+
+const orderTypeOptions = [
+  { label: '全部类型', value: '' },
+  { label: '活体宠物', value: 'live_pet' },
+  { label: '普通商品', value: 'regular' }
 ]
 
 const productStatusTagType = (status: string) => {
@@ -93,6 +101,15 @@ const appointmentStatusText = (status: string) => {
   return map[status] || status
 }
 
+const deliveryMethodText = (method: string) => {
+  const map: Record<string, string> = {
+    'logistics': '专用物流',
+    'pickup': '门店自提',
+    'express': '快递配送'
+  }
+  return map[method] || method || '-'
+}
+
 
 
 const filteredProductOrders = computed(() => {
@@ -102,11 +119,19 @@ const filteredProductOrders = computed(() => {
     list = list.filter(item => item.status === productStatusFilter.value)
   }
 
+  if (orderTypeFilter.value) {
+    list = list.filter(item => {
+      const orderType = item.orderType || 'regular'
+      return orderType === orderTypeFilter.value
+    })
+  }
+
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     list = list.filter(item =>
       item.productName?.toLowerCase().includes(keyword) ||
-      item.merchantName?.toLowerCase().includes(keyword)
+      item.merchantName?.toLowerCase().includes(keyword) ||
+      (item.breedName && item.breedName.toLowerCase().includes(keyword))
     )
   }
 
@@ -211,6 +236,7 @@ const handleSearch = () => {
 const handleReset = () => {
   productStatusFilter.value = ''
   appointmentStatusFilter.value = ''
+  orderTypeFilter.value = ''
   dateRange.value = null
   searchKeyword.value = ''
   currentPage.value = 1
@@ -434,6 +460,16 @@ onMounted(() => {
           </div>
 
           <el-form inline style="margin-bottom: 16px;">
+            <el-form-item label="订单类型">
+              <el-select v-model="orderTypeFilter" placeholder="全部类型" style="width: 120px">
+                <el-option
+                  v-for="item in orderTypeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
             <el-form-item label="订单状态">
               <el-select v-model="productStatusFilter" placeholder="全部状态" style="width: 120px">
                 <el-option
@@ -455,9 +491,24 @@ onMounted(() => {
           >
             <el-table-column type="selection" width="50" align="center" />
             <el-table-column prop="id" label="订单编号" width="100" align="center" />
+            <el-table-column label="订单类型" width="110" align="center">
+              <template #default="{ row }">
+                <ProductTypeTag :type="row.orderType || 'regular'" />
+              </template>
+            </el-table-column>
             <el-table-column prop="productName" label="商品名称" min-width="150" show-overflow-tooltip />
             <el-table-column prop="merchantName" label="商家名称" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column prop="quantity" label="数量" width="80" align="center" />
+            <el-table-column label="品种信息" min-width="120" align="center" show-overflow-tooltip>
+              <template #default="{ row }">
+                <span v-if="row.orderType === 'live_pet'">{{ row.breedName || '-' }}</span>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="配送方式" width="100" align="center">
+              <template #default="{ row }">
+                {{ deliveryMethodText(row.deliveryMethod) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="totalPrice" label="总金额" width="100" align="center">
               <template #default="{ row }">
                 <span class="price">¥{{ row.totalPrice?.toFixed(2) || '0.00' }}</span>

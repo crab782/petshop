@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { ElTable, ElTableColumn, ElButton, ElTag, ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElMessage, ElMessageBox, ElCard, ElPagination, ElDatePicker, ElEmpty } from 'element-plus'
 import { Check, Close, Search, Refresh } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import { getMerchantOrders, updateOrderStatus, type Order } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { useSearch } from '@/composables/useSearch'
@@ -44,10 +45,23 @@ const statusOptions = [
   { value: 'cancelled', label: '已取消' }
 ]
 
+// 订单类型选项
+const orderTypeOptions = [
+  { value: 'all', label: '全部类型' },
+  { value: 'live_pet', label: '活体宠物' },
+  { value: 'regular', label: '普通商品' }
+]
+
 // 获取当前状态筛选值
 const filterStatus = computed({
   get: () => filters.value.status || 'all',
   set: (value: string) => setFilter('status', value === 'all' ? undefined : value)
+})
+
+// 获取当前订单类型筛选值
+const filterOrderType = computed({
+  get: () => filters.value.orderType || 'all',
+  set: (value: string) => setFilter('orderType', value === 'all' ? undefined : value)
 })
 
 // 根据筛选条件过滤订单
@@ -59,13 +73,19 @@ const filteredOrders = computed(() => {
     result = result.filter(order => order.status === filters.value.status)
   }
 
+  // 按订单类型筛选
+  if (filters.value.orderType && filters.value.orderType !== 'all') {
+    result = result.filter(order => (order.orderType || 'regular') === filters.value.orderType)
+  }
+
   // 按关键词搜索
   if (debouncedKeyword.value) {
     const kw = debouncedKeyword.value.toLowerCase()
     result = result.filter(order =>
       order.id.toString().includes(kw) ||
       order.userName.toLowerCase().includes(kw) ||
-      order.serviceName.toLowerCase().includes(kw)
+      order.serviceName.toLowerCase().includes(kw) ||
+      ((order as any).breedName || '').toLowerCase().includes(kw)
     )
   }
 
@@ -118,6 +138,16 @@ const getStatusText = (status: string) => {
     cancelled: '已取消'
   }
   return map[status] || status
+}
+
+// 获取配送方式文本
+const getDeliveryMethodText = (method: string) => {
+  const map: Record<string, string> = {
+    'logistics': '专用物流',
+    'pickup': '门店自提',
+    'express': '快递配送'
+  }
+  return map[method] || method || '-'
 }
 
 // 获取订单列表
@@ -348,6 +378,14 @@ onMounted(() => {
                 :value="item.value"
               />
             </el-select>
+            <el-select v-model="filterOrderType" style="width: 140px" @change="handleSearch">
+              <el-option
+                v-for="item in orderTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
             <el-button :icon="Refresh" @click="handleReset">重置</el-button>
           </div>
         </div>
@@ -360,11 +398,27 @@ onMounted(() => {
         :empty-text="fetchError ? '加载失败，请重试' : '暂无订单数据'"
       >
         <el-table-column prop="id" label="订单编号" width="100" />
+        <el-table-column label="订单类型" width="110" align="center">
+          <template #default="{ row }">
+            <ProductTypeTag :type="row.orderType || 'regular'" />
+          </template>
+        </el-table-column>
         <el-table-column prop="userName" label="用户名称" width="120" />
         <el-table-column prop="serviceName" label="服务名称" min-width="150" />
         <el-table-column prop="petName" label="宠物名称" width="100">
           <template #default="{ row }">
             {{ (row as any).petName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="品种信息" width="120" align="center" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="row.orderType === 'live_pet'">{{ (row as any).breedName || '-' }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="配送方式" width="100" align="center">
+          <template #default="{ row }">
+            {{ getDeliveryMethodText((row as any).deliveryMethod) }}
           </template>
         </el-table-column>
         <el-table-column label="预约时间" width="180">

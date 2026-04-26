@@ -2,8 +2,9 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Money, Timer, CreditCard, Check, Close, Loading, Picture } from '@element-plus/icons-vue'
+import { Money, Timer, CreditCard, Check, Close, Loading, Picture, Van } from '@element-plus/icons-vue'
 import { payOrder, getOrderById, type OrderDetail } from '@/api/user'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -261,6 +262,11 @@ const handleBack = () => {
   router.push('/user/orders')
 }
 
+const hasLivePetOrder = computed(() => {
+  if (!order.value) return false
+  return order.value.items.some((item: any) => item.productType === 'live_pet')
+})
+
 const generateQRCodeURL = () => {
   const baseURL = 'https://api.qrserver.com/v1/create-qr-code/'
   const size = '200x200'
@@ -316,6 +322,22 @@ onUnmounted(() => {
                 <span class="info-label">收货地址：</span>
                 <span class="info-value">{{ order.address.name }} {{ order.address.phone }} {{ order.address.address }}</span>
               </div>
+            </div>
+          </template>
+        </el-alert>
+
+        <!-- 活体宠物订单提示 -->
+        <el-alert
+          v-if="hasLivePetOrder"
+          type="warning"
+          :closable="false"
+          show-icon
+          class="live-pet-alert"
+        >
+          <template #title>
+            <div class="live-pet-order-info">
+              <el-icon><Van /></el-icon>
+              <span>该订单包含活体宠物商品，将使用专用物流配送</span>
             </div>
           </template>
         </el-alert>
@@ -832,6 +854,18 @@ onUnmounted(() => {
   height: 48px;
   font-size: 16px;
   font-weight: 600;
+}
+
+.live-pet-alert {
+  margin-bottom: 16px;
+}
+
+.live-pet-order-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {

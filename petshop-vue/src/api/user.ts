@@ -352,6 +352,9 @@ export interface CartItem {
   quantity: number
   merchantId: number
   merchantName: string
+  productType?: 'live_pet' | 'pet_supplies'
+  petBreed?: string
+  petGender?: 'male' | 'female'
 }
 
 export const getCart = () => {

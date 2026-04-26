@@ -17,9 +17,15 @@ import {
   ElPagination,
   ElDivider,
   ElDatePicker,
-  ElEmpty
+  ElEmpty,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElAlert
 } from 'element-plus'
-import { View, Check, Close, Search, Van } from '@element-plus/icons-vue'
+import { View, Check, Close, Search, Van, Female, Male, Calendar, Weight } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import ImageGallery from '@/components/ImageGallery.vue'
+import VideoPlayer from '@/components/VideoPlayer.vue'
 import {
   getMerchantProductOrders,
   updateProductOrderStatus,
@@ -71,6 +77,35 @@ const trackingNumber = ref('')
 const logisticsDialogVisible = ref(false)
 const dateRange = ref<[Date, Date] | null>(null)
 
+const isLivePetOrder = computed(() => {
+  return currentOrder.value?.orderType === 'live_pet'
+})
+
+const isRegularOrder = computed(() => {
+  return currentOrder.value?.orderType === 'regular' || !currentOrder.value?.orderType
+})
+
+const deliveryMethodText = computed(() => {
+  const map: Record<string, string> = {
+    'logistics': '专用物流',
+    'pickup': '门店自提',
+    'express': '快递配送'
+  }
+  return map[currentOrder.value?.deliveryMethod || ''] || currentOrder.value?.deliveryMethod || '-'
+})
+
+const petGenderIcon = computed(() => {
+  return currentOrder.value?.petGender === 'female' ? Female : Male
+})
+
+const petGenderColor = computed(() => {
+  return currentOrder.value?.petGender === 'female' ? '#f56c6c' : '#409eff'
+})
+
+const petGenderText = computed(() => {
+  return currentOrder.value?.petGender === 'female' ? '母' : currentOrder.value?.petGender === 'male' ? '公' : '-'
+})
+
 const logisticsCompanies = [
   { value: '顺丰速运', label: '顺丰速运' },
   { value: '圆通快递', label: '圆通快递' },
@@ -79,7 +114,8 @@ const logisticsCompanies = [
   { value: '申通快递', label: '申通快递' },
   { value: 'EMS', label: 'EMS' },
   { value: '京东物流', label: '京东物流' },
-  { value: '菜鸟裹裹', label: '菜鸟裹裹' }
+  { value: '菜鸟裹裹', label: '菜鸟裹裹' },
+  { value: '宠物专用物流', label: '宠物专用物流' }
 ]
 
 const statusOptions = [
@@ -89,6 +125,12 @@ const statusOptions = [
   { value: 'shipped', label: '已发货' },
   { value: 'completed', label: '已完成' },
   { value: 'cancelled', label: '已取消' }
+]
+
+const orderTypeOptions = [
+  { value: 'all', label: '全部类型' },
+  { value: 'live_pet', label: '活体宠物' },
+  { value: 'regular', label: '普通商品' }
 ]
 
 const filteredOrders = computed(() => {
@@ -101,12 +143,18 @@ const filteredOrders = computed(() => {
     result = result.filter(order => order.status === statusFilter)
   }
 
+  const orderTypeFilter = filters.value.orderType
+  if (orderTypeFilter && orderTypeFilter !== 'all') {
+    result = result.filter(order => (order.orderType || 'regular') === orderTypeFilter)
+  }
+
   if (debouncedKeyword.value) {
     const kw = debouncedKeyword.value.toLowerCase()
     result = result.filter(order =>
       order.id.toString().includes(kw) ||
       order.userName.toLowerCase().includes(kw) ||
-      order.productName.toLowerCase().includes(kw)
+      order.productName.toLowerCase().includes(kw) ||
+      ((order as any).breedName || '').toLowerCase().includes(kw)
     )
   }
 
@@ -165,6 +213,15 @@ const getStatusText = (status: string) => {
     cancelled: '已取消'
   }
   return map[status] || status
+}
+
+const getDeliveryMethodText = (method: string) => {
+  const map: Record<string, string> = {
+    'logistics': '专用物流',
+    'pickup': '门店自提',
+    'express': '快递配送'
+  }
+  return map[method] || method || '-'
 }
 
 const handleViewDetail = (row: ProductOrder) => {
@@ -291,6 +348,14 @@ const handleStatusChange = (val: string) => {
   }
 }
 
+const handleOrderTypeChange = (val: string) => {
+  if (val === 'all') {
+    removeFilter('orderType')
+  } else {
+    setFilter('orderType', val)
+  }
+}
+
 const handleDateChange = () => {
   setPage(1)
 }
@@ -363,6 +428,20 @@ onMounted(() => {
           />
         </el-select>
 
+        <el-select
+          :model-value="filters.orderType || 'all'"
+          style="width: 140px"
+          placeholder="订单类型"
+          @change="handleOrderTypeChange"
+        >
+          <el-option
+            v-for="item in orderTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+
         <el-date-picker
           v-model="dateRange"
           type="daterange"
@@ -384,9 +463,25 @@ onMounted(() => {
         :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
       >
         <el-table-column prop="id" label="订单编号" width="100" align="center" />
+        <el-table-column label="订单类型" width="110" align="center">
+          <template #default="{ row }">
+            <ProductTypeTag :type="row.orderType || 'regular'" />
+          </template>
+        </el-table-column>
         <el-table-column prop="userName" label="用户名称" width="120" />
         <el-table-column prop="productName" label="商品名称" min-width="150" show-overflow-tooltip />
+        <el-table-column label="品种信息" min-width="120" align="center" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span v-if="row.orderType === 'live_pet'">{{ (row as any).breedName || '-' }}</span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="quantity" label="数量" width="80" align="center" />
+        <el-table-column label="配送方式" width="100" align="center">
+          <template #default="{ row }">
+            {{ getDeliveryMethodText((row as any).deliveryMethod) }}
+          </template>
+        </el-table-column>
         <el-table-column label="总价" width="100" align="right">
           <template #default="{ row }">
             <span class="price">{{ formatPrice(row.totalPrice) }}</span>
@@ -469,7 +564,7 @@ onMounted(() => {
     <el-dialog
       v-model="dialogVisible"
       title="订单详情"
-      width="650px"
+      width="750px"
       :close-on-click-modal="false"
       @close="closeDialog"
     >
@@ -477,6 +572,9 @@ onMounted(() => {
         <el-divider content-position="left">基本信息</el-divider>
         <el-form-item label="订单编号">
           <span>{{ currentOrder.id }}</span>
+        </el-form-item>
+        <el-form-item label="订单类型">
+          <ProductTypeTag :type="currentOrder.orderType || 'regular'" />
         </el-form-item>
         <el-form-item label="用户名称">
           <span>{{ currentOrder.userName }}</span>
@@ -490,6 +588,9 @@ onMounted(() => {
         <el-form-item label="订单总价">
           <span class="price">{{ formatPrice(currentOrder.totalPrice) }}</span>
         </el-form-item>
+        <el-form-item label="配送方式">
+          <span>{{ deliveryMethodText }}</span>
+        </el-form-item>
         <el-form-item label="订单状态">
           <el-tag :type="getStatusType(currentOrder.status)" size="small">
             {{ getStatusText(currentOrder.status) }}
@@ -498,6 +599,57 @@ onMounted(() => {
         <el-form-item label="下单时间">
           <span>{{ formatDate(currentOrder.createTime) }}</span>
         </el-form-item>
+
+        <template v-if="isLivePetOrder">
+          <el-divider content-position="left">活体宠物信息</el-divider>
+          <el-form-item label="品种名称">
+            <span>{{ (currentOrder as any).breedName || '-' }}</span>
+          </el-form-item>
+          <el-form-item label="宠物性别">
+            <el-icon :color="petGenderColor"><petGenderIcon /></el-icon>
+            <span style="margin-left: 8px;">{{ petGenderText }}</span>
+          </el-form-item>
+          <el-form-item label="出生日期">
+            <span>{{ (currentOrder as any).petBirthDate ? formatDate((currentOrder as any).petBirthDate) : '-' }}</span>
+          </el-form-item>
+          <el-form-item label="体重">
+            <span>{{ (currentOrder as any).petWeight ? (currentOrder as any).petWeight + 'kg' : '-' }}</span>
+          </el-form-item>
+
+          <el-divider content-position="left" v-if="(currentOrder as any).actualPhotos && (currentOrder as any).actualPhotos.length > 0">宠物照片</el-divider>
+          <div v-if="(currentOrder as any).actualPhotos && (currentOrder as any).actualPhotos.length > 0" class="image-section">
+            <ImageGallery :images="(currentOrder as any).actualPhotos" />
+          </div>
+
+          <el-divider content-position="left" v-if="(currentOrder as any).petVideo">宠物视频</el-divider>
+          <div v-if="(currentOrder as any).petVideo" class="video-section">
+            <VideoPlayer :video-url="(currentOrder as any).petVideo" />
+          </div>
+
+          <el-divider content-position="left" v-if="(currentOrder as any).healthRecords && (currentOrder as any).healthRecords.length > 0">健康档案</el-divider>
+          <div v-if="(currentOrder as any).healthRecords && (currentOrder as any).healthRecords.length > 0" class="health-records">
+            <el-alert
+              v-for="(record, index) in (currentOrder as any).healthRecords"
+              :key="index"
+              :title="record.title || '健康记录'"
+              :description="record.content"
+              type="success"
+              show-icon
+              :closable="false"
+              class="health-record-item"
+            />
+          </div>
+
+          <el-divider content-position="left" v-if="(currentOrder as any).specialNotes">特殊说明</el-divider>
+          <el-alert
+            v-if="(currentOrder as any).specialNotes"
+            title="活体宠物配送注意事项"
+            :description="(currentOrder as any).specialNotes"
+            type="warning"
+            show-icon
+            :closable="false"
+          />
+        </template>
 
         <el-divider
           v-if="currentOrder.logisticsCompany || currentOrder.trackingNumber"
@@ -634,8 +786,27 @@ onMounted(() => {
   padding: 10px 20px;
 }
 
-.logistics-form {
-  padding: 10px 20px;
+.health-records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-record-item:last-child {
+  margin-bottom: 0;
+}
+
+.image-section,
+.video-section {
+  margin: 16px 0;
+}
+
+.image-section :deep(.image-gallery) {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.image-section :deep(.gallery-image) {
+  height: 150px;
 }
 
 .dialog-footer {

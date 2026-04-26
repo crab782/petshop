@@ -2,7 +2,10 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User } from '@element-plus/icons-vue'
+import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, Weight } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import ImageGallery from '@/components/ImageGallery.vue'
+import VideoPlayer from '@/components/VideoPlayer.vue'
 import {
   getOrderById,
   cancelOrder,
@@ -21,7 +24,34 @@ const refundDialogVisible = ref(false)
 const confirmDialogVisible = ref(false)
 const refundReason = ref('')
 
+const isLivePetOrder = computed(() => {
+  return orderDetail.value?.orderType === 'live_pet'
+})
 
+const isRegularOrder = computed(() => {
+  return orderDetail.value?.orderType === 'regular' || !orderDetail.value?.orderType
+})
+
+const deliveryMethodText = computed(() => {
+  const map: Record<string, string> = {
+    'logistics': '专用物流',
+    'pickup': '门店自提',
+    'express': '快递配送'
+  }
+  return map[orderDetail.value?.deliveryMethod || ''] || orderDetail.value?.deliveryMethod || '-'
+})
+
+const petGenderIcon = computed(() => {
+  return orderDetail.value?.petGender === 'female' ? Female : Male
+})
+
+const petGenderColor = computed(() => {
+  return orderDetail.value?.petGender === 'female' ? '#f56c6c' : '#409eff'
+})
+
+const petGenderText = computed(() => {
+  return orderDetail.value?.petGender === 'female' ? '母' : orderDetail.value?.petGender === 'male' ? '公' : '-'
+})
 
 const orderId = computed(() => Number(route.params.id))
 
@@ -191,6 +221,9 @@ onMounted(() => {
               <el-icon v-else :size="32"><InfoFilled /></el-icon>
             </div>
             <div class="status-info">
+              <div class="order-type-header">
+                <ProductTypeTag :type="orderDetail.orderType || 'regular'" />
+              </div>
               <div class="status-text">{{ getStatusText(orderDetail.status) }}</div>
               <div class="status-desc">
                 <span v-if="orderDetail.status === 'pending'">请尽快完成支付</span>
@@ -212,6 +245,10 @@ onMounted(() => {
           <el-descriptions :column="2" border>
             <el-descriptions-item label="订单编号">{{ orderDetail.orderNo }}</el-descriptions-item>
             <el-descriptions-item label="下单时间">{{ formatDate(orderDetail.createTime) }}</el-descriptions-item>
+            <el-descriptions-item label="订单类型">
+              <ProductTypeTag :type="orderDetail.orderType || 'regular'" />
+            </el-descriptions-item>
+            <el-descriptions-item label="配送方式">{{ deliveryMethodText }}</el-descriptions-item>
             <el-descriptions-item label="支付方式">{{ orderDetail.payMethod || '-' }}</el-descriptions-item>
             <el-descriptions-item label="订单备注">{{ orderDetail.remark || '-' }}</el-descriptions-item>
             <el-descriptions-item label="支付时间" v-if="orderDetail.payTime">{{ formatDate(orderDetail.payTime) }}</el-descriptions-item>
@@ -221,7 +258,52 @@ onMounted(() => {
           </el-descriptions>
         </el-card>
 
-        <el-card class="info-card">
+        <el-card v-if="isLivePetOrder" class="info-card pet-info-card">
+          <template #header>
+            <span class="section-title">活体宠物信息</span>
+          </template>
+          <el-descriptions :column="2" border class="pet-descriptions">
+            <el-descriptions-item label="品种名称">{{ orderDetail.breedName || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="宠物性别">
+              <el-icon :color="petGenderColor"><petGenderIcon /></el-icon>
+              {{ petGenderText }}
+            </el-descriptions-item>
+            <el-descriptions-item label="出生日期">{{ orderDetail.petBirthDate ? formatDate(orderDetail.petBirthDate) : '-' }}</el-descriptions-item>
+            <el-descriptions-item label="体重">{{ orderDetail.petWeight ? orderDetail.petWeight + 'kg' : '-' }}</el-descriptions-item>
+          </el-descriptions>
+
+          <el-divider content-position="left">宠物照片</el-divider>
+          <ImageGallery :images="orderDetail.actualPhotos || []" />
+
+          <el-divider content-position="left">宠物视频</el-divider>
+          <VideoPlayer :video-url="orderDetail.petVideo || ''" />
+
+          <el-divider content-position="left" v-if="orderDetail.healthRecords && orderDetail.healthRecords.length > 0">健康档案</el-divider>
+          <div v-if="orderDetail.healthRecords && orderDetail.healthRecords.length > 0" class="health-records">
+            <el-alert
+              v-for="(record, index) in orderDetail.healthRecords"
+              :key="index"
+              :title="record.title || '健康记录'"
+              :description="record.content"
+              type="success"
+              show-icon
+              :closable="false"
+              class="health-record-item"
+            />
+          </div>
+
+          <el-divider content-position="left" v-if="orderDetail.specialNotes">特殊说明</el-divider>
+          <el-alert
+            v-if="orderDetail.specialNotes"
+            title="活体宠物配送注意事项"
+            :description="orderDetail.specialNotes"
+            type="warning"
+            show-icon
+            :closable="false"
+          />
+        </el-card>
+
+        <el-card v-if="isRegularOrder" class="info-card">
           <template #header>
             <span class="section-title">商品信息</span>
           </template>
@@ -262,22 +344,60 @@ onMounted(() => {
           </div>
         </el-card>
 
-        <el-card class="info-card">
+        <el-card v-if="isLivePetOrder" class="info-card">
           <template #header>
-            <span class="section-title">收货信息</span>
+            <span class="section-title">费用明细</span>
           </template>
-          <div class="address-info">
-            <div class="address-contact">
-              <el-icon><User /></el-icon>
-              <span class="name">{{ orderDetail.address.name }}</span>
-              <el-icon style="margin-left: 16px;"><Phone /></el-icon>
-              <span class="phone">{{ orderDetail.address.phone }}</span>
+          <div class="total-section">
+            <div class="total-row">
+              <span>宠物价格</span>
+              <span>¥{{ (orderDetail.totalPrice - orderDetail.freight).toFixed(2) }}</span>
             </div>
-            <div class="address-detail">
-              <el-icon><Location /></el-icon>
-              <span>{{ orderDetail.address.address }}</span>
+            <div class="total-row">
+              <span>物流费用</span>
+              <span>¥{{ orderDetail.freight.toFixed(2) }}</span>
+            </div>
+            <el-divider />
+            <div class="total-row final-total">
+              <span>实付金额</span>
+              <span class="price">¥{{ orderDetail.totalPrice.toFixed(2) }}</span>
             </div>
           </div>
+        </el-card>
+
+        <el-card class="info-card">
+          <template #header>
+            <span class="section-title">配送信息</span>
+          </template>
+          <el-descriptions :column="1" border>
+            <el-descriptions-item label="配送方式">{{ deliveryMethodText }}</el-descriptions-item>
+            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" label="物流公司">
+              {{ orderDetail.logisticsCompany || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" label="物流单号">
+              {{ orderDetail.trackingNumber || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'pickup'" label="自提门店">
+              {{ orderDetail.merchantName || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'pickup'" label="门店地址">
+              {{ orderDetail.merchantAddress || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item v-if="orderDetail.address && (orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express')" label="收货地址">
+              <div class="address-info">
+                <div class="address-contact">
+                  <el-icon><User /></el-icon>
+                  <span class="name">{{ orderDetail.address.name }}</span>
+                  <el-icon style="margin-left: 16px;"><Phone /></el-icon>
+                  <span class="phone">{{ orderDetail.address.phone }}</span>
+                </div>
+                <div class="address-detail">
+                  <el-icon><Location /></el-icon>
+                  <span>{{ orderDetail.address.address }}</span>
+                </div>
+              </div>
+            </el-descriptions-item>
+          </el-descriptions>
         </el-card>
 
         <el-card class="info-card" v-if="orderDetail.timeline && orderDetail.timeline.length > 0">
@@ -391,6 +511,10 @@ onMounted(() => {
   flex: 1;
 }
 
+.order-type-header {
+  margin-bottom: 8px;
+}
+
 .status-text {
   font-size: 20px;
   font-weight: bold;
@@ -492,6 +616,25 @@ onMounted(() => {
 .price {
   font-size: 20px;
   color: #f56c6c;
+}
+
+.pet-info-card :deep(.el-divider__text) {
+  font-weight: 600;
+  color: #409eff;
+}
+
+.health-records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.health-record-item:last-child {
+  margin-bottom: 0;
+}
+
+.pet-descriptions {
+  margin-bottom: 16px;
 }
 
 .address-info {
