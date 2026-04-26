@@ -22,6 +22,14 @@ public class OrderDTO {
     private List<OrderTimelineItemDTO> timeline;
     private Boolean isLivePetOrder;
     private String deliveryMethod;
+    private Integer categoryId;
+    private String tradeMode;
+    private String specialAttributes;
+    private String verificationCode;
+    private String verificationStatus;
+    private String prescriptionUrl;
+    private String auditStatus;
+    private String customInfo;
 
     public OrderDTO() {
     }
@@ -182,6 +190,70 @@ public class OrderDTO {
         this.deliveryMethod = deliveryMethod;
     }
 
+    public Integer getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Integer categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getTradeMode() {
+        return tradeMode;
+    }
+
+    public void setTradeMode(String tradeMode) {
+        this.tradeMode = tradeMode;
+    }
+
+    public String getSpecialAttributes() {
+        return specialAttributes;
+    }
+
+    public void setSpecialAttributes(String specialAttributes) {
+        this.specialAttributes = specialAttributes;
+    }
+
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    public void setVerificationCode(String verificationCode) {
+        this.verificationCode = verificationCode;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(String verificationStatus) {
+        this.verificationStatus = verificationStatus;
+    }
+
+    public String getPrescriptionUrl() {
+        return prescriptionUrl;
+    }
+
+    public void setPrescriptionUrl(String prescriptionUrl) {
+        this.prescriptionUrl = prescriptionUrl;
+    }
+
+    public String getAuditStatus() {
+        return auditStatus;
+    }
+
+    public void setAuditStatus(String auditStatus) {
+        this.auditStatus = auditStatus;
+    }
+
+    public String getCustomInfo() {
+        return customInfo;
+    }
+
+    public void setCustomInfo(String customInfo) {
+        this.customInfo = customInfo;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -204,6 +276,14 @@ public class OrderDTO {
         private List<OrderTimelineItemDTO> timeline;
         private Boolean isLivePetOrder;
         private String deliveryMethod;
+        private Integer categoryId;
+        private String tradeMode;
+        private String specialAttributes;
+        private String verificationCode;
+        private String verificationStatus;
+        private String prescriptionUrl;
+        private String auditStatus;
+        private String customInfo;
 
         public Builder id(Integer id) {
             this.id = id;
