@@ -22,17 +22,20 @@ public class PetType implements Serializable {
     @TableField("name")
     private String name;
 
+    @TableField("code")
+    private String code;
+
     @TableField("icon")
     private String icon;
 
-    @TableField("category")
-    private String category;
+    @TableField("special_requirements")
+    private String specialRequirements;
 
-    @TableField("description")
-    private String description;
+    @TableField("sort_order")
+    private Integer sortOrder = 0;
 
-    @TableField("status")
-    private String status;
+    @TableField("enabled")
+    private Boolean enabled = true;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
@@ -44,14 +47,16 @@ public class PetType implements Serializable {
     public void setId(Integer id) { this.id = id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
     public String getIcon() { return icon; }
     public void setIcon(String icon) { this.icon = icon; }
-    public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getSpecialRequirements() { return specialRequirements; }
+    public void setSpecialRequirements(String specialRequirements) { this.specialRequirements = specialRequirements; }
+    public Integer getSortOrder() { return sortOrder; }
+    public void setSortOrder(Integer sortOrder) { this.sortOrder = sortOrder; }
+    public Boolean getEnabled() { return enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
