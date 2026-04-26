@@ -20,11 +20,13 @@ public class OrderDTO {
     private List<OrderItemDTO> items;
     private OrderAddressDTO address;
     private List<OrderTimelineItemDTO> timeline;
+    private Boolean isLivePetOrder;
+    private String deliveryMethod;
 
     public OrderDTO() {
     }
 
-    public OrderDTO(Integer id, String orderNo, String status, LocalDateTime createTime, LocalDateTime payTime, LocalDateTime shipTime, LocalDateTime completeTime, LocalDateTime cancelTime, BigDecimal totalPrice, BigDecimal freight, String payMethod, String remark, List<OrderItemDTO> items, OrderAddressDTO address, List<OrderTimelineItemDTO> timeline) {
+    public OrderDTO(Integer id, String orderNo, String status, LocalDateTime createTime, LocalDateTime payTime, LocalDateTime shipTime, LocalDateTime completeTime, LocalDateTime cancelTime, BigDecimal totalPrice, BigDecimal freight, String payMethod, String remark, List<OrderItemDTO> items, OrderAddressDTO address, List<OrderTimelineItemDTO> timeline, Boolean isLivePetOrder, String deliveryMethod) {
         this.id = id;
         this.orderNo = orderNo;
         this.status = status;
@@ -40,6 +42,8 @@ public class OrderDTO {
         this.items = items;
         this.address = address;
         this.timeline = timeline;
+        this.isLivePetOrder = isLivePetOrder;
+        this.deliveryMethod = deliveryMethod;
     }
 
     public Integer getId() {
@@ -162,6 +166,22 @@ public class OrderDTO {
         this.timeline = timeline;
     }
 
+    public Boolean getIsLivePetOrder() {
+        return isLivePetOrder;
+    }
+
+    public void setIsLivePetOrder(Boolean isLivePetOrder) {
+        this.isLivePetOrder = isLivePetOrder;
+    }
+
+    public String getDeliveryMethod() {
+        return deliveryMethod;
+    }
+
+    public void setDeliveryMethod(String deliveryMethod) {
+        this.deliveryMethod = deliveryMethod;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -182,6 +202,8 @@ public class OrderDTO {
         private List<OrderItemDTO> items;
         private OrderAddressDTO address;
         private List<OrderTimelineItemDTO> timeline;
+        private Boolean isLivePetOrder;
+        private String deliveryMethod;
 
         public Builder id(Integer id) {
             this.id = id;
@@ -258,8 +280,18 @@ public class OrderDTO {
             return this;
         }
 
+        public Builder isLivePetOrder(Boolean isLivePetOrder) {
+            this.isLivePetOrder = isLivePetOrder;
+            return this;
+        }
+
+        public Builder deliveryMethod(String deliveryMethod) {
+            this.deliveryMethod = deliveryMethod;
+            return this;
+        }
+
         public OrderDTO build() {
-            return new OrderDTO(id, orderNo, status, createTime, payTime, shipTime, completeTime, cancelTime, totalPrice, freight, payMethod, remark, items, address, timeline);
+            return new OrderDTO(id, orderNo, status, createTime, payTime, shipTime, completeTime, cancelTime, totalPrice, freight, payMethod, remark, items, address, timeline, isLivePetOrder, deliveryMethod);
         }
     }
 }

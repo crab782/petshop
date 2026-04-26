@@ -78,6 +78,8 @@ public interface ProductService {
 
     Page<Product> adminSearchProducts(String keyword, String status, Integer merchantId, String category, Pageable pageable);
 
+    Page<Product> adminSearchProducts(String keyword, String status, Integer merchantId, String category, String petType, Pageable pageable);
+
     List<Product> searchProducts(
             String name, Double minPrice, Double maxPrice, 
             Integer minStock, String status, Integer categoryId, 
@@ -87,4 +89,6 @@ public interface ProductService {
             String keyword, Integer merchantId, 
             String sortBy, String sortOrder, 
             int page, int pageSize);
+
+    Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable);
 }

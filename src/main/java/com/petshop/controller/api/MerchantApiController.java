@@ -831,6 +831,12 @@ public class MerchantApiController {
     public ResponseEntity<ApiResponse<Product>> addProduct(@RequestBody Product product) {
         Merchant merchant = getCurrentMerchant();
         product.setMerchant(merchant);
+        if (product.getLowStockThreshold() == null) {
+            product.setLowStockThreshold(10);
+        }
+        if (product.getStatus() == null) {
+            product.setStatus("enabled");
+        }
         Product createdProduct = productService.create(product);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("商品添加成功", createdProduct));
@@ -901,11 +907,16 @@ public class MerchantApiController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
-            @RequestParam(required = false) String stockStatus) {
+            @RequestParam(required = false) String stockStatus,
+            @RequestParam(required = false) String petType) {
         Merchant merchant = getCurrentMerchant();
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, pageSize, sort);
         Page<Product> productPage = productService.searchProducts(merchant.getId(), name, status, category, pageable);
+        
+        if (petType != null && !petType.isEmpty()) {
+            productPage = productService.findByMerchantIdAndPetType(merchant.getId(), petType, pageable);
+        }
         
         Map<String, Object> response = new HashMap<>();
         response.put("list", productPage.getContent());

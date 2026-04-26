@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Star, Phone, Location, Goods, Service, ChatLineSquare, ShoppingCart } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
   getMerchantInfo,
   getMerchantServices,
@@ -30,6 +31,7 @@ const reviews = ref<MerchantReview[]>([])
 const isFavorited = ref(false)
 
 const activeTab = ref('services')
+const productTypeTab = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
 
 const merchantId = computed(() => {
   return Number(route.params.id)
@@ -126,6 +128,11 @@ const formatDate = (date: string) => {
 const handleRetry = () => {
   fetchMerchantInfo()
 }
+
+const filteredProducts = computed(() => {
+  if (productTypeTab.value === 'all') return products.value
+  return products.value.filter(p => p.type === productTypeTab.value)
+})
 
 onMounted(() => {
   fetchMerchantInfo()
@@ -252,10 +259,17 @@ onMounted(() => {
               </template>
 
               <div class="content-section">
-                <el-empty v-if="products.length === 0" description="暂无商品" />
+                <div class="product-type-tabs">
+                  <el-radio-group v-model="productTypeTab">
+                    <el-radio-button value="all">全部</el-radio-button>
+                    <el-radio-button value="live_pet">活体宠物</el-radio-button>
+                    <el-radio-button value="pet_supplies">宠物用品</el-radio-button>
+                  </el-radio-group>
+                </div>
+                <el-empty v-if="filteredProducts.length === 0" description="暂无商品" />
                 <el-row v-else :gutter="20">
                   <el-col
-                    v-for="product in products"
+                    v-for="product in filteredProducts"
                     :key="product.id"
                     :xs="24"
                     :sm="12"
@@ -263,11 +277,14 @@ onMounted(() => {
                     :lg="6"
                   >
                     <el-card class="product-card" shadow="hover">
-                      <el-image
-                        :src="product.image || 'https://via.placeholder.com/200x200'"
-                        fit="cover"
-                        class="product-image"
-                      />
+                      <div class="product-image-wrapper">
+                        <el-image
+                          :src="product.image || 'https://via.placeholder.com/200x200'"
+                          fit="cover"
+                          class="product-image"
+                        />
+                        <ProductTypeTag v-if="product.type" :type="product.type" class="product-type-tag" />
+                      </div>
                       <div class="product-info">
                         <h3 class="product-name">{{ product.name }}</h3>
                         <p class="product-desc">{{ product.description || '暂无描述' }}</p>
@@ -521,10 +538,25 @@ onMounted(() => {
   flex: 1;
 }
 
+.product-type-tabs {
+  margin-bottom: 16px;
+}
+
+.product-image-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+}
+
+.product-type-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
 .product-image {
   width: 100%;
   height: 140px;
-  border-radius: 8px;
 }
 
 .rating-summary {

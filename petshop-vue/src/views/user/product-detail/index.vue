@@ -3,6 +3,9 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ShoppingCart, Star, StarFilled, User, Phone, Location } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import ImageGallery from '@/components/ImageGallery.vue'
+import VideoPlayer from '@/components/VideoPlayer.vue'
 import {
   getProductById,
   addToCart,
@@ -38,6 +41,13 @@ const specs = ref([
   { label: '大号', value: 'large' },
   { label: '小号', value: 'small' }
 ])
+
+const isLivePet = computed(() => product.value?.type === 'live_pet')
+
+const filteredActualPhotos = computed(() => {
+  if (!product.value?.actualPhotos) return []
+  return product.value.actualPhotos.filter((p: string) => p && p.trim() !== '')
+})
 
 const averageRating = computed(() => {
   if (reviews.value.length === 0) return 0
@@ -194,14 +204,17 @@ onMounted(() => {
             <div class="product-info">
               <div class="product-header">
                 <h2 class="product-name">{{ product.name }}</h2>
-                <el-button
-                  :type="isFavorited ? 'danger' : 'default'"
-                  :icon="isFavorited ? StarFilled : Star"
-                  :loading="favoriteLoading"
-                  @click="handleToggleFavorite"
-                >
-                  {{ isFavorited ? '已收藏' : '收藏' }}
-                </el-button>
+                <div class="header-actions">
+                  <ProductTypeTag v-if="product.type" :type="product.type" />
+                  <el-button
+                    :type="isFavorited ? 'danger' : 'default'"
+                    :icon="isFavorited ? StarFilled : Star"
+                    :loading="favoriteLoading"
+                    @click="handleToggleFavorite"
+                  >
+                    {{ isFavorited ? '已收藏' : '收藏' }}
+                  </el-button>
+                </div>
               </div>
 
               <div class="product-price-row">
@@ -291,7 +304,7 @@ onMounted(() => {
     <el-card class="detail-tabs">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="商品介绍" name="description">
-          <div v-if="product?.type === 'live_pet'" class="live-pet-detail">
+          <div v-if="isLivePet" class="live-pet-detail">
             <el-divider content-position="left">基本信息</el-divider>
             <div class="info-grid">
               <div v-if="product.petBreed" class="info-item">
@@ -359,26 +372,14 @@ onMounted(() => {
               </div>
             </div>
 
-            <div v-if="product.actualPhotos && product.actualPhotos.length > 0" class="photo-gallery">
+            <div v-if="filteredActualPhotos.length > 0" class="photo-gallery">
               <el-divider content-position="left">实拍图片</el-divider>
-              <el-carousel :interval="4000" type="card" height="400px">
-                <el-carousel-item v-for="(photo, index) in product.actualPhotos.filter(p => p)" :key="index">
-                  <el-image
-                    :src="photo"
-                    fit="contain"
-                    style="width: 100%; height: 100%;"
-                    :preview-src-list="product.actualPhotos.filter(p => p)"
-                    :initial-index="index"
-                  />
-                </el-carousel-item>
-              </el-carousel>
+              <ImageGallery :images="filteredActualPhotos" />
             </div>
 
             <div v-if="product.shortVideoUrl" class="video-section">
               <el-divider content-position="left">短视频</el-divider>
-              <div class="video-container">
-                <video :src="product.shortVideoUrl" controls class="video-player" />
-              </div>
+              <VideoPlayer :video-url="product.shortVideoUrl" />
             </div>
 
             <div v-if="product.detailedDescription" class="detail-section">
@@ -500,12 +501,16 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .product-name {
   margin: 0;
   font-size: 24px;
   font-weight: bold;
-  flex: 1;
-  margin-right: 16px;
 }
 
 .product-price-row {

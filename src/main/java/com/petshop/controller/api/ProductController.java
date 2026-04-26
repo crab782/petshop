@@ -30,6 +30,10 @@ public class ProductController {
             @RequestParam(required = false) Integer minStock,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) String petType,
+            @RequestParam(required = false) String petBreed,
+            @RequestParam(required = false) String coatColor,
+            @RequestParam(required = false) String category,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int pageSize) {
         List<Product> products = productService.searchProducts(
@@ -51,6 +55,8 @@ public class ProductController {
     public ResponseEntity<ApiResponse<List<Product>>> searchProducts(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer merchantId,
+            @RequestParam(required = false) String petType,
+            @RequestParam(required = false) String petBreed,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String sortOrder,
             @RequestParam(defaultValue = "0") int page,

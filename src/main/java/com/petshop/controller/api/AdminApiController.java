@@ -1090,6 +1090,7 @@ public class AdminApiController {
             @Parameter(description = "商品状态（enabled/disabled）") @RequestParam(required = false) String status,
             @Parameter(description = "商家ID") @RequestParam(required = false) Integer merchantId,
             @Parameter(description = "商品分类") @RequestParam(required = false) String category,
+            @Parameter(description = "宠物类型") @RequestParam(required = false) String petType,
             HttpSession session) {
         if (!isAdminAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -1099,8 +1100,8 @@ public class AdminApiController {
         Pageable pageable = PageRequest.of(page, pageSize);
         Page<Product> productPage;
         
-        if (keyword != null || status != null || merchantId != null || category != null) {
-            productPage = productService.adminSearchProducts(keyword, status, merchantId, category, pageable);
+        if (keyword != null || status != null || merchantId != null || category != null || petType != null) {
+            productPage = productService.adminSearchProducts(keyword, status, merchantId, category, petType, pageable);
         } else {
             productPage = productService.findAllByOrderByCreatedAtDesc(pageable);
         }

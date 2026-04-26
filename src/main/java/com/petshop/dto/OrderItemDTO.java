@@ -18,4 +18,8 @@ public class OrderItemDTO {
     private BigDecimal price;
     private Integer quantity;
     private BigDecimal subtotal;
+    private String petType;
+    private Boolean isLivePet;
+    private String petBreed;
+    private String petGender;
 }

@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { searchProducts, searchServices, searchMerchants, type Product, type Service, type MerchantInfo } from '@/api/user'
 import { Search, ShoppingCart, Goods, Shop, Delete, TrendCharts, Clock } from '@element-plus/icons-vue'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,6 +28,7 @@ const priceRange = ref<[number, number] | null>(null)
 const minPrice = ref<number | undefined>()
 const maxPrice = ref<number | undefined>()
 
+const productTypeFilter = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
 
 
 const loadSearchHistory = () => {
@@ -147,7 +149,11 @@ const filterByPrice = <T extends { price: number }>(list: T[]) => {
 }
 
 const filteredProducts = computed(() => {
-  return sortProducts(filterByPrice(products.value))
+  let filtered = sortProducts(filterByPrice(products.value))
+  if (productTypeFilter.value !== 'all') {
+    filtered = filtered.filter(p => p.type === productTypeFilter.value)
+  }
+  return filtered
 })
 
 const filteredServices = computed(() => {
@@ -263,6 +269,14 @@ onMounted(() => {
             style="width: 100px"
           />
         </div>
+        <div class="filter-center" v-if="activeTab === 'products'">
+          <span class="filter-label">商品类型：</span>
+          <el-radio-group v-model="productTypeFilter" size="small">
+            <el-radio-button value="all">全部</el-radio-button>
+            <el-radio-button value="live_pet">活体宠物</el-radio-button>
+            <el-radio-button value="pet_supplies">宠物用品</el-radio-button>
+          </el-radio-group>
+        </div>
         <div class="filter-right">
           <span class="filter-label">排序：</span>
           <el-select v-model="sortField" size="small" style="width: 100px">
@@ -300,7 +314,10 @@ onMounted(() => {
                     <img v-if="product.image" :src="product.image" :alt="product.name" />
                     <el-icon v-else :size="48" color="#909399"><ShoppingCart /></el-icon>
                   </div>
-                  <h3 class="product-name">{{ product.name }}</h3>
+                  <div class="product-header">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <ProductTypeTag v-if="product.type" :type="product.type" />
+                  </div>
                   <p class="product-desc" v-if="product.description">
                     {{ product.description }}
                   </p>
@@ -506,6 +523,7 @@ onMounted(() => {
 }
 
 .filter-left,
+.filter-center,
 .filter-right {
   display: flex;
   align-items: center;
@@ -562,15 +580,24 @@ onMounted(() => {
   object-fit: cover;
 }
 
+.product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .product-name,
 .service-name {
   font-size: 14px;
   font-weight: 500;
   color: #303133;
-  margin: 0 0 8px 0;
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 1;
 }
 
 .product-desc {

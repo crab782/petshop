@@ -9,17 +9,21 @@ public class OrderPreviewItemDTO {
     private BigDecimal price;
     private Integer quantity;
     private BigDecimal subtotal;
+    private String petType;
+    private Boolean isLivePet;
 
     public OrderPreviewItemDTO() {
     }
 
-    public OrderPreviewItemDTO(Integer productId, String productName, String productImage, BigDecimal price, Integer quantity, BigDecimal subtotal) {
+    public OrderPreviewItemDTO(Integer productId, String productName, String productImage, BigDecimal price, Integer quantity, BigDecimal subtotal, String petType, Boolean isLivePet) {
         this.productId = productId;
         this.productName = productName;
         this.productImage = productImage;
         this.price = price;
         this.quantity = quantity;
         this.subtotal = subtotal;
+        this.petType = petType;
+        this.isLivePet = isLivePet;
     }
 
     public Integer getProductId() {
@@ -70,6 +74,22 @@ public class OrderPreviewItemDTO {
         this.subtotal = subtotal;
     }
 
+    public String getPetType() {
+        return petType;
+    }
+
+    public void setPetType(String petType) {
+        this.petType = petType;
+    }
+
+    public Boolean getIsLivePet() {
+        return isLivePet;
+    }
+
+    public void setIsLivePet(Boolean isLivePet) {
+        this.isLivePet = isLivePet;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -81,6 +101,8 @@ public class OrderPreviewItemDTO {
         private BigDecimal price;
         private Integer quantity;
         private BigDecimal subtotal;
+        private String petType;
+        private Boolean isLivePet;
 
         public Builder productId(Integer productId) {
             this.productId = productId;
@@ -112,8 +134,18 @@ public class OrderPreviewItemDTO {
             return this;
         }
 
+        public Builder petType(String petType) {
+            this.petType = petType;
+            return this;
+        }
+
+        public Builder isLivePet(Boolean isLivePet) {
+            this.isLivePet = isLivePet;
+            return this;
+        }
+
         public OrderPreviewItemDTO build() {
-            return new OrderPreviewItemDTO(productId, productName, productImage, price, quantity, subtotal);
+            return new OrderPreviewItemDTO(productId, productName, productImage, price, quantity, subtotal, petType, isLivePet);
         }
     }
 }

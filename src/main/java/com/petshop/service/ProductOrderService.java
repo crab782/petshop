@@ -149,6 +149,8 @@ public class ProductOrderService {
         Map<Integer, Product> productMap = new HashMap<>();
         Map<Integer, Integer> merchantProductCount = new HashMap<>();
         BigDecimal totalProductPrice = BigDecimal.ZERO;
+        boolean hasLivePet = false;
+        boolean hasRegularProduct = false;
         
         for (CreateOrderRequest.OrderItemRequest item : request.getItems()) {
             Product product = productMapper.selectById(item.getProductId());
@@ -168,6 +170,13 @@ public class ProductOrderService {
             merchantProductCount.merge(product.getMerchantId(), 1, Integer::sum);
             totalProductPrice = totalProductPrice.add(
                     product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            
+            boolean isLivePet = product.getPetType() != null && !product.getPetType().isEmpty();
+            if (isLivePet) {
+                hasLivePet = true;
+            } else {
+                hasRegularProduct = true;
+            }
         }
         
         if (merchantProductCount.size() > 1) {
@@ -175,6 +184,8 @@ public class ProductOrderService {
         }
         
         Integer merchantId = merchantProductCount.keySet().iterator().next();
+        
+        String deliveryMethod = resolveDeliveryMethod(hasLivePet, hasRegularProduct, request.getDeliveryMethod());
         
         ProductOrder order = new ProductOrder();
         order.setOrderNo("ORD" + System.currentTimeMillis());
@@ -186,6 +197,8 @@ public class ProductOrderService {
         order.setPayMethod(request.getPaymentMethod());
         order.setRemark(request.getRemark());
         order.setShippingAddress(formatAddress(address));
+        order.setIsLivePetOrder(hasLivePet);
+        order.setDeliveryMethod(deliveryMethod);
         
         productOrderMapper.insert(order);
         
@@ -213,6 +226,8 @@ public class ProductOrderService {
         
         List<OrderPreviewItemDTO> previewItems = new ArrayList<>();
         BigDecimal productTotal = BigDecimal.ZERO;
+        boolean hasLivePet = false;
+        boolean hasRegularProduct = false;
         
         for (PreviewOrderRequest.OrderItemRequest item : request.getItems()) {
             Product product = productMapper.selectById(item.getProductId());
@@ -227,6 +242,13 @@ public class ProductOrderService {
             BigDecimal subtotal = product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             productTotal = productTotal.add(subtotal);
             
+            boolean isLivePet = product.getPetType() != null && !product.getPetType().isEmpty();
+            if (isLivePet) {
+                hasLivePet = true;
+            } else {
+                hasRegularProduct = true;
+            }
+            
             previewItems.add(OrderPreviewItemDTO.builder()
                     .productId(product.getId())
                     .productName(product.getName())
@@ -234,9 +256,13 @@ public class ProductOrderService {
                     .price(product.getPrice())
                     .quantity(item.getQuantity())
                     .subtotal(subtotal)
+                    .petType(product.getPetType())
+                    .isLivePet(isLivePet)
                     .build());
         }
         
+        String recommendedDeliveryMethod = resolveDeliveryMethod(hasLivePet, hasRegularProduct, null);
+        List<String> availableDeliveryMethods = getAvailableDeliveryMethods(hasLivePet, hasRegularProduct);
         BigDecimal shippingFee = BigDecimal.ZERO;
         BigDecimal discount = BigDecimal.ZERO;
         BigDecimal totalAmount = productTotal.add(shippingFee).subtract(discount);
@@ -247,6 +273,9 @@ public class ProductOrderService {
                 .shippingFee(shippingFee)
                 .discount(discount)
                 .totalAmount(totalAmount)
+                .hasLivePet(hasLivePet)
+                .recommendedDeliveryMethod(recommendedDeliveryMethod)
+                .availableDeliveryMethods(availableDeliveryMethods)
                 .build();
     }
     
@@ -438,6 +467,31 @@ public class ProductOrderService {
         return String.format("%s %s %s %s (%s %s)",
                 address.getProvince(), address.getCity(), address.getDistrict(),
                 address.getDetailAddress(), address.getContactName(), address.getPhone());
+    }
+    
+    private String resolveDeliveryMethod(boolean hasLivePet, boolean hasRegularProduct, String requestedMethod) {
+        if (hasLivePet && !hasRegularProduct) {
+            return requestedMethod != null ? requestedMethod : "pet_specific_logistics";
+        }
+        if (hasLivePet && hasRegularProduct) {
+            return "pet_specific_logistics";
+        }
+        return requestedMethod != null ? requestedMethod : "logistics";
+    }
+    
+    private List<String> getAvailableDeliveryMethods(boolean hasLivePet, boolean hasRegularProduct) {
+        List<String> methods = new ArrayList<>();
+        if (hasLivePet && !hasRegularProduct) {
+            methods.add("pet_specific_logistics");
+            methods.add("pickup");
+        } else if (hasLivePet && hasRegularProduct) {
+            methods.add("pet_specific_logistics");
+            methods.add("pickup");
+        } else {
+            methods.add("logistics");
+            methods.add("pickup");
+        }
+        return methods;
     }
     
     private OrderDTO convertToDTO(ProductOrder order) {

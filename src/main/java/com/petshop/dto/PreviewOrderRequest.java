@@ -4,6 +4,7 @@ import java.util.List;
 
 public class PreviewOrderRequest {
     private List<OrderItemRequest> items;
+    private String deliveryMethod;
     
     public PreviewOrderRequest() {
     }
@@ -18,6 +19,14 @@ public class PreviewOrderRequest {
 
     public void setItems(List<OrderItemRequest> items) {
         this.items = items;
+    }
+
+    public String getDeliveryMethod() {
+        return deliveryMethod;
+    }
+
+    public void setDeliveryMethod(String deliveryMethod) {
+        this.deliveryMethod = deliveryMethod;
     }
 
     public static class OrderItemRequest {

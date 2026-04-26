@@ -2,8 +2,9 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Sort } from '@element-plus/icons-vue'
-import { getServices, getServicesByKeyword, type Service } from '@/api/user'
+import { getServices, getServicesByKeyword, getProducts, type Service, type Product } from '@/api/user'
 import { ElMessage } from 'element-plus'
+import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
 
 
@@ -11,32 +12,42 @@ const router = useRouter()
 
 const searchKeyword = ref('')
 const selectedCategory = ref('all')
+const productType = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
 const priceRange = ref<[number, number]>([0, 1000])
 const durationRange = ref<[number, number]>([0, 240])
 const ratingFilter = ref(0)
 const sortBy = ref('default')
 const serviceList = ref<Service[]>([])
+const productList = ref<Product[]>([])
 const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(8)
 const total = ref(0)
 
 const showFilterPanel = ref(false)
+const activeView = ref<'services' | 'products'>('services')
 
 const categories = ref<Array<{ label: string; value: string }>>([])
 
 const sortOptions = ref<Array<{ label: string; value: string }>>([])
 
 const filteredAndSortedList = computed(() => {
-  let list = [...serviceList.value]
+  let list = activeView.value === 'services' ? [...serviceList.value] : [...productList.value]
 
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     list = list.filter(s =>
       s.name.toLowerCase().includes(keyword) ||
       (s.description && s.description.toLowerCase().includes(keyword)) ||
-      (s.merchantName && s.merchantName.toLowerCase().includes(keyword))
+      ((s as Service).merchantName && (s as Service).merchantName.toLowerCase().includes(keyword)) ||
+      ((s as Product).merchantName && (s as Product).merchantName.toLowerCase().includes(keyword))
     )
+  }
+
+  if (activeView.value === 'products') {
+    if (productType.value !== 'all') {
+      list = list.filter(s => (s as Product).type === productType.value)
+    }
   }
 
   if (selectedCategory.value !== 'all') {
@@ -97,17 +108,20 @@ const paginatedList = computed(() => {
 const fetchServices = async () => {
   loading.value = true
   try {
-    // 使用真实API
     let res
-    if (searchKeyword.value) {
-      res = await getServicesByKeyword(searchKeyword.value)
+    if (activeView.value === 'services') {
+      if (searchKeyword.value) {
+        res = await getServicesByKeyword(searchKeyword.value)
+      } else {
+        const type = selectedCategory.value === 'all' ? undefined : selectedCategory.value
+        res = await getServices({ type })
+      }
+      serviceList.value = (res.data || res || [])
     } else {
-      const type = selectedCategory.value === 'all' ? undefined : selectedCategory.value
-      res = await getServices({ type })
+      res = await getProducts({ petType: productType.value !== 'all' ? productType.value : undefined })
+      productList.value = (res.data || res || [])
     }
-    serviceList.value = (res.data || res || [])
 
-    // 设置默认分类和排序选项
     categories.value = [
       { label: '全部', value: 'all' },
       { label: '宠物美容', value: 'beauty' },
@@ -126,7 +140,7 @@ const fetchServices = async () => {
       { label: '时长从长到短', value: 'duration_desc' }
     ]
   } catch {
-    ElMessage.error('获取服务列表失败')
+    ElMessage.error('获取列表失败')
   } finally {
     loading.value = false
   }
@@ -157,11 +171,21 @@ const handleViewMerchant = (merchantId: number) => {
 const resetFilters = () => {
   searchKeyword.value = ''
   selectedCategory.value = 'all'
+  productType.value = 'all'
   priceRange.value = [0, 1000]
   durationRange.value = [0, 240]
   ratingFilter.value = 0
   sortBy.value = 'default'
   currentPage.value = 1
+}
+
+const handleViewChange = () => {
+  currentPage.value = 1
+  fetchServices()
+}
+
+const isProduct = (item: Service | Product): item is Product => {
+  return 'stock' in item
 }
 
 const getServiceImage = (service: Service) => {
@@ -190,16 +214,22 @@ onMounted(() => {
   <div class="service-list-page">
     <div class="page-header">
       <h1 class="page-title">服务项目</h1>
-      <el-button
-        :type="showFilterPanel ? 'primary' : 'default'"
-        :icon="Search"
-        @click="showFilterPanel = !showFilterPanel"
-      >
-        {{ showFilterPanel ? '收起筛选' : '高级筛选' }}
-      </el-button>
+      <div class="header-actions">
+        <el-radio-group v-model="activeView" @change="handleViewChange">
+          <el-radio-button value="services">服务</el-radio-button>
+          <el-radio-button value="products">商品</el-radio-button>
+        </el-radio-group>
+        <el-button
+          :type="showFilterPanel ? 'primary' : 'default'"
+          :icon="Search"
+          @click="showFilterPanel = !showFilterPanel"
+        >
+          {{ showFilterPanel ? '收起筛选' : '高级筛选' }}
+        </el-button>
+      </div>
     </div>
 
-    <el-tabs v-model="selectedCategory" @tab-change="handleTabChange" class="category-tabs">
+    <el-tabs v-if="activeView === 'services'" v-model="selectedCategory" @tab-change="handleTabChange" class="category-tabs">
       <el-tab-pane
         v-for="cat in categories"
         :key="cat.value"
@@ -207,6 +237,12 @@ onMounted(() => {
         :name="cat.value"
       />
     </el-tabs>
+
+    <el-select v-if="activeView === 'products'" v-model="productType" @change="handleViewChange" class="product-type-filter">
+      <el-option label="全部商品" value="all" />
+      <el-option label="活体宠物" value="live_pet" />
+      <el-option label="宠物用品" value="pet_supplies" />
+    </el-select>
 
     <el-card v-if="showFilterPanel" class="filter-card">
       <el-form label-width="80px" class="filter-form">
@@ -286,7 +322,7 @@ onMounted(() => {
     </el-card>
 
     <div class="result-info">
-      <span>共找到 <strong>{{ total }}</strong> 个服务</span>
+      <span>共找到 <strong>{{ total }}</strong> 个{{ activeView === 'services' ? '服务' : '商品' }}</span>
       <el-select v-model="sortBy" placeholder="排序" style="width: 150px" size="small">
         <el-option
           v-for="opt in sortOptions"
@@ -298,40 +334,51 @@ onMounted(() => {
     </div>
 
     <div v-loading="loading" class="services-content">
-      <el-empty v-if="paginatedList.length === 0 && !loading" description="暂无服务数据" />
+      <el-empty v-if="paginatedList.length === 0 && !loading" :description="activeView === 'services' ? '暂无服务数据' : '暂无商品数据'" />
 
       <template v-else>
         <el-row :gutter="20">
           <el-col
-            v-for="service in paginatedList"
-            :key="service.id"
+            v-for="item in paginatedList"
+            :key="item.id"
             :xs="24"
             :sm="12"
             :md="8"
             :lg="6"
           >
             <el-card class="service-card" shadow="hover">
-              <div class="service-image">
-                <div class="image-placeholder">{{ getServiceImage(service) }}</div>
+              <div v-if="isProduct(item)" class="product-image-wrapper">
+                <el-image
+                  :src="(item as Product).image || 'https://placeholder.com/300x200'"
+                  fit="cover"
+                  class="card-image"
+                />
+                <ProductTypeTag v-if="(item as Product).type" :type="(item as Product).type" class="product-type-tag" />
+              </div>
+              <div v-else class="service-image">
+                <div class="image-placeholder">{{ getServiceImage(item as Service) }}</div>
               </div>
 
               <div class="service-info">
-                <h3 class="service-name">{{ service.name }}</h3>
+                <h3 class="service-name">{{ item.name }}</h3>
                 <p
                   class="merchant-name"
-                  @click.stop="handleViewMerchant(service.merchantId)"
+                  @click.stop="handleViewMerchant((item as Service).merchantId)"
                 >
-                  {{ service.merchantName }}
+                  {{ (item as Service).merchantName }}
                 </p>
 
                 <div class="service-meta">
-                  <span class="service-price">¥{{ service.price }}</span>
-                  <span class="service-duration">{{ formatDuration(service.duration || 60) }}</span>
+                  <span class="service-price">¥{{ item.price }}</span>
+                  <span v-if="!isProduct(item)" class="service-duration">{{ formatDuration((item as Service).duration || 60) }}</span>
+                  <span v-else class="product-stock-info" :class="{ 'low-stock': (item as Product).stock < 10 }">
+                    库存: {{ (item as Product).stock }}
+                  </span>
                 </div>
 
                 <div class="service-rating">
                   <el-rate
-                    :model-value="(service as Service & { rating?: number }).rating || 4.5"
+                    :model-value="(item as Service & { rating?: number }).rating || 4.5"
                     disabled
                     show-score
                     score-template="{value}"
@@ -340,11 +387,20 @@ onMounted(() => {
                 </div>
 
                 <el-button
+                  v-if="!isProduct(item)"
                   type="primary"
                   class="book-button"
-                  @click="handleBook(service)"
+                  @click="handleBook(item as Service)"
                 >
                   立即预约
+                </el-button>
+                <el-button
+                  v-else
+                  type="primary"
+                  class="book-button"
+                  @click="router.push(`/user/product/${(item as Product).id}`)"
+                >
+                  查看详情
                 </el-button>
               </div>
             </el-card>
@@ -380,6 +436,12 @@ onMounted(() => {
   margin-bottom: 24px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .page-title {
   font-size: 24px;
   font-weight: bold;
@@ -388,6 +450,11 @@ onMounted(() => {
 }
 
 .category-tabs {
+  margin-bottom: 20px;
+}
+
+.product-type-filter {
+  width: 200px;
   margin-bottom: 20px;
 }
 
@@ -432,6 +499,25 @@ onMounted(() => {
   border-radius: 8px;
   margin-bottom: 12px;
   overflow: hidden;
+}
+
+.product-image-wrapper {
+  position: relative;
+  height: 140px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+}
+
+.product-type-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 
 .image-placeholder {
@@ -487,6 +573,16 @@ onMounted(() => {
 .service-duration {
   font-size: 13px;
   color: #606266;
+}
+
+.product-stock-info {
+  font-size: 13px;
+  color: #606266;
+}
+
+.product-stock-info.low-stock {
+  color: #e6a23c;
+  font-weight: bold;
 }
 
 .service-rating {

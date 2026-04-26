@@ -323,6 +323,29 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public org.springframework.data.domain.Page<Product> adminSearchProducts(String keyword, String status, Integer merchantId, String category, String petType, Pageable pageable) {
+        Page<Product> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>();
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(Product::getName, keyword);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(Product::getStatus, status);
+        }
+        if (merchantId != null) {
+            wrapper.eq(Product::getMerchantId, merchantId);
+        }
+        if (category != null && !category.isEmpty()) {
+            wrapper.eq(Product::getCategory, category);
+        }
+        if (petType != null && !petType.isEmpty()) {
+            wrapper.eq(Product::getPetType, petType);
+        }
+        Page<Product> result = productMapper.selectPage(page, wrapper);
+        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+    }
+
+    @Override
     public List<Product> searchProducts(String name, Double minPrice, Double maxPrice, Integer minStock, String status, Integer categoryId, int page, int pageSize) {
         LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>();
         if (name != null && !name.isEmpty()) {
@@ -370,5 +393,15 @@ public class ProductServiceImpl implements ProductService {
         }
         Page<Product> pageResult = productMapper.selectPage(new Page<>(page, pageSize), wrapper);
         return pageResult.getRecords();
+    }
+
+    @Override
+    public Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable) {
+        Page<Product> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>()
+                .eq(Product::getMerchantId, merchantId)
+                .eq(Product::getPetType, petType);
+        Page<Product> result = productMapper.selectPage(page, wrapper);
+        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 }
