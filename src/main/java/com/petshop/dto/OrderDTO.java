@@ -370,6 +370,46 @@ public class OrderDTO {
             return this;
         }
 
+        public Builder categoryId(Integer categoryId) {
+            this.categoryId = categoryId;
+            return this;
+        }
+
+        public Builder tradeMode(String tradeMode) {
+            this.tradeMode = tradeMode;
+            return this;
+        }
+
+        public Builder specialAttributes(String specialAttributes) {
+            this.specialAttributes = specialAttributes;
+            return this;
+        }
+
+        public Builder verificationCode(String verificationCode) {
+            this.verificationCode = verificationCode;
+            return this;
+        }
+
+        public Builder verificationStatus(String verificationStatus) {
+            this.verificationStatus = verificationStatus;
+            return this;
+        }
+
+        public Builder prescriptionUrl(String prescriptionUrl) {
+            this.prescriptionUrl = prescriptionUrl;
+            return this;
+        }
+
+        public Builder auditStatus(String auditStatus) {
+            this.auditStatus = auditStatus;
+            return this;
+        }
+
+        public Builder customInfo(String customInfo) {
+            this.customInfo = customInfo;
+            return this;
+        }
+
         public OrderDTO build() {
             return new OrderDTO(id, orderNo, status, createTime, payTime, shipTime, completeTime, cancelTime, totalPrice, freight, payMethod, remark, items, address, timeline, isLivePetOrder, deliveryMethod);
         }
