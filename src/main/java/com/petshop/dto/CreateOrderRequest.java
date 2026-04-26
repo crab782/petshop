@@ -8,16 +8,22 @@ public class CreateOrderRequest {
     private String paymentMethod;
     private String remark;
     private String deliveryMethod;
+    private String tradeMode;
+    private String prescriptionUrl;
+    private String customInfo;
     
     public CreateOrderRequest() {
     }
     
-    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark, String deliveryMethod) {
+    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark, String deliveryMethod, String tradeMode, String prescriptionUrl, String customInfo) {
         this.items = items;
         this.addressId = addressId;
         this.paymentMethod = paymentMethod;
         this.remark = remark;
         this.deliveryMethod = deliveryMethod;
+        this.tradeMode = tradeMode;
+        this.prescriptionUrl = prescriptionUrl;
+        this.customInfo = customInfo;
     }
     
     public List<OrderItemRequest> getItems() {
@@ -58,6 +64,30 @@ public class CreateOrderRequest {
 
     public void setDeliveryMethod(String deliveryMethod) {
         this.deliveryMethod = deliveryMethod;
+    }
+
+    public String getTradeMode() {
+        return tradeMode;
+    }
+
+    public void setTradeMode(String tradeMode) {
+        this.tradeMode = tradeMode;
+    }
+
+    public String getPrescriptionUrl() {
+        return prescriptionUrl;
+    }
+
+    public void setPrescriptionUrl(String prescriptionUrl) {
+        this.prescriptionUrl = prescriptionUrl;
+    }
+
+    public String getCustomInfo() {
+        return customInfo;
+    }
+
+    public void setCustomInfo(String customInfo) {
+        this.customInfo = customInfo;
     }
     
     public static class OrderItemRequest {

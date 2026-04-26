@@ -37,6 +37,9 @@ public class Cart implements Serializable {
     @TableField("pet_type")
     private String petType;
 
+    @TableField("pet_type_id")
+    private Integer petTypeId;
+
     @TableField("category_id")
     private Integer categoryId;
 
