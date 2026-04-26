@@ -1,0 +1,4 @@
+2026-04-26 13:41:49,049 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,049 - tests.utils - INFO - Test Case: test_save_error_report
+2026-04-26 13:41:49,050 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,056 - error_logger - INFO - Error report saved to C:\Users\a\AppData\Local\Temp\pytest-of-a\pytest-3\test_save_error_report0\auto_fix_report.json

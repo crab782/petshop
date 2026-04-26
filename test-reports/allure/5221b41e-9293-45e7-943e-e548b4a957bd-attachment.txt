@@ -1,0 +1,9 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_log_retry
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     retry_logger:auto_fix.py:95 Test: test_example
+Attempt: 1
+Success: True
+Duration: 1.50s
+Error: N/A
+================================================================================

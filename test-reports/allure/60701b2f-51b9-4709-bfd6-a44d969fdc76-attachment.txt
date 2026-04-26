@@ -1,0 +1,14 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_merchant_complete_auth_flow
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.utils:utils.py:102 POST http://localhost:8080/api/auth/merchant/login - Data: {"username": "merchant@example.com", "password": "merchant123"}
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (41): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/merchant/login'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (42): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/merchant/login'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (43): localhost:8080
+DEBUG    urllib3.util.retry:retry.py:537 Incremented Retry for (url='/api/auth/merchant/login'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+WARNING  urllib3.connectionpool:connectionpool.py:868 Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/login
+DEBUG    urllib3.connectionpool:connectionpool.py:241 Starting new HTTP connection (44): localhost:8080

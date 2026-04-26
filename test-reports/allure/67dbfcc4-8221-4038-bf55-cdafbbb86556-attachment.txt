@@ -1,0 +1,14 @@
+2026-04-26 13:40:13,918 - tests.utils - INFO - ============================================================
+2026-04-26 13:40:13,918 - tests.utils - INFO - Test Case: test_empty_password_login
+2026-04-26 13:40:13,919 - tests.utils - INFO - ============================================================
+2026-04-26 13:40:13,922 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"phone": "13800138000", "password": ""}
+2026-04-26 13:40:13,924 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (49): localhost:8080
+2026-04-26 13:40:18,035 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:40:18,036 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:40:18,036 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (50): localhost:8080
+2026-04-26 13:40:22,128 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:40:24,129 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:40:24,130 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (51): localhost:8080
+2026-04-26 13:40:28,191 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:40:32,194 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:40:32,195 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (52): localhost:8080

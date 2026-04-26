@@ -1,0 +1,26 @@
+2026-04-26 13:41:49,162 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,163 - tests.utils - INFO - Test Case: test_user_cannot_access_other_user_orders
+2026-04-26 13:41:49,163 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,165 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,165 - tests.utils - INFO - Test Case: test_user_cannot_access_other_user_orders
+2026-04-26 13:41:49,165 - tests.utils - INFO - Description: 测试用户数据隔离 - 订单
+2026-04-26 13:41:49,166 - tests.utils - INFO - ============================================================
+2026-04-26 13:41:49,166 - tests.fixtures.test_data - INFO - Creating test user...
+2026-04-26 13:41:49,166 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "test_user_k0r7jc2v", "password": "Test123456", "email": "test_qi5yxzws@test.com", "phone": "13827489707"}
+2026-04-26 13:41:49,167 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (65): localhost:8080
+2026-04-26 13:41:53,252 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:41:53,253 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:41:53,253 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (66): localhost:8080
+2026-04-26 13:41:57,347 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:41:59,348 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:41:59,349 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (67): localhost:8080
+2026-04-26 13:42:03,446 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:42:07,447 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:42:07,448 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (68): localhost:8080
+2026-04-26 13:42:11,537 - tests.fixtures.test_data - ERROR - Error creating test user: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/register (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-04-26 13:42:11,537 - tests.fixtures.test_data - INFO - Cleaning up test data...
+2026-04-26 13:42:11,538 - tests.utils - INFO - All tokens cleared
+2026-04-26 13:42:11,538 - tests.fixtures.test_data - INFO - Test data cleanup completed
+2026-04-26 13:42:11,538 - tests.fixtures.test_data - INFO - Cleaning up test data...
+2026-04-26 13:42:11,539 - tests.utils - INFO - All tokens cleared
+2026-04-26 13:42:11,539 - tests.fixtures.test_data - INFO - Test data cleanup completed

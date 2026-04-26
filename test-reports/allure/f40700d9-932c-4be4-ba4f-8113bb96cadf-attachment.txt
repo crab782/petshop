@@ -1,0 +1,4 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_save_error_report
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     error_logger:auto_fix.py:124 Error report saved to C:\Users\a\AppData\Local\Temp\pytest-of-a\pytest-3\test_save_error_report0\auto_fix_report.json
