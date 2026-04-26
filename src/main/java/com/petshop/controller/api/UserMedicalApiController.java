@@ -629,7 +629,7 @@ public class UserMedicalApiController {
         User user = getCurrentUser();
 
         Map<String, Object> detail = prescriptionService.getPrescriptionDetail(id);
-        if (detail == null || detail.isEmpty()) {
+        if (detail == null || !detail.containsKey("prescription")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "处方不存在"));
         }
@@ -701,7 +701,7 @@ public class UserMedicalApiController {
         User user = getCurrentUser();
 
         Map<String, Object> detail = examinationService.getExaminationDetail(id);
-        if (detail == null || detail.isEmpty()) {
+        if (detail == null || !detail.containsKey("examination")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "检查不存在"));
         }

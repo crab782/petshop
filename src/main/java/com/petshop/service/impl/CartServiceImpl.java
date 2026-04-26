@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.entity.Cart;
 import com.petshop.entity.User;
 import com.petshop.entity.Product;
+import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.CartMapper;
 import com.petshop.mapper.ProductMapper;
@@ -32,14 +33,31 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public Cart addToCart(User user, Product product, Integer quantity) {
+    public Cart addToCart(User user, Product product, Integer quantity, Integer petTypeId, String customInfo) {
+        if (product.getPurchaseLimit() != null && product.getPurchaseLimit() > 0) {
+            int currentQuantity = getUserPurchasedQuantity(product.getId(), user.getId());
+            if (currentQuantity + quantity > product.getPurchaseLimit()) {
+                throw new BadRequestException("购买数量超过限购限制(限购" + product.getPurchaseLimit() + "件): " + product.getName());
+            }
+        }
+
         LambdaQueryWrapper<Cart> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Cart::getUserId, user.getId())
                .eq(Cart::getProductId, product.getId());
         Cart existingCart = cartMapper.selectOne(wrapper);
         
         if (existingCart != null) {
-            existingCart.setQuantity(existingCart.getQuantity() + quantity);
+            int newQuantity = existingCart.getQuantity() + quantity;
+            if (product.getPurchaseLimit() != null && product.getPurchaseLimit() > 0 && newQuantity > product.getPurchaseLimit()) {
+                throw new BadRequestException("购买数量超过限购限制(限购" + product.getPurchaseLimit() + "件): " + product.getName());
+            }
+            existingCart.setQuantity(newQuantity);
+            if (petTypeId != null) {
+                existingCart.setPetTypeId(petTypeId);
+            }
+            if (customInfo != null) {
+                existingCart.setCustomInfo(customInfo);
+            }
             cartMapper.updateById(existingCart);
             return existingCart;
         } else {
@@ -47,6 +65,13 @@ public class CartServiceImpl implements CartService {
                     .userId(user.getId())
                     .productId(product.getId())
                     .quantity(quantity)
+                    .petTypeId(petTypeId)
+                    .categoryId(product.getCategoryId())
+                    .specialAttributes(product.getSpecialAttributes())
+                    .deliveryMethod(product.getDeliveryMethod())
+                    .petType(product.getPetType())
+                    .prescriptionUrl(null)
+                    .customInfo(customInfo)
                     .build();
             cartMapper.insert(cart);
             return cart;
@@ -67,6 +92,14 @@ public class CartServiceImpl implements CartService {
             cartMapper.deleteById(cartId);
             return null;
         }
+        
+        Product product = productRepository.selectById(cart.getProductId());
+        if (product != null && product.getPurchaseLimit() != null && product.getPurchaseLimit() > 0) {
+            if (quantity > product.getPurchaseLimit()) {
+                throw new BadRequestException("购买数量超过限购限制(限购" + product.getPurchaseLimit() + "件)");
+            }
+        }
+        
         cart.setQuantity(quantity);
         cartMapper.updateById(cart);
         return cart;
@@ -96,5 +129,17 @@ public class CartServiceImpl implements CartService {
         LambdaQueryWrapper<Cart> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Cart::getUserId, user.getId());
         cartMapper.delete(wrapper);
+    }
+
+    private int getUserPurchasedQuantity(Integer productId, Integer userId) {
+        LambdaQueryWrapper<Cart> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Cart::getUserId, userId)
+               .eq(Cart::getProductId, productId);
+        List<Cart> carts = cartMapper.selectList(wrapper);
+        int total = 0;
+        for (Cart cart : carts) {
+            total += cart.getQuantity();
+        }
+        return total;
     }
 }

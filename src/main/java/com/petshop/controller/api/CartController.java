@@ -44,6 +44,8 @@ public class CartController {
         User user = getCurrentUser();
         Integer productId = (Integer) request.get("productId");
         Integer quantity = (Integer) request.get("quantity");
+        Integer petTypeId = request.get("petTypeId") != null ? (Integer) request.get("petTypeId") : null;
+        String customInfo = request.get("customInfo") != null ? (String) request.get("customInfo") : null;
         if (productId == null || quantity == null || quantity <= 0) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, "Invalid product id or quantity"));
@@ -53,7 +55,7 @@ public class CartController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "Product not found"));
         }
-        Cart cart = cartService.addToCart(user, product, quantity);
+        Cart cart = cartService.addToCart(user, product, quantity, petTypeId, customInfo);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Added to cart successfully", cart));
     }
