@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import OARoutes from './modules/oa'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -499,6 +500,7 @@ const router = createRouter({
           component: () => import('../views/merchant/auction-manage/index.vue'),
           meta: { title: '拍卖管理' },
         },
+        ...OARoutes.children,
       ],
     },
     {

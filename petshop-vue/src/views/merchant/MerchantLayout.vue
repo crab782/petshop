@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -31,6 +31,16 @@ const menuItems = [
   { key: '/merchant/shop/settings', icon: Setting, label: '店铺设置' },
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
   { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' }
+]
+
+// OA 管理子菜单
+const oaMenuItems = [
+  { key: '/merchant/oa', icon: OfficeBuilding, label: 'OA 管理' },
+  { key: '/merchant/oa/approvals', label: '流程审批' },
+  { key: '/merchant/oa/documents', label: '公文管理' },
+  { key: '/merchant/oa/meetings', label: '会议管理' },
+  { key: '/merchant/oa/tasks', label: '任务管理' },
+  { key: '/merchant/oa/materials', label: '资料管理' }
 ]
 
 // 检查会话状态
@@ -148,6 +158,21 @@ onUnmounted(() => {
             <el-icon><component :is="item.icon" /></el-icon>
             <template #title>{{ item.label }}</template>
           </el-menu-item>
+          
+          <el-sub-menu index="/merchant/oa">
+            <template #title>
+              <el-icon><OfficeBuilding /></el-icon>
+              <span>OA 管理</span>
+            </template>
+            <el-menu-item
+              v-for="item in oaMenuItems.slice(1)"
+              :key="item.key"
+              :index="item.key"
+            >
+              <el-icon><component :is="item.icon || Document" /></el-icon>
+              <template #title>{{ item.label }}</template>
+            </el-menu-item>
+          </el-sub-menu>
         </el-menu>
       </el-aside>
 

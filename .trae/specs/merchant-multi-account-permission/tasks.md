@@ -90,7 +90,7 @@
   - `programmatic` TR-5.3: 权限注解正常工作
 - **Notes**: 需要在 Controller 层添加权限验证
 
-## [ ] Task 6: 创建商家员工管理 API
+## [x] Task 6: 创建商家员工管理 API
 - **Priority**: P1
 - **Depends On**: Task 3, Task 5
 - **Description**:
@@ -114,7 +114,7 @@
   - `programmatic` TR-6.3: 权限验证生效
 - **Notes**: 只有店主可以管理员工和角色
 
-## [ ] Task 7: 前端创建商家员工管理页面
+## [x] Task 7: 前端创建商家员工管理页面
 - **Priority**: P1
 - **Depends On**: Task 6
 - **Description**:
@@ -130,7 +130,7 @@
   - `programmatic` TR-7.3: 权限指令正常工作
 - **Notes**: 需要适配 Element Plus 组件
 
-## [ ] Task 8: 前端实现权限验证
+## [x] Task 8: 前端实现权限验证
 - **Priority**: P1
 - **Depends On**: Task 7
 - **Description**:
@@ -145,7 +145,7 @@
   - `programmatic` TR-8.3: Store 中正确存储权限信息
 - **Notes**: 需要在路由和组件中都进行权限验证
 
-## [ ] Task 9: 测试和验证
+## [x] Task 9: 测试和验证
 - **Priority**: P0
 - **Depends On**: Task 6, Task 8
 - **Description**:

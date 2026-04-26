@@ -930,8 +930,8 @@ public class DatabaseIntegrationTest {
         return merchant;
     }
 
-    private Service createAndSaveTestService(Integer merchantId) {
-        Service service = new Service();
+    private PetService createAndSaveTestService(Integer merchantId) {
+        PetService service = new PetService();
         service.setMerchantId(merchantId);
         service.setName("Integration Test Service " + System.currentTimeMillis());
         service.setDescription("Integration Test Service Description");

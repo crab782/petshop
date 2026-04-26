@@ -42,7 +42,7 @@ public class JwtUtils {
     }
     
     public String generateTokenFromMerchantUser(String username, Integer merchantId, String role, List<String> permissions) {
-        Claims claims = Jwts.claims().subject(username);
+        Claims claims = Jwts.claims().subject(username).build();
         claims.put("merchantId", merchantId);
         claims.put("role", role);
         claims.put("userType", "merchant");
@@ -57,7 +57,7 @@ public class JwtUtils {
     }
     
     public String generateTokenFromUser(Integer userId, String username, String userType) {
-        Claims claims = Jwts.claims().subject(username);
+        Claims claims = Jwts.claims().subject(username).build();
         claims.put("userId", userId);
         claims.put("userType", userType);
         return Jwts.builder()

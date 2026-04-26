@@ -13,6 +13,7 @@ export interface UserInfo {
 export interface UserState {
   token: string
   userInfo: UserInfo | null
+  permissions: string[]
   isLoggedIn: boolean
 }
 
@@ -21,6 +22,7 @@ const TOKEN_KEY = 'user_token'
 export const useUserStore = defineStore('user', () => {
   const token = ref<string>(localStorage.getItem(TOKEN_KEY) || '')
   const userInfo = ref<UserInfo | null>(null)
+  const permissions = ref<string[]>([])
 
   const isLoggedIn = computed(() => !!token.value)
 
@@ -33,9 +35,14 @@ export const useUserStore = defineStore('user', () => {
     userInfo.value = info
   }
 
+  function setPermissions(perms: string[]) {
+    permissions.value = perms
+  }
+
   function logout() {
     token.value = ''
     userInfo.value = null
+    permissions.value = []
     localStorage.removeItem(TOKEN_KEY)
   }
 
@@ -51,9 +58,11 @@ export const useUserStore = defineStore('user', () => {
   return {
     token,
     userInfo,
+    permissions,
     isLoggedIn,
     setToken,
     setUserInfo,
+    setPermissions,
     logout,
     checkLogin
   }
