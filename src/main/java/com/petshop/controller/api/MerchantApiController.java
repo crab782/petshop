@@ -788,6 +788,7 @@ public class MerchantApiController {
             order.setLogisticsCompany(logisticsCompany);
             order.setLogisticsNumber(trackingNumber);
             order.setStatus("shipped");
+            order.setShippedAt(java.time.LocalDateTime.now());
             ProductOrder updatedOrder = productOrderService.update(order);
             return ResponseEntity.ok(ApiResponse.success("物流信息更新成功", updatedOrder));
         } catch (Exception e) {

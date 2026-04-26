@@ -181,16 +181,13 @@ class ProductOrderFlowTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(requestBody))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.code").value(201))
-                    .andExpect(jsonPath("$.data.orderId").exists())
-                    .andExpect(jsonPath("$.data.orderNo").exists())
+                    .andExpect(jsonPath("$.orderId").exists())
+                    .andExpect(jsonPath("$.orderNo").exists())
                     .andReturn();
 
             String responseBody = result.getResponse().getContentAsString();
-            ApiResponse response = objectMapper.readValue(responseBody, ApiResponse.class);
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data = (Map<String, Object>) response.getData();
-            Integer orderId = (Integer) data.get("orderId");
+            CreateOrderResponse response = objectMapper.readValue(responseBody, CreateOrderResponse.class);
+            Integer orderId = response.getOrderId();
 
             ProductOrder order = productOrderMapper.selectById(orderId);
             assertNotNull(order);
@@ -223,8 +220,7 @@ class ProductOrderFlowTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(requestBody))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.code").value(200))
-                    .andExpect(jsonPath("$.data.payId").exists());
+                    .andExpect(jsonPath("$.payId").exists());
 
             ProductOrder updatedOrder = productOrderMapper.selectById(order.getId());
             assertEquals("paid", updatedOrder.getStatus());
@@ -372,10 +368,8 @@ class ProductOrderFlowTest {
                     .andReturn();
 
             String responseBody = result.getResponse().getContentAsString();
-            ApiResponse response = objectMapper.readValue(responseBody, ApiResponse.class);
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data = (Map<String, Object>) response.getData();
-            Integer orderId = (Integer) data.get("orderId");
+            CreateOrderResponse response = objectMapper.readValue(responseBody, CreateOrderResponse.class);
+            Integer orderId = response.getOrderId();
 
             ProductOrder order = productOrderMapper.selectById(orderId);
             BigDecimal expectedTotal = new BigDecimal("50.00").multiply(new BigDecimal("3"))
