@@ -43,7 +43,17 @@ import {
   Coin,
   Wallet,
   RefreshLeft,
-  Warning
+  Warning,
+  Shield,
+  Key,
+  Lock,
+  Picture,
+  Notebook,
+  DataBoard,
+  Collection,
+  Analysis,
+  LightRain,
+  Bell
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -219,6 +229,158 @@ const menuItems = [
           { key: '/admin/erp/inventory/expiring', icon: Timer, label: '临期商品' }
         ]
       }
+    ]
+  },
+  // 风控管理菜单
+  {
+    key: 'risk',
+    icon: Shield,
+    label: '风控管理',
+    children: [
+      { key: '/risk/dashboard', icon: DataBoard, label: '风控首页' },
+      // 交易风控
+      {
+        key: 'risk-transaction',
+        icon: Wallet,
+        label: '交易风控',
+        children: [
+          { key: '/risk/transaction/false-trade', icon: Warning, label: '虚假交易检测' },
+          { key: '/risk/transaction/malicious-order', icon: Warning, label: '恶意下单识别' },
+          { key: '/risk/transaction/brush-order', icon: Warning, label: '刷单检测' },
+          { key: '/risk/transaction/abnormal-warning', icon: Bell, label: '交易异常预警' }
+        ]
+      },
+      // 内容风控
+      {
+        key: 'risk-content',
+        icon: Document,
+        label: '内容风控',
+        children: [
+          { key: '/risk/content/user-content', icon: Notebook, label: '用户内容审核' },
+          { key: '/risk/content/shop-content', icon: Shop, label: '店铺宣传审核' },
+          { key: '/risk/content/product-content', icon: Goods, label: '商品描述审核' }
+        ]
+      },
+      // 资质风控
+      {
+        key: 'risk-qualification',
+        icon: Files,
+        label: '资质风控',
+        children: [
+          { key: '/risk/qualification/shop', icon: Shop, label: '店铺资质审核' },
+          { key: '/risk/qualification/expiry-reminder', icon: Timer, label: '资质到期提醒' },
+          { key: '/risk/qualification/fake-detection', icon: Warning, label: '虚假资质检测' }
+        ]
+      },
+      // 数据风控
+      {
+        key: 'risk-data',
+        icon: DataLine,
+        label: '数据风控',
+        children: [
+          { key: '/risk/data/access-monitor', icon: Monitor, label: '数据访问监控' },
+          { key: '/risk/data/anomaly-detection', icon: Warning, label: '数据异常检测' },
+          { key: '/risk/data/compliance', icon: Checked, label: '数据合规管控' }
+        ]
+      },
+      // 安全风控
+      {
+        key: 'risk-security',
+        icon: Lock,
+        label: '安全风控',
+        children: [
+          { key: '/risk/security/account-security', icon: User, label: '账号安全监控' },
+          { key: '/risk/security/payment-security', icon: Key, label: '支付安全监控' },
+          { key: '/risk/security/system-security', icon: Setting, label: '系统安全监控' },
+          { key: '/risk/security/attack-detection', icon: Warning, label: '攻击检测拦截' }
+        ]
+      },
+      // 规则管理
+      {
+        key: 'risk-rule',
+        icon: Setting,
+        label: '规则管理',
+        children: [
+          { key: '/risk/rule/rule-config', icon: Document, label: '风控规则管理' },
+          { key: '/risk/rule/risk-model', icon: DataBoard, label: '风控模型管理' }
+        ]
+      },
+      // 预警管理
+      {
+        key: 'risk-warning',
+        icon: Bell,
+        label: '预警管理',
+        children: [
+          { key: '/risk/warning/config', icon: Setting, label: '预警配置管理' },
+          { key: '/risk/warning/record', icon: Document, label: '预警记录管理' }
+        ]
+      }
+    ]
+  },
+  // BI 商业智能菜单
+  {
+    key: 'bi',
+    icon: DataBoard,
+    label: '商业智能',
+    children: [
+      { key: '/admin/bi/dashboard', icon: DataBoard, label: 'BI 首页' },
+      { key: '/admin/bi/collection', icon: Collection, label: '数据采集' },
+      { key: '/admin/bi/analysis', icon: Analysis, label: '数据分析' },
+      { key: '/admin/bi/reports', icon: Files, label: '报表中心' },
+      { key: '/admin/bi/recommendations', icon: LightRain, label: '决策支持' },
+      { key: '/admin/bi/alerts', icon: Bell, label: '预警中心' }
+    ]
+  },
+  // 平台信息管理
+  {
+    key: 'platform-info',
+    icon: OfficeBuilding,
+    label: '平台信息管理',
+    children: [
+      { key: '/admin/platform/info', icon: OfficeBuilding, label: '平台信息' },
+      { key: '/admin/platform/announcement', icon: Notification, label: '公告管理' },
+      { key: '/admin/platform/rule', icon: Document, label: '规则政策' }
+    ]
+  },
+  // 运营人员管理
+  {
+    key: 'operation',
+    icon: Teamwork,
+    label: '运营人员管理',
+    children: [
+      { key: '/admin/operation/users', icon: UserFilled, label: '运营人员' },
+      { key: '/admin/operation/roles', icon: User, label: '角色管理' },
+      { key: '/admin/operation/attendance', icon: Calendar, label: '考勤管理' },
+      { key: '/admin/operation/salary', icon: Money, label: '薪资管理' },
+      { key: '/admin/operation/performance', icon: TrendCharts, label: '绩效考核' }
+    ]
+  },
+  // 平台设置
+  {
+    key: 'platform-settings',
+    icon: Setting,
+    label: '平台设置',
+    children: [
+      { key: '/admin/platform/settings', icon: Setting, label: '平台设置' },
+      { key: '/admin/platform/pricing-rules', icon: Money, label: '定价规则' },
+      { key: '/admin/platform/promotion-rules', icon: Coin, label: '优惠规则' },
+      { key: '/admin/platform/appointment-rules', icon: Calendar, label: '预约规则' },
+      { key: '/admin/platform/transaction-rules', icon: Wallet, label: '交易规则' }
+    ]
+  },
+  // 数据统计
+  {
+    key: 'data-statistics',
+    icon: DataBoard,
+    label: '数据统计',
+    children: [
+      { key: '/admin/data-statistics', icon: DataBoard, label: '数据统计' },
+      { key: '/admin/data-statistics/revenue', icon: Money, label: '营收统计' },
+      { key: '/admin/data-statistics/orders', icon: List, label: '订单统计' },
+      { key: '/admin/data-statistics/users', icon: User, label: '用户统计' },
+      { key: '/admin/data-statistics/shops', icon: Shop, label: '店铺统计' },
+      { key: '/admin/data-statistics/products', icon: Goods, label: '商品统计' },
+      { key: '/admin/data-statistics/warning', icon: Warning, label: '数据预警' }
     ]
   },
   { key: '/admin/system', icon: Setting, label: '系统设置' },

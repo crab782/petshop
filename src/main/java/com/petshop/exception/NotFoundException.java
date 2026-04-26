@@ -1,4 +1,4 @@
-package com.petshop.entity;
+package com.petshop.exception;
 
 import lombok.Data;
 

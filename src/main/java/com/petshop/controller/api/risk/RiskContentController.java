@@ -3,21 +3,21 @@ package com.petshop.controller.api.risk;
 import com.petshop.dto.request.ContentAuditRequest;
 import com.petshop.dto.request.SensitiveWordRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.dto.response.ApiResponse;
 import com.petshop.entity.risk.RiskContent;
 import com.petshop.entity.risk.SensitiveWord;
 import com.petshop.service.risk.RiskContentService;
 import com.petshop.service.risk.SensitiveWordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import com.petshop.dto.response.ApiResponse;
 
 import java.util.List;
 import java.util.Map;

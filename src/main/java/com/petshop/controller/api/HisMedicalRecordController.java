@@ -353,4 +353,38 @@ public class HisMedicalRecordController {
         
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{id}/print")
+    @Operation(summary = "打印病历", description = "生成病历打印数据")
+    public ResponseEntity<Map<String, Object>> printMedicalRecord(
+            @PathVariable Long id,
+            @RequestBody HisMedicalRecordPrintRequest request,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        HisMedicalRecordPrintData printData = medicalRecordService.preparePrintData(
+            id, request, userDetails.getUserId());
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("message", "生成成功");
+        response.put("data", printData);
+        
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/sync-to-user")
+    @Operation(summary = "同步病历至用户端", description = "将病历同步到用户端供用户查看")
+    public ResponseEntity<Map<String, Object>> syncMedicalRecordToUser(
+            @PathVariable Long id,
+            @RequestBody HisMedicalRecordSyncRequest request,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        medicalRecordService.syncMedicalRecordToUser(id, request, userDetails.getUserId());
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 200);
+        response.put("message", "同步成功");
+        
+        return ResponseEntity.ok(response);
+    }
 }

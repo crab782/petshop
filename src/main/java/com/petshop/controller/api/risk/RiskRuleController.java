@@ -2,21 +2,21 @@ package com.petshop.controller.api.risk;
 
 import com.petshop.dto.request.RiskRuleRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.dto.response.ApiResponse;
 import com.petshop.entity.risk.RiskRule;
 import com.petshop.entity.risk.RiskModel;
 import com.petshop.service.risk.RiskRuleService;
 import com.petshop.service.risk.RiskModelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import com.petshop.dto.response.ApiResponse;
 
 import java.util.List;
 import java.util.Map;

@@ -1,0 +1,269 @@
+# =============================================================================
+# 安全扫描范围配置文件
+# 定义 OWASP ZAP 和 SonarQube 的扫描范围
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 项目结构
+# -----------------------------------------------------------------------------
+
+# 后端源代码目录
+BACKEND_SOURCE_DIR=src/main/java
+BACKEND_TEST_DIR=src/test/java
+BACKEND_RESOURCE_DIR=src/main/resources
+
+# 前端源代码目录
+FRONTEND_SOURCE_DIR=petshop-vue/src
+FRONTEND_TEST_DIR=petshop-vue/tests
+FRONTEND_PUBLIC_DIR=petshop-vue/public
+
+# 配置文件目录
+CONFIG_DIR=src/main/resources/config
+
+# -----------------------------------------------------------------------------
+# OWASP ZAP 扫描范围
+# -----------------------------------------------------------------------------
+
+# 目标 URL 列表
+[zap.urls]
+targets = [
+    "http://localhost:5173",      # 前端开发服务器
+    "http://localhost:8080",      # 后端 API 服务器
+    "http://localhost:8080/api"   # API 端点
+]
+
+# 包含的 URL 模式（正则表达式）
+[zap.include]
+patterns = [
+    "http://localhost:5173/.*",
+    "http://localhost:8080/api/.*",
+    ".*petshop.*"
+]
+
+# 排除的 URL 模式（正则表达式）
+[zap.exclude]
+patterns = [
+    "http://(?!localhost).*",           # 排除非 localhost 域名
+    ".*\\.(css|js|png|jpg|jpeg|gif)$",  # 排除静态资源
+    ".*\\.(ico|svg|woff|woff2|ttf)$",   # 排除字体和图标
+    ".*\\.(pdf|zip|rar|7z)$",           # 排除文档和压缩包
+    ".*node_modules.*",                  # 排除 node_modules
+    ".*target.*",                        # 排除编译输出
+    ".*build.*",                         # 排除构建输出
+    ".*dist.*",                          # 排除分发文件
+    ".*/swagger-ui/.*",                  # 排除 Swagger UI
+    ".*/api-docs.*"                      # 排除 API 文档
+]
+
+# 扫描的 API 端点列表
+[zap.api.endpoints]
+# 认证相关
+auth = [
+    "POST /api/auth/login",
+    "POST /api/auth/logout",
+    "POST /api/auth/register",
+    "GET /api/auth/info"
+]
+
+# 用户管理
+user = [
+    "GET /api/user/profile",
+    "PUT /api/user/profile",
+    "GET /api/user/pets",
+    "POST /api/user/pets",
+    "GET /api/user/appointments",
+    "GET /api/user/orders"
+]
+
+# 商家管理
+merchant = [
+    "GET /api/merchant/profile",
+    "PUT /api/merchant/profile",
+    "GET /api/merchant/services",
+    "POST /api/merchant/services",
+    "GET /api/merchant/products",
+    "POST /api/merchant/products",
+    "GET /api/merchant/appointments",
+    "GET /api/merchant/orders"
+]
+
+# 平台管理
+admin = [
+    "GET /api/admin/users",
+    "GET /api/admin/merchants",
+    "GET /api/admin/services",
+    "GET /api/admin/products",
+    "GET /api/admin/appointments",
+    "GET /api/admin/orders",
+    "GET /api/admin/reviews"
+]
+
+# 公共服务
+public = [
+    "GET /api/home",
+    "GET /api/services",
+    "GET /api/products",
+    "GET /api/merchants",
+    "GET /api/announcements"
+]
+
+# -----------------------------------------------------------------------------
+# SonarQube 扫描范围
+# -----------------------------------------------------------------------------
+
+# 包含的源代码目录
+[sonarqube.sources]
+include = [
+    "src/main/java/**/*.java",
+    "petshop-vue/src/**/*.ts",
+    "petshop-vue/src/**/*.tsx",
+    "petshop-vue/src/**/*.vue",
+    "petshop-vue/src/**/*.js"
+]
+
+# 排除的目录和文件
+[sonarqube.exclusions]
+exclude = [
+    # 依赖目录
+    "**/node_modules/**",
+    "**/.gradle/**",
+    "**/target/**",
+    "**/build/**",
+    "**/dist/**",
+    "**/vendor/**",
+    
+    # 测试文件（单独配置）
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.spec.js",
+    "**/*.test.js",
+    
+    # 生成文件
+    "**/generated/**",
+    "**/gen/**",
+    
+    # 配置文件
+    "**/*.properties",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.xml",
+    
+    # 静态资源
+    "**/*.css",
+    "**/*.scss",
+    "**/*.less",
+    "**/*.html",
+    "**/*.json",
+    
+    # 图片和媒体文件
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.svg",
+    "**/*.ico",
+    "**/*.woff",
+    "**/*.woff2",
+    "**/*.ttf",
+    "**/*.eot",
+    
+    # 文档
+    "**/*.md",
+    "**/*.txt",
+    "**/*.pdf"
+]
+
+# 测试文件范围
+[sonarqube.tests]
+include = [
+    "src/test/java/**/*Test.java",
+    "src/test/java/**/*Tests.java",
+    "src/test/java/**/*TestCase.java",
+    "petshop-vue/tests/**/*.spec.ts",
+    "petshop-vue/tests/**/*.test.ts"
+]
+
+# 代码覆盖率报告路径
+[sonarqube.coverage]
+java = "target/site/jacoco/jacoco.xml"
+javascript = "petshop-vue/coverage/lcov.info"
+
+# -----------------------------------------------------------------------------
+# 扫描调度配置
+# -----------------------------------------------------------------------------
+
+# 定时扫描配置
+[schedule]
+# 每周一凌晨 2 点执行
+cron = "0 2 * * 1"
+timezone = "Asia/Shanghai"
+
+# 扫描超时时间（秒）
+timeout = 7200
+
+# 重试次数
+retries = 3
+
+# 重试间隔（秒）
+retry_interval = 300
+
+# -----------------------------------------------------------------------------
+# 通知配置
+# -----------------------------------------------------------------------------
+
+# 邮件通知
+[notification.email]
+enabled = true
+smtp_server = "smtp.example.com"
+smtp_port = 587
+sender = "security@petshop.com"
+recipients = [
+    "dev-team@petshop.com",
+    "qa-team@petshop.com",
+    "security-team@petshop.com"
+]
+
+# 触发条件
+trigger_on_high = true    # 高危漏洞
+trigger_on_medium = true  # 中危漏洞（超过阈值）
+trigger_on_failure = true # 质量门禁失败
+
+# Webhook 通知（可选）
+[notification.webhook]
+enabled = false
+url = "https://hooks.slack.com/services/xxx/yyy/zzz"
+events = ["scan_completed", "quality_gate_failed", "high_vulnerability_found"]
+
+# -----------------------------------------------------------------------------
+# 报告配置
+# -----------------------------------------------------------------------------
+
+# 报告存储
+[report]
+storage_dir = "./reports/security"
+retention_days = 365
+formats = ["html", "pdf", "json", "xml"]
+
+# 报告模板
+[report.template]
+zap = "./templates/zap-report.html"
+sonarqube = "./templates/sonar-report.html"
+combined = "./templates/combined-report.html"
+
+# -----------------------------------------------------------------------------
+# 性能优化配置
+# -----------------------------------------------------------------------------
+
+# 并发控制
+[performance]
+max_concurrent_scans = 2
+scan_thread_count = 4
+memory_limit = "4G"
+cpu_limit = "50%"
+
+# 缓存配置
+[performance.cache]
+enabled = true
+cache_dir = "./cache"
+max_size = "1G"
+ttl_hours = 24

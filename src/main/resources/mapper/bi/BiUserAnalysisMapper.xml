@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.bi.BiUserAnalysisMapper">
+
+    <resultMap id="behaviorAnalysisMap" type="java.util.HashMap">
+        <result column="metric_name" property="metricName"/>
+        <result column="metric_value" property="metricValue"/>
+        <result column="change_rate" property="changeRate"/>
+        <result column="trend" property="trend"/>
+    </resultMap>
+
+    <select id="getUserBehaviorAnalysis" resultMap="behaviorAnalysisMap">
+        SELECT 
+            'total_users' as metric_name,
+            COUNT(DISTINCT u.id) as metric_value,
+            0 as change_rate,
+            'stable' as trend
+        FROM user u
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND u.created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND u.created_at &lt;= #{endDate}
+        </if>
+        UNION ALL
+        SELECT 
+            'active_users' as metric_name,
+            COUNT(DISTINCT a.user_id) as metric_value,
+            0 as change_rate,
+            'stable' as trend
+        FROM appointment a
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND a.appointment_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND a.appointment_time &lt;= #{endDate}
+        </if>
+        UNION ALL
+        SELECT 
+            'total_orders' as metric_name,
+            COUNT(DISTINCT po.id) as metric_value,
+            0 as change_rate,
+            'stable' as trend
+        FROM product_order po
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND po.created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND po.created_at &lt;= #{endDate}
+        </if>
+    </select>
+
+    <select id="getUserLoginStats" resultType="java.util.HashMap">
+        SELECT 
+            DATE_FORMAT(created_at, '%Y-%m-%d') as loginDate,
+            COUNT(*) as loginCount,
+            COUNT(DISTINCT id) as uniqueUsers
+        FROM user
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND created_at &lt;= #{endDate}
+        </if>
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')
+        ORDER BY loginDate
+    </select>
+
+    <select id="getUserActivityStats" resultType="java.util.HashMap">
+        SELECT 
+            DATE_FORMAT(appointment_time, '%Y-%m-%d') as activityDate,
+            COUNT(*) as activityCount,
+            COUNT(DISTINCT user_id) as activeUsers,
+            COUNT(DISTINCT pet_id) as petsServed
+        FROM appointment
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND appointment_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND appointment_time &lt;= #{endDate}
+        </if>
+        GROUP BY DATE_FORMAT(appointment_time, '%Y-%m-%d')
+        ORDER BY activityDate
+    </select>
+
+    <select id="getUserPathAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            'visit_sequence' as visitSequence,
+            GROUP_CONCAT(DISTINCT action_type ORDER BY action_time SEPARATOR ' -> ') as actions,
+            COUNT(*) as totalActions
+        FROM (
+            SELECT 'view_service' as action_type, created_at as action_time FROM appointment WHERE user_id = #{userId}
+            UNION ALL
+            SELECT 'place_order' as action_type, created_at as action_time FROM product_order WHERE user_id = #{userId}
+            UNION ALL
+            SELECT 'write_review' as action_type, created_at as action_time FROM review WHERE user_id = #{userId}
+        ) user_actions
+        GROUP BY user_id
+    </select>
+
+    <select id="getUserRetentionAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            'daily_retention' as retentionType,
+            COUNT(DISTINCT CASE WHEN DATEDIFF(next_login, first_login) = 1 THEN user_id END) as retainedUsers,
+            COUNT(DISTINCT first_login) as totalUsers,
+            ROUND(COUNT(DISTINCT CASE WHEN DATEDIFF(next_login, first_login) = 1 THEN user_id END) * 100.0 / 
+                  NULLIF(COUNT(DISTINCT first_login), 0), 2) as retentionRate
+        FROM (
+            SELECT 
+                user_id,
+                DATE(MIN(created_at)) as first_login,
+                DATE(DATE_ADD(MIN(created_at), INTERVAL 1 DAY)) as expected_next,
+                (SELECT DATE(MIN(created_at)) FROM user u2 
+                 WHERE u2.id = u1.id AND u2.created_at > u1.created_at) as next_login
+            FROM user u1
+            WHERE 1=1
+            <if test="startDate != null and startDate != ''">
+                AND created_at &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND created_at &lt;= #{endDate}
+            </if>
+            GROUP BY user_id
+        ) retention_data
+        UNION ALL
+        SELECT 
+            'weekly_retention' as retentionType,
+            COUNT(DISTINCT CASE WHEN DATEDIFF(next_login, first_login) BETWEEN 1 AND 7 THEN user_id END) as retainedUsers,
+            COUNT(DISTINCT first_login) as totalUsers,
+            ROUND(COUNT(DISTINCT CASE WHEN DATEDIFF(next_login, first_login) BETWEEN 1 AND 7 THEN user_id END) * 100.0 / 
+                  NULLIF(COUNT(DISTINCT first_login), 0), 2) as retentionRate
+        FROM (
+            SELECT 
+                user_id,
+                DATE(MIN(created_at)) as first_login,
+                (SELECT DATE(MIN(created_at)) FROM user u2 
+                 WHERE u2.id = u1.id AND u2.created_at > u1.created_at) as next_login
+            FROM user u1
+            WHERE 1=1
+            <if test="startDate != null and startDate != ''">
+                AND created_at &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND created_at &lt;= #{endDate}
+            </if>
+            GROUP BY user_id
+        ) retention_data
+    </select>
+
+    <select id="getUserConversionFunnel" resultType="java.util.HashMap">
+        SELECT 
+            stage,
+            user_count,
+            ROUND(user_count * 100.0 / NULLIF((SELECT user_count FROM funnel_stages WHERE stage = 'visit'), 0), 2) as conversionRate
+        FROM (
+            SELECT 'visit' as stage, COUNT(DISTINCT id) as user_count FROM user 
+            WHERE 1=1
+            <if test="startDate != null and startDate != ''">
+                AND created_at &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND created_at &lt;= #{endDate}
+            </if>
+            UNION ALL
+            SELECT 'register' as stage, COUNT(DISTINCT id) as user_count FROM user 
+            WHERE 1=1
+            <if test="startDate != null and startDate != ''">
+                AND created_at &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND created_at &lt;= #{endDate}
+            </if>
+            UNION ALL
+            SELECT 'first_order' as stage, COUNT(DISTINCT user_id) as user_count FROM product_order 
+            WHERE 1=1
+            <if test="startDate != null and startDate != ''">
+                AND created_at &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND created_at &lt;= #{endDate}
+            </if>
+            UNION ALL
+            SELECT 'repeat_order' as stage, COUNT(DISTINCT user_id) as user_count FROM (
+                SELECT user_id FROM product_order 
+                WHERE 1=1
+                <if test="startDate != null and startDate != ''">
+                    AND created_at &gt;= #{startDate}
+                </if>
+                <if test="endDate != null and endDate != ''">
+                    AND created_at &lt;= #{endDate}
+                </if>
+                GROUP BY user_id
+                HAVING COUNT(*) &gt; 1
+            ) repeat_users
+        ) funnel_stages
+        ORDER BY FIELD(stage, 'visit', 'register', 'first_order', 'repeat_order')
+    </select>
+
+    <select id="getUserProfile" resultType="java.util.HashMap">
+        SELECT 
+            u.id as userId,
+            u.username as username,
+            u.email as email,
+            u.phone as phone,
+            u.created_at as registerDate,
+            (SELECT COUNT(*) FROM appointment WHERE user_id = u.id) as totalAppointments,
+            (SELECT COUNT(*) FROM product_order WHERE user_id = u.id) as totalOrders,
+            (SELECT COUNT(*) FROM review WHERE user_id = u.id) as totalReviews,
+            (SELECT SUM(total_price) FROM product_order WHERE user_id = u.id AND status = 'completed') as totalSpending,
+            (SELECT AVG(rating) FROM review WHERE user_id = u.id) as averageRating,
+            (SELECT COUNT(*) FROM favorite WHERE user_id = u.id) as favoriteCount,
+            (SELECT COUNT(*) FROM pet WHERE user_id = u.id) as petCount
+        FROM user u
+        WHERE u.id = #{userId}
+    </select>
+
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.platform.OperationAttendanceMapper">
+
+    <resultMap type="com.petshop.entity.platform.OperationAttendance" id="operationAttendanceResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="attendanceDate"    column="attendance_date"    />
+        <result property="clockInTime"    column="clock_in_time"    />
+        <result property="clockOutTime"    column="clock_out_time"    />
+        <result property="workHours"    column="work_hours"    />
+        <result property="attendanceStatus"    column="attendance_status"    />
+        <result property="location"    column="location"    />
+        <result property="remark"    column="remark"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectOperationAttendanceVo">
+        select id, user_id, attendance_date, clock_in_time, clock_out_time, work_hours,
+               attendance_status, location, remark, created_at, updated_at
+        from operation_attendance
+    </sql>
+
+</mapper>

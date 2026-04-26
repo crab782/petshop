@@ -83,6 +83,12 @@ public class RedisConfig {
         cacheConfigMap.put("merchant", defaultConfig.entryTtl(Duration.ofHours(1)));
         cacheConfigMap.put("product", defaultConfig.entryTtl(Duration.ofMinutes(30)));
         cacheConfigMap.put("service", defaultConfig.entryTtl(Duration.ofMinutes(30)));
+        
+        cacheConfigMap.put("bi-overview", defaultConfig.entryTtl(Duration.ofMinutes(5)));
+        cacheConfigMap.put("bi-trends", defaultConfig.entryTtl(Duration.ofMinutes(10)));
+        cacheConfigMap.put("bi-rankings", defaultConfig.entryTtl(Duration.ofMinutes(15)));
+        cacheConfigMap.put("bi-alerts", defaultConfig.entryTtl(Duration.ofMinutes(3)));
+        cacheConfigMap.put("bi-realtime", defaultConfig.entryTtl(Duration.ofMinutes(1)));
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.platform.PlatformSettingMapper">
+
+    <resultMap type="com.petshop.entity.platform.PlatformSetting" id="platformSettingResult">
+        <result property="id"    column="id"    />
+        <result property="settingKey"    column="setting_key"    />
+        <result property="settingValue"    column="setting_value"    />
+        <result property="settingType"    column="setting_type"    />
+        <result property="settingGroup"    column="setting_group"    />
+        <result property="settingName"    column="setting_name"    />
+        <result property="settingDescription"    column="setting_description"    />
+        <result property="isPublic"    column="is_public"    />
+        <result property="createdBy"    column="created_by"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectPlatformSettingVo">
+        select id, setting_key, setting_value, setting_type, setting_group, setting_name,
+               setting_description, is_public, created_by, created_at, updated_at
+        from platform_setting
+    </sql>
+
+</mapper>

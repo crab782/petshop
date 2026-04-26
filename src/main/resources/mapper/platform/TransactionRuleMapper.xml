@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.platform.TransactionRuleMapper">
+
+    <resultMap type="com.petshop.entity.platform.TransactionRule" id="transactionRuleResult">
+        <result property="id"    column="id"    />
+        <result property="ruleName"    column="rule_name"    />
+        <result property="ruleType"    column="rule_type"    />
+        <result property="paymentMethods"    column="payment_methods"    />
+        <result property="minPaymentAmount"    column="min_payment_amount"    />
+        <result property="maxPaymentAmount"    column="max_payment_amount"    />
+        <result property="refundDeadline"    column="refund_deadline"    />
+        <result property="refundFeeRate"    column="refund_fee_rate"    />
+        <result property="settlementCycle"    column="settlement_cycle"    />
+        <result property="settlementMinAmount"    column="settlement_min_amount"    />
+        <result property="escrowPeriod"    column="escrow_period"    />
+        <result property="autoConfirmDays"    column="auto_confirm_days"    />
+        <result property="status"    column="status"    />
+        <result property="createdBy"    column="created_by"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectTransactionRuleVo">
+        select id, rule_name, rule_type, payment_methods, min_payment_amount, max_payment_amount,
+               refund_deadline, refund_fee_rate, settlement_cycle, settlement_min_amount, escrow_period,
+               auto_confirm_days, status, created_by, created_at, updated_at
+        from transaction_rule
+    </sql>
+
+</mapper>

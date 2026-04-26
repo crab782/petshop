@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.bi.BiShopAnalysisMapper">
+
+    <resultMap id="shopAnalysisMap" type="java.util.HashMap">
+        <result column="metric_name" property="metricName"/>
+        <result column="metric_value" property="metricValue"/>
+        <result column="rank" property="rank"/>
+    </resultMap>
+
+    <select id="getShopActivityAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            COUNT(DISTINCT m.id) as totalShops,
+            COUNT(DISTINCT CASE WHEN m.status = 'approved' THEN m.id END) as activeShops,
+            COUNT(DISTINCT CASE WHEN DATE(m.created_at) = CURDATE() THEN m.id END) as newShops,
+            COUNT(DISTINCT CASE WHEN m.status = 'pending' THEN m.id END) as pendingShops,
+            COUNT(DISTINCT CASE WHEN m.status = 'rejected' THEN m.id END) as rejectedShops
+        FROM merchant m
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND DATE(m.created_at) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(m.created_at) &lt;= #{endDate}
+        </if>
+    </select>
+
+    <select id="getSalesRanking" resultType="java.util.HashMap">
+        SELECT 
+            m.id as merchantId,
+            m.name as merchantName,
+            m.contact_person as contactPerson,
+            m.phone as phone,
+            COUNT(DISTINCT a.id) as appointmentCount,
+            COUNT(DISTINCT po.id) as orderCount,
+            COALESCE(SUM(a.total_price), 0) as appointmentRevenue,
+            COALESCE(SUM(po.total_price), 0) as orderRevenue,
+            COALESCE(SUM(a.total_price), 0) + COALESCE(SUM(po.total_price), 0) as totalRevenue,
+            COALESCE(AVG(r.rating), 0) as averageRating,
+            COUNT(DISTINCT r.id) as reviewCount
+        FROM merchant m
+        LEFT JOIN appointment a ON m.id = a.merchant_id 
+            AND a.status IN ('confirmed', 'completed')
+            <if test="startDate != null and startDate != ''">
+                AND DATE(a.appointment_time) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(a.appointment_time) &lt;= #{endDate}
+            </if>
+        LEFT JOIN product_order po ON m.id = po.merchant_id 
+            AND po.status IN ('completed')
+            <if test="startDate != null and startDate != ''">
+                AND DATE(po.created_at) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(po.created_at) &lt;= #{endDate}
+            </if>
+        LEFT JOIN review r ON m.id = r.merchant_id
+            <if test="startDate != null and startDate != ''">
+                AND DATE(r.created_at) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(r.created_at) &lt;= #{endDate}
+            </if>
+        WHERE m.status = 'approved'
+        GROUP BY m.id, m.name, m.contact_person, m.phone
+        ORDER BY totalRevenue DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getServiceQualityAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            m.id as merchantId,
+            m.name as merchantName,
+            COUNT(DISTINCT r.id) as totalReviews,
+            COALESCE(AVG(r.rating), 0) as averageRating,
+            COUNT(DISTINCT CASE WHEN r.rating = 5 THEN r.id END) as fiveStarCount,
+            COUNT(DISTINCT CASE WHEN r.rating = 4 THEN r.id END) as fourStarCount,
+            COUNT(DISTINCT CASE WHEN r.rating = 3 THEN r.id END) as threeStarCount,
+            COUNT(DISTINCT CASE WHEN r.rating = 2 THEN r.id END) as twoStarCount,
+            COUNT(DISTINCT CASE WHEN r.rating = 1 THEN r.id END) as oneStarCount,
+            (SELECT COUNT(*) FROM appointment WHERE merchant_id = m.id AND status = 'completed') as completedAppointments,
+            (SELECT COUNT(*) FROM appointment WHERE merchant_id = m.id AND status = 'cancelled') as cancelledAppointments
+        FROM merchant m
+        LEFT JOIN review r ON m.id = r.merchant_id
+        WHERE m.id = #{merchantId}
+        GROUP BY m.id, m.name
+    </select>
+
+    <select id="getShopHealthScore" resultType="java.util.HashMap">
+        SELECT 
+            m.id as merchantId,
+            m.name as merchantName,
+            -- 服务质量分 (30%)
+            COALESCE((SELECT AVG(rating) * 20 FROM review WHERE merchant_id = m.id), 0) as serviceScore,
+            -- 订单完成分 (30%)
+            COALESCE((SELECT 
+                CASE 
+                    WHEN COUNT(*) = 0 THEN 0
+                    ELSE SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)
+                END * 0.3
+                FROM appointment WHERE merchant_id = m.id), 0) as completionScore,
+            -- 响应速度分 (20%)
+            COALESCE((SELECT AVG(TIMESTAMPDIFF(HOUR, created_at, appointment_time)) 
+                FROM appointment WHERE merchant_id = m.id AND status != 'cancelled'), 0) as responseScore,
+            -- 用户满意度分 (20%)
+            COALESCE((SELECT AVG(rating) * 20 FROM review WHERE merchant_id = m.id), 0) as satisfactionScore
+        FROM merchant m
+        WHERE m.id = #{merchantId}
+        GROUP BY m.id, m.name
+    </select>
+
+    <select id="compareShops" resultType="java.util.HashMap">
+        SELECT 
+            m.id as merchantId,
+            m.name as merchantName,
+            <choose>
+                <when test="metric == 'sales'">
+                    COALESCE(SUM(a.total_price), 0) + COALESCE(SUM(po.total_price), 0) as metricValue,
+                    'sales' as metricType
+                </when>
+                <when test="metric == 'orders'">
+                    COUNT(DISTINCT a.id) + COUNT(DISTINCT po.id) as metricValue,
+                    'orders' as metricType
+                </when>
+                <when test="metric == 'rating'">
+                    COALESCE(AVG(r.rating), 0) as metricValue,
+                    'rating' as metricType
+                </when>
+                <otherwise>
+                    COALESCE(SUM(a.total_price), 0) + COALESCE(SUM(po.total_price), 0) as metricValue,
+                    'sales' as metricType
+                </otherwise>
+            </choose>
+        FROM merchant m
+        LEFT JOIN appointment a ON m.id = a.merchant_id AND a.status IN ('confirmed', 'completed')
+        LEFT JOIN product_order po ON m.id = po.merchant_id AND po.status IN ('completed')
+        LEFT JOIN review r ON m.id = r.merchant_id
+        WHERE m.id IN
+        <foreach collection="merchantIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY m.id, m.name
+        ORDER BY metricValue DESC
+    </select>
+
+</mapper>

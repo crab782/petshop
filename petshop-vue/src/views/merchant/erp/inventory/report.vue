@@ -31,7 +31,7 @@ const chartRefs = {
   age: ref<HTMLElement | null>(null)
 }
 
-let charts: {
+const charts: {
   turnover: echarts.ECharts | null
   structure: echarts.ECharts | null
   age: echarts.ECharts | null

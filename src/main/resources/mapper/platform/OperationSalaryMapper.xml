@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.platform.OperationSalaryMapper">
+
+    <resultMap type="com.petshop.entity.platform.OperationSalary" id="operationSalaryResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="salaryMonth"    column="salary_month"    />
+        <result property="baseSalary"    column="base_salary"    />
+        <result property="performanceSalary"    column="performance_salary"    />
+        <result property="bonus"    column="bonus"    />
+        <result property="deduction"    column="deduction"    />
+        <result property="actualSalary"    column="actual_salary"    />
+        <result property="socialSecurity"    column="social_security"    />
+        <result property="tax"    column="tax"    />
+        <result property="paymentDate"    column="payment_date"    />
+        <result property="paymentStatus"    column="payment_status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectOperationSalaryVo">
+        select id, user_id, salary_month, base_salary, performance_salary, bonus, deduction,
+               actual_salary, social_security, tax, payment_date, payment_status, remark, created_at, updated_at
+        from operation_salary
+    </sql>
+
+</mapper>

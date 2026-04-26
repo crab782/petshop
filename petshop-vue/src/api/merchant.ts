@@ -10,13 +10,39 @@ export interface MerchantService {
   image?: string
   status?: 'enabled' | 'disabled'
   createdAt?: string
-  // 新增字段
+  // 服务类型
   serviceType?: 'grooming' | 'medical' | 'boarding' | 'training' | 'transportation' | 'funeral' | 'other'
   maxCapacity?: number
   availableCapacity?: number
   distance?: number
   requirements?: string
   equipment?: string
+  // 定价策略
+  basePrice?: number
+  memberPrice?: number
+  timePeriodPrices?: TimePeriodPrice[]
+  // 预约规则
+  bookingRules?: BookingRules
+  advanceBookingHours?: number
+  cancellationPolicy?: 'free' | 'partial' | 'non_refundable'
+  cancellationFeeRate?: number
+}
+
+export interface TimePeriodPrice {
+  period: 'weekday' | 'weekend' | 'holiday'
+  startTime: string
+  endTime: string
+  priceMultiplier: number
+  description?: string
+}
+
+export interface BookingRules {
+  minAdvanceHours: number
+  maxAdvanceDays: number
+  minDuration?: number
+  maxAppointmentsPerSlot?: number
+  allowSameDayBooking: boolean
+  restDays?: number[]
 }
 
 export interface Order {
@@ -212,6 +238,31 @@ export const batchUpdateServiceStatus = (ids: number[], status: 'enabled' | 'dis
 
 export const batchDeleteServices = (ids: number[]) => {
   return request.delete('/api/merchant/services/batch', { data: { ids } })
+}
+
+export const batchOnShelfServices = (ids: number[]) => {
+  return request.put('/api/merchant/services/batch/on-shelf', { ids })
+}
+
+export const batchOffShelfServices = (ids: number[]) => {
+  return request.put('/api/merchant/services/batch/off-shelf', { ids })
+}
+
+export const updateServicePricing = (id: number, pricing: {
+  basePrice?: number
+  memberPrice?: number
+  timePeriodPrices?: TimePeriodPrice[]
+}) => {
+  return request.put<MerchantService>(`/api/merchant/services/${id}/pricing`, pricing)
+}
+
+export const updateServiceBookingRules = (id: number, rules: {
+  advanceBookingHours?: number
+  cancellationPolicy?: 'free' | 'partial' | 'non_refundable'
+  cancellationFeeRate?: number
+  bookingRules?: BookingRules
+}) => {
+  return request.put<MerchantService>(`/api/merchant/services/${id}/booking-rules`, rules)
 }
 
 export const getMerchantOrders = () => {
@@ -747,4 +798,1437 @@ export const completeService = (queueId: number, merchantId: number) => {
 
 export const skipCustomer = (queueId: number, merchantId: number, reason?: string) => {
   return request.post<QueueItem>(`/api/merchant/queue/${queueId}/skip`, null, { params: { merchantId, reason } })
+}
+
+export interface PaginationParams {
+  page: number
+  pageSize: number
+  sortBy?: string
+  sortDir?: 'asc' | 'desc'
+}
+
+export interface ApiResponse<T = any> {
+  code: number
+  data: T
+  message?: string
+  total?: number
+}
+
+export interface InventoryProduct {
+  productId: number
+  productName: string
+  productImage?: string
+  category?: string
+  spec?: string
+  unit: string
+  currentStock: number
+  availableStock: number
+  lockedStock: number
+  damagedStock: number
+  minStock: number
+  maxStock: number
+  unitCost: number
+  totalValue: number
+  warehouseId: number
+  warehouseName: string
+  shelfId?: number
+  shelfName?: string
+  location?: string
+  lastInDate?: string
+  lastOutDate?: string
+  expiryDate?: string
+  batchNumber?: string
+  status: 'normal' | 'warning' | 'shortage' | 'overstock'
+}
+
+export interface Inventory {
+  id: number
+  productId: number
+  productName: string
+  productImage?: string
+  category?: string
+  spec?: string
+  currentStock: number
+  availableStock: number
+  lockedStock: number
+  damagedStock: number
+  minStock: number
+  maxStock: number
+  unit: string
+  unitCost: number
+  totalValue: number
+  warehouseId: number
+  warehouseName: string
+  shelfId?: number
+  location?: string
+  status: 'normal' | 'warning' | 'shortage' | 'overstock'
+  lastCheckDate?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface InventoryCheck {
+  id: number
+  checkNumber: string
+  warehouseId: number
+  warehouseName: string
+  checkDate: string
+  checkType: 'regular' | 'spot' | 'cycle' | 'annual'
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
+  items: InventoryCheckItem[]
+  totalItems: number
+  checkedItems: number
+  discrepancyCount: number
+  checkedBy?: number
+  checkedByName?: string
+  checkedAt?: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  remarks?: string
+  createdAt: string
+}
+
+export interface InventoryCheckItem {
+  inventoryId: number
+  productId: number
+  productName: string
+  spec?: string
+  systemStock: number
+  actualStock: number
+  discrepancy: number
+  unit: string
+  unitCost: number
+  discrepancyValue: number
+  reason?: string
+  status: 'pending' | 'checked' | 'confirmed'
+  checkedBy?: number
+  checkedAt?: string
+}
+
+export interface InventoryTransfer {
+  id: number
+  transferNumber: string
+  fromWarehouseId: number
+  fromWarehouseName: string
+  toWarehouseId: number
+  toWarehouseName: string
+  transferDate: string
+  expectedDate: string
+  actualDate?: string
+  status: 'pending' | 'approved' | 'in_transit' | 'completed' | 'cancelled'
+  items: InventoryTransferItem[]
+  totalItems: number
+  totalValue: number
+  reason: string
+  appliedBy?: number
+  appliedByName?: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  shippedBy?: number
+  shippedAt?: string
+  receivedBy?: number
+  receivedAt?: string
+  remarks?: string
+  createdAt: string
+}
+
+export interface InventoryTransferItem {
+  productId: number
+  productName: string
+  spec?: string
+  quantity: number
+  unit: string
+  unitCost: number
+  totalValue: number
+  batchNumber?: string
+  expiryDate?: string
+}
+
+export interface InventoryRecord {
+  id: number
+  recordNumber: string
+  productId: number
+  productName: string
+  productImage?: string
+  spec?: string
+  warehouseId: number
+  warehouseName: string
+  recordType: 'in' | 'out' | 'transfer_in' | 'transfer_out' | 'adjustment' | 'check' | 'damage' | 'return'
+  quantity: number
+  beforeStock: number
+  afterStock: number
+  unit: string
+  unitCost: number
+  totalValue: number
+  relatedOrderId?: number
+  relatedOrderNumber?: string
+  relatedTransferId?: number
+  relatedTransferNumber?: string
+  relatedCheckId?: number
+  relatedCheckNumber?: string
+  batchNumber?: string
+  expiryDate?: string
+  operatorId: number
+  operatorName: string
+  operationTime: string
+  reason?: string
+  remarks?: string
+  createdAt: string
+}
+
+export interface InventoryWarning {
+  productId: number
+  productName: string
+  productImage?: string
+  spec?: string
+  category?: string
+  currentStock: number
+  minStock: number
+  maxStock: number
+  warningType: 'shortage' | 'overstock' | 'expiry'
+  warningLevel: 'low' | 'medium' | 'high'
+  unit: string
+  warehouseId: number
+  warehouseName: string
+  expiryDate?: string
+  daysToExpiry?: number
+  lastInDate?: string
+  lastOutDate?: string
+  createdAt: string
+}
+
+export interface InventoryLedgerParams extends PaginationParams {
+  productId?: number
+  productName?: string
+  warehouseId?: number
+  recordType?: string
+  startDate?: string
+  endDate?: string
+}
+
+export interface InventoryReport {
+  summary: {
+    totalProducts: number
+    totalStock: number
+    totalValue: number
+    warningCount: number
+    shortageCount: number
+    overstockCount: number
+    expiryCount: number
+  }
+  warehouseStats: {
+    warehouseId: number
+    warehouseName: string
+    productCount: number
+    totalStock: number
+    totalValue: number
+  }[]
+  categoryStats: {
+    category: string
+    productCount: number
+    totalStock: number
+    totalValue: number
+  }[]
+  trendData: {
+    date: string
+    stockIn: number
+    stockOut: number
+    stockInValue: number
+    stockOutValue: number
+  }[]
+}
+
+export interface InventoryQuery extends PaginationParams {
+  warehouseId?: number
+  productId?: number
+  productName?: string
+  category?: string
+  status?: 'all' | 'normal' | 'warning' | 'shortage' | 'overstock'
+  minStock?: number
+  maxStock?: number
+}
+
+export interface InventoryUpdateData {
+  id: number
+  currentStock?: number
+  minStock?: number
+  maxStock?: number
+  damagedStock?: number
+  remarks?: string
+}
+
+export interface InventoryCheckCreateData {
+  warehouseId: number
+  checkType: 'regular' | 'spot' | 'cycle' | 'annual'
+  checkDate: string
+  items?: number[]
+  remarks?: string
+}
+
+export interface InventoryTransferCreateData {
+  fromWarehouseId: number
+  toWarehouseId: number
+  transferDate: string
+  expectedDate: string
+  reason: string
+  items: {
+    productId: number
+    quantity: number
+    batchNumber?: string
+  }[]
+  remarks?: string
+}
+
+export const getInventoryList = (params: InventoryQuery) => {
+  return request.get<Inventory[]>('/api/merchant/erp/inventory', { params })
+}
+
+export const getInventoryDetail = (id: number) => {
+  return request.get<Inventory>(`/api/merchant/erp/inventory/${id}`)
+}
+
+export const updateInventory = (data: InventoryUpdateData) => {
+  return request.put<Inventory>('/api/merchant/erp/inventory/update', data)
+}
+
+export const getInventoryWarningList = (params: PaginationParams) => {
+  return request.get<InventoryWarning[]>('/api/merchant/erp/inventory/warnings', { params })
+}
+
+export const createInventoryCheck = (data: InventoryCheckCreateData) => {
+  return request.post<InventoryCheck>('/api/merchant/erp/inventory/check', data)
+}
+
+export const getInventoryTransferList = (params: PaginationParams & { status?: string }) => {
+  return request.get<InventoryTransfer[]>('/api/merchant/erp/inventory/transfers', { params })
+}
+
+export const createInventoryTransfer = (data: InventoryTransferCreateData) => {
+  return request.post<InventoryTransfer>('/api/merchant/erp/inventory/transfer', data)
+}
+
+export const getInRecordList = (params: InventoryLedgerParams) => {
+  return request.get<InventoryRecord[]>('/api/merchant/erp/inventory/records/in', { params })
+}
+
+export const getOutRecordList = (params: InventoryLedgerParams) => {
+  return request.get<InventoryRecord[]>('/api/merchant/erp/inventory/records/out', { params })
+}
+
+export const getInventoryLedger = (params: InventoryLedgerParams) => {
+  return request.get<InventoryRecord[]>('/api/merchant/erp/inventory/ledger', { params })
+}
+
+export const getInventoryReport = (params: { startDate?: string; endDate?: string; warehouseId?: number }) => {
+  return request.get<InventoryReport>('/api/merchant/erp/inventory/report', { params })
+}
+
+export interface Supplier {
+  id: number
+  name: string
+  code: string
+  contactPerson: string
+  phone: string
+  email: string
+  address: string
+  type: 'product' | 'service' | 'material'
+  level: 'a' | 'b' | 'c'
+  status: 'active' | 'inactive' | 'blacklisted'
+  creditRating: 'aaa' | 'aa' | 'a' | 'b' | 'c'
+  paymentTerms: string
+  deliveryLeadTime: number
+  minOrderAmount: number
+  totalOrders: number
+  totalAmount: number
+  avgDeliveryTime: number
+  onTimeDeliveryRate: number
+  qualityScore: number
+  serviceScore: number
+  lastOrderDate?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SupplierCreateData {
+  name: string
+  code: string
+  contactPerson: string
+  phone: string
+  email: string
+  address: string
+  type: 'product' | 'service' | 'material'
+  level?: 'a' | 'b' | 'c'
+  paymentTerms?: string
+  deliveryLeadTime?: number
+  minOrderAmount?: number
+  remarks?: string
+}
+
+export interface SupplierUpdateData extends Partial<SupplierCreateData> {
+  id: number
+  status?: 'active' | 'inactive' | 'blacklisted'
+}
+
+export interface PurchaseOrderItem {
+  productId: number
+  productName: string
+  spec?: string
+  quantity: number
+  unit: string
+  unitPrice: number
+  totalAmount: number
+  expectedDate: string
+  actualDate?: string
+  receivedQuantity?: number
+  qualifiedQuantity?: number
+  unqualifiedQuantity?: number
+  batchNumber?: string
+  expiryDate?: string
+  remarks?: string
+}
+
+export interface PurchaseOrder {
+  id: number
+  orderNumber: string
+  supplierId: number
+  supplierName: string
+  orderDate: string
+  expectedDate: string
+  actualDate?: string
+  status: 'draft' | 'pending' | 'approved' | 'ordered' | 'partial' | 'completed' | 'cancelled'
+  items: PurchaseOrderItem[]
+  totalItems: number
+  totalAmount: number
+  paidAmount: number
+  paymentStatus: 'unpaid' | 'partial' | 'paid'
+  warehouseId: number
+  warehouseName: string
+  purchaserId: number
+  purchaserName: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  orderedBy?: number
+  orderedAt?: string
+  paymentMethod?: string
+  paymentDate?: string
+  invoiceRequired: boolean
+  invoiceStatus: 'not_required' | 'pending' | 'received'
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PurchaseOrderCreateData {
+  supplierId: number
+  orderDate: string
+  expectedDate: string
+  warehouseId: number
+  paymentMethod?: string
+  invoiceRequired?: boolean
+  items: {
+    productId: number
+    quantity: number
+    unitPrice: number
+    expectedDate?: string
+  }[]
+  remarks?: string
+}
+
+export interface PurchasePlan {
+  id: number
+  planNumber: string
+  planType: 'regular' | 'urgent' | 'seasonal'
+  startDate: string
+  endDate: string
+  status: 'draft' | 'pending' | 'approved' | 'in_progress' | 'completed' | 'cancelled'
+  totalBudget: number
+  actualCost: number
+  items: PurchasePlanItem[]
+  totalItems: number
+  createdBy: number
+  createdByName: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PurchasePlanItem {
+  productId: number
+  productName: string
+  spec?: string
+  plannedQuantity: number
+  purchasedQuantity: number
+  unit: string
+  estimatedPrice: number
+  actualPrice?: number
+  totalBudget: number
+  actualCost?: number
+  supplierId?: number
+  supplierName?: string
+  expectedDate: string
+  status: 'pending' | 'ordered' | 'received'
+}
+
+export interface PurchaseCheck {
+  id: number
+  checkNumber: string
+  orderId: number
+  orderNumber: string
+  supplierId: number
+  supplierName: string
+  checkDate: string
+  checkType: 'incoming' | 'quality' | 'quantity'
+  status: 'pending' | 'in_progress' | 'completed' | 'rejected'
+  items: PurchaseCheckItem[]
+  totalItems: number
+  qualifiedItems: number
+  unqualifiedItems: number
+  checkResult: 'pass' | 'conditional_pass' | 'fail'
+  checkerId: number
+  checkerName: string
+  checkedAt?: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  remarks?: string
+  rejectionReason?: string
+  createdAt: string
+}
+
+export interface PurchaseCheckItem {
+  orderId: number
+  productId: number
+  productName: string
+  spec?: string
+  orderedQuantity: number
+  receivedQuantity: number
+  qualifiedQuantity: number
+  unqualifiedQuantity: number
+  unit: string
+  unitPrice: number
+  totalAmount: number
+  batchNumber?: string
+  expiryDate?: string
+  checkStatus: 'pending' | 'pass' | 'fail'
+  unqualifiedReason?: string
+  disposalMethod?: 'return' | 'exchange' | 'discount' | 'scrap'
+}
+
+export interface PurchaseCheckCreateData {
+  orderId: number
+  checkType: 'incoming' | 'quality' | 'quantity'
+  checkDate: string
+  items: {
+    productId: number
+    receivedQuantity: number
+    qualifiedQuantity: number
+    unqualifiedQuantity?: number
+    unqualifiedReason?: string
+    batchNumber?: string
+    expiryDate?: string
+  }[]
+  remarks?: string
+}
+
+export interface PurchaseReport {
+  summary: {
+    totalOrders: number
+    totalAmount: number
+    completedOrders: number
+    pendingOrders: number
+    avgDeliveryTime: number
+    onTimeDeliveryRate: number
+  }
+  supplierStats: {
+    supplierId: number
+    supplierName: string
+    orderCount: number
+    totalAmount: number
+    avgDeliveryTime: number
+    qualityScore: number
+  }[]
+  categoryStats: {
+    category: string
+    orderCount: number
+    totalAmount: number
+  }[]
+  trendData: {
+    date: string
+    orderCount: number
+    orderAmount: number
+    receivedCount: number
+  }[]
+}
+
+export interface SupplierQuery extends PaginationParams {
+  keyword?: string
+  type?: 'product' | 'service' | 'material'
+  level?: 'a' | 'b' | 'c'
+  status?: 'all' | 'active' | 'inactive' | 'blacklisted'
+}
+
+export interface PurchaseOrderQuery extends PaginationParams {
+  orderNumber?: string
+  supplierId?: number
+  status?: 'all' | 'draft' | 'pending' | 'approved' | 'ordered' | 'partial' | 'completed' | 'cancelled'
+  startDate?: string
+  endDate?: string
+}
+
+export interface PurchasePlanQuery extends PaginationParams {
+  planNumber?: string
+  planType?: 'regular' | 'urgent' | 'seasonal'
+  status?: 'all' | 'draft' | 'pending' | 'approved' | 'in_progress' | 'completed' | 'cancelled'
+  startDate?: string
+  endDate?: string
+}
+
+export interface PurchaseCheckQuery extends PaginationParams {
+  checkNumber?: string
+  orderId?: number
+  status?: 'all' | 'pending' | 'in_progress' | 'completed' | 'rejected'
+  startDate?: string
+  endDate?: string
+}
+
+export const getSupplierList = (params: SupplierQuery) => {
+  return request.get<Supplier[]>('/api/merchant/erp/suppliers', { params })
+}
+
+export const getSupplierDetail = (id: number) => {
+  return request.get<Supplier>(`/api/merchant/erp/suppliers/${id}`)
+}
+
+export const createSupplier = (data: SupplierCreateData) => {
+  return request.post<Supplier>('/api/merchant/erp/suppliers', data)
+}
+
+export const updateSupplier = (data: SupplierUpdateData) => {
+  return request.put<Supplier>('/api/merchant/erp/suppliers/update', data)
+}
+
+export const getPurchaseOrderList = (params: PurchaseOrderQuery) => {
+  return request.get<PurchaseOrder[]>('/api/merchant/erp/purchase/orders', { params })
+}
+
+export const createPurchaseOrder = (data: PurchaseOrderCreateData) => {
+  return request.post<PurchaseOrder>('/api/merchant/erp/purchase/orders', data)
+}
+
+export const getPurchasePlanList = (params: PurchasePlanQuery) => {
+  return request.get<PurchasePlan[]>('/api/merchant/erp/purchase/plans', { params })
+}
+
+export const getPurchaseCheckList = (params: PurchaseCheckQuery) => {
+  return request.get<PurchaseCheck[]>('/api/merchant/erp/purchase/checks', { params })
+}
+
+export const getPurchaseReport = (params: { startDate?: string; endDate?: string; supplierId?: number }) => {
+  return request.get<PurchaseReport>('/api/merchant/erp/purchase/report', { params })
+}
+
+export interface SalesStatistics {
+  summary: {
+    totalSales: number
+    totalRevenue: number
+    totalOrders: number
+    avgOrderValue: number
+    totalCustomers: number
+    newCustomers: number
+    returnRate: number
+  }
+  productStats: {
+    productId: number
+    productName: string
+    category?: string
+    salesCount: number
+    salesRevenue: number
+    returnCount: number
+    returnRate: number
+  }[]
+  categoryStats: {
+    category: string
+    salesCount: number
+    salesRevenue: number
+    returnCount: number
+  }[]
+  trendData: {
+    date: string
+    salesCount: number
+    salesRevenue: number
+    orderCount: number
+  }[]
+}
+
+export interface SalesAnalysis {
+  period: string
+  startDate: string
+  endDate: string
+  overallAnalysis: {
+    salesTrend: 'increasing' | 'decreasing' | 'stable'
+    growthRate: number
+    targetCompletionRate: number
+    yearOverYearGrowth: number
+    monthOverMonthGrowth: number
+  }
+  productAnalysis: {
+    topProducts: {
+      productId: number
+      productName: string
+      salesCount: number
+      salesRevenue: number
+      growthRate: number
+    }[]
+    slowMovingProducts: {
+      productId: number
+      productName: string
+      stockCount: number
+      lastSaleDate?: string
+      daysWithoutSale: number
+    }[]
+  }
+  customerAnalysis: {
+    totalCustomers: number
+    activeCustomers: number
+    newCustomers: number
+    returningCustomers: number
+    avgCustomerValue: number
+    topCustomers: {
+      customerId: number
+      customerName: string
+      totalOrders: number
+      totalAmount: number
+      avgOrderValue: number
+    }[]
+  }
+  timeAnalysis: {
+    peakHours: number[]
+    peakDays: number[]
+    peakMonths: number[]
+    lowSeasonMonths: number[]
+  }
+}
+
+export interface SalesRanking {
+  period: string
+  rankings: {
+    byRevenue: {
+      rank: number
+      productId: number
+      productName: string
+      category?: string
+      revenue: number
+      salesCount: number
+      growthRate: number
+    }[]
+    bySalesCount: {
+      rank: number
+      productId: number
+      productName: string
+      category?: string
+      salesCount: number
+      revenue: number
+      growthRate: number
+    }[]
+    byProfit: {
+      rank: number
+      productId: number
+      productName: string
+      category?: string
+      profit: number
+      profitMargin: number
+      revenue: number
+    }[]
+    byGrowth: {
+      rank: number
+      productId: number
+      productName: string
+      category?: string
+      currentSales: number
+      previousSales: number
+      growthRate: number
+    }[]
+  }
+}
+
+export interface SalesDiscount {
+  id: number
+  discountNumber: string
+  discountType: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'bundle'
+  name: string
+  description?: string
+  scope: 'all' | 'category' | 'product'
+  applicableCategories?: number[]
+  applicableProducts?: number[]
+  discountValue: number
+  minPurchaseAmount: number
+  maxDiscountAmount?: number
+  usageLimit?: number
+  usedCount: number
+  startDate: string
+  endDate: string
+  status: 'draft' | 'active' | 'expired' | 'disabled'
+  terms?: string
+  createdBy: number
+  createdByName: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SalesException {
+  id: number
+  exceptionType: 'return' | 'refund' | 'complaint' | 'abnormal_order' | 'price_error'
+  relatedOrderId: number
+  relatedOrderNumber: string
+  productId: number
+  productName: string
+  customerId: number
+  customerName: string
+  exceptionDate: string
+  status: 'pending' | 'processing' | 'resolved' | 'closed'
+  description: string
+  evidence?: string[]
+  handlerId?: number
+  handlerName?: string
+  solution?: string
+  resolvedAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SalesLedger {
+  id: number
+  recordNumber: string
+  recordType: 'sale' | 'return' | 'refund' | 'adjustment'
+  orderId: number
+  orderNumber: string
+  productId: number
+  productName: string
+  category?: string
+  quantity: number
+  unitPrice: number
+  totalAmount: number
+  costPrice: number
+  profit: number
+  profitMargin: number
+  customerId: number
+  customerName: string
+  orderDate: string
+  paymentStatus: 'unpaid' | 'partial' | 'paid'
+  paymentDate?: string
+  refundAmount?: number
+  refundReason?: string
+  refundDate?: string
+  remarks?: string
+  createdAt: string
+}
+
+export interface SalesQuery extends PaginationParams {
+  productId?: number
+  productName?: string
+  categoryId?: number
+  category?: string
+  startDate?: string
+  endDate?: string
+  minAmount?: number
+  maxAmount?: number
+}
+
+export interface SalesAnalysisQuery {
+  period: 'day' | 'week' | 'month' | 'year' | 'custom'
+  startDate?: string
+  endDate?: string
+  comparePreviousPeriod?: boolean
+}
+
+export interface SalesRankingQuery {
+  period: 'day' | 'week' | 'month' | 'year'
+  startDate?: string
+  endDate?: string
+  category?: string
+  topN?: number
+}
+
+export interface SalesDiscountQuery extends PaginationParams {
+  keyword?: string
+  discountType?: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'bundle'
+  status?: 'all' | 'draft' | 'active' | 'expired' | 'disabled'
+  startDate?: string
+  endDate?: string
+}
+
+export interface SalesExceptionQuery extends PaginationParams {
+  exceptionType?: 'return' | 'refund' | 'complaint' | 'abnormal_order' | 'price_error'
+  status?: 'all' | 'pending' | 'processing' | 'resolved' | 'closed'
+  startDate?: string
+  endDate?: string
+}
+
+export const getSalesStatistics = (params: SalesQuery) => {
+  return request.get<SalesStatistics>('/api/merchant/erp/sales/statistics', { params })
+}
+
+export const getSalesAnalysis = (params: SalesAnalysisQuery) => {
+  return request.get<SalesAnalysis>('/api/merchant/erp/sales/analysis', { params })
+}
+
+export const getSalesRanking = (params: SalesRankingQuery) => {
+  return request.get<SalesRanking>('/api/merchant/erp/sales/ranking', { params })
+}
+
+export const getSalesDiscountList = (params: SalesDiscountQuery) => {
+  return request.get<SalesDiscount[]>('/api/merchant/erp/sales/discounts', { params })
+}
+
+export const getSalesExceptionList = (params: SalesExceptionQuery) => {
+  return request.get<SalesException[]>('/api/merchant/erp/sales/exceptions', { params })
+}
+
+export const getSalesLedger = (params: SalesQuery & { recordType?: string }) => {
+  return request.get<SalesLedger[]>('/api/merchant/erp/sales/ledger', { params })
+}
+
+export interface Warehouse {
+  id: number
+  name: string
+  code: string
+  type: 'main' | 'branch' | 'temporary' | 'cold_storage'
+  status: 'active' | 'inactive'
+  managerId: number
+  managerName: string
+  phone: string
+  email: string
+  address: string
+  area: number
+  temperature?: {
+    min: number
+    max: number
+    current: number
+  }
+  humidity?: {
+    min: number
+    max: number
+    current: number
+  }
+  capacity: number
+  usedCapacity: number
+  utilizationRate: number
+  shelfCount: number
+  locationCount: number
+  productCount: number
+  inventoryValue: number
+  operatingHours: {
+    startTime: string
+    endTime: string
+  }
+  facilities: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WarehouseShelf {
+  id: number
+  shelfNumber: string
+  warehouseId: number
+  warehouseName: string
+  zone: string
+  row: number
+  column: number
+  level: number
+  type: 'standard' | 'heavy' | 'light' | 'cold_storage'
+  status: 'available' | 'occupied' | 'maintenance'
+  dimensions: {
+    length: number
+    width: number
+    height: number
+  }
+  maxWeight: number
+  currentWeight: number
+  locationCount: number
+  occupiedLocations: number
+  utilizationRate: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WarehouseLocation {
+  id: number
+  locationCode: string
+  warehouseId: number
+  warehouseName: string
+  shelfId: number
+  shelfNumber: string
+  zone: string
+  row: number
+  column: number
+  level: number
+  status: 'available' | 'occupied' | 'reserved' | 'maintenance'
+  productId?: number
+  productName?: string
+  batchNumber?: string
+  quantity?: number
+  maxQuantity: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WarehouseStaff {
+  id: number
+  employeeId: string
+  name: string
+  warehouseId: number
+  warehouseName: string
+  position: 'manager' | 'supervisor' | 'forklift_driver' | 'picker' | 'packer' | 'checker'
+  status: 'active' | 'inactive' | 'on_leave'
+  phone: string
+  email: string
+  certifications: string[]
+  shiftType: 'morning' | 'afternoon' | 'night' | 'rotating'
+  hireDate: string
+  performance: {
+    accuracy: number
+    efficiency: number
+    attendance: number
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ColdChainData {
+  warehouseId: number
+  warehouseName: string
+  temperatureRecords: {
+    timestamp: string
+    temperature: number
+    humidity: number
+    status: 'normal' | 'warning' | 'alarm'
+    location?: string
+  }[]
+  alarmRecords: {
+    id: number
+    alarmType: 'temperature_high' | 'temperature_low' | 'humidity_high' | 'humidity_low' | 'power_failure'
+    alarmTime: string
+    resolvedTime?: string
+    severity: 'low' | 'medium' | 'high' | 'critical'
+    description: string
+    handler?: string
+    status: 'pending' | 'handled' | 'resolved'
+  }[]
+  equipmentStatus: {
+    equipmentId: string
+    equipmentName: string
+    type: 'refrigerator' | 'freezer' | 'ac' | 'dehumidifier' | 'monitor'
+    status: 'running' | 'stopped' | 'maintenance' | 'fault'
+    lastMaintenanceDate?: string
+    nextMaintenanceDate?: string
+  }[]
+  summary: {
+    avgTemperature: number
+    avgHumidity: number
+    alarmCount: number
+    equipmentFaultCount: number
+    complianceRate: number
+  }
+}
+
+export interface WarehouseQuery extends PaginationParams {
+  keyword?: string
+  type?: 'main' | 'branch' | 'temporary' | 'cold_storage'
+  status?: 'all' | 'active' | 'inactive'
+}
+
+export interface WarehouseShelfQuery extends PaginationParams {
+  warehouseId?: number
+  zone?: string
+  status?: 'all' | 'available' | 'occupied' | 'maintenance'
+}
+
+export interface ColdChainQuery {
+  warehouseId: number
+  startDate?: string
+  endDate?: string
+  dataType?: 'temperature' | 'humidity' | 'alarm' | 'equipment'
+}
+
+export const getWarehouseList = (params: WarehouseQuery) => {
+  return request.get<Warehouse[]>('/api/merchant/erp/warehouses', { params })
+}
+
+export const getWarehouseDetail = (id: number) => {
+  return request.get<Warehouse>(`/api/merchant/erp/warehouses/${id}`)
+}
+
+export const getWarehouseShelfList = (params: WarehouseShelfQuery) => {
+  return request.get<WarehouseShelf[]>('/api/merchant/erp/warehouses/shelves', { params })
+}
+
+export const getWarehouseLocation = (productId: number) => {
+  return request.get<WarehouseLocation[]>(`/api/merchant/erp/warehouses/locations?productId=${productId}`)
+}
+
+export const getWarehouseStaffList = (params: PaginationParams & { warehouseId?: number; position?: string }) => {
+  return request.get<WarehouseStaff[]>('/api/merchant/erp/warehouses/staff', { params })
+}
+
+export const getColdChainData = (params: ColdChainQuery) => {
+  return request.get<ColdChainData>('/api/merchant/erp/warehouses/cold-chain', { params })
+}
+
+export interface FinanceReconciliation {
+  id: number
+  reconciliationNumber: string
+  reconciliationType: 'daily' | 'weekly' | 'monthly' | 'special'
+  period: string
+  startDate: string
+  endDate: string
+  status: 'pending' | 'in_progress' | 'completed' | 'discrepancy' | 'adjusted'
+  systemAmount: number
+  actualAmount: number
+  discrepancy: number
+  discrepancyReason?: string
+  adjustmentAmount: number
+  items: ReconciliationItem[]
+  totalItems: number
+  checkedBy?: number
+  checkedByName?: string
+  checkedAt?: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ReconciliationItem {
+  date: string
+  orderCount: number
+  orderAmount: number
+  refundCount: number
+  refundAmount: number
+  paymentFee: number
+  actualReceived: number
+  paymentMethod: 'wechat' | 'alipay' | 'bank_card' | 'cash' | 'credit'
+  status: 'matched' | 'unmatched' | 'discrepancy'
+  discrepancy?: number
+  remarks?: string
+}
+
+export interface FinanceCost {
+  id: number
+  costNumber: string
+  costType: 'purchase' | 'logistics' | 'labor' | 'rent' | 'utilities' | 'marketing' | 'maintenance' | 'other'
+  category: 'fixed' | 'variable' | 'direct' | 'indirect'
+  title: string
+  description?: string
+  amount: number
+  taxAmount: number
+  totalAmount: number
+  paymentMethod: 'bank_transfer' | 'cash' | 'credit_card' | 'wechat' | 'alipay'
+  paymentStatus: 'unpaid' | 'partial' | 'paid'
+  paymentDate?: string
+  invoiceRequired: boolean
+  invoiceStatus: 'not_required' | 'pending' | 'received'
+  invoiceNumber?: string
+  relatedOrderId?: number
+  relatedOrderNumber?: string
+  relatedSupplierId?: number
+  relatedSupplierName?: string
+  department?: string
+  projectId?: number
+  projectName?: string
+  applicantId: number
+  applicantName: string
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  paidBy?: number
+  paidAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface FinanceProfitAnalysis {
+  period: string
+  startDate: string
+  endDate: string
+  overallProfit: {
+    totalRevenue: number
+    totalCost: number
+    grossProfit: number
+    grossMargin: number
+    operatingExpenses: number
+    operatingProfit: number
+    operatingMargin: number
+    netProfit: number
+    netMargin: number
+  }
+  revenueBreakdown: {
+    serviceRevenue: number
+    servicePercentage: number
+    productRevenue: number
+    productPercentage: number
+    otherRevenue: number
+    otherPercentage: number
+  }
+  costBreakdown: {
+    purchaseCost: number
+    purchasePercentage: number
+    laborCost: number
+    laborPercentage: number
+    logisticsCost: number
+    logisticsPercentage: number
+    rentCost: number
+    rentPercentage: number
+    marketingCost: number
+    marketingPercentage: number
+    otherCost: number
+    otherPercentage: number
+  }
+  trendData: {
+    date: string
+    revenue: number
+    cost: number
+    profit: number
+    margin: number
+  }[]
+  productProfitability: {
+    productId: number
+    productName: string
+    revenue: number
+    cost: number
+    profit: number
+    margin: number
+    salesCount: number
+  }[]
+}
+
+export interface FinanceExpense {
+  id: number
+  expenseNumber: string
+  expenseType: 'travel' | 'entertainment' | 'office' | 'training' | 'software' | 'other'
+  title: string
+  description?: string
+  amount: number
+  expenseDate: string
+  department?: string
+  employeeId: number
+  employeeName: string
+  status: 'draft' | 'submitted' | 'approved' | 'rejected' | 'paid'
+  paymentMethod: 'reimbursement' | 'direct_payment'
+  paymentStatus: 'unpaid' | 'paid'
+  paymentDate?: string
+  invoiceRequired: boolean
+  invoiceImages?: string[]
+  approvedBy?: number
+  approvedByName?: string
+  approvedAt?: string
+  rejectedBy?: number
+  rejectedByName?: string
+  rejectedAt?: string
+  rejectionReason?: string
+  paidBy?: number
+  paidAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface FinanceReport {
+  reportType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'
+  period: string
+  startDate: string
+  endDate: string
+  incomeStatement: {
+    revenue: number
+    costOfGoodsSold: number
+    grossProfit: number
+    operatingExpenses: {
+      salaries: number
+      rent: number
+      utilities: number
+      marketing: number
+      depreciation: number
+      other: number
+    }
+    operatingProfit: number
+    otherIncome: number
+    otherExpenses: number
+    profitBeforeTax: number
+    tax: number
+    netProfit: number
+  }
+  cashFlowStatement: {
+    operatingActivities: {
+      cashInflow: number
+      cashOutflow: number
+      netCashFlow: number
+    }
+    investingActivities: {
+      cashInflow: number
+      cashOutflow: number
+      netCashFlow: number
+    }
+    financingActivities: {
+      cashInflow: number
+      cashOutflow: number
+      netCashFlow: number
+    }
+    netIncrease: number
+    beginningCash: number
+    endingCash: number
+  }
+  balanceSheet: {
+    assets: {
+      currentAssets: {
+        cash: number
+        accountsReceivable: number
+        inventory: number
+        other: number
+      }
+      nonCurrentAssets: {
+        fixedAssets: number
+        intangibleAssets: number
+        other: number
+      }
+      totalAssets: number
+    }
+    liabilities: {
+      currentLiabilities: {
+        accountsPayable: number
+        shortTermDebt: number
+        other: number
+      }
+      nonCurrentLiabilities: {
+        longTermDebt: number
+        other: number
+      }
+      totalLiabilities: number
+    }
+    equity: {
+      paidInCapital: number
+      retainedEarnings: number
+      other: number
+      totalEquity: number
+    }
+    totalLiabilitiesAndEquity: number
+  }
+  keyMetrics: {
+    currentRatio: number
+    quickRatio: number
+    debtToEquityRatio: number
+    grossMargin: number
+    netMargin: number
+    roe: number
+    roa: number
+    inventoryTurnover: number
+    receivablesTurnover: number
+  }
+}
+
+export interface Invoice {
+  id: number
+  invoiceNumber: string
+  invoiceType: 'special_vat' | 'normal_vat' | 'normal' | 'electronic'
+  title: string
+  taxId: string
+  address?: string
+  phone?: string
+  bankName?: string
+  bankAccount?: string
+  amount: number
+  taxAmount: number
+  totalAmount: number
+  invoiceStatus: 'not_invoiced' | 'invoicing' | 'invoiced' | 'cancelled'
+  invoiceDate?: string
+  invoiceImages?: string[]
+  relatedOrderId?: number
+  relatedOrderNumber?: string
+  customerId: number
+  customerName: string
+  requestedBy: number
+  requestedByName: string
+  requestedAt: string
+  handledBy?: number
+  handledByName?: string
+  handledAt?: string
+  mailed: boolean
+  trackingNumber?: string
+  mailedAt?: string
+  receivedAt?: string
+  remarks?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface FinanceReconciliationQuery extends PaginationParams {
+  reconciliationNumber?: string
+  reconciliationType?: 'daily' | 'weekly' | 'monthly' | 'special'
+  status?: 'all' | 'pending' | 'in_progress' | 'completed' | 'discrepancy' | 'adjusted'
+  startDate?: string
+  endDate?: string
+}
+
+export interface FinanceCostQuery extends PaginationParams {
+  costNumber?: string
+  costType?: 'purchase' | 'logistics' | 'labor' | 'rent' | 'utilities' | 'marketing' | 'maintenance' | 'other'
+  category?: 'fixed' | 'variable' | 'direct' | 'indirect'
+  paymentStatus?: 'all' | 'unpaid' | 'partial' | 'paid'
+  startDate?: string
+  endDate?: string
+}
+
+export interface FinanceExpenseQuery extends PaginationParams {
+  expenseNumber?: string
+  expenseType?: 'travel' | 'entertainment' | 'office' | 'training' | 'software' | 'other'
+  status?: 'all' | 'draft' | 'submitted' | 'approved' | 'rejected' | 'paid'
+  employeeId?: number
+  startDate?: string
+  endDate?: string
+}
+
+export interface FinanceReportQuery {
+  reportType: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom'
+  startDate?: string
+  endDate?: string
+}
+
+export interface InvoiceQuery extends PaginationParams {
+  invoiceNumber?: string
+  invoiceType?: 'special_vat' | 'normal_vat' | 'normal' | 'electronic'
+  invoiceStatus?: 'all' | 'not_invoiced' | 'invoicing' | 'invoiced' | 'cancelled'
+  startDate?: string
+  endDate?: string
+}
+
+export const getReconciliationList = (params: FinanceReconciliationQuery) => {
+  return request.get<FinanceReconciliation[]>('/api/merchant/erp/finance/reconciliations', { params })
+}
+
+export const getCostList = (params: FinanceCostQuery) => {
+  return request.get<FinanceCost[]>('/api/merchant/erp/finance/costs', { params })
+}
+
+export const getProfitAnalysis = (params: { period?: string; startDate?: string; endDate?: string }) => {
+  return request.get<FinanceProfitAnalysis>('/api/merchant/erp/finance/profit-analysis', { params })
+}
+
+export const getExpenseList = (params: FinanceExpenseQuery) => {
+  return request.get<FinanceExpense[]>('/api/merchant/erp/finance/expenses', { params })
+}
+
+export const getFinanceReports = (params: FinanceReportQuery) => {
+  return request.get<FinanceReport>('/api/merchant/erp/finance/reports', { params })
+}
+
+export const getInvoiceList = (params: InvoiceQuery) => {
+  return request.get<Invoice[]>('/api/merchant/erp/finance/invoices', { params })
 }

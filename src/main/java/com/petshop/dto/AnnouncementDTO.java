@@ -15,5 +15,6 @@ public class AnnouncementDTO {
     private String title;
     private String content;
     private String status;
+    private Boolean isPinned;
     private LocalDateTime publishTime;
 }

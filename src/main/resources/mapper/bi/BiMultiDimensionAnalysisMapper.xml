@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.bi.BiMultiDimensionAnalysisMapper">
+
+    <resultMap id="multiDimensionMap" type="java.util.HashMap">
+        <result column="dimension_value" property="dimensionValue"/>
+        <result column="metric_value" property="metricValue"/>
+        <result column="period" property="period"/>
+    </resultMap>
+
+    <select id="analyzeByTimeDimension" resultMap="multiDimensionMap">
+        SELECT 
+            <choose>
+                <when test="dimension == 'month'">
+                    DATE_FORMAT(created_at, '%Y-%m') as dimension_value
+                </when>
+                <when test="dimension == 'week'">
+                    DATE_FORMAT(created_at, '%Y-%u') as dimension_value
+                </when>
+                <when test="dimension == 'hour'">
+                    HOUR(created_at) as dimension_value
+                </when>
+                <otherwise>
+                    DATE_FORMAT(created_at, '%Y-%m-%d') as dimension_value
+                </otherwise>
+            </choose>,
+            <choose>
+                <when test="metrics != null and metrics.contains('sales')">
+                    COALESCE(SUM(total_price), 0) as sales_amount,
+                </when>
+            </choose>
+            <choose>
+                <when test="metrics != null and metrics.contains('orders')">
+                    COUNT(*) as order_count,
+                </when>
+            </choose>
+            <choose>
+                <when test="metrics != null and metrics.contains('users')">
+                    COUNT(DISTINCT user_id) as user_count
+                </when>
+            </choose>
+        FROM (
+            SELECT user_id, total_price, created_at FROM product_order WHERE status = 'completed'
+            UNION ALL
+            SELECT user_id, total_price, appointment_time as created_at FROM appointment WHERE status = 'completed'
+        ) combined_data
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND created_at &lt;= #{endDate}
+        </if>
+        GROUP BY 
+            <choose>
+                <when test="dimension == 'month'">
+                    DATE_FORMAT(created_at, '%Y-%m')
+                </when>
+                <when test="dimension == 'week'">
+                    DATE_FORMAT(created_at, '%Y-%u')
+                </when>
+                <when test="dimension == 'hour'">
+                    HOUR(created_at)
+                </when>
+                <otherwise>
+                    DATE_FORMAT(created_at, '%Y-%m-%d')
+                </otherwise>
+            </choose>
+        ORDER BY dimension_value
+    </select>
+
+    <select id="analyzeByRegionDimension" resultMap="multiDimensionMap">
+        SELECT 
+            u.province as region_name,
+            COUNT(DISTINCT u.id) as user_count,
+            COALESCE(SUM(po.total_price), 0) as sales_amount,
+            COUNT(DISTINCT po.id) as order_count,
+            COALESCE(AVG(po.total_price), 0) as average_order_value
+        FROM user u
+        LEFT JOIN product_order po ON u.id = po.user_id AND po.status = 'completed'
+        WHERE u.province IS NOT NULL
+        GROUP BY u.province
+        ORDER BY sales_amount DESC
+    </select>
+
+    <select id="analyzeByCategoryDimension" resultMap="multiDimensionMap">
+        SELECT 
+            p.category as category_name,
+            COUNT(DISTINCT p.id) as product_count,
+            COALESCE(SUM(oi.quantity * oi.price), 0) as sales_amount,
+            COALESCE(SUM(oi.quantity), 0) as sales_count,
+            COUNT(DISTINCT oi.order_id) as order_count
+        FROM product p
+        LEFT JOIN product_order_item oi ON p.id = oi.product_id
+        LEFT JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+        <if test="categoryType != null and categoryType != '' and categoryType != 'all'">
+            WHERE p.category = #{categoryType}
+        </if>
+        GROUP BY p.category
+        ORDER BY sales_amount DESC
+    </select>
+
+    <select id="analyzeByUserDimension" resultMap="multiDimensionMap">
+        SELECT 
+            CASE 
+                WHEN u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY) THEN 'new_user'
+                WHEN u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 90 DAY) THEN 'recent_user'
+                ELSE 'legacy_user'
+            END as user_type,
+            COUNT(DISTINCT u.id) as user_count,
+            COALESCE(SUM(po.total_price), 0) as total_value,
+            COUNT(DISTINCT po.id) as order_count,
+            COALESCE(AVG(po.total_price), 0) as average_order_value,
+            COUNT(DISTINCT CASE WHEN po.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY) THEN po.id END) as recent_orders
+        FROM user u
+        LEFT JOIN product_order po ON u.id = po.user_id AND po.status = 'completed'
+        <if test="userType != null and userType != '' and userType != 'all'">
+            <choose>
+                <when test="userType == 'new'">
+                    WHERE u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                </when>
+                <when test="userType == 'recent'">
+                    WHERE u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 90 DAY) 
+                    AND u.created_at &lt; DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                </when>
+                <when test="userType == 'legacy'">
+                    WHERE u.created_at &lt; DATE_SUB(CURDATE(), INTERVAL 90 DAY)
+                </when>
+            </choose>
+        </if>
+        GROUP BY 
+            CASE 
+                WHEN u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 30 DAY) THEN 'new_user'
+                WHEN u.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL 90 DAY) THEN 'recent_user'
+                ELSE 'legacy_user'
+            END
+    </select>
+
+    <select id="customDimensionAnalysis" resultMap="multiDimensionMap">
+        SELECT 
+            <choose>
+                <when test="dimensions != null and dimensions.contains('time')">
+                    DATE_FORMAT(o.created_at, '%Y-%m-%d') as time_dimension,
+                </when>
+            </choose>
+            <choose>
+                <when test="dimensions != null and dimensions.contains('category')">
+                    p.category as category_dimension,
+                </when>
+            </choose>
+            <choose>
+                <when test="dimensions != null and dimensions.contains('merchant')">
+                    m.name as merchant_dimension,
+                </when>
+            </choose>
+            <choose>
+                <when test="metrics != null and metrics.contains('sales')">
+                    COALESCE(SUM(oi.quantity * oi.price), 0) as sales_amount,
+                </when>
+            </choose>
+            <choose>
+                <when test="metrics != null and metrics.contains('orders')">
+                    COUNT(DISTINCT o.id) as order_count,
+                </when>
+            </choose>
+            <choose>
+                <when test="metrics != null and metrics.contains('users')">
+                    COUNT(DISTINCT o.user_id) as user_count
+                </when>
+            </choose>
+        FROM product_order o
+        INNER JOIN product_order_item oi ON o.id = oi.order_id
+        INNER JOIN product p ON oi.product_id = p.id
+        INNER JOIN merchant m ON p.merchant_id = m.id
+        WHERE o.status = 'completed'
+        <if test="filters != null and filters.size() > 0">
+            <if test="filters.containsKey('startDate')">
+                AND DATE(o.created_at) &gt;= #{filters.startDate}
+            </if>
+            <if test="filters.containsKey('endDate')">
+                AND DATE(o.created_at) &lt;= #{filters.endDate}
+            </if>
+            <if test="filters.containsKey('merchantId')">
+                AND m.id = #{filters.merchantId}
+            </if>
+            <if test="filters.containsKey('categoryId')">
+                AND p.category = #{filters.categoryId}
+            </if>
+        </if>
+        GROUP BY 
+            <choose>
+                <when test="dimensions != null and dimensions.contains('time')">
+                    DATE_FORMAT(o.created_at, '%Y-%m-%d'),
+                </when>
+            </choose>
+            <choose>
+                <when test="dimensions != null and dimensions.contains('category')">
+                    p.category,
+                </when>
+            </choose>
+            <choose>
+                <when test="dimensions != null and dimensions.contains('merchant')">
+                    m.name
+                </when>
+            </choose>
+        ORDER BY sales_amount DESC
+    </select>
+
+    <select id="drillDown" resultMap="multiDimensionMap">
+        <choose>
+            <when test="dimension == 'category'">
+                SELECT 
+                    p.id as drill_down_value,
+                    p.name as product_name,
+                    COALESCE(SUM(oi.quantity * oi.price), 0) as sales_amount,
+                    COALESCE(SUM(oi.quantity), 0) as sales_count,
+                    COUNT(DISTINCT o.id) as order_count
+                FROM product p
+                INNER JOIN product_order_item oi ON p.id = oi.product_id
+                INNER JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+                WHERE p.category = #{value}
+                GROUP BY p.id, p.name
+                ORDER BY sales_amount DESC
+            </when>
+            <when test="dimension == 'merchant'">
+                SELECT 
+                    p.id as drill_down_value,
+                    p.name as product_name,
+                    COALESCE(SUM(oi.quantity * oi.price), 0) as sales_amount,
+                    COALESCE(SUM(oi.quantity), 0) as sales_count
+                FROM product p
+                INNER JOIN product_order_item oi ON p.id = oi.product_id
+                INNER JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+                WHERE p.merchant_id = #{value}
+                GROUP BY p.id, p.name
+                ORDER BY sales_amount DESC
+            </when>
+            <when test="dimension == 'date'">
+                SELECT 
+                    HOUR(o.created_at) as drill_down_value,
+                    COALESCE(SUM(oi.quantity * oi.price), 0) as sales_amount,
+                    COUNT(DISTINCT o.id) as order_count
+                FROM product_order o
+                INNER JOIN product_order_item oi ON o.id = oi.order_id
+                WHERE DATE(o.created_at) = #{value} AND o.status = 'completed'
+                GROUP BY HOUR(o.created_at)
+                ORDER BY drill_down_value
+            </when>
+        </choose>
+    </select>
+
+</mapper>

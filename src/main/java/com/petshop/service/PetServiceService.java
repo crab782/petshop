@@ -73,6 +73,22 @@ public class PetServiceService {
         }
         return count;
     }
+
+    /**
+     * 批量上架服务
+     */
+    @Transactional
+    public int batchOnShelf(List<Integer> ids, Integer merchantId) {
+        return batchUpdateStatus(ids, "enabled", merchantId);
+    }
+
+    /**
+     * 批量下架服务
+     */
+    @Transactional
+    public int batchOffShelf(List<Integer> ids, Integer merchantId) {
+        return batchUpdateStatus(ids, "disabled", merchantId);
+    }
     
     public List<PetService> findByType(String type) {
         if (type == null || type.isEmpty()) {

@@ -145,23 +145,23 @@
   - [ ] 实现处罚管理
 
 ### 数据风控模块
-- [ ] **Task 21: 数据访问监控**
-  - [ ] 创建 src/views/admin/risk/data/access-monitor/index.vue
-  - [ ] 实现数据访问日志
-  - [ ] 实现异常访问检测
-  - [ ] 实现访问趋势图表
+- [x] **Task 21: 数据访问监控**
+  - [x] 创建 src/views/admin/risk/data/access-monitor/index.vue
+  - [x] 实现数据访问日志
+  - [x] 实现异常访问检测
+  - [x] 实现访问趋势图表
 
-- [ ] **Task 22: 数据异常检测**
-  - [ ] 创建 src/views/admin/risk/data/anomaly-detection/index.vue
-  - [ ] 实现数据异常列表
-  - [ ] 实现异常数据分析
-  - [ ] 实现异常处理流程
+- [x] **Task 22: 数据异常检测**
+  - [x] 创建 src/views/admin/risk/data/anomaly-detection/index.vue
+  - [x] 实现数据异常列表
+  - [x] 实现异常数据分析
+  - [x] 实现异常处理流程
 
-- [ ] **Task 23: 数据合规管控**
-  - [ ] 创建 src/views/admin/risk/data/compliance/index.vue
-  - [ ] 实现合规检查列表
-  - [ ] 实现敏感数据加密检查
-  - [ ] 实现数据导出审计
+- [x] **Task 23: 数据合规管控**
+  - [x] 创建 src/views/admin/risk/data/compliance/index.vue
+  - [x] 实现合规检查列表
+  - [x] 实现敏感数据加密检查
+  - [x] 实现数据导出审计
 
 ### 安全风控模块
 - [ ] **Task 24: 账号安全监控**

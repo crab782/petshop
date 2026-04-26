@@ -1,0 +1,454 @@
+# =============================================================================
+# 安全扫描参数优化配置
+# 优化 OWASP ZAP 和 SonarQube 的扫描性能
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# OWASP ZAP 性能优化
+# -----------------------------------------------------------------------------
+
+[zap.performance]
+# 扫描线程数（根据服务器性能调整）
+# 开发环境：2-5
+# 测试环境：5-10
+# 生产环境：10-20
+scan_threads = 5
+
+# 每个主机的最大连接数
+max_connections_per_host = 10
+
+# 请求延迟（毫秒），避免 DDOS 效应
+# 开发环境：0-100
+# 测试环境：100-500
+# 生产环境：500-1000
+request_delay_ms = 100
+
+# 连接超时时间（秒）
+connection_timeout_secs = 30
+
+# 读取超时时间（秒）
+read_timeout_secs = 60
+
+# 扫描超时时间（秒）
+# 完整扫描：3600-7200
+# 快速扫描：600-1800
+scan_timeout_secs = 3600
+
+# 重试次数
+retry_count = 3
+
+# 重试间隔（秒）
+retry_interval_secs = 30
+
+# 内存限制（MB）
+memory_limit_mb = 2048
+
+# CPU 使用限制（%）
+cpu_limit_percent = 50
+
+[zap.spider]
+# 爬虫最大深度
+max_depth = 10
+
+# 爬虫最大时间（分钟）
+max_duration_mins = 30
+
+# 最大爬取条目数
+max_entries = 500
+
+# 爬取线程数
+thread_count = 5
+
+# 启用 AJAX 爬取
+ajax_enabled = true
+
+# 解析 robots.txt
+parse_robots_txt = true
+
+# 解析 sitemap.xml
+parse_sitemap = true
+
+# 处理 cookies
+handle_cookies = true
+
+[zap.active_scan]
+# 扫描器强度（LOW/MEDIUM/HIGH）
+strength = "MEDIUM"
+
+# 警报阈值（LOW/MEDIUM/HIGH）
+alert_threshold = "MEDIUM"
+
+# 最大规则数
+max_rules = 50
+
+# 最大每条规则的时间（秒）
+max_time_per_rule_secs = 60
+
+# 启用注入类扫描器
+inject_scanners = true
+
+# 启用 XSS 扫描器
+xss_scanners = true
+
+# 启用路径遍历扫描器
+path_traversal_scanners = true
+
+# 启用 SQL 注入扫描器
+sql_injection_scanners = true
+
+# 启用命令注入扫描器
+command_injection_scanners = true
+
+# 启用 CSRF 扫描器
+csrf_scanners = true
+
+[zap.passive_scan]
+# 启用被动扫描
+enabled = true
+
+# 每条规则的最大警报数
+max_alerts_per_rule = 10
+
+# 扫描所有响应
+scan_all_responses = true
+
+# 最大响应体大小（字节）
+max_response_size_bytes = 1048576
+
+# 忽略某些内容类型
+ignore_content_types = [
+    "image/*",
+    "audio/*",
+    "video/*",
+    "application/pdf",
+    "application/zip"
+]
+
+# -----------------------------------------------------------------------------
+# SonarQube 性能优化
+# -----------------------------------------------------------------------------
+
+[sonarqube.performance]
+# 扫描线程数
+thread_count = 4
+
+# 批量大小
+batch_size = 50
+
+# 扫描超时时间（秒）
+timeout_secs = 3600
+
+# JVM 内存设置（MB）
+jvm_xms = 512
+jvm_xmx = 2048
+
+# 跳过某些分析器（提升速度）
+skip_scm = false
+skip_sensors = false
+
+# 增量分析（仅企业版）
+incremental_analysis = false
+
+# 分支分析（仅企业版）
+branch_analysis = false
+
+[sonarqube.java]
+# Java 源代码版本
+source_version = 17
+
+# 启用预览模式
+enable_preview = false
+
+# 跳过编译检查
+skip_compilation_check = false
+
+# 字节码目录
+binaries_dir = "target/classes"
+
+# 库目录
+libraries_dir = "target/dependency"
+
+# 分析模式（PUBLISH/INCREMENTAL/ISSUES）
+analysis_mode = "PUBLISH"
+
+[sonarqube.javascript]
+# JavaScript 文件后缀
+file_suffixes = [".js", ".jsx"]
+
+# TypeScript 文件后缀
+typescript_suffixes = [".ts", ".tsx"]
+
+# 启用 ESLint 集成
+eslint_enabled = true
+
+# 启用 TSLint 集成
+tslint_enabled = false
+
+# 最大文件行数
+max_lines_per_file = 1000
+
+# 最大函数行数
+max_lines_per_function = 50
+
+[sonarqube.coverage]
+# 启用覆盖率分析
+enabled = true
+
+# 覆盖率报告格式
+report_format = "lcov"
+
+# Java 覆盖率报告路径
+java_report_path = "target/site/jacoco/jacoco.xml"
+
+# JavaScript 覆盖率报告路径
+javascript_report_path = "coverage/lcov.info"
+
+# 覆盖率排除
+exclusions = [
+    "**/entity/**",
+    "**/dto/**",
+    "**/config/**",
+    "**/exception/**",
+    "**/test/**"
+]
+
+# 最低覆盖率要求（%）
+minimum_coverage = 80
+
+[sonarqube.duplications]
+# 启用重复代码检测
+enabled = true
+
+# 最小重复行数
+minimum_lines = 100
+
+# 最小重复 token 数
+minimum_tokens = 50
+
+# 重复率阈值（%）
+threshold_percent = 3
+
+# 排除的目录
+exclusions = [
+    "**/generated/**",
+    "**/entity/**",
+    "**/dto/**"
+]
+
+[sonarqube.complexity]
+# 启用复杂度分析
+enabled = true
+
+# 方法最大圈复杂度
+max_method_complexity = 10
+
+# 类最大圈复杂度
+max_class_complexity = 50
+
+# 文件最大圈复杂度
+max_file_complexity = 100
+
+# 平均方法行数
+average_method_lines = 20
+
+# 最大方法行数
+max_method_lines = 50
+
+# -----------------------------------------------------------------------------
+# 网络和代理配置
+# -----------------------------------------------------------------------------
+
+[network]
+# 启用 HTTP 代理
+proxy_enabled = false
+
+# 代理主机
+proxy_host = "localhost"
+
+# 代理端口
+proxy_port = 8080
+
+# 代理用户名（如需要）
+proxy_username = ""
+
+# 代理密码（如需要）
+proxy_password = ""
+
+# 跳过 SSL 证书验证（仅开发环境）
+skip_ssl_verification = true
+
+# 允许的域名白名单
+allowed_domains = [
+    "localhost",
+    "127.0.0.1",
+    "*.petshop.com"
+]
+
+# -----------------------------------------------------------------------------
+# 认证和会话配置
+# -----------------------------------------------------------------------------
+
+[authentication]
+# 认证类型（NONE/BASIC/FORM/JSON/OAUTH2）
+type = "FORM"
+
+# 登录 URL
+login_url = "http://localhost:8080/api/auth/login"
+
+# 登录请求方法
+login_method = "POST"
+
+# 登录请求内容类型
+login_content_type = "application/json"
+
+# 登录请求数据模板
+login_request_template = '''
+{
+    "phone": "{{username}}",
+    "password": "{{password}}"
+}
+'''
+
+# 登录成功指示器
+logged_in_indicator = '"token":'
+
+# 登录失败指示器
+logged_out_indicator = '"code":401'
+
+# 会话管理类型
+session_management = "COOKIE"
+
+# Cookie 名称
+cookie_name = "Authorization"
+
+# Cookie 前缀
+cookie_prefix = "Bearer "
+
+# 自动刷新令牌
+auto_refresh_token = true
+
+# 令牌有效期（秒）
+token_expiry_secs = 7200
+
+# -----------------------------------------------------------------------------
+# 日志和调试配置
+# -----------------------------------------------------------------------------
+
+[logging]
+# 日志级别（DEBUG/INFO/WARN/ERROR）
+level = "INFO"
+
+# 日志文件路径
+file_path = "logs/security-scan.log"
+
+# 日志文件大小限制（MB）
+max_file_size_mb = 50
+
+# 日志文件保留数量
+max_backup_count = 5
+
+# 启用控制台输出
+console_output = true
+
+# 启用详细模式
+verbose = false
+
+# 调试模式
+debug = false
+
+# -----------------------------------------------------------------------------
+# 报告和通知配置
+# -----------------------------------------------------------------------------
+
+[reporting]
+# 报告格式
+formats = ["html", "pdf", "json", "xml"]
+
+# 报告目录
+output_dir = "./reports/security"
+
+# 报告文件名模板
+filename_template = "security-report-{timestamp}"
+
+# 时间戳格式
+timestamp_format = "%Y%m%d_%H%M%S"
+
+# 包含详细信息
+include_details = true
+
+# 包含请求/响应
+include_request_response = true
+
+# 包含证据截图
+include_evidence = true
+
+# 包含修复建议
+include_recommendations = true
+
+[notification]
+# 启用邮件通知
+email_enabled = true
+
+# 启用 Webhook 通知
+webhook_enabled = false
+
+# 通知触发条件
+notify_on_high = true
+notify_on_medium = true
+notify_on_low = false
+notify_on_info = false
+notify_on_scan_complete = true
+notify_on_quality_gate_fail = true
+
+# 邮件接收者
+email_recipients = [
+    "security-team@petshop.com",
+    "dev-team@petshop.com"
+]
+
+# Webhook URL
+webhook_url = ""
+
+# Webhook 事件
+webhook_events = [
+    "scan_completed",
+    "high_vulnerability_found",
+    "quality_gate_failed"
+]
+
+# -----------------------------------------------------------------------------
+# 环境和部署配置
+# -----------------------------------------------------------------------------
+
+[environment]
+# 环境类型（development/test/production）
+type = "development"
+
+# 是否为主环境
+is_production = false
+
+# 数据保留天数
+data_retention_days = 365
+
+# 启用自动清理
+auto_cleanup = true
+
+# 清理阈值（%）
+cleanup_threshold = 90
+
+# Docker 资源配置
+[docker]
+# CPU 限制
+cpu_limit = "2.0"
+
+# 内存限制
+memory_limit = "4G"
+
+# 存储限制
+storage_limit = "10G"
+
+# 网络模式
+network_mode = "bridge"
+
+# 重启策略
+restart_policy = "unless-stopped"

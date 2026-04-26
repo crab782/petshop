@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.bi.BiProductAnalysisMapper">
+
+    <resultMap id="productAnalysisMap" type="java.util.HashMap">
+        <result column="period" property="period"/>
+        <result column="sales_amount" property="salesAmount"/>
+        <result column="sales_count" property="salesCount"/>
+        <result column="profit" property="profit"/>
+    </resultMap>
+
+    <select id="getSalesTrendAnalysis" resultMap="productAnalysisMap">
+        SELECT 
+            <choose>
+                <when test="period == 'month'">
+                    DATE_FORMAT(oi.created_at, '%Y-%m') as period
+                </when>
+                <when test="period == 'week'">
+                    DATE_FORMAT(oi.created_at, '%Y-%u') as period
+                </when>
+                <otherwise>
+                    DATE_FORMAT(oi.created_at, '%Y-%m-%d') as period
+                </otherwise>
+            </choose>,
+            COALESCE(SUM(oi.quantity * oi.price), 0) as salesAmount,
+            COALESCE(SUM(oi.quantity), 0) as salesCount,
+            COUNT(DISTINCT oi.order_id) as orderCount
+        FROM product_order_item oi
+        INNER JOIN product_order o ON oi.order_id = o.id
+        WHERE oi.product_id = #{productId}
+        AND o.status = 'completed'
+        <if test="startDate != null and startDate != ''">
+            AND DATE(o.created_at) &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(o.created_at) &lt;= #{endDate}
+        </if>
+        GROUP BY 
+            <choose>
+                <when test="period == 'month'">
+                    DATE_FORMAT(oi.created_at, '%Y-%m')
+                </when>
+                <when test="period == 'week'">
+                    DATE_FORMAT(oi.created_at, '%Y-%u')
+                </when>
+                <otherwise>
+                    DATE_FORMAT(oi.created_at, '%Y-%m-%d')
+                </otherwise>
+            </choose>
+        ORDER BY period
+    </select>
+
+    <select id="getInventoryTurnoverAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            COALESCE(SUM(oi.quantity * oi.price), 0) as salesValue,
+            COALESCE(SUM(p.stock * p.price), 0) as inventoryValue,
+            CASE 
+                WHEN COALESCE(SUM(p.stock * p.price), 0) = 0 THEN 0
+                ELSE COALESCE(SUM(oi.quantity * oi.price), 0) / SUM(p.stock * p.price)
+            END as turnoverRate,
+            CASE 
+                WHEN COALESCE(SUM(oi.quantity * oi.price), 0) = 0 THEN 0
+                ELSE 365 / (COALESCE(SUM(oi.quantity * oi.price), 0) / SUM(p.stock * p.price))
+            END as turnoverDays
+        FROM product p
+        LEFT JOIN product_order_item oi ON p.id = oi.product_id
+        LEFT JOIN product_order o ON oi.order_id = o.id 
+            AND o.status = 'completed'
+            <if test="startDate != null and startDate != ''">
+                AND DATE(o.created_at) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(o.created_at) &lt;= #{endDate}
+            </if>
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND DATE(p.created_at) &lt;= #{endDate}
+        </if>
+    </select>
+
+    <select id="getProfitAnalysis" resultType="java.util.HashMap">
+        SELECT 
+            p.id as productId,
+            p.name as productName,
+            COALESCE(SUM(oi.quantity * oi.price), 0) as totalRevenue,
+            COALESCE(SUM(oi.quantity * p.price * 0.6), 0) as totalCost,
+            COALESCE(SUM(oi.quantity * oi.price), 0) - COALESCE(SUM(oi.quantity * p.price * 0.6), 0) as grossProfit,
+            CASE 
+                WHEN COALESCE(SUM(oi.quantity * oi.price), 0) = 0 THEN 0
+                ELSE (COALESCE(SUM(oi.quantity * oi.price), 0) - COALESCE(SUM(oi.quantity * p.price * 0.6), 0)) 
+                     / SUM(oi.quantity * oi.price) * 100
+            END as profitMargin
+        FROM product p
+        LEFT JOIN product_order_item oi ON p.id = oi.product_id
+        LEFT JOIN product_order o ON oi.order_id = o.id 
+            AND o.status = 'completed'
+            <if test="startDate != null and startDate != ''">
+                AND DATE(o.created_at) &gt;= #{startDate}
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND DATE(o.created_at) &lt;= #{endDate}
+            </if>
+        WHERE p.id = #{productId}
+        GROUP BY p.id, p.name
+    </select>
+
+    <select id="getAbcClassification" resultType="java.util.HashMap">
+        SELECT 
+            p.id as productId,
+            p.name as productName,
+            p.category as category,
+            COALESCE(SUM(oi.quantity * oi.price), 0) as salesAmount,
+            COALESCE(SUM(oi.quantity), 0) as salesCount,
+            CASE 
+                WHEN COALESCE(SUM(oi.quantity * oi.price), 0) &gt;= (
+                    SELECT PERCENTILE_CONT(0.8) WITHIN GROUP (ORDER BY sales_total)
+                    FROM (SELECT SUM(oi2.quantity * oi2.price) as sales_total 
+                          FROM product_order_item oi2 
+                          INNER JOIN product_order o2 ON oi2.order_id = o2.id 
+                          WHERE o2.status = 'completed'
+                          GROUP BY oi2.product_id) as sales_data
+                ) THEN 'A'
+                WHEN COALESCE(SUM(oi.quantity * oi.price), 0) &gt;= (
+                    SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY sales_total)
+                    FROM (SELECT SUM(oi2.quantity * oi2.price) as sales_total 
+                          FROM product_order_item oi2 
+                          INNER JOIN product_order o2 ON oi2.order_id = o2.id 
+                          WHERE o2.status = 'completed'
+                          GROUP BY oi2.product_id) as sales_data
+                ) THEN 'B'
+                ELSE 'C'
+            END as abcClass
+        FROM product p
+        LEFT JOIN product_order_item oi ON p.id = oi.product_id
+        LEFT JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+        <if test="category != null and category != '' and category != 'all'">
+            WHERE p.category = #{category}
+        </if>
+        GROUP BY p.id, p.name, p.category
+        ORDER BY salesAmount DESC
+    </select>
+
+    <select id="getHotSellingProducts" resultType="java.util.HashMap">
+        SELECT 
+            p.id as productId,
+            p.name as productName,
+            p.image as productImage,
+            p.price as price,
+            m.id as merchantId,
+            m.name as merchantName,
+            COALESCE(SUM(oi.quantity), 0) as totalSales,
+            COALESCE(SUM(oi.quantity * oi.price), 0) as totalRevenue,
+            COUNT(DISTINCT o.id) as orderCount
+        FROM product p
+        INNER JOIN product_order_item oi ON p.id = oi.product_id
+        INNER JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+        INNER JOIN merchant m ON p.merchant_id = m.id
+        WHERE p.status = 1
+        GROUP BY p.id, p.name, p.image, p.price, m.id, m.name
+        ORDER BY totalSales DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getSlowMovingProducts" resultType="java.util.HashMap">
+        SELECT 
+            p.id as productId,
+            p.name as productName,
+            p.image as productImage,
+            p.price as price,
+            p.stock as currentStock,
+            m.id as merchantId,
+            m.name as merchantName,
+            COALESCE(SUM(oi.quantity), 0) as totalSales,
+            DATEDIFF(CURDATE(), MAX(o.created_at)) as daysSinceLastSale,
+            p.stock * p.price as inventoryValue
+        FROM product p
+        LEFT JOIN product_order_item oi ON p.id = oi.product_id
+        LEFT JOIN product_order o ON oi.order_id = o.id AND o.status = 'completed'
+        INNER JOIN merchant m ON p.merchant_id = m.id
+        WHERE p.status = 1
+        GROUP BY p.id, p.name, p.image, p.price, p.stock, m.id, m.name
+        HAVING totalSales &lt; 10 OR daysSinceLastSale &gt; 30
+        ORDER BY totalSales ASC, daysSinceLastSale DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

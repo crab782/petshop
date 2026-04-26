@@ -106,9 +106,7 @@ public class ShopQualificationServiceImpl extends ServiceImpl<ShopQualificationM
             return ApiResponse.error("店铺资质记录不存在");
         }
         
-        shopQualification.setStatus(approved ? 1 : 2);
-        shopQualification.setAuditReason(reason);
-        shopQualification.setAuditTime(LocalDateTime.now());
+        shopQualification.setStatus(approved ? 1 : 0);
         shopQualification.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(shopQualification);
@@ -118,11 +116,11 @@ public class ShopQualificationServiceImpl extends ServiceImpl<ShopQualificationM
 
     @Override
     public ApiResponse<List<ShopQualification>> getExpiringQualifications(Integer days) {
-        LocalDate expiryDate = LocalDate.now().plusDays(days);
+        LocalDateTime expiryDate = LocalDateTime.now().plusDays(days);
         LambdaQueryWrapper<ShopQualification> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ShopQualification::getStatus, 1)
-                .le(ShopQualification::getExpiryDate, expiryDate)
-                .orderByAsc(ShopQualification::getExpiryDate);
+                .le(ShopQualification::getValidTo, expiryDate)
+                .orderByAsc(ShopQualification::getValidTo);
         List<ShopQualification> list = this.list(wrapper);
         return ApiResponse.success(list);
     }

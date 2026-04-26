@@ -3,7 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElTable, ElTableColumn, ElImage, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption, ElInputNumber, ElTag } from 'element-plus'
 import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
-import { getMerchantServices, deleteService, batchUpdateServiceStatus, type MerchantService } from '@/api/merchant'
+import { getMerchantServices, deleteService, batchUpdateServiceStatus, batchOnShelfServices, batchOffShelfServices, type MerchantService } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
@@ -147,6 +147,11 @@ const handleAdd = () => {
 // 跳转到编辑服务页面
 const handleEdit = (row: MerchantService) => {
   router.push(`/merchant/service-edit?id=${row.id}`)
+}
+
+// 跳转到定价策略页面
+const handlePricing = (row: MerchantService) => {
+  router.push(`/merchant/service-pricing?id=${row.id}`)
 }
 
 // 删除服务
@@ -392,8 +397,8 @@ onMounted(() => {
 
     <!-- 批量操作 -->
     <div class="batch-actions">
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchEnable">批量启用</el-button>
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchDisable">批量禁用</el-button>
+      <el-button :disabled="selectedRows.length === 0" @click="handleBatchEnable">批量上架</el-button>
+      <el-button :disabled="selectedRows.length === 0" @click="handleBatchDisable">批量下架</el-button>
       <el-button type="danger" :disabled="selectedRows.length === 0" @click="handleBatchDelete">批量删除</el-button>
       <span v-if="selectedRows.length > 0" class="selected-count">已选择 {{ selectedRows.length }} 项</span>
     </div>
@@ -462,9 +467,10 @@ onMounted(() => {
           {{ formatDate(row.createdAt) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="150" fixed="right">
+      <el-table-column label="操作" width="250" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">编辑</el-button>
+          <el-button type="warning" link @click="handlePricing(row)">定价</el-button>
           <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>

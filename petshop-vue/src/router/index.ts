@@ -3,8 +3,12 @@ import OARoutes from './modules/oa'
 import CRMRoutes from './modules/crm'
 import ERPRoutes from './modules/erp'
 import PMSRoutes from './modules/pms'
+import HISRoutes from './modules/his'
 import AdminOARoutes from './modules/admin-oa'
 import AdminCRMRoutes from './modules/admin-crm'
+import BIRoutes from './modules/bi'
+import RiskRoutes from './modules/risk'
+import ComplianceRoutes from './modules/compliance'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -481,6 +485,8 @@ const router = createRouter({
           component: () => import('../views/merchant/schedule/edit.vue'),
           meta: { title: '编辑排班' },
         },
+        // HIS 系统路由
+        ...HISRoutes.children,
         // ERP 系统路由
         ...ERPRoutes.children,
         // CRM 系统路由
@@ -651,7 +657,9 @@ const router = createRouter({
           children: CRMRoutes[0].children,
         },
         // PMS 系统路由
-        ...PmsRoutes.children,
+        ...PMSRoutes.children,
+        // 风控系统路由
+        ...RiskRoutes.children,
         {
           path: 'category-config',
           name: 'admin-category-config',
@@ -680,6 +688,142 @@ const router = createRouter({
         ...AdminOARoutes.children,
         // CRM 用户管理路由
         ...AdminCRMRoutes.children,
+        // BI 商业智能路由
+        BIRoutes,
+        // 平台信息管理
+        {
+          path: 'platform/info',
+          name: 'platform-info',
+          component: () => import('../views/admin/platform-info/index.vue'),
+          meta: { title: '平台信息管理' },
+        },
+        // 数据统计路由
+        {
+          path: 'data-statistics',
+          name: 'data-statistics',
+          redirect: '/admin/data-statistics',
+          meta: { title: '数据统计' },
+          children: [
+            {
+              path: '',
+              name: 'data-statistics-home',
+              component: () => import('../views/admin/data-statistics/index.vue'),
+              meta: { title: '数据统计' },
+            },
+            {
+              path: 'revenue',
+              name: 'data-statistics-revenue',
+              component: () => import('../views/admin/data-statistics/revenue.vue'),
+              meta: { title: '营收统计' },
+            },
+            {
+              path: 'orders',
+              name: 'data-statistics-orders',
+              component: () => import('../views/admin/data-statistics/orders.vue'),
+              meta: { title: '订单统计' },
+            },
+            {
+              path: 'users',
+              name: 'data-statistics-users',
+              component: () => import('../views/admin/data-statistics/users.vue'),
+              meta: { title: '用户统计' },
+            },
+            {
+              path: 'shops',
+              name: 'data-statistics-shops',
+              component: () => import('../views/admin/data-statistics/shops.vue'),
+              meta: { title: '店铺统计' },
+            },
+            {
+              path: 'products',
+              name: 'data-statistics-products',
+              component: () => import('../views/admin/data-statistics/products.vue'),
+              meta: { title: '商品统计' },
+            },
+            {
+              path: 'warning',
+              name: 'data-statistics-warning',
+              component: () => import('../views/admin/data-statistics/warning.vue'),
+              meta: { title: '数据预警' },
+            },
+          ],
+        },
+        {
+          path: 'platform/announcement',
+          name: 'platform-announcement',
+          component: () => import('../views/admin/platform-announcement/index.vue'),
+          meta: { title: '平台公告管理' },
+        },
+        {
+          path: 'platform/rule',
+          name: 'platform-rule',
+          component: () => import('../views/admin/platform-rule/index.vue'),
+          meta: { title: '规则政策管理' },
+        },
+        // 运营人员管理
+        {
+          path: 'operation/users',
+          name: 'operation-users',
+          component: () => import('../views/admin/operation-users/index.vue'),
+          meta: { title: '运营人员管理' },
+        },
+        {
+          path: 'operation/roles',
+          name: 'operation-roles',
+          component: () => import('../views/admin/operation-roles/index.vue'),
+          meta: { title: '角色管理' },
+        },
+        {
+          path: 'operation/attendance',
+          name: 'operation-attendance',
+          component: () => import('../views/admin/operation-attendance/index.vue'),
+          meta: { title: '考勤管理' },
+        },
+        {
+          path: 'operation/salary',
+          name: 'operation-salary',
+          component: () => import('../views/admin/operation-salary/index.vue'),
+          meta: { title: '薪资管理' },
+        },
+        {
+          path: 'operation/performance',
+          name: 'operation-performance',
+          component: () => import('../views/admin/operation-performance/index.vue'),
+          meta: { title: '绩效考核' },
+        },
+        // 平台设置
+        {
+          path: 'platform/settings',
+          name: 'platform-settings',
+          component: () => import('../views/admin/platform-settings/index.vue'),
+          meta: { title: '平台设置' },
+        },
+        {
+          path: 'platform/pricing-rules',
+          name: 'pricing-rules',
+          component: () => import('../views/admin/pricing-rules/index.vue'),
+          meta: { title: '定价规则' },
+        },
+        {
+          path: 'platform/promotion-rules',
+          name: 'promotion-rules',
+          component: () => import('../views/admin/promotion-rules/index.vue'),
+          meta: { title: '优惠规则' },
+        },
+        {
+          path: 'platform/appointment-rules',
+          name: 'appointment-rules',
+          component: () => import('../views/admin/appointment-rules/index.vue'),
+          meta: { title: '预约规则' },
+        },
+        {
+          path: 'platform/transaction-rules',
+          name: 'transaction-rules',
+          component: () => import('../views/admin/transaction-rules/index.vue'),
+          meta: { title: '交易规则' },
+        },
+        // 合规管理路由
+        ...ComplianceRoutes,
       ],
     },
   ],

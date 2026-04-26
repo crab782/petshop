@@ -8,6 +8,7 @@ import 'element-plus/dist/index.css'
 import App from './App.vue'
 import router from './router'
 import { setupPermissionDirective } from './directives/permission'
+import './router/permission'
 
 const app = createApp(App)
 

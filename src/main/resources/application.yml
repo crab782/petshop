@@ -104,3 +104,97 @@ crm:
     repurchase:
       reminder: 0 0 11 * * ?
       churn-check: 0 0 8 ? * MON
+
+# Map Integration Configuration
+integration:
+  map:
+    default-provider: amap
+    cache-enabled: true
+    cache-expire-seconds: 86400
+    amap:
+      enabled: true
+      key: ${AMAP_KEY:your-amap-key}
+      secret: ${AMAP_SECRET:your-amap-secret}
+      base-url: https://restapi.amap.com/v3
+    baidu:
+      enabled: true
+      ak: ${BAIDU_AK:your-baidu-ak}
+      base-url: https://api.map.baidu.com
+  
+  # Data Integration Configuration
+  data:
+    breed:
+      enabled: ${BREED_ENABLED:true}
+      api-url: ${BREED_API_URL:https://api.petbreeds.com}
+      api-key: ${BREED_API_KEY:your-breed-api-key}
+      timeout: 5000
+      retry-count: 3
+      sync:
+        cron: "0 0 2 * * ?"
+    medical:
+      enabled: ${MEDICAL_ENABLED:true}
+      api-url: ${MEDICAL_API_URL:https://api.petmedical.com}
+      api-key: ${MEDICAL_API_KEY:your-medical-api-key}
+      timeout: 5000
+      retry-count: 3
+      sync:
+        cron: "0 0 3 * * ?"
+    industry:
+      enabled: ${INDUSTRY_ENABLED:true}
+      api-url: ${INDUSTRY_API_URL:https://api.petindustry.com}
+      api-key: ${INDUSTRY_API_KEY:your-industry-api-key}
+      timeout: 5000
+      retry-count: 3
+      sync:
+        cron: "0 0 4 * * ?"
+    cache:
+      enabled: true
+      ttl: 3600
+      max-size: 1000
+      cleanup:
+        cron: "0 0 5 * * ?"
+    sync:
+      enabled: true
+      cron: "0 0 2 * * ?"
+      batch-size: 100
+      incremental: true
+    health:
+      check:
+        cron: "0 */30 * * * ?"
+
+  # Logistics Integration Configuration
+  logistics:
+    sf:
+      enabled: ${SF_ENABLED:false}
+      partner-id: ${SF_PARTNER_ID:}
+      check-word: ${SF_CHECK_WORD:}
+      cust-id: ${SF_CUST_ID:}
+      monthly-card: ${SF_MONTHLY_CARD:}
+      api-url: ${SF_API_URL:https://sfapi.sf-express.com}
+      retry-times: 3
+      timeout: 30000
+    jd:
+      enabled: ${JD_ENABLED:false}
+      app-key: ${JD_APP_KEY:}
+      app-secret: ${JD_APP_SECRET:}
+      customer-id: ${JD_CUSTOMER_ID:}
+      site-code: ${JD_SITE_CODE:}
+      api-url: ${JD_API_URL:https://api.jdl.com}
+      retry-times: 3
+      timeout: 30000
+    zto:
+      enabled: ${ZTO_ENABLED:false}
+      company-id: ${ZTO_COMPANY_ID:}
+      api-key: ${ZTO_API_KEY:}
+      secret: ${ZTO_SECRET:}
+      api-url: ${ZTO_API_URL:http://japi.zto.com}
+      retry-times: 3
+      timeout: 30000
+    yto:
+      enabled: ${YTO_ENABLED:false}
+      user-id: ${YTO_USER_ID:}
+      password: ${YTO_PASSWORD:}
+      client-code: ${YTO_CLIENT_CODE:}
+      api-url: ${YTO_API_URL:https://openapi.yto.net.cn}
+      retry-times: 3
+      timeout: 30000

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard, DataAnalysis, Ticket, Service, Connection, Menu, Timer, Postcard, Operation, Monitor, Odometer, DataBoard, DocumentChecked, Warning, Switch, Download, Upload, Rank, Money, CircleClose, Grid as GridIcon, Location, Temperature, DocumentCopy, Coin } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -35,6 +35,20 @@ const menuItems = [
   { key: '/merchant/shop/settings', icon: Setting, label: '店铺设置' },
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
   { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' },
+  {
+    key: '/merchant/his',
+    icon: Odometer,
+    label: 'HIS 系统',
+    children: [
+      { key: '/merchant/his', label: 'HIS 系统首页' },
+      { key: '/merchant/his/medical-record', label: '病历管理' },
+      { key: '/merchant/his/treatment', label: '诊疗管理' },
+      { key: '/merchant/his/examination', label: '检查检验' },
+      { key: '/merchant/his/operating-room', label: '手术室管理' },
+      { key: '/merchant/his/medicine', label: '药品管理' },
+      { key: '/merchant/his/hospitalization', label: '住院管理' }
+    ]
+  },
   { 
     key: '/merchant/pms/analysis', 
     icon: DataAnalysis, 
@@ -100,6 +114,83 @@ const menuItems = [
           { key: '/merchant/pms/technicians/leave', label: '请假管理' },
           { key: '/merchant/pms/technicians/assessment', label: '考核管理' },
           { key: '/merchant/pms/technicians/commission', label: '佣金管理' }
+        ]
+      }
+    ]
+  },
+  { 
+    key: '/merchant/erp', 
+    icon: Setting, 
+    label: 'ERP 系统',
+    children: [
+      { 
+        key: '/merchant/erp/inventory', 
+        label: '库存管理',
+        icon: Goods,
+        children: [
+          { key: '/merchant/erp/inventory/overview', label: '库存概览', icon: DataBoard },
+          { key: '/merchant/erp/inventory/products', label: '商品库存', icon: Goods },
+          { key: '/merchant/erp/inventory/check', label: '库存盘点', icon: DocumentChecked },
+          { key: '/merchant/erp/inventory/warning', label: '库存预警', icon: Warning },
+          { key: '/merchant/erp/inventory/transfer', label: '库存调拨', icon: Switch },
+          { key: '/merchant/erp/inventory/inbound', label: '入库记录', icon: Download },
+          { key: '/merchant/erp/inventory/outbound', label: '出库记录', icon: Upload },
+          { key: '/merchant/erp/inventory/ledger', label: '库存台账', icon: Notebook },
+          { key: '/merchant/erp/inventory/reports', label: '库存报表', icon: TrendCharts }
+        ]
+      },
+      { 
+        key: '/merchant/erp/purchase', 
+        label: '采购管理',
+        icon: Document,
+        children: [
+          { key: '/merchant/erp/purchase/overview', label: '采购概览', icon: DataBoard },
+          { key: '/merchant/erp/purchase/suppliers', label: '供应商管理', icon: User },
+          { key: '/merchant/erp/purchase/orders', label: '采购订单', icon: Document },
+          { key: '/merchant/erp/purchase/plan', label: '采购计划', icon: Calendar },
+          { key: '/merchant/erp/purchase/check', label: '采购验收', icon: DocumentChecked },
+          { key: '/merchant/erp/purchase/reports', label: '采购报表', icon: TrendCharts }
+        ]
+      },
+      { 
+        key: '/merchant/erp/sales', 
+        label: '销售管理',
+        icon: DataAnalysis,
+        children: [
+          { key: '/merchant/erp/sales/overview', label: '销售概览', icon: DataBoard },
+          { key: '/merchant/erp/sales/statistics', label: '销售统计', icon: DataAnalysis },
+          { key: '/merchant/erp/sales/analysis', label: '销售分析', icon: TrendCharts },
+          { key: '/merchant/erp/sales/avg-price', label: '客单价分析', icon: Money },
+          { key: '/merchant/erp/sales/ranking', label: '销量排行', icon: Rank },
+          { key: '/merchant/erp/sales/promotion', label: '销售优惠', icon: Ticket },
+          { key: '/merchant/erp/sales/exceptions', label: '销售异常', icon: CircleClose }
+        ]
+      },
+      { 
+        key: '/merchant/erp/warehouse', 
+        label: '仓储管理',
+        icon: OfficeBuilding,
+        children: [
+          { key: '/merchant/erp/warehouse/overview', label: '仓储概览', icon: DataBoard },
+          { key: '/merchant/erp/warehouse/management', label: '仓库管理', icon: OfficeBuilding },
+          { key: '/merchant/erp/warehouse/shelves', label: '货架管理', icon: GridIcon },
+          { key: '/merchant/erp/warehouse/location', label: '库存定位', icon: Location },
+          { key: '/merchant/erp/warehouse/staff', label: '仓储人员', icon: User },
+          { key: '/merchant/erp/warehouse/monitor', label: '冷链监控', icon: Temperature }
+        ]
+      },
+      { 
+        key: '/merchant/erp/finance', 
+        label: '财务管理',
+        icon: Wallet,
+        children: [
+          { key: '/merchant/erp/finance/overview', label: '财务概览', icon: DataBoard },
+          { key: '/merchant/erp/finance/reconciliation', label: '营收对账', icon: DocumentCopy },
+          { key: '/merchant/erp/finance/cost', label: '成本核算', icon: Coin },
+          { key: '/merchant/erp/finance/profit', label: '利润分析', icon: TrendCharts },
+          { key: '/merchant/erp/finance/expense', label: '费用管理', icon: Wallet },
+          { key: '/merchant/erp/finance/reports', label: '财务报表', icon: Document },
+          { key: '/merchant/erp/finance/invoice', label: '发票管理', icon: Ticket }
         ]
       }
     ]
@@ -310,14 +401,31 @@ onUnmounted(() => {
           class="menu"
           router
         >
+          <!-- 普通菜单项 -->
           <el-menu-item
-            v-for="item in menuItems"
+            v-for="item in menuItems.filter(m => !m.children)"
             :key="item.key"
             :index="item.key"
           >
             <el-icon><component :is="item.icon" /></el-icon>
             <template #title>{{ item.label }}</template>
           </el-menu-item>
+          
+          <!-- HIS 系统主菜单 -->
+          <el-sub-menu index="/merchant/his">
+            <template #title>
+              <el-icon><Odometer /></el-icon>
+              <span>HIS 系统</span>
+            </template>
+            <el-menu-item
+              v-for="item in menuItems.find(m => m.key === '/merchant/his')?.children"
+              :key="item.key"
+              :index="item.key"
+            >
+              <el-icon><Document /></el-icon>
+              <template #title>{{ item.label }}</template>
+            </el-menu-item>
+          </el-sub-menu>
           
           <!-- CRM 管理主菜单 -->
           <el-sub-menu index="/merchant/crm-main">
@@ -502,6 +610,94 @@ onUnmounted(() => {
               <el-icon><component :is="item.icon || Document" /></el-icon>
               <template #title>{{ item.label }}</template>
             </el-menu-item>
+          </el-sub-menu>
+          
+          <!-- ERP 系统 -->
+          <el-sub-menu index="/merchant/erp">
+            <template #title>
+              <el-icon><Setting /></el-icon>
+              <span>ERP 系统</span>
+            </template>
+            
+            <!-- 库存管理 -->
+            <el-sub-menu index="/merchant/erp/inventory">
+              <template #title>
+                <el-icon><Goods /></el-icon>
+                <span>库存管理</span>
+              </template>
+              <el-menu-item
+                v-for="item in menuItems.find(m => m.key === '/merchant/erp/inventory')?.children"
+                :key="item.key"
+                :index="item.key"
+              >
+                <el-icon><component :is="item.icon || Document" /></el-icon>
+                <template #title>{{ item.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 采购管理 -->
+            <el-sub-menu index="/merchant/erp/purchase">
+              <template #title>
+                <el-icon><Document /></el-icon>
+                <span>采购管理</span>
+              </template>
+              <el-menu-item
+                v-for="item in menuItems.find(m => m.key === '/merchant/erp/purchase')?.children"
+                :key="item.key"
+                :index="item.key"
+              >
+                <el-icon><component :is="item.icon || Document" /></el-icon>
+                <template #title>{{ item.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 销售管理 -->
+            <el-sub-menu index="/merchant/erp/sales">
+              <template #title>
+                <el-icon><DataAnalysis /></el-icon>
+                <span>销售管理</span>
+              </template>
+              <el-menu-item
+                v-for="item in menuItems.find(m => m.key === '/merchant/erp/sales')?.children"
+                :key="item.key"
+                :index="item.key"
+              >
+                <el-icon><component :is="item.icon || Document" /></el-icon>
+                <template #title>{{ item.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 仓储管理 -->
+            <el-sub-menu index="/merchant/erp/warehouse">
+              <template #title>
+                <el-icon><OfficeBuilding /></el-icon>
+                <span>仓储管理</span>
+              </template>
+              <el-menu-item
+                v-for="item in menuItems.find(m => m.key === '/merchant/erp/warehouse')?.children"
+                :key="item.key"
+                :index="item.key"
+              >
+                <el-icon><component :is="item.icon || Document" /></el-icon>
+                <template #title>{{ item.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
+            
+            <!-- 财务管理 -->
+            <el-sub-menu index="/merchant/erp/finance">
+              <template #title>
+                <el-icon><Wallet /></el-icon>
+                <span>财务管理</span>
+              </template>
+              <el-menu-item
+                v-for="item in menuItems.find(m => m.key === '/merchant/erp/finance')?.children"
+                :key="item.key"
+                :index="item.key"
+              >
+                <el-icon><component :is="item.icon || Document" /></el-icon>
+                <template #title>{{ item.label }}</template>
+              </el-menu-item>
+            </el-sub-menu>
           </el-sub-menu>
           
           <!-- PMS 服务管理 -->

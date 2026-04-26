@@ -28,6 +28,9 @@ public class Announcement implements Serializable {
     @TableField("status")
     private String status = "draft";
 
+    @TableField("is_pinned")
+    private Boolean isPinned = false;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

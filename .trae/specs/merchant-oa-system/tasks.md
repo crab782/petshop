@@ -315,7 +315,7 @@
   - `programmatic` TR-13.3: 邮件发送成功
 - **Notes**: 使用 WebSocket 或定时轮询
 
-## [ ] Task 14: 实现统计和报表功能
+## [x] Task 14: 实现统计和报表功能
 - **Priority**: P1
 - **Depends On**: Task 5, Task 7
 - **Description**:
