@@ -1,0 +1,4 @@
+tests\test_data_isolation.py:547: in test_merchant_cannot_access_admin_api
+    assert merchant, "创建测试商家失败"
+E   AssertionError: 创建测试商家失败
+E   assert {}

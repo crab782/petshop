@@ -1,0 +1,4 @@
+tests\test_data_isolation.py:813: in test_merchant_cannot_access_user_data_as_user
+    assert user, "创建用户失败"
+E   AssertionError: 创建用户失败
+E   assert {}

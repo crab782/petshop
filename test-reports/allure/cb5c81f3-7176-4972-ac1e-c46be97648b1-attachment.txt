@@ -1,0 +1,4 @@
+tests\test_data_isolation.py:584: in test_user_cannot_access_admin_api
+    assert user, "创建测试用户失败"
+E   AssertionError: 创建测试用户失败
+E   assert {}

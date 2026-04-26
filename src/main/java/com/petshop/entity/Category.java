@@ -40,9 +40,6 @@ public class Category implements Serializable {
     @TableField("product_count")
     private Integer productCount = 0;
 
-    @TableField("type")
-    private String type = "NORMAL";
-
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -65,8 +62,6 @@ public class Category implements Serializable {
     public void setStatus(String status) { this.status = status; }
     public Integer getProductCount() { return productCount; }
     public void setProductCount(Integer productCount) { this.productCount = productCount; }
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

@@ -68,9 +68,6 @@ public class ProductOrder implements Serializable {
     @TableField("cancelled_at")
     private LocalDateTime cancelledAt;
 
-    @TableField("delivery_method")
-    private String deliveryMethod;
-
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -115,8 +112,6 @@ public class ProductOrder implements Serializable {
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
-    public String getDeliveryMethod() { return deliveryMethod; }
-    public void setDeliveryMethod(String deliveryMethod) { this.deliveryMethod = deliveryMethod; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

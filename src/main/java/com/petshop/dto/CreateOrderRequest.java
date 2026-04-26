@@ -7,17 +7,15 @@ public class CreateOrderRequest {
     private Integer addressId;
     private String paymentMethod;
     private String remark;
-    private String deliveryMethod;
-
+    
     public CreateOrderRequest() {
     }
-
-    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark, String deliveryMethod) {
+    
+    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark) {
         this.items = items;
         this.addressId = addressId;
         this.paymentMethod = paymentMethod;
         this.remark = remark;
-        this.deliveryMethod = deliveryMethod;
     }
     
     public List<OrderItemRequest> getItems() {
@@ -47,19 +45,11 @@ public class CreateOrderRequest {
     public String getRemark() {
         return remark;
     }
-
+    
     public void setRemark(String remark) {
         this.remark = remark;
     }
-
-    public String getDeliveryMethod() {
-        return deliveryMethod;
-    }
-
-    public void setDeliveryMethod(String deliveryMethod) {
-        this.deliveryMethod = deliveryMethod;
-    }
-
+    
     public static class OrderItemRequest {
         private Integer productId;
         private Integer quantity;
