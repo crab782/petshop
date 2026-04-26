@@ -8,6 +8,8 @@ import com.petshop.entity.*;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.*;
+import com.petshop.service.OrderValidationService;
+import com.petshop.service.OrderValidationService.ValidationResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,9 @@ public class ProductOrderService {
     
     @Autowired
     private UserMapper userRepository;
+
+    @Autowired
+    private OrderValidationService orderValidationService;
 
     public ProductOrder findById(Integer id) {
         return productOrderMapper.selectById(id);
@@ -187,11 +192,74 @@ public class ProductOrderService {
         
         String deliveryMethod = resolveDeliveryMethod(hasLivePet, hasRegularProduct, request.getDeliveryMethod());
         
+        String tradeMode = request.getTradeMode();
+        String prescriptionUrl = request.getPrescriptionUrl();
+        String customInfo = request.getCustomInfo();
+        String specialAttributes = null;
+        Integer categoryId = null;
+        
+        for (Map.Entry<Integer, Product> entry : productMap.entrySet()) {
+            Product product = entry.getValue();
+            if (product.getCategoryId() != null) {
+                categoryId = product.getCategoryId();
+            }
+            if (product.getSpecialAttributes() != null && !product.getSpecialAttributes().isEmpty()) {
+                specialAttributes = product.getSpecialAttributes();
+            }
+            
+            boolean isPrescriptionRequired = Boolean.TRUE.equals(product.getPrescriptionRequired());
+            if (isPrescriptionRequired && (prescriptionUrl == null || prescriptionUrl.trim().isEmpty())) {
+                throw new BadRequestException("处方药商品需要上传处方图片: " + product.getName());
+            }
+            
+            String restrictedRegions = product.getRestrictedRegions();
+            if (restrictedRegions != null && !restrictedRegions.isEmpty() && address != null) {
+                String userRegion = address.getProvince();
+                if (orderValidationService.isRegionRestricted(product.getId(), userRegion)) {
+                    throw new BadRequestException("该商品不支持您所在地区: " + product.getName());
+                }
+            }
+            
+            Integer purchaseLimit = product.getPurchaseLimit();
+            if (purchaseLimit != null && purchaseLimit > 0) {
+                int userPurchased = getUserPurchasedQuantity(product.getId(), userId);
+                CreateOrderRequest.OrderItemRequest item = request.getItems().stream()
+                        .filter(i -> i.getProductId().equals(product.getId()))
+                        .findFirst().orElse(null);
+                if (item != null && userPurchased + item.getQuantity() > purchaseLimit) {
+                    throw new BadRequestException("购买数量超过限购限制(限购" + purchaseLimit + "件): " + product.getName());
+                }
+            }
+        }
+        
+        String verificationCode = null;
+        String verificationStatus = null;
+        if ("pickup".equals(deliveryMethod) || "self_pickup".equals(deliveryMethod)) {
+            verificationCode = generateVerificationCode();
+            verificationStatus = "pending";
+        }
+        
+        String auditStatus = "approved";
+        boolean hasPrescription = prescriptionUrl != null && !prescriptionUrl.isEmpty();
+        if (hasPrescription) {
+            auditStatus = "pending";
+        }
+        
+        BigDecimal extraFee = BigDecimal.ZERO;
+        if (specialAttributes != null) {
+            if (specialAttributes.contains("cold_chain")) {
+                extraFee = extraFee.add(new BigDecimal("15.00"));
+            }
+            if (specialAttributes.contains("large_item")) {
+                extraFee = extraFee.add(new BigDecimal("20.00"));
+            }
+        }
+        
         ProductOrder order = new ProductOrder();
         order.setOrderNo("ORD" + System.currentTimeMillis());
         order.setUserId(user.getId());
         order.setMerchantId(merchantId);
-        order.setTotalPrice(totalProductPrice);
+        order.setTotalPrice(totalProductPrice.add(extraFee));
         order.setFreight(BigDecimal.ZERO);
         order.setStatus("pending");
         order.setPayMethod(request.getPaymentMethod());
@@ -199,6 +267,14 @@ public class ProductOrderService {
         order.setShippingAddress(formatAddress(address));
         order.setIsLivePetOrder(hasLivePet);
         order.setDeliveryMethod(deliveryMethod);
+        order.setCategoryId(categoryId);
+        order.setTradeMode(tradeMode != null ? tradeMode : "direct");
+        order.setSpecialAttributes(specialAttributes);
+        order.setVerificationCode(verificationCode);
+        order.setVerificationStatus(verificationStatus);
+        order.setPrescriptionUrl(prescriptionUrl);
+        order.setAuditStatus(auditStatus);
+        order.setCustomInfo(customInfo);
         
         productOrderMapper.insert(order);
         
