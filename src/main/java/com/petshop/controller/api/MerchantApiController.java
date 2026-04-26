@@ -9,6 +9,8 @@ import com.petshop.entity.Category;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.Review;
+import com.petshop.entity.Schedule;
+import com.petshop.entity.TimeSlot;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.service.MerchantService;
 import com.petshop.service.ServiceService;
@@ -19,13 +21,19 @@ import com.petshop.service.ProductOrderService;
 import com.petshop.service.ReviewService;
 import com.petshop.service.MerchantStatsService;
 import com.petshop.service.MerchantSettingsService;
+import com.petshop.service.ScheduleService;
+import com.petshop.service.QueueService;
 import com.petshop.mapper.MerchantMapper;
+import com.petshop.dto.WaitingQueueItemDTO;
+import com.petshop.dto.CallNextResultDTO;
+import com.petshop.dto.CompleteResultDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,6 +41,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +68,10 @@ public class MerchantApiController {
     private MerchantStatsService merchantStatsService;
     @Autowired
     private MerchantSettingsService merchantSettingsService;
+    @Autowired
+    private ScheduleService scheduleService;
+    @Autowired
+    private QueueService queueService;
     @Autowired
     private MerchantMapper merchantMapper;
 
@@ -1760,6 +1773,436 @@ public class MerchantApiController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "切换店铺状态失败：" + e.getMessage()));
+        }
+    }
+
+    // ==================== 日程管理 API ====================
+
+    /**
+     * 创建日程
+     * POST /api/merchant/schedules
+     * 
+     * @param schedule 日程信息
+     * @return 统一响应格式，包含创建的日程
+     */
+    @PostMapping("/schedules")
+    public ResponseEntity<ApiResponse<Schedule>> createSchedule(@RequestBody Schedule schedule) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            if (schedule.getServiceId() == null) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "服务ID不能为空"));
+            }
+            if (schedule.getScheduleDate() == null) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "日程日期不能为空"));
+            }
+            schedule.setMerchantId(merchant.getId());
+            Schedule createdSchedule = scheduleService.createSchedule(schedule);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success("日程创建成功", createdSchedule));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "创建日程失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取日程列表（分页）
+     * GET /api/merchant/schedules
+     * 
+     * @param startDate 开始日期（可选）
+     * @param endDate 结束日期（可选）
+     * @param page 页码
+     * @param size 每页大小
+     * @return 统一响应格式，包含日程列表和分页信息
+     */
+    @GetMapping("/schedules")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getSchedules(
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Map<String, Object> result = scheduleService.getSchedulesByMerchant(
+                    merchant.getId(), startDate, endDate, page, size);
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取日程列表失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取日程详情
+     * GET /api/merchant/schedules/{id}
+     * 
+     * @param id 日程ID
+     * @return 统一响应格式，包含日程详情
+     */
+    @GetMapping("/schedules/{id}")
+    public ResponseEntity<ApiResponse<Schedule>> getScheduleDetail(@PathVariable Integer id) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Schedule schedule = scheduleService.getScheduleById(id);
+            if (schedule == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "日程不存在"));
+            }
+            if (!schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权查看此日程"));
+            }
+            return ResponseEntity.ok(ApiResponse.success(schedule));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取日程详情失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 更新日程
+     * PUT /api/merchant/schedules/{id}
+     * 
+     * @param id 日程ID
+     * @param schedule 更新的日程信息
+     * @return 统一响应格式，包含更新后的日程
+     */
+    @PutMapping("/schedules/{id}")
+    public ResponseEntity<ApiResponse<Schedule>> updateSchedule(
+            @PathVariable Integer id,
+            @RequestBody Schedule schedule) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Schedule existingSchedule = scheduleService.getScheduleById(id);
+            if (existingSchedule == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "日程不存在"));
+            }
+            if (!existingSchedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此日程"));
+            }
+            Schedule updatedSchedule = scheduleService.updateSchedule(id, schedule);
+            return ResponseEntity.ok(ApiResponse.success("日程更新成功", updatedSchedule));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "更新日程失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 删除日程
+     * DELETE /api/merchant/schedules/{id}
+     * 
+     * @param id 日程ID
+     * @return 统一响应格式
+     */
+    @DeleteMapping("/schedules/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteSchedule(@PathVariable Integer id) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Schedule schedule = scheduleService.getScheduleById(id);
+            if (schedule == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "日程不存在"));
+            }
+            if (!schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此日程"));
+            }
+            scheduleService.deleteSchedule(id);
+            return ResponseEntity.ok(ApiResponse.success("日程删除成功", null));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "删除日程失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 创建时间段
+     * POST /api/merchant/schedules/{id}/time-slots
+     * 
+     * @param id 日程ID
+     * @param timeSlots 时间段列表
+     * @return 统一响应格式，包含创建的时间段列表
+     */
+    @PostMapping("/schedules/{id}/time-slots")
+    public ResponseEntity<ApiResponse<List<TimeSlot>>> createTimeSlots(
+            @PathVariable Integer id,
+            @RequestBody List<TimeSlot> timeSlots) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Schedule schedule = scheduleService.getScheduleById(id);
+            if (schedule == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "日程不存在"));
+            }
+            if (!schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此日程"));
+            }
+            if (timeSlots == null || timeSlots.isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "时间段列表不能为空"));
+            }
+            List<TimeSlot> createdTimeSlots = scheduleService.createTimeSlots(id, timeSlots);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success("时间段创建成功", createdTimeSlots));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "创建时间段失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 自动生成时间段
+     * POST /api/merchant/schedules/{id}/generate-slots
+     * 
+     * @param id 日程ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @param durationMinutes 时长（分钟）
+     * @param slotsPerHour 每小时时段数
+     * @return 统一响应格式，包含生成的时间段列表
+     */
+    @PostMapping("/schedules/{id}/generate-slots")
+    public ResponseEntity<ApiResponse<List<TimeSlot>>> generateTimeSlots(
+            @PathVariable Integer id,
+            @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime startTime,
+            @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime endTime,
+            @RequestParam(defaultValue = "60") int durationMinutes,
+            @RequestParam(defaultValue = "5") int slotsPerHour) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            Schedule schedule = scheduleService.getScheduleById(id);
+            if (schedule == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "日程不存在"));
+            }
+            if (!schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此日程"));
+            }
+            List<TimeSlot> generatedTimeSlots = scheduleService.generateTimeSlots(
+                    id, startTime, endTime, durationMinutes, slotsPerHour);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success("时间段生成成功", generatedTimeSlots));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "生成时间段失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 更新时间段
+     * PUT /api/merchant/time-slots/{id}
+     * 
+     * @param id 时间段ID
+     * @param totalSlots 总时段数
+     * @return 统一响应格式，包含更新后的时间段
+     */
+    @PutMapping("/time-slots/{id}")
+    public ResponseEntity<ApiResponse<TimeSlot>> updateTimeSlot(
+            @PathVariable Integer id,
+            @RequestParam int totalSlots) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            TimeSlot timeSlot = scheduleService.updateTimeSlot(id, totalSlots);
+            Schedule schedule = scheduleService.getScheduleById(timeSlot.getScheduleId());
+            if (schedule == null || !schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此时间段"));
+            }
+            return ResponseEntity.ok(ApiResponse.success("时间段更新成功", timeSlot));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "更新时间段失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 删除时间段
+     * DELETE /api/merchant/time-slots/{id}
+     * 
+     * @param id 时间段ID
+     * @return 统一响应格式
+     */
+    @DeleteMapping("/time-slots/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteTimeSlot(@PathVariable Integer id) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            TimeSlot timeSlot = scheduleService.getTimeSlotById(id);
+            Schedule schedule = scheduleService.getScheduleById(timeSlot.getScheduleId());
+            if (schedule == null || !schedule.getMerchantId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此时间段"));
+            }
+            scheduleService.deleteTimeSlot(id);
+            return ResponseEntity.ok(ApiResponse.success("时间段删除成功", null));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "删除时间段失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 批量创建日程
+     * POST /api/merchant/schedules/batch
+     * 
+     * @param serviceId 服务ID
+     * @param dates 日期列表
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @param durationMinutes 时长（分钟）
+     * @param slotsPerHour 每小时时段数
+     * @return 统一响应格式，包含创建的日程列表
+     */
+    @PostMapping("/schedules/batch")
+    public ResponseEntity<ApiResponse<List<Schedule>>> batchCreateSchedules(
+            @RequestParam Integer serviceId,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") List<LocalDate> dates,
+            @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime startTime,
+            @RequestParam @DateTimeFormat(pattern = "HH:mm") LocalTime endTime,
+            @RequestParam(defaultValue = "60") int durationMinutes,
+            @RequestParam(defaultValue = "5") int slotsPerHour) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            if (serviceId == null) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "服务ID不能为空"));
+            }
+            if (dates == null || dates.isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "日期列表不能为空"));
+            }
+            List<Schedule> createdSchedules = scheduleService.batchCreateSchedules(
+                    merchant.getId(), serviceId, dates, startTime, endTime, durationMinutes, slotsPerHour);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success("批量创建日程成功", createdSchedules));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "批量创建日程失败：" + e.getMessage()));
+        }
+    }
+
+    // ==================== 队列管理 API ====================
+
+    /**
+     * 获取商家等待队列
+     * GET /api/merchant/queue
+     * 
+     * @return 统一响应格式，包含等待队列列表
+     */
+    @GetMapping("/queue")
+    public ResponseEntity<ApiResponse<List<WaitingQueueItemDTO>>> getWaitingQueue() {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            List<WaitingQueueItemDTO> queue = queueService.getWaitingQueue(merchant.getId());
+            return ResponseEntity.ok(ApiResponse.success(queue));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取等待队列失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 叫号 - 呼叫下一位客户
+     * POST /api/merchant/queue/call-next
+     * 
+     * @return 统一响应格式，包含下一位客户信息
+     */
+    @PostMapping("/queue/call-next")
+    public ResponseEntity<ApiResponse<CallNextResultDTO>> callNext() {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            CallNextResultDTO result = queueService.callNext(merchant.getId());
+            if (result == null) {
+                return ResponseEntity.ok(ApiResponse.success("当前没有等待的客户", null));
+            }
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "叫号失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 完成服务
+     * POST /api/merchant/queue/{id}/complete
+     * 
+     * @param id 排队记录ID
+     * @return 统一响应格式，包含完成结果
+     */
+    @PostMapping("/queue/{id}/complete")
+    public ResponseEntity<ApiResponse<CompleteResultDTO>> completeService(
+            @PathVariable Integer id) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            CompleteResultDTO result = queueService.completeServiceWithResult(id, merchant.getId());
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "完成服务失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 跳过客户
+     * POST /api/merchant/queue/{id}/skip
+     * 
+     * @param id 排队记录ID
+     * @param reason 跳过原因（可选）
+     * @return 统一响应格式，包含下一位客户信息
+     */
+    @PostMapping("/queue/{id}/skip")
+    public ResponseEntity<ApiResponse<CallNextResultDTO>> skipCustomer(
+            @PathVariable Integer id,
+            @RequestParam(required = false) String reason) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            CallNextResultDTO result = queueService.skipCustomer(id, merchant.getId(), reason);
+            if (result == null) {
+                return ResponseEntity.ok(ApiResponse.success("已跳过该客户，当前没有等待的客户", null));
+            }
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "跳过客户失败：" + e.getMessage()));
         }
     }
 

@@ -67,10 +67,21 @@ CREATE TABLE IF NOT EXISTS "appointment" (
     merchant_id INT,
     service_id INT,
     pet_id INT,
+    schedule_id INT,
+    time_slot_id INT,
+    queue_number INT,
     appointment_time TIMESTAMP,
-    status VARCHAR(20) DEFAULT 'pending',
+    status VARCHAR(20) DEFAULT 'pending_payment',
     total_price DECIMAL(10,2),
     notes TEXT,
+    paid_at TIMESTAMP,
+    checked_in_at TIMESTAMP,
+    in_service_at TIMESTAMP,
+    completed_at TIMESTAMP,
+    cancelled_at TIMESTAMP,
+    cancel_reason VARCHAR(255),
+    refund_amount DECIMAL(10,2) DEFAULT 0.00,
+    transaction_id VARCHAR(100),
     created_at TIMESTAMP,
     updated_at TIMESTAMP
 );
@@ -277,4 +288,60 @@ CREATE TABLE IF NOT EXISTS "system_config" (
     footer_text TEXT,
     created_at TIMESTAMP,
     updated_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "schedule" (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    merchant_id INT,
+    service_id INT,
+    schedule_date DATE,
+    total_slots INT,
+    available_slots INT,
+    status VARCHAR(20) DEFAULT 'available',
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "time_slot" (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    schedule_id INT,
+    start_time TIME,
+    end_time TIME,
+    total_slots INT,
+    available_slots INT,
+    status VARCHAR(20) DEFAULT 'available',
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "no_show_record" (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    appointment_id INT,
+    no_show_at TIMESTAMP,
+    reason VARCHAR(255),
+    created_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "queue" (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    merchant_id INT,
+    appointment_id INT,
+    queue_number INT,
+    status VARCHAR(20) DEFAULT 'waiting',
+    check_in_at TIMESTAMP,
+    called_at TIMESTAMP,
+    served_at TIMESTAMP,
+    created_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "user_ban" (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    ban_reason VARCHAR(255),
+    ban_start TIMESTAMP,
+    ban_end TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'active',
+    banned_by INT,
+    created_at TIMESTAMP
 );

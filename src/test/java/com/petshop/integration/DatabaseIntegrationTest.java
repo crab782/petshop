@@ -288,7 +288,7 @@ public class DatabaseIntegrationTest {
                 appointment.setServiceId(service.getId());
                 appointment.setPetId(pet.getId());
                 appointment.setAppointmentTime(LocalDateTime.now().plusDays(1));
-                appointment.setStatus("pending");
+                appointment.setStatus("pending_payment");
                 appointment.setTotalPrice(new BigDecimal("99.99"));
                 appointment.setNotes("Integration Test Appointment");
                 
@@ -588,7 +588,7 @@ public class DatabaseIntegrationTest {
             appointment.setUserId(user.getId());
             appointment.setMerchantId(merchant.getId());
             appointment.setAppointmentTime(LocalDateTime.now().plusDays(1));
-            appointment.setStatus("pending");
+            appointment.setStatus("pending_payment");
             appointment.setTotalPrice(new BigDecimal("99.99"));
             appointment.setNotes("Integration Test Multi");
             appointmentMapper.insert(appointment);
@@ -682,7 +682,7 @@ public class DatabaseIntegrationTest {
             Appointment appointment = createAndSaveTestAppointment();
             
             Appointment found = appointmentMapper.selectById(appointment.getId());
-            assertEquals("pending", found.getStatus());
+            assertEquals("pending_payment", found.getStatus());
         }
 
         @Test
@@ -884,7 +884,7 @@ public class DatabaseIntegrationTest {
         void testAppointmentStatusFlow() {
             Appointment appointment = createAndSaveTestAppointment();
             
-            assertEquals("pending", appointment.getStatus());
+            assertEquals("pending_payment", appointment.getStatus());
             
             appointment.setStatus("confirmed");
             appointmentMapper.updateById(appointment);
@@ -988,7 +988,7 @@ public class DatabaseIntegrationTest {
         appointment.setServiceId(serviceId);
         appointment.setPetId(petId);
         appointment.setAppointmentTime(LocalDateTime.now().plusDays(1));
-        appointment.setStatus("pending");
+        appointment.setStatus("pending_payment");
         appointment.setTotalPrice(new BigDecimal("99.99"));
         appointment.setNotes("Integration Test Appointment");
         appointmentMapper.insert(appointment);

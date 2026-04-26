@@ -1,53 +1,118 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Calendar } from '@element-plus/icons-vue'
+import { Search, Calendar, Timer } from '@element-plus/icons-vue'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
 
-
+interface AppointmentWithExtra extends Appointment {
+  timeSlot?: string
+  queueNumber?: number
+  paymentDeadline?: string
+  petName?: string
+}
 
 const router = useRouter()
 const loading = ref(false)
-const appointments = ref<Appointment[]>([])
+const appointments = ref<AppointmentWithExtra[]>([])
 const statusFilter = ref<string>('全部')
 const searchKeyword = ref('')
 const dateRange = ref<[Date, Date] | null>(null)
 const cancelDialogVisible = ref(false)
 const currentCancelId = ref<number | null>(null)
+const paymentCountdowns = ref<Record<number, string>>({})
+let countdownTimer: ReturnType<typeof setInterval> | null = null
 
 const statusOptions = [
   { label: '全部', value: '全部' },
-  { label: '待确认', value: 'pending' },
-  { label: '已确认', value: 'confirmed' },
+  { label: '待支付', value: 'pending_payment' },
+  { label: '待就诊', value: 'paid' },
   { label: '已完成', value: 'completed' },
   { label: '已取消', value: 'cancelled' }
 ]
 
-// 状态映射 - 英文→中文
 const statusLabelMap: Record<string, string> = {
-  'pending': '待确认',
-  'confirmed': '已确认',
+  'pending_payment': '待支付',
+  'paid': '待就诊',
+  'checked_in': '已签到',
+  'in_service': '服务中',
   'completed': '已完成',
-  'cancelled': '已取消'
+  'cancelled': '已取消',
+  'no_show': '爽约'
 }
 
 const statusTagType = (status: string) => {
   const map: Record<string, string> = {
-    'pending': 'warning',
-    '待确认': 'warning',
-    'confirmed': 'primary',
-    '已确认': 'primary',
+    'pending_payment': 'warning',
+    'paid': 'primary',
+    'checked_in': 'info',
+    'in_service': 'success',
     'completed': 'success',
-    '已完成': 'success',
     'cancelled': 'info',
-    '已取消': 'info'
+    'no_show': 'danger'
   }
   return map[status] || 'info'
 }
 
 const getStatusLabel = (status: string) => {
   return statusLabelMap[status] || status
+}
+
+const isToday = (dateStr: string) => {
+  const date = new Date(dateStr)
+  const today = new Date()
+  return date.toDateString() === today.toDateString()
+}
+
+const canCheckIn = (row: AppointmentWithExtra) => {
+  return row.status === 'paid' && isToday(row.appointmentTime)
+}
+
+const canCancel = (status: string) => {
+  return status === 'pending_payment' || status === 'paid'
+}
+
+const canPay = (status: string) => {
+  return status === 'pending_payment'
+}
+
+const canReview = (status: string) => {
+  return status === 'completed'
+}
+
+const canViewQueue = (status: string) => {
+  return status === 'checked_in'
+}
+
+const calculatePaymentCountdown = (deadline: string) => {
+  const now = new Date().getTime()
+  const end = new Date(deadline).getTime()
+  const diff = end - now
+  
+  if (diff <= 0) {
+    return '已超时'
+  }
+  
+  const minutes = Math.floor(diff / 60000)
+  const seconds = Math.floor((diff % 60000) / 1000)
+  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+}
+
+const updatePaymentCountdowns = () => {
+  appointments.value.forEach(apt => {
+    if (apt.status === 'pending_payment' && apt.paymentDeadline) {
+      paymentCountdowns.value[apt.id] = calculatePaymentCountdown(apt.paymentDeadline)
+    }
+  })
+}
+
+const startCountdownTimer = () => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+  }
+  countdownTimer = setInterval(() => {
+    updatePaymentCountdowns()
+  }, 1000)
 }
 
 const filteredAppointments = computed(() => {
@@ -94,9 +159,10 @@ const fetchAppointments = async () => {
       params.startDate = dateRange.value[0].toISOString()
       params.endDate = dateRange.value[1].toISOString()
     }
-    // 使用真实API
     const res = await getUserAppointments(params)
     appointments.value = res.data || []
+    updatePaymentCountdowns()
+    startCountdownTimer()
   } catch {
     ElMessage.error('获取预约列表失败')
   } finally {
@@ -108,7 +174,7 @@ const handleSearch = () => {
   fetchAppointments()
 }
 
-const handleCancel = (row: Appointment) => {
+const handleCancel = (row: AppointmentWithExtra) => {
   currentCancelId.value = row.id
   cancelDialogVisible.value = true
 }
@@ -125,17 +191,46 @@ const confirmCancel = async () => {
   }
 }
 
-const handleDetail = (row: Appointment) => {
-  // 跳转到预约详情页
+const handleDetail = (row: AppointmentWithExtra) => {
   router.push(`/user/appointments/detail/${row.id}`)
 }
 
-const canCancel = (status: string) => {
-  return status === 'pending' || status === '待确认'
+const handlePay = (row: AppointmentWithExtra) => {
+  router.push(`/user/pay/${row.id}?type=appointment`)
+}
+
+const handleCheckIn = (row: AppointmentWithExtra) => {
+  router.push(`/user/check-in/${row.id}`)
+}
+
+const handleViewQueue = (row: AppointmentWithExtra) => {
+  router.push(`/user/queue/${row.id}`)
+}
+
+const handleReview = (row: AppointmentWithExtra) => {
+  router.push(`/user/review/create?appointmentId=${row.id}`)
+}
+
+const getRefundPolicy = (row: AppointmentWithExtra) => {
+  const appointmentTime = new Date(row.appointmentTime)
+  const now = new Date()
+  const hoursDiff = (appointmentTime.getTime() - now.getTime()) / (1000 * 60 * 60)
+  
+  if (hoursDiff >= 24) {
+    return '提前24小时取消可全额退款'
+  } else {
+    return '24小时内取消不退款并记录爽约'
+  }
 }
 
 onMounted(() => {
   fetchAppointments()
+})
+
+onUnmounted(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+  }
 })
 </script>
 
@@ -200,46 +295,109 @@ onMounted(() => {
           style="width: 100%"
           class="appointments-table"
         >
-          <el-table-column prop="id" label="预约编号" width="120" align="center" />
-          <el-table-column label="服务名称" min-width="180">
+          <el-table-column prop="id" label="预约编号" width="100" align="center" />
+          <el-table-column label="服务名称" min-width="150">
             <template #default="{ row }">
               <div class="service-name">{{ row.serviceName }}</div>
+              <div v-if="row.petName" class="pet-name">宠物: {{ row.petName }}</div>
             </template>
           </el-table-column>
-          <el-table-column label="商家名称" min-width="150">
+          <el-table-column label="商家名称" min-width="130">
             <template #default="{ row }">
               <div class="merchant-name">{{ row.merchantName }}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="appointmentTime" label="预约时间" width="200" align="center" />
-          <el-table-column label="状态" width="120" align="center">
+          <el-table-column label="预约时间" width="180" align="center">
+            <template #default="{ row }">
+              <div class="appointment-time">{{ row.appointmentTime }}</div>
+              <div v-if="row.timeSlot" class="time-slot">{{ row.timeSlot }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="排队号" width="90" align="center">
+            <template #default="{ row }">
+              <div v-if="row.queueNumber && (row.status === 'checked_in' || row.status === 'in_service')" class="queue-number">
+                <el-tag type="warning" size="large" effect="dark">
+                  {{ row.queueNumber }}号
+                </el-tag>
+              </div>
+              <span v-else class="text-muted">-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="110" align="center">
             <template #default="{ row }">
               <el-tag :type="statusTagType(row.status)" size="small" class="status-tag">
                 {{ getStatusLabel(row.status) }}
               </el-tag>
+              <div v-if="row.status === 'pending_payment'" class="countdown">
+                <el-icon class="countdown-icon"><Timer /></el-icon>
+                <span class="countdown-text">{{ paymentCountdowns[row.id] }}</span>
+              </div>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="180" align="center">
+          <el-table-column label="操作" width="240" align="center">
             <template #default="{ row }">
-              <el-button
-                type="primary"
-                size="small"
-                round
-                @click="handleDetail(row)"
-                class="detail-button"
-              >
-                查看详情
-              </el-button>
-              <el-button
-                v-if="canCancel(row.status)"
-                type="danger"
-                size="small"
-                round
-                @click="handleCancel(row)"
-                class="cancel-button"
-              >
-                取消
-              </el-button>
+              <div class="action-buttons">
+                <el-button
+                  v-if="canPay(row.status)"
+                  type="success"
+                  size="small"
+                  round
+                  @click="handlePay(row)"
+                  class="pay-button"
+                >
+                  支付
+                </el-button>
+                <el-button
+                  v-if="canCheckIn(row)"
+                  type="primary"
+                  size="small"
+                  round
+                  @click="handleCheckIn(row)"
+                  class="checkin-button"
+                >
+                  签到
+                </el-button>
+                <el-button
+                  v-if="canViewQueue(row.status)"
+                  type="info"
+                  size="small"
+                  round
+                  @click="handleViewQueue(row)"
+                  class="queue-button"
+                >
+                  查看排队
+                </el-button>
+                <el-button
+                  v-if="canReview(row.status)"
+                  type="warning"
+                  size="small"
+                  round
+                  @click="handleReview(row)"
+                  class="review-button"
+                >
+                  评价
+                </el-button>
+                <el-button
+                  type="default"
+                  size="small"
+                  round
+                  @click="handleDetail(row)"
+                  class="detail-button"
+                >
+                  详情
+                </el-button>
+                <el-button
+                  v-if="canCancel(row.status)"
+                  type="danger"
+                  size="small"
+                  round
+                  plain
+                  @click="handleCancel(row)"
+                  class="cancel-button"
+                >
+                  取消
+                </el-button>
+              </div>
             </template>
           </el-table-column>
           <template #empty>
@@ -252,11 +410,21 @@ onMounted(() => {
     <el-dialog
       v-model="cancelDialogVisible"
       title="确认取消预约"
-      width="400px"
+      width="450px"
     >
-      <span>确定要取消该预约吗？此操作不可恢复。</span>
+      <div class="cancel-dialog-content">
+        <p class="cancel-warning">确定要取消该预约吗？</p>
+        <el-alert
+          :title="getRefundPolicy(appointments.find(a => a.id === currentCancelId)!)"
+          type="warning"
+          :closable="false"
+          show-icon
+          class="refund-policy"
+        />
+        <p class="cancel-note">此操作不可恢复，请谨慎操作。</p>
+      </div>
       <template #footer>
-        <el-button @click="cancelDialogVisible = false">取消</el-button>
+        <el-button @click="cancelDialogVisible = false">我再想想</el-button>
         <el-button type="danger" @click="confirmCancel">确认取消</el-button>
       </template>
     </el-dialog>
@@ -343,17 +511,6 @@ onMounted(() => {
   transition: all 0.3s ease;
 }
 
-.detail-button {
-  border-radius: 9999px;
-  transition: all 0.3s ease;
-  margin-right: 8px;
-}
-
-.detail-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
-}
-
 .appointments-card {
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -370,9 +527,35 @@ onMounted(() => {
   color: #333333;
 }
 
+.pet-name {
+  font-size: 12px;
+  color: #999999;
+  margin-top: 4px;
+}
+
 .merchant-name {
   color: #666666;
   font-size: 14px;
+}
+
+.appointment-time {
+  font-weight: 500;
+  color: #333333;
+}
+
+.time-slot {
+  font-size: 12px;
+  color: #409eff;
+  margin-top: 4px;
+}
+
+.queue-number {
+  display: flex;
+  justify-content: center;
+}
+
+.text-muted {
+  color: #c0c4cc;
 }
 
 .status-tag {
@@ -380,9 +563,74 @@ onMounted(() => {
   padding: 2px 12px;
 }
 
+.countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  color: #e6a23c;
+  font-size: 12px;
+}
+
+.countdown-icon {
+  margin-right: 4px;
+  animation: pulse 1s infinite;
+}
+
+.countdown-text {
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.pay-button,
+.checkin-button,
+.queue-button,
+.review-button,
+.detail-button,
 .cancel-button {
   border-radius: 9999px;
   transition: all 0.3s ease;
+}
+
+.pay-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(103, 194, 58, 0.3);
+}
+
+.checkin-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(64, 158, 255, 0.3);
+}
+
+.queue-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(144, 147, 153, 0.3);
+}
+
+.review-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(230, 162, 60, 0.3);
+}
+
+.detail-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(144, 147, 153, 0.3);
 }
 
 .cancel-button:hover {
@@ -390,7 +638,26 @@ onMounted(() => {
   box-shadow: 0 2px 4px rgba(245, 108, 108, 0.3);
 }
 
-/* 响应式设计 */
+.cancel-dialog-content {
+  padding: 10px 0;
+}
+
+.cancel-warning {
+  font-size: 16px;
+  color: #333333;
+  margin-bottom: 16px;
+}
+
+.refund-policy {
+  margin-bottom: 16px;
+}
+
+.cancel-note {
+  font-size: 14px;
+  color: #909399;
+  margin: 0;
+}
+
 @media (max-width: 768px) {
   .user-appointments {
     padding: 16px;
@@ -421,6 +688,16 @@ onMounted(() => {
 
   .el-table-column {
     min-width: 100px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-buttons .el-button {
+    width: 100%;
+    margin: 0;
   }
 }
 </style>

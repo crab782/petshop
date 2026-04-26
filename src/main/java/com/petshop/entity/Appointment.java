@@ -32,11 +32,20 @@ public class Appointment implements Serializable {
     @TableField("pet_id")
     private Integer petId;
 
+    @TableField("schedule_id")
+    private Integer scheduleId;
+
+    @TableField("time_slot_id")
+    private Integer timeSlotId;
+
+    @TableField("queue_number")
+    private Integer queueNumber;
+
     @TableField("appointment_time")
     private LocalDateTime appointmentTime;
 
     @TableField("status")
-    private String status = "pending";
+    private String status = "pending_payment";
 
     @TableField("total_price")
     private BigDecimal totalPrice;
@@ -44,24 +53,54 @@ public class Appointment implements Serializable {
     @TableField("notes")
     private String notes;
 
+    @TableField("paid_at")
+    private LocalDateTime paidAt;
+
+    @TableField("checked_in_at")
+    private LocalDateTime checkedInAt;
+
+    @TableField("in_service_at")
+    private LocalDateTime inServiceAt;
+
+    @TableField("completed_at")
+    private LocalDateTime completedAt;
+
+    @TableField("cancelled_at")
+    private LocalDateTime cancelledAt;
+
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    @TableField("refund_amount")
+    private BigDecimal refundAmount;
+
+    @TableField("transaction_id")
+    private String transactionId;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
-    
+
     @TableField(exist = false)
     private User user;
-    
+
     @TableField(exist = false)
     private com.petshop.entity.Service service;
-    
+
     @TableField(exist = false)
     private Merchant merchant;
-    
+
     @TableField(exist = false)
     private Pet pet;
-    
+
+    @TableField(exist = false)
+    private Schedule schedule;
+
+    @TableField(exist = false)
+    private TimeSlot timeSlot;
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
     public Integer getUserId() { return userId; }
@@ -72,6 +111,12 @@ public class Appointment implements Serializable {
     public void setServiceId(Integer serviceId) { this.serviceId = serviceId; }
     public Integer getPetId() { return petId; }
     public void setPetId(Integer petId) { this.petId = petId; }
+    public Integer getScheduleId() { return scheduleId; }
+    public void setScheduleId(Integer scheduleId) { this.scheduleId = scheduleId; }
+    public Integer getTimeSlotId() { return timeSlotId; }
+    public void setTimeSlotId(Integer timeSlotId) { this.timeSlotId = timeSlotId; }
+    public Integer getQueueNumber() { return queueNumber; }
+    public void setQueueNumber(Integer queueNumber) { this.queueNumber = queueNumber; }
     public LocalDateTime getAppointmentTime() { return appointmentTime; }
     public void setAppointmentTime(LocalDateTime appointmentTime) { this.appointmentTime = appointmentTime; }
     public String getStatus() { return status; }
@@ -80,6 +125,22 @@ public class Appointment implements Serializable {
     public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public LocalDateTime getPaidAt() { return paidAt; }
+    public void setPaidAt(LocalDateTime paidAt) { this.paidAt = paidAt; }
+    public LocalDateTime getCheckedInAt() { return checkedInAt; }
+    public void setCheckedInAt(LocalDateTime checkedInAt) { this.checkedInAt = checkedInAt; }
+    public LocalDateTime getInServiceAt() { return inServiceAt; }
+    public void setInServiceAt(LocalDateTime inServiceAt) { this.inServiceAt = inServiceAt; }
+    public LocalDateTime getCompletedAt() { return completedAt; }
+    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+    public LocalDateTime getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
+    public String getCancelReason() { return cancelReason; }
+    public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
+    public BigDecimal getRefundAmount() { return refundAmount; }
+    public void setRefundAmount(BigDecimal refundAmount) { this.refundAmount = refundAmount; }
+    public String getTransactionId() { return transactionId; }
+    public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
@@ -92,4 +153,8 @@ public class Appointment implements Serializable {
     public void setMerchant(Merchant merchant) { this.merchant = merchant; }
     public Pet getPet() { return pet; }
     public void setPet(Pet pet) { this.pet = pet; }
+    public Schedule getSchedule() { return schedule; }
+    public void setSchedule(Schedule schedule) { this.schedule = schedule; }
+    public TimeSlot getTimeSlot() { return timeSlot; }
+    public void setTimeSlot(TimeSlot timeSlot) { this.timeSlot = timeSlot; }
 }

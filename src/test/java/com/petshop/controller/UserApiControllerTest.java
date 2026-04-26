@@ -198,7 +198,7 @@ class UserApiControllerTest {
         appointment.setServiceId(service.getId());
         appointment.setPetId(pet.getId());
         appointment.setAppointmentTime(LocalDateTime.now().plusDays(1));
-        appointment.setStatus("pending");
+        appointment.setStatus("pending_payment");
         appointment.setTotalPrice(service.getPrice());
         appointment.setNotes("Test appointment");
         appointment.setCreatedAt(LocalDateTime.now());
@@ -598,8 +598,9 @@ class UserApiControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andDo(print())
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.success").value(true))
-                    .andExpect(jsonPath("$.id").exists());
+                    .andExpect(jsonPath("$.code").value(200))
+                    .andExpect(jsonPath("$.data.appointmentId").exists())
+                    .andExpect(jsonPath("$.data.status").exists());
         }
 
         @Test
@@ -618,7 +619,8 @@ class UserApiControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andDo(print())
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").value("Service not found"));
+                    .andExpect(jsonPath("$.code").value(400))
+                    .andExpect(jsonPath("$.message").value("服务不存在"));
         }
 
         @Test
@@ -637,7 +639,8 @@ class UserApiControllerTest {
                             .content(objectMapper.writeValueAsString(request)))
                     .andDo(print())
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").exists());
+                    .andExpect(jsonPath("$.code").value(400))
+                    .andExpect(jsonPath("$.message").exists());
         }
 
         @Test
@@ -645,19 +648,23 @@ class UserApiControllerTest {
         void testCancelAppointment_Success() throws Exception {
             Appointment appointment = createTestAppointment(testUser, testService, testPet);
 
-            mockMvc.perform(put("/api/user/appointments/{id}/cancel", appointment.getId())
+            mockMvc.perform(post("/api/user/appointments/{id}/cancel", appointment.getId())
                             .header("Authorization", "Bearer " + testUserToken))
                     .andDo(print())
-                    .andExpect(status().isOk());
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value(200))
+                    .andExpect(jsonPath("$.data.appointmentId").exists())
+                    .andExpect(jsonPath("$.data.status").value("cancelled"));
         }
 
         @Test
         @DisplayName("测试取消预约 - 不存在")
         void testCancelAppointment_NotFound() throws Exception {
-            mockMvc.perform(put("/api/user/appointments/{id}/cancel", 99999)
+            mockMvc.perform(post("/api/user/appointments/{id}/cancel", 99999)
                             .header("Authorization", "Bearer " + testUserToken))
                     .andDo(print())
-                    .andExpect(status().isNotFound());
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value(404));
         }
 
         @Test

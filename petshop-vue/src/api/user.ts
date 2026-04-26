@@ -636,3 +636,33 @@ export const getAvailableSlots = (merchantId: number, date: string) => {
 export const searchMerchants = (keyword: string) => {
   return request.get<MerchantInfo[]>('/api/merchants/search', { params: { keyword } })
 }
+
+export interface QueueStatus {
+  queueNumber: number
+  position: number
+  estimatedWaitTime: number
+  peopleAhead: number
+  status: string
+}
+
+export interface CurrentQueue {
+  currentServing: number
+  totalWaiting: number
+  averageWaitTime: number
+}
+
+export const checkIn = (appointmentId: number) => {
+  return request.post(`/api/user/appointments/${appointmentId}/check-in`)
+}
+
+export const getQueueStatus = (appointmentId: number) => {
+  return request.get<QueueStatus>(`/api/user/appointments/${appointmentId}/queue-status`)
+}
+
+export const getCurrentQueue = (merchantId: number) => {
+  return request.get<CurrentQueue>('/api/user/queue/current', { params: { merchantId } })
+}
+
+export const getTodayAppointment = () => {
+  return request.get<AppointmentDetail>('/api/user/appointments/today')
+}

@@ -1,10 +1,13 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.BanStatusDTO;
 import com.petshop.dto.DashboardStatsDTO;
 import com.petshop.dto.MerchantDetailDTO;
+import com.petshop.dto.NoShowRecordDTO;
 import com.petshop.dto.PageResponse;
 import com.petshop.dto.RoleRequest;
+import com.petshop.dto.UserBanDTO;
 import com.petshop.dto.UserDetailDTO;
 import com.petshop.entity.User;
 import com.petshop.entity.Merchant;
@@ -2537,5 +2540,261 @@ public class AdminApiController {
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @Autowired
+    private com.petshop.service.NoShowService noShowService;
+
+    @Operation(summary = "获取所有爽约记录", description = "分页获取所有用户的爽约记录")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功获取爽约记录列表"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @GetMapping("/no-show-records")
+    public ResponseEntity<ApiResponse<PageResponse<NoShowRecordDTO>>> getAllNoShowRecords(
+            @Parameter(description = "页码，从1开始") @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") int size,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        Map<String, Object> result = noShowService.getAllNoShowRecords(page - 1, size);
+        
+        @SuppressWarnings("unchecked")
+        java.util.List<com.petshop.entity.NoShowRecord> records = (java.util.List<com.petshop.entity.NoShowRecord>) result.get("data");
+        java.util.List<NoShowRecordDTO> dtoList = new java.util.ArrayList<>();
+        
+        for (com.petshop.entity.NoShowRecord record : records) {
+            NoShowRecordDTO dto = new NoShowRecordDTO();
+            dto.setId(record.getId());
+            dto.setUserId(record.getUserId());
+            dto.setAppointmentId(record.getAppointmentId());
+            dto.setNoShowAt(record.getNoShowAt());
+            dto.setReason(record.getReason());
+            dto.setCreatedAt(record.getCreatedAt());
+            
+            if (record.getUser() != null) {
+                dto.setUsername(record.getUser().getUsername());
+            }
+            if (record.getAppointment() != null) {
+                dto.setAppointmentTime(record.getAppointment().getAppointmentTime());
+                if (record.getAppointment().getServiceId() != null) {
+                    com.petshop.entity.Service service = serviceMapper.selectById(record.getAppointment().getServiceId());
+                    if (service != null) {
+                        dto.setServiceName(service.getName());
+                    }
+                }
+            }
+            dtoList.add(dto);
+        }
+
+        PageResponse<NoShowRecordDTO> response = PageResponse.<NoShowRecordDTO>builder()
+                .data(dtoList)
+                .total((Long) result.get("total"))
+                .page((Integer) result.get("page"))
+                .pageSize((Integer) result.get("size"))
+                .totalPages((Integer) result.get("totalPages"))
+                .build();
+
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @Operation(summary = "获取用户爽约记录", description = "分页获取指定用户的爽约记录")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功获取用户爽约记录"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @GetMapping("/no-show-records/user/{userId}")
+    public ResponseEntity<ApiResponse<PageResponse<NoShowRecordDTO>>> getUserNoShowRecords(
+            @Parameter(description = "用户ID") @PathVariable Integer userId,
+            @Parameter(description = "页码，从1开始") @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        Map<String, Object> result = noShowService.getUserNoShowRecords(userId, page - 1, size);
+        
+        @SuppressWarnings("unchecked")
+        java.util.List<com.petshop.entity.NoShowRecord> records = (java.util.List<com.petshop.entity.NoShowRecord>) result.get("data");
+        java.util.List<NoShowRecordDTO> dtoList = new java.util.ArrayList<>();
+        
+        for (com.petshop.entity.NoShowRecord record : records) {
+            NoShowRecordDTO dto = new NoShowRecordDTO();
+            dto.setId(record.getId());
+            dto.setUserId(record.getUserId());
+            dto.setAppointmentId(record.getAppointmentId());
+            dto.setNoShowAt(record.getNoShowAt());
+            dto.setReason(record.getReason());
+            dto.setCreatedAt(record.getCreatedAt());
+            
+            if (record.getUser() != null) {
+                dto.setUsername(record.getUser().getUsername());
+            }
+            if (record.getAppointment() != null) {
+                dto.setAppointmentTime(record.getAppointment().getAppointmentTime());
+                if (record.getAppointment().getServiceId() != null) {
+                    com.petshop.entity.Service service = serviceMapper.selectById(record.getAppointment().getServiceId());
+                    if (service != null) {
+                        dto.setServiceName(service.getName());
+                    }
+                }
+            }
+            dtoList.add(dto);
+        }
+
+        PageResponse<NoShowRecordDTO> response = PageResponse.<NoShowRecordDTO>builder()
+                .data(dtoList)
+                .total((Long) result.get("total"))
+                .page((Integer) result.get("page"))
+                .pageSize((Integer) result.get("size"))
+                .totalPages((Integer) result.get("totalPages"))
+                .build();
+
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @Operation(summary = "获取所有活跃封禁", description = "分页获取所有活跃的用户封禁记录")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功获取封禁列表"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @GetMapping("/user-bans")
+    public ResponseEntity<ApiResponse<PageResponse<UserBanDTO>>> getAllActiveBans(
+            @Parameter(description = "页码，从1开始") @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") int size,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        Map<String, Object> result = noShowService.getAllActiveBans(page - 1, size);
+        
+        @SuppressWarnings("unchecked")
+        java.util.List<com.petshop.entity.UserBan> bans = (java.util.List<com.petshop.entity.UserBan>) result.get("data");
+        java.util.List<UserBanDTO> dtoList = new java.util.ArrayList<>();
+        
+        for (com.petshop.entity.UserBan ban : bans) {
+            UserBanDTO dto = new UserBanDTO();
+            dto.setId(ban.getId());
+            dto.setUserId(ban.getUserId());
+            dto.setBanReason(ban.getBanReason());
+            dto.setBanStart(ban.getBanStart());
+            dto.setBanEnd(ban.getBanEnd());
+            dto.setStatus(ban.getStatus());
+            dto.setBannedBy(ban.getBannedBy());
+            dto.setCreatedAt(ban.getCreatedAt());
+            
+            if (ban.getUser() != null) {
+                dto.setUsername(ban.getUser().getUsername());
+            }
+            
+            long remainingDays = java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now(), ban.getBanEnd());
+            dto.setRemainingDays(Math.max(0, remainingDays));
+            
+            dtoList.add(dto);
+        }
+
+        PageResponse<UserBanDTO> response = PageResponse.<UserBanDTO>builder()
+                .data(dtoList)
+                .total((Long) result.get("total"))
+                .page((Integer) result.get("page"))
+                .pageSize((Integer) result.get("size"))
+                .totalPages((Integer) result.get("totalPages"))
+                .build();
+
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @Operation(summary = "手动封禁用户", description = "管理员手动封禁指定用户")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "封禁成功"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @PostMapping("/user-bans")
+    public ResponseEntity<ApiResponse<UserBanDTO>> manualBan(
+            @Parameter(description = "用户ID") @RequestParam Integer userId,
+            @Parameter(description = "封禁天数") @RequestParam int days,
+            @Parameter(description = "封禁原因") @RequestParam String reason,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        com.petshop.entity.UserBan ban = noShowService.manualBan(userId, days, reason);
+        
+        UserBanDTO dto = new UserBanDTO();
+        dto.setId(ban.getId());
+        dto.setUserId(ban.getUserId());
+        dto.setBanReason(ban.getBanReason());
+        dto.setBanStart(ban.getBanStart());
+        dto.setBanEnd(ban.getBanEnd());
+        dto.setStatus(ban.getStatus());
+        dto.setBannedBy(ban.getBannedBy());
+        dto.setCreatedAt(ban.getCreatedAt());
+        
+        User user = userMapper.selectById(userId);
+        if (user != null) {
+            dto.setUsername(user.getUsername());
+        }
+        
+        long remainingDays = java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now(), ban.getBanEnd());
+        dto.setRemainingDays(Math.max(0, remainingDays));
+
+        return ResponseEntity.ok(ApiResponse.success(dto));
+    }
+
+    @Operation(summary = "解除封禁", description = "管理员解除用户的封禁状态")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "解封成功"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "封禁记录不存在")
+    })
+    @DeleteMapping("/user-bans/{id}")
+    public ResponseEntity<ApiResponse<Void>> unban(
+            @Parameter(description = "封禁记录ID") @PathVariable Integer id,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        boolean success = noShowService.unban(id);
+        if (!success) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, "Ban record not found"));
+        }
+
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @Operation(summary = "检查用户封禁状态", description = "检查指定用户是否被封禁")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功获取封禁状态"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @GetMapping("/user-bans/check/{userId}")
+    public ResponseEntity<ApiResponse<BanStatusDTO>> checkBanStatus(
+            @Parameter(description = "用户ID") @PathVariable Integer userId,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "Unauthorized"));
+        }
+
+        com.petshop.entity.UserBan ban = noShowService.isUserBanned(userId);
+        BanStatusDTO dto = new BanStatusDTO();
+        dto.setBanned(ban != null);
+        dto.setRemainingDays(ban != null ? (int) noShowService.getBanRemainingDays(userId) : 0);
+        dto.setReason(ban != null ? ban.getBanReason() : null);
+        dto.setBanEnd(ban != null ? ban.getBanEnd() : null);
+
+        return ResponseEntity.ok(ApiResponse.success(dto));
     }
 }

@@ -6,6 +6,7 @@ import com.petshop.entity.Pet;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.Address;
 import com.petshop.entity.Review;
+import com.petshop.entity.TimeSlot;
 import com.petshop.service.UserService;
 import com.petshop.service.PetService;
 import com.petshop.service.AddressService;
@@ -16,6 +17,9 @@ import com.petshop.service.ReviewService;
 import com.petshop.service.UserHomeService;
 import com.petshop.service.FavoriteService;
 import com.petshop.service.NotificationService;
+import com.petshop.service.QueueService;
+import com.petshop.service.MerchantService;
+import com.petshop.service.ScheduleService;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.UserMapper;
@@ -29,6 +33,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -61,6 +66,12 @@ public class UserApiController {
     private NotificationService notificationService;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private ScheduleService scheduleService;
+    @Autowired
+    private QueueService queueService;
+    @Autowired
+    private MerchantService merchantService;
 
     @GetMapping("/profile")
     public ResponseEntity<User> getProfile() {
@@ -156,30 +167,55 @@ public class UserApiController {
     }
 
     @GetMapping("/appointments/{id}")
-    public ResponseEntity<AppointmentDTO> getAppointmentById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getAppointmentById(@PathVariable Integer id) {
         User user = getCurrentUser();
-        AppointmentDTO appointment = appointmentService.findByIdAndUserId(id, user.getId());
-        if (appointment == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        Map<String, Object> appointmentDetail = appointmentService.getAppointmentDetail(id, user.getId());
+        if (appointmentDetail == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(404, "预约不存在"));
         }
-        return ResponseEntity.ok(appointment);
+        return ResponseEntity.ok(ApiResponse.success(appointmentDetail));
     }
 
     @PostMapping("/appointments")
-    public ResponseEntity<Map<String, Object>> createAppointment(
+    public ResponseEntity<ApiResponse<CreateAppointmentResultDTO>> createAppointment(
             @RequestBody CreateAppointmentRequest request) {
         User user = getCurrentUser();
 
         com.petshop.entity.Service service = serviceService.findById(request.getServiceId());
         if (service == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Service not found"));
+                    .body(ApiResponse.error(400, "服务不存在"));
         }
 
         Pet pet = petService.findById(request.getPetId());
         if (pet == null || !pet.getUserId().equals(user.getId())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Pet not found or does not belong to user"));
+                    .body(ApiResponse.error(400, "宠物不存在或不属于当前用户"));
+        }
+
+        if (request.getTimeSlotId() != null) {
+            Appointment appointment = appointmentService.createAppointmentWithTimeSlot(
+                    user.getId(), request.getServiceId(), request.getTimeSlotId(),
+                    request.getPetId(), request.getRemark());
+
+            CreateAppointmentResultDTO result = CreateAppointmentResultDTO.builder()
+                    .appointmentId(appointment.getId())
+                    .status(appointment.getStatus())
+                    .totalPrice(appointment.getTotalPrice())
+                    .appointmentTime(appointment.getAppointmentTime())
+                    .serviceName(service.getName())
+                    .merchantName(service.getMerchant() != null ? service.getMerchant().getName() : "")
+                    .expireTime(appointment.getCreatedAt().plusMinutes(30))
+                    .message("预约创建成功，请在30分钟内完成支付")
+                    .build();
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(result));
+        }
+
+        if (request.getAppointmentTime() == null || request.getAppointmentTime().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(400, "请选择预约时间或时间段"));
         }
 
         LocalDateTime appointmentTime;
@@ -188,27 +224,107 @@ public class UserApiController {
             appointmentTime = LocalDateTime.parse(request.getAppointmentTime(), formatter);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Invalid appointment time format"));
+                    .body(ApiResponse.error(400, "预约时间格式不正确"));
         }
 
         Appointment appointment = appointmentService.createAppointment(
                 user, service, pet, appointmentTime, request.getRemark());
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", appointment.getId());
-        response.put("success", true);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        CreateAppointmentResultDTO result = CreateAppointmentResultDTO.builder()
+                .appointmentId(appointment.getId())
+                .status(appointment.getStatus())
+                .totalPrice(appointment.getTotalPrice())
+                .appointmentTime(appointment.getAppointmentTime())
+                .serviceName(service.getName())
+                .merchantName(service.getMerchant() != null ? service.getMerchant().getName() : "")
+                .message("预约创建成功")
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(result));
     }
 
-    @PutMapping("/appointments/{id}/cancel")
-    public ResponseEntity<Void> cancelAppointment(@PathVariable Integer id) {
+    @PostMapping("/appointments/{id}/pay")
+    public ResponseEntity<ApiResponse<PayResultDTO>> payAppointment(
+            @PathVariable Integer id,
+            @RequestParam String payMethod) {
         User user = getCurrentUser();
 
-        boolean success = appointmentService.cancelAppointment(id, user.getId());
-        if (!success) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        Map<String, Object> payResult = appointmentService.payAppointment(id, user.getId(), payMethod);
+
+        PayResultDTO result = PayResultDTO.builder()
+                .appointmentId((Integer) payResult.get("appointmentId"))
+                .transactionId((String) payResult.get("transactionId"))
+                .status("success")
+                .amount((java.math.BigDecimal) payResult.get("amount"))
+                .paidAt((LocalDateTime) payResult.get("paidAt"))
+                .payMethod(payMethod)
+                .message("支付成功")
+                .build();
+
+        return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    @PostMapping("/appointments/{id}/cancel")
+    public ResponseEntity<ApiResponse<CancelResultDTO>> cancelAppointment(
+            @PathVariable Integer id,
+            @RequestParam(required = false) String reason) {
+        User user = getCurrentUser();
+
+        Map<String, Object> cancelResult = appointmentService.cancelAppointment(id, user.getId(), reason);
+
+        CancelResultDTO result = CancelResultDTO.builder()
+                .appointmentId((Integer) cancelResult.get("appointmentId"))
+                .status((String) cancelResult.get("status"))
+                .refundAmount((java.math.BigDecimal) cancelResult.get("refundAmount"))
+                .cancelledAt((LocalDateTime) cancelResult.get("cancelledAt"))
+                .reason(reason)
+                .message("预约已取消")
+                .build();
+
+        return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    @GetMapping("/services/{serviceId}/available-slots")
+    public ResponseEntity<ApiResponse<List<TimeSlotDTO>>> getAvailableTimeSlots(
+            @PathVariable Integer serviceId,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date) {
+        List<TimeSlot> timeSlots = scheduleService.getAvailableTimeSlots(serviceId, date);
+
+        List<TimeSlotDTO> dtos = timeSlots.stream().map(slot -> {
+            String timeRange = slot.getStartTime().toString() + " - " + slot.getEndTime().toString();
+            return TimeSlotDTO.builder()
+                    .id(slot.getId())
+                    .scheduleId(slot.getScheduleId())
+                    .startTime(slot.getStartTime())
+                    .endTime(slot.getEndTime())
+                    .totalSlots(slot.getTotalSlots())
+                    .availableSlots(slot.getAvailableSlots())
+                    .status(slot.getStatus())
+                    .timeRange(timeRange)
+                    .available(slot.getAvailableSlots() > 0)
+                    .build();
+        }).collect(java.util.stream.Collectors.toList());
+
+        return ResponseEntity.ok(ApiResponse.success(dtos));
+    }
+
+    @PostMapping("/appointments/{id}/check-in")
+    public ResponseEntity<ApiResponse<CheckInResultDTO>> checkIn(
+            @PathVariable Integer id) {
+        User user = getCurrentUser();
+        CheckInResultDTO result = queueService.checkIn(id, user.getId());
+        return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    @GetMapping("/appointments/{id}/queue-status")
+    public ResponseEntity<ApiResponse<QueueStatusDTO>> getQueueStatus(
+            @PathVariable Integer id) {
+        User user = getCurrentUser();
+        QueueStatusDTO status = queueService.getQueueStatus(id, user.getId());
+        if (status == null) {
+            return ResponseEntity.ok(ApiResponse.success(null));
         }
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(ApiResponse.success(status));
     }
 
     @GetMapping("/appointments/stats")
@@ -806,6 +922,30 @@ public class UserApiController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取未读通知数量失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取商家当前排队信息
+     * GET /api/user/queue/current
+     * 
+     * @param merchantId 商家ID
+     * @return 统一响应格式，包含当前排队号码和等待人数
+     */
+    @GetMapping("/queue/current")
+    public ResponseEntity<ApiResponse<CurrentQueueDTO>> getCurrentQueue(
+            @RequestParam Integer merchantId) {
+        try {
+            com.petshop.entity.Merchant merchant = merchantService.findById(merchantId);
+            if (merchant == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "商家不存在"));
+            }
+            CurrentQueueDTO result = queueService.getCurrentQueueInfo(merchantId, merchant.getName());
+            return ResponseEntity.ok(ApiResponse.success(result));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取排队信息失败：" + e.getMessage()));
         }
     }
 

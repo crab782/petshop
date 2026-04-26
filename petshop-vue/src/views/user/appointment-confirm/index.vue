@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { Clock, Money, User, Phone, Location, Calendar } from '@element-plus/icons-vue'
-import { getUserPets, createAppointment, getMerchantInfo, type Pet as PetType, type Service, type MerchantInfo } from '@/api/user'
-
-
+import { Clock, Money, User, Phone, Location, Calendar, CreditCard } from '@element-plus/icons-vue'
+import { getUserPets, getMerchantInfo, type Pet as PetType, type Service, type MerchantInfo } from '@/api/user'
+import { getAvailableSlots, createAppointment, payAppointment, type TimeSlot } from '@/api/appointment'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,13 +17,23 @@ const merchant = ref<MerchantInfo | null>(null)
 const pets = ref<PetType[]>([])
 const formRef = ref<FormInstance>()
 
+const selectedDate = ref<string>('')
+const selectedTimeSlot = ref<TimeSlot | null>(null)
 const selectedPetId = ref<number | null>(null)
-const appointmentTime = ref<string>('')
 const remark = ref('')
+
+const timeSlots = ref<TimeSlot[]>([])
+const loadingSlots = ref(false)
+
+const showPayDialog = ref(false)
+const selectedPayMethod = ref<'wechat' | 'alipay'>('wechat')
+const paying = ref(false)
+const appointmentId = ref<number | null>(null)
 
 const formData = computed(() => ({
   petId: selectedPetId.value,
-  appointmentTime: appointmentTime.value,
+  date: selectedDate.value,
+  timeSlotId: selectedTimeSlot.value?.id,
   remark: remark.value
 }))
 
@@ -32,8 +41,11 @@ const formRules: FormRules = {
   petId: [
     { required: true, message: '请选择预约宠物', trigger: 'change' }
   ],
-  appointmentTime: [
-    { required: true, message: '请选择预约时间', trigger: 'change' }
+  date: [
+    { required: true, message: '请选择预约日期', trigger: 'change' }
+  ],
+  timeSlotId: [
+    { required: true, message: '请选择预约时间段', trigger: 'change' }
   ]
 }
 
@@ -41,19 +53,7 @@ const disabledDate = (time: Date) => {
   return time.getTime() < Date.now() - 8.64e7
 }
 
-const disabledHours = () => {
-  const hours: number[] = []
-  for (let i = 0; i < 8; i++) {
-    hours.push(i)
-  }
-  for (let i = 22; i < 24; i++) {
-    hours.push(i)
-  }
-  return hours
-}
-
 const fetchServiceInfo = async () => {
-  // 使用真实API
   const serviceData = route.query.service
   if (serviceData) {
     try {
@@ -72,26 +72,57 @@ const fetchServiceInfo = async () => {
 }
 
 const fetchMerchantInfo = async (merchantId: number) => {
-  // 使用真实API
   try {
     const res = await getMerchantInfo(merchantId)
-    merchant.value = res.data || null
+    merchant.value = res || null
   } catch {
     ElMessage.error('获取商家信息失败')
   }
 }
 
 const fetchPets = async () => {
-  // 使用真实API
   try {
     const res = await getUserPets()
-    pets.value = res.data || []
+    pets.value = res || []
     if (pets.value.length > 0) {
       selectedPetId.value = pets.value[0].id
     }
   } catch {
     ElMessage.error('获取宠物列表失败')
   }
+}
+
+const fetchAvailableSlots = async (date: string) => {
+  if (!service.value || !date) return
+  
+  loadingSlots.value = true
+  try {
+    const res = await getAvailableSlots(service.value.id, date)
+    timeSlots.value = res?.slots || []
+  } catch (error) {
+    ElMessage.error('获取可用时间段失败')
+    timeSlots.value = []
+  } finally {
+    loadingSlots.value = false
+  }
+}
+
+watch(selectedDate, (newDate) => {
+  if (newDate) {
+    selectedTimeSlot.value = null
+    fetchAvailableSlots(newDate)
+  } else {
+    timeSlots.value = []
+    selectedTimeSlot.value = null
+  }
+})
+
+const handleTimeSlotSelect = (slot: TimeSlot) => {
+  if (!slot.isAvailable || slot.availableSlots <= 0) {
+    ElMessage.warning('该时间段已约满，请选择其他时间段')
+    return
+  }
+  selectedTimeSlot.value = slot
 }
 
 const handleSubmit = async () => {
@@ -104,26 +135,66 @@ const handleSubmit = async () => {
       ElMessage.warning('请选择预约宠物')
       return
     }
-    if (!appointmentTime.value) {
-      ElMessage.warning('请选择预约时间')
+    if (!selectedDate.value) {
+      ElMessage.warning('请选择预约日期')
+      return
+    }
+    if (!selectedTimeSlot.value) {
+      ElMessage.warning('请选择预约时间段')
       return
     }
 
     submitting.value = true
     try {
-      await createAppointment({
+      const res = await createAppointment({
         serviceId: service.value!.id,
+        timeSlotId: selectedTimeSlot.value.id,
         petId: selectedPetId.value,
-        appointmentTime: appointmentTime.value,
         remark: remark.value
       })
-      ElMessage.success('预约成功')
-      router.push('/user/appointments')
-    } catch {
-      ElMessage.error('预约失败，请稍后重试')
+      
+      appointmentId.value = res.appointmentId
+      ElMessage.success('预约创建成功')
+      showPayDialog.value = true
+    } catch (error: any) {
+      const message = error?.response?.data?.message || error?.message || '预约失败，请稍后重试'
+      ElMessage.error(message)
     } finally {
       submitting.value = false
     }
+  })
+}
+
+const handlePay = async () => {
+  if (!appointmentId.value) return
+  
+  paying.value = true
+  try {
+    await payAppointment(appointmentId.value, selectedPayMethod.value)
+    ElMessage.success('支付成功')
+    showPayDialog.value = false
+    router.push('/user/appointments')
+  } catch (error: any) {
+    const message = error?.response?.data?.message || error?.message || '支付失败，请稍后重试'
+    ElMessage.error(message)
+  } finally {
+    paying.value = false
+  }
+}
+
+const handleCancelPay = () => {
+  ElMessageBox.confirm(
+    '取消支付后可在"我的预约"中继续支付，确定要取消吗？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '继续支付',
+      type: 'warning'
+    }
+  ).then(() => {
+    showPayDialog.value = false
+    router.push('/user/appointments')
+  }).catch(() => {
   })
 }
 
@@ -139,6 +210,16 @@ const formatDuration = (minutes: number | undefined) => {
     return mins > 0 ? `${hours}小时${mins}分钟` : `${hours}小时`
   }
   return `${minutes}分钟`
+}
+
+const getSlotStatusClass = (slot: TimeSlot) => {
+  if (!slot.isAvailable || slot.availableSlots <= 0) {
+    return 'slot-disabled'
+  }
+  if (selectedTimeSlot.value?.id === slot.id) {
+    return 'slot-selected'
+  }
+  return 'slot-available'
 }
 
 onMounted(() => {
@@ -259,23 +340,43 @@ onMounted(() => {
               </div>
             </el-form-item>
 
-            <el-form-item label="预约时间" prop="appointmentTime">
+            <el-form-item label="预约日期" prop="date">
               <el-date-picker
-                v-model="appointmentTime"
-                type="datetime"
-                placeholder="请选择预约时间"
+                v-model="selectedDate"
+                type="date"
+                placeholder="请选择预约日期"
                 :disabled-date="disabledDate"
-                :disabled-hours="disabledHours"
-                format="YYYY-MM-DD HH:mm"
-                value-format="YYYY-MM-DD HH:mm:ss"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
                 class="full-width"
               >
                 <template #default>
                   <el-icon><Calendar /></el-icon>
                 </template>
               </el-date-picker>
-              <div class="time-tip">
-                <el-text type="info" size="small">营业时间：08:00 - 22:00</el-text>
+            </el-form-item>
+
+            <el-form-item v-if="selectedDate" label="选择时间段" prop="timeSlotId">
+              <div v-loading="loadingSlots" class="time-slots-container">
+                <div v-if="timeSlots.length > 0" class="time-slots-grid">
+                  <div
+                    v-for="slot in timeSlots"
+                    :key="slot.id"
+                    :class="['time-slot-item', getSlotStatusClass(slot)]"
+                    @click="handleTimeSlotSelect(slot)"
+                  >
+                    <div class="slot-time">{{ slot.timeRange }}</div>
+                    <div class="slot-available">
+                      <template v-if="slot.availableSlots > 0">
+                        剩余 {{ slot.availableSlots }} 个名额
+                      </template>
+                      <template v-else>
+                        已约满
+                      </template>
+                    </div>
+                  </div>
+                </div>
+                <el-empty v-else description="暂无可用时间段" :image-size="100" />
               </div>
             </el-form-item>
 
@@ -312,16 +413,11 @@ onMounted(() => {
                 </span>
                 <span class="fee-value">{{ formatDuration(service.duration) }}</span>
               </div>
-              <div class="fee-row">
-                <span class="fee-label">预约方式：</span>
-                <span class="fee-value">到店支付</span>
-              </div>
               <el-divider style="margin: 16px 0" />
               <div class="fee-row total">
                 <span class="fee-label">合计费用：</span>
                 <span class="fee-value total-price">¥{{ service.price }}</span>
               </div>
-              <p class="fee-tip">* 费用将于服务完成后支付，如有额外费用以实际为准</p>
             </div>
           </el-card>
         </div>
@@ -334,16 +430,68 @@ onMounted(() => {
             type="primary"
             size="large"
             :loading="submitting"
-            :disabled="pets.length === 0"
+            :disabled="pets.length === 0 || !selectedTimeSlot"
             @click="handleSubmit"
           >
-            确认预约
+            提交预约
           </el-button>
         </div>
       </div>
 
       <el-empty v-else description="加载服务信息中..." />
     </el-card>
+
+    <el-dialog
+      v-model="showPayDialog"
+      title="支付订单"
+      width="500px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+    >
+      <div class="pay-dialog-content">
+        <div class="order-info">
+          <el-descriptions :column="1" border>
+            <el-descriptions-item label="服务名称">
+              {{ service?.name }}
+            </el-descriptions-item>
+            <el-descriptions-item label="预约时间">
+              {{ selectedDate }} {{ selectedTimeSlot?.timeRange }}
+            </el-descriptions-item>
+            <el-descriptions-item label="订单金额">
+              <span class="price">¥{{ service?.price }}</span>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+
+        <div class="pay-methods">
+          <h4 class="pay-method-title">选择支付方式</h4>
+          <el-radio-group v-model="selectedPayMethod" class="pay-method-group">
+            <el-radio value="wechat" class="pay-method-item">
+              <div class="pay-method-content">
+                <el-icon :size="24" color="#07C160"><CreditCard /></el-icon>
+                <span>微信支付</span>
+              </div>
+            </el-radio>
+            <el-radio value="alipay" class="pay-method-item">
+              <div class="pay-method-content">
+                <el-icon :size="24" color="#1677FF"><CreditCard /></el-icon>
+                <span>支付宝</span>
+              </div>
+            </el-radio>
+          </el-radio-group>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="handleCancelPay">取消支付</el-button>
+          <el-button type="primary" :loading="paying" @click="handlePay">
+            确认支付 ¥{{ service?.price }}
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -410,7 +558,7 @@ onMounted(() => {
 }
 
 .form {
-  max-width: 500px;
+  max-width: 100%;
 }
 
 .full-width {
@@ -444,8 +592,74 @@ onMounted(() => {
   gap: 8px;
 }
 
-.time-tip {
+.time-slots-container {
+  width: 100%;
+}
+
+.time-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
   margin-top: 8px;
+}
+
+.time-slot-item {
+  border: 2px solid #dcdfe6;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+}
+
+.time-slot-item:hover {
+  border-color: #409eff;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.2);
+}
+
+.slot-time {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 6px;
+}
+
+.slot-available {
+  font-size: 12px;
+  color: #909399;
+}
+
+.slot-available {
+  color: #67c23a;
+}
+
+.slot-disabled {
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.slot-disabled:hover {
+  border-color: #e4e7ed;
+  box-shadow: none;
+}
+
+.slot-disabled .slot-time {
+  color: #c0c4cc;
+}
+
+.slot-disabled .slot-available {
+  color: #c0c4cc;
+}
+
+.slot-selected {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+}
+
+.slot-selected .slot-time {
+  color: #409eff;
 }
 
 .fee-info {
@@ -488,12 +702,6 @@ onMounted(() => {
   font-size: 24px;
 }
 
-.fee-tip {
-  font-size: 12px;
-  color: #909399;
-  margin: 12px 0 0 0;
-}
-
 .submit-section {
   display: flex;
   justify-content: center;
@@ -507,9 +715,73 @@ onMounted(() => {
   min-width: 120px;
 }
 
+.pay-dialog-content {
+  padding: 10px 0;
+}
+
+.order-info {
+  margin-bottom: 24px;
+}
+
+.pay-methods {
+  margin-top: 20px;
+}
+
+.pay-method-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 16px;
+}
+
+.pay-method-group {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.pay-method-item {
+  flex: 1;
+  border: 2px solid #dcdfe6;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 0;
+  height: auto;
+}
+
+.pay-method-item:deep(.el-radio__input) {
+  display: none;
+}
+
+.pay-method-item:deep(.el-radio__label) {
+  padding-left: 0;
+}
+
+.pay-method-item.is-checked {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+}
+
+.pay-method-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 @media (max-width: 768px) {
   .confirm-page {
     padding: 10px;
+  }
+
+  .time-slots-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .submit-section {
@@ -518,6 +790,10 @@ onMounted(() => {
 
   .submit-section .el-button {
     width: 100%;
+  }
+
+  .pay-method-group {
+    flex-direction: column;
   }
 }
 </style>

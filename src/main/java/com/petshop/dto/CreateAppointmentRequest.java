@@ -11,6 +11,7 @@ import lombok.Builder;
 @Builder
 public class CreateAppointmentRequest {
     private Integer serviceId;
+    private Integer timeSlotId;
     private Integer petId;
     private String appointmentTime;
     private String remark;

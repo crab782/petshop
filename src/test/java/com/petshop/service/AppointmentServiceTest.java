@@ -106,13 +106,13 @@ class AppointmentServiceTest {
             Appointment result = appointmentService.create(newAppointment);
 
             assertNotNull(result);
-            assertEquals("pending", result.getStatus());
+            assertEquals("pending_payment", result.getStatus());
             assertEquals(1, result.getId());
             verify(appointmentMapper, times(1)).insert(any(Appointment.class));
         }
 
         @Test
-        @DisplayName("创建预约时默认状态为 pending")
+        @DisplayName("创建预约时默认状态为 pending_payment")
         void testCreate_DefaultStatusIsPending() {
             Appointment newAppointment = new Appointment();
             newAppointment.setUserId(1);
@@ -124,7 +124,7 @@ class AppointmentServiceTest {
             appointmentService.create(newAppointment);
 
             Appointment capturedAppointment = appointmentCaptor.getValue();
-            assertEquals("pending", capturedAppointment.getStatus());
+            assertEquals("pending_payment", capturedAppointment.getStatus());
         }
 
         @Test
@@ -150,7 +150,7 @@ class AppointmentServiceTest {
             assertEquals(appointmentTime, result.getAppointmentTime());
             assertEquals(remark, result.getNotes());
             assertEquals(testService.getPrice(), result.getTotalPrice());
-            assertEquals("pending", result.getStatus());
+            assertEquals("pending_payment", result.getStatus());
             verify(appointmentMapper, times(1)).insert(any(Appointment.class));
         }
     }
@@ -168,7 +168,7 @@ class AppointmentServiceTest {
 
             assertNotNull(result);
             assertEquals(1, result.getId());
-            assertEquals("pending", result.getStatus());
+            assertEquals("pending_payment", result.getStatus());
             verify(appointmentMapper, times(1)).selectById(1);
         }
 
@@ -353,15 +353,37 @@ class AppointmentServiceTest {
     class CancelAppointmentTests {
 
         @Test
-        @DisplayName("正常取消预约")
-        void testCancelAppointment_Success() {
-            testAppointment.setStatus("pending");
+        @DisplayName("正常取消预约 - pending_payment 状态")
+        void testCancelAppointment_Success_PendingPayment() {
+            testAppointment.setStatus("pending_payment");
+            testAppointment.setTimeSlotId(null);
             when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
             when(appointmentMapper.updateById(any(Appointment.class))).thenReturn(1);
 
-            boolean result = appointmentService.cancelAppointment(1, 1);
+            Map<String, Object> result = appointmentService.cancelAppointment(1, 1, "Test cancellation");
 
-            assertTrue(result);
+            assertNotNull(result);
+            assertEquals(1, result.get("appointmentId"));
+            assertEquals("cancelled", result.get("status"));
+            verify(appointmentMapper, times(1)).selectById(1);
+            verify(appointmentMapper, times(1)).updateById(any(Appointment.class));
+        }
+
+        @Test
+        @DisplayName("正常取消预约 - paid 状态（提前24小时）")
+        void testCancelAppointment_Success_Paid_Early() {
+            testAppointment.setStatus("paid");
+            testAppointment.setAppointmentTime(LocalDateTime.now().plusHours(25));
+            testAppointment.setTimeSlotId(null);
+            when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
+            when(appointmentMapper.updateById(any(Appointment.class))).thenReturn(1);
+
+            Map<String, Object> result = appointmentService.cancelAppointment(1, 1, "Test cancellation");
+
+            assertNotNull(result);
+            assertEquals(1, result.get("appointmentId"));
+            assertEquals("cancelled", result.get("status"));
+            assertNotNull(result.get("refundAmount"));
             verify(appointmentMapper, times(1)).selectById(1);
             verify(appointmentMapper, times(1)).updateById(any(Appointment.class));
         }
@@ -371,9 +393,10 @@ class AppointmentServiceTest {
         void testCancelAppointment_NotExists() {
             when(appointmentMapper.selectById(999)).thenReturn(null);
 
-            boolean result = appointmentService.cancelAppointment(999, 1);
+            assertThrows(Exception.class, () -> {
+                appointmentService.cancelAppointment(999, 1, "Test cancellation");
+            });
 
-            assertFalse(result);
             verify(appointmentMapper, times(1)).selectById(999);
             verify(appointmentMapper, never()).updateById(any(Appointment.class));
         }
@@ -381,11 +404,13 @@ class AppointmentServiceTest {
         @Test
         @DisplayName("取消预约 - 不属于该用户")
         void testCancelAppointment_NotBelongToUser() {
+            testAppointment.setStatus("pending_payment");
             when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
 
-            boolean result = appointmentService.cancelAppointment(1, 999);
+            assertThrows(Exception.class, () -> {
+                appointmentService.cancelAppointment(1, 999, "Test cancellation");
+            });
 
-            assertFalse(result);
             verify(appointmentMapper, times(1)).selectById(1);
             verify(appointmentMapper, never()).updateById(any(Appointment.class));
         }
@@ -396,9 +421,10 @@ class AppointmentServiceTest {
             testAppointment.setStatus("cancelled");
             when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
 
-            boolean result = appointmentService.cancelAppointment(1, 1);
+            assertThrows(Exception.class, () -> {
+                appointmentService.cancelAppointment(1, 1, "Test cancellation");
+            });
 
-            assertFalse(result);
             verify(appointmentMapper, times(1)).selectById(1);
             verify(appointmentMapper, never()).updateById(any(Appointment.class));
         }
@@ -409,25 +435,26 @@ class AppointmentServiceTest {
             testAppointment.setStatus("completed");
             when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
 
-            boolean result = appointmentService.cancelAppointment(1, 1);
+            assertThrows(Exception.class, () -> {
+                appointmentService.cancelAppointment(1, 1, "Test cancellation");
+            });
 
-            assertFalse(result);
             verify(appointmentMapper, times(1)).selectById(1);
             verify(appointmentMapper, never()).updateById(any(Appointment.class));
         }
 
         @Test
-        @DisplayName("取消预约 - 已确认的预约可以取消")
-        void testCancelAppointment_ConfirmedCanBeCancelled() {
+        @DisplayName("取消预约 - confirmed 状态不可取消")
+        void testCancelAppointment_ConfirmedCannotBeCancelled() {
             testAppointment.setStatus("confirmed");
             when(appointmentMapper.selectById(1)).thenReturn(testAppointment);
-            when(appointmentMapper.updateById(any(Appointment.class))).thenReturn(1);
 
-            boolean result = appointmentService.cancelAppointment(1, 1);
+            assertThrows(Exception.class, () -> {
+                appointmentService.cancelAppointment(1, 1, "Test cancellation");
+            });
 
-            assertTrue(result);
             verify(appointmentMapper, times(1)).selectById(1);
-            verify(appointmentMapper, times(1)).updateById(any(Appointment.class));
+            verify(appointmentMapper, never()).updateById(any(Appointment.class));
         }
     }
 

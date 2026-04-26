@@ -49,9 +49,10 @@ export interface Appointment {
   merchantId: number
   petName: string
   appointmentTime: string
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
+  status: 'pending_payment' | 'paid' | 'checked_in' | 'in_service' | 'completed' | 'cancelled' | 'no_show'
   remark?: string
   totalPrice: number
+  queueNumber?: number
 }
 
 export interface Review {
@@ -615,4 +616,38 @@ export const getReviewStatistics = () => {
 
 export const toggleShopStatus = () => {
   return request.post<{ isOpen: boolean }>('/api/merchant/settings/toggle-status')
+}
+
+export interface QueueItem {
+  id: number
+  queueNumber: number
+  customerName?: string
+  petName: string
+  appointmentTime: string
+  checkInTime: string
+  checkInType: 'early' | 'normal' | 'late'
+  status: 'waiting' | 'called' | 'serving' | 'completed' | 'skipped'
+}
+
+export interface QueueResponse {
+  queue: QueueItem[]
+  totalWaiting: number
+  completedToday: number
+  avgWaitTime: number
+}
+
+export const getWaitingQueue = (merchantId: number) => {
+  return request.get<QueueResponse>('/api/merchant/queue', { params: { merchantId } })
+}
+
+export const callNext = (merchantId: number) => {
+  return request.post<QueueItem>('/api/merchant/queue/call-next', null, { params: { merchantId } })
+}
+
+export const completeService = (queueId: number, merchantId: number) => {
+  return request.post<QueueItem>(`/api/merchant/queue/${queueId}/complete`, null, { params: { merchantId } })
+}
+
+export const skipCustomer = (queueId: number, merchantId: number, reason?: string) => {
+  return request.post<QueueItem>(`/api/merchant/queue/${queueId}/skip`, null, { params: { merchantId, reason } })
 }

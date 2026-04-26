@@ -248,6 +248,12 @@ const router = createRouter({
           component: () => import('../views/user/product-detail/index.vue'),
           meta: { title: '商品详情' },
         },
+        {
+          path: 'check-in',
+          name: 'UserCheckIn',
+          component: () => import('../views/user/check-in/index.vue'),
+          meta: { title: '签到排队' },
+        },
       ],
     },
     {
@@ -354,6 +360,24 @@ const router = createRouter({
           name: 'stats-revenue',
           component: () => import('../views/merchant/stats-revenue/index.vue'),
           meta: { title: '营收统计' },
+        },
+        {
+          path: 'queue',
+          name: 'MerchantQueue',
+          component: () => import('../views/merchant/queue/index.vue'),
+          meta: { title: '排队叫号' },
+        },
+        {
+          path: 'schedule',
+          name: 'MerchantSchedule',
+          component: () => import('../views/merchant/schedule/index.vue'),
+          meta: { title: '排班管理' },
+        },
+        {
+          path: 'schedule/edit/:id?',
+          name: 'MerchantScheduleEdit',
+          component: () => import('../views/merchant/schedule/edit.vue'),
+          meta: { title: '编辑排班' },
         },
       ],
     },
