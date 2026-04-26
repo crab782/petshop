@@ -195,9 +195,25 @@ public class UserApiController {
         }
 
         if (request.getTimeSlotId() != null) {
-            Appointment appointment = appointmentService.createAppointmentWithTimeSlot(
-                    user.getId(), request.getServiceId(), request.getTimeSlotId(),
-                    request.getPetId(), request.getRemark());
+            Map<String, Object> validationResult = appointmentService.validateAndCreateAppointment(
+                user.getId(), 
+                request.getServiceId(), 
+                request.getTimeSlotId(), 
+                request.getPetId(), 
+                request.getRemark(),
+                request.getServiceType(),
+                request.getServiceRequirements(),
+                request.getDistance(),
+                request.getAddress(),
+                request.getEmergencyContact()
+            );
+            
+            if (!(Boolean) validationResult.get("success")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(ApiResponse.error(400, (String) validationResult.get("message")));
+            }
+            
+            Appointment appointment = appointmentMapper.selectById((Integer) validationResult.get("appointmentId"));
 
             CreateAppointmentResultDTO result = CreateAppointmentResultDTO.builder()
                     .appointmentId(appointment.getId())
@@ -207,7 +223,7 @@ public class UserApiController {
                     .serviceName(service.getName())
                     .merchantName(service.getMerchant() != null ? service.getMerchant().getName() : "")
                     .expireTime(appointment.getCreatedAt().plusMinutes(30))
-                    .message("预约创建成功，请在30分钟内完成支付")
+                    .message("预约创建成功，请在 30 分钟内完成支付")
                     .build();
 
             return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(result));

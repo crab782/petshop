@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import OARoutes from './modules/oa'
+import CRMRoutes from './modules/crm'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -477,6 +478,44 @@ const router = createRouter({
           meta: { title: '编辑排班' },
         },
         {
+          path: 'crm',
+          name: 'merchant-crm',
+          redirect: '/merchant/crm/members',
+          meta: { title: 'CRM 会员管理' },
+          children: [
+            {
+              path: 'members',
+              name: 'merchant-crm-members',
+              component: () => import('../views/merchant/crm/members/index.vue'),
+              meta: { title: '会员管理' },
+            },
+            {
+              path: 'members/:id',
+              name: 'merchant-crm-member-detail',
+              component: () => import('../views/merchant/crm/members/detail.vue'),
+              meta: { title: '会员详情' },
+            },
+            {
+              path: 'members/expiring',
+              name: 'merchant-crm-members-expiring',
+              component: () => import('../views/merchant/crm/members/expiring.vue'),
+              meta: { title: '即将过期会员' },
+            },
+            {
+              path: 'levels',
+              name: 'merchant-crm-levels',
+              component: () => import('../views/merchant/crm/levels/index.vue'),
+              meta: { title: '会员等级管理' },
+            },
+            {
+              path: 'points',
+              name: 'merchant-crm-points',
+              component: () => import('../views/merchant/crm/points/index.vue'),
+              meta: { title: '积分管理' },
+            },
+          ],
+        },
+        {
           path: 'medical-record',
           name: 'merchant-medical-record',
           component: () => import('../views/merchant/medical-record/index.vue'),
@@ -500,6 +539,7 @@ const router = createRouter({
           component: () => import('../views/merchant/auction-manage/index.vue'),
           meta: { title: '拍卖管理' },
         },
+        ...CRMRoutes.children,
         ...OARoutes.children,
       ],
     },

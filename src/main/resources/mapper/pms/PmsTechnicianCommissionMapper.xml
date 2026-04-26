@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianCommissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnicianCommission">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="settlement_period" property="settlementPeriod"/>
+        <result column="settlement_date" property="settlementDate"/>
+        <result column="total_services" property="totalServices"/>
+        <result column="total_revenue" property="totalRevenue"/>
+        <result column="base_commission" property="baseCommission"/>
+        <result column="bonus_commission" property="bonusCommission"/>
+        <result column="deduction" property="deduction"/>
+        <result column="actual_commission" property="actualCommission"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="payment_date" property="paymentDate"/>
+        <result column="notes" property="notes"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, technician_id, settlement_period, settlement_date, total_services, 
+        total_revenue, base_commission, bonus_commission, deduction, actual_commission, 
+        payment_status, payment_date, notes, created_at, updated_at
+    </sql>
+
+</mapper>

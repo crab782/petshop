@@ -16,6 +16,11 @@
         <result property="status" column="status"/>
         <result property="totalPrice" column="total_price"/>
         <result property="notes" column="notes"/>
+        <result property="serviceType" column="service_type"/>
+        <result property="serviceRequirements" column="service_requirements"/>
+        <result property="distance" column="distance"/>
+        <result property="address" column="address"/>
+        <result property="emergencyContact" column="emergency_contact"/>
         <result property="paidAt" column="paid_at"/>
         <result property="checkedInAt" column="checked_in_at"/>
         <result property="inServiceAt" column="in_service_at"/>
@@ -38,7 +43,7 @@
         </association>
         
         <!-- Service 关联 -->
-        <association property="service" javaType="com.petshop.entity.Service">
+        <association property="service" javaType="com.petshop.entity.PetService">
             <id property="id" column="service_id"/>
             <result property="merchantId" column="service_merchant_id"/>
             <result property="name" column="service_name"/>
@@ -164,5 +169,11 @@
         </if>
         ORDER BY a.appointment_time ASC
     </select>
+
+    <!-- 根据 ID 查询预约（简单版本，不包含关联） -->
+    <select id="selectById" resultType="com.petshop.entity.Appointment">
+        SELECT * FROM appointment WHERE id = #{id}
+    </select>
+
 
 </mapper>

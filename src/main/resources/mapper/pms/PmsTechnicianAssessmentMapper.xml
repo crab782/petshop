@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianAssessmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnicianAssessment">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="assessment_type" property="assessmentType"/>
+        <result column="assessment_period" property="assessmentPeriod"/>
+        <result column="assessment_date" property="assessmentDate"/>
+        <result column="kpi_scores" property="kpiScores" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="performance_level" property="performanceLevel"/>
+        <result column="bonus_amount" property="bonusAmount"/>
+        <result column="feedback" property="feedback"/>
+        <result column="improvement_plan" property="improvementPlan"/>
+        <result column="assessor_id" property="assessorId"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, technician_id, assessment_type, assessment_period, assessment_date, 
+        kpi_scores, total_score, performance_level, bonus_amount, feedback, improvement_plan, 
+        assessor_id, status, created_at, updated_at
+    </sql>
+
+</mapper>

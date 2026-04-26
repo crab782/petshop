@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianLeaveMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnicianLeave">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="leave_type" property="leaveType"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="total_days" property="totalDays"/>
+        <result column="reason" property="reason"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approve_status" property="approveStatus"/>
+        <result column="approve_time" property="approveTime"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, technician_id, leave_type, start_date, end_date, total_days, reason, 
+        approver_id, approve_status, approve_time, remarks, created_at, updated_at
+    </sql>
+
+</mapper>

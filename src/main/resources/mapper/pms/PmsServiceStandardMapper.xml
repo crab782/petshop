@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServiceStandardMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServiceStandard">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="service_item_id" property="serviceItemId"/>
+        <result column="name" property="name"/>
+        <result column="code" property="code"/>
+        <result column="standard_type" property="standardType"/>
+        <result column="content" property="content" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="check_items" property="checkItems" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="version" property="version"/>
+        <result column="status" property="status"/>
+        <result column="is_mandatory" property="isMandatory"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, service_item_id, name, code, standard_type, content, check_items, 
+        version, status, is_mandatory, created_at, updated_at
+    </sql>
+
+</mapper>

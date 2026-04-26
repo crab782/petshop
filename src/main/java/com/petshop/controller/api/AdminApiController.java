@@ -22,6 +22,8 @@ import com.petshop.entity.ScheduledTask;
 import com.petshop.entity.SystemConfig;
 import com.petshop.entity.SystemSettings;
 import com.petshop.entity.Activity;
+import com.petshop.entity.ServiceCategory;
+import com.petshop.entity.PetService;
 import com.petshop.service.UserService;
 import com.petshop.service.MerchantService;
 import com.petshop.service.ProductService;
@@ -33,6 +35,7 @@ import com.petshop.service.ScheduledTaskService;
 import com.petshop.service.ActivityService;
 import com.petshop.service.PetServiceService;
 import com.petshop.service.SystemSettingsService;
+import com.petshop.service.ServiceCategoryService;
 import com.petshop.mapper.UserMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.AppointmentMapper;
@@ -117,6 +120,8 @@ public class AdminApiController {
     private ProductOrderMapper productOrderMapper;
     @Autowired
     private OperationLogService operationLogService;
+    @Autowired
+    private ServiceCategoryService serviceCategoryService;
 
     private boolean isAdminAuthenticated() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -2797,5 +2802,155 @@ public class AdminApiController {
         dto.setBanEnd(ban != null ? ban.getBanEnd() : null);
 
         return ResponseEntity.ok(ApiResponse.success(dto));
+    }
+
+    @Operation(summary = "根据服务类型获取分类列表", description = "根据服务类型（grooming/medical/boarding/training/transportation/funeral/other）获取对应的分类列表")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功获取分类列表"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @GetMapping("/service-categories/by-type/{type}")
+    public ResponseEntity<ApiResponse<List<ServiceCategory>>> getServiceCategoriesByType(
+            @Parameter(description = "服务类型：grooming/medical/boarding/training/transportation/funeral/other", required = true) 
+            @PathVariable String type,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "未授权访问"));
+        }
+        
+        List<String> validTypes = java.util.Arrays.asList("grooming", "medical", "boarding", "training", "transportation", "funeral", "other");
+        if (!validTypes.contains(type.toLowerCase())) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(400, "无效的服务类型，只能是：grooming/medical/boarding/training/transportation/funeral/other"));
+        }
+        
+        try {
+            List<ServiceCategory> categories = serviceCategoryService.findAll();
+            List<ServiceCategory> filteredCategories = categories.stream()
+                    .filter(category -> type.equalsIgnoreCase(category.getName()) || 
+                                       (category.getParentId() != null && categories.stream()
+                                           .anyMatch(parent -> parent.getId().equals(category.getParentId()) && 
+                                                        type.equalsIgnoreCase(parent.getName()))))
+                    .collect(java.util.stream.Collectors.toList());
+            
+            return ResponseEntity.ok(ApiResponse.success(filteredCategories));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取分类列表失败：" + e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "批量导入服务", description = "批量导入服务数据，用于快速添加多个服务")
+    @ApiResponses(value = {
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "批量导入成功"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "请求参数错误"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
+    })
+    @PostMapping("/service-categories/batch-import")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> batchImportServices(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "服务列表", required = true)
+            @RequestBody List<Map<String, Object>> services,
+            HttpSession session) {
+        if (!isAdminAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error(401, "未授权访问"));
+        }
+        
+        if (services == null || services.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(400, "服务列表不能为空"));
+        }
+        
+        try {
+            int importedCount = 0;
+            int failedCount = 0;
+            List<Map<String, Object>> results = new java.util.ArrayList<>();
+            
+            for (Map<String, Object> serviceData : services) {
+                try {
+                    PetService service = new PetService();
+                    
+                    if (serviceData.get("name") != null) {
+                        service.setName(serviceData.get("name").toString());
+                    } else {
+                        failedCount++;
+                        Map<String, Object> result = new HashMap<>();
+                        result.put("name", serviceData.get("name"));
+                        result.put("error", "服务名称不能为空");
+                        results.add(result);
+                        continue;
+                    }
+                    
+                    if (serviceData.get("description") != null) {
+                        service.setDescription(serviceData.get("description").toString());
+                    }
+                    
+                    if (serviceData.get("price") != null) {
+                        service.setPrice(new java.math.BigDecimal(serviceData.get("price").toString()));
+                    } else {
+                        failedCount++;
+                        Map<String, Object> result = new HashMap<>();
+                        result.put("name", serviceData.get("name"));
+                        result.put("error", "服务价格不能为空");
+                        results.add(result);
+                        continue;
+                    }
+                    
+                    if (serviceData.get("duration") != null) {
+                        service.setDuration(Integer.parseInt(serviceData.get("duration").toString()));
+                    }
+                    
+                    if (serviceData.get("category") != null) {
+                        service.setCategory(serviceData.get("category").toString());
+                    }
+                    
+                    if (serviceData.get("serviceType") != null) {
+                        service.setServiceType(serviceData.get("serviceType").toString());
+                    }
+                    
+                    if (serviceData.get("image") != null) {
+                        service.setImage(serviceData.get("image").toString());
+                    }
+                    
+                    if (serviceData.get("status") != null) {
+                        service.setStatus(serviceData.get("status").toString());
+                    } else {
+                        service.setStatus("enabled");
+                    }
+                    
+                    if (serviceData.get("maxCapacity") != null) {
+                        service.setMaxCapacity(Integer.parseInt(serviceData.get("maxCapacity").toString()));
+                    }
+                    
+                    PetService createdService = serviceService.create(service);
+                    importedCount++;
+                    
+                    Map<String, Object> result = new HashMap<>();
+                    result.put("name", service.getName());
+                    result.put("id", createdService.getId());
+                    result.put("status", "success");
+                    results.add(result);
+                    
+                } catch (Exception e) {
+                    failedCount++;
+                    Map<String, Object> result = new HashMap<>();
+                    result.put("name", serviceData.get("name"));
+                    result.put("error", e.getMessage());
+                    results.add(result);
+                }
+            }
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("importedCount", importedCount);
+            response.put("failedCount", failedCount);
+            response.put("total", services.size());
+            response.put("details", results);
+            
+            return ResponseEntity.ok(ApiResponse.success("批量导入完成", response));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "批量导入失败：" + e.getMessage()));
+        }
     }
 }

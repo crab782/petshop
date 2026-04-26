@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianScheduleMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnicianSchedule">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="work_date" property="workDate"/>
+        <result column="shift_type" property="shiftType"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="work_hours" property="workHours"/>
+        <result column="status" property="status"/>
+        <result column="actual_clock_in" property="actualClockIn"/>
+        <result column="actual_clock_out" property="actualClockOut"/>
+        <result column="notes" property="notes"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, technician_id, work_date, shift_type, start_time, end_time, work_hours, 
+        status, actual_clock_in, actual_clock_out, notes, created_at, updated_at
+    </sql>
+
+</mapper>

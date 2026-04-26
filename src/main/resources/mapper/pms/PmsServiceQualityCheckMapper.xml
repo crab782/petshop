@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServiceQualityCheckMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServiceQualityCheck">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="inspector_id" property="inspectorId"/>
+        <result column="check_date" property="checkDate"/>
+        <result column="check_type" property="checkType"/>
+        <result column="check_items" property="checkItems" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="check_result" property="checkResult" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="pass_status" property="passStatus"/>
+        <result column="issues_found" property="issuesFound"/>
+        <result column="improvement_suggestions" property="improvementSuggestions"/>
+        <result column="follow_up_required" property="followUpRequired"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, record_id, inspector_id, check_date, check_type, check_items, 
+        check_result, total_score, pass_status, issues_found, improvement_suggestions, 
+        follow_up_required, status, created_at, updated_at
+    </sql>
+
+</mapper>

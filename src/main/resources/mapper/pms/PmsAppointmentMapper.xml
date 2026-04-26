@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsAppointmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsAppointment">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="user_id" property="userId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="service_item_id" property="serviceItemId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="appointment_no" property="appointmentNo"/>
+        <result column="appointment_date" property="appointmentDate"/>
+        <result column="appointment_time" property="appointmentTime"/>
+        <result column="duration" property="duration"/>
+        <result column="status" property="status"/>
+        <result column="source" property="source"/>
+        <result column="channel" property="channel"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="deposit_amount" property="depositAmount"/>
+        <result column="paid_amount" property="paidAmount"/>
+        <result column="notes" property="notes"/>
+        <result column="user_requirements" property="userRequirements"/>
+        <result column="internal_notes" property="internalNotes"/>
+        <result column="reminder_sent" property="reminderSent"/>
+        <result column="reminder_time" property="reminderTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, user_id, pet_id, service_item_id, technician_id, appointment_no, 
+        appointment_date, appointment_time, duration, status, source, channel, total_amount, 
+        deposit_amount, paid_amount, notes, user_requirements, internal_notes, reminder_sent, 
+        reminder_time, created_at, updated_at
+    </sql>
+
+</mapper>

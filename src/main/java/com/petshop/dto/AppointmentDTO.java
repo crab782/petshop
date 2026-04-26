@@ -31,4 +31,10 @@ public class AppointmentDTO {
     private Integer serviceDuration;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    
+    private String serviceType;
+    private java.util.Map<String, Object> serviceRequirements;
+    private Double distance;
+    private String address;
+    private String emergencyContact;
 }

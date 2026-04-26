@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnician">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="user_id" property="userId"/>
+        <result column="employee_no" property="employeeNo"/>
+        <result column="name" property="name"/>
+        <result column="technician_type" property="technicianType"/>
+        <result column="level" property="level"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="avatar" property="avatar"/>
+        <result column="bio" property="bio"/>
+        <result column="specialization" property="specialization" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="certificates" property="certificates" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="work_status" property="workStatus"/>
+        <result column="hire_date" property="hireDate"/>
+        <result column="resignation_date" property="resignationDate"/>
+        <result column="commission_rate" property="commissionRate"/>
+        <result column="base_salary" property="baseSalary"/>
+        <result column="total_services" property="totalServices"/>
+        <result column="total_revenue" property="totalRevenue"/>
+        <result column="avg_rating" property="avgRating"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, user_id, employee_no, name, technician_type, level, phone, email, 
+        avatar, bio, specialization, certificates, work_status, hire_date, resignation_date, 
+        commission_rate, base_salary, total_services, total_revenue, avg_rating, created_at, 
+        updated_at
+    </sql>
+
+</mapper>

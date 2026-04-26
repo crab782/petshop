@@ -11,6 +11,7 @@ import com.petshop.entity.ProductOrder;
 import com.petshop.entity.Review;
 import com.petshop.entity.Schedule;
 import com.petshop.entity.TimeSlot;
+import com.petshop.entity.ServiceCategory;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.exception.BadRequestException;
 import com.petshop.service.MerchantService;
@@ -24,6 +25,7 @@ import com.petshop.service.MerchantStatsService;
 import com.petshop.service.MerchantSettingsService;
 import com.petshop.service.ScheduleService;
 import com.petshop.service.QueueService;
+import com.petshop.service.ServiceCategoryService;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.dto.WaitingQueueItemDTO;
 import com.petshop.dto.CallNextResultDTO;
@@ -77,6 +79,8 @@ public class MerchantApiController {
     private QueueService queueService;
     @Autowired
     private MerchantMapper merchantMapper;
+    @Autowired
+    private ServiceCategoryService serviceCategoryService;
 
     private Merchant getCurrentMerchant() {
         org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -197,14 +201,29 @@ public class MerchantApiController {
      * GET /api/merchant/services
      * 商家可以查看自己店铺的所有服务
      * 
-     * @param session HTTP会话，用于验证商家身份
+     * @param serviceType 服务类型筛选（可选）：grooming/medical/boarding/training/transportation/funeral/other
+     * @param session HTTP 会话，用于验证商家身份
      * @return 统一响应格式，包含服务列表
      */
     @GetMapping("/services")
-    public ResponseEntity<ApiResponse<List<PetService>>> getServices() {
+    public ResponseEntity<ApiResponse<List<PetService>>> getServices(
+            @RequestParam(required = false) String serviceType) {
         Merchant merchant = getCurrentMerchant();
         try {
             List<PetService> services = serviceService.findByMerchantId(merchant.getId());
+            
+            if (serviceType != null && !serviceType.trim().isEmpty()) {
+                List<String> validTypes = java.util.Arrays.asList("grooming", "medical", "boarding", "training", "transportation", "funeral", "other");
+                if (!validTypes.contains(serviceType.toLowerCase())) {
+                    return ResponseEntity.badRequest()
+                            .body(ApiResponse.error(400, "无效的服务类型，只能是：grooming/medical/boarding/training/transportation/funeral/other"));
+                }
+                final String typeFilter = serviceType.toLowerCase();
+                services = services.stream()
+                        .filter(s -> typeFilter.equals(s.getServiceType()))
+                        .collect(java.util.stream.Collectors.toList());
+            }
+            
             return ResponseEntity.ok(ApiResponse.success(services));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -217,8 +236,8 @@ public class MerchantApiController {
      * POST /api/merchant/services
      * 商家可以添加新的服务项目
      * 
-     * @param service 服务信息
-     * @param session HTTP会话，用于验证商家身份
+     * @param service 服务信息（支持新字段：serviceType, category, maxCapacity, availableCapacity, distance, requirements, equipment）
+     * @param session HTTP 会话，用于验证商家身份
      * @return 统一响应格式，包含创建的服务
      */
     @PostMapping("/services")
@@ -237,6 +256,19 @@ public class MerchantApiController {
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error(400, "服务时长无效"));
             }
+            
+            if (service.getServiceType() != null) {
+                List<String> validTypes = java.util.Arrays.asList("grooming", "medical", "boarding", "training", "transportation", "funeral", "other");
+                if (!validTypes.contains(service.getServiceType().toLowerCase())) {
+                    return ResponseEntity.badRequest()
+                            .body(ApiResponse.error(400, "无效的服务类型，只能是：grooming/medical/boarding/training/transportation/funeral/other"));
+                }
+            }
+            
+            if (service.getAvailableCapacity() == null && service.getMaxCapacity() != null) {
+                service.setAvailableCapacity(service.getMaxCapacity());
+            }
+            
             service.setMerchant(merchant);
             PetService createdService = serviceService.create(service);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -287,6 +319,19 @@ public class MerchantApiController {
             service.setId(id);
             service.setMerchant(merchant);
             service.setCreatedAt(existingService.getCreatedAt());
+            
+            if (service.getServiceType() != null) {
+                List<String> validTypes = java.util.Arrays.asList("grooming", "medical", "boarding", "training", "transportation", "funeral", "other");
+                if (!validTypes.contains(service.getServiceType().toLowerCase())) {
+                    return ResponseEntity.badRequest()
+                            .body(ApiResponse.error(400, "无效的服务类型，只能是：grooming/medical/boarding/training/transportation/funeral/other"));
+                }
+            }
+            
+            if (service.getAvailableCapacity() == null && service.getMaxCapacity() != null) {
+                service.setAvailableCapacity(service.getMaxCapacity());
+            }
+            
             PetService updatedService = serviceService.update(service);
             return ResponseEntity.ok(ApiResponse.success("服务更新成功", updatedService));
         } catch (Exception e) {
@@ -432,6 +477,104 @@ public class MerchantApiController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取服务详情失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取可用的服务类型列表
+     * GET /api/merchant/services/available-types
+     * 
+     * @return 统一响应格式，包含服务类型列表
+     */
+    @GetMapping("/services/available-types")
+    public ResponseEntity<ApiResponse<List<Map<String, String>>>> getAvailableServiceTypes() {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            List<Map<String, String>> types = new java.util.ArrayList<>();
+            
+            Map<String, String> grooming = new HashMap<>();
+            grooming.put("value", "grooming");
+            grooming.put("label", "美容洗护");
+            types.add(grooming);
+            
+            Map<String, String> medical = new HashMap<>();
+            medical.put("value", "medical");
+            medical.put("label", "医疗服务");
+            types.add(medical);
+            
+            Map<String, String> boarding = new HashMap<>();
+            boarding.put("value", "boarding");
+            boarding.put("label", "寄养服务");
+            types.add(boarding);
+            
+            Map<String, String> training = new HashMap<>();
+            training.put("value", "training");
+            training.put("label", "训练服务");
+            types.add(training);
+            
+            Map<String, String> transportation = new HashMap<>();
+            transportation.put("value", "transportation");
+            transportation.put("label", "出行服务");
+            types.add(transportation);
+            
+            Map<String, String> funeral = new HashMap<>();
+            funeral.put("value", "funeral");
+            funeral.put("label", "殡葬服务");
+            types.add(funeral);
+            
+            Map<String, String> other = new HashMap<>();
+            other.put("value", "other");
+            other.put("label", "其他服务");
+            types.add(other);
+            
+            return ResponseEntity.ok(ApiResponse.success(types));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取服务类型列表失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 更新服务容量
+     * PUT /api/merchant/services/{id}/capacity
+     * 
+     * @param id 服务 ID
+     * @param request 包含 maxCapacity 和 availableCapacity 的请求体
+     * @return 统一响应格式，包含更新后的服务
+     */
+    @PutMapping("/services/{id}/capacity")
+    public ResponseEntity<ApiResponse<PetService>> updateServiceCapacity(
+            @PathVariable Integer id,
+            @RequestBody Map<String, Object> request) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            PetService existingService = serviceService.findByIdWithMerchant(id);
+            if (existingService == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "服务不存在"));
+            }
+            if (existingService.getMerchant() == null || !existingService.getMerchant().getId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此服务"));
+            }
+            
+            Integer maxCapacity = request.get("maxCapacity") != null ? Integer.parseInt(request.get("maxCapacity").toString()) : null;
+            Integer availableCapacity = request.get("availableCapacity") != null ? Integer.parseInt(request.get("availableCapacity").toString()) : null;
+            
+            if (maxCapacity != null) {
+                existingService.setMaxCapacity(maxCapacity);
+            }
+            if (availableCapacity != null) {
+                existingService.setAvailableCapacity(availableCapacity);
+            } else if (maxCapacity != null) {
+                existingService.setAvailableCapacity(maxCapacity);
+            }
+            
+            PetService updatedService = serviceService.update(existingService);
+            return ResponseEntity.ok(ApiResponse.success("服务容量更新成功", updatedService));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "更新服务容量失败：" + e.getMessage()));
         }
     }
 

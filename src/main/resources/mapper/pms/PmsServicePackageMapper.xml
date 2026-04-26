@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServicePackageMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServicePackage">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="type" property="type"/>
+        <result column="original_price" property="originalPrice"/>
+        <result column="package_price" property="packagePrice"/>
+        <result column="discount_rate" property="discountRate"/>
+        <result column="validity_period" property="validityPeriod"/>
+        <result column="purchase_limit" property="purchaseLimit"/>
+        <result column="status" property="status"/>
+        <result column="sales_count" property="salesCount"/>
+        <result column="icon" property="icon"/>
+        <result column="images" property="images" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, name, description, type, original_price, package_price, discount_rate, 
+        validity_period, purchase_limit, status, sales_count, icon, images, created_at, updated_at
+    </sql>
+
+</mapper>

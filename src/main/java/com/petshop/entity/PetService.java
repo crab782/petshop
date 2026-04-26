@@ -9,6 +9,10 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 宠物服务实体类
+ * 支持多种服务类型：寄养、训练、出行、殡葬等
+ */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
@@ -43,6 +47,24 @@ public class PetService implements Serializable {
 
     @TableField("status")
     private String status = "enabled";
+
+    @TableField("service_type")
+    private String serviceType;
+
+    @TableField("max_capacity")
+    private Integer maxCapacity;
+
+    @TableField("available_capacity")
+    private Integer availableCapacity;
+
+    @TableField("distance")
+    private Double distance;
+
+    @TableField("requirements")
+    private String requirements;
+
+    @TableField("equipment")
+    private String equipment;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

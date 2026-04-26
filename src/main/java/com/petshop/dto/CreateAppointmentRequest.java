@@ -15,4 +15,10 @@ public class CreateAppointmentRequest {
     private Integer petId;
     private String appointmentTime;
     private String remark;
+    
+    private String serviceType;
+    private java.util.Map<String, Object> serviceRequirements;
+    private Double distance;
+    private String address;
+    private String emergencyContact;
 }

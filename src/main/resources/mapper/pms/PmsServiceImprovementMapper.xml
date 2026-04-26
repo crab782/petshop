@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServiceImprovementMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServiceImprovement">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="source_id" property="sourceId"/>
+        <result column="problem_description" property="problemDescription"/>
+        <result column="root_cause" property="rootCause"/>
+        <result column="improvement_plan" property="improvementPlan"/>
+        <result column="expected_effect" property="expectedEffect"/>
+        <result column="responsible_person" property="responsiblePerson"/>
+        <result column="deadline" property="deadline"/>
+        <result column="implementation_status" property="implementationStatus"/>
+        <result column="effect_evaluation" property="effectEvaluation"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, source_type, source_id, problem_description, root_cause, improvement_plan, 
+        expected_effect, responsible_person, deadline, implementation_status, effect_evaluation, 
+        created_at, updated_at
+    </sql>
+
+</mapper>

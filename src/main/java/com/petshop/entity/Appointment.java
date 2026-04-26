@@ -53,6 +53,21 @@ public class Appointment implements Serializable {
     @TableField("notes")
     private String notes;
 
+    @TableField("service_type")
+    private String serviceType;
+
+    @TableField("service_requirements")
+    private String serviceRequirements;
+
+    @TableField("distance")
+    private Double distance;
+
+    @TableField("address")
+    private String address;
+
+    @TableField("emergency_contact")
+    private String emergencyContact;
+
     @TableField("paid_at")
     private LocalDateTime paidAt;
 
@@ -125,6 +140,16 @@ public class Appointment implements Serializable {
     public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public String getServiceType() { return serviceType; }
+    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
+    public String getServiceRequirements() { return serviceRequirements; }
+    public void setServiceRequirements(String serviceRequirements) { this.serviceRequirements = serviceRequirements; }
+    public Double getDistance() { return distance; }
+    public void setDistance(Double distance) { this.distance = distance; }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+    public String getEmergencyContact() { return emergencyContact; }
+    public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact; }
     public LocalDateTime getPaidAt() { return paidAt; }
     public void setPaidAt(LocalDateTime paidAt) { this.paidAt = paidAt; }
     public LocalDateTime getCheckedInAt() { return checkedInAt; }

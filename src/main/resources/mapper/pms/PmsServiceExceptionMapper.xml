@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServiceExceptionMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServiceException">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="appointment_id" property="appointmentId"/>
+        <result column="exception_type" property="exceptionType"/>
+        <result column="description" property="description"/>
+        <result column="severity_level" property="severityLevel"/>
+        <result column="reporter_id" property="reporterId"/>
+        <result column="report_time" property="reportTime"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handle_plan" property="handlePlan"/>
+        <result column="handle_process" property="handleProcess"/>
+        <result column="handle_result" property="handleResult"/>
+        <result column="compensation_amount" property="compensationAmount"/>
+        <result column="loss_amount" property="lossAmount"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, record_id, appointment_id, exception_type, description, severity_level, 
+        reporter_id, report_time, handler_id, handle_plan, handle_process, handle_result, 
+        compensation_amount, loss_amount, status, created_at, updated_at
+    </sql>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsServiceRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsServiceRecord">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="appointment_id" property="appointmentId"/>
+        <result column="user_id" property="userId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="service_item_id" property="serviceItemId"/>
+        <result column="record_no" property="recordNo"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="actual_duration" property="actualDuration"/>
+        <result column="status" property="status"/>
+        <result column="service_result" property="serviceResult"/>
+        <result column="before_photos" property="beforePhotos" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="after_photos" property="afterPhotos" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="quality_score" property="qualityScore"/>
+        <result column="customer_satisfaction" property="customerSatisfaction"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, appointment_id, user_id, pet_id, technician_id, service_item_id, 
+        record_no, start_time, end_time, actual_duration, status, service_result, before_photos, 
+        after_photos, quality_score, customer_satisfaction, created_at, updated_at
+    </sql>
+
+</mapper>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook, OfficeBuilding, User, Wallet, VipCard } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -31,6 +31,15 @@ const menuItems = [
   { key: '/merchant/shop/settings', icon: Setting, label: '店铺设置' },
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
   { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' }
+]
+
+// CRM 管理子菜单
+const crmMenuItems = [
+  { key: '/merchant/crm', icon: User, label: 'CRM 会员管理' },
+  { key: '/merchant/crm/members', label: '会员管理', icon: Wallet },
+  { key: '/merchant/crm/members/expiring', label: '即将过期', icon: Bell },
+  { key: '/merchant/crm/levels', label: '会员等级', icon: VipCard },
+  { key: '/merchant/crm/points', label: '积分管理', icon: TrendCharts }
 ]
 
 // OA 管理子菜单
@@ -158,6 +167,21 @@ onUnmounted(() => {
             <el-icon><component :is="item.icon" /></el-icon>
             <template #title>{{ item.label }}</template>
           </el-menu-item>
+          
+          <el-sub-menu index="/merchant/crm">
+            <template #title>
+              <el-icon><User /></el-icon>
+              <span>CRM 会员管理</span>
+            </template>
+            <el-menu-item
+              v-for="item in crmMenuItems.slice(1)"
+              :key="item.key"
+              :index="item.key"
+            >
+              <el-icon><component :is="item.icon || Document" /></el-icon>
+              <template #title>{{ item.label }}</template>
+            </el-menu-item>
+          </el-sub-menu>
           
           <el-sub-menu index="/merchant/oa">
             <template #title>

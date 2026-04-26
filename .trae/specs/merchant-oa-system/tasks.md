@@ -31,7 +31,7 @@
   - `programmatic` TR-1.3: 索引优化查询性能
 - **Notes**: 使用 MySQL 8.x，添加适当的索引和外键约束
 
-## [ ] Task 2: 创建后端实体类和 DTO
+## [x] Task 2: 创建后端实体类和 DTO
 - **Priority**: P0
 - **Depends On**: Task 1
 - **Description**:
@@ -111,7 +111,7 @@
   - `programmatic` TR-4.3: 事务管理正确（@Transactional）
 - **Notes**: 使用 MyBatis-Plus 的 IService 接口
 
-## [ ] Task 5: 创建后端 Controller 层
+## [x] Task 5: 创建后端 Controller 层
 - **Priority**: P0
 - **Depends On**: Task 4
 - **Description**:
@@ -157,7 +157,7 @@
   - `programmatic` TR-6.3: 路由守卫生效
 - **Notes**: 使用 Vue Router 5.x
 
-## [ ] Task 7: 创建前端 API 调用模块
+## [x] Task 7: 创建前端 API 调用模块
 - **Priority**: P0
 - **Depends On**: Task 5
 - **Description**:

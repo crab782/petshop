@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisMedicalRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisMedicalRecord">
+        <id column="id" property="id"/>
+        <result column="record_number" property="recordNumber"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_type" property="petType"/>
+        <result column="pet_breed" property="petBreed"/>
+        <result column="pet_age" property="petAge"/>
+        <result column="pet_weight" property="petWeight"/>
+        <result column="pet_gender" property="petGender"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="owner_name" property="ownerName"/>
+        <result column="owner_phone" property="ownerPhone"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="department" property="department"/>
+        <result column="chief_complaint" property="chiefComplaint"/>
+        <result column="present_illness" property="presentIllness"/>
+        <result column="past_history" property="pastHistory"/>
+        <result column="physical_examination" property="physicalExamination"/>
+        <result column="preliminary_diagnosis" property="preliminaryDiagnosis"/>
+        <result column="confirmed_diagnosis" property="confirmedDiagnosis"/>
+        <result column="diagnosis_code" property="diagnosisCode"/>
+        <result column="treatment_plan" property="treatmentPlan"/>
+        <result column="medical_advice" property="medicalAdvice"/>
+        <result column="prescription_id" property="prescriptionId"/>
+        <result column="examination_ids" property="examinationIds"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="paid_amount" property="paidAmount"/>
+        <result column="status" property="status"/>
+        <result column="record_type" property="recordType"/>
+        <result column="urgency_level" property="urgencyLevel"/>
+        <result column="is_archived" property="isArchived"/>
+        <result column="archived_at" property="archivedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 根据病历编号查询病历 -->
+    <select id="selectByRecordNumber" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record 
+        WHERE record_number = #{recordNumber}
+    </select>
+
+    <!-- 根据宠物 ID 查询病历列表 -->
+    <select id="selectByPetId" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record 
+        WHERE pet_id = #{petId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据商家 ID 和时间范围统计病历数量 -->
+    <select id="countByMerchantAndDateRange" resultType="int">
+        SELECT COUNT(*) FROM his_medical_record 
+        WHERE merchant_id = #{merchantId}
+        AND created_at BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <!-- 根据诊断编码查询病历列表 -->
+    <select id="selectByDiagnosisCode" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record 
+        WHERE merchant_id = #{merchantId}
+        AND diagnosis_code LIKE CONCAT('%', #{diagnosisCode}, '%')
+    </select>
+
+    <!-- 搜索病历（支持多条件） -->
+    <select id="searchMedicalRecords" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record 
+        WHERE merchant_id = #{merchantId}
+        <if test="keyword != null and keyword != ''">
+            AND (record_number LIKE CONCAT('%', #{keyword}, '%')
+            OR pet_name LIKE CONCAT('%', #{keyword}, '%')
+            OR owner_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="petName != null and petName != ''">
+            AND pet_name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        <if test="ownerName != null and ownerName != ''">
+            AND owner_name LIKE CONCAT('%', #{ownerName}, '%')
+        </if>
+        <if test="diagnosis != null and diagnosis != ''">
+            AND (preliminary_diagnosis LIKE CONCAT('%', #{diagnosis}, '%')
+            OR confirmed_diagnosis LIKE CONCAT('%', #{diagnosis}, '%'))
+        </if>
+        <if test="startTime != null">
+            AND created_at &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND created_at &lt;= #{endTime}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 批量归档病历 -->
+    <update id="batchArchive">
+        UPDATE his_medical_record 
+        SET is_archived = 1,
+            status = 'archived',
+            archived_at = #{archivedAt}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 获取待归档病历列表 -->
+    <select id="selectPendingArchive" resultMap="BaseResultMap">
+        SELECT * FROM his_medical_record 
+        WHERE merchant_id = #{merchantId}
+        AND status = 'completed'
+        AND is_archived = 0
+        AND updated_at &lt;= DATE_SUB(NOW(), INTERVAL #{daysThreshold} DAY)
+        ORDER BY updated_at ASC
+    </select>
+
+</mapper>

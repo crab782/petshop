@@ -61,6 +61,14 @@ public class AppointmentService {
     @Transactional
     public Appointment createAppointmentWithTimeSlot(Integer userId, Integer serviceId, Integer timeSlotId, 
                                                       Integer petId, String remark) {
+        return createAppointmentWithTimeSlot(userId, serviceId, timeSlotId, petId, remark, null, null, null, null, null);
+    }
+
+    @Transactional
+    public Appointment createAppointmentWithTimeSlot(Integer userId, Integer serviceId, Integer timeSlotId,
+                                                      Integer petId, String remark, String serviceType,
+                                                      Map<String, Object> serviceRequirements, Double distance,
+                                                      String address, String emergencyContact) {
         UserBan activeBan = userBanMapper.selectActiveBan(userId);
         if (activeBan != null) {
             throw new BadRequestException("您已被禁止预约，原因：" + activeBan.getBanReason() + 
@@ -110,9 +118,24 @@ public class AppointmentService {
             );
             appointment.setAppointmentTime(appointmentTime);
             
-            appointment.setTotalPrice(service.getPrice());
+            BigDecimal calculatedPrice = calculateServicePrice(serviceId, serviceRequirements);
+            appointment.setTotalPrice(calculatedPrice);
             appointment.setNotes(remark);
             appointment.setStatus("pending_payment");
+            appointment.setServiceType(serviceType);
+            appointment.setServiceRequirements(serviceRequirements != null ? new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>(){}.getType().toString() : null);
+            appointment.setDistance(distance);
+            appointment.setAddress(address);
+            appointment.setEmergencyContact(emergencyContact);
+            
+            if (serviceRequirements != null) {
+                try {
+                    com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                    appointment.setServiceRequirements(mapper.writeValueAsString(serviceRequirements));
+                } catch (Exception e) {
+                    throw new BadRequestException("服务要求格式错误");
+                }
+            }
             
             appointmentMapper.insert(appointment);
             
@@ -663,6 +686,19 @@ public class AppointmentService {
             pet.setType("未知");
         }
 
+        java.util.Map<String, Object> serviceRequirements = null;
+        if (appointment.getServiceRequirements() != null && !appointment.getServiceRequirements().isEmpty()) {
+            try {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                serviceRequirements = mapper.readValue(
+                    appointment.getServiceRequirements(),
+                    new com.fasterxml.jackson.core.type.TypeReference<java.util.Map<String, Object>>() {}
+                );
+            } catch (Exception e) {
+                serviceRequirements = new java.util.HashMap<>();
+            }
+        }
+
         return AppointmentDTO.builder()
                 .id(appointment.getId())
                 .userId(appointment.getUser() != null ? appointment.getUser().getId() : null)
@@ -683,6 +719,217 @@ public class AppointmentService {
                 .serviceDuration(service.getDuration())
                 .createdAt(appointment.getCreatedAt())
                 .updatedAt(appointment.getUpdatedAt())
+                .serviceType(appointment.getServiceType())
+                .serviceRequirements(serviceRequirements)
+                .distance(appointment.getDistance())
+                .address(appointment.getAddress())
+                .emergencyContact(appointment.getEmergencyContact())
                 .build();
+    }
+
+    public boolean validateServiceRequirements(Integer serviceId, Map<String, Object> requirements) {
+        PetService service = serviceMapper.selectByIdWithMerchant(serviceId);
+        if (service == null) {
+            return false;
+        }
+        
+        String serviceType = service.getServiceType();
+        if (serviceType == null || serviceType.isEmpty()) {
+            return true;
+        }
+        
+        switch (serviceType.toLowerCase()) {
+            case "boarding":
+                return requirements != null && 
+                       requirements.containsKey("boardingDays") && 
+                       requirements.containsKey("petSize");
+            case "training":
+                return requirements != null && 
+                       requirements.containsKey("trainingGoal") && 
+                       requirements.containsKey("behaviorIssues");
+            case "transportation":
+                return requirements != null && 
+                       requirements.containsKey("pickupAddress") && 
+                       requirements.containsKey("dropoffAddress");
+            case "funeral":
+                return requirements != null && 
+                       requirements.containsKey("petAge") && 
+                       requirements.containsKey("serviceType");
+            default:
+                return true;
+        }
+    }
+
+    public BigDecimal calculateServicePrice(Integer serviceId, Map<String, Object> requirements) {
+        PetService service = serviceMapper.selectByIdWithMerchant(serviceId);
+        if (service == null) {
+            throw new ResourceNotFoundException("服务", "id", serviceId);
+        }
+        
+        BigDecimal basePrice = service.getPrice();
+        if (requirements == null || requirements.isEmpty()) {
+            return basePrice;
+        }
+        
+        String serviceType = service.getServiceType();
+        if (serviceType == null || serviceType.isEmpty()) {
+            return basePrice;
+        }
+        
+        BigDecimal totalPrice = basePrice;
+        
+        switch (serviceType.toLowerCase()) {
+            case "boarding":
+                Integer boardingDays = (Integer) requirements.get("boardingDays");
+                if (boardingDays != null && boardingDays > 0) {
+                    totalPrice = basePrice.multiply(new BigDecimal(boardingDays));
+                }
+                
+                String specialCare = (String) requirements.get("specialCare");
+                if (specialCare != null && !specialCare.isEmpty()) {
+                    totalPrice = totalPrice.multiply(new BigDecimal("1.2"));
+                }
+                break;
+                
+            case "training":
+                Integer trainingDuration = (Integer) requirements.get("trainingDuration");
+                if (trainingDuration != null && trainingDuration > 0) {
+                    totalPrice = basePrice.multiply(new BigDecimal(trainingDuration));
+                }
+                
+                String behaviorIssues = (String) requirements.get("behaviorIssues");
+                if (behaviorIssues != null && !behaviorIssues.isEmpty()) {
+                    totalPrice = totalPrice.multiply(new BigDecimal("1.3"));
+                }
+                break;
+                
+            case "transportation":
+                Double distance = (Double) requirements.get("distance");
+                if (distance != null && distance > 0) {
+                    if (distance > 50) {
+                        totalPrice = totalPrice.multiply(new BigDecimal("2.0"));
+                    } else if (distance > 20) {
+                        totalPrice = totalPrice.multiply(new BigDecimal("1.5"));
+                    } else {
+                        totalPrice = totalPrice.multiply(new BigDecimal("1.2"));
+                    }
+                }
+                
+                String flightNumber = (String) requirements.get("flightNumber");
+                if (flightNumber != null && !flightNumber.isEmpty()) {
+                    totalPrice = totalPrice.add(new BigDecimal("200"));
+                }
+                break;
+                
+            case "funeral":
+                Integer petAge = (Integer) requirements.get("petAge");
+                if (petAge != null && petAge > 10) {
+                    totalPrice = totalPrice.multiply(new BigDecimal("1.2"));
+                }
+                
+                String memorialPreferences = (String) requirements.get("memorialPreferences");
+                if (memorialPreferences != null && !memorialPreferences.isEmpty()) {
+                    totalPrice = totalPrice.add(new BigDecimal("300"));
+                }
+                break;
+        }
+        
+        return totalPrice.setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
+    public boolean checkBoardingCapacity(Integer serviceId, LocalDateTime startDate, LocalDateTime endDate) {
+        PetService service = serviceMapper.selectByIdWithMerchant(serviceId);
+        if (service == null || service.getMaxCapacity() == null) {
+            return true;
+        }
+        
+        Integer maxCapacity = service.getMaxCapacity();
+        
+        LambdaQueryWrapper<Appointment> wrapper = new LambdaQueryWrapper<Appointment>()
+            .eq(Appointment::getServiceId, serviceId)
+            .in(Appointment::getStatus, "confirmed", "checked_in", "in_service")
+            .and(w -> w.between(Appointment::getAppointmentTime, startDate, endDate)
+                      .or().between(Appointment::getAppointmentTime, startDate, endDate));
+        
+        Long count = appointmentMapper.selectCount(wrapper);
+        
+        return count < maxCapacity;
+    }
+
+    public Map<String, Object> validateAndCreateAppointment(Integer userId, Integer serviceId,
+                                                            Integer timeSlotId, Integer petId,
+                                                            String remark, String serviceType,
+                                                            Map<String, Object> serviceRequirements,
+                                                            Double distance, String address,
+                                                            String emergencyContact) {
+        PetService service = serviceMapper.selectByIdWithMerchant(serviceId);
+        if (service == null) {
+            throw new ResourceNotFoundException("服务", "id", serviceId);
+        }
+        
+        if (!validateServiceRequirements(serviceId, serviceRequirements)) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "服务要求不完整");
+            
+            String requiredFields = getRequiredFields(service.getServiceType());
+            result.put("requiredFields", requiredFields);
+            
+            return result;
+        }
+        
+        if ("boarding".equalsIgnoreCase(service.getServiceType())) {
+            if (serviceRequirements != null && serviceRequirements.containsKey("boardingDays")) {
+                Integer boardingDays = (Integer) serviceRequirements.get("boardingDays");
+                LocalDateTime startDate = LocalDateTime.now();
+                LocalDateTime endDate = startDate.plusDays(boardingDays);
+                
+                if (!checkBoardingCapacity(serviceId, startDate, endDate)) {
+                    Map<String, Object> result = new HashMap<>();
+                    result.put("success", false);
+                    result.put("message", "当前时间段容量已满，请选择其他时间");
+                    return result;
+                }
+            }
+        }
+        
+        try {
+            Appointment appointment = createAppointmentWithTimeSlot(
+                userId, serviceId, timeSlotId, petId, remark, serviceType,
+                serviceRequirements, distance, address, emergencyContact
+            );
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("message", "预约创建成功");
+            result.put("appointmentId", appointment.getId());
+            result.put("totalPrice", appointment.getTotalPrice());
+            
+            return result;
+        } catch (Exception e) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "创建预约失败：" + e.getMessage());
+            return result;
+        }
+    }
+
+    private String getRequiredFields(String serviceType) {
+        if (serviceType == null) {
+            return "";
+        }
+        
+        switch (serviceType.toLowerCase()) {
+            case "boarding":
+                return "boardingDays(天数), petSize(宠物体型)";
+            case "training":
+                return "trainingGoal(训练目标), behaviorIssues(行为问题)";
+            case "transportation":
+                return "pickupAddress(接送地址), dropoffAddress(送达地址)";
+            case "funeral":
+                return "petAge(宠物年龄), serviceType(具体服务类型)";
+            default:
+                return "";
+        }
     }
 }

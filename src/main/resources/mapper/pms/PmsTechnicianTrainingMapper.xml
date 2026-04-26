@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsTechnicianTrainingMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsTechnicianTraining">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="technician_id" property="technicianId"/>
+        <result column="training_type" property="trainingType"/>
+        <result column="training_name" property="trainingName"/>
+        <result column="training_content" property="trainingContent"/>
+        <result column="trainer" property="trainer"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="duration" property="duration"/>
+        <result column="training_result" property="trainingResult"/>
+        <result column="certificate_obtained" property="certificateObtained"/>
+        <result column="training_cost" property="trainingCost"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, technician_id, training_type, training_name, training_content, trainer, 
+        start_date, end_date, duration, training_result, certificate_obtained, training_cost, 
+        status, created_at, updated_at
+    </sql>
+
+</mapper>

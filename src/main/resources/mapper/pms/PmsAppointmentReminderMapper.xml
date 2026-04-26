@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.pms.PmsAppointmentReminderMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.pms.PmsAppointmentReminder">
+        <id column="id" property="id"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="appointment_id" property="appointmentId"/>
+        <result column="reminder_type" property="reminderType"/>
+        <result column="reminder_time" property="reminderTime"/>
+        <result column="reminder_content" property="reminderContent"/>
+        <result column="send_status" property="sendStatus"/>
+        <result column="recipient_phone" property="recipientPhone"/>
+        <result column="recipient_name" property="recipientName"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, merchant_id, appointment_id, reminder_type, reminder_time, reminder_content, 
+        send_status, recipient_phone, recipient_name, created_at, updated_at
+    </sql>
+
+</mapper>

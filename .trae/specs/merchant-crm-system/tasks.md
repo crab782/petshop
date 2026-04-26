@@ -2,52 +2,52 @@
 
 ## Phase 1: 数据库和基础架构 (Database & Infrastructure)
 
-- [ ] Task 1: 创建数据库迁移脚本
-  - [ ] Task 1.1: 创建 CRM 相关表的 SQL 迁移文件
-  - [ ] Task 1.2: 初始化会员等级默认数据
-  - [ ] Task 1.3: 验证数据库表创建成功
+- [x] Task 1: 创建数据库迁移脚本
+  - [x] Task 1.1: 创建 CRM 相关表的 SQL 迁移文件
+  - [x] Task 1.2: 初始化会员等级默认数据
+  - [x] Task 1.3: 验证数据库表创建成功
 
 ## Phase 2: 后端实体层和数据访问层 (Backend Entity & Mapper Layer)
 
-- [ ] Task 2: 创建 CRM Entity 类
-  - [ ] Task 2.1: 创建 CrmCustomer 实体类
-  - [ ] Task 2.2: 创建 CrmCustomerTag、CrmCustomerFollowup 实体类
-  - [ ] Task 2.3: 创建 CrmMemberLevel、CrmMember 实体类
-  - [ ] Task 2.4: 创建 CrmMarketingCampaign、CrmCoupon、CrmCouponInstance 实体类
-  - [ ] Task 2.5: 创建 CrmServiceRequest、CrmSatisfactionSurvey、CrmReferral 实体类
+- [x] Task 2: 创建 CRM Entity 类
+  - [x] Task 2.1: 创建 CrmCustomer 实体类
+  - [x] Task 2.2: 创建 CrmCustomerTag、CrmCustomerFollowup 实体类
+  - [x] Task 2.3: 创建 CrmMemberLevel、CrmMember 实体类
+  - [x] Task 2.4: 创建 CrmMarketingCampaign、CrmCoupon、CrmCouponInstance 实体类
+  - [x] Task 2.5: 创建 CrmServiceRequest、CrmSatisfactionSurvey、CrmReferral 实体类
 
-- [ ] Task 3: 创建 Mapper 接口
-  - [ ] Task 3.1: 创建所有 CRM 实体的 Mapper 接口
-  - [ ] Task 3.2: 配置 MyBatis-Plus 支持
+- [x] Task 3: 创建 Mapper 接口
+  - [x] Task 3.1: 创建所有 CRM 实体的 Mapper 接口
+  - [x] Task 3.2: 配置 MyBatis-Plus 支持
 
 ## Phase 3: 后端服务层 (Backend Service Layer)
 
-- [ ] Task 4: 创建 CRM Service 层
-  - [ ] Task 4.1: 创建 CustomerService 接口和实现（客户管理）
-  - [ ] Task 4.2: 创建 MemberService 接口和实现（会员管理）
-  - [ ] Task 4.3: 创建 MarketingService 接口和实现（营销管理）
-  - [ ] Task 4.4: 创建 CrmServiceRequestService 接口和实现（客户服务）
-  - [ ] Task 4.5: 创建 RepurchaseService 接口和实现（复购管理）
-  - [ ] Task 4.6: 实现客户自动归档逻辑
-  - [ ] Task 4.7: 实现会员等级自动升级逻辑
-  - [ ] Task 4.8: 实现积分计算逻辑
+- [x] Task 4: 创建 CRM Service 层
+  - [x] Task 4.1: 创建 CustomerService 接口和实现（客户管理）
+  - [x] Task 4.2: 创建 MemberService 接口和实现（会员管理）
+  - [x] Task 4.3: 创建 MarketingService 接口和实现（营销管理）
+  - [x] Task 4.4: 创建 CrmServiceRequestService 接口和实现（客户服务）
+  - [x] Task 4.5: 创建 RepurchaseService 接口和实现（复购管理）
+  - [x] Task 4.6: 实现客户自动归档逻辑
+  - [x] Task 4.7: 实现会员等级自动升级逻辑
+  - [x] Task 4.8: 实现积分计算逻辑
 
 ## Phase 4: 后端控制器层 (Backend Controller Layer)
 
-- [ ] Task 5: 创建 CRM Controller 层
-  - [ ] Task 5.1: 创建 CustomerController（客户管理 API）
-  - [ ] Task 5.2: 创建 MemberController（会员管理 API）
-  - [ ] Task 5.3: 创建 MarketingController（营销管理 API）
-  - [ ] Task 5.4: 创建 ServiceRequestController（客户服务 API）
-  - [ ] Task 5.5: 创建 RepurchaseController（复购管理 API）
-  - [ ] Task 5.6: 添加 API 文档注解（SpringDoc）
+- [x] Task 5: 创建 CRM Controller 层
+  - [x] Task 5.1: 创建 CustomerController（客户管理 API）
+  - [x] Task 5.2: 创建 MemberController（会员管理 API）
+  - [x] Task 5.3: 创建 MarketingController（营销管理 API）
+  - [x] Task 5.4: 创建 ServiceRequestController（客户服务 API）
+  - [x] Task 5.5: 创建 RepurchaseController（复购管理 API）
+  - [x] Task 5.6: 添加 API 文档注解（SpringDoc）
 
 ## Phase 5: 后端 DTO 和工具类 (Backend DTO & Utils)
 
-- [ ] Task 6: 创建 CRM DTO 类
-  - [ ] Task 6.1: 创建客户相关 DTO（CustomerDTO, CustomerStatsDTO）
-  - [ ] Task 6.2: 创建会员相关 DTO（MemberDTO, MemberLevelDTO, PointsLogDTO）
-  - [ ] Task 6.3: 创建营销相关 DTO（CampaignDTO, CouponDTO）
+- [x] Task 6: 创建 CRM DTO 类
+  - [x] Task 6.1: 创建客户相关 DTO（CustomerDTO, CustomerStatsDTO）
+  - [x] Task 6.2: 创建会员相关 DTO（MemberDTO, MemberLevelDTO, PointsLogDTO）
+  - [x] Task 6.3: 创建营销相关 DTO（CampaignDTO, CouponDTO）
   - [ ] Task 6.4: 创建服务请求相关 DTO（ServiceRequestDTO）
   - [ ] Task 6.5: 创建统计类 DTO（CustomerPortraitDTO, MarketingStatsDTO）
 

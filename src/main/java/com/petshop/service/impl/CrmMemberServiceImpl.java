@@ -226,9 +226,10 @@ public class CrmMemberServiceImpl implements CrmMemberService {
         
         CrmMemberPointsLog log = new CrmMemberPointsLog();
         log.setMemberId(memberId);
-        log.setPoints(points);
-        log.setType("add");
-        log.setBalance(member.getPoints());
+        log.setChangeType("add");
+        log.setChangeAmount(points);
+        log.setBalanceBefore(member.getPoints() - points);
+        log.setBalanceAfter(member.getPoints());
         log.setDescription(description);
         log.setCreatedAt(LocalDateTime.now());
         crmMemberPointsLogMapper.insert(log);
