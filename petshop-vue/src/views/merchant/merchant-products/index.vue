@@ -54,7 +54,8 @@ const tradeModeOptions = [
 
 const loadCategories = async () => {
   const res = await getCategories()
-  categoryOptions.value = res.data || []
+  // request.ts拦截器已解包，res直接是数据数组
+  categoryOptions.value = res || []
 }
 
 const fetchProducts = async () => {

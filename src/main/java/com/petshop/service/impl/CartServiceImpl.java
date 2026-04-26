@@ -187,7 +187,7 @@ public class CartServiceImpl implements CartService {
             }
             
             if (product.getPurchaseLimit() != null && product.getPurchaseLimit() > 0) {
-                int purchased = getUserPurchasedQuantity(product.getId(), userId);
+                int purchased = getUserPurchasedQuantity(product.getId(), user.getId());
                 if (purchased + cartItem.getQuantity() > product.getPurchaseLimit()) {
                     errors.add("超出限购限制：" + product.getName() + " (限购" + product.getPurchaseLimit() + "件)");
                     isValid = false;

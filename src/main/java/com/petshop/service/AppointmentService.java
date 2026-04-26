@@ -67,7 +67,7 @@ public class AppointmentService {
                 "，解禁时间：" + activeBan.getBanEnd());
         }
         
-        Service service = serviceMapper.selectByIdWithMerchant(serviceId);
+        PetService service = serviceMapper.selectByIdWithMerchant(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("服务", "id", serviceId);
         }
@@ -516,9 +516,9 @@ public class AppointmentService {
     private UserPurchasedServiceDTO convertToPurchasedServiceDTO(Appointment appointment) {
         String serviceStatus = mapAppointmentStatusToServiceStatus(appointment.getStatus());
         
-        Service service = appointment.getService();
+        PetService service = appointment.getService();
         if (service == null) {
-            service = new Service();
+            service = new PetService();
             service.setName("未知服务");
             service.setDescription("");
         }
@@ -637,9 +637,9 @@ public class AppointmentService {
     }
 
     private AppointmentDTO convertToDTO(Appointment appointment) {
-        Service service = appointment.getService();
+        PetService service = appointment.getService();
         if (service == null) {
-            service = new Service();
+            service = new PetService();
             service.setId(0);
             service.setName("未知服务");
             service.setPrice(BigDecimal.ZERO);

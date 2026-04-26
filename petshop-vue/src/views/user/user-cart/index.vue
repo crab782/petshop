@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, ShoppingTrolley, Warning, Clock, Van, Plus, File } from '@element-plus/icons-vue'
+import { Delete, ShoppingTrolley, Warning, Clock, Van, Plus, Document } from '@element-plus/icons-vue'
 import { getCart, updateCartItem, removeFromCart, type CartItem } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
@@ -89,7 +89,8 @@ const fetchCart = async () => {
   loading.value = true
   try {
     const res = await getCart()
-    cartItems.value = (res.data || res || []).map((item: any) => ({
+    // request.ts拦截器已解包，res直接是数据数组
+    cartItems.value = (res || []).map((item: any) => ({
       ...item,
       category: item.category || '通用',
       expiryDate: item.expiryDate,

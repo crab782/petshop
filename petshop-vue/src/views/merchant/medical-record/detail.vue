@@ -2,9 +2,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElTimeline, ElTimelineItem, ElTag, ElButton, ElDescriptions, ElDescriptionsItem, ElImage, ElTable, ElTableColumn } from 'element-plus'
-import { 
-  getMerchantMedicalRecordDetail, 
-  getMerchantPrescriptions, 
+import {
+  getMerchantMedicalRecordDetail,
+  getMerchantPrescriptions,
   getMerchantExaminations,
   type MedicalRecord,
   type Prescription,
@@ -44,7 +44,7 @@ const fetchMedicalRecord = async () => {
     const result = await getMerchantMedicalRecordDetail(recordId.value)
     if (result) {
       medicalRecord.value = result
-      
+
       // 加载宠物的其他病历
       await fetchMedicalHistory(result.petId)
     } else {
@@ -114,7 +114,8 @@ const fetchPrescriptions = async () => {
   loadingPrescriptions.value = true
   try {
     const res = await getMerchantPrescriptions({ recordId: recordId.value })
-    prescriptions.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    prescriptions.value = res || []
   } catch (error) {
     console.error('获取处方列表失败:', error)
   } finally {
@@ -129,7 +130,8 @@ const fetchExaminations = async () => {
   loadingExaminations.value = true
   try {
     const res = await getMerchantExaminations({ recordId: recordId.value })
-    examinations.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    examinations.value = res || []
   } catch (error) {
     console.error('获取检查列表失败:', error)
   } finally {

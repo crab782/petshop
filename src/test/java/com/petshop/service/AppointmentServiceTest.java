@@ -58,7 +58,7 @@ class AppointmentServiceTest {
         testMerchant.setId(1);
         testMerchant.setName("Test Merchant");
 
-        testService = new Service();
+        testService = new PetService();
         testService.setId(1);
         testService.setName("Test Service");
         testService.setPrice(new BigDecimal("99.99"));

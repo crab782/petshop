@@ -56,7 +56,7 @@ const filteredRecords = computed(() => {
     const startDate = new Date(dateRange.value[0])
     const endDate = new Date(dateRange.value[1])
     endDate.setHours(23, 59, 59, 999)
-    
+
     filtered = filtered.filter(record => {
       const recordDate = new Date(record.visitDate)
       return recordDate >= startDate && recordDate <= endDate
@@ -73,8 +73,9 @@ const fetchMedicalRecords = async () => {
   loading.value = true
   try {
     const res = await getUserMedicalRecords()
-    allRecords.value = res.data || []
-    medicalRecords.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    allRecords.value = res || []
+    medicalRecords.value = res || []
   } catch {
     ElMessage.error('获取医疗记录失败')
   } finally {
@@ -85,7 +86,8 @@ const fetchMedicalRecords = async () => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    pets.value = res || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   }
@@ -162,7 +164,7 @@ onMounted(() => {
               clearable
               prefix-icon="Search"
             />
-            
+
             <el-select
               v-model="selectedPetId"
               placeholder="选择宠物"
@@ -226,7 +228,7 @@ onMounted(() => {
                 时间线视图
               </el-button>
             </div>
-            
+
             <span class="total-count">共 {{ total }} 条记录</span>
           </div>
         </div>

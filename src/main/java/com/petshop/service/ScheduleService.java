@@ -50,7 +50,7 @@ public class ScheduleService {
             throw new ResourceNotFoundException("Merchant", "id", schedule.getMerchantId());
         }
 
-        Service service = serviceMapper.selectById(schedule.getServiceId());
+        PetService service = serviceMapper.selectById(schedule.getServiceId());
         if (service == null) {
             throw new ResourceNotFoundException("Service", "id", schedule.getServiceId());
         }
@@ -142,7 +142,7 @@ public class ScheduleService {
         }
 
         Merchant merchant = merchantMapper.selectById(schedule.getMerchantId());
-        Service service = serviceMapper.selectById(schedule.getServiceId());
+        PetService service = serviceMapper.selectById(schedule.getServiceId());
 
         schedule.setMerchant(merchant);
         schedule.setService(service);
@@ -360,7 +360,7 @@ public class ScheduleService {
     }
 
     public List<TimeSlot> getAvailableTimeSlots(Integer serviceId, LocalDate date) {
-        Service service = serviceMapper.selectById(serviceId);
+        PetService service = serviceMapper.selectById(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("Service", "id", serviceId);
         }
@@ -391,7 +391,7 @@ public class ScheduleService {
             throw new ResourceNotFoundException("Merchant", "id", merchantId);
         }
 
-        Service service = serviceMapper.selectById(serviceId);
+        PetService service = serviceMapper.selectById(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("Service", "id", serviceId);
         }

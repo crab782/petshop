@@ -32,7 +32,8 @@ const currentFavorites = computed(() => {
 const fetchMerchantFavorites = async () => {
   try {
     const res = await getFavorites()
-    merchantFavorites.value = res.data || res || []
+    // request.ts拦截器已解包，res直接是数据数组
+    merchantFavorites.value = res || []
   } catch (error) {
     console.error('获取商家收藏列表失败:', error)
     ElMessage.error('获取商家收藏列表失败，请稍后重试')
@@ -42,7 +43,8 @@ const fetchMerchantFavorites = async () => {
 const fetchServiceFavorites = async () => {
   try {
     const res = await getServiceFavorites()
-    serviceFavorites.value = res.data || res || []
+    // request.ts拦截器已解包，res直接是数据数组
+    serviceFavorites.value = res || []
   } catch (error) {
     console.error('获取服务收藏列表失败:', error)
     ElMessage.error('获取服务收藏列表失败，请稍后重试')

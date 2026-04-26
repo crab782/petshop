@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMembershipLevels, type MembershipLevel } from '@/api/medical'
-import { Star, Ticket, Percent, Calendar, Diamond, ArrowUp } from '@element-plus/icons-vue'
+import { Star, Ticket, Discount, Calendar, Orange, ArrowUp } from '@element-plus/icons-vue'
 
 interface UserMembership {
   levelId: number
@@ -65,7 +65,8 @@ const fetchMembershipLevels = async () => {
   loading.value = true
   try {
     const res = await getMembershipLevels()
-    membershipLevels.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    membershipLevels.value = res || []
   } catch {
     ElMessage.error('获取会员等级失败')
   } finally {
@@ -91,7 +92,7 @@ const handleUpgrade = () => {
 
 const confirmPurchase = async () => {
   if (!selectedLevel.value) return
-  
+
   try {
     await ElMessageBox.confirm(
       `确认购买${selectedLevel.value.name}？价格：¥${selectedLevel.value.name === '白银会员' ? '99' : selectedLevel.value.name === '黄金会员' ? '199' : '399'}`,
@@ -102,7 +103,7 @@ const confirmPurchase = async () => {
         type: 'warning'
       }
     )
-    
+
     ElMessage.success('购买成功')
     purchaseDialogVisible.value = false
     selectedLevel.value = null
@@ -156,8 +157,8 @@ onMounted(() => {
                     <p class="membership-description">尊享{{ userMembership.discount * 100 }}折优惠</p>
                   </div>
                 </div>
-                <el-tag 
-                  :type="userMembership.status === 'active' ? 'success' : 'info'" 
+                <el-tag
+                  :type="userMembership.status === 'active' ? 'success' : 'info'"
                   size="large"
                   class="status-tag"
                 >
@@ -246,7 +247,7 @@ onMounted(() => {
                 :md="8"
                 :lg="6"
               >
-                <el-card 
+                <el-card
                   class="level-card"
                   :class="{ 'current-level': userMembership?.levelId === level.id }"
                 >

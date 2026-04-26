@@ -128,7 +128,7 @@ const categoryText = (category: string) => {
 const deliveryMethodIcon = (method: string) => {
   if (method === 'logistics') return Van
   if (method === 'pickup') return Location
-  if (method === 'express') return File
+  if (method === 'express') return Files
   return Van
 }
 
@@ -278,8 +278,17 @@ const fetchProductOrders = async () => {
     params.page = currentPage.value
     params.pageSize = pageSize.value
     const res = await getProductOrders(params)
-    productOrders.value = res?.data || []
-    total.value = res?.total || productOrders.value.length
+    // request.ts拦截器已解包，res直接是响应数据 { data: ProductOrder[], total: number }
+    if (res && Array.isArray(res.data)) {
+      productOrders.value = res.data
+      total.value = res.total || res.data.length
+    } else if (Array.isArray(res)) {
+      productOrders.value = res
+      total.value = res.length
+    } else {
+      productOrders.value = []
+      total.value = 0
+    }
   } catch (error) {
     console.error('获取商品订单失败:', error)
     ElMessage.error('获取商品订单失败，请稍后重试')
@@ -305,7 +314,14 @@ const fetchAppointments = async () => {
     params.page = currentPage.value
     params.pageSize = pageSize.value
     const res = await getUserAppointments(params)
-    appointments.value = res?.data || []
+    // request.ts拦截器已解包，res直接是响应数据 { data: Appointment[], total: number }
+    if (res && Array.isArray(res.data)) {
+      appointments.value = res.data
+    } else if (Array.isArray(res)) {
+      appointments.value = res
+    } else {
+      appointments.value = []
+    }
   } catch (error) {
     console.error('获取服务预约订单失败:', error)
     ElMessage.error('获取服务预约订单失败，请稍后重试')

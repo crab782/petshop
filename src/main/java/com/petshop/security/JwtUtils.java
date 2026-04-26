@@ -2,6 +2,7 @@ package com.petshop.security;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.List;
 
 @Component
 public class JwtUtils {
@@ -37,6 +39,69 @@ public class JwtUtils {
                 .issuedAt(new Date())
                 .signWith(getSigningKey())
                 .compact();
+    }
+    
+    public String generateTokenFromMerchantUser(String username, Integer merchantId, String role, List<String> permissions) {
+        Claims claims = Jwts.claims().subject(username);
+        claims.put("merchantId", merchantId);
+        claims.put("role", role);
+        claims.put("userType", "merchant");
+        if (permissions != null && !permissions.isEmpty()) {
+            claims.put("permissions", permissions);
+        }
+        return Jwts.builder()
+                .claims(claims)
+                .issuedAt(new Date())
+                .signWith(getSigningKey())
+                .compact();
+    }
+    
+    public String generateTokenFromUser(Integer userId, String username, String userType) {
+        Claims claims = Jwts.claims().subject(username);
+        claims.put("userId", userId);
+        claims.put("userType", userType);
+        return Jwts.builder()
+                .claims(claims)
+                .issuedAt(new Date())
+                .signWith(getSigningKey())
+                .compact();
+    }
+    
+    public Integer getMerchantIdFromJwtToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("merchantId", Integer.class);
+    }
+    
+    public String getUserTypeFromJwtToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("userType", String.class);
+    }
+    
+    public String getRoleFromJwtToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("role", String.class);
+    }
+    
+    @SuppressWarnings("unchecked")
+    public List<String> getPermissionsFromJwtToken(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.get("permissions", List.class);
     }
 
     public String getUserNameFromJwtToken(String token) {

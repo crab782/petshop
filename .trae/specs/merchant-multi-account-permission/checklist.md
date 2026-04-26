@@ -1,0 +1,26 @@
+# 商家端多账号权限管理系统 - Verification Checklist
+
+- [ ] Checkpoint 1: merchant_user 表创建成功，包含所有必需字段
+- [ ] Checkpoint 2: merchant_role 表创建成功，包含角色定义
+- [ ] Checkpoint 3: merchant_permission 表创建成功，包含权限定义
+- [ ] Checkpoint 4: MerchantUser 实体类创建成功
+- [ ] Checkpoint 5: MerchantRole 实体类创建成功
+- [ ] Checkpoint 6: MerchantPermission 实体类创建成功
+- [ ] Checkpoint 7: 数据迁移脚本执行成功，现有商家账号迁移为店主
+- [ ] Checkpoint 8: MerchantUserService 实现完整（注册、登录、CRUD）
+- [ ] Checkpoint 9: MerchantRoleService 实现完整（角色管理、权限分配）
+- [ ] Checkpoint 10: 商家员工登录接口正常工作
+- [ ] Checkpoint 11: JWT Token 包含角色和权限信息
+- [ ] Checkpoint 12: 权限验证拦截器正常工作
+- [ ] Checkpoint 13: @RequirePermission 注解正常工作
+- [ ] Checkpoint 14: 员工管理 API 全部实现且可测试
+- [ ] Checkpoint 15: 角色管理 API 全部实现且可测试
+- [ ] Checkpoint 16: 前端员工列表页面正常显示和操作
+- [ ] Checkpoint 17: 前端角色管理页面正常显示和操作
+- [ ] Checkpoint 18: 权限指令 v-permission 正常工作
+- [ ] Checkpoint 19: 店主可以访问所有功能
+- [ ] Checkpoint 20: 员工只能访问授权的功能
+- [ ] Checkpoint 21: 无权限访问返回 403 错误
+- [ ] Checkpoint 22: 单元测试覆盖率达到 80% 以上
+- [ ] Checkpoint 23: 集成测试通过
+- [ ] Checkpoint 24: 性能测试通过（登录、权限验证响应时间 < 200ms）

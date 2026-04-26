@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.MerchantPermissionMapper">
+
+    <resultMap id="MerchantPermissionMap" type="com.petshop.entity.MerchantPermission">
+        <id property="id" column="id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="permissionCode" column="permission_code"/>
+        <result property="permissionName" column="permission_name"/>
+        <result property="module" column="module"/>
+        <result property="action" column="action"/>
+        <result property="description" column="description"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="MerchantPermissionWithRoleMap" type="com.petshop.entity.MerchantPermission" extends="MerchantPermissionMap">
+        <association property="role" javaType="com.petshop.entity.MerchantRole">
+            <id property="id" column="role_id"/>
+            <result property="name" column="role_name"/>
+            <result property="merchantId" column="merchant_id"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByIdWithRole" resultMap="MerchantPermissionWithRoleMap">
+        SELECT
+            mp.*,
+            mr.name as role_name,
+            mr.merchant_id
+        FROM merchant_permission mp
+        LEFT JOIN merchant_role mr ON mp.role_id = mr.id
+        WHERE mp.id = #{id}
+    </select>
+
+    <select id="selectByRoleId" resultMap="MerchantPermissionMap">
+        SELECT * FROM merchant_permission
+        WHERE role_id = #{roleId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByRoleIdAndModule" resultMap="MerchantPermissionMap">
+        SELECT * FROM merchant_permission
+        WHERE role_id = #{roleId} AND module = #{module}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectAllPermissionCodesByMerchantId" resultType="java.lang.String">
+        SELECT DISTINCT mp.permission_code
+        FROM merchant_permission mp
+        INNER JOIN merchant_role mr ON mp.role_id = mr.id
+        WHERE mr.merchant_id = #{merchantId} AND mr.status = 'active'
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO merchant_permission (
+            role_id,
+            permission_code,
+            permission_name,
+            module,
+            action,
+            description
+        ) VALUES (
+            #{roleId},
+            #{permissionCode},
+            #{permissionName},
+            #{module},
+            #{action},
+            #{description}
+        )
+    </insert>
+
+    <update id="updateById">
+        UPDATE merchant_permission
+        <set>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="permissionCode != null">permission_code = #{permissionCode},</if>
+            <if test="permissionName != null">permission_name = #{permissionName},</if>
+            <if test="module != null">module = #{module},</if>
+            <if test="action != null">action = #{action},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

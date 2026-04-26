@@ -58,7 +58,8 @@ const fetchExaminations = async () => {
       ...searchForm.value
     }
     const res = await getMerchantExaminations(params)
-    examinationList.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据
+    examinationList.value = res || []
     setTotal(prescriptionList.value.length)
   } catch (error) {
     console.error('获取检查列表失败:', error)
@@ -148,11 +149,11 @@ const handleUploadFile = async (file: ElUploadFile) => {
   try {
     // 这里应该调用上传 API，暂时模拟
     const mockReportUrl = URL.createObjectURL(file.raw as File)
-    
+
     await updateMerchantExamination(currentExamination.value.id, {
       reportUrl: mockReportUrl
     })
-    
+
     ElMessage.success('上传成功')
     uploadDialogVisible.value = false
     fetchExaminations()

@@ -148,7 +148,8 @@ onUnmounted(() => {
 <style scoped>
 .admin-layout {
   height: 100vh;
-  font-family: Arial, sans-serif;
+  /* 使用全局字体变量 */
+  font-family: var(--font-family-base);
 }
 
 .aside {

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserInsurances, type Insurance } from '@/api/medical'
-import { Shield, Document, Phone, CheckCircle, Money, Question } from '@element-plus/icons-vue'
+import { FirstAidKit, Document, Phone, CircleCheck, Money, QuestionFilled } from '@element-plus/icons-vue'
 
 interface UserInsurance {
   id: number
@@ -47,7 +47,8 @@ const fetchInsurances = async () => {
   loading.value = true
   try {
     const res = await getUserInsurances()
-    insurances.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    insurances.value = res || []
   } catch {
     ElMessage.error('获取保险产品失败')
   } finally {

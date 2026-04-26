@@ -186,12 +186,14 @@ const validationRules = {
 
 const loadCategories = async () => {
   const res = await getCategories()
-  categoryOptions.value = res.data || []
+  // request.ts拦截器已解包，res直接是数据数组
+  categoryOptions.value = res || []
 }
 
 const loadPetTypes = async () => {
   const res = await getPetTypes()
-  petTypeOptions.value = res.data || []
+  // request.ts拦截器已解包，res直接是数据数组
+  petTypeOptions.value = res || []
 }
 
 const loadProductData = async () => {

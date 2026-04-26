@@ -204,7 +204,8 @@ const fetchAddresses = async () => {
   loading.value = true
   try {
     const res = await getAddresses()
-    addressList.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    addressList.value = res || []
   } catch (error) {
     console.error('获取地址列表失败:', error)
     ElMessage.error('获取地址列表失败，请稍后重试')

@@ -74,7 +74,7 @@ public class TreatmentOrderServiceImpl extends ServiceImpl<TreatmentOrderMapper,
             throw new BadRequestException("服务ID不能为空");
         }
 
-        Service service = serviceMapper.selectById(serviceId);
+        com.petshop.entity.PetService service = serviceMapper.selectById(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("服务", "id", serviceId);
         }
@@ -209,7 +209,7 @@ public class TreatmentOrderServiceImpl extends ServiceImpl<TreatmentOrderMapper,
             throw new BadRequestException("服务ID不能为空");
         }
 
-        Service service = serviceMapper.selectById(serviceId);
+        com.petshop.entity.PetService service = serviceMapper.selectById(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("服务", "id", serviceId);
         }

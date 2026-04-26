@@ -56,7 +56,7 @@ const handleLogout = () => {
   sessionStorage.removeItem('merchant_token')
   localStorage.removeItem('merchant_info')
   sessionStorage.removeItem('merchant_info')
-  
+
   ElMessage.success('已退出登录')
   router.push('/merchant/login')
 }
@@ -107,9 +107,9 @@ onUnmounted(() => {
         </div>
         <el-dropdown trigger="click">
           <div class="user-info">
-            <img 
-              :src="merchantInfo?.logo || 'https://via.placeholder.com/32'" 
-              alt="商家头像" 
+            <img
+              :src="merchantInfo?.logo || 'https://via.placeholder.com/32'"
+              alt="商家头像"
               class="user-avatar"
             >
             <span class="username">{{ merchantInfo?.name || '商家' }}</span>
@@ -140,9 +140,9 @@ onUnmounted(() => {
           class="menu"
           router
         >
-          <el-menu-item 
-            v-for="item in menuItems" 
-            :key="item.key" 
+          <el-menu-item
+            v-for="item in menuItems"
+            :key="item.key"
             :index="item.key"
           >
             <el-icon><component :is="item.icon" /></el-icon>
@@ -162,7 +162,8 @@ onUnmounted(() => {
 .merchant-layout {
   height: 100vh;
   width: 100%;
-  font-family: Arial, sans-serif;
+  /* 使用全局字体变量 */
+  font-family: var(--font-family-base);
 }
 
 .header {

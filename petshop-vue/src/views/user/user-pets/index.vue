@@ -66,8 +66,9 @@ const fetchPets = async () => {
   try {
     // 使用真实 API
     const res = await getUserPets()
-    allPets.value = res.data || []
-    pets.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    allPets.value = res || []
+    pets.value = res || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   } finally {

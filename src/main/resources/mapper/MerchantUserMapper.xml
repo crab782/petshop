@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.MerchantUserMapper">
+
+    <resultMap id="MerchantUserMap" type="com.petshop.entity.MerchantUser">
+        <id property="id" column="id"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="username" column="username"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="password" column="password"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="avatar" column="avatar"/>
+        <result property="realName" column="real_name"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="MerchantUserWithMerchantMap" type="com.petshop.entity.MerchantUser" extends="MerchantUserMap">
+        <association property="merchant" javaType="com.petshop.entity.Merchant">
+            <id property="id" column="merchant_id"/>
+            <result property="name" column="merchant_name"/>
+            <result property="contactPerson" column="merchant_contact_person"/>
+            <result property="phone" column="merchant_phone"/>
+            <result property="email" column="merchant_email"/>
+            <result property="address" column="merchant_address"/>
+            <result property="logo" column="merchant_logo"/>
+            <result property="status" column="merchant_status"/>
+            <result property="createdAt" column="merchant_created_at"/>
+            <result property="updatedAt" column="merchant_updated_at"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByIdWithMerchant" resultMap="MerchantUserWithMerchantMap">
+        SELECT
+            mu.*,
+            m.id as merchant_id,
+            m.name as merchant_name,
+            m.contact_person as merchant_contact_person,
+            m.phone as merchant_phone,
+            m.email as merchant_email,
+            m.address as merchant_address,
+            m.logo as merchant_logo,
+            m.status as merchant_status,
+            m.created_at as merchant_created_at,
+            m.updated_at as merchant_updated_at
+        FROM merchant_user mu
+        LEFT JOIN merchant m ON mu.merchant_id = m.id
+        WHERE mu.id = #{id}
+    </select>
+
+    <select id="selectByPhoneWithMerchant" resultMap="MerchantUserWithMerchantMap">
+        SELECT
+            mu.*,
+            m.id as merchant_id,
+            m.name as merchant_name,
+            m.contact_person as merchant_contact_person,
+            m.phone as merchant_phone,
+            m.email as merchant_email
+        FROM merchant_user mu
+        LEFT JOIN merchant m ON mu.merchant_id = m.id
+        WHERE mu.phone = #{phone}
+    </select>
+
+    <select id="selectByMerchantIdAndStatus" resultMap="MerchantUserMap">
+        SELECT * FROM merchant_user
+        WHERE merchant_id = #{merchantId} AND status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByMerchantId" resultMap="MerchantUserMap">
+        SELECT * FROM merchant_user
+        WHERE merchant_id = #{merchantId}
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

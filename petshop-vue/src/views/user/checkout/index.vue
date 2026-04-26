@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Warning, Van, Shop, Location, File, Picture } from '@element-plus/icons-vue'
+import { Warning, Van, Shop, Location, Document, Picture } from '@element-plus/icons-vue'
 import { getAddresses, createOrder, type Address } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import DeliveryMethodSelector from '@/components/DeliveryMethodSelector.vue'
@@ -243,15 +243,6 @@ const formatAddress = (addr: Address) => {
 
 const handleAddAddress = () => {
   router.push('/user/addresses')
-}
-
-const getDeliveryMethodName = (method: string) => {
-  const map: Record<string, string> = {
-    logistics: '标准快递配送',
-    pet_specific_logistics: '专用物流配送',
-    pickup: '线下自提'
-  }
-  return map[method] || method
 }
 
 const handleSubmitOrder = async () => {

@@ -1137,3 +1137,101 @@ export const rejectInsuranceClaim = (insuranceId: number, claimId: number, revie
 export const payInsuranceClaim = (insuranceId: number, claimId: number) => {
   return request.put<InsuranceClaim>(`/api/medical/insurances/${insuranceId}/claims/${claimId}/pay`)
 }
+
+// ==================== 用户相关接口 ====================
+export interface Pet {
+  id: number
+  name: string
+  type: string
+  breed?: string
+  age?: number
+  gender?: string
+  avatar?: string
+}
+
+export const getUserMedicalRecords = (params?: {
+  petId?: number
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: MedicalRecord[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/user/records', { params })
+}
+
+export const getUserPets = () => {
+  return request.get<Pet[]>('/api/medical/user/pets')
+}
+
+// ==================== 用户医疗记录详情 ====================
+export const getUserMedicalRecordDetail = (id: number) => {
+  return request.get<MedicalRecord>(`/api/medical/user/records/${id}`)
+}
+
+// ==================== 会员等级 ====================
+export interface MembershipLevel {
+  id: number
+  name: string
+  minPoints: number
+  maxPoints: number
+  discount: number
+  benefits: string[]
+  icon?: string
+  color?: string
+}
+
+export const getMembershipLevels = () => {
+  return request.get<MembershipLevel[]>('/api/medical/membership-levels')
+}
+
+// ==================== 用户健康套餐 ====================
+export const getUserHealthPackages = (params?: {
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: HealthPackage[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/user/health-packages', { params })
+}
+
+// ==================== 用户提醒 ====================
+export const getUserReminders = (params?: {
+  petId?: number
+  reminderType?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Reminder[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/user/reminders', { params })
+}
+
+// ==================== 用户保险 ====================
+export const getUserInsurances = (params?: {
+  petId?: number
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Insurance[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/user/insurances', { params })
+}

@@ -63,8 +63,17 @@ const fetchMerchantList = async () => {
       page: currentPage.value,
       pageSize: pageSize.value
     })
-    merchantList.value = res.data?.data || []
-    total.value = res.data?.total || 0
+    // request.ts拦截器已解包，res直接是响应数据 { data: MerchantListItem[], total: number }
+    if (res && Array.isArray(res.data)) {
+      merchantList.value = res.data
+      total.value = res.total || 0
+    } else if (Array.isArray(res)) {
+      merchantList.value = res
+      total.value = res.length
+    } else {
+      merchantList.value = []
+      total.value = 0
+    }
   } catch (error: unknown) {
     const err = error as Error
     ElMessage.error(err.message || '获取商家列表失败')

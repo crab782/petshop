@@ -7,14 +7,15 @@ import { RouterView } from 'vue-router'
 </template>
 
 <style>
+/* 全局样式重置 */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* 字体继承自 main.css 的 var(--font-family-base) */
 body {
-  font-family: Arial, sans-serif;
   background-color: #f5f5f5;
   color: #333;
 }

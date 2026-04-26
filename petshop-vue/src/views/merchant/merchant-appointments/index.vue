@@ -159,7 +159,8 @@ const fetchAppointments = async () => {
   loading.value = true
   try {
     const res = await getMerchantAppointments()
-    appointments.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    appointments.value = res || []
     setTotal(appointments.value.length)
   } catch (error) {
     console.error('获取预约列表失败:', error)

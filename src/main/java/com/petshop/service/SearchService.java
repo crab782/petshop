@@ -10,6 +10,7 @@ import com.petshop.dto.ServiceDTO;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.Product;
 import com.petshop.entity.SearchHistory;
+import com.petshop.entity.PetService;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.mapper.ReviewMapper;
@@ -55,11 +56,11 @@ public class SearchService {
         
         String trimmedKeyword = keyword.trim();
         
-        LambdaQueryWrapper<com.petshop.entity.Service> serviceWrapper = new LambdaQueryWrapper<>();
-        serviceWrapper.like(com.petshop.entity.Service::getName, trimmedKeyword)
-                     .or().like(com.petshop.entity.Service::getDescription, trimmedKeyword)
+        LambdaQueryWrapper<com.petshop.entity.PetService> serviceWrapper = new LambdaQueryWrapper<>();
+        serviceWrapper.like(com.petshop.entity.PetService::getName, trimmedKeyword)
+                     .or().like(com.petshop.entity.PetService::getDescription, trimmedKeyword)
                      .last("LIMIT " + DEFAULT_SUGGESTION_LIMIT);
-        List<com.petshop.entity.Service> services = serviceMapper.selectList(serviceWrapper);
+        List<com.petshop.entity.PetService> services = serviceMapper.selectList(serviceWrapper);
         
         LambdaQueryWrapper<Product> productWrapper = new LambdaQueryWrapper<>();
         productWrapper.like(Product::getName, trimmedKeyword)

@@ -182,7 +182,8 @@ const goToAdminLogin = () => {
   justify-content: center;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   padding: 20px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* 使用全局字体变量 */
+  font-family: var(--font-family-base);
 }
 
 /* 登录卡片 */

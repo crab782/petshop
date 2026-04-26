@@ -93,7 +93,7 @@ const filteredSchedules = computed(() => {
 
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    result = result.filter(item => 
+    result = result.filter(item =>
       item.petName.toLowerCase().includes(keyword) ||
       item.surgeryName.toLowerCase().includes(keyword)
     )
@@ -104,7 +104,7 @@ const filteredSchedules = computed(() => {
   }
 
   if (searchSurgeonName.value) {
-    result = result.filter(item => 
+    result = result.filter(item =>
       item.surgeonName.toLowerCase().includes(searchSurgeonName.value.toLowerCase())
     )
   }
@@ -145,7 +145,8 @@ const fetchSchedules = async () => {
   loading.value = true
   try {
     const res = await getMerchantOperatingRoomSchedules()
-    schedules.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    schedules.value = res || []
     setTotal(schedules.value.length)
   } catch (error) {
     console.error('获取手术室排期列表失败:', error)
@@ -222,16 +223,16 @@ onMounted(() => {
             <el-button type="primary" :icon="Plus" @click="handleCreate">
               安排手术
             </el-button>
-            <el-button 
-              :type="viewMode === 'table' ? 'primary' : 'default'" 
-              :icon="Grid" 
+            <el-button
+              :type="viewMode === 'table' ? 'primary' : 'default'"
+              :icon="Grid"
               @click="viewMode = 'table'"
             >
               表格视图
             </el-button>
-            <el-button 
-              :type="viewMode === 'calendar' ? 'primary' : 'default'" 
-              :icon="Calendar" 
+            <el-button
+              :type="viewMode === 'calendar' ? 'primary' : 'default'"
+              :icon="Calendar"
               @click="viewMode = 'calendar'"
             >
               日历视图

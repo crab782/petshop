@@ -72,7 +72,8 @@ const availableRoomsOnly = computed(() => {
 const fetchMedicalRecords = async () => {
   try {
     const res = await getMerchantMedicalRecords({ status: 'completed' })
-    medicalRecords.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    medicalRecords.value = res || []
   } catch (error) {
     console.error('获取病历列表失败:', error)
     ElMessage.error('获取病历列表失败，请稍后重试')
@@ -87,7 +88,7 @@ const handleSubmit = async () => {
   try {
     await formRef.value.validate()
     loading.value = true
-    
+
     await createMerchantHospitalization(formData.value)
     ElMessage.success('办理住院成功')
     router.push('/merchant/hospitalization')

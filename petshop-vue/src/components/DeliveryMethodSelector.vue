@@ -63,7 +63,7 @@ const handleChange = (value: string) => {
 
     <!-- 配送方式选择 -->
     <div class="delivery-options">
-      <el-radio-group v-model="modelValue" @change="handleChange">
+      <el-radio-group :model-value="modelValue" @update:model-value="handleChange">
         <el-radio
           v-for="option in deliveryOptions"
           :key="option.value"

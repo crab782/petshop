@@ -85,7 +85,7 @@ const stats = computed(() => {
     const days = now.diff(admissionDate, 'day') || 1
     return sum + (h.dailyFee * days)
   }, 0)
-  
+
   return {
     current: current.length,
     totalDays,
@@ -102,14 +102,14 @@ const filteredHospitalizations = computed(() => {
 
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    result = result.filter(item => 
+    result = result.filter(item =>
       item.petName.toLowerCase().includes(keyword) ||
       item.diagnosis.toLowerCase().includes(keyword)
     )
   }
 
   if (searchRoomNumber.value) {
-    result = result.filter(item => 
+    result = result.filter(item =>
       item.roomNumber.toLowerCase().includes(searchRoomNumber.value.toLowerCase())
     )
   }
@@ -138,7 +138,8 @@ const fetchHospitalizations = async () => {
   loading.value = true
   try {
     const res = await getMerchantHospitalizations()
-    hospitalizations.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    hospitalizations.value = res || []
     setTotal(hospitalizations.value.length)
   } catch (error) {
     console.error('获取住院列表失败:', error)

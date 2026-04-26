@@ -74,7 +74,8 @@ const fetchServiceInfo = async () => {
 const fetchMerchantInfo = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    merchant.value = res.data || null
+    // request.ts拦截器已解包，res直接是数据对象
+    merchant.value = res || null
   } catch {
     ElMessage.error('获取商家信息失败')
   }
@@ -83,7 +84,8 @@ const fetchMerchantInfo = async (merchantId: number) => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    pets.value = res || []
     if (pets.value.length > 0) {
       selectedPetId.value = pets.value[0].id
     }
@@ -94,7 +96,7 @@ const fetchPets = async () => {
 
 const fetchAvailableSlots = async (date: string) => {
   if (!service.value || !date) return
-  
+
   loadingSlots.value = true
   try {
     const res = await getAvailableSlots(service.value.id, date)
@@ -152,7 +154,7 @@ const handleSubmit = async () => {
         petId: selectedPetId.value,
         notes: notes.value
       })
-      
+
       appointmentId.value = res.appointmentId
       ElMessage.success('预约创建成功')
       showPayDialog.value = true
@@ -167,7 +169,7 @@ const handleSubmit = async () => {
 
 const handlePay = async () => {
   if (!appointmentId.value) return
-  
+
   paying.value = true
   try {
     await payAppointment(appointmentId.value, selectedPayMethod.value)

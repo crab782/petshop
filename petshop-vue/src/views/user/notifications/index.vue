@@ -76,7 +76,8 @@ const fetchNotifications = async () => {
   try {
     loading.value = true
     const res = await getNotifications()
-    notificationList.value = res.data || res || []
+    // request.ts拦截器已解包，res直接是数据数组
+    notificationList.value = res || []
   } catch {
     ElMessage.error('获取通知列表失败')
   } finally {

@@ -87,7 +87,7 @@ public class TestDataInitializer implements CommandLineRunner {
                 .orElse(null);
 
         if (merchant != null) {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setMerchantId(merchant.getId());
             service.setName("Test Pet Grooming");
             service.setDescription("Professional pet grooming service");

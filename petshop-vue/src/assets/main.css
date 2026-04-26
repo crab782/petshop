@@ -4,28 +4,57 @@
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
 :root {
+  /* 颜色变量 */
   --primary-color: #4CAF50;
   --secondary-color: #FF9800;
   --dark-color: #333333;
   --light-color: #F5F5F5;
-  --font-family: Arial, sans-serif;
+  
+  /* 多级字体回退栈 - 6 级回退机制 */
+  /* Level 1: macOS/iOS 系统字体 */
+  /* Level 2: Windows 系统字体 */
+  /* Level 3: 跨平台字体 */
+  /* Level 4-5: 中文字体 */
+  /* Level 6: 通用回退字体 */
+  --font-family-base: -apple-system, BlinkMacSystemFont, 
+                      'Segoe UI', 
+                      Roboto, 'Helvetica Neue', Arial, 
+                      'Microsoft YaHei', '微软雅黑',
+                      sans-serif;
+  
+  /* 等宽字体（用于代码、数字等） */
+  --font-family-mono: 'SF Mono', Monaco, 'Andale Mono', 'Courier New', monospace;
+  
+  /* 字体显示优化 */
+  --font-display: swap;
 }
 
+/* 全局字体应用 */
 * {
-  font-family: var(--font-family);
+  font-family: var(--font-family-base);
+  font-display: var(--font-display);
 }
 
+/* 字体渲染优化 */
 body {
   background-color: var(--light-color);
   color: var(--dark-color);
   margin: 0;
   padding: 0;
+  font-family: var(--font-family-base);
+  /* macOS/iOS 字体平滑 */
+  -webkit-font-smoothing: antialiased;
+  /* Firefox 字体平滑 */
+  -moz-osx-font-smoothing: grayscale;
+  /* 文本渲染优化 */
+  text-rendering: optimizeLegibility;
 }
 
 #app {
   width: 100%;
   height: 100vh;
   font-weight: normal;
+  font-family: var(--font-family-base);
 }
 
 /* 自定义Element Plus主题 */
@@ -68,7 +97,7 @@ body {
   }
 }
 
-/* 隐藏Vue DevTools扩展添加的悬浮面板元素 */
+/* 隐藏 Vue DevTools 扩展添加的悬浮面板元素 */
 .vue-devtools__panel {
   display: none !important;
   visibility: hidden !important;
@@ -91,4 +120,68 @@ body {
 
 .vue-devtools__panel-content {
   display: none !important;
+}
+
+/* Element Plus 组件字体统一 */
+/* 确保所有 Element Plus 组件使用统一的字体栈 */
+.el-button,
+.el-input__inner,
+.el-textarea__inner,
+.el-select,
+.el-select-dropdown__item,
+.el-table,
+.el-table__cell,
+.el-dialog,
+.el-dialog__title,
+.el-dialog__body,
+.el-form-item,
+.el-form-item__label,
+.el-menu,
+.el-menu-item,
+.el-sub-menu__title,
+.el-card,
+.el-card__header,
+.el-card__body,
+.el-tabs__item,
+.el-tabs__content,
+.el-message,
+.el-notification,
+.el-pagination,
+.el-popper,
+.el-dropdown-menu,
+.el-dropdown-menu__item,
+.el-checkbox,
+.el-radio,
+.el-switch,
+.el-slider,
+.el-date-picker,
+.el-time-picker,
+.el-cascader,
+.el-transfer,
+.el-tree,
+.el-tree-node__label,
+.el-tree-node__content,
+.el-collapse-item__header,
+.el-collapse-item__content,
+.el-steps,
+.el-step__title,
+.el-step__description,
+.el-badge,
+.el-avatar,
+.el-link,
+.el-breadcrumb,
+.el-breadcrumb__item,
+.el-tag,
+.el-progress,
+.el-rate,
+.el-color-picker,
+.el-upload,
+.el-timeline-item__content {
+  font-family: var(--font-family-base) !important;
+}
+
+/* 表格和代码使用等宽字体（如需要） */
+.el-table code,
+.el-table pre {
+  font-family: var(--font-family-mono) !important;
 }

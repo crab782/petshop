@@ -126,8 +126,8 @@ class UserApiControllerTest {
         return merchant;
     }
 
-    private Service createTestService(Merchant merchant) {
-        Service service = new Service();
+    private PetService createTestService(Merchant merchant) {
+        PetService service = new PetService();
         service.setMerchantId(merchant.getId());
         service.setName("Test Pet Grooming");
         service.setDescription("Professional pet grooming service");
@@ -191,7 +191,7 @@ class UserApiControllerTest {
         return jwtUtils.generateTokenFromUsername(user.getPhone());
     }
 
-    private Appointment createTestAppointment(User user, Service service, Pet pet) {
+    private Appointment createTestAppointment(User user, PetService service, Pet pet) {
         Appointment appointment = new Appointment();
         appointment.setUserId(user.getId());
         appointment.setMerchantId(service.getMerchantId());

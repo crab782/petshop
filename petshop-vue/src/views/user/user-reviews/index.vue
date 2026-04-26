@@ -102,7 +102,14 @@ const fetchAppointments = async () => {
   loading.value = true
   try {
     const res = await getUserAppointments()
-    appointments.value = res.data || res || []
+    // request.ts拦截器已解包，res直接是响应数据 { data: Appointment[], total: number }
+    if (res && Array.isArray(res.data)) {
+      appointments.value = res.data
+    } else if (Array.isArray(res)) {
+      appointments.value = res
+    } else {
+      appointments.value = []
+    }
   } catch (error) {
     console.error('获取预约列表失败:', error)
     ElMessage.error('获取预约列表失败，请稍后重试')
@@ -114,8 +121,14 @@ const fetchAppointments = async () => {
 const fetchReviews = async () => {
   try {
     const res = await getUserReviewsList()
-    const data = res.data || res
-    reviewList.value = data.data || data || []
+    // request.ts拦截器已解包，res直接是响应数据 { data: UserReview[], total: number }
+    if (res && Array.isArray(res.data)) {
+      reviewList.value = res.data
+    } else if (Array.isArray(res)) {
+      reviewList.value = res
+    } else {
+      reviewList.value = []
+    }
   } catch (error) {
     console.error('获取评价列表失败:', error)
     ElMessage.error('获取评价列表失败，请稍后重试')

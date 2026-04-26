@@ -82,7 +82,8 @@ const fetchProducts = async () => {
   loadingProducts.value = true
   try {
     const res = await searchProducts(keyword.value)
-    products.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    products.value = res || []
   } catch (error) {
     console.error('搜索商品失败:', error)
     products.value = []
@@ -95,7 +96,8 @@ const fetchServices = async () => {
   loadingServices.value = true
   try {
     const res = await searchServices(keyword.value)
-    services.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    services.value = res || []
   } catch (error) {
     console.error('搜索服务失败:', error)
     services.value = []
@@ -108,7 +110,8 @@ const fetchMerchants = async () => {
   loadingMerchants.value = true
   try {
     const res = await searchMerchants(keyword.value)
-    merchants.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    merchants.value = res || []
   } catch (error) {
     console.error('搜索商家失败:', error)
     merchants.value = []

@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ShoppingCart, Star, StarFilled, User, Phone, Location, WarningFilled, Clock, FileChecked } from '@element-plus/icons-vue'
+import { ShoppingCart, Star, StarFilled, User, Phone, Location, WarningFilled, Clock, DocumentChecked } from '@element-plus/icons-vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
@@ -107,7 +107,8 @@ const fetchProduct = async () => {
   loading.value = true
   try {
     const res = await getProductById(id)
-    product.value = res.data || res
+    // request.ts拦截器已解包，res直接是数据对象
+    product.value = res
     if (product.value.stock > 0) {
       quantity.value = 1
     }
@@ -126,7 +127,8 @@ const fetchProduct = async () => {
 const fetchMerchantInfo = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    merchant.value = res.data || res
+    // request.ts拦截器已解包，res直接是数据对象
+    merchant.value = res
   } catch {
     merchant.value = null
   }
@@ -135,7 +137,8 @@ const fetchMerchantInfo = async (merchantId: number) => {
 const fetchProductReviews = async (productId: number) => {
   try {
     const res = await getProductReviews(productId)
-    reviews.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    reviews.value = res || []
   } catch {
     reviews.value = []
   }
@@ -144,7 +147,8 @@ const fetchProductReviews = async (productId: number) => {
 const checkFavoriteStatus = async (productId: number) => {
   try {
     const res = await checkProductFavorite(productId)
-    isFavorited.value = res.data?.isFavorited || false
+    // request.ts拦截器已解包，res直接是数据对象
+    isFavorited.value = (res as any)?.isFavorited || false
   } catch {
     isFavorited.value = false
   }
@@ -153,7 +157,8 @@ const checkFavoriteStatus = async (productId: number) => {
 const fetchAddresses = async () => {
   try {
     const res = await getAddresses()
-    addresses.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    addresses.value = res || []
     if (addresses.value.length > 0) {
       selectedAddressId.value = addresses.value[0].id
     }

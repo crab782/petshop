@@ -12,6 +12,7 @@ import com.petshop.entity.Review;
 import com.petshop.entity.Schedule;
 import com.petshop.entity.TimeSlot;
 import com.petshop.exception.UnauthorizedException;
+import com.petshop.exception.BadRequestException;
 import com.petshop.service.MerchantService;
 import com.petshop.service.PetServiceService;
 import com.petshop.service.ProductService;
@@ -1001,55 +1002,8 @@ public class MerchantApiController {
         Merchant merchant = getCurrentMerchant();
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, pageSize, sort);
+        
         Page<Product> productPage = productService.searchProducts(merchant.getId(), name, status, category, pageable);
-        
-        if (petType != null && !petType.isEmpty()) {
-            productPage = productService.findByMerchantIdAndPetType(merchant.getId(), petType, pageable);
-        }
-        
-        if (categoryId != null || subCategoryId != null || petTypeId != null || 
-            minPrice != null || maxPrice != null || tradeMode != null || deliveryMethod != null) {
-            LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>()
-                    .eq(Product::getMerchantId, merchant.getId());
-            
-            if (categoryId != null) {
-                wrapper.eq(Product::getCategoryId, categoryId);
-            }
-            if (subCategoryId != null) {
-                wrapper.eq(Product::getSubCategoryId, subCategoryId);
-            }
-            if (petTypeId != null) {
-                wrapper.eq(Product::getPetTypeId, petTypeId);
-            }
-            if (minPrice != null) {
-                wrapper.ge(Product::getPrice, minPrice);
-            }
-            if (maxPrice != null) {
-                wrapper.le(Product::getPrice, maxPrice);
-            }
-            if (tradeMode != null && !tradeMode.isEmpty()) {
-                wrapper.eq(Product::getTradeMode, tradeMode);
-            }
-            if (deliveryMethod != null && !deliveryMethod.isEmpty()) {
-                wrapper.like(Product::getDeliveryMethods, deliveryMethod);
-            }
-            if (stockStatus != null) {
-                if ("low".equals(stockStatus)) {
-                    wrapper.le(Product::getStock, Product::getLowStockThreshold);
-                } else if ("out".equals(stockStatus)) {
-                    wrapper.eq(Product::getStock, 0);
-                } else if ("available".equals(stockStatus)) {
-                    wrapper.gt(Product::getStock, 0);
-                }
-            }
-            if (status != null && !status.isEmpty()) {
-                wrapper.eq(Product::getStatus, status);
-            }
-            
-            wrapper.orderByDesc(Product::getCreatedAt);
-            productPage = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
-            productPage = productService.findByMerchantId(merchant.getId(), pageable);
-        }
         
         Map<String, Object> response = new HashMap<>();
         response.put("list", productPage.getContent());
@@ -1563,7 +1517,8 @@ public class MerchantApiController {
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error(400, "回复内容不能为空"));
             }
-            review.setReply(replyContent);
+            review.setReplyContent(replyContent);
+            review.setReplyTime(java.time.LocalDateTime.now());
             Review updatedReview = reviewService.update(review);
             return ResponseEntity.ok(ApiResponse.success("回复成功", updatedReview));
         } catch (Exception e) {

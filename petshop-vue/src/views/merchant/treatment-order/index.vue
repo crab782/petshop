@@ -115,7 +115,8 @@ const fetchTreatmentOrders = async () => {
   loading.value = true
   try {
     const res = await getMerchantTreatmentOrders()
-    treatmentOrders.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    treatmentOrders.value = res || []
     setTotal(treatmentOrders.value.length)
   } catch (error) {
     console.error('获取治疗单列表失败:', error)

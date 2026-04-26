@@ -29,8 +29,9 @@ const fetchPendingShops = async () => {
       pageSize: pageSize.value,
       keyword: searchKeyword.value
     })
-    shops.value = res.data || []
-    total.value = res.total || shops.value.length
+    // request.ts拦截器已解包，res直接是Shop[]数组
+    shops.value = res || []
+    total.value = shops.value.length
   } catch {
     ElMessage.error('获取待审核店铺列表失败')
   } finally {

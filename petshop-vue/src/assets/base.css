@@ -1,4 +1,5 @@
 /* 基础样式 */
+/* 字体继承自 main.css 中定义的 var(--font-family-base) */
 *,
 *::before,
 *::after {
@@ -12,6 +13,7 @@ body {
   min-height: 100vh;
   line-height: 1.6;
   font-size: 15px;
+  /* 字体渲染优化（与 main.css 保持一致） */
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

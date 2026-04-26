@@ -72,7 +72,8 @@ const fetchMedicalRecords = async () => {
   fetchingRecords.value = true
   try {
     const res = await getMerchantMedicalRecords({ status: 'completed' })
-    medicalRecords.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    medicalRecords.value = res || []
   } catch (error) {
     console.error('获取病历列表失败:', error)
   } finally {

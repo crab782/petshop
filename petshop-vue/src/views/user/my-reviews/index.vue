@@ -70,7 +70,8 @@ const fetchReviews = async () => {
       params.endDate = dateRange.value[1]
     }
     const res = await getUserReviews(params)
-    reviews.value = (res.data || []).map((item: Review) => ({
+    // request.ts拦截器已解包，res直接是数据数组
+    reviews.value = (res || []).map((item: Review) => ({
       ...item,
       type: item.type || 'service',
       replyStatus: item.reply ? '已回复' : '待回复'

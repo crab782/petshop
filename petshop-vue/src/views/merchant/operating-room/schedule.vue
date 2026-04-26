@@ -92,7 +92,8 @@ const selectedSurgeon = computed(() => {
 const fetchMedicalRecords = async () => {
   try {
     const res = await getMerchantMedicalRecords({ status: 'completed' })
-    medicalRecords.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    medicalRecords.value = res || []
   } catch (error) {
     console.error('获取病历列表失败:', error)
     ElMessage.error('获取病历列表失败，请稍后重试')
@@ -102,7 +103,8 @@ const fetchMedicalRecords = async () => {
 const fetchExistingSchedules = async () => {
   try {
     const res = await getMerchantOperatingRoomSchedules()
-    existingSchedules.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    existingSchedules.value = res || []
   } catch (error) {
     console.error('获取现有排期失败:', error)
   }
@@ -117,17 +119,17 @@ const checkAvailability = async () => {
   try {
     checkingAvailability.value = true
     await fetchExistingSchedules()
-    
+
     const selectedDate = dayjs(formData.value.surgeryDate).format('YYYY-MM-DD')
     const startTime = dayjs(`1970-01-01 ${formData.value.startTime}`).format('HH:mm:ss')
-    const endTime = formData.value.endTime 
+    const endTime = formData.value.endTime
       ? dayjs(`1970-01-01 ${formData.value.endTime}`).format('HH:mm:ss')
       : dayjs(`1970-01-01 ${startTime}`).add(2, 'hour').format('HH:mm:ss')
 
     conflicts.value = existingSchedules.value.filter(schedule => {
       const scheduleDate = dayjs(schedule.surgeryDate).format('YYYY-MM-DD')
       const scheduleStartTime = dayjs(schedule.surgeryDate).format('HH:mm:ss')
-      const scheduleEndTime = schedule.endTime 
+      const scheduleEndTime = schedule.endTime
         ? dayjs(schedule.endTime).format('HH:mm:ss')
         : dayjs(`1970-01-01 ${scheduleStartTime}`).add(2, 'hour').format('HH:mm:ss')
 
@@ -155,19 +157,19 @@ const checkAvailability = async () => {
 const handleSubmit = async () => {
   try {
     await formRef.value.validate()
-    
+
     await checkAvailability()
-    
+
     if (conflicts.value.length > 0) {
       return
     }
 
     loading.value = true
-    
+
     const surgeryDateTime = dayjs(formData.value.surgeryDate).format('YYYY-MM-DD')
     const [hours, minutes] = formData.value.startTime.split(':')
     const fullSurgeryDate = `${surgeryDateTime} ${hours}:${minutes}:00`
-    
+
     let fullEndDate = ''
     if (formData.value.endTime) {
       const [endHours, endMinutes] = formData.value.endTime.split(':')
@@ -181,7 +183,7 @@ const handleSubmit = async () => {
       surgeryDate: fullSurgeryDate,
       endTime: fullEndDate
     })
-    
+
     ElMessage.success('手术安排成功')
     router.push('/merchant/operating-room')
   } catch (error: any) {
@@ -206,11 +208,11 @@ const closeConflictDialog = () => {
 const forceSubmit = async () => {
   conflictDialogVisible.value = false
   loading.value = true
-  
+
   const surgeryDateTime = dayjs(formData.value.surgeryDate).format('YYYY-MM-DD')
   const [hours, minutes] = formData.value.startTime.split(':')
   const fullSurgeryDate = `${surgeryDateTime} ${hours}:${minutes}:00`
-  
+
   let fullEndDate = ''
   if (formData.value.endTime) {
     const [endHours, endMinutes] = formData.value.endTime.split(':')
@@ -224,7 +226,7 @@ const forceSubmit = async () => {
     surgeryDate: fullSurgeryDate,
     endTime: fullEndDate
   })
-  
+
   ElMessage.success('手术安排成功（已覆盖冲突）')
   router.push('/merchant/operating-room')
 }
@@ -420,17 +422,17 @@ onMounted(() => {
             <el-button @click="handleCancel">
               取消
             </el-button>
-            <el-button 
-              type="primary" 
-              :icon="Check" 
+            <el-button
+              type="primary"
+              :icon="Check"
               :loading="loading || checkingAvailability"
               @click="checkAvailability"
             >
               检查可用性
             </el-button>
-            <el-button 
-              type="success" 
-              :icon="Check" 
+            <el-button
+              type="success"
+              :icon="Check"
               :loading="loading"
               @click="handleSubmit"
             >

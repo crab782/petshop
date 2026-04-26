@@ -92,7 +92,8 @@ const fetchServices = async () => {
   loading.value = true
   try {
     const res = await getMerchantServices()
-    services.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    services.value = res || []
     setTotal(services.value.length)
   } catch (error) {
     ElMessage.error('获取服务列表失败')

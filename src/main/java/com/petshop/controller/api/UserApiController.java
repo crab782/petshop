@@ -182,7 +182,7 @@ public class UserApiController {
             @RequestBody CreateAppointmentRequest request) {
         User user = getCurrentUser();
 
-        com.petshop.entity.Service service = serviceService.findById(request.getServiceId());
+        com.petshop.entity.PetService service = serviceService.findById(request.getServiceId());
         if (service == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.error(400, "服务不存在"));
@@ -535,7 +535,7 @@ public class UserApiController {
         }
 
         try {
-            com.petshop.entity.Service service = serviceService.findById(appointment.getServiceId());
+            com.petshop.entity.PetService service = serviceService.findById(appointment.getServiceId());
             com.petshop.entity.Merchant merchant = new com.petshop.entity.Merchant();
             merchant.setId(appointment.getMerchantId());
 

@@ -92,8 +92,9 @@ const fetchReminders = async () => {
   loading.value = true
   try {
     const res = await getUserReminders()
-    allReminders.value = res.data || []
-    reminders.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    allReminders.value = res || []
+    reminders.value = res || []
   } catch {
     ElMessage.error('获取提醒列表失败')
   } finally {
@@ -104,7 +105,8 @@ const fetchReminders = async () => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    pets.value = res || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   }

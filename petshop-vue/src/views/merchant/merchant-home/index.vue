@@ -52,9 +52,10 @@ const fetchDashboardData = async () => {
       getRecentReviews(5)
     ])
 
-    dashboardStats.value = dashboardRes.data
-    recentOrders.value = ordersRes.data || []
-    recentReviews.value = reviewsRes.data || []
+    // request.ts拦截器已解包，直接获取数据
+    dashboardStats.value = dashboardRes
+    recentOrders.value = ordersRes || []
+    recentReviews.value = reviewsRes || []
   } catch (error) {
     console.error('获取首页数据失败:', error)
     ElMessage.error('获取首页数据失败，请稍后重试')

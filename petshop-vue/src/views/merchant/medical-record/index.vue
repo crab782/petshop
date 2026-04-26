@@ -3,7 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElTable, ElTableColumn, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElPagination, ElSelect, ElOption, ElTag, ElDatePicker, ElImage } from 'element-plus'
 import { Plus, Edit, Delete, Search, Refresh, View } from '@element-plus/icons-vue'
-import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/medical'
+import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/merchant-medical'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
 
@@ -80,7 +80,8 @@ const fetchMedicalRecords = async () => {
   loading.value = true
   try {
     const res = await getMerchantMedicalRecords()
-    medicalRecords.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    medicalRecords.value = res || []
     setTotal(medicalRecords.value.length)
   } catch (error) {
     ElMessage.error('获取病历列表失败')

@@ -46,7 +46,8 @@ const fetchServices = async () => {
   loadingServices.value = true
   try {
     const res = await getServices()
-    recommendedServices.value = (res.data || []).slice(0, 4)
+    // request.ts拦截器已解包，res直接是数据数组
+    recommendedServices.value = (res || []).slice(0, 4)
   } catch (error) {
     console.error('获取服务失败:', error)
   } finally {
@@ -58,7 +59,8 @@ const fetchProducts = async () => {
   loadingProducts.value = true
   try {
     const res = await getProducts({ pageSize: 8 })
-    recommendedProducts.value = (res.data || []).slice(0, 4)
+    // request.ts拦截器已解包，res直接是数据数组
+    recommendedProducts.value = (res || []).slice(0, 4)
   } catch (error) {
     console.error('获取商品失败:', error)
   } finally {

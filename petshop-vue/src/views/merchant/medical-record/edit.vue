@@ -3,18 +3,18 @@ import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElUpload, type UploadUserFile, type UploadProps } from 'element-plus'
 import { useAsync, useForm } from '@/composables'
-import { 
-  createMerchantMedicalRecord, 
-  updateMerchantMedicalRecord, 
-  getMerchantMedicalRecordDetail,
+import {
+  createMerchantMedicalRecord,
+  updateMerchantMedicalRecord,
+  getMerchantMedicalRecordById as getMerchantMedicalRecordDetail,
+  type MedicalRecord,
+  type MedicalRecordAttachment
+} from '@/api/merchant-medical'
+import {
   uploadMedicalRecordAttachment,
   deleteMedicalRecordAttachment,
-  getDepartmentList,
-  getMedicalRecordTemplateList,
-  type MedicalRecord,
-  type MedicalRecordAttachment,
-  type Department,
-  type MedicalRecordTemplate
+  getDepartments as getDepartmentList,
+  type Department
 } from '@/api/medical'
 import type { FormInstance, FormRules } from 'element-plus'
 import { Upload, Download, Delete, Plus, Loading } from '@element-plus/icons-vue'
@@ -87,7 +87,8 @@ const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
     const res = await getDepartmentList({ status: 'enabled' })
-    departments.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    departments.value = res || []
   } catch (error) {
     console.error('获取科室列表失败:', error)
   } finally {
@@ -100,7 +101,8 @@ const fetchTemplates = async () => {
   loadingTemplates.value = true
   try {
     const res = await getMedicalRecordTemplateList({ status: 'enabled' })
-    templates.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    templates.value = res || []
   } catch (error) {
     console.error('获取病历模板列表失败:', error)
   } finally {
@@ -182,7 +184,7 @@ const handleUpload: UploadProps['on-change'] = async (uploadFile) => {
   try {
     const fd = new FormData()
     fd.append('file', uploadFile.raw as File)
-    
+
     const result = await uploadMedicalRecordAttachment(recordId.value, fd)
     if (result) {
       ElMessage.success('上传成功')
@@ -304,7 +306,7 @@ onMounted(() => {
       >
         <!-- 基本信息 -->
         <el-divider content-position="left">基本信息</el-divider>
-        
+
         <el-form-item label="选择宠物" prop="petId">
           <el-select
             v-model="formData.petId"

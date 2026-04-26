@@ -116,10 +116,12 @@ const fetchServices = async () => {
         const type = selectedCategory.value === 'all' ? undefined : selectedCategory.value
         res = await getServices({ type })
       }
-      serviceList.value = (res.data || res || [])
+      // request.ts拦截器已解包，res直接是数据数组
+      serviceList.value = res || []
     } else {
       res = await getProducts({ petType: productType.value !== 'all' ? productType.value : undefined })
-      productList.value = (res.data || res || [])
+      // request.ts拦截器已解包，res直接是数据数组
+      productList.value = res || []
     }
 
     categories.value = [

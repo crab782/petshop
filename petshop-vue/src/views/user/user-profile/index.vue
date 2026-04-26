@@ -94,15 +94,14 @@ const securitySettings = [
 const fetchUserInfo = async () => {
   try {
     loading.value = true
-    const res = await getUserInfoApi()
-    const userData = res.data || res
+    const userData = await getUserInfoApi()
     if (userData) {
       profileForm.id = userData.id
       profileForm.username = userData.username || ''
       profileForm.email = userData.email || ''
       profileForm.phone = userData.phone || ''
       profileForm.avatar = userData.avatar || ''
-      profileForm.createdAt = userData.created_at || ''
+      profileForm.createdAt = (userData as any).created_at || ''
       userStore.setUserInfo(userData)
     }
   } catch (error: unknown) {

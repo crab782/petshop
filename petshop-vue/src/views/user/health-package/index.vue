@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserHealthPackages, type HealthPackage } from '@/api/medical'
-import { ShoppingCart, Check, Clock, Yuan, Document } from '@element-plus/icons-vue'
+import { ShoppingCart, Check, Clock, Coin, Document } from '@element-plus/icons-vue'
 
 interface PurchasedPackage {
   id: number
@@ -50,7 +50,8 @@ const fetchHealthPackages = async () => {
   loading.value = true
   try {
     const res = await getUserHealthPackages()
-    healthPackages.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    healthPackages.value = res || []
   } catch {
     ElMessage.error('获取健康套餐失败')
   } finally {

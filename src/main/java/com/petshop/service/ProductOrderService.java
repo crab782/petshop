@@ -82,6 +82,13 @@ public class ProductOrderService {
         productOrderMapper.updateById(order);
         return order;
     }
+
+    @Transactional
+    public ProductOrder create(ProductOrder order) {
+        log.info("Creating product order: {}", order);
+        productOrderMapper.insert(order);
+        return order;
+    }
     
     public PageResponse<OrderDTO> getUserOrders(Integer userId, String status, String keyword, 
             LocalDateTime startDate, LocalDateTime endDate, Integer page, Integer pageSize) {

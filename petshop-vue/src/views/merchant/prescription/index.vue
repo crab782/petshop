@@ -55,7 +55,8 @@ const fetchPrescriptions = async () => {
       ...searchForm.value
     }
     const res = await getMerchantPrescriptions(params)
-    prescriptionList.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据
+    prescriptionList.value = res || []
     setTotal(prescriptionList.value.length)
   } catch (error) {
     console.error('获取处方列表失败:', error)

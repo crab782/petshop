@@ -99,8 +99,8 @@ class MerchantApiControllerTest {
         return merchant;
     }
 
-    private Service createTestService() {
-        Service service = new Service();
+    private PetService createTestService() {
+        PetService service = new PetService();
         service.setMerchantId(testMerchant.getId());
         service.setName("宠物美容");
         service.setDescription("专业宠物美容服务");
@@ -343,7 +343,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.2 创建服务 - 成功")
         void testCreateService_Success() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("宠物洗澡");
             service.setDescription("专业宠物洗澡服务");
             service.setPrice(new BigDecimal("49.99"));
@@ -363,7 +363,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.3 创建服务 - 名称不能为空")
         void testCreateService_EmptyName() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("");
             service.setPrice(new BigDecimal("49.99"));
             service.setDuration(30);
@@ -380,7 +380,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.4 创建服务 - 价格无效")
         void testCreateService_InvalidPrice() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("测试服务");
             service.setPrice(new BigDecimal("-10.00"));
             service.setDuration(30);
@@ -397,7 +397,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.5 创建服务 - 时长无效")
         void testCreateService_InvalidDuration() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("测试服务");
             service.setPrice(new BigDecimal("99.99"));
             service.setDuration(0);
@@ -414,7 +414,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.6 更新服务 - 成功")
         void testUpdateService_Success() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("高级宠物美容");
             service.setDescription("高级宠物美容服务");
             service.setPrice(new BigDecimal("199.99"));
@@ -434,7 +434,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.7 更新服务 - 服务不存在")
         void testUpdateService_NotFound() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("测试服务");
             service.setPrice(new BigDecimal("99.99"));
             service.setDuration(60);
@@ -450,7 +450,7 @@ class MerchantApiControllerTest {
         @Test
         @DisplayName("2.8 删除服务 - 成功")
         void testDeleteService_Success() throws Exception {
-            Service service = new Service();
+            PetService service = new PetService();
             service.setMerchantId(testMerchant.getId());
             service.setName("待删除服务");
             service.setPrice(new BigDecimal("99.99"));
@@ -985,7 +985,7 @@ class MerchantApiControllerTest {
             otherMerchant.setUpdatedAt(LocalDateTime.now());
             merchantMapper.insert(otherMerchant);
 
-            Service otherService = new Service();
+            PetService otherService = new PetService();
             otherService.setMerchantId(otherMerchant.getId());
             otherService.setName("其他商家的服务");
             otherService.setPrice(new BigDecimal("99.99"));
@@ -994,7 +994,7 @@ class MerchantApiControllerTest {
             otherService.setUpdatedAt(LocalDateTime.now());
             serviceMapper.insert(otherService);
 
-            Service service = new Service();
+            PetService service = new PetService();
             service.setName("测试服务");
             service.setPrice(new BigDecimal("99.99"));
             service.setDuration(60);

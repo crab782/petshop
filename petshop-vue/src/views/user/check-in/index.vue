@@ -67,7 +67,8 @@ const fetchTodayAppointment = async () => {
   loading.value = true
   try {
     const res = await getTodayAppointment()
-    todayAppointment.value = res.data || null
+    // request.ts拦截器已解包，res直接是数据对象
+    todayAppointment.value = res || null
     if (todayAppointment.value && todayAppointment.value.status === 'checked_in') {
       hasCheckedIn.value = true
       await fetchQueueStatus()
@@ -83,7 +84,8 @@ const fetchQueueStatus = async () => {
   if (!todayAppointment.value) return
   try {
     const res = await getQueueStatus(todayAppointment.value.id)
-    queueStatus.value = res.data || null
+    // request.ts拦截器已解包，res直接是数据对象
+    queueStatus.value = res || null
   } catch {
     ElMessage.error('获取排队状态失败')
   }
@@ -93,7 +95,8 @@ const fetchCurrentQueue = async () => {
   if (!todayAppointment.value) return
   try {
     const res = await getCurrentQueue(todayAppointment.value.merchantId)
-    currentQueue.value = res.data || null
+    // request.ts拦截器已解包，res直接是数据对象
+    currentQueue.value = res || null
   } catch {
     ElMessage.error('获取当前排队信息失败')
   }

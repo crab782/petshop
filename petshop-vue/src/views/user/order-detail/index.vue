@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, Weight, Ticket, File, View, RefreshRight } from '@element-plus/icons-vue'
+import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, ScaleToOriginal, Ticket, CopyDocument, View, RefreshRight } from '@element-plus/icons-vue'
 import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
@@ -195,7 +195,8 @@ const fetchOrderDetail = async () => {
     }
     
     const res = await getOrderById(orderId.value)
-    orderDetail.value = res.data || res
+    // request.ts拦截器已解包，res直接是数据对象
+    orderDetail.value = res
   } catch (error) {
     console.error('Error fetching order detail:', error)
     ElMessage.error('获取订单详情失败')

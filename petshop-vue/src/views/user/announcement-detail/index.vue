@@ -52,7 +52,8 @@ const fetchAnnouncement = async () => {
 const fetchAllAnnouncements = async () => {
   try {
     const res = await getAnnouncements()
-    allAnnouncements.value = res.data || []
+    // request.ts拦截器已解包，res直接是数据数组
+    allAnnouncements.value = res || []
   } catch {
     allAnnouncements.value = []
   }

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.MerchantRoleMapper">
+
+    <resultMap id="MerchantRoleMap" type="com.petshop.entity.MerchantRole">
+        <id property="id" column="id"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="permissions" column="permissions"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="MerchantRoleWithMerchantMap" type="com.petshop.entity.MerchantRole" extends="MerchantRoleMap">
+        <association property="merchant" javaType="com.petshop.entity.Merchant">
+            <id property="id" column="merchant_id"/>
+            <result property="name" column="merchant_name"/>
+            <result property="contactPerson" column="merchant_contact_person"/>
+            <result property="phone" column="merchant_phone"/>
+            <result property="email" column="merchant_email"/>
+            <result property="address" column="merchant_address"/>
+            <result property="logo" column="merchant_logo"/>
+            <result property="status" column="merchant_status"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="MerchantRoleWithPermissionsMap" type="com.petshop.entity.MerchantRole" extends="MerchantRoleMap">
+        <collection property="permissionList" ofType="com.petshop.entity.MerchantPermission">
+            <id property="id" column="permission_id"/>
+            <result property="roleId" column="permission_role_id"/>
+            <result property="permissionCode" column="permission_code"/>
+            <result property="permissionName" column="permission_name"/>
+            <result property="module" column="module"/>
+            <result property="action" column="action"/>
+            <result property="description" column="permission_description"/>
+            <result property="createdAt" column="permission_created_at"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectByIdWithMerchant" resultMap="MerchantRoleWithMerchantMap">
+        SELECT
+            mr.*,
+            m.id as merchant_id,
+            m.name as merchant_name,
+            m.contact_person as merchant_contact_person,
+            m.phone as merchant_phone,
+            m.email as merchant_email
+        FROM merchant_role mr
+        LEFT JOIN merchant m ON mr.merchant_id = m.id
+        WHERE mr.id = #{id}
+    </select>
+
+    <select id="selectByIdWithPermissions" resultMap="MerchantRoleWithPermissionsMap">
+        SELECT
+            mr.*,
+            mp.id as permission_id,
+            mp.role_id as permission_role_id,
+            mp.permission_code,
+            mp.permission_name,
+            mp.module,
+            mp.action,
+            mp.description as permission_description,
+            mp.created_at as permission_created_at
+        FROM merchant_role mr
+        LEFT JOIN merchant_permission mp ON mr.id = mp.role_id
+        WHERE mr.id = #{id}
+    </select>
+
+    <select id="selectByMerchantId" resultMap="MerchantRoleMap">
+        SELECT * FROM merchant_role
+        WHERE merchant_id = #{merchantId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByMerchantIdAndStatus" resultMap="MerchantRoleMap">
+        SELECT * FROM merchant_role
+        WHERE merchant_id = #{merchantId} AND status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

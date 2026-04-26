@@ -76,7 +76,14 @@ const fetchAppointments = async () => {
   loading.value = true
   try {
     const res = await getUserAppointments()
-    appointments.value = res.data || res || []
+    // request.ts拦截器已解包，res直接是响应数据 { data: Appointment[], total: number }
+    if (res && Array.isArray(res.data)) {
+      appointments.value = res.data
+    } else if (Array.isArray(res)) {
+      appointments.value = res
+    } else {
+      appointments.value = []
+    }
   } catch {
     ElMessage.error('获取预约列表失败')
   } finally {

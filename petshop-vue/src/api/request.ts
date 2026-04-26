@@ -1,15 +1,24 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import type { AxiosInstance, AxiosError, InternalAxiosRequestConfig, AxiosResponse } from 'axios'
+import type { AxiosError, InternalAxiosRequestConfig, AxiosResponse, AxiosRequestConfig } from 'axios'
 
-const request: AxiosInstance = axios.create({
+// 创建自定义axios实例，拦截器会解包响应数据
+const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
 })
 
-request.interceptors.request.use(
+// 定义解包后的请求方法类型
+interface RequestInstance {
+  get<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>
+  post<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T>
+  put<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T>
+  delete<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>
+}
+
+axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    let token = ''
+    let token: string | null = ''
     const path = window.location.pathname
     
     if (path.startsWith('/merchant/')) {
@@ -33,7 +42,7 @@ request.interceptors.request.use(
   }
 )
 
-request.interceptors.response.use(
+axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
     const data = response.data
     // 处理后端API返回的格式
@@ -85,4 +94,6 @@ request.interceptors.response.use(
   }
 )
 
+// 导出类型正确的request对象
+const request = axiosInstance as unknown as RequestInstance
 export default request

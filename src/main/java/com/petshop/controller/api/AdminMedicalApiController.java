@@ -241,8 +241,7 @@ public class AdminMedicalApiController {
         if (petTypeId != null) {
             allDepartments = departmentService.findByPetTypeId(petTypeId);
         } else if (status != null && !status.isEmpty()) {
-            Boolean enabled = "enabled".equals(status) || "true".equals(status);
-            allDepartments = departmentService.findByStatus(enabled);
+            allDepartments = departmentService.findByStatus(status);
         } else {
             allDepartments = departmentService.findAll();
         }

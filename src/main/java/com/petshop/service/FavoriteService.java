@@ -114,7 +114,7 @@ public class FavoriteService {
             throw new ResourceNotFoundException("User not found");
         }
         
-        com.petshop.entity.Service service = serviceRepository.selectById(serviceId);
+        com.petshop.entity.PetService service = serviceRepository.selectById(serviceId);
         if (service == null) {
             throw new ResourceNotFoundException("Service not found");
         }
@@ -212,7 +212,7 @@ public class FavoriteService {
     }
     
     private FavoriteServiceDTO convertToServiceDTO(Favorite favorite) {
-        com.petshop.entity.Service service = serviceRepository.selectById(favorite.getServiceId());
+        com.petshop.entity.PetService service = serviceRepository.selectById(favorite.getServiceId());
         Merchant merchant = merchantRepository.selectById(service.getMerchantId());
         return FavoriteServiceDTO.builder()
                 .id(favorite.getId())

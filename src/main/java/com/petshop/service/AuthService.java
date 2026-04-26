@@ -5,11 +5,13 @@ import com.petshop.dto.*;
 import com.petshop.entity.User;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.Admin;
+import com.petshop.entity.MerchantUser;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.AdminMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.UserMapper;
+import com.petshop.mapper.MerchantUserMapper;
 import com.petshop.security.JwtUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,13 +22,15 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 @Service
+@Slf4j
 public class AuthService {
 
     @Autowired
@@ -37,6 +41,9 @@ public class AuthService {
 
     @Autowired
     private AdminMapper adminRepository;
+
+    @Autowired
+    private MerchantUserMapper merchantUserRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -407,5 +414,305 @@ public class AuthService {
                 .avatar(user.getAvatar())
                 .role("user")
                 .build();
+    }
+    
+    @Transactional
+    public MerchantLoginResponse merchantLoginWithEmployee(MerchantLoginRequest request) {
+        String loginIdentifier = request.getLoginIdentifier();
+        log.info("商家登录（支持员工账号）：loginIdentifier={}", loginIdentifier);
+        
+        MerchantUser merchantUser = null;
+        Merchant merchant = null;
+        
+        merchantUser = merchantUserRepository.selectByPhoneWithMerchant(loginIdentifier);
+        if (merchantUser == null && loginIdentifier.contains("@")) {
+            merchantUser = merchantUserRepository.selectByEmail(loginIdentifier);
+            if (merchantUser != null) {
+                merchant = merchantRepository.selectById(merchantUser.getMerchantId());
+            }
+        }
+        
+        if (merchantUser != null) {
+            if (!"active".equals(merchantUser.getStatus())) {
+                throw new BadRequestException("账号已被禁用");
+            }
+            
+            if (!passwordEncoder.matches(request.getPassword(), merchantUser.getPassword())) {
+                throw new BadRequestException("密码错误");
+            }
+            
+            if (merchant == null) {
+                merchant = merchantRepository.selectById(merchantUser.getMerchantId());
+            }
+            
+            if (merchant == null) {
+                throw new ResourceNotFoundException("商家不存在");
+            }
+            
+            if (!"approved".equals(merchant.getStatus())) {
+                throw new BadRequestException("商家账号未审核通过，当前状态：" + merchant.getStatus());
+            }
+            
+            List<String> permissions = getPermissionsByRole(merchantUser.getRole());
+            
+            String jwt = jwtUtils.generateTokenFromMerchantUser(
+                merchantUser.getUsername() != null ? merchantUser.getUsername() : merchantUser.getPhone(),
+                merchantUser.getMerchantId(),
+                merchantUser.getRole(),
+                permissions
+            );
+            
+            MerchantLoginResponse.MerchantUserDTO userDTO = MerchantLoginResponse.MerchantUserDTO.builder()
+                    .id(merchantUser.getId())
+                    .merchantId(merchantUser.getMerchantId())
+                    .username(merchantUser.getUsername())
+                    .phone(merchantUser.getPhone())
+                    .email(merchantUser.getEmail())
+                    .avatar(merchantUser.getAvatar())
+                    .role(merchantUser.getRole())
+                    .status(merchantUser.getStatus())
+                    .realName(merchantUser.getRealName())
+                    .build();
+            
+            MerchantLoginResponse response = MerchantLoginResponse.builder()
+                    .token(jwt)
+                    .user(userDTO)
+                    .merchantId(merchant.getId())
+                    .merchantName(merchant.getName())
+                    .role(merchantUser.getRole())
+                    .permissions(permissions)
+                    .build();
+            
+            log.info("商家员工登录成功：id={}, phone={}, role={}", merchantUser.getId(), merchantUser.getPhone(), merchantUser.getRole());
+            return response;
+        }
+        
+        merchant = merchantRepository.selectByPhone(loginIdentifier);
+        if (merchant == null && loginIdentifier.contains("@")) {
+            merchant = merchantRepository.selectByEmail(loginIdentifier);
+        }
+        
+        if (merchant == null) {
+            throw new ResourceNotFoundException("商家不存在");
+        }
+        
+        if (!"approved".equals(merchant.getStatus())) {
+            throw new BadRequestException("商家账号未审核通过，当前状态：" + merchant.getStatus());
+        }
+        
+        if (!passwordEncoder.matches(request.getPassword(), merchant.getPassword())) {
+            throw new BadRequestException("密码错误");
+        }
+        
+        List<String> permissions = Arrays.asList("merchant.all");
+        
+        String jwt = jwtUtils.generateTokenFromMerchantUser(
+            merchant.getName(),
+            merchant.getId(),
+            "owner",
+            permissions
+        );
+        
+        MerchantLoginResponse.MerchantUserDTO userDTO = MerchantLoginResponse.MerchantUserDTO.builder()
+                .id(merchant.getId())
+                .merchantId(merchant.getId())
+                .username(merchant.getName())
+                .phone(merchant.getPhone())
+                .email(merchant.getEmail())
+                .avatar(merchant.getLogo())
+                .role("owner")
+                .status(merchant.getStatus())
+                .realName(merchant.getContactPerson())
+                .build();
+        
+        MerchantLoginResponse response = MerchantLoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .merchantId(merchant.getId())
+                .merchantName(merchant.getName())
+                .role("owner")
+                .permissions(permissions)
+                .build();
+        
+        log.info("商家登录成功：id={}, name={}", merchant.getId(), merchant.getName());
+        return response;
+    }
+    
+    @Transactional
+    public MerchantLoginResponse merchantStaffLogin(MerchantLoginRequest request) {
+        String phone = request.getLoginIdentifier();
+        log.info("商家员工登录：phone={}", phone);
+        
+        if (!StringUtils.hasText(phone) || !StringUtils.hasText(request.getPassword())) {
+            throw new BadRequestException("手机号和密码不能为空");
+        }
+        
+        MerchantUser merchantUser = merchantUserRepository.selectByPhoneWithMerchant(phone);
+        if (merchantUser == null) {
+            throw new ResourceNotFoundException("员工账号不存在");
+        }
+        
+        if (!"active".equals(merchantUser.getStatus())) {
+            throw new BadRequestException("账号已被禁用");
+        }
+        
+        if (!passwordEncoder.matches(request.getPassword(), merchantUser.getPassword())) {
+            throw new BadRequestException("密码错误");
+        }
+        
+        Merchant merchant = merchantRepository.selectById(merchantUser.getMerchantId());
+        if (merchant == null) {
+            throw new ResourceNotFoundException("商家不存在");
+        }
+        
+        if (!"approved".equals(merchant.getStatus())) {
+            throw new BadRequestException("商家账号未审核通过");
+        }
+        
+        List<String> permissions = getPermissionsByRole(merchantUser.getRole());
+        
+        String jwt = jwtUtils.generateTokenFromMerchantUser(
+            merchantUser.getUsername() != null ? merchantUser.getUsername() : merchantUser.getPhone(),
+            merchantUser.getMerchantId(),
+            merchantUser.getRole(),
+            permissions
+        );
+        
+        MerchantLoginResponse.MerchantUserDTO userDTO = MerchantLoginResponse.MerchantUserDTO.builder()
+                .id(merchantUser.getId())
+                .merchantId(merchantUser.getMerchantId())
+                .username(merchantUser.getUsername())
+                .phone(merchantUser.getPhone())
+                .email(merchantUser.getEmail())
+                .avatar(merchantUser.getAvatar())
+                .role(merchantUser.getRole())
+                .status(merchantUser.getStatus())
+                .realName(merchantUser.getRealName())
+                .build();
+        
+        MerchantLoginResponse response = MerchantLoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .merchantId(merchant.getId())
+                .merchantName(merchant.getName())
+                .role(merchantUser.getRole())
+                .permissions(permissions)
+                .build();
+        
+        log.info("商家员工登录成功：id={}, phone={}, role={}", merchantUser.getId(), merchantUser.getPhone(), merchantUser.getRole());
+        return response;
+    }
+    
+    @Transactional
+    public Map<String, Object> registerEmployee(EmployeeRegisterRequest request) {
+        log.info("注册商家员工账号：phone={}, merchantId={}", request.getPhone(), request.getMerchantId());
+        
+        if (!StringUtils.hasText(request.getPhone())) {
+            throw new BadRequestException("手机号不能为空");
+        }
+        
+        if (!request.getPhone().matches("^1[3-9]\\d{9}$")) {
+            throw new BadRequestException("手机号格式不正确");
+        }
+        
+        if (!StringUtils.hasText(request.getEmail())) {
+            throw new BadRequestException("邮箱不能为空");
+        }
+        
+        if (!request.getEmail().matches("^[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+)+$")) {
+            throw new BadRequestException("邮箱格式不正确");
+        }
+        
+        MerchantUser existingUser = merchantUserRepository.selectByPhone(request.getPhone());
+        if (existingUser != null) {
+            throw new BadRequestException("手机号已被使用");
+        }
+        
+        existingUser = merchantUserRepository.selectByEmail(request.getEmail());
+        if (existingUser != null) {
+            throw new BadRequestException("邮箱已被使用");
+        }
+        
+        Merchant merchant = merchantRepository.selectById(request.getMerchantId());
+        if (merchant == null) {
+            throw new ResourceNotFoundException("商家不存在");
+        }
+        
+        if (!"approved".equals(merchant.getStatus())) {
+            throw new BadRequestException("商家账号未审核通过");
+        }
+        
+        MerchantUser user = new MerchantUser();
+        user.setMerchantId(request.getMerchantId());
+        user.setUsername(request.getUsername() != null ? request.getUsername() : request.getPhone());
+        user.setPhone(request.getPhone());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(request.getRole() != null ? request.getRole() : "staff");
+        user.setStatus("active");
+        user.setRealName(request.getRealName());
+        user.setAvatar(request.getAvatar());
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        
+        merchantUserRepository.insert(user);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", user.getId());
+        result.put("username", user.getUsername());
+        result.put("phone", user.getPhone());
+        result.put("email", user.getEmail());
+        result.put("role", user.getRole());
+        
+        log.info("商家员工账号注册成功：id={}, phone={}", user.getId(), user.getPhone());
+        return result;
+    }
+    
+    public MerchantLoginResponse.MerchantUserDTO getCurrentMerchantUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new BadRequestException("未登录");
+        }
+        
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String phone = userDetails.getUsername();
+        
+        MerchantUser merchantUser = merchantUserRepository.selectByPhoneWithMerchant(phone);
+        if (merchantUser == null) {
+            throw new ResourceNotFoundException("用户不存在");
+        }
+        
+        return MerchantLoginResponse.MerchantUserDTO.builder()
+                .id(merchantUser.getId())
+                .merchantId(merchantUser.getMerchantId())
+                .username(merchantUser.getUsername())
+                .phone(merchantUser.getPhone())
+                .email(merchantUser.getEmail())
+                .avatar(merchantUser.getAvatar())
+                .role(merchantUser.getRole())
+                .status(merchantUser.getStatus())
+                .realName(merchantUser.getRealName())
+                .build();
+    }
+    
+    private List<String> getPermissionsByRole(String role) {
+        if (role == null) {
+            role = "staff";
+        }
+        
+        switch (role) {
+            case "owner":
+                return Arrays.asList("merchant.all", "merchant.read", "merchant.write", "merchant.delete", 
+                                   "service.manage", "product.manage", "order.manage", "review.manage", 
+                                   "stats.view", "employee.manage");
+            case "manager":
+                return Arrays.asList("merchant.read", "merchant.write", 
+                                   "service.manage", "product.manage", "order.manage", "review.manage", 
+                                   "stats.view");
+            case "staff":
+            default:
+                return Arrays.asList("merchant.read", "service.read", "product.read", 
+                                   "order.read", "order.write", "review.read");
+        }
     }
 }

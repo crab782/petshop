@@ -60,8 +60,8 @@ const fetchAnnouncements = async () => {
     loading.value = true
     // 使用真实API
     const res = await getAnnouncements()
-    const data = res.data || res
-    announcementList.value = (data || []).map(item => ({
+    // request.ts拦截器已解包，res直接是数据数组
+    announcementList.value = (res || []).map(item => ({
       ...item,
       summary: item.content ? item.content.substring(0, 100) + (item.content.length > 100 ? '...' : '') : '',
       category: item.category || 'other'

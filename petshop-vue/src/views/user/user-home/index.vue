@@ -2,8 +2,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Location, Calendar, Goods, ArrowRight, StarFilled, Message, List, Loading } from '@element-plus/icons-vue'
-import { getHomeStats, getRecentActivities, getRecommendedServices, getMerchantList, type HomeStats, type Activity, type Service, type MerchantListItem } from '@/api/user'
+import { Location, Calendar, Goods, ArrowRight, StarFilled, Message, List, Loading, ShoppingCart, InfoFilled } from '@element-plus/icons-vue'
+import { getHomeStats, getRecentActivities, getRecommendedServices, getMerchantList, getProducts, type HomeStats, type Activity, type Service, type MerchantListItem, type Product } from '@/api/user'
+import RecommendProductsDialog from '../components/RecommendProductsDialog.vue'
 
 const router = useRouter()
 
@@ -27,6 +28,9 @@ const quickActions = ref<Array<{ title: string; icon: any; color: string; route:
 
 const recommendedServices = ref<Service[]>([])
 
+const recommendProducts = ref<Product[]>([])
+const recommendDialogVisible = ref(false)
+
 const merchants = ref<MerchantListItem[]>([])
 const merchantsLoading = ref(false)
 
@@ -36,6 +40,14 @@ const goToQuickAction = (route: string) => {
 
 const goToMerchant = (id: number) => {
   router.push('/user/shop/' + id)
+}
+
+const handleViewRecommendProducts = () => {
+  recommendDialogVisible.value = true
+}
+
+const handleAddToCart = (productIds: number[]) => {
+  ElMessage.success(`已添加 ${productIds.length} 件商品到购物车`)
 }
 
 const loadHomeData = async () => {
@@ -75,12 +87,23 @@ const loadHomeData = async () => {
   }
 
   try {
+    const productResult = await getProducts({ page: 1, pageSize: 4 })
+    if (productResult && Array.isArray(productResult)) {
+      recommendProducts.value = productResult.slice(0, 4)
+    } else if (productResult && Array.isArray(productResult.data)) {
+      recommendProducts.value = productResult.data.slice(0, 4)
+    }
+  } catch (error) {
+    console.error('加载推荐商品失败:', error)
+  }
+
+  try {
     const merchantResult = await getMerchantList({ page: 1, pageSize: 8 })
-    const merchantData = merchantResult.data || merchantResult
-    if (Array.isArray(merchantData)) {
-      merchants.value = merchantData
-    } else if (merchantData && Array.isArray(merchantData.data)) {
-      merchants.value = merchantData.data
+    // request.ts 拦截器已解包，merchantResult 直接是响应数据
+    if (merchantResult && Array.isArray(merchantResult.data)) {
+      merchants.value = merchantResult.data
+    } else if (Array.isArray(merchantResult)) {
+      merchants.value = merchantResult
     }
   } catch (error) {
     console.error('加载商家列表失败:', error)
@@ -224,7 +247,73 @@ onMounted(() => {
         </el-col>
       </el-row>
     </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">💝 精选推荐</h2>
+        <el-button type="primary" plain size="small" @click="handleViewRecommendProducts">
+          查看更多
+          <el-icon><ArrowRight /></el-icon>
+        </el-button>
+      </div>
+      <el-row :gutter="16" v-loading="loading">
+        <el-col
+          v-for="product in recommendProducts"
+          :key="product.id"
+          :xs="24"
+          :sm="12"
+          :md="6"
+        >
+          <el-card class="product-card" shadow="hover">
+            <div class="product-card-content">
+              <el-image
+                :src="product.image || 'https://via.placeholder.com/200x200'"
+                fit="cover"
+                class="product-image"
+              >
+                <template #error>
+                  <div class="image-placeholder">
+                    <el-icon :size="40"><InfoFilled /></el-icon>
+                  </div>
+                </template>
+              </el-image>
+              <div class="product-info">
+                <h4 class="product-name">{{ product.name }}</h4>
+                <p class="product-desc">{{ product.description || '暂无描述' }}</p>
+                <div class="product-meta">
+                  <span class="product-price">¥{{ product.price.toFixed(2) }}</span>
+                  <el-tag :type="product.stock && product.stock > 0 ? 'success' : 'danger'" size="small">
+                    {{ product.stock && product.stock > 0 ? '有货' : '售罄' }}
+                  </el-tag>
+                </div>
+                <div class="product-actions">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    plain
+                    @click="handleViewRecommendProducts"
+                  >
+                    <el-icon><ShoppingCart /></el-icon>
+                    加入购物车
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </el-card>
+        </el-col>
+        <el-col v-if="recommendProducts.length === 0" :span="24">
+          <el-empty description="暂无推荐商品" />
+        </el-col>
+      </el-row>
+    </div>
   </div>
+
+  <RecommendProductsDialog
+    v-model="recommendDialogVisible"
+    trigger-type="payment_success"
+    :products="recommendProducts"
+    @add-to-cart="handleAddToCart"
+  />
 </template>
 
 <style scoped>
@@ -574,6 +663,91 @@ onMounted(() => {
   font-size: 16px;
   font-weight: bold;
   color: #4CAF50;
+}
+
+.product-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.product-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-image {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f7fa;
+  color: #909399;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+}
+
+.product-desc {
+  font-size: 12px;
+  color: #909399;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  height: 34px;
+}
+
+.product-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.product-price {
+  font-size: 18px;
+  font-weight: bold;
+  color: #f56c6c;
+}
+
+.product-actions {
+  margin-top: 12px;
+  text-align: center;
 }
 
 :deep(.el-card) {
