@@ -124,12 +124,6 @@
             <artifactId>spring-data-commons</artifactId>
         </dependency>
 
-        <!-- AspectJ for AOP -->
-        <dependency>
-            <groupId>org.aspectj</groupId>
-            <artifactId>aspectjweaver</artifactId>
-        </dependency>
-
         <!-- JMH for Performance Testing -->
         <dependency>
             <groupId>org.openjdk.jmh</groupId>
