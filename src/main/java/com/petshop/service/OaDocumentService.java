@@ -125,4 +125,53 @@ public interface OaDocumentService extends IService<OaDocument> {
      * 生成提醒
      */
     void generateReminders();
+    
+    /**
+     * 获取公文列表（平台端）
+     *
+     * @param status 公文状态
+     * @param type 公文类型
+     * @param keyword 搜索关键字
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 公文列表
+     */
+    List<OaDocumentDTO> getDocumentList(String status, String type, String keyword, 
+                                        java.time.LocalDate startDate, java.time.LocalDate endDate);
+    
+    /**
+     * 获取阅读记录列表
+     *
+     * @param documentId 公文 ID
+     * @param confirmed 是否已确认
+     * @return 阅读记录列表
+     */
+    List<DocumentReadDTO> getDocumentReads(Long documentId, Boolean confirmed);
+    
+    /**
+     * 获取未确认人数
+     *
+     * @param documentId 公文 ID
+     * @return 未确认人数
+     */
+    int getUnconfirmedCount(Long documentId);
+    
+    /**
+     * 获取概览统计
+     *
+     * @return 概览统计数据
+     */
+    DocumentStatsDTO getOverviewStats();
+    
+    /**
+     * 获取趋势统计
+     *
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @param type 统计类型（day/week/month）
+     * @return 趋势统计数据
+     */
+    java.util.Map<String, Object> getTrendStats(java.time.LocalDate startDate, 
+                                                  java.time.LocalDate endDate, 
+                                                  String type);
 }

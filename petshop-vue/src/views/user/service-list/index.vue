@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Sort, Van, Location } from '@element-plus/icons-vue'
+import { Search, Sort, Van, Location, Star, Clock } from '@element-plus/icons-vue'
 import { getServices, getServicesByKeyword, getProducts, type Service, type Product } from '@/api/user'
 import { ElMessage } from 'element-plus'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
@@ -136,14 +136,12 @@ const fetchServices = async () => {
       if (searchKeyword.value) {
         res = await getServicesByKeyword(searchKeyword.value)
       } else {
-        const type = currentType.value !== 'all' ? currentType.value : undefined
-        res = await getServices({ type })
+        const serviceType = currentType.value !== 'all' ? currentType.value : undefined
+        res = await getServices({ serviceType })
       }
-      // request.ts 拦截器已解包，res 直接是数据数组
       serviceList.value = res || []
     } else {
       res = await getProducts({ petType: productType.value !== 'all' ? productType.value : undefined })
-      // request.ts 拦截器已解包，res 直接是数据数组
       productList.value = res || []
     }
 
@@ -234,6 +232,23 @@ const getServiceTypeLabel = (type?: string) => {
 const getServiceTypeColor = (type?: string) => {
   if (!type) return serviceTypeColors.other
   return serviceTypeColors[type] || serviceTypeColors.other
+}
+
+const getServiceTypeTagType = (type?: string): 'success' | 'primary' | 'warning' | 'danger' | 'info' => {
+  const typeMap: Record<string, 'success' | 'primary' | 'warning' | 'danger' | 'info'> = {
+    grooming: 'success',
+    medical: 'primary',
+    boarding: 'warning',
+    training: 'info',
+    transportation: 'danger',
+    funeral: 'info',
+    other: 'info'
+  }
+  return typeMap[type || 'other'] || 'info'
+}
+
+const hasRequirements = (service: Service) => {
+  return service.requirements && service.requirements.trim().length > 0
 }
 
 watch([selectedCategory, priceRange, durationRange, ratingFilter, sortBy], () => {
@@ -371,7 +386,9 @@ onMounted(() => {
     </div>
 
     <div v-loading="loading" class="services-content">
-      <el-empty v-if="paginatedList.length === 0 && !loading" :description="activeView === 'services' ? '暂无服务数据' : '暂无商品数据'" />
+      <el-empty v-if="paginatedList.length === 0 && !loading" :description="activeView === 'services' ? '暂无服务数据' : '暂无商品数据'">
+        <el-button type="primary" @click="resetFilters">重置筛选</el-button>
+      </el-empty>
 
       <template v-else>
         <el-row :gutter="20">
@@ -397,11 +414,20 @@ onMounted(() => {
                 <el-tag
                   v-if="(item as Service).serviceType"
                   class="service-type-tag"
-                  :color="getServiceTypeColor((item as Service).serviceType)"
+                  :type="getServiceTypeTagType((item as Service).serviceType)"
                   size="small"
                   effect="dark"
                 >
                   {{ getServiceTypeLabel((item as Service).serviceType) }}
+                </el-tag>
+                <el-tag
+                  v-if="hasRequirements(item as Service)"
+                  class="requirements-tag"
+                  type="warning"
+                  size="small"
+                  effect="plain"
+                >
+                  有要求
                 </el-tag>
               </div>
 
@@ -427,20 +453,19 @@ onMounted(() => {
 
                 <div class="service-meta">
                   <span class="service-price">¥{{ item.price }}</span>
-                  <span v-if="!isProduct(item)" class="service-duration">{{ formatDuration((item as Service).duration || 60) }}</span>
+                  <span v-if="!isProduct(item)" class="service-duration">
+                    <el-icon><Clock /></el-icon>
+                    {{ formatDuration((item as Service).duration || 60) }}
+                  </span>
                   <span v-else class="product-stock-info" :class="{ 'low-stock': (item as Product).stock < 10 }">
                     库存：{{ (item as Product).stock }}
                   </span>
                 </div>
 
                 <div class="service-rating">
-                  <el-rate
-                    :model-value="(item as Service & { rating?: number }).rating || 4.5"
-                    disabled
-                    show-score
-                    score-template="{value}"
-                    size="small"
-                  />
+                  <el-icon v-if="(item as Service & { rating?: number }).rating"><Star /></el-icon>
+                  <span class="rating-value">{{ (item as Service & { rating?: number }).rating?.toFixed(1) || '4.5' }}</span>
+                  <span class="rating-count">({{ (item as Service).reviewCount || 0 }})</span>
                 </div>
 
                 <el-button
@@ -566,6 +591,13 @@ onMounted(() => {
   z-index: 1;
 }
 
+.requirements-tag {
+  position: absolute;
+  top: 8px;
+  right: 80px;
+  z-index: 1;
+}
+
 .product-image-wrapper {
   position: relative;
   height: 140px;
@@ -676,7 +708,21 @@ onMounted(() => {
 }
 
 .service-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.rating-value {
+  color: #f56c6c;
+  font-weight: bold;
+}
+
+.rating-count {
+  color: #909399;
+  font-size: 12px;
 }
 
 .book-button {

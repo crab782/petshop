@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 质量评分控制器
- * 用于管理服务质量和评分数据
+ * 用于管理服务质量评分和排名
  */
 @Slf4j
 @RestController
@@ -34,7 +34,8 @@ public class PmsQualityScoreController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size
     ) {
-        log.info("获取质量评分列表，merchantId: {}, dateRange: {}, page: {}, size: {}", merchantId, dateRange, page, size);
+        log.info("获取质量评分列表，merchantId: {}, dateRange: {}, page: {}, size: {}", 
+                merchantId, dateRange, page, size);
         try {
             List<QualityScoreDTO> scoreList = List.of();
             return ApiResponse.success(scoreList);
@@ -65,11 +66,10 @@ public class PmsQualityScoreController {
     @PreAuthorize("hasAuthority('admin:pms:quality:score:ranking')")
     @Operation(summary = "获取评分排名", description = "获取服务质量评分排名")
     public ApiResponse<List<QualityRankingDTO>> getQualityScoreRanking(
-            @RequestParam(required = false) String dateRange,
             @RequestParam(required = false) String serviceType,
-            @RequestParam(defaultValue = "10") Integer limit
+            @RequestParam(required = false) Integer limit
     ) {
-        log.info("获取质量评分排名，dateRange: {}, serviceType: {}, limit: {}", dateRange, serviceType, limit);
+        log.info("获取质量评分排名，serviceType: {}, limit: {}", serviceType, limit);
         try {
             List<QualityRankingDTO> rankingList = List.of();
             return ApiResponse.success(rankingList);

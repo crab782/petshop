@@ -7,6 +7,7 @@ import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsServiceQualityMonitorMapper;
 import com.petshop.service.pms.PmsServiceQualityMonitorService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,7 +62,7 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
         qualityMonitor.setCreatedAt(LocalDateTime.now());
         qualityMonitorMapper.insert(qualityMonitor);
         log.info("创建质量监控记录，merchantId: {}, qualityScore: {}", 
-                qualityMonitor.getMerchantId(), qualityMonitor.getQualityScore());
+                 qualityMonitor.getMerchantId(), qualityMonitor.getQualityScore());
         return qualityMonitor;
     }
 
@@ -76,17 +77,17 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
         if (qualityMonitor.getServiceAttitude() != null) {
             existMonitor.setServiceAttitude(qualityMonitor.getServiceAttitude());
         }
-        if (qualityMonitor.getEnvironmentScore() != null) {
-            existMonitor.setEnvironmentScore(qualityMonitor.getEnvironmentScore());
+        if (qualityMonitor.getProfessionalLevel() != null) {
+            existMonitor.setProfessionalLevel(qualityMonitor.getProfessionalLevel());
         }
-        if (qualityMonitor.getTechnicalLevel() != null) {
-            existMonitor.setTechnicalLevel(qualityMonitor.getTechnicalLevel());
+        if (qualityMonitor.getEnvironmentRating() != null) {
+            existMonitor.setEnvironmentRating(qualityMonitor.getEnvironmentRating());
         }
-        if (qualityMonitor.getProblemCount() != null) {
-            existMonitor.setProblemCount(qualityMonitor.getProblemCount());
+        if (qualityMonitor.getCompletionRate() != null) {
+            existMonitor.setCompletionRate(qualityMonitor.getCompletionRate());
         }
-        if (qualityMonitor.getComplaintCount() != null) {
-            existMonitor.setComplaintCount(qualityMonitor.getComplaintCount());
+        if (qualityMonitor.getCustomerSatisfaction() != null) {
+            existMonitor.setCustomerSatisfaction(qualityMonitor.getCustomerSatisfaction());
         }
         
         existMonitor.setUpdatedAt(LocalDateTime.now());
@@ -107,60 +108,45 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
     public List<Map<String, Object>> getQualityTrend(Integer merchantId, LocalDateTime startDate, 
                                                       LocalDateTime endDate, String dimension) {
         LambdaQueryWrapper<PmsServiceQualityMonitor> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsServiceQualityMonitor::getMerchantId, merchantId);
-        
-        if (startDate != null) {
-            wrapper.ge(PmsServiceQualityMonitor::getMonitorDate, startDate);
-        }
-        if (endDate != null) {
-            wrapper.le(PmsServiceQualityMonitor::getMonitorDate, endDate);
-        }
-        wrapper.orderByAsc(PmsServiceQualityMonitor::getMonitorDate);
+        wrapper.eq(PmsServiceQualityMonitor::getMerchantId, merchantId)
+               .ge(PmsServiceQualityMonitor::getMonitorDate, startDate)
+               .le(PmsServiceQualityMonitor::getMonitorDate, endDate)
+               .orderByAsc(PmsServiceQualityMonitor::getMonitorDate);
         
         List<PmsServiceQualityMonitor> monitors = qualityMonitorMapper.selectList(wrapper);
         
-        Map<String, List<PmsServiceQualityMonitor>> grouped = monitors.stream()
-            .collect(Collectors.groupingBy(m -> {
-                LocalDate date = m.getMonitorDate().toLocalDate();
-                if ("week".equals(dimension)) {
-                    return date.getYear() + "-W" + date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
-                } else if ("month".equals(dimension)) {
-                    return date.getYear() + "-" + String.format("%02d", date.getMonthValue());
-                } else {
-                    return date.toString();
-                }
-            }));
-        
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (Map.Entry<String, List<PmsServiceQualityMonitor>> entry : grouped.entrySet()) {
-            Map<String, Object> item = new HashMap<>();
-            item.put("period", entry.getKey());
-            
-            List<PmsServiceQualityMonitor> list = entry.getValue();
-            item.put("avgQualityScore", list.stream()
-                .mapToDouble(m -> m.getQualityScore() != null ? m.getQualityScore().doubleValue() : 0)
-                .average()
-                .orElse(0));
-            item.put("avgServiceAttitude", list.stream()
-                .mapToDouble(m -> m.getServiceAttitude() != null ? m.getServiceAttitude().doubleValue() : 0)
-                .average()
-                .orElse(0));
-            item.put("avgTechnicalLevel", list.stream()
-                .mapToDouble(m -> m.getTechnicalLevel() != null ? m.getTechnicalLevel().doubleValue() : 0)
-                .average()
-                .orElse(0));
-            item.put("totalProblemCount", list.stream()
-                .mapToInt(m -> m.getProblemCount() != null ? m.getProblemCount() : 0)
-                .sum());
-            item.put("totalComplaintCount", list.stream()
-                .mapToInt(m -> m.getComplaintCount() != null ? m.getComplaintCount() : 0)
-                .sum());
-            item.put("recordCount", list.size());
-            
-            result.add(item);
+        Map<String, List<PmsServiceQualityMonitor>> grouped;
+        if ("day".equals(dimension)) {
+            grouped = monitors.stream()
+                .collect(Collectors.groupingBy(m -> m.getMonitorDate().toLocalDate().toString()));
+        } else if ("week".equals(dimension)) {
+            grouped = monitors.stream()
+                .collect(Collectors.groupingBy(m -> getWeekOfYear(m.getMonitorDate())));
+        } else {
+            grouped = monitors.stream()
+                .collect(Collectors.groupingBy(m -> m.getMonitorDate().getMonthValue() + "月"));
         }
         
-        return result;
+        List<Map<String, Object>> trend = new ArrayList<>();
+        for (Map.Entry<String, List<PmsServiceQualityMonitor>> entry : grouped.entrySet()) {
+            Map<String, Object> data = new HashMap<>();
+            data.put("period", entry.getKey());
+            
+            List<PmsServiceQualityMonitor> list = entry.getValue();
+            data.put("avgQualityScore", list.stream()
+                .mapToDouble(m -> m.getQualityScore() != null ? m.getQualityScore() : 0)
+                .average()
+                .orElse(0.0));
+            data.put("avgSatisfaction", list.stream()
+                .mapToDouble(m -> m.getCustomerSatisfaction() != null ? m.getCustomerSatisfaction() : 0)
+                .average()
+                .orElse(0.0));
+            data.put("count", list.size());
+            
+            trend.add(data);
+        }
+        
+        return trend;
     }
 
     @Override
@@ -169,61 +155,39 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
         wrapper.eq(PmsServiceQualityMonitor::getMerchantId, merchantId)
                .lt(PmsServiceQualityMonitor::getQualityScore, threshold)
                .orderByDesc(PmsServiceQualityMonitor::getMonitorDate);
+        
         return qualityMonitorMapper.selectList(wrapper);
     }
 
     @Override
     public Map<String, Object> getQualityStats(Integer merchantId, LocalDateTime startDate, LocalDateTime endDate) {
         LambdaQueryWrapper<PmsServiceQualityMonitor> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsServiceQualityMonitor::getMerchantId, merchantId);
-        
-        if (startDate != null) {
-            wrapper.ge(PmsServiceQualityMonitor::getMonitorDate, startDate);
-        }
-        if (endDate != null) {
-            wrapper.le(PmsServiceQualityMonitor::getMonitorDate, endDate);
-        }
+        wrapper.eq(PmsServiceQualityMonitor::getMerchantId, merchantId)
+               .ge(PmsServiceQualityMonitor::getMonitorDate, startDate)
+               .le(PmsServiceQualityMonitor::getMonitorDate, endDate);
         
         List<PmsServiceQualityMonitor> monitors = qualityMonitorMapper.selectList(wrapper);
         
         if (monitors.isEmpty()) {
-            Map<String, Object> result = new HashMap<>();
-            result.put("avgQualityScore", 0);
-            result.put("avgServiceAttitude", 0);
-            result.put("avgEnvironmentScore", 0);
-            result.put("avgTechnicalLevel", 0);
-            result.put("totalProblemCount", 0);
-            result.put("totalComplaintCount", 0);
-            result.put("recordCount", 0);
-            return result;
+            return new HashMap<>();
         }
         
-        Map<String, Object> result = new HashMap<>();
-        result.put("avgQualityScore", monitors.stream()
-            .mapToDouble(m -> m.getQualityScore() != null ? m.getQualityScore().doubleValue() : 0)
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalCount", monitors.size());
+        stats.put("avgQualityScore", monitors.stream()
+            .mapToDouble(m -> m.getQualityScore() != null ? m.getQualityScore() : 0)
             .average()
-            .orElse(0));
-        result.put("avgServiceAttitude", monitors.stream()
-            .mapToDouble(m -> m.getServiceAttitude() != null ? m.getServiceAttitude().doubleValue() : 0)
+            .orElse(0.0));
+        stats.put("avgSatisfaction", monitors.stream()
+            .mapToDouble(m -> m.getCustomerSatisfaction() != null ? m.getCustomerSatisfaction() : 0)
             .average()
-            .orElse(0));
-        result.put("avgEnvironmentScore", monitors.stream()
-            .mapToDouble(m -> m.getEnvironmentScore() != null ? m.getEnvironmentScore().doubleValue() : 0)
+            .orElse(0.0));
+        stats.put("avgCompletionRate", monitors.stream()
+            .mapToDouble(m -> m.getCompletionRate() != null ? m.getCompletionRate() : 0)
             .average()
-            .orElse(0));
-        result.put("avgTechnicalLevel", monitors.stream()
-            .mapToDouble(m -> m.getTechnicalLevel() != null ? m.getTechnicalLevel().doubleValue() : 0)
-            .average()
-            .orElse(0));
-        result.put("totalProblemCount", monitors.stream()
-            .mapToInt(m -> m.getProblemCount() != null ? m.getProblemCount() : 0)
-            .sum());
-        result.put("totalComplaintCount", monitors.stream()
-            .mapToInt(m -> m.getComplaintCount() != null ? m.getComplaintCount() : 0)
-            .sum());
-        result.put("recordCount", monitors.size());
+            .orElse(0.0));
         
-        return result;
+        return stats;
     }
 
     @Override
@@ -234,5 +198,11 @@ public class PmsServiceQualityMonitorServiceImpl implements PmsServiceQualityMon
             qualityMonitorMapper.insert(monitor);
         }
         log.info("批量创建质量监控记录，count: {}", qualityMonitors.size());
+    }
+
+    private String getWeekOfYear(LocalDateTime date) {
+        int year = date.getYear();
+        int week = date.get(java.time.temporal.WeekFields.of(java.util.Locale.CHINA).getWeekOfWeekBasedYear());
+        return year + "年W" + week;
     }
 }

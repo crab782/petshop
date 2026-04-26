@@ -33,12 +33,11 @@ public class PmsReviewSummaryController {
             @RequestParam(required = false) Long merchantId,
             @RequestParam(required = false) Integer rating,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String dateRange,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size
     ) {
-        log.info("获取评价列表，merchantId: {}, rating: {}, status: {}, dateRange: {}, page: {}, size: {}", 
-                merchantId, rating, status, dateRange, page, size);
+        log.info("获取评价列表，merchantId: {}, rating: {}, status: {}, page: {}, size: {}", 
+                merchantId, rating, status, page, size);
         try {
             List<ReviewSummaryDTO> reviewList = List.of();
             return ApiResponse.success(reviewList);
@@ -54,9 +53,9 @@ public class PmsReviewSummaryController {
     public ApiResponse<ReviewAnalysisDTO> getReviewAnalysis(
             @RequestParam(required = false) Long merchantId,
             @RequestParam(required = false) String dateRange,
-            @RequestParam(required = false) String groupBy
+            @RequestParam(required = false) String serviceType
     ) {
-        log.info("获取评价分析，merchantId: {}, dateRange: {}, groupBy: {}", merchantId, dateRange, groupBy);
+        log.info("获取评价分析，merchantId: {}, dateRange: {}, serviceType: {}", merchantId, dateRange, serviceType);
         try {
             ReviewAnalysisDTO analysisData = new ReviewAnalysisDTO();
             return ApiResponse.success(analysisData);
@@ -66,13 +65,13 @@ public class PmsReviewSummaryController {
         }
     }
 
-    @PostMapping("/export")
+    @GetMapping("/export")
     @PreAuthorize("hasAuthority('admin:pms:quality:review:export')")
     @Operation(summary = "导出评价", description = "导出服务质量评价数据")
-    public ApiResponse<String> exportReviews(
+    public ApiResponse<String> exportReviewData(
             @Validated @RequestBody ReviewExportRequest request
     ) {
-        log.info("导出评价数据，merchantIds: {}, dateRange: {}", request.getMerchantIds(), request.getDateRange());
+        log.info("导出评价数据，dateRange: {}, merchantIds: {}", request.getDateRange(), request.getMerchantIds());
         try {
             String downloadUrl = "https://example.com/export/reviews.xlsx";
             return ApiResponse.success(downloadUrl);

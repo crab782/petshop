@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Star, Clock, User, Location, Phone, Calendar, Plus, StarFilled, ChatDotRound } from '@element-plus/icons-vue'
+import { Star, Clock, User, Location, Phone, Calendar, Plus, StarFilled, ChatDotRound, Warning } from '@element-plus/icons-vue'
 import {
   getServiceById,
   getMerchantInfo,
@@ -16,6 +16,36 @@ import {
   type MerchantReview,
   type Pet
 } from '@/api/user'
+
+const serviceTypeLabels: Record<string, string> = {
+  grooming: '美容洗护',
+  medical: '医疗服务',
+  boarding: '寄养服务',
+  training: '训练服务',
+  transportation: '出行服务',
+  funeral: '殡葬服务',
+  other: '其他服务'
+}
+
+const serviceTypeColors: Record<string, string> = {
+  grooming: '#67c23a',
+  medical: '#409eff',
+  boarding: '#e6a23c',
+  training: '#909399',
+  transportation: '#f56c6c',
+  funeral: '#606266',
+  other: '#dcdfe6'
+}
+
+const getServiceTypeLabel = (type?: string) => {
+  if (!type) return '其他服务'
+  return serviceTypeLabels[type] || '其他服务'
+}
+
+const getServiceTypeColor = (type?: string) => {
+  if (!type) return serviceTypeColors.other
+  return serviceTypeColors[type] || serviceTypeColors.other
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -316,7 +346,7 @@ onMounted(() => {
           <el-tab-pane label="服务介绍" name="description">
             <div class="description-content">
               <p>{{ service?.description || '暂无服务介绍' }}</p>
-              
+
               <div v-if="service?.requirements" class="requirements-section">
                 <h4 class="section-title">
                   <el-icon><Warning /></el-icon>

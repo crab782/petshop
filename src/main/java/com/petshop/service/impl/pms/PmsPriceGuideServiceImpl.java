@@ -7,11 +7,11 @@ import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsPriceGuideMapper;
 import com.petshop.service.pms.PmsPriceGuideService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -57,8 +57,8 @@ public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
         priceGuide.setStatus(priceGuide.getStatus() != null ? priceGuide.getStatus() : 1);
         
         priceGuideMapper.insert(priceGuide);
-        log.info("创建定价指导，serviceName: {}, minPrice: {}, maxPrice: {}", 
-                priceGuide.getServiceName(), priceGuide.getMinPrice(), priceGuide.getMaxPrice());
+        log.info("创建定价指导，serviceCategoryId: {}, minPrice: {}, maxPrice: {}", 
+                 priceGuide.getServiceCategoryId(), priceGuide.getMinPrice(), priceGuide.getMaxPrice());
         return priceGuide;
     }
 
@@ -67,12 +67,6 @@ public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
     public PmsPriceGuide update(PmsPriceGuide priceGuide) {
         PmsPriceGuide existPriceGuide = getById(priceGuide.getId());
         
-        if (priceGuide.getServiceName() != null) {
-            existPriceGuide.setServiceName(priceGuide.getServiceName());
-        }
-        if (priceGuide.getServiceCategoryId() != null) {
-            existPriceGuide.setServiceCategoryId(priceGuide.getServiceCategoryId());
-        }
         if (priceGuide.getMinPrice() != null) {
             existPriceGuide.setMinPrice(priceGuide.getMinPrice());
         }
@@ -123,52 +117,36 @@ public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
     public Map<String, Object> getPriceRangeStats(Integer serviceCategoryId) {
         LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsPriceGuide::getServiceCategoryId, serviceCategoryId)
-               .eq(PmsPriceGuide::getStatus, 1)
-               .isNotNull(PmsPriceGuide::getMinPrice())
-               .isNotNull(PmsPriceGuide::getMaxPrice());
+               .eq(PmsPriceGuide::getStatus, 1);
         
         List<PmsPriceGuide> priceGuides = priceGuideMapper.selectList(wrapper);
         
         if (priceGuides.isEmpty()) {
-            Map<String, Object> result = new HashMap<>();
-            result.put("minPrice", 0);
-            result.put("maxPrice", 0);
-            result.put("avgPrice", 0);
-            result.put("guidePrice", 0);
-            return result;
+            return new HashMap<>();
         }
         
-        BigDecimal minPrice = priceGuides.stream()
-            .map(PmsPriceGuide::getMinPrice)
-            .filter(Objects::nonNull)
-            .min(BigDecimal::compareTo)
-            .orElse(BigDecimal.ZERO);
+        Double minPrice = priceGuides.stream()
+            .mapToDouble(PmsPriceGuide::getMinPrice)
+            .min()
+            .orElse(0.0);
         
-        BigDecimal maxPrice = priceGuides.stream()
-            .map(PmsPriceGuide::getMaxPrice)
-            .filter(Objects::nonNull)
-            .max(BigDecimal::compareTo)
-            .orElse(BigDecimal.ZERO);
+        Double maxPrice = priceGuides.stream()
+            .mapToDouble(PmsPriceGuide::getMaxPrice)
+            .max()
+            .orElse(0.0);
         
-        BigDecimal avgPrice = priceGuides.stream()
-            .map(pg -> pg.getMinPrice().add(pg.getMaxPrice()).divide(BigDecimal.valueOf(2)))
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .divide(BigDecimal.valueOf(priceGuides.size()), 2, RoundingMode.HALF_UP);
+        Double avgPrice = priceGuides.stream()
+            .mapToDouble(pg -> (pg.getMinPrice() + pg.getMaxPrice()) / 2)
+            .average()
+            .orElse(0.0);
         
-        BigDecimal guidePrice = priceGuides.stream()
-            .map(PmsPriceGuide::getGuidePrice)
-            .filter(Objects::nonNull)
-            .findFirst()
-            .orElse(BigDecimal.ZERO);
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("minPrice", minPrice);
+        stats.put("maxPrice", maxPrice);
+        stats.put("avgPrice", avgPrice);
+        stats.put("count", priceGuides.size());
         
-        Map<String, Object> result = new HashMap<>();
-        result.put("minPrice", minPrice);
-        result.put("maxPrice", maxPrice);
-        result.put("avgPrice", avgPrice);
-        result.put("guidePrice", guidePrice);
-        result.put("totalCount", priceGuides.size());
-        
-        return result;
+        return stats;
     }
 
     @Override

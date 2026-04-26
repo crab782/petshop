@@ -4,9 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.OaDocumentDTO;
 import com.petshop.dto.OaDocumentRequest;
+import com.petshop.dto.oa.DocumentReadDTO;
+import com.petshop.dto.oa.DocumentStatsDTO;
 import com.petshop.entity.OaDocument;
 import com.petshop.entity.OaDocumentRead;
 import com.petshop.entity.OaReminder;
+import com.petshop.enums.DocumentStatus;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.OaDocumentMapper;
 import com.petshop.mapper.OaDocumentReadMapper;
@@ -15,10 +18,16 @@ import com.petshop.service.OaDocumentService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocument> implements OaDocumentService {
@@ -265,5 +274,232 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
     public int getUnreadCount(Long merchantId, Long userId) {
         List<OaDocument> unreadDocs = baseMapper.findUnreadDocuments(merchantId, userId);
         return unreadDocs.size();
+    }
+    
+    @Override
+    public List<OaDocumentDTO> getDocumentList(String status, String type, String keyword,
+                                                LocalDate startDate, LocalDate endDate) {
+        LambdaQueryWrapper<OaDocument> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StringUtils.hasText(status)) {
+            wrapper.eq(OaDocument::getStatus, status);
+        }
+        
+        if (StringUtils.hasText(type)) {
+            wrapper.eq(OaDocument::getType, type);
+        }
+        
+        if (StringUtils.hasText(keyword)) {
+            wrapper.and(w -> w.like(OaDocument::getTitle, keyword)
+                              .or()
+                              .like(OaDocument::getContent, keyword));
+        }
+        
+        if (startDate != null) {
+            wrapper.ge(OaDocument::getCreatedAt, startDate.atStartOfDay());
+        }
+        
+        if (endDate != null) {
+            wrapper.le(OaDocument::getCreatedAt, endDate.plusDays(1).atStartOfDay());
+        }
+        
+        wrapper.orderByDesc(OaDocument::getCreatedAt);
+        
+        List<OaDocument> documents = list(wrapper);
+        List<OaDocumentDTO> result = new ArrayList<>();
+        
+        for (OaDocument document : documents) {
+            OaDocumentDTO dto = new OaDocumentDTO();
+            BeanUtils.copyProperties(document, dto);
+            
+            int readCount = documentReadMapper.countUniqueReaders(document.getId());
+            dto.setReadCount(readCount);
+            
+            result.add(dto);
+        }
+        
+        return result;
+    }
+    
+    @Override
+    public List<DocumentReadDTO> getDocumentReads(Long documentId, Boolean confirmed) {
+        List<OaDocumentRead> reads;
+        
+        if (confirmed != null) {
+            LambdaQueryWrapper<OaDocumentRead> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(OaDocumentRead::getDocumentId, documentId)
+                   .eq(OaDocumentRead::getIsConfirmed, confirmed)
+                   .orderByDesc(OaDocumentRead::getReadAt);
+            reads = documentReadMapper.selectList(wrapper);
+        } else {
+            reads = documentReadMapper.findByDocumentId(documentId);
+        }
+        
+        return reads.stream().map(read -> {
+            DocumentReadDTO dto = new DocumentReadDTO();
+            BeanUtils.copyProperties(read, dto);
+            return dto;
+        }).collect(Collectors.toList());
+    }
+    
+    @Override
+    public int getUnconfirmedCount(Long documentId) {
+        OaDocument document = getById(documentId);
+        if (document == null) {
+            throw new BusinessException("公文不存在");
+        }
+        
+        if (!Boolean.TRUE.equals(document.getNeedConfirm())) {
+            return 0;
+        }
+        
+        List<OaDocumentRead> reads = documentReadMapper.findByDocumentId(documentId);
+        long unconfirmedCount = reads.stream()
+                .filter(read -> !Boolean.TRUE.equals(read.getIsConfirmed()))
+                .count();
+        
+        return (int) unconfirmedCount;
+    }
+    
+    @Override
+    public DocumentStatsDTO getOverviewStats() {
+        List<OaDocument> allDocuments = list();
+        
+        DocumentStatsDTO stats = DocumentStatsDTO.builder().build();
+        
+        stats.setTotal(allDocuments.size());
+        
+        long publishedCount = allDocuments.stream()
+                .filter(d -> DocumentStatus.PUBLISHED.name().equals(d.getStatus()))
+                .count();
+        stats.setPublished((int) publishedCount);
+        
+        long draftCount = allDocuments.stream()
+                .filter(d -> DocumentStatus.DRAFT.name().equals(d.getStatus()))
+                .count();
+        stats.setDraft((int) draftCount);
+        
+        long archivedCount = allDocuments.stream()
+                .filter(d -> DocumentStatus.ARCHIVED.name().equals(d.getStatus()))
+                .count();
+        stats.setArchived((int) archivedCount);
+        
+        LocalDateTime now = LocalDateTime.now();
+        long todayCount = allDocuments.stream()
+                .filter(d -> d.getPublishedAt() != null)
+                .filter(d -> d.getPublishedAt().toLocalDate().equals(now.toLocalDate()))
+                .count();
+        stats.setTodayPublished((int) todayCount);
+        
+        long weekCount = allDocuments.stream()
+                .filter(d -> d.getPublishedAt() != null)
+                .filter(d -> {
+                    LocalDate publishDate = d.getPublishedAt().toLocalDate();
+                    return publishDate.isAfter(now.minusWeeks(1).toLocalDate()) && 
+                           publishDate.isBefore(now.toLocalDate().plusDays(1));
+                })
+                .count();
+        stats.setWeekPublished((int) weekCount);
+        
+        long monthCount = allDocuments.stream()
+                .filter(d -> d.getPublishedAt() != null)
+                .filter(d -> {
+                    LocalDate publishDate = d.getPublishedAt().toLocalDate();
+                    return publishDate.getMonthValue() == now.getMonthValue() &&
+                           publishDate.getYear() == now.getYear();
+                })
+                .count();
+        stats.setMonthPublished((int) monthCount);
+        
+        int totalReaders = 0;
+        int totalReadCount = 0;
+        int totalConfirmed = 0;
+        
+        for (OaDocument document : allDocuments) {
+            int readers = documentReadMapper.countUniqueReaders(document.getId());
+            totalReaders += readers;
+            totalReadCount += readers;
+            
+            if (Boolean.TRUE.equals(document.getNeedConfirm())) {
+                totalConfirmed += documentReadMapper.countConfirmed(document.getId());
+            }
+        }
+        
+        stats.setTotalReaders(totalReaders);
+        stats.setTotalReadCount(totalReadCount);
+        stats.setTotalConfirmed(totalConfirmed);
+        
+        if (publishedCount > 0) {
+            stats.setAvgReadRate((double) totalReaders / publishedCount * 100);
+            stats.setAvgConfirmRate((double) totalConfirmed / publishedCount * 100);
+        }
+        
+        Map<String, Long> typeCountMap = allDocuments.stream()
+                .collect(Collectors.groupingBy(OaDocument::getType, Collectors.counting()));
+        
+        stats.setNoticeCount(typeCountMap.getOrDefault("NOTICE", 0L).intValue());
+        stats.setAnnouncementCount(typeCountMap.getOrDefault("ANNOUNCEMENT", 0L).intValue());
+        stats.setDecisionCount(typeCountMap.getOrDefault("DECISION", 0L).intValue());
+        stats.setBulletinCount(typeCountMap.getOrDefault("BULLETIN", 0L).intValue());
+        stats.setReportCount(typeCountMap.getOrDefault("REPORT", 0L).intValue());
+        stats.setRequestCount(typeCountMap.getOrDefault("REQUEST", 0L).intValue());
+        stats.setReplyCount(typeCountMap.getOrDefault("REPLY", 0L).intValue());
+        stats.setLetterCount(typeCountMap.getOrDefault("LETTER", 0L).intValue());
+        stats.setMinutesCount(typeCountMap.getOrDefault("MINUTES", 0L).intValue());
+        
+        return stats;
+    }
+    
+    @Override
+    public Map<String, Object> getTrendStats(LocalDate startDate, LocalDate endDate, String type) {
+        Map<String, Object> result = new HashMap<>();
+        
+        List<Map<String, Object>> trendData = new ArrayList<>();
+        LocalDate currentDate = startDate;
+        
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        
+        while (!currentDate.isAfter(endDate)) {
+            Map<String, Object> dayData = new HashMap<>();
+            String dateStr = currentDate.format(formatter);
+            dayData.put("date", dateStr);
+            
+            LocalDateTime startOfDay = currentDate.atStartOfDay();
+            LocalDateTime endOfDay = currentDate.plusDays(1).atStartOfDay();
+            
+            LambdaQueryWrapper<OaDocument> publishedWrapper = new LambdaQueryWrapper<>();
+            publishedWrapper.eq(OaDocument::getStatus, DocumentStatus.PUBLISHED.name())
+                           .ge(OaDocument::getPublishedAt, startOfDay)
+                           .lt(OaDocument::getPublishedAt, endOfDay);
+            long publishedCount = count(publishedWrapper);
+            dayData.put("publishedCount", publishedCount);
+            
+            List<OaDocument> documents = list(publishedWrapper);
+            int totalReadCount = 0;
+            for (OaDocument document : documents) {
+                totalReadCount += documentReadMapper.countUniqueReaders(document.getId());
+            }
+            dayData.put("readCount", totalReadCount);
+            
+            trendData.add(dayData);
+            
+            if ("week".equals(type)) {
+                currentDate = currentDate.plusWeeks(1);
+            } else if ("month".equals(type)) {
+                currentDate = currentDate.plusMonths(1);
+            } else {
+                currentDate = currentDate.plusDays(1);
+            }
+        }
+        
+        result.put("trend", trendData);
+        result.put("totalPublished", trendData.stream()
+                .mapToLong(d -> (Long) d.get("publishedCount"))
+                .sum());
+        result.put("totalReadCount", trendData.stream()
+                .mapToLong(d -> (Integer) d.get("readCount"))
+                .sum());
+        
+        return result;
     }
 }

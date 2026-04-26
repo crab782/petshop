@@ -9,22 +9,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 店铺审核 Service 接口
+ * 店铺审核管理 Service 接口
  */
 public interface ShopAuditService extends IService<ShopAudit> {
 
     /**
      * 分页查询店铺审核列表
      *
-     * @param auditStatus 审核状态
-     * @param auditType   审核类型
-     * @param merchantId  商家 ID
-     * @param pageNum     页码
-     * @param pageSize    每页大小
+     * @param keyword      关键字
+     * @param auditType    审核类型
+     * @param auditStatus  审核状态
+     * @param pageNum      页码
+     * @param pageSize     每页大小
      * @return 店铺审核分页数据
      */
-    ApiResponse<Map<String, Object>> getShopAuditPage(Integer auditStatus, Integer auditType,
-                                                       Long merchantId, Integer pageNum, Integer pageSize);
+    ApiResponse<Map<String, Object>> getShopAuditPage(String keyword, Integer auditType,
+                                                       Integer auditStatus, Integer pageNum, Integer pageSize);
 
     /**
      * 查询店铺审核详情
@@ -46,12 +46,11 @@ public interface ShopAuditService extends IService<ShopAudit> {
      * 审核店铺
      *
      * @param id       审核 ID
-     * @param status   审核状态
-     * @param reason   审核原因
-     * @param auditorId 审核人 ID
+     * @param approved 是否通过
+     * @param opinion  审核意见
      * @return 审核结果
      */
-    ApiResponse<String> auditShop(Long id, Integer status, String reason, Long auditorId);
+    ApiResponse<String> auditShop(Long id, Boolean approved, String opinion);
 
     /**
      * 查询待审核店铺列表
@@ -59,4 +58,12 @@ public interface ShopAuditService extends IService<ShopAudit> {
      * @return 待审核店铺列表
      */
     ApiResponse<List<ShopAudit>> getPendingShopAudits();
+
+    /**
+     * 查询店铺历史审核记录
+     *
+     * @param shopId 店铺 ID
+     * @return 历史审核记录
+     */
+    ApiResponse<List<ShopAudit>> getShopAuditHistory(Long shopId);
 }

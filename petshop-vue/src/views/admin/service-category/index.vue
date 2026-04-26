@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, Grid, List } from '@element-plus/icons-vue'
+import { Search, Refresh, Plus, Edit, Delete, Grid, List, Upload, Download, Filter } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
 
 interface ServiceCategory {
   id: number
   name: string
   icon?: string
+  serviceType?: string
   parentId?: number
   parentName?: string
   sort: number
@@ -16,15 +17,49 @@ interface ServiceCategory {
   children?: ServiceCategory[]
 }
 
+const serviceTypeIcons: Record<string, string> = {
+  'grooming': 'Care',
+  'medical': 'FirstAidKit',
+  'boarding': 'House',
+  'training': 'TrendCharts',
+  'transportation': 'Van',
+  'funeral': 'Ribbon',
+  'other': 'Grid'
+}
+
+const serviceTypeLabels: Record<string, string> = {
+  'grooming': '美容洗护',
+  'medical': '医疗服务',
+  'boarding': '寄养服务',
+  'training': '训练服务',
+  'transportation': '出行服务',
+  'funeral': '殡葬服务',
+  'other': '其他服务'
+}
+
+const serviceTypeColors: Record<string, string> = {
+  'grooming': '#409EFF',
+  'medical': '#F56C6C',
+  'boarding': '#67C23A',
+  'training': '#E6A23C',
+  'transportation': '#909399',
+  'funeral': '#606266',
+  'other': '#855BC3'
+}
+
 const loading = ref(false)
 const categories = ref<ServiceCategory[]>([])
 const searchQuery = ref('')
 const statusFilter = ref('')
+const serviceTypeFilter = ref('')
 const selectedCategories = ref<ServiceCategory[]>([])
 const selectedIds = ref<number[]>([])
 const viewMode = ref<'table' | 'tree'>('table')
 const dialogVisible = ref(false)
 const editMode = ref(false)
+const importDialogVisible = ref(false)
+const importData = ref('')
+const importResults = ref<any[]>([])
 
 const formRef = ref<FormInstance>()
 const formData = ref<Partial<ServiceCategory>>({
@@ -101,22 +136,47 @@ const filteredCategories = computed(() => {
     result = filterByStatus(result)
   }
   
+  if (serviceTypeFilter.value) {
+    const filterByType = (cats: ServiceCategory[]): ServiceCategory[] => {
+      return cats.filter(c => {
+        if (c.serviceType === serviceTypeFilter.value) {
+          if (c.children && c.children.length > 0) {
+            c.children = filterByType(c.children)
+          }
+          return true
+        }
+        if (c.children && c.children.length > 0) {
+          c.children = filterByType(c.children)
+          return c.children.length > 0
+        }
+        return false
+      })
+    }
+    result = filterByType(result)
+  }
+  
   return result
 })
 
 const loadCategories = async () => {
   loading.value = true
   try {
-    const response = await fetch('/api/admin/service-categories')
+    let url = '/api/admin/service-categories'
+    if (serviceTypeFilter.value) {
+      url = `/api/admin/service-categories/by-type/${serviceTypeFilter.value}`
+    }
+    
+    const response = await fetch(url)
     if (!response.ok) throw new Error('获取分类列表失败')
     const data = await response.json()
     categories.value = data.map((cat: any) => ({
       id: cat.id,
       name: cat.name,
       icon: cat.icon,
+      serviceType: cat.serviceType || determineServiceType(cat),
       parentId: cat.parentId,
       parentName: cat.parentName,
-      sort: cat.sort,
+      sort: cat.sortOrder || cat.sort,
       status: cat.status,
       createTime: cat.createdAt ? new Date(cat.createdAt).toLocaleString('zh-CN') : '',
       children: []
@@ -132,6 +192,32 @@ const loadCategories = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const determineServiceType = (cat: any): string => {
+  // 根据分类名称或父级分类确定服务类型
+  const name = cat.name?.toLowerCase() || ''
+  const parentName = cat.parentName?.toLowerCase() || ''
+  
+  if (name.includes('美容') || name.includes('grooming') || parentName.includes('美容')) {
+    return 'grooming'
+  }
+  if (name.includes('医疗') || name.includes('medical') || parentName.includes('医疗')) {
+    return 'medical'
+  }
+  if (name.includes('寄养') || name.includes('boarding') || parentName.includes('寄养')) {
+    return 'boarding'
+  }
+  if (name.includes('训练') || name.includes('training') || parentName.includes('训练')) {
+    return 'training'
+  }
+  if (name.includes('出行') || name.includes('transport') || parentName.includes('出行')) {
+    return 'transportation'
+  }
+  if (name.includes('殡葬') || name.includes('funeral') || parentName.includes('殡葬')) {
+    return 'funeral'
+  }
+  return 'other'
 }
 
 const buildTree = (items: ServiceCategory[], parentId?: number): ServiceCategory[] => {
@@ -155,6 +241,7 @@ const handleSearch = () => {
 const handleReset = () => {
   searchQuery.value = ''
   statusFilter.value = ''
+  serviceTypeFilter.value = ''
   pagination.value.current = 1
 }
 
@@ -420,6 +507,71 @@ const getPaginatedData = () => {
   const start = (pagination.value.current - 1) * pagination.value.pageSize
   const end = start + pagination.value.pageSize
   return flat.slice(start, end)
+}
+
+const handleBatchImport = async () => {
+  if (!importData.value.trim()) {
+    ElMessage.warning('请输入导入数据')
+    return
+  }
+  
+  try {
+    const categoriesData = JSON.parse(importData.value)
+    if (!Array.isArray(categoriesData)) {
+      throw new Error('导入数据必须是 JSON 数组格式')
+    }
+    
+    const response = await fetch('/api/admin/service-categories/batch-import', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(categoriesData)
+    })
+    
+    if (!response.ok) throw new Error('批量导入失败')
+    
+    const result = await response.json()
+    importResults.value = result.details || []
+    
+    ElMessage.success(`导入成功 ${result.importedCount || 0} 条，失败 ${result.failedCount || 0} 条`)
+    loadCategories()
+  } catch (error: any) {
+    ElMessage.error(`批量导入失败：${error.message}`)
+    console.error('Error batch importing categories:', error)
+  }
+}
+
+const handleExport = () => {
+  const dataToExport = flattenTree(filteredCategories.value)
+  const exportData = dataToExport.map(cat => ({
+    ID: cat.id,
+    分类名称: cat.name,
+    服务类型: serviceTypeLabels[cat.serviceType || 'other'] || '其他',
+    父级分类: cat.parentName || '-',
+    排序: cat.sort,
+    状态: cat.status === 'enabled' ? '启用' : '禁用',
+    创建时间: cat.createTime
+  }))
+  
+  const csvContent = [
+    Object.keys(exportData[0] || {}).join(','),
+    ...exportData.map(row => Object.values(row).map(v => `"${v}"`).join(','))
+  ].join('\n')
+  
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `服务分类列表_${new Date().toISOString().split('T')[0]}.csv`
+  link.click()
+  
+  ElMessage.success('导出成功')
+}
+
+const openImportDialog = () => {
+  importData.value = ''
+  importResults.value = []
+  importDialogVisible.value = true
 }
 
 onMounted(() => {
