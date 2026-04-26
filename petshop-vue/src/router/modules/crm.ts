@@ -241,25 +241,16 @@ const CRMRoutes: RouteRecordRaw[] = [
   {
     path: '/merchant/crm',
     name: 'MerchantCRM',
-    redirect: '/merchant/crm/dashboard',
+    component: () => import('@/views/merchant/crm/index.vue'),
     meta: {
-      title: 'CRM 管理',
+      title: 'CRM 客户管理',
       requiresAuth: true,
-      icon: 'User'
+      icon: 'data-analysis'
     },
     children: [
       {
-        path: 'dashboard',
-        name: 'merchant-crm-dashboard',
-        component: () => import('@/views/merchant/crm/dashboard/index.vue'),
-        meta: {
-          title: 'CRM 数据看板',
-          requiresAuth: true
-        }
-      },
-      {
         path: 'customers',
-        name: 'merchant-crm-customers',
+        name: 'CRMCustomers',
         redirect: '/merchant/crm/customers',
         meta: {
           title: '客户管理',
@@ -268,7 +259,7 @@ const CRMRoutes: RouteRecordRaw[] = [
         children: [
           {
             path: '',
-            name: 'merchant-crm-customers-list',
+            name: 'CRMCustomersList',
             component: () => import('@/views/merchant/crm/customers/index.vue'),
             meta: {
               title: '客户列表',
@@ -276,8 +267,8 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           },
           {
-            path: 'detail/:id?',
-            name: 'merchant-crm-customers-detail',
+            path: 'detail',
+            name: 'CRMCustomerDetail',
             component: () => import('@/views/merchant/crm/customers/detail.vue'),
             meta: {
               title: '客户详情',
@@ -285,8 +276,8 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           },
           {
-            path: 'edit/:id?',
-            name: 'merchant-crm-customers-edit',
+            path: 'edit',
+            name: 'CRMCustomerEdit',
             component: () => import('@/views/merchant/crm/customers/edit.vue'),
             meta: {
               title: '客户编辑',
@@ -297,7 +288,7 @@ const CRMRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'tags',
-        name: 'merchant-crm-tags',
+        name: 'CRMTags',
         component: () => import('@/views/merchant/crm/tags/index.vue'),
         meta: {
           title: '标签管理',
@@ -306,7 +297,7 @@ const CRMRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'followups',
-        name: 'merchant-crm-followups',
+        name: 'CRMFollowups',
         component: () => import('@/views/merchant/crm/followups/index.vue'),
         meta: {
           title: '跟进记录',
@@ -314,64 +305,8 @@ const CRMRoutes: RouteRecordRaw[] = [
         }
       },
       {
-        path: 'members',
-        name: 'merchant-crm-members',
-        redirect: '/merchant/crm/members',
-        meta: {
-          title: '会员管理',
-          requiresAuth: true
-        },
-        children: [
-          {
-            path: '',
-            name: 'merchant-crm-members-list',
-            component: () => import('@/views/merchant/crm/members/index.vue'),
-            meta: {
-              title: '会员列表',
-              requiresAuth: true
-            }
-          },
-          {
-            path: 'detail/:id?',
-            name: 'merchant-crm-members-detail',
-            component: () => import('@/views/merchant/crm/members/detail.vue'),
-            meta: {
-              title: '会员详情',
-              requiresAuth: true
-            }
-          },
-          {
-            path: 'expiring',
-            name: 'merchant-crm-members-expiring',
-            component: () => import('@/views/merchant/crm/members/expiring.vue'),
-            meta: {
-              title: '即将过期会员',
-              requiresAuth: true
-            }
-          }
-        ]
-      },
-      {
-        path: 'levels',
-        name: 'merchant-crm-levels',
-        component: () => import('@/views/merchant/crm/levels/index.vue'),
-        meta: {
-          title: '会员等级',
-          requiresAuth: true
-        }
-      },
-      {
-        path: 'points',
-        name: 'merchant-crm-points',
-        component: () => import('@/views/merchant/crm/points/index.vue'),
-        meta: {
-          title: '积分管理',
-          requiresAuth: true
-        }
-      },
-      {
         path: 'marketing',
-        name: 'merchant-crm-marketing',
+        name: 'Marketing',
         redirect: '/merchant/crm/marketing/campaigns',
         meta: {
           title: '营销管理',
@@ -380,7 +315,7 @@ const CRMRoutes: RouteRecordRaw[] = [
         children: [
           {
             path: 'campaigns',
-            name: 'merchant-crm-marketing-campaigns',
+            name: 'MarketingCampaigns',
             component: () => import('@/views/merchant/crm/marketing/campaigns/index.vue'),
             meta: {
               title: '营销活动',
@@ -388,8 +323,8 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           },
           {
-            path: 'campaigns/edit/:id?',
-            name: 'merchant-crm-marketing-campaign-edit',
+            path: 'campaigns/edit',
+            name: 'MarketingCampaignEdit',
             component: () => import('@/views/merchant/crm/marketing/campaigns/edit.vue'),
             meta: {
               title: '编辑活动',
@@ -398,7 +333,7 @@ const CRMRoutes: RouteRecordRaw[] = [
           },
           {
             path: 'coupons',
-            name: 'merchant-crm-marketing-coupons',
+            name: 'MarketingCoupons',
             component: () => import('@/views/merchant/crm/marketing/coupons/index.vue'),
             meta: {
               title: '优惠券管理',
@@ -406,8 +341,8 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           },
           {
-            path: 'coupons/edit/:id?',
-            name: 'merchant-crm-marketing-coupon-edit',
+            path: 'coupons/edit',
+            name: 'MarketingCouponEdit',
             component: () => import('@/views/merchant/crm/marketing/coupons/edit.vue'),
             meta: {
               title: '编辑优惠券',
@@ -416,7 +351,7 @@ const CRMRoutes: RouteRecordRaw[] = [
           },
           {
             path: 'stats',
-            name: 'merchant-crm-marketing-stats',
+            name: 'MarketingStats',
             component: () => import('@/views/merchant/crm/marketing/stats/index.vue'),
             meta: {
               title: '营销统计',
@@ -427,7 +362,7 @@ const CRMRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'service',
-        name: 'merchant-crm-service',
+        name: 'CRMService',
         redirect: '/merchant/crm/service/requests',
         meta: {
           title: '客户服务',
@@ -436,7 +371,7 @@ const CRMRoutes: RouteRecordRaw[] = [
         children: [
           {
             path: 'requests',
-            name: 'merchant-crm-service-requests',
+            name: 'CRMServiceRequests',
             component: () => import('@/views/merchant/crm/service/requests/index.vue'),
             meta: {
               title: '服务请求',
@@ -444,18 +379,9 @@ const CRMRoutes: RouteRecordRaw[] = [
             }
           },
           {
-            path: 'requests/:id',
-            name: 'merchant-crm-service-request-detail',
-            component: () => import('@/views/merchant/crm/service/requests/detail.vue'),
-            meta: {
-              title: '服务请求详情',
-              requiresAuth: true
-            }
-          },
-          {
             path: 'satisfaction',
-            name: 'merchant-crm-service-satisfaction',
-            component: () => import('@/views/merchant/crm/service/surveys/index.vue'),
+            name: 'CRMSatisfaction',
+            component: () => import('@/views/merchant/crm/service/satisfaction/index.vue'),
             meta: {
               title: '满意度调查',
               requiresAuth: true
@@ -463,7 +389,7 @@ const CRMRoutes: RouteRecordRaw[] = [
           },
           {
             path: 'complaints',
-            name: 'merchant-crm-service-complaints',
+            name: 'CRMComplaints',
             component: () => import('@/views/merchant/crm/service/complaints/index.vue'),
             meta: {
               title: '投诉处理',
@@ -474,7 +400,7 @@ const CRMRoutes: RouteRecordRaw[] = [
       },
       {
         path: 'repurchase',
-        name: 'merchant-crm-repurchase',
+        name: 'CRMRepurchase',
         redirect: '/merchant/crm/repurchase/analysis',
         meta: {
           title: '复购管理',
@@ -483,8 +409,8 @@ const CRMRoutes: RouteRecordRaw[] = [
         children: [
           {
             path: 'analysis',
-            name: 'merchant-crm-repurchase-analysis',
-            component: () => import('@/views/merchant/crm/repurchase/index.vue'),
+            name: 'CRMRepurchaseAnalysis',
+            component: () => import('@/views/merchant/crm/repurchase/analysis/index.vue'),
             meta: {
               title: '复购分析',
               requiresAuth: true
@@ -492,8 +418,8 @@ const CRMRoutes: RouteRecordRaw[] = [
           },
           {
             path: 'reminder',
-            name: 'merchant-crm-repurchase-reminder',
-            component: () => import('@/views/merchant/crm/repurchase/reminders/index.vue'),
+            name: 'CRMRepurchaseReminder',
+            component: () => import('@/views/merchant/crm/repurchase/reminder/index.vue'),
             meta: {
               title: '复购提醒',
               requiresAuth: true
@@ -501,8 +427,8 @@ const CRMRoutes: RouteRecordRaw[] = [
           },
           {
             path: 'recommendation',
-            name: 'merchant-crm-repurchase-recommendation',
-            component: () => import('@/views/merchant/crm/repurchase/referrals/index.vue'),
+            name: 'CRMRepurchaseRecommendation',
+            component: () => import('@/views/merchant/crm/repurchase/recommendation/index.vue'),
             meta: {
               title: '推荐管理',
               requiresAuth: true

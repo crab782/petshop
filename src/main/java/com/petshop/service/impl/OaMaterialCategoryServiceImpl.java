@@ -22,13 +22,17 @@ import java.util.List;
 public class OaMaterialCategoryServiceImpl extends ServiceImpl<OaMaterialCategoryMapper, OaMaterialCategory> implements OaMaterialCategoryService {
 
     private final OaMaterialMapper materialMapper;
+    private final CacheUtil cacheUtil;
 
-    public OaMaterialCategoryServiceImpl(OaMaterialMapper materialMapper) {
+    public OaMaterialCategoryServiceImpl(OaMaterialMapper materialMapper,
+                                          CacheUtil cacheUtil) {
         this.materialMapper = materialMapper;
+        this.cacheUtil = cacheUtil;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "materialCategory", allEntries = true)
     public Long createCategory(String name, Integer parentId, String icon, String description, Integer sortOrder) {
         // 验证分类名称
         if (name == null || name.trim().isEmpty()) {
@@ -67,6 +71,7 @@ public class OaMaterialCategoryServiceImpl extends ServiceImpl<OaMaterialCategor
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "materialCategory", allEntries = true)
     public boolean updateCategory(Integer categoryId, String name, String icon, String description, Integer sortOrder, Integer status) {
         OaMaterialCategory category = getById(categoryId);
         if (category == null) {
@@ -113,6 +118,7 @@ public class OaMaterialCategoryServiceImpl extends ServiceImpl<OaMaterialCategor
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "materialCategory", allEntries = true)
     public boolean deleteCategory(Integer categoryId) {
         OaMaterialCategory category = getById(categoryId);
         if (category == null) {
@@ -138,13 +144,13 @@ public class OaMaterialCategoryServiceImpl extends ServiceImpl<OaMaterialCategor
     }
 
     @Override
+    @Cacheable(value = "materialCategory", key = "'tree'", unless = "#result == null")
     public List<OaMaterialCategory> getActiveCategoryTree() {
-        // 查询所有启用的分类
+        log.debug("从数据库加载分类树");
         List<OaMaterialCategory> allCategories = list(new LambdaQueryWrapper<OaMaterialCategory>()
                 .eq(OaMaterialCategory::getStatus, 1)
                 .orderByAsc(OaMaterialCategory::getSortOrder));
         
-        // 构建分类树（这里返回扁平列表，前端可以自行组装树形结构）
         return allCategories;
     }
 

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaTaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaTask">
+        <id column="id" property="id"/>
+        <result column="task_no" property="taskNo"/>
+        <result column="task_name" property="taskName"/>
+        <result column="task_type" property="taskType"/>
+        <result column="priority" property="priority"/>
+        <result column="description" property="description"/>
+        <result column="assigner_id" property="assignerId"/>
+        <result column="assigner_name" property="assignerName"/>
+        <result column="assignee_id" property="assigneeId"/>
+        <result column="assignee_name" property="assigneeName"/>
+        <result column="plan_start_time" property="planStartTime"/>
+        <result column="plan_end_time" property="planEndTime"/>
+        <result column="actual_start_time" property="actualStartTime"/>
+        <result column="actual_end_time" property="actualEndTime"/>
+        <result column="progress" property="progress"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="parent_task_id" property="parentTaskId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_no, task_name, task_type, priority, description, 
+        assigner_id, assigner_name, assignee_id, assignee_name, plan_start_time, 
+        plan_end_time, actual_start_time, actual_end_time, progress, status, 
+        remark, parent_task_id, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByAssignee" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE assignee_id = #{assigneeId} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByAssigner" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE assigner_id = #{assignerId} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE status = #{status} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByPriority" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE priority = #{priority} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findOverdueTasks" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE plan_end_time <![CDATA[<]]> NOW() 
+        AND status NOT IN ('completed', 'cancelled') 
+        ORDER BY plan_end_time ASC
+    </select>
+
+    <select id="findMyTasks" resultMap="BaseResultMap">
+        SELECT * FROM oa_task 
+        WHERE assignee_id = #{userId} 
+        AND status != 'cancelled' 
+        ORDER BY priority DESC, plan_end_time ASC
+    </select>
+
+    <select id="countByAssignee" resultType="int">
+        SELECT COUNT(*) FROM oa_task 
+        WHERE assignee_id = #{assigneeId} AND status = #{status}
+    </select>
+
+    <update id="updateProgress">
+        UPDATE oa_task 
+        SET progress = #{progress}, 
+            updated_at = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="startTask">
+        UPDATE oa_task 
+        SET status = 'in_progress', 
+            actual_start_time = NOW(),
+            updated_at = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <update id="completeTask">
+        UPDATE oa_task 
+        SET status = 'completed', 
+            actual_end_time = NOW(),
+            progress = 100,
+            updated_at = NOW() 
+        WHERE id = #{id}
+    </update>
+
+</mapper>

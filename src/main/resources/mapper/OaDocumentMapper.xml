@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaDocumentMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaDocument">
+        <id column="id" property="id"/>
+        <result column="doc_no" property="docNo"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="doc_type" property="docType"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="author_id" property="authorId"/>
+        <result column="author_name" property="authorName"/>
+        <result column="department" property="department"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="download_count" property="downloadCount"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="priority" property="priority"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, doc_no, title, content, doc_type, category_id, author_id, 
+        author_name, department, file_url, file_size, download_count, view_count, 
+        status, priority, publish_time, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM oa_document 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM oa_document 
+        WHERE status = #{status} 
+        ORDER BY publish_time DESC
+    </select>
+
+    <select id="findByAuthor" resultMap="BaseResultMap">
+        SELECT * FROM oa_document 
+        WHERE author_id = #{authorId} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByCategory" resultMap="BaseResultMap">
+        SELECT * FROM oa_document 
+        WHERE category_id = #{categoryId} AND status = 'published' 
+        ORDER BY publish_time DESC
+    </select>
+
+    <select id="searchByTitle" resultMap="BaseResultMap">
+        SELECT * FROM oa_document 
+        WHERE title LIKE CONCAT('%', #{keyword}, '%') AND status = 'published' 
+        ORDER BY publish_time DESC
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE oa_document 
+        SET view_count = view_count + 1 
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementDownloadCount">
+        UPDATE oa_document 
+        SET download_count = download_count + 1 
+        WHERE id = #{id}
+    </update>
+
+</mapper>

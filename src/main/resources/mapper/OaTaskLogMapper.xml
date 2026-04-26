@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaTaskLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaTaskLog">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="operation_type" property="operationType"/>
+        <result column="old_value" property="oldValue"/>
+        <result column="new_value" property="newValue"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_id, operator_id, operator_name, operation_type, 
+        old_value, new_value, remark, created_at
+    </sql>
+
+    <select id="findByTaskId" resultMap="BaseResultMap">
+        SELECT * FROM oa_task_log 
+        WHERE task_id = #{taskId} 
+        ORDER BY created_at ASC
+    </select>
+
+    <select id="findByOperator" resultMap="BaseResultMap">
+        SELECT * FROM oa_task_log 
+        WHERE operator_id = #{operatorId} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByTaskId" resultType="int">
+        SELECT COUNT(*) FROM oa_task_log 
+        WHERE task_id = #{taskId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO oa_task_log (task_id, operator_id, operator_name, operation_type, old_value, new_value, remark, created_at)
+        VALUES (#{taskId}, #{operatorId}, #{operatorName}, #{operationType}, #{oldValue}, #{newValue}, #{remark}, NOW())
+    </insert>
+
+</mapper>

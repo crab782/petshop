@@ -32,6 +32,15 @@ spring:
     password: ${SPRING_REDIS_PASSWORD:}
     database: 0
     timeout: 30000
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+      cluster:
+        refresh:
+          adaptive: true
 
 # Server Configuration
 server:

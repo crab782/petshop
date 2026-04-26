@@ -1,96 +1,71 @@
 <template>
-  <div class="warehouse-list-page">
-    <el-card shadow="never">
+  <div class="warehouse-list">
+    <el-card class="box-card">
+      <template #header>
+        <div class="card-header">
+          <span>仓库管理</span>
+          <el-button type="primary" @click="openAddDialog">
+            <el-icon><Plus /></el-icon>
+            添加仓库
+          </el-button>
+        </div>
+      </template>
+
       <!-- 搜索和筛选 -->
-      <div class="search-area">
-        <el-form :model="searchForm" inline>
-          <el-form-item label="仓库名称">
-            <el-input
-              v-model="searchForm.name"
-              placeholder="请输入仓库名称"
-              clearable
-              style="width: 200px"
-            />
-          </el-form-item>
-          <el-form-item label="仓库类型">
-            <el-select
-              v-model="searchForm.type"
-              placeholder="请选择类型"
-              clearable
-              style="width: 150px"
-            >
-              <el-option label="普通仓库" value="normal" />
-              <el-option label="冷藏仓库" value="cold" />
-              <el-option label="恒温仓库" value="constant" />
-              <el-option label="危险品仓库" value="hazardous" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select
-              v-model="searchForm.status"
-              placeholder="请选择状态"
-              clearable
-              style="width: 120px"
-            >
-              <el-option label="启用" value="enabled" />
-              <el-option label="禁用" value="disabled" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <el-icon><Refresh /></el-icon>
-              重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
+      <el-form :inline="true" :model="searchForm" class="search-form">
+        <el-form-item label="仓库名称">
+          <el-input 
+            v-model="searchForm.name" 
+            placeholder="请输入仓库名称"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="仓库类型">
+          <el-select v-model="searchForm.type" placeholder="请选择类型" clearable>
+            <el-option label="普通仓库" value="normal" />
+            <el-option label="冷链仓库" value="cold_chain" />
+            <el-option label="危险品库" value="hazardous" />
+            <el-option label="临时仓库" value="temporary" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+            <el-option label="启用" value="enabled" />
+            <el-option label="禁用" value="disabled" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="loadWarehouses">查询</el-button>
+          <el-button @click="resetSearch">重置</el-button>
+        </el-form-item>
+      </el-form>
 
-      <!-- 操作按钮 -->
-      <div class="toolbar">
-        <el-button type="primary" @click="handleAdd">
-          <el-icon><Plus /></el-icon>
-          添加仓库
-        </el-button>
-        <el-button @click="handleBatchDelete" :disabled="selectedRows.length === 0">
-          <el-icon><Delete /></el-icon>
-          批量删除
-        </el-button>
-      </div>
-
-      <!-- 仓库列表表格 -->
-      <el-table
-        :data="tableData"
+      <!-- 仓库列表 -->
+      <el-table 
+        :data="warehouseList" 
+        stripe 
+        style="width: 100%"
         v-loading="loading"
-        @selection-change="handleSelectionChange"
-        border
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="仓库名称" min-width="150" />
-        <el-table-column prop="code" label="仓库编码" width="120" />
-        <el-table-column prop="address" label="地址" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="type" label="类型" width="100">
+        <el-table-column prop="name" label="仓库名称" />
+        <el-table-column prop="address" label="地址" />
+        <el-table-column prop="type" label="类型" width="120">
           <template #default="{ row }">
             <el-tag :type="getTypeTag(row.type)">
               {{ getTypeLabel(row.type) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="totalCapacity" label="总库容" width="100" align="right" />
-        <el-table-column prop="usedCapacity" label="已用库容" width="100" align="right" />
-        <el-table-column prop="usageRate" label="使用率" width="80" align="right">
+        <el-table-column prop="total_area" label="总面积 (㎡)" width="120" />
+        <el-table-column prop="usage_rate" label="使用率" width="120">
           <template #default="{ row }">
-            <el-progress
-              :percentage="row.usageRate"
-              :status="row.usageRate > 90 ? 'exception' : undefined"
+            <el-progress 
+              :percentage="row.usage_rate" 
+              :color="getProgressColor(row.usage_rate)"
             />
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 'enabled' ? 'success' : 'danger'">
               {{ row.status === 'enabled' ? '启用' : '禁用' }}
@@ -99,180 +74,142 @@
         </el-table-column>
         <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleView(row)">详情</el-button>
-            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button link type="primary" @click="handleManageZones(row)">分区管理</el-button>
-            <el-button
-              link
-              :type="row.status === 'enabled' ? 'warning' : 'success'"
-              @click="handleToggleStatus(row)"
-            >
-              {{ row.status === 'enabled' ? '禁用' : '启用' }}
+            <el-button type="primary" size="small" @click="viewDetail(row)">
+              详情
             </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button type="primary" size="small" @click="openEditDialog(row)">
+              编辑
+            </el-button>
+            <el-button 
+              type="danger" 
+              size="small" 
+              @click="deleteWarehouse(row)"
+            >
+              删除
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 分页 -->
-      <div class="pagination-area">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
+      <el-pagination
+        v-model:current-page="pagination.page"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="pagination.total"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="loadWarehouses"
+        @current-change="loadWarehouses"
+        class="pagination"
+      />
     </el-card>
 
     <!-- 仓库详情对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
+    <el-dialog 
+      v-model="detailVisible" 
+      title="仓库详情" 
       width="800px"
       destroy-on-close
     >
-      <el-descriptions :column="2" border v-if="currentWarehouse">
-        <el-descriptions-item label="仓库 ID">{{ currentWarehouse.id }}</el-descriptions-item>
-        <el-descriptions-item label="仓库编码">{{ currentWarehouse.code }}</el-descriptions-item>
-        <el-descriptions-item label="仓库名称" :span="2">{{ currentWarehouse.name }}</el-descriptions-item>
-        <el-descriptions-item label="仓库类型" :span="2">
-          {{ getTypeLabel(currentWarehouse.type) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="地址" :span="2">{{ currentWarehouse.address }}</el-descriptions-item>
-        <el-descriptions-item label="总库容">{{ currentWarehouse.totalCapacity }} 件</el-descriptions-item>
-        <el-descriptions-item label="已用库容">{{ currentWarehouse.usedCapacity }} 件</el-descriptions-item>
-        <el-descriptions-item label="使用率">{{ currentWarehouse.usageRate }}%</el-descriptions-item>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="仓库名称">{{ currentWarehouse.name }}</el-descriptions-item>
+        <el-descriptions-item label="仓库类型">{{ getTypeLabel(currentWarehouse.type) }}</el-descriptions-item>
+        <el-descriptions-item label="仓库地址">{{ currentWarehouse.address }}</el-descriptions-item>
+        <el-descriptions-item label="总面积">{{ currentWarehouse.total_area }}㎡</el-descriptions-item>
+        <el-descriptions-item label="已使用面积">{{ currentWarehouse.used_area }}㎡</el-descriptions-item>
+        <el-descriptions-item label="使用率">{{ currentWarehouse.usage_rate }}%</el-descriptions-item>
+        <el-descriptions-item label="负责人">{{ currentWarehouse.manager }}</el-descriptions-item>
+        <el-descriptions-item label="联系电话">{{ currentWarehouse.phone }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          {{ currentWarehouse.status === 'enabled' ? '启用' : '禁用' }}
+          <el-tag :type="currentWarehouse.status === 'enabled' ? 'success' : 'danger'">
+            {{ currentWarehouse.status === 'enabled' ? '启用' : '禁用' }}
+          </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentWarehouse.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ currentWarehouse.created_at }}</el-descriptions-item>
       </el-descriptions>
 
-      <!-- 分区信息 -->
       <el-divider>仓库分区</el-divider>
-      <el-table :data="currentWarehouse?.zones || []" border>
-        <el-table-column prop="zoneCode" label="分区编码" width="120" />
-        <el-table-column prop="zoneName" label="分区名称" width="150" />
-        <el-table-column prop="zoneType" label="分区类型" width="100">
-          <template #default="{ row }">
-            <el-tag size="small">{{ row.zoneType }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="capacity" label="库容" width="100" align="right" />
-        <el-table-column prop="usedCapacity" label="已用库容" width="100" align="right" />
-        <el-table-column prop="temperature" label="温度要求" width="100">
-          <template #default="{ row }">
-            {{ row.temperature || '常温' }}
-          </template>
-        </el-table-column>
+      <el-table :data="currentWarehouse.zones" stripe>
+        <el-table-column prop="zone_name" label="分区名称" />
+        <el-table-column prop="zone_code" label="分区编码" />
+        <el-table-column prop="area" label="面积 (㎡)" />
+        <el-table-column prop="capacity" label="容量" />
+        <el-table-column prop="current_storage" label="当前存储" />
       </el-table>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-      </template>
     </el-dialog>
 
     <!-- 添加/编辑仓库对话框 -->
-    <el-dialog
-      v-model="formDialogVisible"
-      :title="formDialogTitle"
-      width="700px"
+    <el-dialog 
+      v-model="formVisible" 
+      :title="isEdit ? '编辑仓库' : '添加仓库'" 
+      width="600px"
       destroy-on-close
     >
-      <el-form
+      <el-form 
         ref="formRef"
-        :model="formData"
+        :model="warehouseForm" 
         :rules="formRules"
         label-width="100px"
       >
         <el-form-item label="仓库名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入仓库名称" />
+          <el-input v-model="warehouseForm.name" placeholder="请输入仓库名称" />
         </el-form-item>
         <el-form-item label="仓库编码" prop="code">
-          <el-input v-model="formData.code" placeholder="请输入仓库编码" />
+          <el-input v-model="warehouseForm.code" placeholder="请输入仓库编码" />
         </el-form-item>
         <el-form-item label="仓库类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择仓库类型" style="width: 100%">
+          <el-select v-model="warehouseForm.type" placeholder="请选择仓库类型" style="width: 100%">
             <el-option label="普通仓库" value="normal" />
-            <el-option label="冷藏仓库" value="cold" />
-            <el-option label="恒温仓库" value="constant" />
-            <el-option label="危险品仓库" value="hazardous" />
+            <el-option label="冷链仓库" value="cold_chain" />
+            <el-option label="危险品库" value="hazardous" />
+            <el-option label="临时仓库" value="temporary" />
           </el-select>
         </el-form-item>
-        <el-form-item label="地址" prop="address">
-          <el-input
-            v-model="formData.address"
-            type="textarea"
-            :rows="3"
+        <el-form-item label="仓库地址" prop="address">
+          <el-input 
+            v-model="warehouseForm.address" 
+            type="textarea" 
+            :rows="2"
             placeholder="请输入仓库地址"
           />
         </el-form-item>
-        <el-form-item label="总库容" prop="totalCapacity">
-          <el-input-number
-            v-model="formData.totalCapacity"
-            :min="0"
-            :step="100"
+        <el-form-item label="总面积 (㎡)" prop="total_area">
+          <el-input-number 
+            v-model="warehouseForm.total_area" 
+            :min="0" 
+            :precision="2"
             style="width: 100%"
           />
         </el-form-item>
+        <el-form-item label="负责人" prop="manager">
+          <el-input v-model="warehouseForm.manager" placeholder="请输入负责人姓名" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="phone">
+          <el-input v-model="warehouseForm.phone" placeholder="请输入联系电话" />
+        </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="enabled">启用</el-radio>
-            <el-radio label="disabled">禁用</el-radio>
-          </el-radio-group>
+          <el-switch 
+            v-model="warehouseForm.status" 
+            active-value="enabled"
+            inactive-value="disabled"
+            active-text="启用"
+            inactive-text="禁用"
+          />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
+          <el-input 
+            v-model="warehouseForm.remark" 
+            type="textarea" 
             :rows="3"
             placeholder="请输入备注信息"
           />
         </el-form-item>
       </el-form>
-
       <template #footer>
-        <el-button @click="formDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">
+        <el-button @click="formVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm" :loading="submitting">
           确定
         </el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 分区管理对话框 -->
-    <el-dialog
-      v-model="zoneDialogVisible"
-      title="仓库分区管理"
-      width="900px"
-      destroy-on-close
-    >
-      <div class="zone-toolbar">
-        <el-button type="primary" @click="handleAddZone">
-          <el-icon><Plus /></el-icon>
-          添加分区
-        </el-button>
-      </div>
-
-      <el-table :data="zoneList" border>
-        <el-table-column prop="zoneCode" label="分区编码" width="150" />
-        <el-table-column prop="zoneName" label="分区名称" width="150" />
-        <el-table-column prop="zoneType" label="分区类型" width="120" />
-        <el-table-column prop="capacity" label="库容" width="100" align="right" />
-        <el-table-column prop="temperature" label="温度要求" width="120" />
-        <el-table-column label="操作" width="180">
-          <template #default="{ row, $index }">
-            <el-button link type="primary" @click="handleEditZone($index)">编辑</el-button>
-            <el-button link type="danger" @click="handleDeleteZone($index)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <template #footer>
-        <el-button @click="zoneDialogVisible = false">关闭</el-button>
       </template>
     </el-dialog>
   </div>
@@ -281,32 +218,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Delete } from '@element-plus/icons-vue'
+import { Plus } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
-
-// 类型定义
-interface Warehouse {
-  id: number
-  name: string
-  code: string
-  address: string
-  type: string
-  totalCapacity: number
-  usedCapacity: number
-  usageRate: number
-  status: string
-  remark?: string
-  zones?: Zone[]
-}
-
-interface Zone {
-  zoneCode: string
-  zoneName: string
-  zoneType: string
-  capacity: number
-  usedCapacity: number
-  temperature?: string
-}
 
 // 搜索表单
 const searchForm = reactive({
@@ -315,11 +228,6 @@ const searchForm = reactive({
   status: ''
 })
 
-// 表格数据
-const tableData = ref<Warehouse[]>([])
-const loading = ref(false)
-const selectedRows = ref<Warehouse[]>([])
-
 // 分页
 const pagination = reactive({
   page: 1,
@@ -327,163 +235,208 @@ const pagination = reactive({
   total: 0
 })
 
-// 对话框
-const dialogVisible = ref(false)
-const formDialogVisible = ref(false)
-const zoneDialogVisible = ref(false)
-const dialogTitle = ref('仓库详情')
-const formDialogTitle = ref('添加仓库')
-const currentWarehouse = ref<Warehouse | null>(null)
+// 仓库列表
+const warehouseList = ref<any[]>([])
+const loading = ref(false)
 
-// 表单
+// 详情对话框
+const detailVisible = ref(false)
+const currentWarehouse = ref<any>({})
+
+// 表单对话框
+const formVisible = ref(false)
+const isEdit = ref(false)
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
-const formData = reactive<Warehouse>({
-  id: 0,
+
+// 表单数据
+const warehouseForm = reactive({
+  id: null,
   name: '',
   code: '',
-  address: '',
   type: 'normal',
-  totalCapacity: 0,
-  usedCapacity: 0,
-  usageRate: 0,
+  address: '',
+  total_area: 0,
+  manager: '',
+  phone: '',
   status: 'enabled',
   remark: ''
 })
 
+// 表单验证规则
 const formRules: FormRules = {
-  name: [{ required: true, message: '请输入仓库名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入仓库编码', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择仓库类型', trigger: 'change' }],
-  address: [{ required: true, message: '请输入仓库地址', trigger: 'blur' }],
-  totalCapacity: [{ required: true, message: '请输入总库容', trigger: 'blur' }]
+  name: [
+    { required: true, message: '请输入仓库名称', trigger: 'blur' },
+    { max: 100, message: '长度不能超过 100 个字符', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入仓库编码', trigger: 'blur' }
+  ],
+  type: [
+    { required: true, message: '请选择仓库类型', trigger: 'change' }
+  ],
+  address: [
+    { required: true, message: '请输入仓库地址', trigger: 'blur' }
+  ],
+  total_area: [
+    { required: true, message: '请输入总面积', trigger: 'blur' }
+  ],
+  manager: [
+    { required: true, message: '请输入负责人', trigger: 'blur' }
+  ],
+  phone: [
+    { required: true, message: '请输入联系电话', trigger: 'blur' }
+  ]
 }
 
-// 分区列表
-const zoneList = ref<Zone[]>([])
+// 获取类型标签
+const getTypeLabel = (type: string) => {
+  const typeMap: Record<string, string> = {
+    normal: '普通仓库',
+    cold_chain: '冷链仓库',
+    hazardous: '危险品库',
+    temporary: '临时仓库'
+  }
+  return typeMap[type] || type
+}
 
-// 类型标签映射
 const getTypeTag = (type: string) => {
-  const tagMap: Record<string, any> = {
+  const tagMap: Record<string, string> = {
     normal: '',
-    cold: 'info',
-    constant: 'warning',
-    hazardous: 'danger'
+    cold_chain: 'success',
+    hazardous: 'warning',
+    temporary: 'info'
   }
   return tagMap[type] || ''
 }
 
-// 类型标签文本
-const getTypeLabel = (type: string) => {
-  const labelMap: Record<string, string> = {
-    normal: '普通仓库',
-    cold: '冷藏仓库',
-    constant: '恒温仓库',
-    hazardous: '危险品仓库'
-  }
-  return labelMap[type] || type
+// 获取进度条颜色
+const getProgressColor = (percentage: number) => {
+  if (percentage < 60) return '#67c23a'
+  if (percentage < 80) return '#e6a23c'
+  return '#f56c6c'
 }
 
-// 加载数据
-const loadData = async () => {
+// 加载仓库列表
+const loadWarehouses = async () => {
   loading.value = true
   try {
-    // TODO: 调用后端 API
     // 模拟数据
-    tableData.value = [
+    warehouseList.value = [
       {
         id: 1,
-        name: '一号仓库',
-        code: 'WH-001',
-        address: '北京市朝阳区 XX 路 1 号',
+        name: '主仓库',
+        code: 'WH001',
+        address: '北京市朝阳区 XX 路 XX 号',
         type: 'normal',
-        totalCapacity: 2500,
-        usedCapacity: 2000,
-        usageRate: 80,
+        total_area: 1000,
+        used_area: 750,
+        usage_rate: 75,
+        manager: '张三',
+        phone: '13800138000',
         status: 'enabled',
-        remark: '主要存放普通商品',
+        created_at: '2024-01-01 10:00:00',
         zones: [
-          { zoneCode: 'Z001', zoneName: 'A 区', zoneType: '存储区', capacity: 1000, usedCapacity: 800 },
-          { zoneCode: 'Z002', zoneName: 'B 区', zoneType: '拣货区', capacity: 1500, usedCapacity: 1200 }
+          { zone_name: 'A 区', zone_code: 'A', area: 300, capacity: 1000, current_storage: 750 },
+          { zone_name: 'B 区', zone_code: 'B', area: 400, capacity: 1500, current_storage: 1200 },
+          { zone_name: 'C 区', zone_code: 'C', area: 300, capacity: 800, current_storage: 600 }
         ]
       },
       {
         id: 2,
-        name: '二号仓库',
-        code: 'WH-002',
-        address: '北京市朝阳区 XX 路 2 号',
-        type: 'cold',
-        totalCapacity: 2000,
-        usedCapacity: 1500,
-        usageRate: 75,
+        name: '冷链仓库',
+        code: 'WH002',
+        address: '北京市朝阳区 YY 路 YY 号',
+        type: 'cold_chain',
+        total_area: 500,
+        used_area: 425,
+        usage_rate: 85,
+        manager: '李四',
+        phone: '13900139000',
         status: 'enabled',
-        remark: '冷藏仓库，温度 0-4 度',
+        created_at: '2024-01-05 10:00:00',
         zones: [
-          { zoneCode: 'Z003', zoneName: '冷藏区', zoneType: '冷藏区', capacity: 2000, usedCapacity: 1500, temperature: '0-4°C' }
+          { zone_name: '冷冻区', zone_code: 'F', area: 200, capacity: 500, current_storage: 450 },
+          { zone_name: '冷藏区', zone_code: 'R', area: 300, capacity: 800, current_storage: 600 }
         ]
+      },
+      {
+        id: 3,
+        name: '副仓库',
+        code: 'WH003',
+        address: '北京市朝阳区 ZZ 路 ZZ 号',
+        type: 'normal',
+        total_area: 800,
+        used_area: 480,
+        usage_rate: 60,
+        manager: '王五',
+        phone: '13700137000',
+        status: 'enabled',
+        created_at: '2024-01-10 10:00:00',
+        zones: []
       }
     ]
-    pagination.total = tableData.value.length
+    pagination.total = warehouseList.value.length
   } catch (error) {
-    ElMessage.error('加载数据失败')
+    console.error('加载仓库列表失败:', error)
+    ElMessage.error('加载仓库列表失败')
   } finally {
     loading.value = false
   }
 }
 
-// 搜索
-const handleSearch = () => {
-  pagination.page = 1
-  loadData()
-}
-
-// 重置
-const handleReset = () => {
+// 重置搜索
+const resetSearch = () => {
   searchForm.name = ''
   searchForm.type = ''
   searchForm.status = ''
-  handleSearch()
-}
-
-// 选择变化
-const handleSelectionChange = (selection: Warehouse[]) => {
-  selectedRows.value = selection
+  loadWarehouses()
 }
 
 // 查看详情
-const handleView = (row: Warehouse) => {
-  currentWarehouse.value = row
-  dialogTitle.value = '仓库详情'
-  dialogVisible.value = true
+const viewDetail = (row: any) => {
+  currentWarehouse.value = { ...row }
+  detailVisible.value = true
 }
 
-// 添加
-const handleAdd = () => {
-  formDialogTitle.value = '添加仓库'
-  Object.assign(formData, {
-    id: 0,
+// 打开添加对话框
+const openAddDialog = () => {
+  isEdit.value = false
+  Object.assign(warehouseForm, {
+    id: null,
     name: '',
     code: '',
-    address: '',
     type: 'normal',
-    totalCapacity: 0,
+    address: '',
+    total_area: 0,
+    manager: '',
+    phone: '',
     status: 'enabled',
     remark: ''
   })
-  formRef.value?.clearValidate()
-  formDialogVisible.value = true
+  formVisible.value = true
 }
 
-// 编辑
-const handleEdit = (row: Warehouse) => {
-  formDialogTitle.value = '编辑仓库'
-  Object.assign(formData, row)
-  formRef.value?.clearValidate()
-  formDialogVisible.value = true
+// 打开编辑对话框
+const openEditDialog = (row: any) => {
+  isEdit.value = true
+  Object.assign(warehouseForm, {
+    id: row.id,
+    name: row.name,
+    code: row.code,
+    type: row.type,
+    address: row.address,
+    total_area: row.total_area,
+    manager: row.manager,
+    phone: row.phone,
+    status: row.status,
+    remark: row.remark || ''
+  })
+  formVisible.value = true
 }
 
 // 提交表单
-const handleSubmit = async () => {
+const submitForm = async () => {
   if (!formRef.value) return
   
   await formRef.value.validate(async (valid) => {
@@ -491,13 +444,13 @@ const handleSubmit = async () => {
     
     submitting.value = true
     try {
-      // TODO: 调用后端 API
+      // 模拟提交
       await new Promise(resolve => setTimeout(resolve, 500))
-      
-      ElMessage.success(formData.id ? '更新成功' : '添加成功')
-      formDialogVisible.value = false
-      loadData()
+      ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
+      formVisible.value = false
+      loadWarehouses()
     } catch (error) {
+      console.error('提交失败:', error)
       ElMessage.error('操作失败')
     } finally {
       submitting.value = false
@@ -505,117 +458,51 @@ const handleSubmit = async () => {
   })
 }
 
-// 切换状态
-const handleToggleStatus = async (row: Warehouse) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要${row.status === 'enabled' ? '禁用' : '启用'}该仓库吗？`,
-      '提示',
-      { type: 'warning' }
-    )
-    
-    // TODO: 调用后端 API
-    row.status = row.status === 'enabled' ? 'disabled' : 'enabled'
-    ElMessage.success('操作成功')
-  } catch {
-    // 取消操作
-  }
-}
-
-// 删除
-const handleDelete = async (row: Warehouse) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该仓库吗？', '警告', { type: 'warning' })
-    
-    // TODO: 调用后端 API
-    const index = tableData.value.findIndex(item => item.id === row.id)
-    if (index !== -1) {
-      tableData.value.splice(index, 1)
-      pagination.total--
+// 删除仓库
+const deleteWarehouse = (row: any) => {
+  ElMessageBox.confirm(
+    `确定要删除仓库"${row.name}"吗？`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-    ElMessage.success('删除成功')
-  } catch {
-    // 取消操作
-  }
-}
-
-// 批量删除
-const handleBatchDelete = async () => {
-  try {
-    await ElMessageBox.confirm(`确定要删除选中的${selectedRows.value.length}个仓库吗？`, '警告', { type: 'warning' })
-    
-    // TODO: 调用后端 API
-    selectedRows.value.forEach(row => {
-      const index = tableData.value.findIndex(item => item.id === row.id)
-      if (index !== -1) {
-        tableData.value.splice(index, 1)
-      }
-    })
-    pagination.total -= selectedRows.value.length
-    selectedRows.value = []
-    ElMessage.success('批量删除成功')
-  } catch {
-    // 取消操作
-  }
-}
-
-// 分页变化
-const handleSizeChange = () => loadData()
-const handlePageChange = () => loadData()
-
-// 分区管理
-const handleManageZones = (row: Warehouse) => {
-  currentWarehouse.value = row
-  zoneList.value = row.zones || []
-  zoneDialogVisible.value = true
-}
-
-// 添加分区
-const handleAddZone = () => {
-  zoneList.value.push({
-    zoneCode: '',
-    zoneName: '',
-    zoneType: '',
-    capacity: 0,
-    usedCapacity: 0
-  })
-}
-
-// 编辑分区
-const handleEditZone = (index: number) => {
-  ElMessage.info('编辑分区功能')
-}
-
-// 删除分区
-const handleDeleteZone = (index: number) => {
-  zoneList.value.splice(index, 1)
+  ).then(async () => {
+    try {
+      // 模拟删除
+      await new Promise(resolve => setTimeout(resolve, 500))
+      ElMessage.success('删除成功')
+      loadWarehouses()
+    } catch (error) {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败')
+    }
+  }).catch(() => {})
 }
 
 onMounted(() => {
-  loadData()
+  loadWarehouses()
 })
 </script>
 
-<style scoped lang="scss">
-.warehouse-list-page {
+<style scoped>
+.warehouse-list {
   padding: 20px;
-  
-  .search-area {
-    margin-bottom: 20px;
-  }
-  
-  .toolbar {
-    margin-bottom: 16px;
-  }
-  
-  .pagination-area {
-    margin-top: 20px;
-    display: flex;
-    justify-content: flex-end;
-  }
-  
-  .zone-toolbar {
-    margin-bottom: 16px;
-  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-form {
+  margin-bottom: 20px;
+}
+
+.pagination {
+  margin-top: 20px;
+  justify-content: flex-end;
 }
 </style>

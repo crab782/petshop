@@ -29,13 +29,19 @@ public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaAppro
     private final OaApprovalNodeMapper approvalNodeMapper;
     private final OaApprovalRecordMapper approvalRecordMapper;
     private final OaReminderMapper reminderMapper;
+    private final CacheUtil cacheUtil;
+    private final CacheLock cacheLock;
 
     public OaApprovalServiceImpl(OaApprovalNodeMapper approvalNodeMapper, 
                                   OaApprovalRecordMapper approvalRecordMapper,
-                                  OaReminderMapper reminderMapper) {
+                                  OaReminderMapper reminderMapper,
+                                  CacheUtil cacheUtil,
+                                  CacheLock cacheLock) {
         this.approvalNodeMapper = approvalNodeMapper;
         this.approvalRecordMapper = approvalRecordMapper;
         this.reminderMapper = reminderMapper;
+        this.cacheUtil = cacheUtil;
+        this.cacheLock = cacheLock;
     }
 
     @Override
@@ -75,6 +81,7 @@ public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaAppro
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "approval", key = "'detail:' + #approvalId")
     public boolean approve(Long approvalId, Long userId, String comment) {
         OaApproval approval = getById(approvalId);
         if (approval == null) {
@@ -246,9 +253,12 @@ public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaAppro
     }
 
     @Override
+    @Cacheable(value = "approval", key = "'detail:' + #approvalId", unless = "#result == null")
     public OaApprovalDTO getApprovalDetail(Long approvalId, Long userId) {
+        log.debug("从数据库加载审批详情：approvalId={}", approvalId);
         OaApproval approval = getById(approvalId);
         if (approval == null) {
+            cacheUtil.setNullCache("approval:detail:" + approvalId, 5, TimeUnit.MINUTES);
             throw new BusinessException("审批不存在");
         }
         

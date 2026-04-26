@@ -1,87 +1,62 @@
 <template>
-  <div class="shelf-list-page">
-    <el-card shadow="never">
+  <div class="shelf-list">
+    <el-card class="box-card">
+      <template #header>
+        <div class="card-header">
+          <span>货架管理</span>
+          <el-button type="primary" @click="openAddDialog">
+            <el-icon><Plus /></el-icon>
+            添加货架
+          </el-button>
+        </div>
+      </template>
+
       <!-- 搜索和筛选 -->
-      <div class="search-area">
-        <el-form :model="searchForm" inline>
-          <el-form-item label="货架编号">
-            <el-input
-              v-model="searchForm.shelfCode"
-              placeholder="请输入货架编号"
-              clearable
-              style="width: 180px"
-            />
-          </el-form-item>
-          <el-form-item label="所属仓库">
-            <el-select
-              v-model="searchForm.warehouseId"
-              placeholder="请选择仓库"
-              clearable
-              style="width: 150px"
-            >
-              <el-option label="一号仓库" :value="1" />
-              <el-option label="二号仓库" :value="2" />
-              <el-option label="三号仓库" :value="3" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select
-              v-model="searchForm.status"
-              placeholder="请选择状态"
-              clearable
-              style="width: 120px"
-            >
-              <el-option label="空闲" value="idle" />
-              <el-option label="使用中" value="in_use" />
-              <el-option label="维修中" value="maintenance" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <el-icon><Refresh /></el-icon>
-              重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
+      <el-form :inline="true" :model="searchForm" class="search-form">
+        <el-form-item label="货架编号">
+          <el-input 
+            v-model="searchForm.code" 
+            placeholder="请输入货架编号"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item label="仓库">
+          <el-select v-model="searchForm.warehouse_id" placeholder="请选择仓库" clearable>
+            <el-option label="主仓库" :value="1" />
+            <el-option label="冷链仓库" :value="2" />
+            <el-option label="副仓库" :value="3" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+            <el-option label="空闲" value="idle" />
+            <el-option label="使用中" value="in_use" />
+            <el-option label="维修中" value="maintenance" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="loadShelves">查询</el-button>
+          <el-button @click="resetSearch">重置</el-button>
+        </el-form-item>
+      </el-form>
 
-      <!-- 操作按钮 -->
-      <div class="toolbar">
-        <el-button type="primary" @click="handleAdd">
-          <el-icon><Plus /></el-icon>
-          添加货架
-        </el-button>
-        <el-button @click="handleBatchUpdateStatus" :disabled="selectedRows.length === 0">
-          <el-icon><Setting /></el-icon>
-          批量设置状态
-        </el-button>
-      </div>
-
-      <!-- 货架列表表格 -->
-      <el-table
-        :data="tableData"
+      <!-- 货架列表 -->
+      <el-table 
+        :data="shelfList" 
+        stripe 
+        style="width: 100%"
         v-loading="loading"
-        @selection-change="handleSelectionChange"
-        border
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="shelfCode" label="货架编号" width="120" />
-        <el-table-column prop="warehouseName" label="所属仓库" width="120" />
-        <el-table-column prop="zoneName" label="所在区域" width="100" />
-        <el-table-column prop="levels" label="层数" width="80" align="center" />
-        <el-table-column prop="capacity" label="容量 (件)" width="100" align="right" />
-        <el-table-column prop="usedCapacity" label="已用容量 (件)" width="100" align="right" />
-        <el-table-column prop="usageRate" label="使用率" width="100" align="right">
+        <el-table-column prop="code" label="货架编号" width="150" />
+        <el-table-column prop="warehouse_name" label="仓库" width="150" />
+        <el-table-column prop="layers" label="层数" width="100" />
+        <el-table-column prop="capacity" label="容量" width="100" />
+        <el-table-column prop="current_storage" label="当前存放" width="100" />
+        <el-table-column prop="utilization" label="利用率" width="120">
           <template #default="{ row }">
-            <el-progress
-              :percentage="row.usageRate"
-              :status="row.usageRate > 90 ? 'exception' : (row.usageRate > 70 ? 'warning' : undefined)"
-              :stroke-width="18"
+            <el-progress 
+              :percentage="row.utilization" 
+              :color="getProgressColor(row.utilization)"
             />
           </template>
         </el-table-column>
@@ -92,164 +67,131 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="loadBearing" label="承重 (kg)" width="100" align="right" />
-        <el-table-column label="操作" width="220" fixed="right">
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleView(row)">详情</el-button>
-            <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button
-              link
-              :type="row.status === 'in_use' ? 'warning' : 'success'"
-              @click="handleToggleStatus(row)"
+            <el-button type="primary" size="small" @click="viewDetail(row)">
+              详情
+            </el-button>
+            <el-button type="primary" size="small" @click="openEditDialog(row)">
+              编辑
+            </el-button>
+            <el-button 
+              type="danger" 
+              size="small" 
+              @click="deleteShelf(row)"
             >
-              {{ row.status === 'in_use' ? '设为空闲' : '设为使用中' }}
+              删除
             </el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 分页 -->
-      <div class="pagination-area">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
+      <el-pagination
+        v-model:current-page="pagination.page"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="pagination.total"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="loadShelves"
+        @current-change="loadShelves"
+        class="pagination"
+      />
     </el-card>
 
     <!-- 货架详情对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      title="货架详情"
-      width="800px"
+    <el-dialog 
+      v-model="detailVisible" 
+      title="货架详情" 
+      width="900px"
       destroy-on-close
     >
-      <el-descriptions :column="2" border v-if="currentShelf">
-        <el-descriptions-item label="货架 ID">{{ currentShelf.id }}</el-descriptions-item>
-        <el-descriptions-item label="货架编号">{{ currentShelf.shelfCode }}</el-descriptions-item>
-        <el-descriptions-item label="所属仓库" :span="2">{{ currentShelf.warehouseName }}</el-descriptions-item>
-        <el-descriptions-item label="所在区域">{{ currentShelf.zoneName }}</el-descriptions-item>
-        <el-descriptions-item label="货架类型">{{ currentShelf.shelfType || '标准货架' }}</el-descriptions-item>
-        <el-descriptions-item label="层数">{{ currentShelf.levels }} 层</el-descriptions-item>
-        <el-descriptions-item label="容量">{{ currentShelf.capacity }} 件</el-descriptions-item>
-        <el-descriptions-item label="已用容量">{{ currentShelf.usedCapacity }} 件</el-descriptions-item>
-        <el-descriptions-item label="使用率">{{ currentShelf.usageRate }}%</el-descriptions-item>
-        <el-descriptions-item label="承重">{{ currentShelf.loadBearing }} kg</el-descriptions-item>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="货架编号">{{ currentShelf.code }}</el-descriptions-item>
+        <el-descriptions-item label="仓库">{{ currentShelf.warehouse_name }}</el-descriptions-item>
+        <el-descriptions-item label="层数">{{ currentShelf.layers }}</el-descriptions-item>
+        <el-descriptions-item label="容量">{{ currentShelf.capacity }}</el-descriptions-item>
+        <el-descriptions-item label="当前存放">{{ currentShelf.current_storage }}</el-descriptions-item>
+        <el-descriptions-item label="利用率">{{ currentShelf.utilization }}%</el-descriptions-item>
         <el-descriptions-item label="状态">
           <el-tag :type="getStatusTag(currentShelf.status)">
             {{ getStatusLabel(currentShelf.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentShelf.createdAt }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentShelf.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="负责人">{{ currentShelf.manager }}</el-descriptions-item>
       </el-descriptions>
 
-      <!-- 层信息 -->
-      <el-divider>货架分层信息</el-divider>
-      <el-table :data="currentShelf?.layers || []" border size="small">
-        <el-table-column prop="layerNum" label="层号" width="80" align="center" />
-        <el-table-column prop="layerName" label="层名称" width="120" />
-        <el-table-column prop="capacity" label="容量" width="100" align="right" />
-        <el-table-column prop="usedCapacity" label="已用容量" width="100" align="right" />
-        <el-table-column prop="maxWeight" label="最大承重 (kg)" width="120" align="right" />
-        <el-table-column prop="status" label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag size="small" :type="row.status === 'idle' ? 'success' : 'info'">
-              {{ row.status === 'idle' ? '空闲' : '使用中' }}
-            </el-tag>
-          </template>
-        </el-table-column>
+      <el-divider>存放商品列表</el-divider>
+      <el-table :data="currentShelf.products" stripe>
+        <el-table-column prop="product_name" label="商品名称" />
+        <el-table-column prop="product_code" label="商品编码" />
+        <el-table-column prop="layer" label="层数" width="100" />
+        <el-table-column prop="quantity" label="数量" width="100" />
+        <el-table-column prop="unit" label="单位" width="80" />
+        <el-table-column prop="storage_date" label="入库时间" width="180" />
       </el-table>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-      </template>
     </el-dialog>
 
     <!-- 添加/编辑货架对话框 -->
-    <el-dialog
-      v-model="formDialogVisible"
-      :title="formDialogTitle"
-      width="700px"
+    <el-dialog 
+      v-model="formVisible" 
+      :title="isEdit ? '编辑货架' : '添加货架'" 
+      width="600px"
       destroy-on-close
     >
-      <el-form
+      <el-form 
         ref="formRef"
-        :model="formData"
+        :model="shelfForm" 
         :rules="formRules"
         label-width="100px"
       >
-        <el-form-item label="货架编号" prop="shelfCode">
-          <el-input v-model="formData.shelfCode" placeholder="请输入货架编号" />
+        <el-form-item label="货架编号" prop="code">
+          <el-input v-model="shelfForm.code" placeholder="请输入货架编号" />
         </el-form-item>
-        <el-form-item label="所属仓库" prop="warehouseId">
-          <el-select v-model="formData.warehouseId" placeholder="请选择仓库" style="width: 100%">
-            <el-option label="一号仓库" :value="1" />
-            <el-option label="二号仓库" :value="2" />
-            <el-option label="三号仓库" :value="3" />
+        <el-form-item label="所属仓库" prop="warehouse_id">
+          <el-select v-model="shelfForm.warehouse_id" placeholder="请选择仓库" style="width: 100%">
+            <el-option label="主仓库" :value="1" />
+            <el-option label="冷链仓库" :value="2" />
+            <el-option label="副仓库" :value="3" />
           </el-select>
         </el-form-item>
-        <el-form-item label="所在区域" prop="zoneName">
-          <el-input v-model="formData.zoneName" placeholder="请输入所在区域" />
-        </el-form-item>
-        <el-form-item label="货架类型" prop="shelfType">
-          <el-select v-model="formData.shelfType" placeholder="请选择货架类型" style="width: 100%">
-            <el-option label="标准货架" value="standard" />
-            <el-option label="重型货架" value="heavy" />
-            <el-option label="轻型货架" value="light" />
-            <el-option label="流利式货架" value="flow" />
-            <el-option label="阁楼式货架" value="mezzanine" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="层数" prop="levels">
-          <el-input-number
-            v-model="formData.levels"
-            :min="1"
+        <el-form-item label="层数" prop="layers">
+          <el-input-number 
+            v-model="shelfForm.layers" 
+            :min="1" 
             :max="10"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="总容量" prop="capacity">
-          <el-input-number
-            v-model="formData.capacity"
+        <el-form-item label="容量" prop="capacity">
+          <el-input-number 
+            v-model="shelfForm.capacity" 
             :min="0"
-            :step="50"
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="承重 (kg)" prop="loadBearing">
-          <el-input-number
-            v-model="formData.loadBearing"
-            :min="0"
-            :step="100"
-            style="width: 100%"
-          />
+        <el-form-item label="负责人" prop="manager">
+          <el-input v-model="shelfForm.manager" placeholder="请输入负责人姓名" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="idle">空闲</el-radio>
-            <el-radio label="in_use">使用中</el-radio>
-            <el-radio label="maintenance">维修中</el-radio>
-          </el-radio-group>
+          <el-select v-model="shelfForm.status" placeholder="请选择状态" style="width: 100%">
+            <el-option label="空闲" value="idle" />
+            <el-option label="使用中" value="in_use" />
+            <el-option label="维修中" value="maintenance" />
+          </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
+          <el-input 
+            v-model="shelfForm.remark" 
+            type="textarea" 
             :rows="3"
             placeholder="请输入备注信息"
           />
         </el-form-item>
       </el-form>
-
       <template #footer>
-        <el-button @click="formDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">
+        <el-button @click="formVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm" :loading="submitting">
           确定
         </el-button>
       </template>
@@ -260,48 +202,15 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Setting } from '@element-plus/icons-vue'
+import { Plus } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules } from 'element-plus'
-
-// 类型定义
-interface Shelf {
-  id: number
-  shelfCode: string
-  warehouseId: number
-  warehouseName: string
-  zoneName: string
-  shelfType?: string
-  levels: number
-  capacity: number
-  usedCapacity: number
-  usageRate: number
-  loadBearing: number
-  status: string
-  createdAt?: string
-  remark?: string
-  layers?: Layer[]
-}
-
-interface Layer {
-  layerNum: number
-  layerName: string
-  capacity: number
-  usedCapacity: number
-  maxWeight: number
-  status: string
-}
 
 // 搜索表单
 const searchForm = reactive({
-  shelfCode: '',
-  warehouseId: null as number | null,
+  code: '',
+  warehouse_id: null as number | null,
   status: ''
 })
-
-// 表格数据
-const tableData = ref<Shelf[]>([])
-const loading = ref(false)
-const selectedRows = ref<Shelf[]>([])
 
 // 分页
 const pagination = reactive({
@@ -310,183 +219,213 @@ const pagination = reactive({
   total: 0
 })
 
-// 对话框
-const dialogVisible = ref(false)
-const formDialogVisible = ref(false)
-const formDialogTitle = ref('添加货架')
-const currentShelf = ref<Shelf | null>(null)
+// 货架列表
+const shelfList = ref<any[]>([])
+const loading = ref(false)
 
-// 表单
+// 详情对话框
+const detailVisible = ref(false)
+const currentShelf = ref<any>({})
+
+// 表单对话框
+const formVisible = ref(false)
+const isEdit = ref(false)
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
-const formData = reactive<Shelf>({
-  id: 0,
-  shelfCode: '',
-  warehouseId: 1,
-  warehouseName: '',
-  zoneName: '',
-  shelfType: 'standard',
-  levels: 5,
-  capacity: 0,
-  usedCapacity: 0,
-  usageRate: 0,
-  loadBearing: 1000,
+
+// 表单数据
+const shelfForm = reactive({
+  id: null,
+  code: '',
+  warehouse_id: null as number | null,
+  layers: 3,
+  capacity: 100,
+  manager: '',
   status: 'idle',
   remark: ''
 })
 
+// 表单验证规则
 const formRules: FormRules = {
-  shelfCode: [{ required: true, message: '请输入货架编号', trigger: 'blur' }],
-  warehouseId: [{ required: true, message: '请选择所属仓库', trigger: 'change' }],
-  zoneName: [{ required: true, message: '请输入所在区域', trigger: 'blur' }],
-  levels: [{ required: true, message: '请输入层数', trigger: 'blur' }],
-  capacity: [{ required: true, message: '请输入容量', trigger: 'blur' }]
+  code: [
+    { required: true, message: '请输入货架编号', trigger: 'blur' }
+  ],
+  warehouse_id: [
+    { required: true, message: '请选择所属仓库', trigger: 'change' }
+  ],
+  layers: [
+    { required: true, message: '请输入层数', trigger: 'blur' }
+  ],
+  capacity: [
+    { required: true, message: '请输入容量', trigger: 'blur' }
+  ],
+  manager: [
+    { required: true, message: '请输入负责人', trigger: 'blur' }
+  ],
+  status: [
+    { required: true, message: '请选择状态', trigger: 'change' }
+  ]
 }
 
-// 状态标签映射
+// 获取状态标签
+const getStatusLabel = (status: string) => {
+  const statusMap: Record<string, string> = {
+    idle: '空闲',
+    in_use: '使用中',
+    maintenance: '维修中'
+  }
+  return statusMap[status] || status
+}
+
 const getStatusTag = (status: string) => {
-  const tagMap: Record<string, any> = {
+  const tagMap: Record<string, string> = {
     idle: 'success',
-    in_use: '',
+    in_use: 'primary',
     maintenance: 'warning'
   }
   return tagMap[status] || ''
 }
 
-// 状态标签文本
-const getStatusLabel = (status: string) => {
-  const labelMap: Record<string, string> = {
-    idle: '空闲',
-    in_use: '使用中',
-    maintenance: '维修中'
-  }
-  return labelMap[status] || status
+// 获取进度条颜色
+const getProgressColor = (percentage: number) => {
+  if (percentage < 60) return '#67c23a'
+  if (percentage < 80) return '#e6a23c'
+  return '#f56c6c'
 }
 
-// 加载数据
-const loadData = async () => {
+// 加载货架列表
+const loadShelves = async () => {
   loading.value = true
   try {
-    // TODO: 调用后端 API
     // 模拟数据
-    tableData.value = [
+    shelfList.value = [
       {
         id: 1,
-        shelfCode: 'SH-001',
-        warehouseId: 1,
-        warehouseName: '一号仓库',
-        zoneName: 'A 区',
-        shelfType: 'standard',
-        levels: 5,
-        capacity: 500,
-        usedCapacity: 380,
-        usageRate: 76,
-        loadBearing: 2000,
+        code: 'SH-A-001',
+        warehouse_id: 1,
+        warehouse_name: '主仓库',
+        layers: 4,
+        capacity: 200,
+        current_storage: 150,
+        utilization: 75,
         status: 'in_use',
-        createdAt: '2024-01-15',
-        remark: '标准货架',
-        layers: [
-          { layerNum: 1, layerName: '第一层', capacity: 100, usedCapacity: 80, maxWeight: 400, status: 'in_use' },
-          { layerNum: 2, layerName: '第二层', capacity: 100, usedCapacity: 75, maxWeight: 400, status: 'in_use' },
-          { layerNum: 3, layerName: '第三层', capacity: 100, usedCapacity: 90, maxWeight: 400, status: 'in_use' },
-          { layerNum: 4, layerName: '第四层', capacity: 100, usedCapacity: 70, maxWeight: 400, status: 'in_use' },
-          { layerNum: 5, layerName: '第五层', capacity: 100, usedCapacity: 65, maxWeight: 400, status: 'in_use' }
+        manager: '张三',
+        products: [
+          { product_name: '狗粮 10kg', product_code: 'P001', layer: 1, quantity: 50, unit: '袋', storage_date: '2024-01-10' },
+          { product_name: '猫粮 10kg', product_code: 'P002', layer: 2, quantity: 40, unit: '袋', storage_date: '2024-01-11' },
+          { product_name: '宠物零食', product_code: 'P003', layer: 3, quantity: 60, unit: '盒', storage_date: '2024-01-12' }
         ]
       },
       {
         id: 2,
-        shelfCode: 'SH-002',
-        warehouseId: 1,
-        warehouseName: '一号仓库',
-        zoneName: 'A 区',
-        shelfType: 'heavy',
-        levels: 4,
-        capacity: 800,
-        usedCapacity: 200,
-        usageRate: 25,
-        loadBearing: 5000,
-        status: 'idle',
-        createdAt: '2024-01-16',
-        remark: '重型货架'
+        code: 'SH-A-002',
+        warehouse_id: 1,
+        warehouse_name: '主仓库',
+        layers: 4,
+        capacity: 200,
+        current_storage: 120,
+        utilization: 60,
+        status: 'in_use',
+        manager: '李四',
+        products: []
       },
       {
         id: 3,
-        shelfCode: 'SH-003',
-        warehouseId: 2,
-        warehouseName: '二号仓库',
-        zoneName: 'B 区',
-        shelfType: 'light',
-        levels: 6,
-        capacity: 300,
-        usedCapacity: 280,
-        usageRate: 93,
-        loadBearing: 800,
+        code: 'SH-B-001',
+        warehouse_id: 2,
+        warehouse_name: '冷链仓库',
+        layers: 3,
+        capacity: 150,
+        current_storage: 140,
+        utilization: 93,
         status: 'in_use',
-        createdAt: '2024-01-17'
+        manager: '王五',
+        products: []
+      },
+      {
+        id: 4,
+        code: 'SH-C-001',
+        warehouse_id: 3,
+        warehouse_name: '副仓库',
+        layers: 5,
+        capacity: 300,
+        current_storage: 0,
+        utilization: 0,
+        status: 'idle',
+        manager: '赵六',
+        products: []
+      },
+      {
+        id: 5,
+        code: 'SH-A-003',
+        warehouse_id: 1,
+        warehouse_name: '主仓库',
+        layers: 4,
+        capacity: 200,
+        current_storage: 50,
+        utilization: 25,
+        status: 'maintenance',
+        manager: '张三',
+        products: []
       }
     ]
-    pagination.total = tableData.value.length
+    pagination.total = shelfList.value.length
   } catch (error) {
-    ElMessage.error('加载数据失败')
+    console.error('加载货架列表失败:', error)
+    ElMessage.error('加载货架列表失败')
   } finally {
     loading.value = false
   }
 }
 
-// 搜索
-const handleSearch = () => {
-  pagination.page = 1
-  loadData()
-}
-
-// 重置
-const handleReset = () => {
-  searchForm.shelfCode = ''
-  searchForm.warehouseId = null
+// 重置搜索
+const resetSearch = () => {
+  searchForm.code = ''
+  searchForm.warehouse_id = null
   searchForm.status = ''
-  handleSearch()
-}
-
-// 选择变化
-const handleSelectionChange = (selection: Shelf[]) => {
-  selectedRows.value = selection
+  loadShelves()
 }
 
 // 查看详情
-const handleView = (row: Shelf) => {
-  currentShelf.value = row
-  dialogVisible.value = true
+const viewDetail = (row: any) => {
+  currentShelf.value = { ...row }
+  detailVisible.value = true
 }
 
-// 添加
-const handleAdd = () => {
-  formDialogTitle.value = '添加货架'
-  Object.assign(formData, {
-    id: 0,
-    shelfCode: '',
-    warehouseId: 1,
-    zoneName: '',
-    shelfType: 'standard',
-    levels: 5,
-    capacity: 0,
-    loadBearing: 1000,
+// 打开添加对话框
+const openAddDialog = () => {
+  isEdit.value = false
+  Object.assign(shelfForm, {
+    id: null,
+    code: '',
+    warehouse_id: null,
+    layers: 3,
+    capacity: 100,
+    manager: '',
     status: 'idle',
     remark: ''
   })
-  formRef.value?.clearValidate()
-  formDialogVisible.value = true
+  formVisible.value = true
 }
 
-// 编辑
-const handleEdit = (row: Shelf) => {
-  formDialogTitle.value = '编辑货架'
-  Object.assign(formData, row)
-  formRef.value?.clearValidate()
-  formDialogVisible.value = true
+// 打开编辑对话框
+const openEditDialog = (row: any) => {
+  isEdit.value = true
+  Object.assign(shelfForm, {
+    id: row.id,
+    code: row.code,
+    warehouse_id: row.warehouse_id,
+    layers: row.layers,
+    capacity: row.capacity,
+    manager: row.manager,
+    status: row.status,
+    remark: row.remark || ''
+  })
+  formVisible.value = true
 }
 
 // 提交表单
-const handleSubmit = async () => {
+const submitForm = async () => {
   if (!formRef.value) return
   
   await formRef.value.validate(async (valid) => {
@@ -494,13 +433,13 @@ const handleSubmit = async () => {
     
     submitting.value = true
     try {
-      // TODO: 调用后端 API
+      // 模拟提交
       await new Promise(resolve => setTimeout(resolve, 500))
-      
-      ElMessage.success(formData.id ? '更新成功' : '添加成功')
-      formDialogVisible.value = false
-      loadData()
+      ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
+      formVisible.value = false
+      loadShelves()
     } catch (error) {
+      console.error('提交失败:', error)
       ElMessage.error('操作失败')
     } finally {
       submitting.value = false
@@ -508,68 +447,51 @@ const handleSubmit = async () => {
   })
 }
 
-// 切换状态
-const handleToggleStatus = async (row: Shelf) => {
-  try {
-    const newStatus = row.status === 'in_use' ? 'idle' : 'in_use'
-    await ElMessageBox.confirm(
-      `确定要将货架状态改为${getStatusLabel(newStatus)}吗？`,
-      '提示',
-      { type: 'warning' }
-    )
-    
-    // TODO: 调用后端 API
-    row.status = newStatus
-    ElMessage.success('操作成功')
-  } catch {
-    // 取消操作
-  }
+// 删除货架
+const deleteShelf = (row: any) => {
+  ElMessageBox.confirm(
+    `确定要删除货架"${row.code}"吗？`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(async () => {
+    try {
+      // 模拟删除
+      await new Promise(resolve => setTimeout(resolve, 500))
+      ElMessage.success('删除成功')
+      loadShelves()
+    } catch (error) {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败')
+    }
+  }).catch(() => {})
 }
-
-// 批量设置状态
-const handleBatchUpdateStatus = async () => {
-  try {
-    await ElMessageBox.prompt('请选择要设置的状态', '批量设置状态', {
-      inputType: 'select',
-      inputOptions: [
-        { label: '空闲', value: 'idle' },
-        { label: '使用中', value: 'in_use' },
-        { label: '维修中', value: 'maintenance' }
-      ]
-    })
-    
-    // TODO: 调用后端 API
-    ElMessage.success(`已更新${selectedRows.value.length}个货架的状态`)
-  } catch {
-    // 取消操作
-  }
-}
-
-// 分页变化
-const handleSizeChange = () => loadData()
-const handlePageChange = () => loadData()
 
 onMounted(() => {
-  loadData()
+  loadShelves()
 })
 </script>
 
-<style scoped lang="scss">
-.shelf-list-page {
+<style scoped>
+.shelf-list {
   padding: 20px;
-  
-  .search-area {
-    margin-bottom: 20px;
-  }
-  
-  .toolbar {
-    margin-bottom: 16px;
-  }
-  
-  .pagination-area {
-    margin-top: 20px;
-    display: flex;
-    justify-content: flex-end;
-  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-form {
+  margin-bottom: 20px;
+}
+
+.pagination {
+  margin-top: 20px;
+  justify-content: flex-end;
 }
 </style>

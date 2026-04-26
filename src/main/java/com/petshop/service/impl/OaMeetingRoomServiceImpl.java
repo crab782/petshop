@@ -28,14 +28,21 @@ import java.util.List;
 public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, OaMeetingRoom> implements OaMeetingRoomService {
 
     private final OaMeetingMapper meetingMapper;
+    private final CacheUtil cacheUtil;
+    private final CacheLock cacheLock;
 
-    public OaMeetingRoomServiceImpl(OaMeetingMapper meetingMapper) {
+    public OaMeetingRoomServiceImpl(OaMeetingMapper meetingMapper,
+                                     CacheUtil cacheUtil,
+                                     CacheLock cacheLock) {
         this.meetingMapper = meetingMapper;
+        this.cacheUtil = cacheUtil;
+        this.cacheLock = cacheLock;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer createMeetingRoom(MeetingRoomRequest request, Long merchantId, Long userId) {
+    @CacheEvict(value = "meetingRoom", allEntries = true)
+    public boolean createMeetingRoom(MeetingRoomRequest request, Long merchantId, Long userId) {
         OaMeetingRoom room = OaMeetingRoom.builder()
                 .name(request.getName())
                 .location(request.getLocation())
@@ -47,7 +54,7 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
                 .build();
         
         save(room);
-        return room.getId();
+        return room.getId() != null;
     }
 
     @Override
@@ -109,7 +116,9 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
     }
 
     @Override
+    @Cacheable(value = "meetingRoom", key = "'available'", unless = "#result == null")
     public List<MeetingRoomDTO> getAvailableMeetingRooms() {
+        log.debug("从数据库加载可用会议室列表");
         List<OaMeetingRoom> rooms = baseMapper.findAllAvailable();
         return convertToDTOList(rooms);
     }
@@ -125,9 +134,12 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
     }
 
     @Override
+    @Cacheable(value = "meetingRoom", key = "'detail:' + #roomId", unless = "#result == null")
     public MeetingRoomDTO getMeetingRoomDetail(Integer roomId) {
+        log.debug("从数据库加载会议室详情：roomId={}", roomId);
         OaMeetingRoom room = baseMapper.getById(roomId);
         if (room == null) {
+            cacheUtil.setNullCache("meetingRoom:detail:" + roomId, 5, TimeUnit.MINUTES);
             throw new BusinessException("会议室不存在");
         }
         

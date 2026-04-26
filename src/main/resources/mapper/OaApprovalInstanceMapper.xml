@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaApprovalInstanceMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaApprovalInstance">
+        <id column="id" property="id"/>
+        <result column="process_id" property="processId"/>
+        <result column="approval_id" property="approvalId"/>
+        <result column="current_node_id" property="currentNodeId"/>
+        <result column="status" property="status"/>
+        <result column="started_at" property="startedAt"/>
+        <result column="finished_at" property="finishedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, process_id, approval_id, current_node_id, status, 
+        started_at, finished_at, created_at, updated_at
+    </sql>
+
+    <select id="findByApprovalId" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_instance 
+        WHERE approval_id = #{approvalId}
+    </select>
+
+    <select id="findByProcessId" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_instance 
+        WHERE process_id = #{processId} 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findPendingInstances" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_instance 
+        WHERE status = 'processing' 
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findCompletedByUser" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_instance 
+        WHERE status = 'completed' AND approval_id IN (
+            SELECT approval_id FROM oa_approval_node 
+            WHERE node_approver = #{userId}
+        )
+        ORDER BY finished_at DESC
+    </select>
+
+</mapper>

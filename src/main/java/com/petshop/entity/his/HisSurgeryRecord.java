@@ -5,13 +5,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * HIS 手术记录实体类
- * 用于记录手术的详细过程和信息
+ * 用于记录手术的详细过程和结果
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -25,22 +23,22 @@ public class HisSurgeryRecord {
     private Long id;
 
     /**
-     * 手术记录编号
-     */
-    @TableField("record_number")
-    private String recordNumber;
-
-    /**
-     * 手术预约 ID（关联）
-     */
-    @TableField("surgery_appointment_id")
-    private Long surgeryAppointmentId;
-
-    /**
      * 商家 ID（医院/诊所 ID）
      */
     @TableField("merchant_id")
     private Long merchantId;
+
+    /**
+     * 手术预约 ID
+     */
+    @TableField("appointment_id")
+    private Long appointmentId;
+
+    /**
+     * 病历 ID
+     */
+    @TableField("medical_record_id")
+    private Long medicalRecordId;
 
     /**
      * 宠物 ID
@@ -55,52 +53,52 @@ public class HisSurgeryRecord {
     private String petName;
 
     /**
-     * 宠物类型
-     */
-    @TableField("pet_type")
-    private String petType;
-
-    /**
-     * 宠物品种
-     */
-    @TableField("pet_breed")
-    private String petBreed;
-
-    /**
-     * 宠物年龄（岁）
-     */
-    @TableField("pet_age")
-    private Integer petAge;
-
-    /**
-     * 宠物体重（kg）
-     */
-    @TableField("pet_weight")
-    private BigDecimal petWeight;
-
-    /**
-     * 宠物性别（male-公，female-母）
-     */
-    @TableField("pet_gender")
-    private String petGender;
-
-    /**
-     * 主人 ID
+     * 宠物主人 ID
      */
     @TableField("owner_id")
     private Long ownerId;
 
     /**
-     * 主人姓名
+     * 宠物主人姓名
      */
     @TableField("owner_name")
     private String ownerName;
 
     /**
-     * 主人联系电话
+     * 主刀医生 ID
      */
-    @TableField("owner_phone")
-    private String ownerPhone;
+    @TableField("surgeon_id")
+    private Long surgeonId;
+
+    /**
+     * 主刀医生姓名
+     */
+    @TableField("surgeon_name")
+    private String surgeonName;
+
+    /**
+     * 助手医生 ID
+     */
+    @TableField("assistant_doctor_id")
+    private Long assistantDoctorId;
+
+    /**
+     * 助手医生姓名
+     */
+    @TableField("assistant_doctor_name")
+    private String assistantDoctorName;
+
+    /**
+     * 麻醉师 ID
+     */
+    @TableField("anesthesiologist_id")
+    private Long anesthesiologistId;
+
+    /**
+     * 麻醉师姓名
+     */
+    @TableField("anesthesiologist_name")
+    private String anesthesiologistName;
 
     /**
      * 手术室 ID
@@ -115,178 +113,136 @@ public class HisSurgeryRecord {
     private String surgeryRoomName;
 
     /**
-     * 手术日期
+     * 手术项目 ID
      */
-    @TableField("surgery_date")
-    private LocalDate surgeryDate;
+    @TableField("service_id")
+    private Long serviceId;
 
     /**
-     * 麻醉开始时间
+     * 手术项目名称
      */
-    @TableField("anesthesia_start_time")
-    private LocalTime anesthesiaStartTime;
+    @TableField("service_name")
+    private String serviceName;
 
     /**
-     * 手术开始时间
+     * 手术类型
      */
-    @TableField("surgery_start_time")
-    private LocalTime surgeryStartTime;
+    @TableField("surgery_type")
+    private String surgeryType;
 
     /**
-     * 手术结束时间
+     * 手术级别
      */
-    @TableField("surgery_end_time")
-    private LocalTime surgeryEndTime;
+    @TableField("surgery_level")
+    private String surgeryLevel;
 
     /**
-     * 麻醉结束时间
-     */
-    @TableField("anesthesia_end_time")
-    private LocalTime anesthesiaEndTime;
-
-    /**
-     * 麻醉方式（general-全身麻醉，local-局部麻醉，regional-区域麻醉）
+     * 麻醉方式
      */
     @TableField("anesthesia_method")
     private String anesthesiaMethod;
 
     /**
-     * 麻醉药物及剂量
+     * 手术开始时间
      */
-    @TableField("anesthesia_drugs")
-    private String anesthesiaDrugs;
+    @TableField("start_time")
+    private LocalDateTime startTime;
 
     /**
-     * 麻醉医师
+     * 手术结束时间
      */
-    @TableField("anesthesiologist")
-    private String anesthesiologist;
+    @TableField("end_time")
+    private LocalDateTime endTime;
 
     /**
-     * 手术名称
+     * 手术时长（分钟）
      */
-    @TableField("surgery_name")
-    private String surgeryName;
+    @TableField("duration")
+    private Integer duration;
 
     /**
-     * 手术医师
+     * 术前诊断
      */
-    @TableField("surgeon")
-    private String surgeon;
-
-    /**
-     * 助手医师
-     */
-    @TableField("assistant_surgeon")
-    private String assistantSurgeon;
-
-    /**
-     * 器械护士
-     */
-    @TableField("instrument_nurse")
-    private String instrumentNurse;
-
-    /**
-     * 巡回护士
-     */
-    @TableField("circulating_nurse")
-    private String circulatingNurse;
-
-    /**
-     * 手术体位
-     */
-    @TableField("surgical_position")
-    private String surgicalPosition;
-
-    /**
-     * 手术切口
-     */
-    @TableField("surgical_incision")
-    private String surgicalIncision;
-
-    /**
-     * 手术步骤详细描述
-     */
-    @TableField("surgical_procedure")
-    private String surgicalProcedure;
-
-    /**
-     * 术中发现
-     */
-    @TableField("intraoperative_findings")
-    private String intraoperativeFindings;
-
-    /**
-     * 手术出血量（ml）
-     */
-    @TableField("blood_loss")
-    private Integer bloodLoss;
-
-    /**
-     * 输血量（ml）
-     */
-    @TableField("blood_transfusion")
-    private Integer bloodTransfusion;
-
-    /**
-     * 输液量（ml）
-     */
-    @TableField("infusion_volume")
-    private Integer infusionVolume;
-
-    /**
-     * 尿量（ml）
-     */
-    @TableField("urine_output")
-    private Integer urineOutput;
-
-    /**
-     * 植入物信息
-     */
-    @TableField("implants")
-    private String implants;
-
-    /**
-     * 引流管信息
-     */
-    @TableField("drainage_tube")
-    private String drainageTube;
-
-    /**
-     * 缝合方式
-     */
-    @TableField("suture_method")
-    private String sutureMethod;
-
-    /**
-     * 敷料覆盖
-     */
-    @TableField("dressing")
-    private String dressing;
-
-    /**
-     * 标本送检
-     */
-    @TableField("specimen")
-    private String specimen;
-
-    /**
-     * 术中用药
-     */
-    @TableField("intraoperative_medications")
-    private String intraoperativeMedications;
-
-    /**
-     * 术中特殊情况及处理
-     */
-    @TableField("intraoperative_complications")
-    private String intraoperativeComplications;
+    @TableField("preoperative_diagnosis")
+    private String preoperativeDiagnosis;
 
     /**
      * 术后诊断
      */
     @TableField("postoperative_diagnosis")
     private String postoperativeDiagnosis;
+
+    /**
+     * 手术过程描述
+     */
+    @TableField("surgery_process")
+    private String surgeryProcess;
+
+    /**
+     * 手术发现
+     */
+    @TableField("surgery_findings")
+    private String surgeryFindings;
+
+    /**
+     * 手术处理方式
+     */
+    @TableField("treatment_method")
+    private String treatmentMethod;
+
+    /**
+     * 使用器械
+     */
+    @TableField("instruments_used")
+    private String instrumentsUsed;
+
+    /**
+     * 使用药品
+     */
+    @TableField("drugs_used")
+    private String drugsUsed;
+
+    /**
+     * 出血量（ml）
+     */
+    @TableField("blood_loss")
+    private BigDecimal bloodLoss;
+
+    /**
+     * 输液量（ml）
+     */
+    @TableField("infusion_volume")
+    private BigDecimal infusionVolume;
+
+    /**
+     * 输血情况
+     */
+    @TableField("blood_transfusion")
+    private String bloodTransfusion;
+
+    /**
+     * 麻醉效果
+     */
+    @TableField("anesthesia_effect")
+    private String anesthesiaEffect;
+
+    /**
+     * 术中并发症
+     */
+    @TableField("intraoperative_complications")
+    private String intraoperativeComplications;
+
+    /**
+     * 并发症处理
+     */
+    @TableField("complications_treatment")
+    private String complicationsTreatment;
+
+    /**
+     * 手术结果（success-成功，partial_success-部分成功，failure-失败）
+     */
+    @TableField("surgery_result")
+    private String surgeryResult;
 
     /**
      * 术后注意事项
@@ -301,34 +257,16 @@ public class HisSurgeryRecord {
     private String postoperativeAdvice;
 
     /**
-     * 手术级别（level1-一级手术，level2-二级手术，level3-三级手术，level4-四级手术）
+     * 手术图片（JSON 数组）
      */
-    @TableField("surgery_level")
-    private String surgeryLevel;
+    @TableField("surgery_images")
+    private String surgeryImages;
 
     /**
-     * 切口类型（clean-清洁切口，clean_contaminated-清洁污染切口，contaminated-污染切口，dirty-感染切口）
+     * 病理送检情况
      */
-    @TableField("incision_type")
-    private String incisionType;
-
-    /**
-     * 手术状态（completed-已完成，interrupted-中断）
-     */
-    @TableField("status")
-    private String status = "completed";
-
-    /**
-     * 手术记录状态（draft-草稿，completed-已完成，signed-已签字，archived-已归档）
-     */
-    @TableField("record_status")
-    private String recordStatus = "draft";
-
-    /**
-     * 手术医师签名时间
-     */
-    @TableField("surgeon_signed_at")
-    private LocalDateTime surgeonSignedAt;
+    @TableField("pathology_submission")
+    private String pathologySubmission;
 
     /**
      * 记录人 ID
@@ -339,74 +277,38 @@ public class HisSurgeryRecord {
     /**
      * 记录人姓名
      */
-    @TableField("recorder_name")
-    private String recorderName;
+    @TableField("recorded_by_name")
+    private String recordedByName;
 
     /**
      * 记录时间
      */
-    @TableField("recorded_at")
-    private LocalDateTime recordedAt;
+    @TableField("recorded_time")
+    private LocalDateTime recordedTime;
 
     /**
-     * 审核人 ID
+     * 审核医生 ID
      */
     @TableField("reviewed_by")
     private Long reviewedBy;
 
     /**
-     * 审核人姓名
+     * 审核医生姓名
      */
-    @TableField("reviewer_name")
-    private String reviewerName;
+    @TableField("reviewed_by_name")
+    private String reviewedByName;
 
     /**
      * 审核时间
      */
-    @TableField("reviewed_at")
-    private LocalDateTime reviewedAt;
+    @TableField("reviewed_time")
+    private LocalDateTime reviewedTime;
 
     /**
-     * 审核意见
+     * 审核状态（pending-待审核，approved-已通过，rejected-已拒绝）
      */
-    @TableField("review_comments")
-    private String reviewComments;
-
-    /**
-     * 手术费用
-     */
-    @TableField("surgery_cost")
-    private BigDecimal surgeryCost;
-
-    /**
-     * 麻醉费用
-     */
-    @TableField("anesthesia_cost")
-    private BigDecimal anesthesiaCost;
-
-    /**
-     * 材料费用
-     */
-    @TableField("material_cost")
-    private BigDecimal materialCost;
-
-    /**
-     * 药品费用
-     */
-    @TableField("medicine_cost")
-    private BigDecimal medicineCost;
-
-    /**
-     * 总费用
-     */
-    @TableField("total_cost")
-    private BigDecimal totalCost;
-
-    /**
-     * 备注
-     */
-    @TableField("remark")
-    private String remark;
+    @TableField("review_status")
+    private String reviewStatus = "pending";
 
     /**
      * 创建时间
@@ -419,18 +321,6 @@ public class HisSurgeryRecord {
      */
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
-
-    /**
-     * 创建人 ID
-     */
-    @TableField("created_by")
-    private Long createdBy;
-
-    /**
-     * 更新人 ID
-     */
-    @TableField("updated_by")
-    private Long updatedBy;
 
     /**
      * 是否删除

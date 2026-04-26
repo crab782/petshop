@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaMeetingRoomMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaMeetingRoom">
+        <id column="id" property="id"/>
+        <result column="room_no" property="roomNo"/>
+        <result column="room_name" property="roomName"/>
+        <result column="location" property="location"/>
+        <result column="capacity" property="capacity"/>
+        <result column="facilities" property="facilities"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, room_no, room_name, location, capacity, facilities, 
+        description, status, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting_room 
+        ORDER BY room_name ASC
+    </select>
+
+    <select id="findAvailableRooms" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting_room 
+        WHERE status = 'available' 
+        AND id NOT IN (
+            SELECT room_id FROM oa_meeting 
+            WHERE status != 'cancelled'
+            AND ((start_time BETWEEN #{startTime} AND #{endTime}) 
+            OR (end_time BETWEEN #{startTime} AND #{endTime})
+            OR (start_time <![CDATA[<]]> #{startTime} AND end_time <![CDATA[>]]> #{endTime}))
+        )
+        ORDER BY capacity ASC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting_room 
+        WHERE status = #{status} 
+        ORDER BY room_name ASC
+    </select>
+
+    <select id="findByCapacity" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting_room 
+        WHERE capacity >= #{minCapacity} AND status = 'available' 
+        ORDER BY capacity ASC
+    </select>
+
+</mapper>

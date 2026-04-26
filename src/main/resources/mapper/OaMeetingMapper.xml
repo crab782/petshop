@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaMeetingMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaMeeting">
+        <id column="id" property="id"/>
+        <result column="meeting_no" property="meetingNo"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="room_id" property="roomId"/>
+        <result column="room_name" property="roomName"/>
+        <result column="organizer_id" property="organizerId"/>
+        <result column="organizer_name" property="organizerName"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="participant_ids" property="participantIds"/>
+        <result column="participant_names" property="participantNames"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, meeting_no, title, content, room_id, room_name, organizer_id, 
+        organizer_name, start_time, end_time, participant_ids, participant_names, 
+        status, remark, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="findByOrganizer" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        WHERE organizer_id = #{organizerId} 
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="findByParticipant" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        WHERE FIND_IN_SET(#{participantId}, participant_ids) 
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        WHERE status = #{status} 
+        ORDER BY start_time DESC
+    </select>
+
+    <select id="findByRoomAndTime" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        WHERE room_id = #{roomId} 
+        AND status != 'cancelled'
+        AND ((start_time BETWEEN #{startTime} AND #{endTime}) 
+        OR (end_time BETWEEN #{startTime} AND #{endTime})
+        OR (start_time <![CDATA[<]]> #{startTime} AND end_time <![CDATA[>]]> #{endTime}))
+    </select>
+
+    <select id="findUpcomingMeetings" resultMap="BaseResultMap">
+        SELECT * FROM oa_meeting 
+        WHERE start_time > NOW() AND status != 'cancelled' 
+        ORDER BY start_time ASC
+    </select>
+
+</mapper>

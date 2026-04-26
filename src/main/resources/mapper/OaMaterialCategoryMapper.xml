@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaMaterialCategoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaMaterialCategory">
+        <id column="id" property="id"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="level" property="level"/>
+        <result column="sort" property="sort"/>
+        <result column="icon" property="icon"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, category_name, parent_id, level, sort, icon, 
+        description, status, created_at, updated_at
+    </sql>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM oa_material_category 
+        ORDER BY sort ASC, created_at DESC
+    </select>
+
+    <select id="findByParentId" resultMap="BaseResultMap">
+        SELECT * FROM oa_material_category 
+        WHERE parent_id = #{parentId} 
+        ORDER BY sort ASC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM oa_material_category 
+        WHERE status = #{status} 
+        ORDER BY sort ASC
+    </select>
+
+    <select id="countMaterialsByCategory" resultType="int">
+        SELECT COUNT(*) FROM oa_material 
+        WHERE category_id = #{categoryId}
+    </select>
+
+</mapper>

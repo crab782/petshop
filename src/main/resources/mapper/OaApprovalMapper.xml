@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaApprovalMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaApproval">
+        <id column="id" property="id"/>
+        <result column="approval_no" property="approvalNo"/>
+        <result column="type" property="type"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="applicant_name" property="applicantName"/>
+        <result column="department" property="department"/>
+        <result column="reason" property="reason"/>
+        <result column="attachment_urls" property="attachmentUrls"/>
+        <result column="current_node_id" property="currentNodeId"/>
+        <result column="status" property="status"/>
+        <result column="urgency_level" property="urgencyLevel"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="finished_at" property="finishedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, approval_no, type, applicant_id, applicant_name, department, reason, 
+        attachment_urls, current_node_id, status, urgency_level, remark, created_at, 
+        updated_at, finished_at
+    </sql>
+
+    <select id="findPendingForUser" resultMap="BaseResultMap">
+        SELECT DISTINCT a.* FROM oa_approval a
+        JOIN oa_approval_node n ON a.id = n.approval_id
+        WHERE n.node_approver = #{userId} AND n.node_status = 'pending'
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="findByApprover" resultMap="BaseResultMap">
+        SELECT DISTINCT a.* FROM oa_approval a
+        JOIN oa_approval_node n ON a.id = n.approval_id
+        WHERE n.node_approver = #{userId}
+        ORDER BY a.created_at DESC
+    </select>
+
+    <select id="findByCreator" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval 
+        WHERE merchant_id = #{merchantId} AND creator_id = #{userId} 
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

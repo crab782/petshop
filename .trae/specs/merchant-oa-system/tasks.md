@@ -355,7 +355,7 @@
   - `programmatic` TR-15.3: 安全漏洞已修复
 - **Notes**: 使用 Spring Security 和 JWT
 
-## [ ] Task 16: 测试和优化
+## [x] Task 16: 测试和优化
 - **Priority**: P1
 - **Depends On**: All Tasks
 - **Description**:

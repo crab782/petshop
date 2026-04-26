@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.OaApprovalNodeMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.OaApprovalNode">
+        <id column="id" property="id"/>
+        <result column="approval_id" property="approvalId"/>
+        <result column="node_type" property="nodeType"/>
+        <result column="node_name" property="nodeName"/>
+        <result column="node_approver" property="nodeApprover"/>
+        <result column="node_status" property="nodeStatus"/>
+        <result column="node_order" property="nodeOrder"/>
+        <result column="node_remark" property="nodeRemark"/>
+        <result column="handled_at" property="handledAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, approval_id, node_type, node_name, node_approver, node_status, 
+        node_order, node_remark, handled_at, created_at, updated_at
+    </sql>
+
+    <select id="findByApprovalId" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_node 
+        WHERE approval_id = #{approvalId} 
+        ORDER BY node_order ASC
+    </select>
+
+    <select id="findCurrentNode" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_node 
+        WHERE approval_id = #{approvalId} AND node_status = 'pending' 
+        ORDER BY node_order ASC 
+        LIMIT 1
+    </select>
+
+    <select id="findPendingForUser" resultMap="BaseResultMap">
+        SELECT * FROM oa_approval_node 
+        WHERE node_approver = #{userId} AND node_status = 'pending' 
+        ORDER BY created_at DESC
+    </select>
+
+    <update id="approveNode">
+        UPDATE oa_approval_node 
+        SET node_status = 'approved', 
+            handled_at = NOW(), 
+            node_remark = #{remark},
+            updated_at = NOW()
+        WHERE id = #{nodeId}
+    </update>
+
+    <update id="rejectNode">
+        UPDATE oa_approval_node 
+        SET node_status = 'rejected', 
+            handled_at = NOW(), 
+            node_remark = #{remark},
+            updated_at = NOW()
+        WHERE id = #{nodeId}
+    </update>
+
+</mapper>
