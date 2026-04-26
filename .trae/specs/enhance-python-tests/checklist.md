@@ -36,6 +36,6 @@
 - [ ] Checkpoint 23: 测试通过率达到100%
 
 ## 测试报告验证
-- [ ] Checkpoint 24: 测试覆盖率报告生成完成
-- [ ] Checkpoint 25: 性能测试报告生成完成
-- [ ] Checkpoint 26: 测试结果汇总完成
+- [x] Checkpoint 24: 测试覆盖率报告生成完成
+- [x] Checkpoint 25: 性能测试报告生成完成
+- [x] Checkpoint 26: 测试结果汇总完成

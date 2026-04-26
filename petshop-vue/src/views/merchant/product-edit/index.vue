@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Plus, Delete } from '@element-plus/icons-vue'
 import { addProduct, updateProduct, getProductById, type Product } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { useForm } from '@/composables/useForm'
@@ -9,7 +10,6 @@ import { useForm } from '@/composables/useForm'
 const route = useRoute()
 const router = useRouter()
 
-// 从路由参数检测是否为编辑模式
 const productId = computed(() => {
   const id = route.params.id || route.query.id
   return id ? Number(id) : null
@@ -17,7 +17,6 @@ const productId = computed(() => {
 const isEdit = computed(() => !!productId.value)
 const pageTitle = computed(() => isEdit.value ? '编辑商品' : '添加商品')
 
-// 表单初始数据
 const initialFormData = {
   name: '',
   category: '',
@@ -25,10 +24,28 @@ const initialFormData = {
   stock: 0,
   lowStockThreshold: 10,
   image: '',
-  description: ''
+  description: '',
+  type: 'pet_supplies' as 'live_pet' | 'pet_supplies',
+  petBreed: '',
+  petGender: '' as 'male' | 'female' | '',
+  birthDate: '',
+  vaccinationRecords: '',
+  dewormingRecords: '',
+  quarantineCertificate: '',
+  chipNumber: '',
+  parentInfo: '',
+  deliveryMethod: '' as 'logistics' | 'pickup' | '',
+  neutered: false,
+  bloodlineGrade: '',
+  appearanceDescription: '',
+  actualPhotos: [] as string[],
+  shortVideoUrl: '',
+  detailedDescription: '',
+  weight: undefined as number | undefined,
+  coatColor: '',
+  coatPattern: ''
 }
 
-// 使用 useForm 管理表单
 const {
   formData,
   errors,
@@ -38,7 +55,6 @@ const {
   reset
 } = useForm(initialFormData)
 
-// 使用 useAsync 获取商品详情
 const {
   loading: fetchLoading,
   execute: fetchProduct
@@ -47,7 +63,6 @@ const {
   return res
 })
 
-// 分类选项
 const categoryOptions = [
   { label: '狗粮', value: '狗粮' },
   { label: '猫粮', value: '猫粮' },
@@ -58,7 +73,18 @@ const categoryOptions = [
   { label: '其他', value: '其他' }
 ]
 
-// 表单验证规则
+const genderOptions = [
+  { label: '公', value: 'male' },
+  { label: '母', value: 'female' }
+]
+
+const deliveryMethodOptions = [
+  { label: '物流配送', value: 'logistics' },
+  { label: '到店自提', value: 'pickup' }
+]
+
+const isLivePet = computed(() => formData.type === 'live_pet')
+
 const validationRules = {
   name: (value: string) => {
     if (!value || !value.trim()) return '请输入商品名称'
@@ -81,7 +107,6 @@ const validationRules = {
   }
 }
 
-// 加载商品数据
 const loadProductData = async () => {
   if (!productId.value) return
 
@@ -94,7 +119,26 @@ const loadProductData = async () => {
       stock: product.stock || 0,
       lowStockThreshold: product.lowStockThreshold || 10,
       image: product.image || '',
-      description: product.description || ''
+      description: product.description || '',
+      type: product.type || 'pet_supplies',
+      petBreed: product.petBreed || '',
+      petGender: product.petGender || '',
+      birthDate: product.birthDate || '',
+      vaccinationRecords: product.vaccinationRecords || '',
+      dewormingRecords: product.dewormingRecords || '',
+      quarantineCertificate: product.quarantineCertificate || '',
+      chipNumber: product.chipNumber || '',
+      parentInfo: product.parentInfo || '',
+      deliveryMethod: product.deliveryMethod || '',
+      neutered: product.neutered || false,
+      bloodlineGrade: product.bloodlineGrade || '',
+      appearanceDescription: product.appearanceDescription || '',
+      actualPhotos: product.actualPhotos || [],
+      shortVideoUrl: product.shortVideoUrl || '',
+      detailedDescription: product.detailedDescription || '',
+      weight: product.weight,
+      coatColor: product.coatColor || '',
+      coatPattern: product.coatPattern || ''
     })
   } else {
     ElMessage.error('获取商品信息失败')
@@ -102,7 +146,14 @@ const loadProductData = async () => {
   }
 }
 
-// 提交表单
+const addActualPhoto = () => {
+  formData.actualPhotos.push('')
+}
+
+const removeActualPhoto = (index: number) => {
+  formData.actualPhotos.splice(index, 1)
+}
+
 const onSubmit = async (data: typeof formData) => {
   if (!validate(validationRules)) {
     return
@@ -114,11 +165,33 @@ const onSubmit = async (data: typeof formData) => {
       category: data.category,
       price: data.price,
       stock: data.stock,
-      lowStockThreshold: data.lowStockThreshold
+      lowStockThreshold: data.lowStockThreshold,
+      type: data.type
     }
 
     if (data.image) submitData.image = data.image
     if (data.description) submitData.description = data.description
+
+    if (data.type === 'live_pet') {
+      if (data.petBreed) submitData.petBreed = data.petBreed
+      if (data.petGender) submitData.petGender = data.petGender
+      if (data.birthDate) submitData.birthDate = data.birthDate
+      if (data.vaccinationRecords) submitData.vaccinationRecords = data.vaccinationRecords
+      if (data.dewormingRecords) submitData.dewormingRecords = data.dewormingRecords
+      if (data.quarantineCertificate) submitData.quarantineCertificate = data.quarantineCertificate
+      if (data.chipNumber) submitData.chipNumber = data.chipNumber
+      if (data.parentInfo) submitData.parentInfo = data.parentInfo
+      if (data.deliveryMethod) submitData.deliveryMethod = data.deliveryMethod
+      if (data.neutered !== undefined) submitData.neutered = data.neutered
+      if (data.bloodlineGrade) submitData.bloodlineGrade = data.bloodlineGrade
+      if (data.appearanceDescription) submitData.appearanceDescription = data.appearanceDescription
+      if (data.actualPhotos && data.actualPhotos.length > 0) submitData.actualPhotos = data.actualPhotos.filter(url => url)
+      if (data.shortVideoUrl) submitData.shortVideoUrl = data.shortVideoUrl
+      if (data.detailedDescription) submitData.detailedDescription = data.detailedDescription
+      if (data.weight !== undefined) submitData.weight = data.weight
+      if (data.coatColor) submitData.coatColor = data.coatColor
+      if (data.coatPattern) submitData.coatPattern = data.coatPattern
+    }
 
     if (isEdit.value && productId.value) {
       await updateProduct(productId.value, submitData)
@@ -134,12 +207,10 @@ const onSubmit = async (data: typeof formData) => {
   }
 }
 
-// 取消操作
 const handleCancel = () => {
   router.push('/merchant/products')
 }
 
-// 组件挂载时加载数据
 onMounted(() => {
   if (isEdit.value) {
     loadProductData()
@@ -158,9 +229,16 @@ onMounted(() => {
 
       <el-form
         :model="formData"
-        label-width="100px"
+        label-width="120px"
         class="product-form"
       >
+        <el-form-item label="商品类型" required>
+          <el-radio-group v-model="formData.type">
+            <el-radio-button value="live_pet">活体宠物商品</el-radio-button>
+            <el-radio-button value="pet_supplies">宠物周边商品</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+
         <el-form-item label="商品名称" required>
           <el-input
             v-model="formData.name"
@@ -239,6 +317,141 @@ onMounted(() => {
           />
         </el-form-item>
 
+        <template v-if="isLivePet">
+          <el-divider content-position="left">活体宠物信息</el-divider>
+
+          <el-form-item label="宠物品种">
+            <el-input v-model="formData.petBreed" placeholder="请输入宠物品种" />
+          </el-form-item>
+
+          <el-form-item label="性别">
+            <el-select v-model="formData.petGender" placeholder="请选择性别" style="width: 100%">
+              <el-option label="请选择" value="" />
+              <el-option
+                v-for="item in genderOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="出生日期">
+            <el-date-picker
+              v-model="formData.birthDate"
+              type="date"
+              placeholder="请选择出生日期"
+              style="width: 100%"
+              value-format="YYYY-MM-DD"
+            />
+          </el-form-item>
+
+          <el-form-item label="体重(kg)">
+            <el-input-number
+              v-model="formData.weight"
+              :min="0"
+              :precision="2"
+              placeholder="请输入体重"
+              style="width: 100%"
+            />
+          </el-form-item>
+
+          <el-form-item label="毛色">
+            <el-input v-model="formData.coatColor" placeholder="请输入毛色" />
+          </el-form-item>
+
+          <el-form-item label="花纹">
+            <el-input v-model="formData.coatPattern" placeholder="请输入花纹" />
+          </el-form-item>
+
+          <el-form-item label="品相描述">
+            <el-input
+              v-model="formData.appearanceDescription"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入品相描述"
+            />
+          </el-form-item>
+
+          <el-form-item label="血统等级">
+            <el-input v-model="formData.bloodlineGrade" placeholder="请输入血统等级" />
+          </el-form-item>
+
+          <el-form-item label="父母信息">
+            <el-input
+              v-model="formData.parentInfo"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入父母信息"
+            />
+          </el-form-item>
+
+          <el-form-item label="是否绝育">
+            <el-switch v-model="formData.neutered" />
+          </el-form-item>
+
+          <el-form-item label="疫苗记录">
+            <el-input
+              v-model="formData.vaccinationRecords"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入疫苗记录"
+            />
+          </el-form-item>
+
+          <el-form-item label="驱虫记录">
+            <el-input
+              v-model="formData.dewormingRecords"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入驱虫记录"
+            />
+          </el-form-item>
+
+          <el-form-item label="检疫证明">
+            <el-input v-model="formData.quarantineCertificate" placeholder="请输入检疫证明编号或URL" />
+          </el-form-item>
+
+          <el-form-item label="芯片编号">
+            <el-input v-model="formData.chipNumber" placeholder="请输入芯片编号" />
+          </el-form-item>
+
+          <el-form-item label="实拍图">
+            <div class="photo-list">
+              <div v-for="(photo, index) in formData.actualPhotos" :key="index" class="photo-item">
+                <el-input v-model="formData.actualPhotos[index]" placeholder="请输入图片URL" />
+                <el-button type="danger" :icon="Delete" circle @click="removeActualPhoto(index)" />
+              </div>
+              <el-button type="primary" :icon="Plus" @click="addActualPhoto">添加图片</el-button>
+            </div>
+          </el-form-item>
+
+          <el-form-item label="短视频URL">
+            <el-input v-model="formData.shortVideoUrl" placeholder="请输入短视频URL" />
+          </el-form-item>
+
+          <el-form-item label="详细介绍文本">
+            <el-input
+              v-model="formData.detailedDescription"
+              type="textarea"
+              :rows="6"
+              placeholder="请输入详细介绍文本"
+            />
+          </el-form-item>
+
+          <el-form-item label="交付方式">
+            <el-select v-model="formData.deliveryMethod" placeholder="请选择交付方式" style="width: 100%">
+              <el-option label="请选择" value="" />
+              <el-option
+                v-for="item in deliveryMethodOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </template>
+
         <el-form-item>
           <el-button
             type="primary"
@@ -256,7 +469,7 @@ onMounted(() => {
 
 <style scoped>
 .product-edit {
-  max-width: 600px;
+  max-width: 800px;
   margin: 0 auto;
 }
 
@@ -273,7 +486,7 @@ onMounted(() => {
 }
 
 .product-form {
-  max-width: 500px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -296,5 +509,20 @@ onMounted(() => {
 
 .is-error :deep(.el-input__wrapper) {
   box-shadow: 0 0 0 1px #f56c6c inset;
+}
+
+.photo-list {
+  width: 100%;
+}
+
+.photo-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.photo-item .el-input {
+  flex: 1;
 }
 </style>

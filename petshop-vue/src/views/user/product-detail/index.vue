@@ -291,7 +291,108 @@ onMounted(() => {
     <el-card class="detail-tabs">
       <el-tabs v-model="activeTab">
         <el-tab-pane label="商品介绍" name="description">
-          <div class="description-content">
+          <div v-if="product?.type === 'live_pet'" class="live-pet-detail">
+            <el-divider content-position="left">基本信息</el-divider>
+            <div class="info-grid">
+              <div v-if="product.petBreed" class="info-item">
+                <span class="label">品种:</span>
+                <span class="value">{{ product.petBreed }}</span>
+              </div>
+              <div v-if="product.petGender" class="info-item">
+                <span class="label">性别:</span>
+                <span class="value">{{ product.petGender === 'male' ? '公' : '母' }}</span>
+              </div>
+              <div v-if="product.birthDate" class="info-item">
+                <span class="label">出生日期:</span>
+                <span class="value">{{ product.birthDate }}</span>
+              </div>
+              <div v-if="product.weight !== undefined && product.weight !== null" class="info-item">
+                <span class="label">体重:</span>
+                <span class="value">{{ product.weight }} kg</span>
+              </div>
+              <div v-if="product.coatColor" class="info-item">
+                <span class="label">毛色:</span>
+                <span class="value">{{ product.coatColor }}</span>
+              </div>
+              <div v-if="product.coatPattern" class="info-item">
+                <span class="label">花纹:</span>
+                <span class="value">{{ product.coatPattern }}</span>
+              </div>
+            </div>
+
+            <div v-if="product.appearanceDescription" class="detail-section">
+              <el-divider content-position="left">品相描述</el-divider>
+              <p>{{ product.appearanceDescription }}</p>
+            </div>
+
+            <div v-if="product.bloodlineGrade" class="detail-section">
+              <el-divider content-position="left">血统等级</el-divider>
+              <p>{{ product.bloodlineGrade }}</p>
+            </div>
+
+            <div v-if="product.parentInfo" class="detail-section">
+              <el-divider content-position="left">父母信息</el-divider>
+              <p>{{ product.parentInfo }}</p>
+            </div>
+
+            <div class="detail-section">
+              <el-divider content-position="left">健康记录</el-divider>
+              <div v-if="product.vaccinationRecords" class="health-item">
+                <h4>疫苗记录</h4>
+                <p>{{ product.vaccinationRecords }}</p>
+              </div>
+              <div v-if="product.dewormingRecords" class="health-item">
+                <h4>驱虫记录</h4>
+                <p>{{ product.dewormingRecords }}</p>
+              </div>
+              <div v-if="product.quarantineCertificate" class="health-item">
+                <h4>检疫证明</h4>
+                <p>{{ product.quarantineCertificate }}</p>
+              </div>
+              <div v-if="product.chipNumber" class="health-item">
+                <h4>芯片编号</h4>
+                <p>{{ product.chipNumber }}</p>
+              </div>
+              <div v-if="product.neutered !== undefined" class="health-item">
+                <h4>是否绝育</h4>
+                <p>{{ product.neutered ? '已绝育' : '未绝育' }}</p>
+              </div>
+            </div>
+
+            <div v-if="product.actualPhotos && product.actualPhotos.length > 0" class="photo-gallery">
+              <el-divider content-position="left">实拍图片</el-divider>
+              <el-carousel :interval="4000" type="card" height="400px">
+                <el-carousel-item v-for="(photo, index) in product.actualPhotos.filter(p => p)" :key="index">
+                  <el-image
+                    :src="photo"
+                    fit="contain"
+                    style="width: 100%; height: 100%;"
+                    :preview-src-list="product.actualPhotos.filter(p => p)"
+                    :initial-index="index"
+                  />
+                </el-carousel-item>
+              </el-carousel>
+            </div>
+
+            <div v-if="product.shortVideoUrl" class="video-section">
+              <el-divider content-position="left">短视频</el-divider>
+              <div class="video-container">
+                <video :src="product.shortVideoUrl" controls class="video-player" />
+              </div>
+            </div>
+
+            <div v-if="product.detailedDescription" class="detail-section">
+              <el-divider content-position="left">详细介绍</el-divider>
+              <div class="detailed-text">{{ product.detailedDescription }}</div>
+            </div>
+
+            <div v-if="product.deliveryMethod" class="detail-section">
+              <el-divider content-position="left">交付方式</el-divider>
+              <p>{{ product.deliveryMethod === 'logistics' ? '物流配送' : '到店自提' }}</p>
+            </div>
+          </div>
+
+          <div v-else class="description-content">
             <p>{{ product?.description || '暂无商品介绍' }}</p>
           </div>
         </el-tab-pane>

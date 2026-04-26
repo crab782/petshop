@@ -329,6 +329,13 @@ onMounted(() => {
       :empty-text="error ? '加载失败，请重试' : '暂无数据'"
     >
       <el-table-column type="selection" width="55" />
+      <el-table-column label="商品类型" width="110">
+        <template #default="{ row }">
+          <el-tag :type="getProductTypeTagType(row.type)" size="small">
+            {{ getProductTypeLabel(row.type) }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="商品图片" width="100">
         <template #default="{ row }">
           <el-image
