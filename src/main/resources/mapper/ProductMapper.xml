@@ -14,9 +14,6 @@
         <result property="status" column="status"/>
         <result property="lowStockThreshold" column="low_stock_threshold"/>
         <result property="category" column="category"/>
-        <result property="productType" column="product_type"/>
-        <result property="deliveryType" column="delivery_type"/>
-        <result property="livePetInfo" column="live_pet_info"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
         <association property="merchant" javaType="com.petshop.entity.Merchant">
@@ -50,26 +47,6 @@
         FROM product p
         LEFT JOIN merchant m ON p.merchant_id = m.id
         WHERE p.id = #{id}
-    </select>
-
-    <!-- 根据商品类型查询商品列表 -->
-    <select id="selectByProductType" resultMap="ProductWithMerchantMap">
-        SELECT
-            p.*,
-            m.name as merchant_name,
-            m.contact_person as merchant_contact_person,
-            m.phone as merchant_phone,
-            m.email as merchant_email,
-            m.address as merchant_address,
-            m.logo as merchant_logo,
-            m.status as merchant_status
-        FROM product p
-        LEFT JOIN merchant m ON p.merchant_id = m.id
-        WHERE p.product_type = #{productType}
-        <if test="status != null">
-            AND p.status = #{status}
-        </if>
-        ORDER BY p.created_at DESC
     </select>
 
 </mapper>

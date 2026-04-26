@@ -2,42 +2,29 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.petshop.dto.LivePetInfoDTO;
-import com.petshop.dto.ProductDTO;
 import com.petshop.entity.Product;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.service.ProductService;
 import com.petshop.util.RedisLockUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class ProductServiceImpl implements ProductService {
-
-    private static final Logger log = LoggerFactory.getLogger(ProductServiceImpl.class);
 
     @Resource
     private ProductMapper productMapper;
 
     @Resource
     private RedisLockUtil redisLockUtil;
-
-    @Resource
-    private ObjectMapper objectMapper;
 
     @Override
     public Product getProductById(Long id) {
@@ -383,145 +370,5 @@ public class ProductServiceImpl implements ProductService {
         }
         Page<Product> pageResult = productMapper.selectPage(new Page<>(page, pageSize), wrapper);
         return pageResult.getRecords();
-    }
-
-    @Override
-    @Transactional
-    public ProductDTO createProduct(ProductDTO productDTO) {
-        Product product = convertDTOToEntity(productDTO);
-        if (product.getProductType() == null || product.getProductType().isEmpty()) {
-            product.setProductType("pet_supply");
-        }
-        productMapper.insert(product);
-        return convertEntityToDTO(product);
-    }
-
-    @Override
-    @Transactional
-    public ProductDTO updateProduct(Integer id, ProductDTO productDTO) {
-        Product existing = productMapper.selectById(id);
-        if (existing == null) {
-            throw new RuntimeException("商品不存在");
-        }
-        applyDTOToEntity(existing, productDTO);
-        productMapper.updateById(existing);
-        return convertEntityToDTO(existing);
-    }
-
-    @Override
-    public ProductDTO getProductDTOById(Integer id) {
-        Product product = productMapper.selectById(id);
-        if (product == null) {
-            return null;
-        }
-        return convertEntityToDTO(product);
-    }
-
-    @Override
-    public List<ProductDTO> listProductsByType(String productType, Integer merchantId) {
-        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
-        if (productType != null && !productType.isEmpty()) {
-            wrapper.eq(Product::getProductType, productType);
-        }
-        if (merchantId != null) {
-            wrapper.eq(Product::getMerchantId, merchantId);
-        }
-        wrapper.orderByDesc(Product::getCreatedAt);
-        return productMapper.selectList(wrapper).stream()
-                .map(this::convertEntityToDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<ProductDTO> listAllProducts(String productType, String status, String category, String keyword) {
-        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
-        if (productType != null && !productType.isEmpty()) {
-            wrapper.eq(Product::getProductType, productType);
-        }
-        if (status != null && !status.isEmpty()) {
-            wrapper.eq(Product::getStatus, status);
-        }
-        if (category != null && !category.isEmpty()) {
-            wrapper.eq(Product::getCategory, category);
-        }
-        if (StringUtils.hasText(keyword)) {
-            wrapper.and(w -> w.like(Product::getName, keyword).or().like(Product::getDescription, keyword));
-        }
-        wrapper.orderByDesc(Product::getCreatedAt);
-        return productMapper.selectList(wrapper).stream()
-                .map(this::convertEntityToDTO)
-                .collect(Collectors.toList());
-    }
-
-    private Product convertDTOToEntity(ProductDTO dto) {
-        Product product = new Product();
-        applyDTOToEntity(product, dto);
-        return product;
-    }
-
-    private void applyDTOToEntity(Product product, ProductDTO dto) {
-        if (dto.getName() != null) {
-            product.setName(dto.getName());
-        }
-        if (dto.getDescription() != null) {
-            product.setDescription(dto.getDescription());
-        }
-        if (dto.getPrice() != null) {
-            product.setPrice(dto.getPrice());
-        }
-        if (dto.getStock() != null) {
-            product.setStock(dto.getStock());
-        }
-        if (dto.getMerchantId() != null) {
-            product.setMerchantId(dto.getMerchantId());
-        }
-        if (dto.getImage() != null) {
-            product.setImage(dto.getImage());
-        }
-        if (dto.getStatus() != null) {
-            product.setStatus(dto.getStatus());
-        }
-        if (dto.getCategory() != null) {
-            product.setCategory(dto.getCategory());
-        }
-        if (dto.getProductType() != null) {
-            product.setProductType(dto.getProductType());
-        }
-        if (dto.getDeliveryType() != null) {
-            product.setDeliveryType(dto.getDeliveryType());
-        }
-        if (dto.getLivePetInfo() != null) {
-            try {
-                product.setLivePetInfo(objectMapper.writeValueAsString(dto.getLivePetInfo()));
-            } catch (JsonProcessingException e) {
-                log.error("序列化 livePetInfo 失败", e);
-                throw new RuntimeException("序列化活体宠物信息失败", e);
-            }
-        }
-    }
-
-    private ProductDTO convertEntityToDTO(Product product) {
-        ProductDTO dto = ProductDTO.builder()
-                .id(product.getId())
-                .name(product.getName())
-                .description(product.getDescription())
-                .price(product.getPrice())
-                .stock(product.getStock())
-                .merchantId(product.getMerchantId())
-                .image(product.getImage())
-                .status(product.getStatus())
-                .category(product.getCategory())
-                .productType(product.getProductType())
-                .deliveryType(product.getDeliveryType())
-                .build();
-        if (product.getLivePetInfo() != null && !product.getLivePetInfo().isEmpty()) {
-            try {
-                LivePetInfoDTO info = objectMapper.readValue(product.getLivePetInfo(), LivePetInfoDTO.class);
-                dto.setLivePetInfo(info);
-            } catch (JsonProcessingException e) {
-                log.warn("反序列化 livePetInfo 失败, productId={}", product.getId(), e);
-            }
-        }
-        return dto;
     }
 }

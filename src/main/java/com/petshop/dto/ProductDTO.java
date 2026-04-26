@@ -20,7 +20,4 @@ public class ProductDTO {
     private String image;
     private String status;
     private String category;
-    private String productType;
-    private String deliveryType;
-    private LivePetInfoDTO livePetInfo;
 }

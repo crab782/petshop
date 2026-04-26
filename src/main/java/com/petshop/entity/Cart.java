@@ -34,9 +34,6 @@ public class Cart implements Serializable {
     @TableField("quantity")
     private Integer quantity;
 
-    @TableField("product_type")
-    private String productType;
-
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

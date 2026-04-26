@@ -17,8 +17,6 @@ public class OrderDTO {
     private BigDecimal freight;
     private String payMethod;
     private String remark;
-    private String orderType;
-    private String deliveryType;
     private List<OrderItemDTO> items;
     private OrderAddressDTO address;
     private List<OrderTimelineItemDTO> timeline;
@@ -26,7 +24,7 @@ public class OrderDTO {
     public OrderDTO() {
     }
 
-    public OrderDTO(Integer id, String orderNo, String status, LocalDateTime createTime, LocalDateTime payTime, LocalDateTime shipTime, LocalDateTime completeTime, LocalDateTime cancelTime, BigDecimal totalPrice, BigDecimal freight, String payMethod, String remark, String orderType, String deliveryType, List<OrderItemDTO> items, OrderAddressDTO address, List<OrderTimelineItemDTO> timeline) {
+    public OrderDTO(Integer id, String orderNo, String status, LocalDateTime createTime, LocalDateTime payTime, LocalDateTime shipTime, LocalDateTime completeTime, LocalDateTime cancelTime, BigDecimal totalPrice, BigDecimal freight, String payMethod, String remark, List<OrderItemDTO> items, OrderAddressDTO address, List<OrderTimelineItemDTO> timeline) {
         this.id = id;
         this.orderNo = orderNo;
         this.status = status;
@@ -39,8 +37,6 @@ public class OrderDTO {
         this.freight = freight;
         this.payMethod = payMethod;
         this.remark = remark;
-        this.orderType = orderType;
-        this.deliveryType = deliveryType;
         this.items = items;
         this.address = address;
         this.timeline = timeline;
@@ -142,22 +138,6 @@ public class OrderDTO {
         this.remark = remark;
     }
 
-    public String getOrderType() {
-        return orderType;
-    }
-
-    public void setOrderType(String orderType) {
-        this.orderType = orderType;
-    }
-
-    public String getDeliveryType() {
-        return deliveryType;
-    }
-
-    public void setDeliveryType(String deliveryType) {
-        this.deliveryType = deliveryType;
-    }
-
     public List<OrderItemDTO> getItems() {
         return items;
     }
@@ -199,8 +179,6 @@ public class OrderDTO {
         private BigDecimal freight;
         private String payMethod;
         private String remark;
-        private String orderType;
-        private String deliveryType;
         private List<OrderItemDTO> items;
         private OrderAddressDTO address;
         private List<OrderTimelineItemDTO> timeline;
@@ -265,16 +243,6 @@ public class OrderDTO {
             return this;
         }
 
-        public Builder orderType(String orderType) {
-            this.orderType = orderType;
-            return this;
-        }
-
-        public Builder deliveryType(String deliveryType) {
-            this.deliveryType = deliveryType;
-            return this;
-        }
-
         public Builder items(List<OrderItemDTO> items) {
             this.items = items;
             return this;
@@ -291,7 +259,7 @@ public class OrderDTO {
         }
 
         public OrderDTO build() {
-            return new OrderDTO(id, orderNo, status, createTime, payTime, shipTime, completeTime, cancelTime, totalPrice, freight, payMethod, remark, orderType, deliveryType, items, address, timeline);
+            return new OrderDTO(id, orderNo, status, createTime, payTime, shipTime, completeTime, cancelTime, totalPrice, freight, payMethod, remark, items, address, timeline);
         }
     }
 }
