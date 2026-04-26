@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class AdminCategoryService {
@@ -51,11 +50,15 @@ public class AdminCategoryService {
         List<CategoryDTO> tree = new ArrayList<>();
         
         for (Category category : allCategories) {
-            if (category.getParentId() == null && parentId == null || 
-                (category.getParentId() != null && category.getParentId().equals(parentId))) {
+            boolean matchesParent = (category.getParentId() == null && parentId == null) || 
+                (category.getParentId() != null && category.getParentId().equals(parentId));
+            
+            if (matchesParent) {
                 CategoryDTO dto = convertToDTO(category);
                 List<CategoryDTO> children = buildCategoryTree(allCategories, category.getId());
-                dto.setChildren(children.isEmpty() ? null : children);
+                if (!children.isEmpty()) {
+                    dto.setChildren(children);
+                }
                 tree.add(dto);
             }
         }
@@ -81,6 +84,7 @@ public class AdminCategoryService {
         return dto;
     }
     
+    @Transactional
     public Category createCategory(Category category) {
         if (category.getCode() != null && !category.getCode().trim().isEmpty()) {
             Category existing = adminCategoryMapper.selectOne(
@@ -90,12 +94,17 @@ public class AdminCategoryService {
             }
         }
         
-        category.setCreatedAt(LocalDateTime.now());
-        category.setUpdatedAt(LocalDateTime.now());
+        if (category.getCreatedAt() == null) {
+            category.setCreatedAt(LocalDateTime.now());
+        }
+        if (category.getUpdatedAt() == null) {
+            category.setUpdatedAt(LocalDateTime.now());
+        }
         adminCategoryMapper.insert(category);
         return category;
     }
     
+    @Transactional
     public Category updateCategory(Integer id, Category category) {
         Category existing = adminCategoryMapper.selectById(id);
         if (existing == null) {
@@ -132,19 +141,24 @@ public class AdminCategoryService {
         adminCategoryMapper.deleteById(id);
     }
     
+    @Transactional
     public void updateSortOrder(Integer id, Integer sortOrder) {
-        adminCategoryMapper.updateSortOrder(id, sortOrder);
+        Category category = adminCategoryMapper.selectById(id);
+        if (category != null) {
+            category.setSortOrder(sortOrder);
+            category.setUpdatedAt(LocalDateTime.now());
+            adminCategoryMapper.updateById(category);
+        }
     }
     
+    @Transactional
     public CategoryDTO toggleCategory(Integer id) {
         Category category = adminCategoryMapper.selectById(id);
         if (category == null) {
             throw new RuntimeException("分类不存在");
         }
         
-        boolean newStatus = !category.getEnabled();
-        adminCategoryMapper.updateEnabled(id, newStatus);
-        
+        boolean newStatus = !Boolean.TRUE.equals(category.getEnabled());
         category.setEnabled(newStatus);
         category.setUpdatedAt(LocalDateTime.now());
         adminCategoryMapper.updateById(category);
@@ -152,6 +166,7 @@ public class AdminCategoryService {
         return convertToDTO(category);
     }
     
+    @Transactional
     public CategoryDTO updateSpecialRules(Integer id, String rules) {
         Category category = adminCategoryMapper.selectById(id);
         if (category == null) {
