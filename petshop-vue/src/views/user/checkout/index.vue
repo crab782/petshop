@@ -319,7 +319,20 @@ onMounted(() => {
           merchantName: product.merchantName,
           productType: product.productType,
           petBreed: product.petBreed,
-          petGender: product.petGender
+          petGender: product.petGender,
+          category: product.category,
+          expiryDate: product.expiryDate,
+          isNearExpiry: product.isNearExpiry,
+          prescriptionRequired: product.prescriptionRequired,
+          prescriptionUploaded: product.prescriptionUploaded,
+          prescriptionImage: product.prescriptionImage,
+          purchaseLimit: product.purchaseLimit,
+          restrictedRegions: product.restrictedRegions,
+          customFields: product.customFields,
+          customInfo: product.customInfo,
+          customInfoFilled: product.customInfoFilled,
+          coldChain: product.coldChain,
+          largeSize: product.largeSize
         }]
       } catch {
         cartItems.value = []
@@ -327,6 +340,10 @@ onMounted(() => {
     }
   }
   initDeliveryMethod()
+  
+  setTimeout(() => {
+    checkAndShowRecommend()
+  }, 1000)
 })
 </script>
 

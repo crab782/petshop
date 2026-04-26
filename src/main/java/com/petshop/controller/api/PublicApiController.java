@@ -47,15 +47,15 @@ public class PublicApiController {
 
     @Operation(summary = "获取所有服务", description = "获取所有可用的宠物服务列表")
     @GetMapping("/services")
-    public ResponseEntity<List<Service>> getServices() {
-        List<Service> services = serviceService.findAll();
+    public ResponseEntity<List<PetService>> getServices() {
+        List<PetService> services = serviceService.findAll();
         return ResponseEntity.ok(services);
     }
 
-    @Operation(summary = "获取服务详情", description = "根据ID获取指定服务的详细信息")
+    @Operation(summary = "获取服务详情", description = "根据 ID 获取指定服务的详细信息")
     @GetMapping("/services/{id}")
-    public ResponseEntity<Service> getService(@PathVariable Integer id) {
-        Service service = serviceService.findById(id);
+    public ResponseEntity<PetService> getService(@PathVariable Integer id) {
+        PetService service = serviceService.findById(id);
         if (service == null) {
             return ResponseEntity.notFound().build();
         }
@@ -82,14 +82,14 @@ public class PublicApiController {
         return ResponseEntity.ok(merchant);
     }
 
-    @Operation(summary = "获取商家服务", description = "根据商家ID获取该商家提供的所有服务")
+    @Operation(summary = "获取商家服务", description = "根据商家 ID 获取该商家提供的所有服务")
     @GetMapping("/merchants/{id}/services")
-    public ResponseEntity<List<Service>> getMerchantServices(@PathVariable Integer id) {
+    public ResponseEntity<List<PetService>> getMerchantServices(@PathVariable Integer id) {
         Merchant merchant = merchantService.findById(id);
         if (merchant == null || !"approved".equals(merchant.getStatus())) {
             return ResponseEntity.notFound().build();
         }
-        List<Service> services = serviceService.findByMerchantId(id);
+        List<PetService> services = serviceService.findByMerchantId(id);
         return ResponseEntity.ok(services);
     }
 

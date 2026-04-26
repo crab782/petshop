@@ -385,10 +385,10 @@ public class MerchantApiController {
         }
         
         for (Integer id : ids) {
-            Service service = serviceService.findByIdWithMerchant(id);
+            PetService service = serviceService.findByIdWithMerchant(id);
             if (service == null || service.getMerchant() == null || !service.getMerchant().getId().equals(merchant.getId())) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "服务ID " + id + " 不存在或无权限"));
+                        .body(ApiResponse.error(404, "服务 ID " + id + " 不存在或无权限"));
             }
         }
         
@@ -414,11 +414,11 @@ public class MerchantApiController {
      * @return 统一响应格式，包含服务详情
      */
     @GetMapping("/services/{id}")
-    public ResponseEntity<ApiResponse<Service>> getServiceById(
+    public ResponseEntity<ApiResponse<PetService>> getServiceById(
             @PathVariable Integer id) {
         Merchant merchant = getCurrentMerchant();
         try {
-            Service service = serviceService.findByIdWithMerchant(id);
+            PetService service = serviceService.findByIdWithMerchant(id);
             if (service == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务不存在"));
