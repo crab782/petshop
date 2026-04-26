@@ -308,6 +308,27 @@ public class AdminMedicalApiController {
         return ApiResponse.success(departments);
     }
 
+    @PostMapping("/departments/batch-delete")
+    @Operation(summary = "批量删除科室", description = "批量删除多个科室")
+    public ApiResponse<Boolean> batchDeleteDepartments(@RequestBody BatchOperationRequest request) {
+        departmentService.batchDelete(request.getIds());
+        return ApiResponse.success(true);
+    }
+
+    @PostMapping("/departments/batch-enable")
+    @Operation(summary = "批量启用科室", description = "批量启用多个科室")
+    public ApiResponse<Integer> batchEnableDepartments(@RequestBody BatchOperationRequest request) {
+        int count = departmentService.batchEnable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
+    @PostMapping("/departments/batch-disable")
+    @Operation(summary = "批量禁用科室", description = "批量禁用多个科室")
+    public ApiResponse<Integer> batchDisableDepartments(@RequestBody BatchOperationRequest request) {
+        int count = departmentService.batchDisable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
     // ==================== Medical Record Template Management ====================
 
     @GetMapping("/medical-templates")
