@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisMedicalRecordDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisMedicalRecordDetail">
+        <id column="id" property="id"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="detail_type" property="detailType"/>
+        <result column="item_id" property="itemId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="specification" property="specification"/>
+        <result column="unit" property="unit"/>
+        <result column="quantity" property="quantity"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="execute_status" property="executeStatus"/>
+        <result column="execute_doctor_id" property="executeDoctorId"/>
+        <result column="execute_doctor_name" property="executeDoctorName"/>
+        <result column="execute_time" property="executeTime"/>
+        <result column="description" property="description"/>
+        <result column="execute_result" property="executeResult"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, medical_record_id, detail_type, item_id, item_name, specification, unit,
+        quantity, unit_price, total_price, execute_status, execute_doctor_id,
+        execute_doctor_name, execute_time, description, execute_result, sort_order,
+        created_at, updated_at, created_by, updated_by
+    </sql>
+
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_medical_record_detail
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY sort_order ASC, created_at ASC
+    </select>
+
+    <select id="selectByMedicalRecordIdAndType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_medical_record_detail
+        WHERE medical_record_id = #{medicalRecordId}
+        AND detail_type = #{detailType}
+        ORDER BY sort_order ASC, created_at ASC
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO his_medical_record_detail (
+            medical_record_id, detail_type, item_id, item_name, specification,
+            unit, quantity, unit_price, total_price, execute_status,
+            description, sort_order, created_by, updated_by, created_at, updated_at
+        ) VALUES
+        <foreach collection="details" item="detail" separator=",">
+            (
+                #{detail.medicalRecordId}, #{detail.detailType}, #{detail.itemId},
+                #{detail.itemName}, #{detail.specification}, #{detail.unit},
+                #{detail.quantity}, #{detail.unitPrice}, #{detail.totalPrice},
+                #{detail.executeStatus}, #{detail.description}, #{detail.sortOrder},
+                #{detail.createdBy}, #{detail.updatedBy}, NOW(), NOW()
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteByMedicalRecordId">
+        DELETE FROM his_medical_record_detail
+        WHERE medical_record_id = #{medicalRecordId}
+    </delete>
+
+</mapper>

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.his.*;
 import com.petshop.entity.his.HisMedicalRecord;
 import com.petshop.entity.his.HisMedicalRecordAttachment;
+import com.petshop.entity.his.HisMedicalRecordDetail;
 import com.petshop.entity.his.HisMedicalRecordPermission;
 import com.petshop.exception.BusinessException;
 import com.petshop.security.model.MerchantUserDetails;

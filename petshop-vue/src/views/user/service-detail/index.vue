@@ -47,6 +47,19 @@ const getServiceTypeColor = (type?: string) => {
   return serviceTypeColors[type] || serviceTypeColors.other
 }
 
+const getServiceTypeTagType = (type?: string): 'success' | 'primary' | 'warning' | 'danger' | 'info' => {
+  const typeMap: Record<string, 'success' | 'primary' | 'warning' | 'danger' | 'info'> = {
+    grooming: 'success',
+    medical: 'primary',
+    boarding: 'warning',
+    training: 'info',
+    transportation: 'danger',
+    funeral: 'info',
+    other: 'info'
+  }
+  return typeMap[type || 'other'] || 'info'
+}
+
 const route = useRoute()
 const router = useRouter()
 
@@ -242,7 +255,7 @@ onMounted(() => {
                 <el-tag
                   v-if="service.serviceType"
                   class="service-type-tag"
-                  :color="getServiceTypeColor(service.serviceType)"
+                  :type="getServiceTypeTagType(service.serviceType)"
                   effect="dark"
                   size="large"
                 >
@@ -272,6 +285,11 @@ onMounted(() => {
               <div v-if="service.serviceType === 'transportation'" class="service-distance-info">
                 <el-icon><Location /></el-icon>
                 <span>服务距离：{{ service.distance }}km</span>
+              </div>
+
+              <div v-if="service.requirements" class="service-requirements-badge">
+                <el-icon><Warning /></el-icon>
+                <span>此服务有特殊要求，请查看详情</span>
               </div>
 
               <p class="service-description">{{ service.description || '暂无描述' }}</p>
@@ -344,30 +362,74 @@ onMounted(() => {
     <el-card class="detail-tabs">
         <el-tabs v-model="activeTab">
           <el-tab-pane label="服务介绍" name="description">
-            <div class="description-content">
-              <p>{{ service?.description || '暂无服务介绍' }}</p>
-
-              <div v-if="service?.requirements" class="requirements-section">
-                <h4 class="section-title">
-                  <el-icon><Warning /></el-icon>
-                  服务要求
-                </h4>
-                <div class="requirements-content">
-                  {{ service.requirements }}
-                </div>
-              </div>
-
-              <div v-if="service?.equipment" class="equipment-section">
-                <h4 class="section-title">
-                  <el-icon><Plus /></el-icon>
-                  设备设施
-                </h4>
-                <div class="equipment-content">
-                  {{ service.equipment }}
-                </div>
+          <div class="description-content">
+            <div class="section">
+              <h4 class="section-title">服务详情</h4>
+              <p class="content-text">{{ service?.description || '暂无服务介绍' }}</p>
+            </div>
+            
+            <div v-if="service?.requirements" class="requirements-section">
+              <h4 class="section-title">
+                <el-icon><Warning /></el-icon>
+                服务要求
+              </h4>
+              <div class="requirements-content">
+                <el-alert
+                  title="预约前请仔细阅读服务要求"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  class="mb-2"
+                />
+                <p class="content-text">{{ service.requirements }}</p>
               </div>
             </div>
-          </el-tab-pane>
+
+            <div v-if="service?.equipment" class="equipment-section">
+              <h4 class="section-title">
+                <el-icon><Plus /></el-icon>
+                设备设施
+              </h4>
+              <div class="equipment-content">
+                <el-alert
+                  title="先进的设备设施确保服务质量"
+                  type="info"
+                  :closable="false"
+                  show-icon
+                  class="mb-2"
+                />
+                <p class="content-text">{{ service.equipment }}</p>
+              </div>
+            </div>
+
+            <div v-if="service?.serviceType === 'boarding'" class="boarding-info-section">
+              <h4 class="section-title">
+                <el-icon><Van /></el-icon>
+                寄养详情
+              </h4>
+              <div class="boarding-info-content">
+                <el-descriptions :column="2" border>
+                  <el-descriptions-item label="最大容量">{{ service.maxCapacity }} 个床位</el-descriptions-item>
+                  <el-descriptions-item label="剩余床位">{{ service.availableCapacity }} 个</el-descriptions-item>
+                  <el-descriptions-item label="床位使用率">{{ ((1 - service.availableCapacity / (service.maxCapacity || 1)) * 100).toFixed(1) }}%</el-descriptions-item>
+                </el-descriptions>
+              </div>
+            </div>
+
+            <div v-if="service?.serviceType === 'transportation'" class="transportation-info-section">
+              <h4 class="section-title">
+                <el-icon><Location /></el-icon>
+                出行详情
+              </h4>
+              <div class="transportation-info-content">
+                <el-descriptions :column="2" border>
+                  <el-descriptions-item label="服务距离">{{ service.distance }} km</el-descriptions-item>
+                  <el-descriptions-item label="服务时间">根据距离计算</el-descriptions-item>
+                </el-descriptions>
+              </div>
+            </div>
+          </div>
+        </el-tab-pane>
         <el-tab-pane name="reviews">
           <template #label>
             <span class="tab-label">
@@ -610,8 +672,51 @@ onMounted(() => {
   color: #409eff;
 }
 
+.service-requirements-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #fdf6ec;
+  border-left: 4px solid #e6a23c;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #e6a23c;
+}
+
+.description-content {
+  padding: 20px 0;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.content-text {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
 .requirements-section,
-.equipment-section {
+.equipment-section,
+.boarding-info-section,
+.transportation-info-section {
   margin-top: 24px;
   padding: 16px;
   background-color: #fdf6ec;
@@ -624,22 +729,28 @@ onMounted(() => {
   border-left-color: #409eff;
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 12px 0;
+.boarding-info-section {
+  background-color: #f4f4f5;
+  border-left-color: #909399;
+}
+
+.transportation-info-section {
+  background-color: #fef0f0;
+  border-left-color: #f56c6c;
 }
 
 .requirements-content,
-.equipment-content {
+.equipment-content,
+.boarding-info-content,
+.transportation-info-content {
   font-size: 14px;
   color: #606266;
   line-height: 1.8;
   white-space: pre-wrap;
+}
+
+.mb-2 {
+  margin-bottom: 12px;
 }
 
 .action-buttons {

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisTreatmentPlanMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisTreatmentPlan">
+        <id column="id" property="id"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="diagnosis_result_id" property="diagnosisResultId"/>
+        <result column="plan_name" property="planName"/>
+        <result column="plan_type" property="planType"/>
+        <result column="plan_description" property="planDescription"/>
+        <result column="treatment_goal" property="treatmentGoal"/>
+        <result column="treatment_cycle" property="treatmentCycle"/>
+        <result column="treatment_frequency" property="treatmentFrequency"/>
+        <result column="medication_instructions" property="medicationInstructions"/>
+        <result column="precautions" property="precautions"/>
+        <result column="expected_effect" property="expectedEffect"/>
+        <result column="estimated_cost" property="estimatedCost"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="plan_time" property="planTime"/>
+        <result column="execution_status" property="executionStatus"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="review_status" property="reviewStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, medical_record_id, diagnosis_result_id, plan_name, plan_type, plan_description,
+        treatment_goal, treatment_cycle, treatment_frequency, medication_instructions,
+        precautions, expected_effect, estimated_cost, doctor_id, doctor_name, plan_time,
+        execution_status, start_time, end_time, review_status, created_at, updated_at,
+        created_by, updated_by
+    </sql>
+
+    <!-- 根据病历 ID 查询治疗方案列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_plan
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据执行状态查询治疗方案列表 -->
+    <select id="selectByExecutionStatus" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_plan
+        WHERE execution_status = #{executionStatus}
+        <if test="merchantId != null">
+            AND created_by = #{merchantId}
+        </if>
+        ORDER BY plan_time DESC
+    </select>
+
+    <!-- 更新治疗方案的执行状态 -->
+    <update id="updateExecutionStatus">
+        UPDATE his_treatment_plan
+        SET execution_status = #{executionStatus},
+            updated_at = NOW()
+        WHERE id = #{planId}
+    </update>
+
+    <!-- 统计治疗方案数量 -->
+    <select id="countByExecutionStatus" resultType="int">
+        SELECT COUNT(*)
+        FROM his_treatment_plan
+        WHERE execution_status = #{executionStatus}
+        <if test="merchantId != null">
+            AND created_by = #{merchantId}
+        </if>
+    </select>
+
+</mapper>

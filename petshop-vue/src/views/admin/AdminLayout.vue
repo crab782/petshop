@@ -22,7 +22,19 @@ import {
   Timer,
   Fold,
   Expand,
-  SwitchButton
+  SwitchButton,
+  Headset,
+  DataBoard,
+  Teamwork,
+  Money,
+  UserFilled,
+  ChatDotRound,
+  Medal,
+  Menu,
+  Monitor,
+  Operation,
+  QualityControl,
+  OfficeBuilding
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -38,12 +50,97 @@ const menuItems = [
   { key: '/admin/merchants/audit', icon: Checked, label: '商家审核' },
   { key: '/admin/services', icon: Service, label: '服务管理' },
   { key: '/admin/products', icon: Goods, label: '商品管理' },
+  { key: '/admin/crm/users', icon: UserFilled, label: '用户管理' },
+  { key: '/admin/crm/member-management', icon: Medal, label: '会员管理' },
+  { key: '/admin/crm/marketing/campaigns', icon: TrendCharts, label: '营销管理' },
+  { key: '/admin/crm/service/tickets', icon: Headset, label: '客服工单' },
+  { key: '/admin/crm/service/agents', icon: Teamwork, label: '客服团队' },
+  { key: '/admin/crm/service/performance', icon: DataBoard, label: '客服绩效' },
+  { key: '/admin/crm/reputation/reviews', icon: ChatDotRound, label: '口碑管理' },
   { key: '/admin/reviews', icon: Star, label: '评价管理' },
   { key: '/admin/reviews/audit', icon: Checked, label: '评价审核' },
   { key: '/admin/announcements', icon: Notification, label: '公告管理' },
   { key: '/admin/shop/audit', icon: Checked, label: '店铺审核' },
   { key: '/admin/activities', icon: TrendCharts, label: '活动管理' },
   { key: '/admin/tasks', icon: Timer, label: '任务管理' },
+  // OA 管理菜单
+  {
+    key: 'oa',
+    icon: OfficeBuilding,
+    label: 'OA 管理',
+    children: [
+      { key: '/admin/oa/approval-process', icon: Document, label: '审批流程' },
+      { key: '/admin/oa/approval-todo', icon: Checked, label: '我的待办' },
+      { key: '/admin/oa/approval-done', icon: Checked, label: '已办审批' },
+      { key: '/admin/oa/document', icon: Document, label: '公文管理' },
+      { key: '/admin/oa/meeting-room', icon: OfficeBuilding, label: '会议室管理' },
+      { key: '/admin/oa/meeting', icon: Calendar, label: '会议管理' },
+      { key: '/admin/oa/task', icon: Timer, label: '任务管理' },
+      { key: '/admin/oa/my-tasks', icon: User, label: '我的任务' },
+      { key: '/admin/oa/material', icon: FolderOpened, label: '资料管理' }
+    ]
+  },
+  // PMS 管理菜单
+  {
+    key: 'pms',
+    icon: Menu,
+    label: 'PMS 管理',
+    children: [
+      { key: '/pms/dashboard', icon: DataBoard, label: 'PMS 首页' },
+      // 服务项目管控
+      {
+        key: 'pms-service',
+        icon: Service,
+        label: '服务项目管控',
+        children: [
+          { key: '/pms/service/audit', icon: Checked, label: '服务审核' },
+          { key: '/pms/service/category', icon: List, label: '分类管理' },
+          { key: '/pms/service/standard', icon: Document, label: '服务标准' },
+          { key: '/pms/service/price-guide', icon: Money, label: '定价指导' },
+          { key: '/pms/service/quality-monitor', icon: Monitor, label: '质量监控' },
+          { key: '/pms/service/violation', icon: Warning, label: '违规处理' },
+          { key: '/pms/service/suggestion', icon: ChatDotRound, label: '优化建议' }
+        ]
+      },
+      // 预约全局管理
+      {
+        key: 'pms-appointment',
+        icon: Calendar,
+        label: '预约全局管理',
+        children: [
+          { key: '/pms/appointment/overview', icon: DataLine, label: '预约数据汇总' },
+          { key: '/pms/appointment/monitor', icon: Monitor, label: '预约监控' },
+          { key: '/pms/appointment/exception', icon: Warning, label: '异常处理' },
+          { key: '/pms/appointment/resource', icon: Grid, label: '资源统筹' }
+        ]
+      },
+      // 运营项目管理
+      {
+        key: 'pms-project',
+        icon: Operation,
+        label: '运营项目管理',
+        children: [
+          { key: '/pms/project/list', icon: List, label: '项目列表' },
+          { key: '/pms/project/edit', icon: FolderOpened, label: '项目创建/编辑' },
+          { key: '/pms/project/monitor', icon: Monitor, label: '项目监控' },
+          { key: '/pms/project/statistics', icon: TrendCharts, label: '效果统计' }
+        ]
+      },
+      // 服务质量管控
+      {
+        key: 'pms-quality',
+        icon: QualityControl,
+        label: '服务质量管控',
+        children: [
+          { key: '/pms/quality/review-summary', icon: Star, label: '评价汇总' },
+          { key: '/pms/quality/score', icon: Medal, label: '质量评分' },
+          { key: '/pms/quality/exception', icon: Warning, label: '质量异常' },
+          { key: '/pms/quality/standard-optimize', icon: TrendCharts, label: '标准优化' },
+          { key: '/pms/quality/training', icon: User, label: '培训管理' }
+        ]
+      }
+    ]
+  },
   { key: '/admin/system', icon: Setting, label: '系统设置' },
   { key: '/admin/system/roles', icon: User, label: '角色管理' },
   { key: '/admin/system/logs', icon: Document, label: '操作日志' }
@@ -87,14 +184,26 @@ onUnmounted(() => {
         class="menu"
         router
       >
-        <el-menu-item 
-          v-for="item in menuItems" 
-          :key="item.key" 
-          :index="item.key"
-        >
-          <el-icon><component :is="item.icon" /></el-icon>
-          <template #title>{{ item.label }}</template>
-        </el-menu-item>
+        <template v-for="item in menuItems" :key="item.key">
+          <el-sub-menu v-if="item.children" :index="item.key">
+            <template #title>
+              <el-icon><component :is="item.icon" /></el-icon>
+              <span>{{ item.label }}</span>
+            </template>
+            <el-menu-item
+              v-for="child in item.children"
+              :key="child.key"
+              :index="child.key"
+            >
+              <el-icon><component :is="child.icon" /></el-icon>
+              <template #title>{{ child.label }}</template>
+            </el-menu-item>
+          </el-sub-menu>
+          <el-menu-item v-else :index="item.key">
+            <el-icon><component :is="item.icon" /></el-icon>
+            <template #title>{{ item.label }}</template>
+          </el-menu-item>
+        </template>
         <el-menu-item index="/logout" @click="handleLogout">
           <el-icon><SwitchButton /></el-icon>
           <template #title>退出登录</template>

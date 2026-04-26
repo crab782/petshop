@@ -1,21 +1,22 @@
 package com.petshop.service.impl.pms;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.pms.ServiceCategoryRequest;
 import com.petshop.entity.pms.PmsServiceCategory;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsServiceCategoryMapper;
 import com.petshop.service.pms.PmsServiceCategoryService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 服务分类服务实现类
@@ -25,48 +26,40 @@ import java.util.stream.Collectors;
 public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService {
 
     @Resource
-    private PmsServiceCategoryMapper serviceCategoryMapper;
+    private PmsServiceCategoryMapper categoryMapper;
 
     @Override
-    public List<PmsServiceCategory> getTreeList() {
-        List<PmsServiceCategory> allCategories = serviceCategoryMapper.selectList(
-            new LambdaQueryWrapper<PmsServiceCategory>().orderByAsc(PmsServiceCategory::getSort)
-        );
+    public Page<PmsServiceCategory> listCategories(Integer parentId, Integer status, String keyword, Pageable pageable) {
+        Page<PmsServiceCategory> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         
-        List<PmsServiceCategory> rootCategories = allCategories.stream()
-            .filter(c -> c.getParentId() == null || c.getParentId() == 0)
-            .collect(Collectors.toList());
-        
-        for (PmsServiceCategory root : rootCategories) {
-            List<PmsServiceCategory> children = findChildren(root.getId(), allCategories);
-            root.setChildren(children);
+        LambdaQueryWrapper<PmsServiceCategory> wrapper = new LambdaQueryWrapper<>();
+        if (parentId != null) {
+            wrapper.eq(PmsServiceCategory::getParentId, parentId);
         }
+        if (status != null) {
+            wrapper.eq(PmsServiceCategory::getStatus, status);
+        }
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            wrapper.and(w -> w.like(PmsServiceCategory::getName, keyword)
+                    .or().like(PmsServiceCategory::getCode, keyword));
+        }
+        wrapper.orderByAsc(PmsServiceCategory::getSort)
+               .orderByAsc(PmsServiceCategory::getId);
         
-        return rootCategories;
+        return categoryMapper.selectPage(page, wrapper);
     }
 
     @Override
-    public List<PmsServiceCategory> getFirstLevelCategories() {
-        LambdaQueryWrapper<PmsServiceCategory> wrapper = new LambdaQueryWrapper<>();
-        wrapper.and(w -> w.isNull(PmsServiceCategory::getParentId)
-                       .or().eq(PmsServiceCategory::getParentId, 0))
-               .eq(PmsServiceCategory::getStatus, 1)
-               .orderByAsc(PmsServiceCategory::getSort);
-        return serviceCategoryMapper.selectList(wrapper);
-    }
-
-    @Override
-    public List<PmsServiceCategory> getChildren(Integer parentId) {
-        LambdaQueryWrapper<PmsServiceCategory> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsServiceCategory::getParentId, parentId)
-               .eq(PmsServiceCategory::getStatus, 1)
-               .orderByAsc(PmsServiceCategory::getSort);
-        return serviceCategoryMapper.selectList(wrapper);
+    public List<PmsServiceCategory> getTreeStructure(Integer parentId) {
+        if (parentId == null) {
+            parentId = 0;
+        }
+        return categoryMapper.selectByParentId(parentId);
     }
 
     @Override
     public PmsServiceCategory getById(Integer id) {
-        PmsServiceCategory category = serviceCategoryMapper.selectById(id);
+        PmsServiceCategory category = categoryMapper.selectById(id);
         if (category == null) {
             throw new ResourceNotFoundException("分类不存在");
         }
@@ -75,52 +68,62 @@ public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsServiceCategory create(PmsServiceCategory category) {
-        if (category.getParentId() != null && category.getParentId() != 0) {
+    public PmsServiceCategory create(ServiceCategoryRequest request) {
+        PmsServiceCategory existing = categoryMapper.selectByCode(request.getCategoryCode());
+        if (existing != null) {
+            throw new BadRequestException("分类编码已存在");
+        }
+
+        PmsServiceCategory category = new PmsServiceCategory();
+        category.setParentId(request.getParentId() != null ? request.getParentId() : 0);
+        category.setName(request.getCategoryName());
+        category.setCode(request.getCategoryCode());
+        category.setDescription(request.getDescription());
+        category.setIcon(request.getIcon());
+        category.setSort(request.getSortOrder() != null ? request.getSortOrder() : 0);
+        category.setStatus(request.getStatus() != null ? request.getStatus() : 1);
+        
+        if (category.getParentId() > 0) {
             PmsServiceCategory parent = getById(category.getParentId());
             category.setLevel(parent.getLevel() + 1);
         } else {
             category.setLevel(1);
-            category.setParentId(0);
         }
         
         category.setCreatedAt(LocalDateTime.now());
-        category.setStatus(category.getStatus() != null ? category.getStatus() : 1);
-        category.setSort(category.getSort() != null ? category.getSort() : 0);
         
-        serviceCategoryMapper.insert(category);
-        log.info("创建服务分类，categoryName: {}, level: {}", category.getName(), category.getLevel());
+        categoryMapper.insert(category);
+        log.info("创建服务分类成功，id: {}, name: {}", category.getId(), category.getName());
         return category;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsServiceCategory update(PmsServiceCategory category) {
-        PmsServiceCategory existCategory = getById(category.getId());
+    public PmsServiceCategory update(Integer id, ServiceCategoryRequest request) {
+        PmsServiceCategory category = getById(id);
         
-        if (category.getName() != null) {
-            existCategory.setName(category.getName());
-        }
-        if (category.getCode() != null) {
-            existCategory.setCode(category.getCode());
-        }
-        if (category.getIcon() != null) {
-            existCategory.setIcon(category.getIcon());
-        }
-        if (category.getDescription() != null) {
-            existCategory.setDescription(category.getDescription());
-        }
-        if (category.getSort() != null) {
-            existCategory.setSort(category.getSort());
-        }
-        if (category.getStatus() != null) {
-            existCategory.setStatus(category.getStatus());
+        if (!category.getCode().equals(request.getCategoryCode())) {
+            PmsServiceCategory existing = categoryMapper.selectByCode(request.getCategoryCode());
+            if (existing != null && !existing.getId().equals(id)) {
+                throw new BadRequestException("分类编码已存在");
+            }
+            category.setCode(request.getCategoryCode());
         }
         
-        existCategory.setUpdatedAt(LocalDateTime.now());
-        serviceCategoryMapper.updateById(existCategory);
-        log.info("更新服务分类，categoryId: {}", category.getId());
-        return existCategory;
+        category.setName(request.getCategoryName());
+        category.setDescription(request.getDescription());
+        category.setIcon(request.getIcon());
+        if (request.getSortOrder() != null) {
+            category.setSort(request.getSortOrder());
+        }
+        if (request.getStatus() != null) {
+            category.setStatus(request.getStatus());
+        }
+        category.setUpdatedAt(LocalDateTime.now());
+        
+        categoryMapper.updateById(category);
+        log.info("更新服务分类成功，id: {}, name: {}", id, category.getName());
+        return category;
     }
 
     @Override
@@ -130,26 +133,36 @@ public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService 
         
         LambdaQueryWrapper<PmsServiceCategory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsServiceCategory::getParentId, id);
-        Long count = serviceCategoryMapper.selectCount(wrapper);
-        
+        Long count = categoryMapper.selectCount(wrapper);
         if (count > 0) {
             throw new BadRequestException("该分类下存在子分类，无法删除");
         }
         
-        serviceCategoryMapper.deleteById(id);
-        log.info("删除服务分类，categoryId: {}", id);
+        categoryMapper.deleteById(id);
+        log.info("删除服务分类成功，id: {}, name: {}", id, category.getName());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void batchUpdateStatus(List<Integer> ids, Integer status) {
+    public void batchDelete(List<Integer> ids) {
         for (Integer id : ids) {
-            PmsServiceCategory category = getById(id);
-            category.setStatus(status);
-            category.setUpdatedAt(LocalDateTime.now());
-            serviceCategoryMapper.updateById(category);
+            try {
+                delete(id);
+            } catch (Exception e) {
+                log.error("批量删除分类失败，id: {}, error: {}", id, e.getMessage());
+            }
         }
-        log.info("批量更新分类状态，ids: {}, status: {}", ids, status);
+        log.info("批量删除分类完成，总数：{}", ids.size());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(Integer id, Integer status) {
+        PmsServiceCategory category = getById(id);
+        category.setStatus(status);
+        category.setUpdatedAt(LocalDateTime.now());
+        categoryMapper.updateById(category);
+        log.info("更新分类状态成功，id: {}, status: {}", id, status);
     }
 
     @Override
@@ -158,21 +171,12 @@ public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService 
         PmsServiceCategory category = getById(id);
         category.setSort(sort);
         category.setUpdatedAt(LocalDateTime.now());
-        serviceCategoryMapper.updateById(category);
-        log.info("更新分类排序，categoryId: {}, sort: {}", id, sort);
+        categoryMapper.updateById(category);
+        log.info("更新分类排序成功，id: {}, sort: {}", id, sort);
     }
 
-    private List<PmsServiceCategory> findChildren(Integer parentId, List<PmsServiceCategory> allCategories) {
-        List<PmsServiceCategory> children = allCategories.stream()
-            .filter(c -> parentId.equals(c.getParentId()))
-            .collect(Collectors.toList());
-        
-        for (PmsServiceCategory child : children) {
-            List<PmsServiceCategory> subChildren = findChildren(child.getId(), allCategories);
-            child.setChildren(subChildren);
-        }
-        
-        children.sort(Comparator.comparingInt(PmsServiceCategory::getSort));
-        return children;
+    @Override
+    public List<PmsServiceCategory> listEnabledCategories() {
+        return categoryMapper.selectEnabledCategories();
     }
 }

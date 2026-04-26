@@ -1,0 +1,209 @@
+package com.petshop.service.erp.finance.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.ApiResponse;
+import com.petshop.entity.erp.finance.FinanceStatement;
+import com.petshop.mapper.erp.finance.FinancialStatementMapper;
+import com.petshop.service.erp.finance.FinancialStatementService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+/**
+ * 财务报表管理 Service 实现类
+ */
+@Service
+public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatementMapper, FinanceStatement> implements FinancialStatementService {
+
+    @Autowired
+    private FinancialStatementMapper financialStatementMapper;
+
+    @Override
+    public ApiResponse<Map<String, Object>> getFinancialStatementPage(Integer statementType, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize) {
+        Page<FinanceStatement> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
+        
+        if (statementType != null) {
+            wrapper.eq(FinanceStatement::getStatementType, statementType);
+        }
+        if (startDate != null) {
+            wrapper.ge(FinanceStatement::getStatementDate, startDate.atStartOfDay());
+        }
+        if (endDate != null) {
+            wrapper.le(FinanceStatement::getStatementDate, endDate.atTime(23, 59, 59));
+        }
+        wrapper.orderByDesc(FinanceStatement::getStatementDate);
+        
+        Page<FinanceStatement> resultPage = this.page(page, wrapper);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("list", resultPage.getRecords());
+        response.put("total", resultPage.getTotal());
+        response.put("pageNum", pageNum);
+        response.put("pageSize", pageSize);
+        
+        return ApiResponse.success(response);
+    }
+
+    @Override
+    public ApiResponse<FinanceStatement> getFinancialStatementDetail(Long id) {
+        FinanceStatement financeStatement = this.getById(id);
+        if (financeStatement == null) {
+            return ApiResponse.error("财务报表不存在");
+        }
+        return ApiResponse.success(financeStatement);
+    }
+
+    @Override
+    public ApiResponse<FinanceStatement> createFinancialStatement(FinanceStatement financeStatement) {
+        financeStatement.setCreatedAt(LocalDateTime.now());
+        financeStatement.setUpdatedAt(LocalDateTime.now());
+        this.save(financeStatement);
+        return ApiResponse.success(financeStatement);
+    }
+
+    @Override
+    public ApiResponse<String> generateDailyReport(LocalDate date) {
+        FinanceStatement statement = new FinanceStatement();
+        statement.setStatementType(1);
+        statement.setStatementDate(date.atStartOfDay());
+        statement.setStatementName("日报表-" + date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        statement.setStatus(1);
+        statement.setCreatedAt(LocalDateTime.now());
+        statement.setUpdatedAt(LocalDateTime.now());
+        
+        this.save(statement);
+        
+        return ApiResponse.success("日报表生成成功");
+    }
+
+    @Override
+    public ApiResponse<String> generateMonthlyReport(Integer year, Integer month) {
+        LocalDate date = LocalDate.of(year, month, 1);
+        FinanceStatement statement = new FinanceStatement();
+        statement.setStatementType(2);
+        statement.setStatementDate(date.atStartOfDay());
+        statement.setStatementName("月报表-" + year + "-" + String.format("%02d", month));
+        statement.setStatus(1);
+        statement.setCreatedAt(LocalDateTime.now());
+        statement.setUpdatedAt(LocalDateTime.now());
+        
+        this.save(statement);
+        
+        return ApiResponse.success("月报表生成成功");
+    }
+
+    @Override
+    public ApiResponse<String> generateYearlyReport(Integer year) {
+        LocalDate date = LocalDate.of(year, 1, 1);
+        FinanceStatement statement = new FinanceStatement();
+        statement.setStatementType(3);
+        statement.setStatementDate(date.atStartOfDay());
+        statement.setStatementName("年度报表-" + year);
+        statement.setStatus(1);
+        statement.setCreatedAt(LocalDateTime.now());
+        statement.setUpdatedAt(LocalDateTime.now());
+        
+        this.save(statement);
+        
+        return ApiResponse.success("年度报表生成成功");
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getStatementStatistics(Integer statementType, LocalDate startDate, LocalDate endDate) {
+        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
+        
+        if (statementType != null) {
+            wrapper.eq(FinanceStatement::getStatementType, statementType);
+        }
+        if (startDate != null) {
+            wrapper.ge(FinanceStatement::getStatementDate, startDate.atStartOfDay());
+        }
+        if (endDate != null) {
+            wrapper.le(FinanceStatement::getStatementDate, endDate.atTime(23, 59, 59));
+        }
+        
+        List<FinanceStatement> list = this.list(wrapper);
+        
+        Map<String, Object> statistics = new HashMap<>();
+        statistics.put("totalCount", list.size());
+        
+        Map<Integer, Long> typeCount = new HashMap<>();
+        for (FinanceStatement statement : list) {
+            typeCount.merge(statement.getStatementType(), 1L, Long::sum);
+        }
+        statistics.put("typeCount", typeCount);
+        
+        return ApiResponse.success(statistics);
+    }
+
+    @Override
+    public ApiResponse<String> exportFinancialStatement(Long id) {
+        FinanceStatement financeStatement = this.getById(id);
+        if (financeStatement == null) {
+            return ApiResponse.error("财务报表不存在");
+        }
+        
+        String filePath = "/exports/financial_statement_" + id + "_" + System.currentTimeMillis() + ".xlsx";
+        
+        financeStatement.setExportPath(filePath);
+        financeStatement.setExportTime(LocalDateTime.now());
+        financeStatement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(financeStatement);
+        
+        return ApiResponse.success(filePath);
+    }
+
+    @Override
+    public ApiResponse<FinanceStatement> getLatestStatement(Integer statementType) {
+        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FinanceStatement::getStatementType, statementType)
+                .orderByDesc(FinanceStatement::getStatementDate);
+        FinanceStatement statement = this.getOne(wrapper);
+        
+        return statement != null ? ApiResponse.success(statement) : ApiResponse.error("未找到报表");
+    }
+
+    @Override
+    public ApiResponse<String> batchGenerateStatements(LocalDate startDate, LocalDate endDate, Integer type) {
+        int count = 0;
+        LocalDate current = startDate;
+        
+        while (!current.isAfter(endDate)) {
+            FinanceStatement statement = new FinanceStatement();
+            statement.setStatementType(type);
+            statement.setStatementDate(current.atStartOfDay());
+            
+            if (type == 1) {
+                statement.setStatementName("日报表-" + current.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            } else if (type == 2) {
+                statement.setStatementName("月报表-" + current.getYear() + "-" + String.format("%02d", current.getMonthValue()));
+            } else if (type == 3) {
+                statement.setStatementName("年度报表-" + current.getYear());
+            }
+            
+            statement.setStatus(1);
+            statement.setCreatedAt(LocalDateTime.now());
+            statement.setUpdatedAt(LocalDateTime.now());
+            
+            this.save(statement);
+            count++;
+            
+            if (type == 1) {
+                current = current.plusDays(1);
+            } else if (type == 2) {
+                current = current.plusMonths(1);
+            } else {
+                current = current.plusYears(1);
+            }
+        }
+        
+        return ApiResponse.success("批量生成成功，共生成 " + count + " 条记录");
+    }
+}

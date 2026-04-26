@@ -2,6 +2,243 @@ import type { RouteRecordRaw } from 'vue-router'
 
 const CRMRoutes: RouteRecordRaw[] = [
   {
+    path: '/admin/crm',
+    name: 'AdminCRM',
+    redirect: '/admin/crm/users',
+    meta: {
+      title: 'CRM 客户管理',
+      requiresAuth: true
+    },
+    children: [
+      {
+        path: 'users',
+        name: 'AdminCRMUsers',
+        redirect: '/admin/crm/users',
+        meta: {
+          title: '用户管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: '',
+            name: 'admin-crm-users',
+            component: () => import('@/views/admin/crm/user-management/index.vue'),
+            meta: {
+              title: '用户列表',
+              requiresAuth: true
+            }
+          },
+          {
+            path: ':id',
+            name: 'admin-crm-users-detail',
+            component: () => import('@/views/admin/crm/user-management/detail.vue'),
+            meta: {
+              title: '用户详情',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'risks',
+            name: 'admin-crm-users-risks',
+            component: () => import('@/views/admin/crm/user-management/risk.vue'),
+            meta: {
+              title: '用户风险',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'churn',
+            name: 'admin-crm-users-churn',
+            component: () => import('@/views/admin/crm/user-management/churn.vue'),
+            meta: {
+              title: '流失预警',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'member-management',
+        name: 'AdminCRMMemberManagement',
+        redirect: '/admin/crm/member-management',
+        meta: {
+          title: '会员管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: '',
+            name: 'admin-crm-member-management',
+            component: () => import('@/views/admin/crm/member-management/index.vue'),
+            meta: {
+              title: '会员列表',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'level',
+            name: 'admin-crm-member-level',
+            component: () => import('@/views/admin/crm/member-management/level.vue'),
+            meta: {
+              title: '等级管理',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'statistics',
+            name: 'admin-crm-member-statistics',
+            component: () => import('@/views/admin/crm/member-management/statistics.vue'),
+            meta: {
+              title: '会员统计',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'complaints',
+            name: 'admin-crm-member-complaints',
+            component: () => import('@/views/admin/crm/member-management/complaints.vue'),
+            meta: {
+              title: '投诉处理',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'marketing',
+        name: 'AdminCRMMarketing',
+        redirect: '/admin/crm/marketing/campaigns',
+        meta: {
+          title: '营销管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: 'campaigns',
+            name: 'admin-crm-marketing-campaigns',
+            component: () => import('@/views/admin/crm/marketing/campaigns.vue'),
+            meta: {
+              title: '营销活动',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'campaign-edit',
+            name: 'admin-crm-marketing-campaign-edit',
+            component: () => import('@/views/admin/crm/marketing/campaign-edit.vue'),
+            meta: {
+              title: '活动编辑',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'coupons',
+            name: 'admin-crm-marketing-coupons',
+            component: () => import('@/views/admin/crm/marketing/coupons.vue'),
+            meta: {
+              title: '优惠券管理',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'analytics',
+            name: 'admin-crm-marketing-analytics',
+            component: () => import('@/views/admin/crm/marketing/analytics.vue'),
+            meta: {
+              title: '营销效果分析',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'service',
+        name: 'AdminCRMService',
+        redirect: '/admin/crm/service/tickets',
+        meta: {
+          title: '客户服务',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: 'tickets',
+            name: 'admin-crm-tickets',
+            component: () => import('@/views/admin/crm/customer-service/tickets.vue'),
+            meta: {
+              title: '客服工单',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'tickets/:id',
+            name: 'admin-crm-ticket-detail',
+            component: () => import('@/views/admin/crm/customer-service/ticket-detail.vue'),
+            meta: {
+              title: '工单详情',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'agents',
+            name: 'admin-crm-agents',
+            component: () => import('@/views/admin/crm/customer-service/agents.vue'),
+            meta: {
+              title: '客服团队',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'performance',
+            name: 'admin-crm-performance',
+            component: () => import('@/views/admin/crm/customer-service/performance.vue'),
+            meta: {
+              title: '客服绩效',
+              requiresAuth: true
+            }
+          }
+        ]
+      },
+      {
+        path: 'reputation',
+        name: 'AdminCRMReputation',
+        redirect: '/admin/crm/reputation/reviews',
+        meta: {
+          title: '口碑管理',
+          requiresAuth: true
+        },
+        children: [
+          {
+            path: 'reviews',
+            name: 'admin-crm-reviews',
+            component: () => import('@/views/admin/crm/reputation/reviews.vue'),
+            meta: {
+              title: '评价管理',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'statistics',
+            name: 'admin-crm-statistics',
+            component: () => import('@/views/admin/crm/reputation/statistics.vue'),
+            meta: {
+              title: '口碑统计',
+              requiresAuth: true
+            }
+          },
+          {
+            path: 'incentives',
+            name: 'admin-crm-incentives',
+            component: () => import('@/views/admin/crm/reputation/incentives.vue'),
+            meta: {
+              title: '好评激励',
+              requiresAuth: true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     path: '/merchant/crm',
     name: 'MerchantCRM',
     component: () => import('@/views/merchant/crm/index.vue'),

@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import OARoutes from './modules/oa'
 import CRMRoutes from './modules/crm'
 import ERPRoutes from './modules/erp'
+import PMSRoutes from './modules/pms'
+import AdminOARoutes from './modules/admin-oa'
+import AdminCRMRoutes from './modules/admin-crm'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -419,6 +422,44 @@ const router = createRouter({
           meta: { title: '预约管理' },
         },
         {
+          path: 'pms-appointments',
+          name: 'pms-appointments',
+          redirect: '/merchant/pms-appointments',
+          meta: { title: 'PMS 预约管理' },
+          children: [
+            {
+              path: '',
+              name: 'pms-appointments-list',
+              component: () => import('../views/merchant/appointments/index.vue'),
+              meta: { title: '预约列表' },
+            },
+            {
+              path: 'calendar',
+              name: 'pms-appointments-calendar',
+              component: () => import('../views/merchant/appointments/calendar.vue'),
+              meta: { title: '预约日历' },
+            },
+            {
+              path: 'edit/:id?',
+              name: 'pms-appointments-edit',
+              component: () => import('../views/merchant/appointments/edit.vue'),
+              meta: { title: '预约编辑' },
+            },
+            {
+              path: 'queue',
+              name: 'pms-appointments-queue',
+              component: () => import('../views/merchant/appointments/queue.vue'),
+              meta: { title: '排队管理' },
+            },
+            {
+              path: 'allocation',
+              name: 'pms-appointments-allocation',
+              component: () => import('../views/merchant/appointments/allocation.vue'),
+              meta: { title: '预约分配' },
+            },
+          ]
+        },
+        {
           path: 'product-orders',
           name: 'merchant-product-orders',
           component: () => import('../views/merchant/merchant-product-orders/index.vue'),
@@ -501,6 +542,44 @@ const router = createRouter({
               name: 'pms-popularity',
               component: () => import('../views/merchant/pms-analysis/popularity.vue'),
               meta: { title: '项目热度' },
+            },
+          ]
+        },
+        {
+          path: 'pms',
+          name: 'pms',
+          redirect: '/merchant/pms/service-items',
+          meta: { title: 'PMS 服务项目管理' },
+          children: [
+            {
+              path: 'service-items',
+              name: 'pms-service-items',
+              component: () => import('../views/merchant/pms/service-items/index.vue'),
+              meta: { title: '服务项目管理' },
+            },
+            {
+              path: 'service-items/edit',
+              name: 'pms-service-item-edit',
+              component: () => import('../views/merchant/pms/service-items/edit.vue'),
+              meta: { title: '编辑服务项目' },
+            },
+            {
+              path: 'service-process',
+              name: 'pms-service-process',
+              component: () => import('../views/merchant/pms/service-process/index.vue'),
+              meta: { title: '服务流程管理' },
+            },
+            {
+              path: 'service-standard',
+              name: 'pms-service-standard',
+              component: () => import('../views/merchant/pms/service-standard/index.vue'),
+              meta: { title: '服务标准管理' },
+            },
+            {
+              path: 'service-package',
+              name: 'pms-service-package',
+              component: () => import('../views/merchant/pms/service-package/index.vue'),
+              meta: { title: '服务套餐管理' },
             },
           ]
         },
@@ -588,6 +667,7 @@ const router = createRouter({
         },
         ...CRMRoutes.children,
         ...OARoutes.children,
+        ...PMSRoutes.children,
       ],
     },
     {
@@ -720,6 +800,15 @@ const router = createRouter({
           meta: { title: '任务管理' },
         },
         {
+          path: 'crm',
+          name: 'admin-crm',
+          redirect: '/admin/crm/reputation/reviews',
+          meta: { title: 'CRM 管理' },
+          children: CRMRoutes[0].children,
+        },
+        // PMS 系统路由
+        ...PmsRoutes.children,
+        {
           path: 'category-config',
           name: 'admin-category-config',
           component: () => import('../views/admin/category-config/index.vue'),
@@ -743,6 +832,10 @@ const router = createRouter({
           component: () => import('../views/admin/delivery-method-config/index.vue'),
           meta: { title: '交付方式配置' },
         },
+        // 平台端 OA 系统路由
+        ...AdminOARoutes.children,
+        // CRM 用户管理路由
+        ...AdminCRMRoutes.children,
       ],
     },
   ],

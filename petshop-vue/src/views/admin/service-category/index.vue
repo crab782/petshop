@@ -263,6 +263,7 @@ const handleAdd = () => {
   editMode.value = false
   formData.value = {
     name: '',
+    serviceType: 'other',
     icon: '',
     parentId: undefined,
     sort: 0,
@@ -276,6 +277,7 @@ const handleEdit = (row: ServiceCategory) => {
   formData.value = {
     id: row.id,
     name: row.name,
+    serviceType: row.serviceType,
     icon: row.icon || '',
     parentId: row.parentId,
     sort: row.sort,
@@ -601,6 +603,24 @@ onMounted(() => {
             </template>
           </el-input>
         </el-form-item>
+        <el-form-item label="服务类型">
+          <el-select 
+            v-model="serviceTypeFilter" 
+            placeholder="全部类型" 
+            clearable 
+            style="width: 150px"
+            @change="loadCategories"
+          >
+            <el-option label="全部" value="" />
+            <el-option label="美容洗护" value="grooming" />
+            <el-option label="医疗服务" value="medical" />
+            <el-option label="寄养服务" value="boarding" />
+            <el-option label="训练服务" value="training" />
+            <el-option label="出行服务" value="transportation" />
+            <el-option label="殡葬服务" value="funeral" />
+            <el-option label="其他服务" value="other" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="状态筛选">
           <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 150px">
             <el-option label="全部" value="" />
@@ -637,6 +657,12 @@ onMounted(() => {
       <div class="batch-actions">
         <el-button type="primary" size="small" :icon="Plus" @click="handleAdd">
           添加分类
+        </el-button>
+        <el-button type="success" size="small" :icon="Upload" @click="openImportDialog">
+          批量导入
+        </el-button>
+        <el-button type="warning" size="small" :icon="Download" @click="handleExport">
+          导出列表
         </el-button>
         <el-button
           type="success"
@@ -675,6 +701,19 @@ onMounted(() => {
         <el-table-column type="selection" width="55" />
         <el-table-column prop="id" label="分类 ID" width="80" />
         <el-table-column prop="name" label="分类名称" min-width="150" />
+        <el-table-column prop="serviceType" label="服务类型" width="120">
+          <template #default="{ row }">
+            <el-tag 
+              v-if="row.serviceType" 
+              :color="serviceTypeColors[row.serviceType] || '#909399'"
+              size="small"
+              effect="light"
+            >
+              {{ serviceTypeLabels[row.serviceType] || '其他' }}
+            </el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="icon" label="图标" width="100">
           <template #default="{ row }">
             <el-icon v-if="row.icon" size="20">
@@ -792,6 +831,17 @@ onMounted(() => {
         <el-form-item label="分类名称" prop="name">
           <el-input v-model="formData.name" placeholder="请输入分类名称" />
         </el-form-item>
+        <el-form-item label="服务类型" prop="serviceType">
+          <el-select v-model="formData.serviceType" placeholder="请选择服务类型" style="width: 100%">
+            <el-option label="美容洗护" value="grooming" />
+            <el-option label="医疗服务" value="medical" />
+            <el-option label="寄养服务" value="boarding" />
+            <el-option label="训练服务" value="training" />
+            <el-option label="出行服务" value="transportation" />
+            <el-option label="殡葬服务" value="funeral" />
+            <el-option label="其他服务" value="other" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="图标" prop="icon">
           <el-input v-model="formData.icon" placeholder="请输入图标名称（如：User, Home 等）" />
         </el-form-item>
@@ -822,6 +872,64 @@ onMounted(() => {
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="handleSubmit">确定</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="importDialogVisible"
+      title="批量导入分类"
+      width="700px"
+    >
+      <el-alert
+        title="导入说明"
+        type="info"
+        :closable="false"
+        style="margin-bottom: 16px"
+      >
+        <p>请按照以下 JSON 格式输入分类数据：</p>
+        <pre style="background: #f5f7fa; padding: 12px; border-radius: 4px; overflow-x: auto;">
+[
+  {
+    "name": "分类名称",
+    "serviceType": "grooming",
+    "icon": "Care",
+    "parentId": 1,
+    "sort": 1,
+    "status": "enabled"
+  }
+]
+        </pre>
+        <p>服务类型可选值：grooming, medical, boarding, training, transportation, funeral, other</p>
+      </el-alert>
+      
+      <el-form label-width="100px">
+        <el-form-item label="JSON 数据">
+          <el-input
+            v-model="importData"
+            type="textarea"
+            :rows="10"
+            placeholder='请输入 JSON 数组，例如：[{"name": "分类名称", "serviceType": "grooming"}]'
+          />
+        </el-form-item>
+      </el-form>
+      
+      <div v-if="importResults.length > 0" style="margin-top: 16px; max-height: 300px; overflow-y: auto;">
+        <el-table :data="importResults" stripe size="small">
+          <el-table-column prop="name" label="名称" width="200" />
+          <el-table-column prop="status" label="状态" width="100">
+            <template #default="{ row }">
+              <el-tag :type="row.status === 'success' ? 'success' : 'danger'" size="small">
+                {{ row.status === 'success' ? '成功' : '失败' }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="error" label="错误信息" />
+        </el-table>
+      </div>
+      
+      <template #footer>
+        <el-button @click="importDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleBatchImport" :loading="loading">导入</el-button>
       </template>
     </el-dialog>
   </div>

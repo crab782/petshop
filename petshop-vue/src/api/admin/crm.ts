@@ -1,0 +1,554 @@
+import request from '@/api/request'
+
+// ==================== 类型定义 ====================
+
+/**
+ * 用户信息
+ */
+export interface CRMUser {
+  id: number
+  username: string
+  email?: string
+  phone?: string
+  avatar?: string
+  gender?: 'male' | 'female'
+  birthday?: string
+  status: 'active' | 'inactive' | 'frozen'
+  riskLevel?: 'low' | 'medium' | 'high'
+  tags?: UserTag[]
+  totalConsumption?: number
+  orderCount?: number
+  lastLoginTime?: string
+  createTime: string
+  updateTime: string
+}
+
+/**
+ * 用户标签
+ */
+export interface UserTag {
+  id: number
+  name: string
+  color?: string
+  createTime?: string
+}
+
+/**
+ * 用户画像
+ */
+export interface UserPortrait {
+  userId: number
+  username: string
+  totalConsumption: number
+  orderCount: number
+  avgOrderValue: number
+  lastOrderTime?: string
+  favoriteServices?: string[]
+  favoriteProducts?: string[]
+  visitFrequency?: number
+  churnRisk?: 'low' | 'medium' | 'high'
+  tags?: string[]
+  gender?: string
+  ageRange?: string
+  activeTimeSlots?: string[]
+}
+
+/**
+ * 消费行为统计
+ */
+export interface ConsumptionBehavior {
+  totalConsumption: number
+  monthConsumption: number
+  weekConsumption: number
+  orderCount: number
+  monthOrderCount: number
+  weekOrderCount: number
+  avgOrderValue: number
+  maxOrderValue: number
+  minOrderValue: number
+  consumptionTrend: {
+    date: string
+    amount: number
+    orderCount: number
+  }[]
+  categoryPreference: {
+    category: string
+    amount: number
+    percentage: number
+  }[]
+}
+
+/**
+ * 活跃度统计
+ */
+export interface ActivityStats {
+  totalLogins: number
+  monthLogins: number
+  weekLogins: number
+  lastLoginTime?: string
+  loginFrequency: number
+  activeDays: number
+  activityTrend: {
+    date: string
+    logins: number
+    actions: number
+  }[]
+  activityScore: number
+}
+
+/**
+ * 用户行为记录
+ */
+export interface UserBehavior {
+  id: number
+  userId: number
+  type: 'login' | 'view' | 'order' | 'appointment' | 'review' | 'favorite' | 'cart'
+  action: string
+  targetId?: number
+  targetType?: string
+  targetName?: string
+  ipAddress?: string
+  device?: string
+  createTime: string
+}
+
+/**
+ * 违规记录
+ */
+export interface ViolationRecord {
+  id: number
+  userId: number
+  type: 'spam' | 'fraud' | 'abuse' | 'cancel' | 'other'
+  description: string
+  level: 'warning' | 'minor' | 'serious' | 'critical'
+  status: 'pending' | 'processed' | 'appealed'
+  penalty?: string
+  penaltyExpiry?: string
+  operator?: number
+  operatorName?: string
+  appealReason?: string
+  appealTime?: string
+  createTime: string
+  updateTime: string
+}
+
+/**
+ * 风险用户统计
+ */
+export interface RiskStats {
+  totalRiskUsers: number
+  highRiskUsers: number
+  mediumRiskUsers: number
+  lowRiskUsers: number
+  violationUsers: number
+  frozenUsers: number
+  riskTrend: {
+    date: string
+    highRisk: number
+    mediumRisk: number
+    lowRisk: number
+  }[]
+}
+
+/**
+ * 流失预警用户
+ */
+export interface ChurnWarning {
+  id: number
+  userId: number
+  username: string
+  phone?: string
+  email?: string
+  level: 'high' | 'medium' | 'low'
+  reason: string[]
+  lastLoginDays: number
+  lastOrderDays: number
+  consumptionDecline: number
+  activityDecline: number
+  status: 'pending' | 'contacted' | 'recalled' | 'ignored'
+  recallCount: number
+  lastRecallTime?: string
+  createTime: string
+}
+
+/**
+ * 召回记录
+ */
+export interface RecallRecord {
+  id: number
+  warningId: number
+  userId: number
+  username: string
+  channel: 'sms' | 'email' | 'wechat' | 'phone'
+  content?: string
+  couponId?: number
+  couponName?: string
+  couponValue?: number
+  status: 'sent' | 'delivered' | 'opened' | 'clicked' | 'converted' | 'failed'
+  sendTime?: string
+  deliverTime?: string
+  openTime?: string
+  clickTime?: string
+  convertTime?: string
+  operator?: number
+  operatorName?: string
+  createTime: string
+}
+
+/**
+ * 流失率统计
+ */
+export interface ChurnStats {
+  totalChurnUsers: number
+  churnRate: number
+  monthChurnRate: number
+  quarterChurnRate: number
+  yearChurnRate: number
+  avgChurnCycle: number
+  churnReasonDistribution: {
+    reason: string
+    count: number
+    percentage: number
+  }[]
+  churnTrend: {
+    date: string
+    churnCount: number
+    churnRate: number
+  }[]
+  recallStats: {
+    totalRecalls: number
+    successRecalls: number
+    recallRate: number
+    avgRecallCost: number
+  }
+}
+
+// ==================== 查询参数类型 ====================
+
+export interface UserListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  phone?: string
+  email?: string
+  status?: string
+  riskLevel?: string
+  tagId?: number
+  startDate?: string
+  endDate?: string
+}
+
+export interface ViolationListParams {
+  page?: number
+  pageSize?: number
+  userId?: number
+  type?: string
+  level?: string
+  status?: string
+  startDate?: string
+  endDate?: string
+}
+
+export interface ChurnWarningListParams {
+  page?: number
+  pageSize?: number
+  level?: string
+  status?: string
+  keyword?: string
+}
+
+export interface RecallRecordListParams {
+  page?: number
+  pageSize?: number
+  warningId?: number
+  userId?: number
+  status?: string
+  startDate?: string
+  endDate?: string
+}
+
+// ==================== 用户管理 API ====================
+
+/**
+ * 获取用户列表
+ * @param params 查询参数
+ * @returns 用户列表和分页信息
+ */
+export const getUsers = (params?: UserListParams) => {
+  return request.get<{
+    total: number
+    data: CRMUser[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/users', { params })
+}
+
+/**
+ * 获取用户详情
+ * @param id 用户 ID
+ * @returns 用户详情
+ */
+export const getUserDetail = (id: number) => {
+  return request.get<CRMUser>(`/api/admin/crm/users/${id}`)
+}
+
+/**
+ * 更新用户状态
+ * @param id 用户 ID
+ * @param status 状态
+ * @returns 更新后的用户信息
+ */
+export const updateUserStatus = (id: number, status: 'active' | 'inactive' | 'frozen') => {
+  return request.put<CRMUser>(`/api/admin/crm/users/${id}/status`, { status })
+}
+
+/**
+ * 添加用户标签
+ * @param userId 用户 ID
+ * @param tagId 标签 ID
+ */
+export const addUserTag = (userId: number, tagId: number) => {
+  return request.post(`/api/admin/crm/users/${userId}/tags`, { tagId })
+}
+
+/**
+ * 删除用户标签
+ * @param userId 用户 ID
+ * @param tagId 标签 ID
+ */
+export const removeUserTag = (userId: number, tagId: number) => {
+  return request.delete(`/api/admin/crm/users/${userId}/tags/${tagId}`)
+}
+
+/**
+ * 获取用户画像
+ * @param userId 用户 ID
+ * @returns 用户画像信息
+ */
+export const getUserPortrait = (userId: number) => {
+  return request.get<UserPortrait>(`/api/admin/crm/users/${userId}/portrait`)
+}
+
+/**
+ * 获取消费行为统计
+ * @param userId 用户 ID
+ * @returns 消费行为统计数据
+ */
+export const getConsumptionBehavior = (userId: number) => {
+  return request.get<ConsumptionBehavior>(`/api/admin/crm/users/${userId}/consumption`)
+}
+
+/**
+ * 获取活跃度统计
+ * @param userId 用户 ID
+ * @returns 活跃度统计数据
+ */
+export const getActivityStats = (userId: number) => {
+  return request.get<ActivityStats>(`/api/admin/crm/users/${userId}/activity`)
+}
+
+/**
+ * 获取用户行为记录
+ * @param userId 用户 ID
+ * @param params 查询参数
+ * @returns 用户行为记录列表
+ */
+export const getUserBehaviors = (userId: number, params?: { page?: number; pageSize?: number; type?: string }) => {
+  return request.get<{
+    total: number
+    data: UserBehavior[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>(`/api/admin/crm/users/${userId}/behaviors`, { params })
+}
+
+// ==================== 标签管理 API ====================
+
+/**
+ * 获取用户标签列表
+ * @returns 标签列表
+ */
+export const getUserTags = () => {
+  return request.get<UserTag[]>('/api/admin/crm/users/tags')
+}
+
+/**
+ * 创建用户标签
+ * @param data 标签信息
+ * @returns 创建的标签
+ */
+export const createUserTag = (data: { name: string; color: string }) => {
+  return request.post<UserTag>('/api/admin/crm/users/tags', data)
+}
+
+/**
+ * 更新用户标签
+ * @param id 标签 ID
+ * @param data 标签信息
+ * @returns 更新后的标签
+ */
+export const updateUserTag = (id: number, data: { name?: string; color?: string }) => {
+  return request.put<UserTag>(`/api/admin/crm/users/tags/${id}`, data)
+}
+
+/**
+ * 删除用户标签
+ * @param id 标签 ID
+ */
+export const deleteUserTag = (id: number) => {
+  return request.delete(`/api/admin/crm/users/tags/${id}`)
+}
+
+// ==================== 风险管理 API ====================
+
+/**
+ * 获取风险用户列表
+ * @param params 查询参数
+ * @returns 风险用户列表和分页信息
+ */
+export const getRiskUsers = (params?: UserListParams) => {
+  return request.get<{
+    total: number
+    data: CRMUser[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/risks/users', { params })
+}
+
+/**
+ * 获取风险统计
+ * @returns 风险统计数据
+ */
+export const getRiskStats = () => {
+  return request.get<RiskStats>('/api/admin/crm/risks/stats')
+}
+
+/**
+ * 记录违规
+ * @param data 违规记录信息
+ * @returns 创建的违规记录
+ */
+export const recordViolation = (data: Partial<ViolationRecord>) => {
+  return request.post<ViolationRecord>('/api/admin/crm/risks/violations', data)
+}
+
+/**
+ * 获取违规记录列表
+ * @param params 查询参数
+ * @returns 违规记录列表和分页信息
+ */
+export const getViolationRecords = (params?: ViolationListParams) => {
+  return request.get<{
+    total: number
+    data: ViolationRecord[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/risks/violations', { params })
+}
+
+/**
+ * 获取用户违规记录
+ * @param userId 用户 ID
+ * @returns 用户违规记录列表
+ */
+export const getUserViolations = (userId: number) => {
+  return request.get<ViolationRecord[]>(`/api/admin/crm/risks/users/${userId}/violations`)
+}
+
+/**
+ * 更新违规记录状态
+ * @param id 违规记录 ID
+ * @param status 状态
+ * @param penalty 处罚
+ * @returns 更新后的违规记录
+ */
+export const updateViolationStatus = (id: number, status: 'processed' | 'appealed', penalty?: string) => {
+  return request.put<ViolationRecord>(`/api/admin/crm/risks/violations/${id}/status`, { status, penalty })
+}
+
+/**
+ * 调整风险等级
+ * @param userId 用户 ID
+ * @param riskLevel 风险等级
+ * @returns 调整结果
+ */
+export const adjustRiskLevel = (userId: number, riskLevel: 'low' | 'medium' | 'high') => {
+  return request.put(`/api/admin/crm/risks/users/${userId}/risk-level`, { riskLevel })
+}
+
+// ==================== 流失预警 API ====================
+
+/**
+ * 获取流失预警用户列表
+ * @param params 查询参数
+ * @returns 流失预警用户列表和分页信息
+ */
+export const getChurnWarnings = (params?: ChurnWarningListParams) => {
+  return request.get<{
+    total: number
+    data: ChurnWarning[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/churn/warnings', { params })
+}
+
+/**
+ * 获取流失率统计
+ * @returns 流失率统计数据
+ */
+export const getChurnStats = () => {
+  return request.get<ChurnStats>('/api/admin/crm/churn/stats')
+}
+
+/**
+ * 发送召回消息
+ * @param data 召回信息
+ * @returns 召回记录
+ */
+export const sendRecall = (data: {
+  warningId: number
+  channel: 'sms' | 'email' | 'wechat' | 'phone'
+  content?: string
+  couponId?: number
+}) => {
+  return request.post<RecallRecord>('/api/admin/crm/churn/recalls/send', data)
+}
+
+/**
+ * 获取召回记录列表
+ * @param params 查询参数
+ * @returns 召回记录列表和分页信息
+ */
+export const getRecallRecords = (params?: RecallRecordListParams) => {
+  return request.get<{
+    total: number
+    data: RecallRecord[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/churn/recalls', { params })
+}
+
+/**
+ * 获取用户召回记录
+ * @param userId 用户 ID
+ * @returns 用户召回记录列表
+ */
+export const getUserRecalls = (userId: number) => {
+  return request.get<RecallRecord[]>(`/api/admin/crm/churn/users/${userId}/recalls`)
+}
+
+/**
+ * 更新预警状态
+ * @param warningId 预警 ID
+ * @param status 状态
+ * @returns 更新后的预警信息
+ */
+export const updateWarningStatus = (warningId: number, status: 'contacted' | 'recalled' | 'ignored') => {
+  return request.put(`/api/admin/crm/churn/warnings/${warningId}/status`, { status })
+}

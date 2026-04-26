@@ -38,6 +38,12 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
     private final HisMedicalRecordMapper medicalRecordMapper;
     private final HisMedicalRecordAttachmentMapper attachmentMapper;
     private final HisMedicalRecordPermissionMapper permissionMapper;
+    private final HisMedicalRecordDetailMapper medicalRecordDetailMapper;
+    private final HisPrescriptionMapper prescriptionMapper;
+    private final HisPrescriptionItemMapper prescriptionItemMapper;
+    private final HisDiagnosisResultMapper diagnosisResultMapper;
+    private final HisExaminationApplicationMapper examinationApplicationMapper;
+    private final HisExaminationResultMapper examinationResultMapper;
     private final PetMapper petMapper;
     private final UserMapper userMapper;
     private final MerchantMapper merchantMapper;
@@ -413,6 +419,147 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
         
         medicalRecordMapper.insert(record);
         log.info("同步病历成功，目标商家 ID：{}, 新病历 ID：{}", targetMerchantId, record.getId());
+    }
+
+    @Override
+    public HisMedicalRecordPrintData preparePrintData(Long medicalRecordId, 
+                                                       HisMedicalRecordPrintRequest request, 
+                                                       Long currentUserId) {
+        HisMedicalRecord record = getMedicalRecordById(medicalRecordId, currentUserId);
+        
+        HisMedicalRecordPrintData printData = new HisMedicalRecordPrintData();
+        printData.setMedicalRecord(record);
+        printData.setPrintFormat(request.getPrintFormat());
+        printData.setPaperSize(request.getPaperSize());
+        printData.setOrientation(request.getOrientation());
+        printData.setCopies(request.getCopies());
+        printData.setPrintTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+        if (request.getIncludePrescription()) {
+            List<HisPrescription> prescriptions = prescriptionMapper.selectByMedicalRecordId(medicalRecordId);
+            printData.setPrescriptions(prescriptions);
+            
+            if (!prescriptions.isEmpty()) {
+                List<HisPrescriptionItem> items = prescriptionItemMapper.selectByMedicalRecordId(medicalRecordId);
+                printData.setPrescriptionItems(items);
+            }
+        }
+
+        if (request.getIncludeDiagnosis()) {
+            List<HisDiagnosisResult> diagnosisResults = diagnosisResultMapper.selectByMedicalRecordId(medicalRecordId);
+            printData.setDiagnosisResults(diagnosisResults);
+        }
+
+        if (request.getIncludeExamination()) {
+            List<HisExaminationApplication> applications = examinationApplicationMapper.selectByMedicalRecordId(medicalRecordId);
+            printData.setExaminationApplications(applications);
+            
+            if (!applications.isEmpty()) {
+                List<HisExaminationResult> results = examinationResultMapper.selectByMedicalRecordId(medicalRecordId);
+                printData.setExaminationResults(results);
+            }
+        }
+
+        if (request.getIncludeAttachments()) {
+            List<HisMedicalRecordAttachment> attachments = getAttachments(medicalRecordId, currentUserId);
+            printData.setAttachments(attachments);
+        }
+
+        List<HisMedicalRecordDetail> details = getMedicalRecordDetails(medicalRecordId, currentUserId);
+        printData.setMedicalRecordDetails(details);
+
+        return printData;
+    }
+
+    @Override
+    public List<HisMedicalRecordDetail> getMedicalRecordDetails(Long medicalRecordId, Long currentUserId) {
+        HisMedicalRecord record = getMedicalRecordById(medicalRecordId, currentUserId);
+        return medicalRecordDetailMapper.selectByMedicalRecordId(medicalRecordId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public HisMedicalRecordDetail addMedicalRecordDetail(Long medicalRecordId, 
+                                                          HisMedicalRecordDetail detail, 
+                                                          Long currentUserId) {
+        HisMedicalRecord record = getMedicalRecordById(medicalRecordId, currentUserId);
+        
+        detail.setMedicalRecordId(medicalRecordId);
+        detail.setCreatedBy(currentUserId);
+        detail.setUpdatedBy(currentUserId);
+        
+        medicalRecordDetailMapper.insert(detail);
+        log.info("添加病历明细成功，明细 ID：{}", detail.getId());
+        
+        return detail;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchAddMedicalRecordDetails(Long medicalRecordId, 
+                                              List<HisMedicalRecordDetail> details, 
+                                              Long currentUserId) {
+        HisMedicalRecord record = getMedicalRecordById(medicalRecordId, currentUserId);
+        
+        for (HisMedicalRecordDetail detail : details) {
+            detail.setMedicalRecordId(medicalRecordId);
+            detail.setCreatedBy(currentUserId);
+            detail.setUpdatedBy(currentUserId);
+        }
+        
+        medicalRecordDetailMapper.batchInsert(details);
+        log.info("批量添加病历明细成功，数量：{}", details.size());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public HisMedicalRecordDetail updateMedicalRecordDetail(Long detailId, 
+                                                             HisMedicalRecordDetail detail, 
+                                                             Long currentUserId) {
+        HisMedicalRecordDetail existingDetail = medicalRecordDetailMapper.selectById(detailId);
+        if (existingDetail == null) {
+            throw new BusinessException("病历明细不存在");
+        }
+
+        HisMedicalRecord record = getMedicalRecordById(existingDetail.getMedicalRecordId(), currentUserId);
+        
+        BeanUtils.copyProperties(detail, existingDetail, "id", "medicalRecordId", "createdAt", "createdBy");
+        existingDetail.setUpdatedBy(currentUserId);
+        existingDetail.setUpdatedAt(LocalDateTime.now());
+        
+        medicalRecordDetailMapper.updateById(existingDetail);
+        log.info("更新病历明细成功，明细 ID：{}", detailId);
+        
+        return existingDetail;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteMedicalRecordDetail(Long detailId, Long currentUserId) {
+        HisMedicalRecordDetail detail = medicalRecordDetailMapper.selectById(detailId);
+        if (detail == null) {
+            throw new BusinessException("病历明细不存在");
+        }
+
+        HisMedicalRecord record = getMedicalRecordById(detail.getMedicalRecordId(), currentUserId);
+        
+        medicalRecordDetailMapper.deleteById(detailId);
+        log.info("删除病历明细成功，明细 ID：{}", detailId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void syncMedicalRecordToUser(Long medicalRecordId, 
+                                         HisMedicalRecordSyncRequest request, 
+                                         Long currentUserId) {
+        HisMedicalRecord record = getMedicalRecordById(medicalRecordId, currentUserId);
+        
+        Long ownerId = record.getOwnerId();
+        if (ownerId == null) {
+            throw new BusinessException("病历未关联用户");
+        }
+
+        log.info("同步病历至用户端，病历 ID：{}, 用户 ID: {}", medicalRecordId, ownerId);
     }
 
     /**

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisTreatmentRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisTreatmentRecord">
+        <id column="id" property="id"/>
+        <result column="treatment_plan_id" property="treatmentPlanId"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="treatment_id" property="treatmentId"/>
+        <result column="treatment_name" property="treatmentName"/>
+        <result column="treatment_type" property="treatmentType"/>
+        <result column="treatment_description" property="treatmentDescription"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="nurse_id" property="nurseId"/>
+        <result column="nurse_name" property="nurseName"/>
+        <result column="planned_execution_time" property="plannedExecutionTime"/>
+        <result column="actual_execution_time" property="actualExecutionTime"/>
+        <result column="duration" property="duration"/>
+        <result column="process_record" property="processRecord"/>
+        <result column="treatment_result" property="treatmentResult"/>
+        <result column="adverse_reactions" property="adverseReactions"/>
+        <result column="handling_measures" property="handlingMeasures"/>
+        <result column="execution_status" property="executionStatus"/>
+        <result column="is_charged" property="isCharged"/>
+        <result column="fee_id" property="feeId"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, treatment_plan_id, medical_record_id, merchant_id, pet_id, treatment_id,
+        treatment_name, treatment_type, treatment_description, doctor_id, doctor_name,
+        nurse_id, nurse_name, planned_execution_time, actual_execution_time, duration,
+        process_record, treatment_result, adverse_reactions, handling_measures,
+        execution_status, is_charged, fee_id, remarks, created_at, updated_at, created_by, updated_by
+    </sql>
+
+    <!-- 根据治疗方案 ID 查询治疗记录列表 -->
+    <select id="selectByTreatmentPlanId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_record
+        WHERE treatment_plan_id = #{treatmentPlanId}
+        ORDER BY planned_execution_time ASC
+    </select>
+
+    <!-- 根据病历 ID 查询治疗记录列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_record
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY planned_execution_time DESC
+    </select>
+
+    <!-- 根据执行状态查询治疗记录列表 -->
+    <select id="selectByExecutionStatus" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_record
+        WHERE execution_status = #{executionStatus}
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+        ORDER BY planned_execution_time ASC
+    </select>
+
+    <!-- 更新治疗记录的执行状态 -->
+    <update id="updateExecutionStatus">
+        UPDATE his_treatment_record
+        SET execution_status = #{executionStatus},
+            <if test="actualExecutionTime != null">
+                actual_execution_time = #{actualExecutionTime},
+            </if>
+            updated_at = NOW()
+        WHERE id = #{recordId}
+    </update>
+
+    <!-- 统计治疗记录数量 -->
+    <select id="countByExecutionStatus" resultType="int">
+        SELECT COUNT(*)
+        FROM his_treatment_record
+        WHERE execution_status = #{executionStatus}
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+    </select>
+
+    <!-- 查询待执行的治疗记录 -->
+    <select id="selectPendingRecords" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_record
+        WHERE execution_status = 'pending'
+        AND merchant_id = #{merchantId}
+        AND planned_execution_time &lt;= #{plannedExecutionTime}
+        ORDER BY planned_execution_time ASC
+    </select>
+
+</mapper>

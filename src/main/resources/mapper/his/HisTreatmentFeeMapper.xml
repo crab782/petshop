@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisTreatmentFeeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisTreatmentFee">
+        <id column="id" property="id"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="prescription_id" property="prescriptionId"/>
+        <result column="examination_id" property="examinationId"/>
+        <result column="treatment_id" property="treatmentId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="fee_type" property="feeType"/>
+        <result column="fee_item_name" property="feeItemName"/>
+        <result column="fee_item_id" property="feeItemId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="discount_amount" property="discountAmount"/>
+        <result column="actual_amount" property="actualAmount"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="payment_time" property="paymentTime"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="executor_id" property="executorId"/>
+        <result column="executor_name" property="executorName"/>
+        <result column="execution_time" property="executionTime"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, medical_record_id, prescription_id, examination_id, treatment_id, merchant_id,
+        pet_id, fee_type, fee_item_name, fee_item_id, quantity, unit_price, total_amount,
+        discount_amount, actual_amount, payment_status, payment_time, payment_method,
+        doctor_id, doctor_name, executor_id, executor_name, execution_time, remarks,
+        created_at, updated_at, created_by, updated_by
+    </sql>
+
+    <!-- 根据病历 ID 查询费用明细列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY created_at ASC
+    </select>
+
+    <!-- 根据治疗方案 ID 查询费用明细列表 -->
+    <select id="selectByTreatmentPlanId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_fee
+        WHERE treatment_id IN (
+            SELECT id FROM his_treatment_record
+            WHERE treatment_plan_id = #{treatmentPlanId}
+        )
+        ORDER BY created_at ASC
+    </select>
+
+    <!-- 根据处方 ID 查询费用明细列表 -->
+    <select id="selectByPrescriptionId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_fee
+        WHERE prescription_id = #{prescriptionId}
+        ORDER BY created_at ASC
+    </select>
+
+    <!-- 查询未支付的费用明细 -->
+    <select id="selectUnpaidFees" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+        AND payment_status = 'unpaid'
+        ORDER BY created_at ASC
+    </select>
+
+    <!-- 更新支付状态 -->
+    <update id="updatePaymentStatus">
+        UPDATE his_treatment_fee
+        SET payment_status = #{paymentStatus},
+            payment_time = #{paymentTime},
+            payment_method = #{paymentMethod},
+            updated_at = NOW()
+        WHERE id = #{feeId}
+    </update>
+
+    <!-- 统计总费用 -->
+    <select id="sumTotalAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(total_amount), 0)
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+    </select>
+
+    <!-- 统计已支付金额 -->
+    <select id="sumPaidAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(actual_amount), 0)
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+        AND payment_status = 'paid'
+    </select>
+
+    <!-- 按费用类型统计 -->
+    <select id="groupByFeeType" resultType="java.util.Map">
+        SELECT
+            fee_type AS feeType,
+            COUNT(*) AS itemCount,
+            SUM(total_amount) AS totalAmount,
+            SUM(actual_amount) AS actualAmount
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+        GROUP BY fee_type
+    </select>
+
+    <!-- 查询费用汇总信息 -->
+    <select id="selectFeeSummary" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(total_amount) AS totalAmount,
+            SUM(CASE WHEN payment_status = 'paid' THEN actual_amount ELSE 0 END) AS paidAmount,
+            SUM(CASE WHEN payment_status = 'unpaid' THEN actual_amount ELSE 0 END) AS unpaidAmount
+        FROM his_treatment_fee
+        WHERE medical_record_id = #{medicalRecordId}
+    </select>
+
+</mapper>

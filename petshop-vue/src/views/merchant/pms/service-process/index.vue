@@ -10,6 +10,8 @@ import { Plus, Edit, Delete, ArrowLeft, Top, Bottom, View } from '@element-plus/
 import {
   getServiceProcesses,
   addServiceProcess,
+  updateServiceProcess,
+  deleteServiceProcess,
   getServiceItemDetail,
   type PmsServiceProcess,
   type ServiceProcessCreateRequest,
@@ -193,9 +195,12 @@ const handleSave = async () => {
     loading.value = true
     try {
       if (isEdit.value && editingIndex.value >= 0) {
-        // 编辑模式 - 更新本地数据
+        // 编辑模式 - 调用后端更新 API
+        const process = processes.value[editingIndex.value]
+        await updateServiceProcess(process.id, formData.value)
+
         processes.value[editingIndex.value] = {
-          ...processes.value[editingIndex.value],
+          ...process,
           ...formData.value
         }
         ElMessage.success('流程步骤更新成功')

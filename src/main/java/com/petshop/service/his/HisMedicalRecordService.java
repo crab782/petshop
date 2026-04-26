@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.his.*;
 import com.petshop.entity.his.HisMedicalRecord;
 import com.petshop.entity.his.HisMedicalRecordAttachment;
+import com.petshop.entity.his.HisMedicalRecordDetail;
 import com.petshop.entity.his.HisMedicalRecordPermission;
 
 import java.util.List;
@@ -112,4 +113,69 @@ public interface HisMedicalRecordService {
      * 同步病历数据（用于多机构数据同步）
      */
     void syncMedicalRecord(HisMedicalRecord record, Long targetMerchantId);
+
+    /**
+     * 准备病历打印数据
+     *
+     * @param medicalRecordId 病历 ID
+     * @param request 打印请求
+     * @param currentUserId 当前用户 ID
+     * @return 打印数据
+     */
+    HisMedicalRecordPrintData preparePrintData(Long medicalRecordId, HisMedicalRecordPrintRequest request, Long currentUserId);
+
+    /**
+     * 获取病历明细列表
+     *
+     * @param medicalRecordId 病历 ID
+     * @param currentUserId 当前用户 ID
+     * @return 病历明细列表
+     */
+    List<HisMedicalRecordDetail> getMedicalRecordDetails(Long medicalRecordId, Long currentUserId);
+
+    /**
+     * 添加病历明细
+     *
+     * @param medicalRecordId 病历 ID
+     * @param detail 病历明细
+     * @param currentUserId 当前用户 ID
+     * @return 病历明细
+     */
+    HisMedicalRecordDetail addMedicalRecordDetail(Long medicalRecordId, HisMedicalRecordDetail detail, Long currentUserId);
+
+    /**
+     * 批量添加病历明细
+     *
+     * @param medicalRecordId 病历 ID
+     * @param details 病历明细列表
+     * @param currentUserId 当前用户 ID
+     */
+    void batchAddMedicalRecordDetails(Long medicalRecordId, List<HisMedicalRecordDetail> details, Long currentUserId);
+
+    /**
+     * 更新病历明细
+     *
+     * @param detailId 病历明细 ID
+     * @param detail 病历明细
+     * @param currentUserId 当前用户 ID
+     * @return 病历明细
+     */
+    HisMedicalRecordDetail updateMedicalRecordDetail(Long detailId, HisMedicalRecordDetail detail, Long currentUserId);
+
+    /**
+     * 删除病历明细
+     *
+     * @param detailId 病历明细 ID
+     * @param currentUserId 当前用户 ID
+     */
+    void deleteMedicalRecordDetail(Long detailId, Long currentUserId);
+
+    /**
+     * 同步病历至用户端
+     *
+     * @param medicalRecordId 病历 ID
+     * @param request 同步请求
+     * @param currentUserId 当前用户 ID
+     */
+    void syncMedicalRecordToUser(Long medicalRecordId, HisMedicalRecordSyncRequest request, Long currentUserId);
 }

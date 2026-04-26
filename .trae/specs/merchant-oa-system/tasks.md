@@ -63,7 +63,7 @@
   - `programmatic` TR-2.3: 枚举类定义完整
 - **Notes**: 使用 Lombok 简化代码，遵循项目编码规范
 
-## [ ] 创建后端 Mapper 接口
+## [x] Task 3: 创建后端 Mapper 接口
 - **Priority**: P0
 - **Depends On**: Task 2
 - **Description**:

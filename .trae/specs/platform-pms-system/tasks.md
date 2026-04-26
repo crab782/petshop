@@ -2,59 +2,59 @@
 
 ## 第一阶段：数据库和后端基础架构
 
-- [ ] **Task 1: 创建数据库迁移脚本**
-  - [ ] 创建 14 张新表的 SQL 迁移文件
-  - [ ] 添加必要的索引和约束
-  - [ ] 插入基础分类数据和服务标准模板
-  - [ ] 验证数据库表结构正确性
+- [x] **Task 1: 创建数据库迁移脚本**
+  - [x] 创建 14 张新表的 SQL 迁移文件
+  - [x] 添加必要的索引和约束
+  - [x] 插入基础分类数据和服务标准模板
+  - [x] 验证数据库表结构正确性
 
-- [ ] **Task 2: 创建后端实体类**
-  - [ ] 创建所有新增表对应的 Entity 类
-  - [ ] 添加适当的 JPA/MyBatis 注解
-  - [ ] 实现必要的关联关系映射
-  - [ ] 添加 Lombok 注解简化代码
+- [x] **Task 2: 创建后端实体类**
+  - [x] 创建所有新增表对应的 Entity 类
+  - [x] 添加适当的 JPA/MyBatis 注解
+  - [x] 实现必要的关联关系映射
+  - [x] 添加 Lombok 注解简化代码
 
-- [ ] **Task 3: 创建 Mapper 接口**
-  - [ ] 为每个 Entity 创建对应的 Mapper 接口
-  - [ ] 定义基础 CRUD 方法
-  - [ ] 添加复杂查询方法（统计、分析等）
+- [x] **Task 3: 创建 Mapper 接口**
+  - [x] 为每个 Entity 创建对应的 Mapper 接口
+  - [x] 定义基础 CRUD 方法
+  - [x] 添加复杂查询方法（统计、分析等）
 
-- [ ] **Task 4: 创建 DTO 类**
-  - [ ] 创建请求 DTO（创建、更新、查询参数）
-  - [ ] 创建响应 DTO（详情、列表、统计数据）
-  - [ ] 添加验证注解
+- [x] **Task 4: 创建 DTO 类**
+  - [x] 创建请求 DTO（创建、更新、查询参数）
+  - [x] 创建响应 DTO（详情、列表、统计数据）
+  - [x] 添加验证注解
 
-- [ ] **Task 5: 创建 Service 层**
-  - [ ] 服务项目管控 Service（审核、分类、标准、定价、监控、违规、建议）
-  - [ ] 预约全局管理 Service（数据汇总、异常处理、资源调度）
-  - [ ] 运营项目管理 Service（项目 CRUD、任务管理、统计分析）
-  - [ ] 服务质量管控 Service（评价汇总、评分、培训管理）
+- [x] **Task 5: 创建 Service 层**
+  - [x] 服务项目管控 Service（审核、分类、标准、定价、监控、违规、建议）
+  - [x] 预约全局管理 Service（数据汇总、异常处理、资源调度）
+  - [x] 运营项目管理 Service（项目 CRUD、任务管理、统计分析）
+  - [x] 服务质量管控 Service（评价汇总、评分、培训管理）
 
-- [ ] **Task 6: 创建 Controller 层**
-  - [ ] 服务项目管控 Controller（7 个功能模块接口）
-  - [ ] 预约全局管理 Controller（4 个功能模块接口）
-  - [ ] 运营项目管理 Controller（4 个功能模块接口）
-  - [ ] 服务质量管控 Controller（5 个功能模块接口）
-  - [ ] PMS 首页统计接口 Controller
+- [x] **Task 6: 创建 Controller 层**
+  - [x] 服务项目管控 Controller（7 个功能模块接口）
+  - [x] 预约全局管理 Controller（4 个功能模块接口）
+  - [x] 运营项目管理 Controller（4 个功能模块接口）
+  - [x] 服务质量管控 Controller（5 个功能模块接口）
+  - [x] PMS 首页统计接口 Controller
 
 ## 第二阶段：前端基础架构
 
-- [ ] **Task 7: 创建前端 API 调用模块**
-  - [ ] 创建 src/api/pms/service-control.ts（服务项目管控）
-  - [ ] 创建 src/api/pms/appointment-control.ts（预约管理）
-  - [ ] 创建 src/api/pms/operation-project.ts（运营项目）
-  - [ ] 创建 src/api/pms/quality-control.ts（服务质量）
-  - [ ] 创建 src/api/pms/dashboard.ts（首页统计）
+- [x] **Task 7: 创建前端 API 调用模块**
+  - [x] 创建 src/api/pms/service-control.ts（服务项目管控）
+  - [x] 创建 src/api/pms/appointment-control.ts（预约管理）
+  - [x] 创建 src/api/pms/operation-project.ts（运营项目）
+  - [x] 创建 src/api/pms/quality-control.ts（服务质量）
+  - [x] 创建 src/api/pms/dashboard.ts（首页统计）
 
-- [ ] **Task 8: 添加路由配置**
-  - [ ] 在 router/index.ts 中添加 PMS 相关路由
-  - [ ] 配置路由元信息（权限、标题、图标）
-  - [ ] 设置路由懒加载
+- [x] **Task 8: 添加路由配置**
+  - [x] 在 router/index.ts 中添加 PMS 相关路由
+  - [x] 配置路由元信息（权限、标题、图标）
+  - [x] 设置路由懒加载
 
-- [ ] **Task 9: 更新菜单配置**
-  - [ ] 在平台端菜单中添加 PMS 一级菜单
-  - [ ] 添加所有子菜单项
-  - [ ] 配置菜单权限
+- [x] **Task 9: 更新菜单配置**
+  - [x] 在平台端菜单中添加 PMS 一级菜单
+  - [x] 添加所有子菜单项
+  - [x] 配置菜单权限
 
 ## 第三阶段：前端页面实现（并行执行）
 

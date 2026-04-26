@@ -1,0 +1,105 @@
+package com.petshop.service.erp.finance;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.ApiResponse;
+import com.petshop.entity.erp.finance.FinanceStatement;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 财务报表管理 Service 接口
+ */
+public interface FinancialStatementService extends IService<FinanceStatement> {
+
+    /**
+     * 分页查询财务报表
+     *
+     * @param statementType 报表类型
+     * @param startDate     开始日期
+     * @param endDate       结束日期
+     * @param pageNum       页码
+     * @param pageSize      每页大小
+     * @return 财务报表分页数据
+     */
+    ApiResponse<Map<String, Object>> getFinancialStatementPage(Integer statementType, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize);
+
+    /**
+     * 查询财务报表详情
+     *
+     * @param id 报表 ID
+     * @return 财务报表详情
+     */
+    ApiResponse<FinanceStatement> getFinancialStatementDetail(Long id);
+
+    /**
+     * 创建财务报表
+     *
+     * @param financeStatement 财务报表信息
+     * @return 创建的财务报表
+     */
+    ApiResponse<FinanceStatement> createFinancialStatement(FinanceStatement financeStatement);
+
+    /**
+     * 生成日报表
+     *
+     * @param date  日期
+     * @return 生成结果
+     */
+    ApiResponse<String> generateDailyReport(LocalDate date);
+
+    /**
+     * 生成月报表
+     *
+     * @param year  年份
+     * @param month 月份
+     * @return 生成结果
+     */
+    ApiResponse<String> generateMonthlyReport(Integer year, Integer month);
+
+    /**
+     * 生成年度报表
+     *
+     * @param year  年份
+     * @return 生成结果
+     */
+    ApiResponse<String> generateYearlyReport(Integer year);
+
+    /**
+     * 查询财务报表统计数据
+     *
+     * @param statementType 报表类型
+     * @param startDate     开始日期
+     * @param endDate       结束日期
+     * @return 统计数据
+     */
+    ApiResponse<Map<String, Object>> getStatementStatistics(Integer statementType, LocalDate startDate, LocalDate endDate);
+
+    /**
+     * 导出财务报表
+     *
+     * @param id 报表 ID
+     * @return 导出文件路径
+     */
+    ApiResponse<String> exportFinancialStatement(Long id);
+
+    /**
+     * 查询最新报表
+     *
+     * @param statementType 报表类型
+     * @return 最新报表
+     */
+    ApiResponse<FinanceStatement> getLatestStatement(Integer statementType);
+
+    /**
+     * 批量生成报表
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @param type      报表类型
+     * @return 生成结果
+     */
+    ApiResponse<String> batchGenerateStatements(LocalDate startDate, LocalDate endDate, Integer type);
+}
