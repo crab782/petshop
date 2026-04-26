@@ -376,6 +376,27 @@ public class AdminMedicalApiController {
         return ApiResponse.success(true);
     }
 
+    @PostMapping("/medical-templates/batch-delete")
+    @Operation(summary = "批量删除病历模板", description = "批量删除多个病历模板")
+    public ApiResponse<Boolean> batchDeleteMedicalTemplates(@RequestBody BatchOperationRequest request) {
+        medicalRecordTemplateService.batchDelete(request.getIds());
+        return ApiResponse.success(true);
+    }
+
+    @PostMapping("/medical-templates/batch-enable")
+    @Operation(summary = "批量启用病历模板", description = "批量启用多个病历模板")
+    public ApiResponse<Integer> batchEnableMedicalTemplates(@RequestBody BatchOperationRequest request) {
+        int count = medicalRecordTemplateService.batchEnable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
+    @PostMapping("/medical-templates/batch-disable")
+    @Operation(summary = "批量禁用病历模板", description = "批量禁用多个病历模板")
+    public ApiResponse<Integer> batchDisableMedicalTemplates(@RequestBody BatchOperationRequest request) {
+        int count = medicalRecordTemplateService.batchDisable(request.getIds());
+        return ApiResponse.success(count);
+    }
+
     // ==================== Health Package Management ====================
 
     @GetMapping("/health-packages")

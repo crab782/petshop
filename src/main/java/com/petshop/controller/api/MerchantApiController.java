@@ -698,26 +698,108 @@ public class MerchantApiController {
      * 获取商家商品订单
      * GET /api/merchant/product-orders
      * 
-     * 获取商家的商品订单列表
+     * 获取商家的商品订单列表，支持多种筛选条件
      * 
      * @param status 订单状态筛选
+     * @param keyword 订单号关键字搜索
+     * @param categoryId 分类ID筛选
+     * @param tradeMode 交易模式筛选
+     * @param deliveryMethod 配送方式筛选
+     * @param verificationStatus 核销状态筛选
+     * @param startDate 开始日期
+     * @param endDate 结束日期
      * @param page 页码
      * @param pageSize 每页大小
-     * @param session HTTP会话，用于验证商家身份
      * @return 统一响应格式，包含订单列表
      */
     @GetMapping("/product-orders")
-    public ResponseEntity<ApiResponse<List<ProductOrder>>> getProductOrders(
+    public ResponseEntity<ApiResponse<PageResponse<OrderDTO>>> getProductOrders(
             @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) String tradeMode,
+            @RequestParam(required = false) String deliveryMethod,
+            @RequestParam(required = false) String verificationStatus,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize) {
         Merchant merchant = getCurrentMerchant();
         try {
-            List<ProductOrder> orders = productOrderService.findByMerchantId(merchant.getId());
+            PageResponse<OrderDTO> orders = productOrderService.getMerchantOrdersWithFilters(
+                    merchant.getId(), status, keyword, categoryId, tradeMode, deliveryMethod,
+                    verificationStatus, startDate, endDate, page, pageSize);
             return ResponseEntity.ok(ApiResponse.success(orders));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取商品订单失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 获取商品订单详情
+     * GET /api/merchant/product-orders/{id}
+     * 
+     * @param id 订单ID
+     * @return 统一响应格式，包含订单详情（含新字段）
+     */
+    @GetMapping("/product-orders/{id}")
+    public ResponseEntity<ApiResponse<OrderDTO>> getProductOrderDetail(@PathVariable Integer id) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            ProductOrder order = productOrderService.findByIdWithMerchant(id);
+            if (order == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "订单不存在"));
+            }
+            if (order.getMerchant() == null || !order.getMerchant().getId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此订单"));
+            }
+            OrderDTO orderDTO = productOrderService.getOrderDetailWithNewFields(id, null);
+            return ResponseEntity.ok(ApiResponse.success(orderDTO));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "获取订单详情失败：" + e.getMessage()));
+        }
+    }
+
+    /**
+     * 核销自提订单
+     * PUT /api/merchant/product-orders/{id}/verify
+     * 
+     * @param id 订单ID
+     * @param request 包含验证码的请求体
+     * @return 统一响应格式，包含更新后的订单
+     */
+    @PutMapping("/product-orders/{id}/verify")
+    public ResponseEntity<ApiResponse<ProductOrder>> verifyOrder(
+            @PathVariable Integer id,
+            @RequestBody Map<String, String> request) {
+        Merchant merchant = getCurrentMerchant();
+        try {
+            ProductOrder order = productOrderService.findByIdWithMerchant(id);
+            if (order == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error(404, "订单不存在"));
+            }
+            if (order.getMerchant() == null || !order.getMerchant().getId().equals(merchant.getId())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(ApiResponse.error(403, "无权操作此订单"));
+            }
+            String code = request.get("code");
+            if (code == null || code.trim().isEmpty()) {
+                return ResponseEntity.badRequest()
+                        .body(ApiResponse.error(400, "验证码不能为空"));
+            }
+            ProductOrder verifiedOrder = productOrderService.verifyOrder(id, code);
+            return ResponseEntity.ok(ApiResponse.success("订单核销成功", verifiedOrder));
+        } catch (BadRequestException e) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error(400, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error(500, "核销订单失败：" + e.getMessage()));
         }
     }
 
