@@ -38,6 +38,25 @@ export interface Product {
   status: 'enabled' | 'disabled'
   createdAt?: string
   updatedAt?: string
+  type?: 'live_pet' | 'pet_supplies'
+  petBreed?: string
+  petGender?: 'male' | 'female'
+  birthDate?: string
+  vaccinationRecords?: string
+  dewormingRecords?: string
+  quarantineCertificate?: string
+  chipNumber?: string
+  parentInfo?: string
+  deliveryMethod?: 'logistics' | 'pickup'
+  neutered?: boolean
+  bloodlineGrade?: string
+  appearanceDescription?: string
+  actualPhotos?: string[]
+  shortVideoUrl?: string
+  detailedDescription?: string
+  weight?: number
+  coatColor?: string
+  coatPattern?: string
 }
 
 export interface Appointment {
@@ -186,6 +205,7 @@ export interface ProductQuery {
   maxPrice?: number
   stockStatus?: 'all' | 'in_stock' | 'out_of_stock'
   status?: 'all' | 'enabled' | 'disabled'
+  type?: 'all' | 'live_pet' | 'pet_supplies'
 }
 
 export interface ProductListResponse {

@@ -53,6 +53,12 @@ public class ProductOrder implements Serializable {
     @TableField("logistics_number")
     private String logisticsNumber;
 
+    @TableField("delivery_method")
+    private String deliveryMethod;
+
+    @TableField("is_live_pet_order")
+    private Boolean isLivePetOrder;
+
     @TableField("transaction_id")
     private String transactionId;
 
@@ -102,6 +108,10 @@ public class ProductOrder implements Serializable {
     public void setLogisticsCompany(String logisticsCompany) { this.logisticsCompany = logisticsCompany; }
     public String getLogisticsNumber() { return logisticsNumber; }
     public void setLogisticsNumber(String logisticsNumber) { this.logisticsNumber = logisticsNumber; }
+    public String getDeliveryMethod() { return deliveryMethod; }
+    public void setDeliveryMethod(String deliveryMethod) { this.deliveryMethod = deliveryMethod; }
+    public Boolean getIsLivePetOrder() { return isLivePetOrder; }
+    public void setIsLivePetOrder(Boolean isLivePetOrder) { this.isLivePetOrder = isLivePetOrder; }
     public String getTransactionId() { return transactionId; }
     public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
     public LocalDateTime getPaidAt() { return paidAt; }

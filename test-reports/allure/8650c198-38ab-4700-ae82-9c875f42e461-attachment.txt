@@ -1,0 +1,15 @@
+2026-04-26 14:28:22,818 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:22,820 - tests.utils - INFO - Test Case: test_get_order_detail_success
+2026-04-26 14:28:22,821 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:22,823 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:22,824 - tests.unit.conftest - INFO - 开始单元测试: test_get_order_detail_success
+2026-04-26 14:28:22,825 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:22,827 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:28:22,828 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:28:22,938 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:28:22,939 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:28:22,940 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:28:22,941 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:28:22,943 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:22,944 - tests.unit.conftest - INFO - 完成单元测试: test_get_order_detail_success
+2026-04-26 14:28:22,945 - tests.unit.conftest - INFO - ============================================================

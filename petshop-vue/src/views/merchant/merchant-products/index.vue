@@ -26,7 +26,8 @@ const queryParams = ref<ProductQuery>({
   minPrice: undefined,
   maxPrice: undefined,
   stockStatus: 'all',
-  status: 'all'
+  status: 'all',
+  type: 'all'
 })
 
 const fetchProducts = async () => {
@@ -61,7 +62,8 @@ const handleReset = () => {
     minPrice: undefined,
     maxPrice: undefined,
     stockStatus: 'all',
-    status: 'all'
+    status: 'all',
+    type: 'all'
   }
   pagination.reset()
   fetchProducts()
@@ -239,6 +241,16 @@ const isStockOut = (stock: number) => {
   return stock <= 0
 }
 
+const getProductTypeLabel = (type: string | undefined) => {
+  if (!type) return '宠物周边'
+  return type === 'live_pet' ? '活体宠物' : '宠物周边'
+}
+
+const getProductTypeTagType = (type: string | undefined) => {
+  if (!type) return 'info' as const
+  return type === 'live_pet' ? 'danger' as const : 'info' as const
+}
+
 watch(
   () => search.debouncedKeyword.value,
   (newKeyword) => {
@@ -272,6 +284,13 @@ onMounted(() => {
             style="width: 180px"
             @keyup.enter="handleSearch"
           />
+        </el-form-item>
+        <el-form-item label="商品类型">
+          <el-select v-model="queryParams.type" style="width: 140px" clearable>
+            <el-option label="全部" value="all" />
+            <el-option label="活体宠物" value="live_pet" />
+            <el-option label="宠物周边" value="pet_supplies" />
+          </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" style="width: 120px" clearable>

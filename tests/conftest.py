@@ -3,9 +3,12 @@ Pytest配置文件
 
 集成所有测试数据fixtures，提供统一的测试环境配置。
 """
+import json
 import pytest
 import allure
 import pymysql
+from datetime import datetime, date
+from decimal import Decimal
 from typing import Generator
 
 from tests.config import config
@@ -17,6 +20,29 @@ from tests.fixtures.service_fixtures import *
 from tests.fixtures.product_fixtures import *
 from tests.fixtures.order_fixtures import *
 from tests.fixtures.review_fixtures import *
+
+
+class DateTimeEncoder(json.JSONEncoder):
+    """处理datetime对象的JSON编码器"""
+    def default(self, obj):
+        if isinstance(obj, (datetime, date)):
+            return obj.isoformat()
+        if isinstance(obj, Decimal):
+            return float(obj)
+        return super().default(obj)
+
+
+def convert_datetime_to_iso(data):
+    """递归将数据中的datetime对象转换为ISO格式字符串"""
+    if isinstance(data, dict):
+        return {k: convert_datetime_to_iso(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [convert_datetime_to_iso(item) for item in data]
+    elif isinstance(data, (datetime, date)):
+        return data.isoformat()
+    elif isinstance(data, Decimal):
+        return float(data)
+    return data
 
 
 @pytest.fixture(scope="session")

@@ -18,4 +18,6 @@ public class ProductOrderDTO {
     private BigDecimal totalPrice;
     private String status;
     private String orderTime;
+    private String deliveryMethod;
+    private Boolean isLivePetOrder;
 }

@@ -1,0 +1,15 @@
+2026-04-26 14:28:19,577 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:19,579 - tests.utils - INFO - Test Case: test_create_order_invalid_product
+2026-04-26 14:28:19,580 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:19,582 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:19,583 - tests.unit.conftest - INFO - 开始单元测试: test_create_order_invalid_product
+2026-04-26 14:28:19,583 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:19,585 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:28:19,586 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:28:19,705 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:28:19,707 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:28:19,709 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:28:19,710 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:28:19,712 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:19,713 - tests.unit.conftest - INFO - 完成单元测试: test_create_order_invalid_product
+2026-04-26 14:28:19,714 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,15 @@
+2026-04-26 14:31:28,989 - tests.utils - INFO - ============================================================
+2026-04-26 14:31:28,990 - tests.utils - INFO - Test Case: test_order_status_transition[pending-pay-expected_statuses0]
+2026-04-26 14:31:28,991 - tests.utils - INFO - ============================================================
+2026-04-26 14:31:28,992 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:28,993 - tests.unit.conftest - INFO - 开始单元测试: test_order_status_transition[pending-pay-expected_statuses0]
+2026-04-26 14:31:28,994 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:28,995 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:31:28,996 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:31:29,109 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:31:29,111 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:31:29,112 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:31:29,113 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:31:29,115 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:29,116 - tests.unit.conftest - INFO - 完成单元测试: test_order_status_transition[pending-pay-expected_statuses0]
+2026-04-26 14:31:29,116 - tests.unit.conftest - INFO - ============================================================

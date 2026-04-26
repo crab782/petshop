@@ -1,0 +1,15 @@
+2026-04-26 14:28:24,220 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:24,221 - tests.utils - INFO - Test Case: test_get_order_list_with_pagination[3-5]
+2026-04-26 14:28:24,222 - tests.utils - INFO - ============================================================
+2026-04-26 14:28:24,223 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:24,224 - tests.unit.conftest - INFO - 开始单元测试: test_get_order_list_with_pagination[3-5]
+2026-04-26 14:28:24,225 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:24,226 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:28:24,227 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:28:24,335 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:28:24,337 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:28:24,339 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:28:24,340 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:28:24,342 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:28:24,342 - tests.unit.conftest - INFO - 完成单元测试: test_get_order_list_with_pagination[3-5]
+2026-04-26 14:28:24,343 - tests.unit.conftest - INFO - ============================================================

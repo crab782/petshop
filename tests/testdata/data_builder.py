@@ -77,8 +77,8 @@ class TestDataBuilder:
             "phone": kwargs.get("phone", self._generate_phone()),
             "avatar": kwargs.get("avatar", "https://example.com/avatar/default.jpg"),
             "status": kwargs.get("status", "active"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -113,8 +113,8 @@ class TestDataBuilder:
             "address": kwargs.get("address", "测试地址123号"),
             "logo": kwargs.get("logo", "https://example.com/logo/default.jpg"),
             "status": kwargs.get("status", "approved"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -143,8 +143,8 @@ class TestDataBuilder:
             "password": kwargs.get("password", "admin123"),
             "phone": kwargs.get("phone", self._generate_phone()),
             "role": kwargs.get("role", "admin"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -179,8 +179,8 @@ class TestDataBuilder:
             "category": kwargs.get("category", "宠物美容"),
             "image": kwargs.get("image", "https://example.com/service/default.jpg"),
             "status": kwargs.get("status", "enabled"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -217,8 +217,8 @@ class TestDataBuilder:
             "status": kwargs.get("status", "enabled"),
             "low_stock_threshold": kwargs.get("low_stock_threshold", 10),
             "category": kwargs.get("category", "宠物用品"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -254,7 +254,7 @@ class TestDataBuilder:
             - total_price: 默认总价 99.00
             - notes: 默认备注
         """
-        appointment_time = kwargs.get("appointment_time", datetime.now() + timedelta(days=1))
+        appointment_time = kwargs.get("appointment_time", (datetime.now() + timedelta(days=1)).isoformat())
         defaults = {
             "user_id": user_id,
             "merchant_id": merchant_id,
@@ -264,8 +264,8 @@ class TestDataBuilder:
             "status": kwargs.get("status", "pending"),
             "total_price": kwargs.get("total_price", Decimal("99.00")),
             "notes": kwargs.get("notes", "测试预约备注"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -304,8 +304,8 @@ class TestDataBuilder:
             "pay_method": kwargs.get("pay_method", "wechat"),
             "remark": kwargs.get("remark", "测试订单备注"),
             "shipping_address": kwargs.get("shipping_address", "测试收货地址123号"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -350,7 +350,7 @@ class TestDataBuilder:
             "reply_content": kwargs.get("reply_content", None),
             "reply_time": kwargs.get("reply_time", None),
             "status": kwargs.get("status", "pending"),
-            "created_at": kwargs.get("created_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -397,8 +397,8 @@ class TestDataBuilder:
             "gender": kwargs.get("gender", random.choice(["male", "female"])),
             "avatar": kwargs.get("avatar", "https://example.com/pet/default.jpg"),
             "description": kwargs.get("description", "这是一只可爱的宠物"),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults
@@ -443,8 +443,8 @@ class TestDataBuilder:
             "district": kwargs.get("district", district),
             "detail_address": kwargs.get("detail_address", "测试详细地址123号"),
             "is_default": kwargs.get("is_default", False),
-            "created_at": kwargs.get("created_at", datetime.now()),
-            "updated_at": kwargs.get("updated_at", datetime.now()),
+            "created_at": kwargs.get("created_at", datetime.now().isoformat()),
+            "updated_at": kwargs.get("updated_at", datetime.now().isoformat()),
         }
         defaults.update(kwargs)
         return defaults

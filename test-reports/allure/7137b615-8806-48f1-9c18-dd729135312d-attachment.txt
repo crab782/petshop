@@ -1,0 +1,15 @@
+2026-04-26 14:31:29,287 - tests.utils - INFO - ============================================================
+2026-04-26 14:31:29,289 - tests.utils - INFO - Test Case: test_order_status_transition[shipped-confirm-expected_statuses2]
+2026-04-26 14:31:29,289 - tests.utils - INFO - ============================================================
+2026-04-26 14:31:29,290 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:29,291 - tests.unit.conftest - INFO - 开始单元测试: test_order_status_transition[shipped-confirm-expected_statuses2]
+2026-04-26 14:31:29,291 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:29,293 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 14:31:29,294 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 14:31:29,400 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 14:31:29,401 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 14:31:29,403 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 14:31:29,404 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 14:31:29,406 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 14:31:29,406 - tests.unit.conftest - INFO - 完成单元测试: test_order_status_transition[shipped-confirm-expected_statuses2]
+2026-04-26 14:31:29,407 - tests.unit.conftest - INFO - ============================================================

@@ -19,4 +19,5 @@ public class CartDTO {
     private Integer quantity;
     private Integer merchantId;
     private String merchantName;
+    private String petType;
 }

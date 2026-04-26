@@ -81,6 +81,25 @@ export interface Product {
   rating?: number
   status?: 'enabled' | 'disabled'
   createdAt?: string
+  type?: 'live_pet' | 'pet_supplies'
+  petBreed?: string
+  petGender?: 'male' | 'female'
+  birthDate?: string
+  vaccinationRecords?: string
+  dewormingRecords?: string
+  quarantineCertificate?: string
+  chipNumber?: string
+  parentInfo?: string
+  deliveryMethod?: 'logistics' | 'pickup'
+  neutered?: boolean
+  bloodlineGrade?: string
+  appearanceDescription?: string
+  actualPhotos?: string[]
+  shortVideoUrl?: string
+  detailedDescription?: string
+  weight?: number
+  coatColor?: string
+  coatPattern?: string
 }
 
 export interface MerchantInfo {
