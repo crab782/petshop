@@ -1,0 +1,5 @@
+2026-04-26 13:49:21,885 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:21,886 - tests.utils - INFO - Test Case: test_ship_order_not_paid
+2026-04-26 13:49:21,886 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:21,888 - tests.fixtures.test_data - INFO - Creating test order...
+2026-04-26 13:49:21,889 - tests.fixtures.test_data - ERROR - Product ID or Address ID not available

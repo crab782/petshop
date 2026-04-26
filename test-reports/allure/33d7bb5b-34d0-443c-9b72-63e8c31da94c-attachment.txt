@@ -1,0 +1,14 @@
+2026-04-26 13:54:00,581 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,582 - tests.utils - INFO - Test Case: test_batch_operation_empty_ids[/api/admin/reviews/batch/status]
+2026-04-26 13:54:00,582 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,583 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,583 - tests.unit.conftest - INFO - 开始单元测试: test_batch_operation_empty_ids[/api/admin/reviews/batch/status]
+2026-04-26 13:54:00,583 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,584 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:54:00,589 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:54:00,589 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:54:00,591 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:54:00,591 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:54:00,592 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,592 - tests.unit.conftest - INFO - 完成单元测试: test_batch_operation_empty_ids[/api/admin/reviews/batch/status]
+2026-04-26 13:54:00,593 - tests.unit.conftest - INFO - ============================================================

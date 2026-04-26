@@ -1,0 +1,14 @@
+2026-04-26 13:54:00,622 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,622 - tests.utils - INFO - Test Case: test_user_pagination[1-20]
+2026-04-26 13:54:00,623 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,623 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,624 - tests.unit.conftest - INFO - 开始单元测试: test_user_pagination[1-20]
+2026-04-26 13:54:00,624 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,625 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:54:00,630 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:54:00,630 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:54:00,632 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:54:00,632 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:54:00,633 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,633 - tests.unit.conftest - INFO - 完成单元测试: test_user_pagination[1-20]
+2026-04-26 13:54:00,634 - tests.unit.conftest - INFO - ============================================================

@@ -1,0 +1,14 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_update_system_config_success
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.unit.conftest:conftest.py:293 ============================================================
+INFO     tests.unit.conftest:conftest.py:294 开始单元测试: test_update_system_config_success
+INFO     tests.unit.conftest:conftest.py:295 ============================================================
+INFO     tests.unit.conftest:conftest.py:40 创建单元测试HTTP客户端
+INFO     tests.utils:utils.py:145 HTTP Client session closed
+INFO     tests.unit.conftest:conftest.py:43 关闭单元测试HTTP客户端
+INFO     tests.unit.base_test:base_test.py:381 开始清理测试数据
+INFO     tests.unit.base_test:base_test.py:400 测试数据清理完成
+INFO     tests.unit.conftest:conftest.py:299 ============================================================
+INFO     tests.unit.conftest:conftest.py:300 完成单元测试: test_update_system_config_success
+INFO     tests.unit.conftest:conftest.py:301 ============================================================

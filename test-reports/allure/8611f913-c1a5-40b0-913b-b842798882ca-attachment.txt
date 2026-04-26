@@ -1,0 +1,25 @@
+2026-04-26 13:53:13,225 - tests.utils - INFO - ============================================================
+2026-04-26 13:53:13,225 - tests.utils - INFO - Test Case: test_unauthorized_access[/api/admin/activities-GET]
+2026-04-26 13:53:13,226 - tests.utils - INFO - ============================================================
+2026-04-26 13:53:13,226 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:13,226 - tests.unit.conftest - INFO - 开始单元测试: test_unauthorized_access[/api/admin/activities-GET]
+2026-04-26 13:53:13,227 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:13,227 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:53:13,229 - tests.utils - INFO - GET http://localhost:8080/api/admin/activities - Params: None
+2026-04-26 13:53:13,231 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:53:17,324 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/activities'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:53:17,324 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/activities
+2026-04-26 13:53:17,325 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:53:21,431 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/activities'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:53:23,432 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/activities
+2026-04-26 13:53:23,433 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:53:27,535 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/activities'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:53:31,536 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/activities
+2026-04-26 13:53:31,536 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:53:36,126 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:53:36,126 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:53:36,128 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:53:36,128 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:53:36,129 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:36,129 - tests.unit.conftest - INFO - 完成单元测试: test_unauthorized_access[/api/admin/activities-GET]
+2026-04-26 13:53:36,129 - tests.unit.conftest - INFO - ============================================================

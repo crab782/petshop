@@ -1,0 +1,15 @@
+2026-04-26 13:54:01,563 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:01,563 - tests.utils - INFO - Test Case: test_user_login_wrong_password[WrongPassword123]
+2026-04-26 13:54:01,563 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:01,564 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:01,564 - tests.unit.conftest - INFO - 开始单元测试: test_user_login_wrong_password[WrongPassword123]
+2026-04-26 13:54:01,564 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:01,565 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:54:01,566 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 13:54:01,674 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:54:01,675 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:54:01,676 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:54:01,677 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:54:01,678 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:01,679 - tests.unit.conftest - INFO - 完成单元测试: test_user_login_wrong_password[WrongPassword123]
+2026-04-26 13:54:01,679 - tests.unit.conftest - INFO - ============================================================

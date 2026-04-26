@@ -1,0 +1,14 @@
+2026-04-26 13:54:00,710 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,710 - tests.utils - INFO - Test Case: test_merchant_pagination[2-5]
+2026-04-26 13:54:00,710 - tests.utils - INFO - ============================================================
+2026-04-26 13:54:00,711 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,711 - tests.unit.conftest - INFO - 开始单元测试: test_merchant_pagination[2-5]
+2026-04-26 13:54:00,712 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,713 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:54:00,717 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:54:00,718 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:54:00,719 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:54:00,720 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:54:00,722 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:54:00,722 - tests.unit.conftest - INFO - 完成单元测试: test_merchant_pagination[2-5]
+2026-04-26 13:54:00,722 - tests.unit.conftest - INFO - ============================================================

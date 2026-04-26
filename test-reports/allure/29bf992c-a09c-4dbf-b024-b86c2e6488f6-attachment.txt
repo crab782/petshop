@@ -1,0 +1,25 @@
+2026-04-26 13:50:33,056 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:33,057 - tests.utils - INFO - Test Case: test_unauthorized_access[/api/admin/merchants-GET]
+2026-04-26 13:50:33,057 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:33,058 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:33,058 - tests.unit.conftest - INFO - 开始单元测试: test_unauthorized_access[/api/admin/merchants-GET]
+2026-04-26 13:50:33,058 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:33,059 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:50:33,061 - tests.utils - INFO - GET http://localhost:8080/api/admin/merchants - Params: None
+2026-04-26 13:50:33,063 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:50:37,149 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/merchants'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:50:37,150 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/merchants
+2026-04-26 13:50:37,150 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:50:41,265 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/merchants'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:50:43,267 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/merchants
+2026-04-26 13:50:43,268 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:50:47,350 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/admin/merchants'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:50:51,350 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/admin/merchants
+2026-04-26 13:50:51,351 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:50:55,944 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:50:55,944 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:50:55,946 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:50:55,946 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:50:55,947 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:55,948 - tests.unit.conftest - INFO - 完成单元测试: test_unauthorized_access[/api/admin/merchants-GET]
+2026-04-26 13:50:55,948 - tests.unit.conftest - INFO - ============================================================

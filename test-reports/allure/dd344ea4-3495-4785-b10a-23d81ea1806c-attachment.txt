@@ -1,0 +1,14 @@
+2026-04-26 13:49:45,753 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:45,754 - tests.utils - INFO - Test Case: test_batch_delete_users_success
+2026-04-26 13:49:45,754 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:45,755 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,755 - tests.unit.conftest - INFO - 开始单元测试: test_batch_delete_users_success
+2026-04-26 13:49:45,755 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,756 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:49:45,761 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:49:45,761 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:49:45,763 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:49:45,764 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:49:45,766 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,766 - tests.unit.conftest - INFO - 完成单元测试: test_batch_delete_users_success
+2026-04-26 13:49:45,767 - tests.unit.conftest - INFO - ============================================================

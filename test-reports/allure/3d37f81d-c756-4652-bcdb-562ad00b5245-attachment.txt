@@ -1,0 +1,14 @@
+2026-04-26 13:48:35,656 - tests.utils - INFO - ============================================================
+2026-04-26 13:48:35,657 - tests.utils - INFO - Test Case: test_merchant_can_only_operate_own_orders
+2026-04-26 13:48:35,659 - tests.utils - INFO - ============================================================
+2026-04-26 13:48:35,663 - tests.fixtures.test_data - INFO - Creating test order...
+2026-04-26 13:48:35,664 - tests.fixtures.test_data - ERROR - Product ID or Address ID not available
+2026-04-26 13:48:35,672 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:48:35,673 - tests.fixtures.test_data - INFO - Tearing down test environment...
+2026-04-26 13:48:35,673 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:48:35,674 - tests.fixtures.test_data - INFO - Cleaning up test data...
+2026-04-26 13:48:35,675 - tests.utils - INFO - All tokens cleared
+2026-04-26 13:48:35,676 - tests.fixtures.test_data - INFO - Test data cleanup completed
+2026-04-26 13:48:35,676 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:48:35,677 - tests.fixtures.test_data - INFO - Test environment teardown completed
+2026-04-26 13:48:35,678 - tests.fixtures.test_data - INFO - ============================================================

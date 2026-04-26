@@ -1,0 +1,25 @@
+2026-04-26 13:56:19,412 - tests.utils - INFO - ============================================================
+2026-04-26 13:56:19,412 - tests.utils - INFO - Test Case: test_user_login_invalid_phone_format[123]
+2026-04-26 13:56:19,413 - tests.utils - INFO - ============================================================
+2026-04-26 13:56:19,413 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:56:19,414 - tests.unit.conftest - INFO - 开始单元测试: test_user_login_invalid_phone_format[123]
+2026-04-26 13:56:19,414 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:56:19,415 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:56:19,417 - tests.utils - INFO - POST http://localhost:8080/api/auth/login - Data: {"loginIdentifier": "123", "password": "password123"}
+2026-04-26 13:56:19,419 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:56:23,501 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:56:23,502 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:56:23,502 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:56:27,581 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:56:29,582 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:56:29,582 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:56:33,667 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/login'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:56:37,668 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/login
+2026-04-26 13:56:37,668 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:56:42,218 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:56:42,218 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:56:42,219 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:56:42,220 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:56:42,221 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:56:42,221 - tests.unit.conftest - INFO - 完成单元测试: test_user_login_invalid_phone_format[123]
+2026-04-26 13:56:42,221 - tests.unit.conftest - INFO - ============================================================

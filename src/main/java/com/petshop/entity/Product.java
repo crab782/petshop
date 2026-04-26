@@ -47,6 +47,15 @@ public class Product implements Serializable {
     @TableField("category")
     private String category;
 
+    @TableField("product_type")
+    private String productType = "pet_supply";
+
+    @TableField("delivery_type")
+    private String deliveryType;
+
+    @TableField("live_pet_info")
+    private String livePetInfo;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -76,6 +85,12 @@ public class Product implements Serializable {
     public void setLowStockThreshold(Integer lowStockThreshold) { this.lowStockThreshold = lowStockThreshold; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    public String getProductType() { return productType; }
+    public void setProductType(String productType) { this.productType = productType; }
+    public String getDeliveryType() { return deliveryType; }
+    public void setDeliveryType(String deliveryType) { this.deliveryType = deliveryType; }
+    public String getLivePetInfo() { return livePetInfo; }
+    public void setLivePetInfo(String livePetInfo) { this.livePetInfo = livePetInfo; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

@@ -1,0 +1,14 @@
+2026-04-26 13:50:10,062 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:10,063 - tests.utils - INFO - Test Case: test_create_activity_missing_name
+2026-04-26 13:50:10,063 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:10,064 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:10,065 - tests.unit.conftest - INFO - 开始单元测试: test_create_activity_missing_name
+2026-04-26 13:50:10,066 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:10,067 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:50:10,074 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:50:10,075 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:50:10,079 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:50:10,079 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:50:10,082 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:10,083 - tests.unit.conftest - INFO - 完成单元测试: test_create_activity_missing_name
+2026-04-26 13:50:10,083 - tests.unit.conftest - INFO - ============================================================

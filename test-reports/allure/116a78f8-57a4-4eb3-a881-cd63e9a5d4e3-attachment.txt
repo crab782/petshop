@@ -1,0 +1,3 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_create_order_nonexistent_address
+INFO     tests.utils:utils.py:184 ============================================================

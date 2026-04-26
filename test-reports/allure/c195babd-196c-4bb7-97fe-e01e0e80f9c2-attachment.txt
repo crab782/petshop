@@ -1,0 +1,20 @@
+2026-04-26 13:48:35,690 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:48:35,691 - tests.fixtures.test_data - INFO - Setting up test environment...
+2026-04-26 13:48:35,691 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:48:35,704 - tests.fixtures.test_data - INFO - Creating test user...
+2026-04-26 13:48:35,705 - tests.utils - INFO - POST http://localhost:8080/api/auth/register - Data: {"username": "test_user_zy6uenkf", "password": "Test123456", "email": "test_bu9c5uj6@test.com", "phone": "13815008288"}
+2026-04-26 13:48:35,708 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:48:39,874 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:48:39,875 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:48:39,876 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:48:44,663 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:48:46,664 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:48:46,664 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:48:50,742 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:48:54,743 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/register
+2026-04-26 13:48:54,744 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:48:58,839 - tests.fixtures.test_data - ERROR - Error creating test user: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/register (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))
+2026-04-26 13:48:58,839 - tests.fixtures.test_data - ERROR - Failed to create test user, aborting setup
+2026-04-26 13:48:58,841 - tests.utils - INFO - ============================================================
+2026-04-26 13:48:58,842 - tests.utils - INFO - Test Case: test_create_order_nonexistent_product
+2026-04-26 13:48:58,842 - tests.utils - INFO - ============================================================

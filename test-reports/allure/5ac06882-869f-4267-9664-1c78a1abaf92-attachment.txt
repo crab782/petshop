@@ -1,0 +1,14 @@
+2026-04-26 13:50:08,872 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:08,872 - tests.utils - INFO - Test Case: test_batch_delete_merchants_success
+2026-04-26 13:50:08,872 - tests.utils - INFO - ============================================================
+2026-04-26 13:50:08,873 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:08,873 - tests.unit.conftest - INFO - 开始单元测试: test_batch_delete_merchants_success
+2026-04-26 13:50:08,873 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:08,874 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:50:08,879 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:50:08,879 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:50:08,880 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:50:08,881 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:50:08,882 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:50:08,882 - tests.unit.conftest - INFO - 完成单元测试: test_batch_delete_merchants_success
+2026-04-26 13:50:08,883 - tests.unit.conftest - INFO - ============================================================

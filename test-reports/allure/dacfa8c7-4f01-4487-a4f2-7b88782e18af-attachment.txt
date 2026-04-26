@@ -1,0 +1,14 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_merchant_can_only_operate_own_orders
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.fixtures.test_data:test_data.py:402 Creating test order...
+ERROR    tests.fixtures.test_data:test_data.py:408 Product ID or Address ID not available
+INFO     tests.fixtures.test_data:test_data.py:589 ============================================================
+INFO     tests.fixtures.test_data:test_data.py:590 Tearing down test environment...
+INFO     tests.fixtures.test_data:test_data.py:591 ============================================================
+INFO     tests.fixtures.test_data:test_data.py:440 Cleaning up test data...
+INFO     tests.utils:utils.py:42 All tokens cleared
+INFO     tests.fixtures.test_data:test_data.py:506 Test data cleanup completed
+INFO     tests.fixtures.test_data:test_data.py:601 ============================================================
+INFO     tests.fixtures.test_data:test_data.py:602 Test environment teardown completed
+INFO     tests.fixtures.test_data:test_data.py:603 ============================================================

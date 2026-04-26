@@ -1,0 +1,14 @@
+2026-04-26 13:49:45,777 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:45,777 - tests.utils - INFO - Test Case: test_get_recent_users_success
+2026-04-26 13:49:45,778 - tests.utils - INFO - ============================================================
+2026-04-26 13:49:45,778 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,778 - tests.unit.conftest - INFO - 开始单元测试: test_get_recent_users_success
+2026-04-26 13:49:45,779 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,779 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:49:45,784 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:49:45,785 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:49:45,786 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:49:45,786 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:49:45,788 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:49:45,788 - tests.unit.conftest - INFO - 完成单元测试: test_get_recent_users_success
+2026-04-26 13:49:45,788 - tests.unit.conftest - INFO - ============================================================

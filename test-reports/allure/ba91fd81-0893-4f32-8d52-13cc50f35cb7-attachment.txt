@@ -1,0 +1,15 @@
+2026-04-26 13:53:36,384 - tests.utils - INFO - ============================================================
+2026-04-26 13:53:36,385 - tests.utils - INFO - Test Case: test_forbidden_access[/api/admin/services-GET]
+2026-04-26 13:53:36,385 - tests.utils - INFO - ============================================================
+2026-04-26 13:53:36,386 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:36,386 - tests.unit.conftest - INFO - 开始单元测试: test_forbidden_access[/api/admin/services-GET]
+2026-04-26 13:53:36,386 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:36,387 - tests.unit.conftest - INFO - 创建单元测试HTTP客户端
+2026-04-26 13:53:36,388 - tests.unit.conftest - INFO - 创建测试数据构建器
+2026-04-26 13:53:36,502 - tests.utils - INFO - HTTP Client session closed
+2026-04-26 13:53:36,503 - tests.unit.conftest - INFO - 关闭单元测试HTTP客户端
+2026-04-26 13:53:36,504 - tests.unit.base_test - INFO - 开始清理测试数据
+2026-04-26 13:53:36,505 - tests.unit.base_test - INFO - 测试数据清理完成
+2026-04-26 13:53:36,507 - tests.unit.conftest - INFO - ============================================================
+2026-04-26 13:53:36,507 - tests.unit.conftest - INFO - 完成单元测试: test_forbidden_access[/api/admin/services-GET]
+2026-04-26 13:53:36,507 - tests.unit.conftest - INFO - ============================================================
