@@ -1,8 +1,8 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.Service;
-import com.petshop.service.ServiceService;
+import com.petshop.entity.PetService;
+import com.petshop.service.PetServiceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +16,7 @@ import java.util.Map;
 public class ServiceController {
 
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Service>>> getServices(

@@ -6,14 +6,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.Schedule;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.TimeSlot;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.AppointmentMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.ScheduleMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import com.petshop.mapper.TimeSlotMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +38,7 @@ public class ScheduleService {
     private MerchantMapper merchantMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Autowired
     private AppointmentMapper appointmentMapper;

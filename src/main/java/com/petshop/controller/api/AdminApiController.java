@@ -31,7 +31,7 @@ import com.petshop.service.AnnouncementService;
 import com.petshop.service.RoleService;
 import com.petshop.service.ScheduledTaskService;
 import com.petshop.service.ActivityService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.SystemSettingsService;
 import com.petshop.mapper.UserMapper;
 import com.petshop.mapper.MerchantMapper;
@@ -83,7 +83,7 @@ public class AdminApiController {
     @Autowired
     private AppointmentMapper appointmentMapper;
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
     @Autowired
     private AnnouncementMapper announcementMapper;
     @Autowired
@@ -105,7 +105,7 @@ public class AdminApiController {
     @Autowired
     private SystemSettingsMapper systemSettingsMapper;
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
     
     @Autowired
     private SystemSettingsService systemSettingsService;

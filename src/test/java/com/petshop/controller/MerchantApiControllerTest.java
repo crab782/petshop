@@ -45,7 +45,7 @@ class MerchantApiControllerTest {
     private MerchantMapper merchantMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Autowired
     private ProductMapper productMapper;
@@ -66,7 +66,7 @@ class MerchantApiControllerTest {
     private JwtUtils jwtUtils;
 
     private Merchant testMerchant;
-    private Service testService;
+    private PetService testService;
     private Product testProduct;
     private ProductOrder testOrder;
     private Review testReview;

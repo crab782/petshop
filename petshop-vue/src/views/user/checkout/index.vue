@@ -2,10 +2,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Warning, Van, Shop, Location } from '@element-plus/icons-vue'
+import { Warning, Van, Shop, Location, File, Picture } from '@element-plus/icons-vue'
 import { getAddresses, createOrder, type Address } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import DeliveryMethodSelector from '@/components/DeliveryMethodSelector.vue'
+import RecommendProductsDialog from '@/components/RecommendProductsDialog.vue'
 
 interface CartItem {
   productId: number
@@ -18,6 +19,29 @@ interface CartItem {
   productType?: 'live_pet' | 'pet_supplies'
   petBreed?: string
   petGender?: 'male' | 'female'
+  category?: string
+  expiryDate?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
+  prescriptionUploaded?: boolean
+  prescriptionImage?: string
+  purchaseLimit?: number
+  restrictedRegions?: string
+  customFields?: string
+  customInfo?: string
+  customInfoFilled?: boolean
+  coldChain?: boolean
+  largeSize?: boolean
+}
+
+interface RecommendProduct {
+  id: number
+  name: string
+  price: number
+  image?: string
+  productType?: 'live_pet' | 'pet_supplies'
+  category?: string
+  sales?: number
 }
 
 interface DeliveryGroup {
@@ -41,7 +65,7 @@ const cartItems = ref<CartItem[]>([])
 
 const pickupLocation = ref({
   name: '宠物乐园旗舰店',
-  address: '北京市朝阳区宠物街123号',
+  address: '北京市朝阳区宠物街 123 号',
   phone: '010-12345678',
   workingHours: '周一至周日 9:00-21:00'
 })
@@ -51,6 +75,14 @@ const paymentMethods = [
   { value: 'alipay', label: '支付宝', icon: '💵' },
   { value: 'bank', label: '银行卡', icon: '🏦' }
 ]
+
+const showRecommendDialog = ref(false)
+const recommendProducts = ref<RecommendProduct[]>([])
+const hasShownRecommend = ref(false)
+
+const hasLivePetInCart = computed(() => {
+  return cartItems.value.some(item => item.productType === 'live_pet')
+})
 
 const hasLivePets = computed(() => {
   return cartItems.value.some(item => item.productType === 'live_pet')
@@ -125,6 +157,68 @@ const initDeliveryMethod = () => {
   } else {
     selectedDeliveryMethod.value = ''
   }
+}
+
+const checkAndShowRecommend = () => {
+  if (hasShownRecommend.value) return
+  
+  if (hasLivePetInCart.value) {
+    recommendProducts.value = [
+      {
+        id: 1,
+        name: '接猫必备包 - 基础款',
+        price: 199.00,
+        image: 'https://placeholder.com/80x80',
+        productType: 'pet_supplies',
+        category: '用品',
+        sales: 1200
+      },
+      {
+        id: 2,
+        name: '宠物航空箱',
+        price: 158.00,
+        image: 'https://placeholder.com/80x80',
+        productType: 'pet_supplies',
+        category: '用品',
+        sales: 856
+      },
+      {
+        id: 3,
+        name: '宠物专用消毒液',
+        price: 45.00,
+        image: 'https://placeholder.com/80x80',
+        productType: 'pet_supplies',
+        category: '用品',
+        sales: 2300
+      }
+    ]
+    showRecommendDialog.value = true
+    hasShownRecommend.value = true
+  }
+}
+
+const handleRecommendAddToCart = (productId: number) => {
+  console.log('添加推荐商品到购物车:', productId)
+}
+
+const handleRecommendClose = () => {
+  showRecommendDialog.value = false
+}
+
+const getDeliveryMethodName = (method: string) => {
+  const map: Record<string, string> = {
+    logistics: '标准快递配送',
+    pet_specific_logistics: '专用物流配送',
+    pickup: '线下自提'
+  }
+  return map[method] || method
+}
+
+const checkRegionRestriction = (item: CartItem, address?: Address): boolean => {
+  if (!item.restrictedRegions || !address) return false
+  
+  const regionStr = `${address.province}${address.city}${address.district}`
+  return item.restrictedRegions.split(',').some(region => regionStr.includes(region.trim()))
 }
 
 const fetchAddresses = async () => {

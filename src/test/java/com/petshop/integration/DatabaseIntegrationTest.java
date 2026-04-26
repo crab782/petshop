@@ -33,7 +33,7 @@ public class DatabaseIntegrationTest {
     private MerchantMapper merchantMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Autowired
     private ProductMapper productMapper;

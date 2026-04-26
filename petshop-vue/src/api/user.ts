@@ -77,11 +77,14 @@ export interface Product {
   merchantName?: string
   image?: string
   category?: string
+  categoryId?: number
   sales?: number
   rating?: number
   status?: 'enabled' | 'disabled'
   createdAt?: string
   type?: 'live_pet' | 'pet_supplies'
+  petType?: string
+  petTypeId?: number
   petBreed?: string
   petGender?: 'male' | 'female'
   birthDate?: string
@@ -91,15 +94,27 @@ export interface Product {
   chipNumber?: string
   parentInfo?: string
   deliveryMethod?: 'logistics' | 'pickup'
+  deliveryMethods?: string
   neutered?: boolean
   bloodlineGrade?: string
   appearanceDescription?: string
-  actualPhotos?: string[]
+  actualPhotos?: string
   shortVideoUrl?: string
   detailedDescription?: string
   weight?: number
   coatColor?: string
   coatPattern?: string
+  tradeMode?: 'retail' | 'wholesale' | 'auction' | 'crowdfunding'
+  expiryDate?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
+  purchaseLimit?: number
+  restrictedRegions?: string
+  sizeOptions?: string
+  customFields?: string
+  secondHandCondition?: string
+  auctionConfig?: string
+  crowdfundingConfig?: string
 }
 
 export interface MerchantInfo {

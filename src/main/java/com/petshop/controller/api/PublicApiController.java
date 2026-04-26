@@ -5,14 +5,14 @@ import com.petshop.entity.Category;
 import com.petshop.entity.PetType;
 import com.petshop.entity.TradeMode;
 import com.petshop.entity.DeliveryMethod;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.Product;
 import com.petshop.service.AdminCategoryService;
 import com.petshop.service.PetTypeService;
 import com.petshop.service.TradeModeService;
 import com.petshop.service.DeliveryMethodService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.MerchantService;
 import com.petshop.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @Tag(name = "公共API", description = "无需认证的公共接口")
 public class PublicApiController {
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
     @Autowired
     private MerchantService merchantService;
     @Autowired

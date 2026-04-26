@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, ShoppingTrolley, Warning } from '@element-plus/icons-vue'
+import { Delete, ShoppingTrolley, Warning, Clock, Van, Plus, File } from '@element-plus/icons-vue'
 import { getCart, updateCartItem, removeFromCart, type CartItem } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
@@ -15,6 +15,22 @@ const selectedItems = ref<number[]>([])
 interface GroupedCartItems {
   live_pet: CartItem[]
   pet_supplies: CartItem[]
+}
+
+interface CartItemExtended extends CartItem {
+  category?: string
+  categoryId?: number
+  expiryDate?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
+  prescriptionUploaded?: boolean
+  purchaseLimit?: number
+  restrictedRegions?: string
+  customFields?: string
+  customInfoFilled?: boolean
+  coldChain?: boolean
+  largeSize?: boolean
+  userRegion?: string
 }
 
 const hasLivePets = computed(() => {
@@ -89,7 +105,21 @@ const fetchCart = async () => {
   loading.value = true
   try {
     const res = await getCart()
-    cartItems.value = res.data || res || []
+    cartItems.value = (res.data || res || []).map((item: any) => ({
+      ...item,
+      category: item.category || '通用',
+      expiryDate: item.expiryDate,
+      isNearExpiry: item.isNearExpiry || false,
+      prescriptionRequired: item.prescriptionRequired || false,
+      prescriptionUploaded: item.prescriptionUploaded || false,
+      purchaseLimit: item.purchaseLimit,
+      restrictedRegions: item.restrictedRegions,
+      customFields: item.customFields,
+      customInfoFilled: item.customInfoFilled || false,
+      coldChain: item.coldChain || false,
+      largeSize: item.largeSize || false,
+      userRegion: item.userRegion || ''
+    }))
     selectedItems.value = []
   } catch (error) {
     console.error('获取购物车失败:', error)
@@ -97,6 +127,43 @@ const fetchCart = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const getCategoryTagType = (category?: string) => {
+  const typeMap: Record<string, 'info' | 'success' | 'warning' | 'danger'> = {
+    '食品': 'success',
+    '用品': 'info',
+    '药品': 'warning',
+    '通用': 'info'
+  }
+  return typeMap[category || '通用'] || 'info'
+}
+
+const canCheckout = computed(() => {
+  const selectedCartItems = cartItems.value.filter(item =>
+    selectedItems.value.includes(item.id)
+  )
+  
+  for (const item of selectedCartItems) {
+    if (item.prescriptionRequired && !item.prescriptionUploaded) {
+      return false
+    }
+    if (item.customFields && !item.customInfoFilled) {
+      return false
+    }
+  }
+  
+  return true
+})
+
+const getCannotCheckoutReason = (item: CartItemExtended) => {
+  if (item.prescriptionRequired && !item.prescriptionUploaded) {
+    return '需上传处方'
+  }
+  if (item.customFields && !item.customInfoFilled) {
+    return '需填写定制信息'
+  }
+  return ''
 }
 
 const handleQuantityChange = async (item: CartItem, quantity: number) => {
@@ -170,9 +237,22 @@ const handleSettle = () => {
     ElMessage.warning('请选择要结算的商品')
     return
   }
+  
   const selectedCartItems = cartItems.value.filter((item) =>
     selectedItems.value.includes(item.id)
   )
+  
+  for (const item of selectedCartItems) {
+    if (item.prescriptionRequired && !item.prescriptionUploaded) {
+      ElMessage.warning(`商品"${item.productName}"需要上传处方才能结算`)
+      return
+    }
+    if (item.customFields && !item.customInfoFilled) {
+      ElMessage.warning(`商品"${item.productName}"需要填写定制信息才能结算`)
+      return
+    }
+  }
+  
   router.push({
     path: '/user/checkout',
     query: {
@@ -187,7 +267,18 @@ const handleSettle = () => {
           merchantName: item.merchantName,
           productType: item.productType,
           petBreed: item.petBreed,
-          petGender: item.petGender
+          petGender: item.petGender,
+          category: item.category,
+          expiryDate: item.expiryDate,
+          isNearExpiry: item.isNearExpiry,
+          prescriptionRequired: item.prescriptionRequired,
+          prescriptionUploaded: item.prescriptionUploaded,
+          purchaseLimit: item.purchaseLimit,
+          restrictedRegions: item.restrictedRegions,
+          customFields: item.customFields,
+          customInfoFilled: item.customInfoFilled,
+          coldChain: item.coldChain,
+          largeSize: item.largeSize
         }))
       )
     }
@@ -586,11 +677,21 @@ onMounted(() => {
               <el-button
                 type="primary"
                 class="settle-btn"
-                :disabled="selectedItems.length === 0"
+                :disabled="selectedItems.length === 0 || !canCheckout"
                 @click="handleSettle"
               >
                 去结算 ({{ selectedItems.length }})
               </el-button>
+              
+              <div v-if="selectedItems.length > 0 && !canCheckout" class="checkout-warning">
+                <el-alert
+                  title="部分商品不满足结算条件"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  class="warning-alert"
+                />
+              </div>
 
               <div class="select-all-row">
                 <el-checkbox
@@ -762,6 +863,45 @@ onMounted(() => {
   margin-left: 8px;
 }
 
+.category-row {
+  margin: 4px 0;
+}
+
+.special-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.attr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.attr-tag .el-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.limit-info {
+  margin: 4px 0;
+}
+
+.warning-info {
+  margin: 6px 0;
+  width: 100%;
+}
+
+.prescription-warning,
+.custom-warning {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
 .price {
   color: #606266;
   font-weight: 500;
@@ -832,6 +972,15 @@ onMounted(() => {
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
   text-align: center;
+}
+
+.checkout-warning {
+  margin-top: 12px;
+}
+
+.warning-alert {
+  font-size: 12px;
+  padding: 8px 12px;
 }
 
 @media (max-width: 768px) {

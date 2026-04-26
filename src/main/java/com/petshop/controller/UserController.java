@@ -6,7 +6,7 @@ import com.petshop.entity.Appointment;
 import com.petshop.service.UserService;
 import com.petshop.service.PetService;
 import com.petshop.service.AppointmentService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,7 +26,7 @@ public class UserController {
     @Autowired
     private AppointmentService appointmentService;
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
 
     @GetMapping("/dashboard")
     public String dashboard(HttpSession session, Model model) {

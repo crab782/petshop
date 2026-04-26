@@ -52,7 +52,7 @@ class UserApiControllerTest {
     private PetMapper petMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Autowired
     private ProductMapper productMapper;
@@ -77,7 +77,7 @@ class UserApiControllerTest {
 
     private User testUser;
     private Merchant testMerchant;
-    private Service testService;
+    private PetService testService;
     private Pet testPet;
     private Product testProduct;
     private Address testAddress;

@@ -14,7 +14,7 @@ import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.mapper.ReviewMapper;
 import com.petshop.mapper.SearchHistoryMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +30,7 @@ public class SearchService {
     private static final int DEFAULT_SUGGESTION_LIMIT = 5;
     
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
     
     @Autowired
     private ProductMapper productMapper;
@@ -187,7 +187,7 @@ public class SearchService {
         }
     }
     
-    private ServiceDTO convertToServiceDTO(com.petshop.entity.Service service) {
+    private ServiceDTO convertToServiceDTO(PetService service) {
         return ServiceDTO.builder()
                 .id(service.getId())
                 .name(service.getName())

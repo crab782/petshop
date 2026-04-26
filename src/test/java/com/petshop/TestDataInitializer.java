@@ -2,11 +2,11 @@ package com.petshop;
 
 import com.petshop.entity.Admin;
 import com.petshop.entity.Merchant;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.User;
 import com.petshop.mapper.AdminMapper;
 import com.petshop.mapper.MerchantMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import com.petshop.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -28,7 +28,7 @@ public class TestDataInitializer implements CommandLineRunner {
     private MerchantMapper merchantMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Autowired
     private AdminMapper adminMapper;

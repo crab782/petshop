@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ShoppingCart, Star, StarFilled, User, Phone, Location } from '@element-plus/icons-vue'
+import { ShoppingCart, Star, StarFilled, User, Phone, Location, WarningFilled, Clock, FileChecked } from '@element-plus/icons-vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
@@ -36,6 +36,11 @@ const isFavorited = ref(false)
 const favoriteLoading = ref(false)
 
 const selectedSpec = ref('')
+const selectedSize = ref('')
+const customFieldValue = ref('')
+const prescriptionImage = ref('')
+const prescriptionUploading = ref(false)
+
 const specs = ref([
   { label: '默认规格', value: 'default' },
   { label: '大号', value: 'large' },
@@ -43,6 +48,30 @@ const specs = ref([
 ])
 
 const isLivePet = computed(() => product.value?.type === 'live_pet')
+const isNearExpiry = computed(() => product.value?.isNearExpiry)
+const isPrescriptionRequired = computed(() => product.value?.prescriptionRequired)
+const hasSizeOptions = computed(() => {
+  return product.value?.sizeOptions && JSON.parse(product.value.sizeOptions || '[]').length > 0
+})
+const hasCustomFields = computed(() => {
+  return product.value?.customFields && JSON.parse(product.value.customFields || '[]').length > 0
+})
+const sizeOptions = computed(() => {
+  if (!product.value?.sizeOptions) return []
+  try {
+    return JSON.parse(product.value.sizeOptions)
+  } catch {
+    return []
+  }
+})
+const customFields = computed(() => {
+  if (!product.value?.customFields) return []
+  try {
+    return JSON.parse(product.value.customFields)
+  } catch {
+    return []
+  }
+})
 
 const filteredActualPhotos = computed(() => {
   if (!product.value?.actualPhotos) return []
@@ -55,10 +84,24 @@ const averageRating = computed(() => {
   return (sum / reviews.value.length).toFixed(1)
 })
 
+const canPurchase = computed(() => {
+  if (!product.value || product.value.stock <= 0) return false
+  if (isPrescriptionRequired.value && !prescriptionImage.value) return false
+  if (hasCustomFields.value && !customFieldValue.value) return false
+  return true
+})
+
+const purchaseButtonText = computed(() => {
+  if (!product.value || product.value.stock <= 0) return '缺货'
+  if (isPrescriptionRequired.value && !prescriptionImage.value) return '请上传处方'
+  if (hasCustomFields.value && !customFieldValue.value) return '请填写定制信息'
+  return '立即购买'
+})
+
 const fetchProduct = async () => {
   const id = Number(route.params.id)
   if (isNaN(id)) {
-    ElMessage.error('无效的商品ID')
+    ElMessage.error('无效的商品 ID')
     return
   }
   loading.value = true
@@ -121,6 +164,10 @@ const fetchAddresses = async () => {
 
 const handleAddToCart = async () => {
   if (!product.value) return
+  if (!canPurchase.value) {
+    ElMessage.warning(purchaseButtonText.value)
+    return
+  }
   try {
     await addToCart({ productId: product.value.id, quantity: quantity.value })
     ElMessage.success('已加入购物车')
@@ -130,6 +177,10 @@ const handleAddToCart = async () => {
 }
 
 const handleBuyNow = () => {
+  if (!canPurchase.value) {
+    ElMessage.warning(purchaseButtonText.value)
+    return
+  }
   fetchAddresses()
   buyDialogVisible.value = true
 }
@@ -173,8 +224,38 @@ const handleToggleFavorite = async () => {
   }
 }
 
+const handlePrescriptionUpload = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('图片大小不能超过 5MB')
+    return
+  }
+
+  prescriptionUploading.value = true
+  try {
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      prescriptionImage.value = e.target?.result as string
+      prescriptionUploading.value = false
+      ElMessage.success('处方上传成功')
+    }
+    reader.readAsDataURL(file)
+  } catch {
+    prescriptionUploading.value = false
+    ElMessage.error('处方上传失败')
+  }
+}
+
 const getStarArray = (rating: number) => {
   return Array.from({ length: 5 }, (_, i) => i < rating)
+}
+
+const getCategoryPath = () => {
+  if (!product.value?.category) return []
+  return product.value.category.split('>')
 }
 
 onMounted(() => {
@@ -186,6 +267,12 @@ onMounted(() => {
   <div class="product-detail">
     <el-breadcrumb separator="/">
       <el-breadcrumb-item :to="{ path: '/user/shop' }">宠物商店</el-breadcrumb-item>
+      <el-breadcrumb-item
+        v-for="(category, index) in getCategoryPath()"
+        :key="index"
+      >
+        {{ category }}
+      </el-breadcrumb-item>
       <el-breadcrumb-item>商品详情</el-breadcrumb-item>
     </el-breadcrumb>
 
@@ -217,10 +304,22 @@ onMounted(() => {
                 </div>
               </div>
 
+              <div class="special-attributes-bar" v-if="isNearExpiry || isPrescriptionRequired || product.secondHandCondition">
+                <el-tag v-if="isNearExpiry" type="warning" size="small" :icon="Clock">
+                  临期商品
+                </el-tag>
+                <el-tag v-if="isPrescriptionRequired" type="danger" size="small" :icon="FileChecked">
+                  处方商品
+                </el-tag>
+                <el-tag v-if="product.secondHandCondition" type="info" size="small">
+                  二手商品 - {{ product.secondHandCondition }}
+                </el-tag>
+              </div>
+
               <div class="product-price-row">
                 <span class="product-price">¥{{ product.price }}</span>
                 <span class="product-stock" :class="{ 'low-stock': product.stock < 10 }">
-                  库存: {{ product.stock }}
+                  库存：{{ product.stock }}
                 </span>
               </div>
 
@@ -237,7 +336,7 @@ onMounted(() => {
                 <div class="merchant-info">
                   <div class="info-item">
                     <el-icon><Star /></el-icon>
-                    <span>评分: {{ merchant.rating || '暂无' }}</span>
+                    <span>评分：{{ merchant.rating || '暂无' }}</span>
                   </div>
                   <div class="info-item">
                     <el-icon><Location /></el-icon>
@@ -252,17 +351,59 @@ onMounted(() => {
 
               <p class="product-description">{{ product.description || '暂无描述' }}</p>
 
-              <div class="spec-row">
-                <span class="spec-label">规格:</span>
-                <el-radio-group v-model="selectedSpec" size="default">
+              <div class="size-selector" v-if="hasSizeOptions">
+                <span class="size-label">尺码:</span>
+                <el-radio-group v-model="selectedSize" size="default">
                   <el-radio-button
-                    v-for="spec in specs"
-                    :key="spec.value"
-                    :value="spec.value"
+                    v-for="size in sizeOptions"
+                    :key="size"
+                    :value="size"
                   >
-                    {{ spec.label }}
+                    {{ size }}
                   </el-radio-button>
                 </el-radio-group>
+              </div>
+
+              <div class="custom-field-input" v-if="hasCustomFields">
+                <span class="custom-label">{{ customFields[0]?.label || '定制信息' }}:</span>
+                <el-input
+                  v-model="customFieldValue"
+                  placeholder="请输入定制内容"
+                  maxlength="50"
+                  show-word-limit
+                />
+              </div>
+
+              <div class="prescription-upload" v-if="isPrescriptionRequired">
+                <el-alert
+                  title="处方药提示"
+                  description="根据相关规定，购买处方药需要上传兽医处方。请上传清晰的处方照片或扫描件。"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                />
+                <div class="upload-area" style="margin-top: 12px">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    @change="handlePrescriptionUpload"
+                    style="display: none"
+                    id="prescription-upload"
+                  />
+                  <label for="prescription-upload" class="upload-btn">
+                    <el-button :loading="prescriptionUploading" icon="Upload">
+                      {{ prescriptionImage ? '重新上传处方' : '上传处方' }}
+                    </el-button>
+                  </label>
+                  <div v-if="prescriptionImage" class="prescription-preview">
+                    <el-image
+                      :src="prescriptionImage"
+                      fit="cover"
+                      style="width: 150px; height: 150px; border-radius: 8px;"
+                      :preview-src-list="[prescriptionImage]"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div class="quantity-row">
@@ -279,14 +420,14 @@ onMounted(() => {
                 <el-button
                   type="primary"
                   size="large"
-                  :disabled="product.stock === 0"
+                  :disabled="!canPurchase"
                   @click="handleBuyNow"
                 >
-                  立即购买
+                  {{ purchaseButtonText }}
                 </el-button>
                 <el-button
                   size="large"
-                  :disabled="product.stock === 0"
+                  :disabled="!canPurchase"
                   @click="handleAddToCart"
                 >
                   <el-icon style="margin-right: 4px"><ShoppingCart /></el-icon>
@@ -439,8 +580,11 @@ onMounted(() => {
         <el-form-item label="商品">
           <span>{{ product?.name }}</span>
         </el-form-item>
-        <el-form-item label="规格">
-          <span>{{ specs.find(s => s.value === selectedSpec)?.label || '默认规格' }}</span>
+        <el-form-item label="规格" v-if="selectedSize">
+          <span>{{ selectedSize }}</span>
+        </el-form-item>
+        <el-form-item label="定制信息" v-if="customFieldValue">
+          <span>{{ customFieldValue }}</span>
         </el-form-item>
         <el-form-item label="购买数量">
           <span>{{ quantity }}</span>
@@ -511,6 +655,13 @@ onMounted(() => {
   margin: 0;
   font-size: 24px;
   font-weight: bold;
+}
+
+.special-attributes-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .product-price-row {
@@ -588,16 +739,33 @@ onMounted(() => {
   margin-bottom: 24px;
 }
 
-.spec-row {
+.size-selector,
+.custom-field-input {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
 }
 
-.spec-label {
+.size-label,
+.custom-label {
   color: #606266;
   font-size: 14px;
+  min-width: 60px;
+}
+
+.prescription-upload {
+  margin-bottom: 20px;
+}
+
+.upload-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.prescription-preview {
+  margin-left: 12px;
 }
 
 .quantity-row {

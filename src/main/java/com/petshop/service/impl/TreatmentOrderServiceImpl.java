@@ -5,12 +5,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.entity.MedicalRecord;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.TreatmentOrder;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.MedicalRecordMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import com.petshop.mapper.TreatmentOrderMapper;
 import com.petshop.service.TreatmentOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +32,7 @@ public class TreatmentOrderServiceImpl extends ServiceImpl<TreatmentOrderMapper,
     private MedicalRecordMapper medicalRecordMapper;
 
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Override
     @Transactional

@@ -25,19 +25,8 @@ public class ServiceDepartment implements Serializable {
     private Integer departmentId;
 
     @TableField(exist = false)
-    private Service service;
+    private PetService service;
 
     @TableField(exist = false)
     private Department department;
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-    public Integer getServiceId() { return serviceId; }
-    public void setServiceId(Integer serviceId) { this.serviceId = serviceId; }
-    public Integer getDepartmentId() { return departmentId; }
-    public void setDepartmentId(Integer departmentId) { this.departmentId = departmentId; }
-    public Service getService() { return service; }
-    public void setService(Service service) { this.service = service; }
-    public Department getDepartment() { return department; }
-    public void setDepartment(Department department) { this.department = department; }
 }

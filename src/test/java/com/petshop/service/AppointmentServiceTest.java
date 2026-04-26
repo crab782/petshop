@@ -6,7 +6,7 @@ import com.petshop.dto.AppointmentDTO;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.Pet;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.User;
 import com.petshop.mapper.AppointmentMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ class AppointmentServiceTest {
     private Appointment testAppointment;
     private User testUser;
     private Merchant testMerchant;
-    private Service testService;
+    private PetService testService;
     private Pet testPet;
 
     @BeforeEach

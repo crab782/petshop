@@ -87,7 +87,7 @@ public class Appointment implements Serializable {
     private User user;
 
     @TableField(exist = false)
-    private com.petshop.entity.Service service;
+    private PetService service;
 
     @TableField(exist = false)
     private Merchant merchant;
@@ -147,8 +147,6 @@ public class Appointment implements Serializable {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
-    public com.petshop.entity.Service getService() { return service; }
-    public void setService(com.petshop.entity.Service service) { this.service = service; }
     public Merchant getMerchant() { return merchant; }
     public void setMerchant(Merchant merchant) { this.merchant = merchant; }
     public Pet getPet() { return pet; }

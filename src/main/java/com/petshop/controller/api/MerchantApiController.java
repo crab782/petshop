@@ -3,7 +3,7 @@ package com.petshop.controller.api;
 import com.petshop.dto.ApiResponse;
 import com.petshop.entity.Merchant;
 import com.petshop.entity.MerchantSettings;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.Product;
 import com.petshop.entity.Category;
 import com.petshop.entity.Appointment;
@@ -13,7 +13,7 @@ import com.petshop.entity.Schedule;
 import com.petshop.entity.TimeSlot;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.service.MerchantService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.ProductService;
 import com.petshop.service.CategoryService;
 import com.petshop.service.AppointmentService;
@@ -55,7 +55,7 @@ public class MerchantApiController {
     @Autowired
     private MerchantService merchantService;
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
     @Autowired
     private ProductService productService;
     @Autowired
@@ -200,10 +200,10 @@ public class MerchantApiController {
      * @return 统一响应格式，包含服务列表
      */
     @GetMapping("/services")
-    public ResponseEntity<ApiResponse<List<Service>>> getServices() {
+    public ResponseEntity<ApiResponse<List<PetService>>> getServices() {
         Merchant merchant = getCurrentMerchant();
         try {
-            List<Service> services = serviceService.findByMerchantId(merchant.getId());
+            List<PetService> services = serviceService.findByMerchantId(merchant.getId());
             return ResponseEntity.ok(ApiResponse.success(services));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -221,7 +221,7 @@ public class MerchantApiController {
      * @return 统一响应格式，包含创建的服务
      */
     @PostMapping("/services")
-    public ResponseEntity<ApiResponse<Service>> addService(@RequestBody Service service) {
+    public ResponseEntity<ApiResponse<PetService>> addService(@RequestBody PetService service) {
         Merchant merchant = getCurrentMerchant();
         try {
             if (service.getName() == null || service.getName().trim().isEmpty()) {
@@ -237,7 +237,7 @@ public class MerchantApiController {
                         .body(ApiResponse.error(400, "服务时长无效"));
             }
             service.setMerchant(merchant);
-            Service createdService = serviceService.create(service);
+            PetService createdService = serviceService.create(service);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(ApiResponse.success("服务添加成功", createdService));
         } catch (Exception e) {
@@ -257,12 +257,12 @@ public class MerchantApiController {
      * @return 统一响应格式，包含更新后的服务
      */
     @PutMapping("/services/{id}")
-    public ResponseEntity<ApiResponse<Service>> updateService(
+    public ResponseEntity<ApiResponse<PetService>> updateService(
             @PathVariable Integer id,
-            @RequestBody Service service) {
+            @RequestBody PetService service) {
         Merchant merchant = getCurrentMerchant();
         try {
-            Service existingService = serviceService.findByIdWithMerchant(id);
+            PetService existingService = serviceService.findByIdWithMerchant(id);
             if (existingService == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务不存在"));
@@ -286,7 +286,7 @@ public class MerchantApiController {
             service.setId(id);
             service.setMerchant(merchant);
             service.setCreatedAt(existingService.getCreatedAt());
-            Service updatedService = serviceService.update(service);
+            PetService updatedService = serviceService.update(service);
             return ResponseEntity.ok(ApiResponse.success("服务更新成功", updatedService));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -307,7 +307,7 @@ public class MerchantApiController {
     public ResponseEntity<ApiResponse<Void>> deleteService(@PathVariable Integer id) {
         Merchant merchant = getCurrentMerchant();
         try {
-            Service service = serviceService.findByIdWithMerchant(id);
+            PetService service = serviceService.findByIdWithMerchant(id);
             if (service == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务不存在"));

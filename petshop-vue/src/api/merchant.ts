@@ -35,10 +35,13 @@ export interface Product {
   merchantId: number
   image?: string
   category?: string
+  categoryId?: number
   status: 'enabled' | 'disabled'
   createdAt?: string
   updatedAt?: string
   type?: 'live_pet' | 'pet_supplies'
+  petType?: string
+  petTypeId?: number
   petBreed?: string
   petGender?: 'male' | 'female'
   birthDate?: string
@@ -48,15 +51,50 @@ export interface Product {
   chipNumber?: string
   parentInfo?: string
   deliveryMethod?: 'logistics' | 'pickup'
+  deliveryMethods?: string
   neutered?: boolean
   bloodlineGrade?: string
   appearanceDescription?: string
-  actualPhotos?: string[]
+  actualPhotos?: string
   shortVideoUrl?: string
   detailedDescription?: string
   weight?: number
   coatColor?: string
   coatPattern?: string
+  tradeMode?: 'retail' | 'wholesale' | 'auction' | 'crowdfunding'
+  specialAttributes?: string
+  expiryDate?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
+  purchaseLimit?: number
+  restrictedRegions?: string
+  sizeOptions?: string
+  customFields?: string
+  secondHandCondition?: string
+  auctionConfig?: string
+  crowdfundingConfig?: string
+}
+
+export interface Category {
+  id: number
+  name: string
+  parentId?: number
+  icon?: string
+  description?: string
+  sort: number
+  status: 'enabled' | 'disabled'
+  productCount?: number
+  children?: Category[]
+  createdAt?: string
+}
+
+export interface PetType {
+  id: number
+  name: string
+  icon?: string
+  sort?: number
+  status?: 'enabled' | 'disabled'
+  createdAt?: string
 }
 
 export interface Appointment {
@@ -201,6 +239,11 @@ export interface ProductQuery {
   page: number
   pageSize: number
   name?: string
+  categoryId?: number
+  petTypeId?: number
+  tradeMode?: string
+  isNearExpiry?: boolean
+  prescriptionRequired?: boolean
   minPrice?: number
   maxPrice?: number
   stockStatus?: 'all' | 'in_stock' | 'out_of_stock'
@@ -268,7 +311,11 @@ export interface Category {
 }
 
 export const getCategories = () => {
-  return request.get<Category[]>('/api/merchant/categories')
+  return request.get<Category[]>('/api/merchant/categories/tree')
+}
+
+export const getPetTypes = () => {
+  return request.get<PetType[]>('/api/pet-types')
 }
 
 export const addCategory = (data: Omit<Category, 'id' | 'productCount' | 'createdAt'>) => {

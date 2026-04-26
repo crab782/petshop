@@ -1,18 +1,18 @@
 package com.petshop.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
-public interface ServiceMapper extends BaseMapper<Service> {
+public interface PetServiceMapper extends BaseMapper<PetService> {
 
     /**
-     * 根据ID查询服务，同时加载商家信息
+     * 根据 ID 查询服务，同时加载商家信息
      *
-     * @param id 服务ID
+     * @param id 服务 ID
      * @return 包含商家信息的服务对象
      */
-    Service selectByIdWithMerchant(@Param("id") Integer id);
+    PetService selectByIdWithMerchant(@Param("id") Integer id);
 }

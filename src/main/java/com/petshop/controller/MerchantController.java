@@ -1,10 +1,10 @@
 package com.petshop.controller;
 
 import com.petshop.entity.Merchant;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.Appointment;
 import com.petshop.service.MerchantService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.AppointmentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -21,7 +21,7 @@ public class MerchantController {
     @Autowired
     private MerchantService merchantService;
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
     @Autowired
     private AppointmentService appointmentService;
 
@@ -49,7 +49,7 @@ public class MerchantController {
     }
 
     @PostMapping("/services/add")
-    public String addService(@ModelAttribute Service service, HttpSession session, RedirectAttributes redirectAttributes) {
+    public String addService(@ModelAttribute PetService service, HttpSession session, RedirectAttributes redirectAttributes) {
         Merchant merchant = (Merchant) session.getAttribute("merchant");
         service.setMerchant(merchant);
         serviceService.create(service);

@@ -55,35 +55,8 @@ public class Schedule implements Serializable {
     private Merchant merchant;
 
     @TableField(exist = false)
-    private Service service;
+    private PetService service;
 
     @TableField(exist = false)
     private List<TimeSlot> timeSlots;
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-    public Integer getMerchantId() { return merchantId; }
-    public void setMerchantId(Integer merchantId) { this.merchantId = merchantId; }
-    public Integer getServiceId() { return serviceId; }
-    public void setServiceId(Integer serviceId) { this.serviceId = serviceId; }
-    public LocalDate getScheduleDate() { return scheduleDate; }
-    public void setScheduleDate(LocalDate scheduleDate) { this.scheduleDate = scheduleDate; }
-    public Integer getTotalSlots() { return totalSlots; }
-    public void setTotalSlots(Integer totalSlots) { this.totalSlots = totalSlots; }
-    public Integer getAvailableSlots() { return availableSlots; }
-    public void setAvailableSlots(Integer availableSlots) { this.availableSlots = availableSlots; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-    public String getMerchantName() { return merchantName; }
-    public void setMerchantName(String merchantName) { this.merchantName = merchantName; }
-    public String getServiceName() { return serviceName; }
-    public void setServiceName(String serviceName) { this.serviceName = serviceName; }
-    public Merchant getMerchant() { return merchant; }
-    public void setMerchant(Merchant merchant) { this.merchant = merchant; }
-    public Service getService() { return service; }
-    public void setService(Service service) { this.service = service; }
 }

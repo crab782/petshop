@@ -2,11 +2,11 @@ package com.petshop.controller.api;
 
 import com.petshop.dto.ApiResponse;
 import com.petshop.entity.Merchant;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.Product;
 import com.petshop.entity.Review;
 import com.petshop.service.MerchantService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.ProductService;
 import com.petshop.service.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ public class MerchantController {
     private MerchantService merchantService;
 
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
 
     @Autowired
     private ProductService productService;

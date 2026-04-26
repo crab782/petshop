@@ -11,7 +11,7 @@ import com.petshop.service.UserService;
 import com.petshop.service.PetService;
 import com.petshop.service.AddressService;
 import com.petshop.service.AppointmentService;
-import com.petshop.service.ServiceService;
+import com.petshop.service.PetServiceService;
 import com.petshop.service.ProductOrderService;
 import com.petshop.service.ReviewService;
 import com.petshop.service.UserHomeService;
@@ -53,7 +53,7 @@ public class UserApiController {
     @Autowired
     private AppointmentService appointmentService;
     @Autowired
-    private ServiceService serviceService;
+    private PetServiceService serviceService;
     @Autowired
     private ProductOrderService productOrderService;
     @Autowired

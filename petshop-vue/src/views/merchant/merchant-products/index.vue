@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElButton, ElTable, ElTableColumn, ElImage, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption, ElInputNumber, ElTag, ElEmpty } from 'element-plus'
+import { ElButton, ElTable, ElTableColumn, ElImage, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption, ElInputNumber, ElTag, ElEmpty, ElCascader, ElCheckboxGroup, ElCheckbox } from 'element-plus'
 import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
-import { getMerchantProductsPaged, deleteProduct, updateProductStatus, batchUpdateProductStatus, batchDeleteProducts, type Product, type ProductQuery } from '@/api/merchant'
+import { getMerchantProductsPaged, deleteProduct, updateProductStatus, batchUpdateProductStatus, batchDeleteProducts, type Product, type ProductQuery, getCategories } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
@@ -14,6 +14,7 @@ const STORAGE_WARNING_THRESHOLD = 10
 
 const products = ref<Product[]>([])
 const selectedRows = ref<Product[]>([])
+const categoryOptions = ref<any[]>([])
 
 const { loading, error, execute } = useAsync(getMerchantProductsPaged)
 const pagination = usePagination(1, 10)
@@ -23,6 +24,11 @@ const queryParams = ref<ProductQuery>({
   page: 1,
   pageSize: 10,
   name: '',
+  categoryId: undefined,
+  petTypeId: undefined,
+  tradeMode: 'all',
+  isNearExpiry: undefined,
+  prescriptionRequired: undefined,
   minPrice: undefined,
   maxPrice: undefined,
   stockStatus: 'all',
@@ -30,11 +36,37 @@ const queryParams = ref<ProductQuery>({
   type: 'all'
 })
 
+const categoryCascaderProps = {
+  value: 'id',
+  label: 'name',
+  children: 'children',
+  checkStrictly: false,
+  emitPath: false
+}
+
+const tradeModeOptions = [
+  { label: '全部', value: 'all' },
+  { label: '零售', value: 'retail' },
+  { label: '批发', value: 'wholesale' },
+  { label: '拍卖', value: 'auction' },
+  { label: '众筹', value: 'crowdfunding' }
+]
+
+const loadCategories = async () => {
+  const res = await getCategories()
+  categoryOptions.value = res.data || []
+}
+
 const fetchProducts = async () => {
   const params = {
-    page: pagination.page.value - 1, // 后端使用0-based分页
+    page: pagination.page.value - 1,
     size: pagination.pageSize.value,
     name: queryParams.value.name || undefined,
+    categoryId: queryParams.value.categoryId,
+    petTypeId: queryParams.value.petTypeId,
+    tradeMode: queryParams.value.tradeMode === 'all' ? undefined : queryParams.value.tradeMode,
+    isNearExpiry: queryParams.value.isNearExpiry,
+    prescriptionRequired: queryParams.value.prescriptionRequired,
     status: queryParams.value.status === 'all' ? undefined : queryParams.value.status
   }
 
@@ -59,6 +91,11 @@ const handleReset = () => {
     page: 1,
     pageSize: 10,
     name: '',
+    categoryId: undefined,
+    petTypeId: undefined,
+    tradeMode: 'all',
+    isNearExpiry: undefined,
+    prescriptionRequired: undefined,
     minPrice: undefined,
     maxPrice: undefined,
     stockStatus: 'all',
@@ -251,6 +288,33 @@ const getProductTypeTagType = (type: string | undefined) => {
   return type === 'live_pet' ? 'danger' as const : 'info' as const
 }
 
+const getTradeModeLabel = (tradeMode: string | undefined) => {
+  if (!tradeMode) return '零售'
+  const modeMap: Record<string, string> = {
+    retail: '零售',
+    wholesale: '批发',
+    auction: '拍卖',
+    crowdfunding: '众筹'
+  }
+  return modeMap[tradeMode] || '零售'
+}
+
+const getSpecialAttributeTags = (row: Product) => {
+  const tags: Array<{ type: 'danger' | 'warning' | 'info', text: string }> = []
+  
+  if (row.isNearExpiry) {
+    tags.push({ type: 'warning', text: '临期' })
+  }
+  if (row.prescriptionRequired) {
+    tags.push({ type: 'danger', text: '处方' })
+  }
+  if (row.secondHandCondition) {
+    tags.push({ type: 'info', text: '二手' })
+  }
+  
+  return tags
+}
+
 watch(
   () => search.debouncedKeyword.value,
   (newKeyword) => {
@@ -260,7 +324,8 @@ watch(
   }
 )
 
-onMounted(() => {
+onMounted(async () => {
+  await loadCategories()
   fetchProducts()
 })
 </script>
@@ -285,6 +350,18 @@ onMounted(() => {
             @keyup.enter="handleSearch"
           />
         </el-form-item>
+        
+        <el-form-item label="商品分类">
+          <el-cascader
+            v-model="queryParams.categoryId"
+            :options="categoryOptions"
+            :props="categoryCascaderProps"
+            placeholder="请选择分类"
+            style="width: 200px"
+            clearable
+          />
+        </el-form-item>
+        
         <el-form-item label="商品类型">
           <el-select v-model="queryParams.type" style="width: 140px" clearable>
             <el-option label="全部" value="all" />
@@ -292,6 +369,37 @@ onMounted(() => {
             <el-option label="宠物周边" value="pet_supplies" />
           </el-select>
         </el-form-item>
+        
+        <el-form-item label="交易模式">
+          <el-select v-model="queryParams.tradeMode" style="width: 120px" clearable>
+            <el-option label="全部" value="all" />
+            <el-option
+              v-for="item in tradeModeOptions.filter(item => item.value !== 'all')"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        
+        <el-form-item label="价格区间">
+          <el-input-number
+            v-model="queryParams.minPrice"
+            :min="0"
+            :precision="2"
+            placeholder="最低价"
+            style="width: 120px"
+          />
+          <span style="margin: 0 8px">-</span>
+          <el-input-number
+            v-model="queryParams.maxPrice"
+            :min="0"
+            :precision="2"
+            placeholder="最高价"
+            style="width: 120px"
+          />
+        </el-form-item>
+        
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" style="width: 120px" clearable>
             <el-option label="全部" value="all" />
@@ -299,6 +407,16 @@ onMounted(() => {
             <el-option label="禁用" value="disabled" />
           </el-select>
         </el-form-item>
+        
+        <el-form-item label="特殊属性">
+          <el-checkbox-group v-model="queryParams.isNearExpiry" size="small">
+            <el-checkbox :label="true" border>临期商品</el-checkbox>
+          </el-checkbox-group>
+          <el-checkbox-group v-model="queryParams.prescriptionRequired" size="small" style="margin-left: 8px">
+            <el-checkbox :label="true" border>处方商品</el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+        
         <el-form-item>
           <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
@@ -349,9 +467,33 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column prop="name" label="商品名称" min-width="150" show-overflow-tooltip />
-      <el-table-column prop="description" label="描述" min-width="180" show-overflow-tooltip>
+      <el-table-column label="分类" width="150" show-overflow-tooltip>
         <template #default="{ row }">
-          {{ row.description || '-' }}
+          <span v-if="row.category">{{ row.category }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="交易模式" width="100">
+        <template #default="{ row }">
+          <el-tag size="small" type="info">
+            {{ getTradeModeLabel(row.tradeMode) }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="特殊属性" width="150">
+        <template #default="{ row }">
+          <div class="special-attributes">
+            <el-tag
+              v-for="(tag, index) in getSpecialAttributeTags(row)"
+              :key="index"
+              :type="tag.type"
+              size="small"
+              style="margin-right: 4px"
+            >
+              {{ tag.text }}
+            </el-tag>
+            <span v-if="getSpecialAttributeTags(row).length === 0">-</span>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="价格" width="100">
@@ -441,6 +583,10 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
+.search-form :deep(.el-form-item) {
+  margin-bottom: 16px;
+}
+
 .batch-actions {
   margin-bottom: 16px;
   display: flex;
@@ -480,6 +626,12 @@ onMounted(() => {
 .stock-count {
   font-size: 12px;
   color: #606266;
+}
+
+.special-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .pagination-wrapper {

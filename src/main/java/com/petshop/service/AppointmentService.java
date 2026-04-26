@@ -10,7 +10,7 @@ import com.petshop.entity.NoShowRecord;
 import com.petshop.entity.Pet;
 import com.petshop.entity.Queue;
 import com.petshop.entity.Schedule;
-import com.petshop.entity.Service;
+import com.petshop.entity.PetService;
 import com.petshop.entity.TimeSlot;
 import com.petshop.entity.User;
 import com.petshop.entity.UserBan;
@@ -56,7 +56,7 @@ public class AppointmentService {
     private UserMapper userMapper;
     
     @Autowired
-    private ServiceMapper serviceMapper;
+    private PetServiceMapper serviceMapper;
 
     @Transactional
     public Appointment createAppointmentWithTimeSlot(Integer userId, Integer serviceId, Integer timeSlotId, 
@@ -561,7 +561,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public Appointment createAppointment(User user, Service service, Pet pet, 
+    public Appointment createAppointment(User user, PetService service, Pet pet, 
                                          LocalDateTime appointmentTime, String remark) {
         Appointment appointment = new Appointment();
         appointment.setUser(user);

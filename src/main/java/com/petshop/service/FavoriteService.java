@@ -13,7 +13,7 @@ import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.FavoriteMapper;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.ProductMapper;
-import com.petshop.mapper.ServiceMapper;
+import com.petshop.mapper.PetServiceMapper;
 import com.petshop.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,7 @@ public class FavoriteService {
     private MerchantMapper merchantRepository;
     
     @Autowired
-    private ServiceMapper serviceRepository;
+    private PetServiceMapper serviceRepository;
     
     @Autowired
     private ProductMapper productRepository;
