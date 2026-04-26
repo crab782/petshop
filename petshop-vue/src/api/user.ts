@@ -455,6 +455,35 @@ export interface OrderDetail {
   timeline?: OrderTimelineItem[]
   logisticsCompany?: string
   trackingNumber?: string
+  // 新增字段
+  orderType?: 'live_pet' | 'regular'
+  category?: string
+  tradeMode?: 'retail' | 'wholesale' | 'auction' | 'crowdfunding'
+  deliveryMethod?: 'logistics' | 'pickup' | 'express'
+  prescriptionRequired?: boolean
+  prescriptionStatus?: 'pending' | 'approved' | 'rejected'
+  prescriptionImage?: string
+  verificationCode?: string
+  merchantName?: string
+  merchantAddress?: string
+  // 拍卖相关
+  auctionConfig?: string
+  auctionCurrentPrice?: number
+  auctionBidCount?: number
+  auctionStartPrice?: number
+  auctionDeposit?: number
+  // 众筹相关
+  crowdfundingConfig?: string
+  crowdfundingCurrentAmount?: number
+  crowdfundingTargetAmount?: number
+  crowdfundingBackerCount?: number
+  // 特殊属性
+  specialAttributes?: string[]
+  expiryDate?: string
+  isNearExpiry?: boolean
+  coldChain?: boolean
+  customInfo?: string
+  adoptionInfo?: string
 }
 
 export interface OrderItem {

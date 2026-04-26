@@ -953,6 +953,126 @@ onMounted(() => {
   padding: 20px 0;
 }
 
+.qr-code-dialog {
+  text-align: center;
+}
+
+.qr-code-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.qr-instruction {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.qr-instruction p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.verification-code {
+  margin-top: 20px;
+}
+
+.code-display {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.code-display .el-tag {
+  font-size: 18px;
+  padding: 12px 24px;
+  letter-spacing: 2px;
+}
+
+.prescription-image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.prescription-image {
+  max-width: 100%;
+  max-height: 500px;
+}
+
+.auction-card,
+.crowdfunding-card {
+  border-left: 4px solid;
+}
+
+.auction-card {
+  border-left-color: #e6a23c;
+}
+
+.crowdfunding-card {
+  border-left-color: #409eff;
+}
+
+.auction-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #f56c6c;
+  padding: 16px 0;
+}
+
+.countdown-label {
+  color: #606266;
+  font-size: 16px;
+}
+
+.countdown-value {
+  font-family: 'Courier New', monospace;
+  color: #f56c6c;
+}
+
+.auction-details,
+.crowdfunding-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.auction-item,
+.crowdfunding-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auction-item .label,
+.crowdfunding-item .label {
+  font-size: 14px;
+  color: #909399;
+}
+
+.auction-item .value,
+.crowdfunding-item .value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.crowdfunding-progress {
+  padding: 20px 0;
+}
+
 @media (max-width: 768px) {
   .order-detail {
     padding: 10px;

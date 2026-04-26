@@ -297,6 +297,29 @@ export interface ProductOrder {
   createTime: string
   trackingNumber?: string
   logisticsCompany?: string
+  // 新增字段
+  orderType?: 'live_pet' | 'regular'
+  category?: string
+  tradeMode?: 'retail' | 'wholesale' | 'auction' | 'crowdfunding'
+  deliveryMethod?: 'logistics' | 'pickup' | 'express'
+  breedName?: string
+  prescriptionStatus?: 'pending' | 'approved' | 'rejected'
+  prescriptionImage?: string
+  verificationCode?: string
+  verificationStatus?: 'pending' | 'verified' | 'cancelled'
+  customInfo?: string
+  adoptionInfo?: string
+  adoptionStatus?: 'pending' | 'approved' | 'rejected'
+  specialAttributes?: string[]
+  expiryDate?: string
+  isNearExpiry?: boolean
+  coldChain?: boolean
+  auctionConfig?: string
+  auctionCurrentPrice?: number
+  auctionBidCount?: number
+  crowdfundingConfig?: string
+  crowdfundingCurrentAmount?: number
+  crowdfundingTargetAmount?: number
 }
 
 export interface Category {

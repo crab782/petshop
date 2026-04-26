@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Delete, Refresh, Van, Location, File, Ticket } from '@element-plus/icons-vue'
+import { Search, Delete, Refresh, Van, Location, Files, Ticket } from '@element-plus/icons-vue'
 import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
