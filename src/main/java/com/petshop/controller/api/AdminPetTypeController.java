@@ -54,8 +54,26 @@ public class AdminPetTypeController {
                     .body(ApiResponse.error(404, "宠物类型不存在"));
         }
         
-        petType.setId(id);
-        PetType updated = petTypeService.update(petType);
+        if (petType.getName() != null) {
+            existing.setName(petType.getName());
+        }
+        if (petType.getCode() != null) {
+            existing.setCode(petType.getCode());
+        }
+        if (petType.getIcon() != null) {
+            existing.setIcon(petType.getIcon());
+        }
+        if (petType.getSpecialRequirements() != null) {
+            existing.setSpecialRequirements(petType.getSpecialRequirements());
+        }
+        if (petType.getSortOrder() != null) {
+            existing.setSortOrder(petType.getSortOrder());
+        }
+        if (petType.getEnabled() != null) {
+            existing.setEnabled(petType.getEnabled());
+        }
+        
+        PetType updated = petTypeService.update(existing);
         PetTypeDTO dto = convertToDTO(updated);
         return ResponseEntity.ok(ApiResponse.success("宠物类型更新成功", dto));
     }

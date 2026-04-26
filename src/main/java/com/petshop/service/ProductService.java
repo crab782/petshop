@@ -91,4 +91,14 @@ public interface ProductService {
             int page, int pageSize);
 
     Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable);
+
+    /**
+     * 根据多个条件搜索商品（支持新分类体系）
+     */
+    List<Product> searchProductsWithFilters(
+            String name, Double minPrice, Double maxPrice,
+            Integer minStock, String status, Integer categoryId,
+            Integer subCategoryId, Integer petTypeId, String petType,
+            String tradeMode, String deliveryMethod,
+            int page, int pageSize);
 }

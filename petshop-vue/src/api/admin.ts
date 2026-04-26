@@ -387,3 +387,122 @@ export const approveReview = (id: number) => {
 export const markReviewViolation = (id: number) => {
   return request.put<Review>(`/api/admin/reviews/${id}/violation`)
 }
+
+// Service Category interfaces and APIs
+export interface ServiceCategory {
+  id: number
+  name: string
+  icon?: string
+  parentId?: number
+  parentName?: string
+  sort: number
+  status: 'enabled' | 'disabled'
+  createdAt?: string
+  children?: ServiceCategory[]
+}
+
+export const getAllServiceCategories = () => {
+  return request.get<ServiceCategory[]>('/api/admin/service-categories')
+}
+
+export const addServiceCategory = (data: Partial<ServiceCategory>) => {
+  return request.post<ServiceCategory>('/api/admin/service-categories', data)
+}
+
+export const updateServiceCategory = (id: number, data: Partial<ServiceCategory>) => {
+  return request.put<ServiceCategory>(`/api/admin/service-categories/${id}`, data)
+}
+
+export const deleteServiceCategory = (id: number) => {
+  return request.delete(`/api/admin/service-categories/${id}`)
+}
+
+export const updateServiceCategoryStatus = (id: number, status: string) => {
+  return request.put<ServiceCategory>(`/api/admin/service-categories/${id}/status`, { status })
+}
+
+export const batchUpdateServiceCategoryStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/service-categories/batch/status', { ids, status })
+}
+
+export const batchDeleteServiceCategories = (ids: number[]) => {
+  return request.delete('/api/admin/service-categories/batch', { data: { ids } })
+}
+
+// Pet Type interfaces and APIs
+export interface PetType {
+  id: number
+  name: string
+  icon?: string
+  category: 'cat' | 'dog' | 'exotic'
+  description?: string
+  status: 'enabled' | 'disabled'
+  createdAt?: string
+}
+
+export const getAllPetTypes = () => {
+  return request.get<PetType[]>('/api/admin/pet-types')
+}
+
+export const addPetType = (data: Partial<PetType>) => {
+  return request.post<PetType>('/api/admin/pet-types', data)
+}
+
+export const updatePetType = (id: number, data: Partial<PetType>) => {
+  return request.put<PetType>(`/api/admin/pet-types/${id}`, data)
+}
+
+export const deletePetType = (id: number) => {
+  return request.delete(`/api/admin/pet-types/${id}`)
+}
+
+export const updatePetTypeStatus = (id: number, status: string) => {
+  return request.put<PetType>(`/api/admin/pet-types/${id}/status`, { status })
+}
+
+export const batchUpdatePetTypeStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/pet-types/batch/status', { ids, status })
+}
+
+export const batchDeletePetTypes = (ids: number[]) => {
+  return request.delete('/api/admin/pet-types/batch', { data: { ids } })
+}
+
+// Department interfaces and APIs
+export interface Department {
+  id: number
+  name: string
+  petType: 'cat' | 'dog' | 'exotic' | 'all'
+  icon?: string
+  description?: string
+  status: 'enabled' | 'disabled'
+  createdAt?: string
+}
+
+export const getAllDepartments = () => {
+  return request.get<Department[]>('/api/admin/departments')
+}
+
+export const addDepartment = (data: Partial<Department>) => {
+  return request.post<Department>('/api/admin/departments', data)
+}
+
+export const updateDepartment = (id: number, data: Partial<Department>) => {
+  return request.put<Department>(`/api/admin/departments/${id}`, data)
+}
+
+export const deleteDepartment = (id: number) => {
+  return request.delete(`/api/admin/departments/${id}`)
+}
+
+export const updateDepartmentStatus = (id: number, status: string) => {
+  return request.put<Department>(`/api/admin/departments/${id}/status`, { status })
+}
+
+export const batchUpdateDepartmentStatus = (ids: number[], status: string) => {
+  return request.put('/api/admin/departments/batch/status', { ids, status })
+}
+
+export const batchDeleteDepartments = (ids: number[]) => {
+  return request.delete('/api/admin/departments/batch', { data: { ids } })
+}

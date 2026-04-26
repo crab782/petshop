@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand } from '@element-plus/icons-vue'
+import { HomeFilled, ShoppingBag, Calendar, Grid, Star, SwitchButton, Bell, ArrowDown, Setting, List, Goods, Document, DataLine, TrendCharts, FolderOpened, Fold, Expand, Notebook } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import { useAsync } from '@/composables'
@@ -22,6 +22,7 @@ const menuItems = [
   { key: '/merchant/shop/edit', icon: ShoppingBag, label: '店铺管理' },
   { key: '/merchant/appointments', icon: Calendar, label: '预约订单列表' },
   { key: '/merchant/services', icon: Grid, label: '服务管理' },
+  { key: '/merchant/medical-record', icon: Notebook, label: '病历管理' },
   { key: '/merchant/reviews', icon: Star, label: '服务评价列表' },
   { key: '/merchant/orders', icon: List, label: '服务订单' },
   { key: '/merchant/products', icon: Goods, label: '商品管理' },

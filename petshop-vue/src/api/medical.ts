@@ -1,365 +1,133 @@
 import request from './request'
 
-// ==================== 服务分类接口 ====================
+// ==================== 服务分类 ====================
 export interface ServiceCategory {
   id: number
   name: string
-  code?: string
   icon?: string
   description?: string
-  parentId: number
   sort: number
   status: 'enabled' | 'disabled'
-  children?: ServiceCategory[]
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ServiceCategoryQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  status?: string
-}
-
-export interface ServiceCategoryCreate {
-  name: string
-  code?: string
-  icon?: string
-  description?: string
-  parentId: number
-  sort: number
-  status: 'enabled' | 'disabled'
-}
-
-export interface ServiceCategoryUpdate {
-  name?: string
-  code?: string
-  icon?: string
-  description?: string
   parentId?: number
-  sort?: number
-  status?: 'enabled' | 'disabled'
+  children?: ServiceCategory[]
+  createdAt?: string
+  updatedAt?: string
 }
 
-// 服务分类API
-export const getServiceCategoryList = (params?: ServiceCategoryQuery) => {
-  return request.get<ServiceCategory[]>('/api/admin/service-categories', { params })
+export const getServiceCategories = () => {
+  return request.get<ServiceCategory[]>('/api/medical/service-categories')
 }
 
-export const getServiceCategoryTree = (status?: string) => {
-  return request.get<ServiceCategory[]>('/api/admin/service-categories/tree', { params: { status } })
+export const getServiceCategoryTree = () => {
+  return request.get<ServiceCategory[]>('/api/medical/service-categories/tree')
 }
 
-export const getServiceCategoryDetail = (id: number) => {
-  return request.get<ServiceCategory>(`/api/admin/service-categories/${id}`)
+export const createServiceCategory = (data: Omit<ServiceCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<ServiceCategory>('/api/medical/service-categories', data)
 }
 
-export const createServiceCategory = (data: ServiceCategoryCreate) => {
-  return request.post<ServiceCategory>('/api/admin/service-categories', data)
-}
-
-export const updateServiceCategory = (id: number, data: ServiceCategoryUpdate) => {
-  return request.put<ServiceCategory>(`/api/admin/service-categories/${id}`, data)
+export const updateServiceCategory = (id: number, data: Partial<ServiceCategory>) => {
+  return request.put<ServiceCategory>(`/api/medical/service-categories/${id}`, data)
 }
 
 export const deleteServiceCategory = (id: number) => {
-  return request.delete(`/api/admin/service-categories/${id}`)
+  return request.delete(`/api/medical/service-categories/${id}`)
 }
 
-export const toggleServiceCategoryStatus = (id: number) => {
-  return request.put<ServiceCategory>(`/api/admin/service-categories/${id}/status`)
-}
-
-export const batchDeleteServiceCategories = (ids: number[]) => {
-  return request.delete('/api/admin/service-categories/batch', { data: { ids } })
-}
-
-export const batchEnableServiceCategories = (ids: number[]) => {
-  return request.put('/api/admin/service-categories/batch/enable', { ids })
-}
-
-export const batchDisableServiceCategories = (ids: number[]) => {
-  return request.put('/api/admin/service-categories/batch/disable', { ids })
-}
-
-// ==================== 宠物类型接口 ====================
+// ==================== 宠物类型 ====================
 export interface PetType {
   id: number
   name: string
   icon?: string
-  category: 'cat' | 'dog' | 'exotic'
   description?: string
+  sort: number
   status: 'enabled' | 'disabled'
-  createdAt: string
-  updatedAt: string
+  createdAt?: string
+  updatedAt?: string
 }
 
-export interface PetTypeQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  category?: string
-  status?: string
+export const getPetTypes = () => {
+  return request.get<PetType[]>('/api/medical/pet-types')
 }
 
-export interface PetTypeCreate {
-  name: string
-  icon?: string
-  category: 'cat' | 'dog' | 'exotic'
-  description?: string
-  status: 'enabled' | 'disabled'
+export const createPetType = (data: Omit<PetType, 'id' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<PetType>('/api/medical/pet-types', data)
 }
 
-export interface PetTypeUpdate {
-  name?: string
-  icon?: string
-  category?: 'cat' | 'dog' | 'exotic'
-  description?: string
-  status?: 'enabled' | 'disabled'
-}
-
-// 宠物类型API
-export const getPetTypeList = (params?: PetTypeQuery) => {
-  return request.get<PetType[]>('/api/admin/pet-types', { params })
-}
-
-export const getPetTypeDetail = (id: number) => {
-  return request.get<PetType>(`/api/admin/pet-types/${id}`)
-}
-
-export const createPetType = (data: PetTypeCreate) => {
-  return request.post<PetType>('/api/admin/pet-types', data)
-}
-
-export const updatePetType = (id: number, data: PetTypeUpdate) => {
-  return request.put<PetType>(`/api/admin/pet-types/${id}`, data)
+export const updatePetType = (id: number, data: Partial<PetType>) => {
+  return request.put<PetType>(`/api/medical/pet-types/${id}`, data)
 }
 
 export const deletePetType = (id: number) => {
-  return request.delete(`/api/admin/pet-types/${id}`)
+  return request.delete(`/api/medical/pet-types/${id}`)
 }
 
-export const togglePetTypeStatus = (id: number) => {
-  return request.put<PetType>(`/api/admin/pet-types/${id}/status`)
-}
-
-export const batchDeletePetTypes = (ids: number[]) => {
-  return request.delete('/api/admin/pet-types/batch', { data: { ids } })
-}
-
-export const batchEnablePetTypes = (ids: number[]) => {
-  return request.put('/api/admin/pet-types/batch/enable', { ids })
-}
-
-export const batchDisablePetTypes = (ids: number[]) => {
-  return request.put('/api/admin/pet-types/batch/disable', { ids })
-}
-
-// ==================== 科室接口 ====================
+// ==================== 科室 ====================
 export interface Department {
   id: number
   name: string
-  petType?: string
+  petTypeId?: number
+  petTypeName?: string
   description?: string
-  icon?: string
+  sort: number
   status: 'enabled' | 'disabled'
-  createdAt: string
-  updatedAt: string
+  createdAt?: string
+  updatedAt?: string
 }
 
-export interface DepartmentQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  petType?: string
-  status?: string
+export const getDepartments = () => {
+  return request.get<Department[]>('/api/medical/departments')
 }
 
-export interface DepartmentCreate {
-  name: string
-  petType?: string
-  description?: string
-  icon?: string
-  status: 'enabled' | 'disabled'
+export const getDepartmentsByPetType = (petTypeId: number) => {
+  return request.get<Department[]>(`/api/medical/departments/pet-type/${petTypeId}`)
 }
 
-export interface DepartmentUpdate {
-  name?: string
-  petType?: string
-  description?: string
-  icon?: string
-  status?: 'enabled' | 'disabled'
+export const createDepartment = (data: Omit<Department, 'id' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<Department>('/api/medical/departments', data)
 }
 
-// 科室API
-export const getDepartmentList = (params?: DepartmentQuery) => {
-  return request.get<Department[]>('/api/admin/departments', { params })
-}
-
-export const getDepartmentDetail = (id: number) => {
-  return request.get<Department>(`/api/admin/departments/${id}`)
-}
-
-export const createDepartment = (data: DepartmentCreate) => {
-  return request.post<Department>('/api/admin/departments', data)
-}
-
-export const updateDepartment = (id: number, data: DepartmentUpdate) => {
-  return request.put<Department>(`/api/admin/departments/${id}`, data)
+export const updateDepartment = (id: number, data: Partial<Department>) => {
+  return request.put<Department>(`/api/medical/departments/${id}`, data)
 }
 
 export const deleteDepartment = (id: number) => {
-  return request.delete(`/api/admin/departments/${id}`)
+  return request.delete(`/api/medical/departments/${id}`)
 }
 
-export const toggleDepartmentStatus = (id: number) => {
-  return request.put<Department>(`/api/admin/departments/${id}/status`)
-}
-
-export const batchDeleteDepartments = (ids: number[]) => {
-  return request.delete('/api/admin/departments/batch', { data: { ids } })
-}
-
-export const batchEnableDepartments = (ids: number[]) => {
-  return request.put('/api/admin/departments/batch/enable', { ids })
-}
-
-export const batchDisableDepartments = (ids: number[]) => {
-  return request.put('/api/admin/departments/batch/disable', { ids })
-}
-
-export const getDepartmentsByPetType = (petType: string) => {
-  return request.get<Department[]>('/api/admin/departments/by-pet-type', { params: { petType } })
-}
-
-// ==================== 病历模板接口 ====================
-export interface MedicalRecordTemplate {
-  id: number
-  name: string
-  departmentId: number
-  departmentName: string
-  content: string
-  status: 'enabled' | 'disabled'
-  createdAt: string
-  updatedAt: string
-}
-
-export interface MedicalRecordTemplateQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  departmentId?: number
-  status?: string
-}
-
-export interface MedicalRecordTemplateCreate {
-  name: string
-  departmentId: number
-  content: string
-  status: 'enabled' | 'disabled'
-}
-
-export interface MedicalRecordTemplateUpdate {
-  name?: string
-  departmentId?: number
-  content?: string
-  status?: 'enabled' | 'disabled'
-}
-
-// 病历模板API
-export const getMedicalRecordTemplateList = (params?: MedicalRecordTemplateQuery) => {
-  return request.get<MedicalRecordTemplate[]>('/api/admin/medical-record-templates', { params })
-}
-
-export const createMedicalRecordTemplate = (data: MedicalRecordTemplateCreate) => {
-  return request.post<MedicalRecordTemplate>('/api/admin/medical-record-templates', data)
-}
-
-export const updateMedicalRecordTemplate = (id: number, data: MedicalRecordTemplateUpdate) => {
-  return request.put<MedicalRecordTemplate>(`/api/admin/medical-record-templates/${id}`, data)
-}
-
-export const deleteMedicalRecordTemplate = (id: number) => {
-  return request.delete(`/api/admin/medical-record-templates/${id}`)
-}
-
-// ==================== 健康套餐接口 ====================
-export interface HealthPackage {
-  id: number
-  name: string
-  description?: string
-  price: number
-  originalPrice?: number
-  content: string
-  validDays: number
-  status: 'enabled' | 'disabled'
-  createdAt: string
-  updatedAt: string
-}
-
-export interface HealthPackageQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  status?: string
-}
-
-export interface HealthPackageCreate {
-  name: string
-  description?: string
-  price: number
-  originalPrice?: number
-  content: string
-  validDays: number
-  status: 'enabled' | 'disabled'
-}
-
-export interface HealthPackageUpdate {
-  name?: string
-  description?: string
-  price?: number
-  originalPrice?: number
-  content?: string
-  validDays?: number
-  status?: 'enabled' | 'disabled'
-}
-
-// 健康套餐API
-export const getHealthPackageList = (params?: HealthPackageQuery) => {
-  return request.get<HealthPackage[]>('/api/admin/health-packages', { params })
-}
-
-export const createHealthPackage = (data: HealthPackageCreate) => {
-  return request.post<HealthPackage>('/api/admin/health-packages', data)
-}
-
-export const updateHealthPackage = (id: number, data: HealthPackageUpdate) => {
-  return request.put<HealthPackage>(`/api/admin/health-packages/${id}`, data)
-}
-
-export const deleteHealthPackage = (id: number) => {
-  return request.delete(`/api/admin/health-packages/${id}`)
-}
-
-// ==================== 商家端API ====================
-
-// 病历相关接口
+// ==================== 病历 ====================
 export interface MedicalRecord {
   id: number
+  recordNo: string
   petId: number
   petName: string
-  merchantId: number
+  petType: string
+  petBreed?: string
+  petAge?: number
+  petGender?: string
+  petOwner: string
+  ownerPhone: string
   departmentId: number
   departmentName: string
-  diagnosis: string
-  symptoms: string
-  treatment: string
-  doctorName: string
-  visitDate: string
-  followUpDate?: string
-  status: 'pending' | 'completed' | 'cancelled'
+  veterinarianId: number
+  veterinarianName: string
+  chiefComplaint: string
+  presentIllnessHistory?: string
+  pastMedicalHistory?: string
+  physicalExamination?: string
+  initialDiagnosis?: string
+  treatmentPlan?: string
+  advice?: string
+  status: 'in_treatment' | 'discharged' | 'hospitalized' | 'referred' | 'completed'
+  temperature?: number
+  heartRate?: number
+  respiratoryRate?: number
+  weight?: number
   attachments?: MedicalRecordAttachment[]
+  prescriptions?: Prescription[]
+  examinations?: Examination[]
+  treatmentOrders?: TreatmentOrder[]
+  hospitalization?: Hospitalization
   createdAt: string
   updatedAt: string
 }
@@ -368,602 +136,1004 @@ export interface MedicalRecordAttachment {
   id: number
   recordId: number
   fileName: string
-  fileUrl: string
   fileType: string
   fileSize: number
-  createdAt: string
+  fileUrl: string
+  uploadedAt: string
 }
 
-export interface MedicalRecordQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
+export const getMedicalRecords = (params?: {
   petId?: number
   departmentId?: number
+  veterinarianId?: number
   status?: string
+  keyword?: string
   startDate?: string
   endDate?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: MedicalRecord[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/records', { params })
 }
 
-export interface MedicalRecordCreate {
+export const getMedicalRecordById = (id: number) => {
+  return request.get<MedicalRecord>(`/api/medical/records/${id}`)
+}
+
+export const createMedicalRecord = (data: {
   petId: number
   departmentId: number
-  diagnosis: string
-  symptoms: string
-  treatment: string
-  doctorName: string
-  visitDate: string
-  followUpDate?: string
-  status?: 'pending' | 'completed' | 'cancelled'
+  chiefComplaint: string
+  presentIllnessHistory?: string
+  pastMedicalHistory?: string
+  temperature?: number
+  heartRate?: number
+  respiratoryRate?: number
+  weight?: number
+}) => {
+  return request.post<MedicalRecord>('/api/medical/records', data)
 }
 
-export const getMerchantMedicalRecords = (params?: MedicalRecordQuery) => {
-  return request.get<MedicalRecord[]>('/api/merchant/medical-records', { params })
+export const updateMedicalRecord = (id: number, data: {
+  chiefComplaint?: string
+  presentIllnessHistory?: string
+  pastMedicalHistory?: string
+  physicalExamination?: string
+  initialDiagnosis?: string
+  treatmentPlan?: string
+  advice?: string
+  status?: string
+  temperature?: number
+  heartRate?: number
+  respiratoryRate?: number
+  weight?: number
+}) => {
+  return request.put<MedicalRecord>(`/api/medical/records/${id}`, data)
 }
 
-export const getMerchantMedicalRecordDetail = (id: number) => {
-  return request.get<MedicalRecord>(`/api/merchant/medical-records/${id}`)
+export const deleteMedicalRecord = (id: number) => {
+  return request.delete(`/api/medical/records/${id}`)
 }
 
-export const createMerchantMedicalRecord = (data: MedicalRecordCreate) => {
-  return request.post<MedicalRecord>('/api/merchant/medical-records', data)
+export const getMedicalRecordSoapNotes = (id: number) => {
+  return request.get<{
+    subjective: string
+    objective: string
+    assessment: string
+    plan: string
+  }>(`/api/medical/records/${id}/soap-notes`)
 }
 
-export const updateMerchantMedicalRecord = (id: number, data: Partial<MedicalRecord>) => {
-  return request.put<MedicalRecord>(`/api/merchant/medical-records/${id}`, data)
+export const getMedicalRecordAttachments = (id: number) => {
+  return request.get<MedicalRecordAttachment[]>(`/api/medical/records/${id}/attachments`)
 }
 
-export const deleteMerchantMedicalRecord = (id: number) => {
-  return request.delete(`/api/merchant/medical-records/${id}`)
-}
-
-export const uploadMedicalRecordAttachment = (recordId: number, formData: FormData) => {
-  return request.post<MedicalRecordAttachment>(`/api/merchant/medical-records/${recordId}/attachments`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
+export const uploadMedicalRecordAttachment = (id: number, file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post<MedicalRecordAttachment>(`/api/medical/records/${id}/attachments`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   })
 }
 
 export const deleteMedicalRecordAttachment = (recordId: number, attachmentId: number) => {
-  return request.delete(`/api/merchant/medical-records/${recordId}/attachments/${attachmentId}`)
+  return request.delete(`/api/medical/records/${recordId}/attachments/${attachmentId}`)
 }
 
-// 处方相关接口
+// ==================== 处方 ====================
 export interface Prescription {
   id: number
+  prescriptionNo: string
   recordId: number
+  petId: number
   petName: string
-  doctorName: string
-  diagnosis: string
+  veterinarianId: number
+  veterinarianName: string
   items: PrescriptionItem[]
   totalAmount: number
-  status: 'pending' | 'dispensed' | 'completed' | 'cancelled'
+  usage: string
+  frequency: string
+  duration: number
+  durationUnit: 'days' | 'weeks' | 'months'
   notes?: string
+  status: 'pending' | 'dispensed' | 'cancelled'
+  dispensedAt?: string
+  dispensedBy?: string
   createdAt: string
   updatedAt: string
 }
 
 export interface PrescriptionItem {
-  id: number
-  prescriptionId: number
-  medicineName: string
-  specification: string
-  dosage: string
-  frequency: string
-  duration: number
+  id?: number
+  prescriptionId?: number
+  drugId: number
+  drugName: string
+  drugSpec: string
+  unit: string
   quantity: number
   unitPrice: number
-  totalAmount: number
+  amount: number
+  usage?: string
+  frequency?: string
 }
 
-export interface PrescriptionQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
+export const getPrescriptions = (params?: {
   recordId?: number
+  petId?: number
+  veterinarianId?: number
   status?: string
   startDate?: string
   endDate?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Prescription[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/prescriptions', { params })
 }
 
-export interface PrescriptionCreate {
+export const getPrescriptionById = (id: number) => {
+  return request.get<Prescription>(`/api/medical/prescriptions/${id}`)
+}
+
+export const createPrescription = (data: {
   recordId: number
-  diagnosis: string
-  items: Omit<PrescriptionItem, 'id' | 'prescriptionId' | 'totalAmount'>[]
+  items: Omit<PrescriptionItem, 'id' | 'prescriptionId'>[]
+  usage: string
+  frequency: string
+  duration: number
+  durationUnit: 'days' | 'weeks' | 'months'
   notes?: string
-  status?: 'pending' | 'dispensed' | 'completed' | 'cancelled'
+}) => {
+  return request.post<Prescription>('/api/medical/prescriptions', data)
 }
 
-export const getMerchantPrescriptions = (params?: PrescriptionQuery) => {
-  return request.get<Prescription[]>('/api/merchant/prescriptions', { params })
+export const updatePrescription = (id: number, data: {
+  items?: Omit<PrescriptionItem, 'id' | 'prescriptionId'>[]
+  usage?: string
+  frequency?: string
+  duration?: number
+  durationUnit?: 'days' | 'weeks' | 'months'
+  notes?: string
+  status?: string
+}) => {
+  return request.put<Prescription>(`/api/medical/prescriptions/${id}`, data)
 }
 
-export const getMerchantPrescriptionDetail = (id: number) => {
-  return request.get<Prescription>(`/api/merchant/prescriptions/${id}`)
+export const deletePrescription = (id: number) => {
+  return request.delete(`/api/medical/prescriptions/${id}`)
 }
 
-export const createMerchantPrescription = (data: PrescriptionCreate) => {
-  return request.post<Prescription>('/api/merchant/prescriptions', data)
+export const dispensePrescription = (id: number, dispensedBy: string) => {
+  return request.put<Prescription>(`/api/medical/prescriptions/${id}/dispense`, { dispensedBy })
 }
 
-export const updateMerchantPrescription = (id: number, data: Partial<Prescription>) => {
-  return request.put<Prescription>(`/api/merchant/prescriptions/${id}`, data)
+export const cancelPrescription = (id: number, reason: string) => {
+  return request.put<Prescription>(`/api/medical/prescriptions/${id}/cancel`, { reason })
 }
 
-export const deleteMerchantPrescription = (id: number) => {
-  return request.delete(`/api/merchant/prescriptions/${id}`)
-}
-
-export const updatePrescriptionStatus = (id: number, status: string) => {
-  return request.put<Prescription>(`/api/merchant/prescriptions/${id}/status`, { status })
-}
-
-// 检查相关接口
+// ==================== 检查 ====================
 export interface Examination {
   id: number
+  examinationNo: string
   recordId: number
+  petId: number
   petName: string
-  examinationType: string
+  examinationType: 'blood_test' | 'urine_test' | 'x_ray' | 'ultrasound' | 'ecg' | 'other'
   examinationName: string
-  examinationDate: string
-  result: string
-  reportUrl?: string
-  doctorName: string
-  status: 'pending' | 'completed' | 'cancelled'
-  notes?: string
+  purpose?: string
+  items: ExaminationItem[]
+  results?: ExaminationResult[]
+  conclusion?: string
+  images?: string[]
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
+  technicianId?: number
+  technicianName?: string
+  reportedAt?: string
   createdAt: string
   updatedAt: string
 }
 
-export interface ExaminationQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
+export interface ExaminationItem {
+  id?: number
+  examinationId?: number
+  itemId: number
+  itemName: string
+  itemCode: string
+  unit: string
+  referenceRange?: string
+  price: number
+}
+
+export interface ExaminationResult {
+  id?: number
+  resultId?: number
+  itemId: number
+  itemName: string
+  value: string
+  unit: string
+  referenceRange?: string
+  flag?: 'high' | 'low' | 'normal'
+  remark?: string
+}
+
+export const getExaminations = (params?: {
   recordId?: number
+  petId?: number
   examinationType?: string
   status?: string
   startDate?: string
   endDate?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Examination[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/examinations', { params })
 }
 
-export interface ExaminationCreate {
+export const getExaminationById = (id: number) => {
+  return request.get<Examination>(`/api/medical/examinations/${id}`)
+}
+
+export const createExamination = (data: {
   recordId: number
   examinationType: string
   examinationName: string
-  examinationDate: string
-  result?: string
-  reportUrl?: string
-  doctorName: string
-  status?: 'pending' | 'completed' | 'cancelled'
-  notes?: string
+  purpose?: string
+  items: Omit<ExaminationItem, 'id' | 'examinationId'>[]
+}) => {
+  return request.post<Examination>('/api/medical/examinations', data)
 }
 
-export const getMerchantExaminations = (params?: ExaminationQuery) => {
-  return request.get<Examination[]>('/api/merchant/examinations', { params })
-}
-
-export const getMerchantExaminationDetail = (id: number) => {
-  return request.get<Examination>(`/api/merchant/examinations/${id}`)
-}
-
-export const createMerchantExamination = (data: ExaminationCreate) => {
-  return request.post<Examination>('/api/merchant/examinations', data)
-}
-
-export const updateMerchantExamination = (id: number, data: Partial<Examination>) => {
-  return request.put<Examination>(`/api/merchant/examinations/${id}`, data)
-}
-
-export const deleteMerchantExamination = (id: number) => {
-  return request.delete(`/api/merchant/examinations/${id}`)
-}
-
-export const updateExaminationStatus = (id: number, status: string) => {
-  return request.put<Examination>(`/api/merchant/examinations/${id}/status`, { status })
-}
-
-// 转诊相关接口
-export interface Referral {
-  id: number
-  recordId: number
-  petName: string
-  sourceMerchantId: number
-  sourceMerchantName: string
-  targetMerchantId: number
-  targetMerchantName: string
-  referralReason: string
-  referralDate: string
-  status: 'pending' | 'accepted' | 'completed' | 'cancelled'
-  notes?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ReferralQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  recordId?: number
+export const updateExamination = (id: number, data: {
+  results?: Omit<ExaminationResult, 'id' | 'resultId'>[]
+  conclusion?: string
+  images?: string[]
   status?: string
-  startDate?: string
-  endDate?: string
+}) => {
+  return request.put<Examination>(`/api/medical/examinations/${id}`, data)
 }
 
-export interface ReferralCreate {
-  recordId: number
-  targetMerchantId: number
-  referralReason: string
-  referralDate: string
-  notes?: string
+export const deleteExamination = (id: number) => {
+  return request.delete(`/api/medical/examinations/${id}`)
 }
 
-export const getMerchantReferrals = (params?: ReferralQuery) => {
-  return request.get<Referral[]>('/api/merchant/referrals', { params })
+export const completeExamination = (id: number, data: {
+  results: Omit<ExaminationResult, 'id' | 'resultId'>[]
+  conclusion?: string
+  images?: string[]
+}) => {
+  return request.put<Examination>(`/api/medical/examinations/${id}/complete`, data)
 }
 
-export const getMerchantReferralDetail = (id: number) => {
-  return request.get<Referral>(`/api/merchant/referrals/${id}`)
-}
-
-export const createMerchantReferral = (data: ReferralCreate) => {
-  return request.post<Referral>('/api/merchant/referrals', data)
-}
-
-export const updateMerchantReferral = (id: number, data: Partial<Referral>) => {
-  return request.put<Referral>(`/api/merchant/referrals/${id}`, data)
-}
-
-export const deleteMerchantReferral = (id: number) => {
-  return request.delete(`/api/merchant/referrals/${id}`)
-}
-
-export const updateReferralStatus = (id: number, status: string) => {
-  return request.put<Referral>(`/api/merchant/referrals/${id}/status`, { status })
-}
-
-// 治疗单相关接口
+// ==================== 治疗单 ====================
 export interface TreatmentOrder {
   id: number
+  orderNo: string
   recordId: number
-  petName: string
-  treatmentName: string
-  treatmentContent: string
-  doctorName: string
-  treatmentDate: string
-  status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
-  notes?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface TreatmentOrderQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  recordId?: number
-  status?: string
-  startDate?: string
-  endDate?: string
-}
-
-export interface TreatmentOrderCreate {
-  recordId: number
-  treatmentName: string
-  treatmentContent: string
-  doctorName: string
-  treatmentDate: string
-  notes?: string
-}
-
-export const getMerchantTreatmentOrders = (params?: TreatmentOrderQuery) => {
-  return request.get<TreatmentOrder[]>('/api/merchant/treatment-orders', { params })
-}
-
-export const getMerchantTreatmentOrderDetail = (id: number) => {
-  return request.get<TreatmentOrder>(`/api/merchant/treatment-orders/${id}`)
-}
-
-export const createMerchantTreatmentOrder = (data: TreatmentOrderCreate) => {
-  return request.post<TreatmentOrder>('/api/merchant/treatment-orders', data)
-}
-
-export const updateMerchantTreatmentOrder = (id: number, data: Partial<TreatmentOrder>) => {
-  return request.put<TreatmentOrder>(`/api/merchant/treatment-orders/${id}`, data)
-}
-
-export const deleteMerchantTreatmentOrder = (id: number) => {
-  return request.delete(`/api/merchant/treatment-orders/${id}`)
-}
-
-export const updateTreatmentOrderStatus = (id: number, status: string) => {
-  return request.put<TreatmentOrder>(`/api/merchant/treatment-orders/${id}/status`, { status })
-}
-
-// 住院相关接口
-export interface Hospitalization {
-  id: number
-  recordId: number
-  petName: string
-  roomNumber: string
-  admissionDate: string
-  dischargeDate?: string
-  diagnosis: string
-  treatmentPlan: string
-  doctorName: string
-  dailyFee: number
-  status: 'admitted' | 'discharged' | 'cancelled'
-  notes?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface HospitalizationQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  recordId?: number
-  status?: string
-  startDate?: string
-  endDate?: string
-}
-
-export interface HospitalizationCreate {
-  recordId: number
-  roomNumber: string
-  admissionDate: string
-  dischargeDate?: string
-  diagnosis: string
-  treatmentPlan: string
-  doctorName: string
-  dailyFee: number
-  notes?: string
-}
-
-export const getMerchantHospitalizations = (params?: HospitalizationQuery) => {
-  return request.get<Hospitalization[]>('/api/merchant/hospitalizations', { params })
-}
-
-export const getMerchantHospitalizationDetail = (id: number) => {
-  return request.get<Hospitalization>(`/api/merchant/hospitalizations/${id}`)
-}
-
-export const createMerchantHospitalization = (data: HospitalizationCreate) => {
-  return request.post<Hospitalization>('/api/merchant/hospitalizations', data)
-}
-
-export const updateMerchantHospitalization = (id: number, data: Partial<Hospitalization>) => {
-  return request.put<Hospitalization>(`/api/merchant/hospitalizations/${id}`, data)
-}
-
-export const deleteMerchantHospitalization = (id: number) => {
-  return request.delete(`/api/merchant/hospitalizations/${id}`)
-}
-
-export const updateHospitalizationStatus = (id: number, status: string) => {
-  return request.put<Hospitalization>(`/api/merchant/hospitalizations/${id}/status`, { status })
-}
-
-// 手术室排期相关接口
-export interface OperatingRoomSchedule {
-  id: number
-  recordId: number
-  petName: string
-  roomName: string
-  surgeryName: string
-  surgeryDate: string
-  startTime: string
-  endTime?: string
-  surgeonName: string
-  assistantNames?: string[]
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled'
-  notes?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface OperatingRoomScheduleQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  recordId?: number
-  roomName?: string
-  status?: string
-  startDate?: string
-  endDate?: string
-}
-
-export interface OperatingRoomScheduleCreate {
-  recordId: number
-  roomName: string
-  surgeryName: string
-  surgeryDate: string
-  startTime: string
-  endTime?: string
-  surgeonName: string
-  assistantNames?: string[]
-  notes?: string
-}
-
-export const getMerchantOperatingRoomSchedules = (params?: OperatingRoomScheduleQuery) => {
-  return request.get<OperatingRoomSchedule[]>('/api/merchant/operating-room-schedules', { params })
-}
-
-export const getMerchantOperatingRoomScheduleDetail = (id: number) => {
-  return request.get<OperatingRoomSchedule>(`/api/merchant/operating-room-schedules/${id}`)
-}
-
-export const createMerchantOperatingRoomSchedule = (data: OperatingRoomScheduleCreate) => {
-  return request.post<OperatingRoomSchedule>('/api/merchant/operating-room-schedules', data)
-}
-
-export const updateMerchantOperatingRoomSchedule = (id: number, data: Partial<OperatingRoomSchedule>) => {
-  return request.put<OperatingRoomSchedule>(`/api/merchant/operating-room-schedules/${id}`, data)
-}
-
-export const deleteMerchantOperatingRoomSchedule = (id: number) => {
-  return request.delete(`/api/merchant/operating-room-schedules/${id}`)
-}
-
-export const updateOperatingRoomScheduleStatus = (id: number, status: string) => {
-  return request.put<OperatingRoomSchedule>(`/api/merchant/operating-room-schedules/${id}/status`, { status })
-}
-
-// ==================== 用户端API ====================
-
-// 宠物类型和科室API（用户端）
-export const getUserPetTypes = () => {
-  return request.get<PetType[]>('/api/user/pet-types')
-}
-
-export const getUserPetTypeDetail = (id: number) => {
-  return request.get<PetType>(`/api/user/pet-types/${id}`)
-}
-
-export const getUserDepartments = () => {
-  return request.get<Department[]>('/api/user/departments')
-}
-
-export const getUserDepartmentsByPetType = (petType: string) => {
-  return request.get<Department[]>('/api/user/departments/by-pet-type', { params: { petType } })
-}
-
-export const getUserDepartmentDetail = (id: number) => {
-  return request.get<Department>(`/api/user/departments/${id}`)
-}
-
-// 用户端病历查看接口
-export const getUserMedicalRecords = (params?: MedicalRecordQuery) => {
-  return request.get<MedicalRecord[]>('/api/user/medical-records', { params })
-}
-
-export const getUserMedicalRecordDetail = (id: number) => {
-  return request.get<MedicalRecord>(`/api/user/medical-records/${id}`)
-}
-
-// 会员等级接口
-export interface MembershipLevel {
-  id: number
-  name: string
-  description?: string
-  discount: number
-  minPoints: number
-  benefits: string[]
-  icon?: string
-  status: 'enabled' | 'disabled'
-  createdAt: string
-  updatedAt: string
-}
-
-export const getMembershipLevels = () => {
-  return request.get<MembershipLevel[]>('/api/user/membership-levels')
-}
-
-export const getMembershipLevelDetail = (id: number) => {
-  return request.get<MembershipLevel>(`/api/user/membership-levels/${id}`)
-}
-
-// 提醒接口
-export interface Reminder {
-  id: number
-  userId: number
   petId: number
   petName: string
-  reminderType: 'vaccination' | 'deworming' | 'checkup' | 'medication' | 'other'
-  title: string
-  content?: string
-  reminderDate: string
-  reminderTime: string
-  status: 'pending' | 'reminded' | 'completed' | 'cancelled'
-  isRecurring: boolean
-  recurringPattern?: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  treatmentType: 'injection' | 'infusion' | 'nebulization' | 'physiotherapy' | 'surgery' | 'other'
+  treatmentName: string
+  items: TreatmentOrderItem[]
+  executionNotes?: string
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
+  executorId?: number
+  executorName?: string
+  executedAt?: string
   createdAt: string
   updatedAt: string
 }
 
-export interface ReminderQuery {
+export interface TreatmentOrderItem {
+  id?: number
+  orderId?: number
+  itemId: number
+  itemName: string
+  itemSpec: string
+  quantity: number
+  unit: string
+  dosage?: string
+  method: string
+  frequency: string
+  price: number
+}
+
+export const getTreatmentOrders = (params?: {
+  recordId?: number
+  petId?: number
+  treatmentType?: string
+  status?: string
+  startDate?: string
+  endDate?: string
   page?: number
   pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: TreatmentOrder[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/treatment-orders', { params })
+}
+
+export const getTreatmentOrderById = (id: number) => {
+  return request.get<TreatmentOrder>(`/api/medical/treatment-orders/${id}`)
+}
+
+export const createTreatmentOrder = (data: {
+  recordId: number
+  treatmentType: string
+  treatmentName: string
+  items: Omit<TreatmentOrderItem, 'id' | 'orderId'>[]
+  executionNotes?: string
+}) => {
+  return request.post<TreatmentOrder>('/api/medical/treatment-orders', data)
+}
+
+export const updateTreatmentOrder = (id: number, data: {
+  items?: Omit<TreatmentOrderItem, 'id' | 'orderId'>[]
+  executionNotes?: string
+  status?: string
+}) => {
+  return request.put<TreatmentOrder>(`/api/medical/treatment-orders/${id}`, data)
+}
+
+export const deleteTreatmentOrder = (id: number) => {
+  return request.delete(`/api/medical/treatment-orders/${id}`)
+}
+
+export const startTreatment = (id: number, executorId: number) => {
+  return request.put<TreatmentOrder>(`/api/medical/treatment-orders/${id}/start`, { executorId })
+}
+
+export const completeTreatment = (id: number, executorId: number) => {
+  return request.put<TreatmentOrder>(`/api/medical/treatment-orders/${id}/complete`, { executorId })
+}
+
+export const cancelTreatment = (id: number, reason: string) => {
+  return request.put<TreatmentOrder>(`/api/medical/treatment-orders/${id}/cancel`, { reason })
+}
+
+// ==================== 住院 ====================
+export interface Hospitalization {
+  id: number
+  admissionNo: string
+  recordId: number
+  petId: number
+  petName: string
+  petType: string
+  petBreed?: string
+  petAge?: number
+  petGender?: string
+  petOwner: string
+  ownerPhone: string
+  departmentId: number
+  departmentName: string
+  veterinarianId: number
+  veterinarianName: string
+  wardNo: string
+  wardName: string
+  bedNo: string
+  admissionDiagnosis: string
+  admissionCondition: string
+  admissionWeight: number
+  admissionTemperature?: number
+  admissionHeartRate?: number
+  admissionRespiratoryRate?: number
+  nursingLevel: 'special' | 'level_1' | 'level_2' | 'level_3'
+  dietType: string
+  status: 'hospitalized' | 'discharged' | 'transferred' | 'deceased'
+  dischargeDiagnosis?: string
+  dischargeCondition?: string
+  dischargeWeight?: number
+  dischargeAdvice?: string
+  expectedDischargeDate?: string
+  actualDischargeDate?: string
+  hospitalizationDays?: number
+  totalCost?: number
+  deposit?: number
+  balance?: number
+  createdAt: string
+  updatedAt: string
+}
+
+export const getHospitalizations = (params?: {
+  recordId?: number
+  petId?: number
+  departmentId?: number
+  status?: string
+  startDate?: string
+  endDate?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Hospitalization[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/hospitalizations', { params })
+}
+
+export const getHospitalizationById = (id: number) => {
+  return request.get<Hospitalization>(`/api/medical/hospitalizations/${id}`)
+}
+
+export const createHospitalization = (data: {
+  recordId: number
+  wardNo: string
+  bedNo: string
+  admissionDiagnosis: string
+  admissionCondition: string
+  admissionWeight: number
+  nursingLevel: 'special' | 'level_1' | 'level_2' | 'level_3'
+  dietType: string
+  expectedDischargeDate?: string
+  deposit?: number
+}) => {
+  return request.post<Hospitalization>('/api/medical/hospitalizations', data)
+}
+
+export const updateHospitalization = (id: number, data: {
+  admissionCondition?: string
+  admissionWeight?: number
+  nursingLevel?: string
+  dietType?: string
+  expectedDischargeDate?: string
+}) => {
+  return request.put<Hospitalization>(`/api/medical/hospitalizations/${id}`, data)
+}
+
+export const deleteHospitalization = (id: number) => {
+  return request.delete(`/api/medical/hospitalizations/${id}`)
+}
+
+export const dischargeHospitalization = (id: number, data: {
+  dischargeDiagnosis: string
+  dischargeCondition: string
+  dischargeWeight?: number
+  dischargeAdvice?: string
+}) => {
+  return request.put<Hospitalization>(`/api/medical/hospitalizations/${id}/discharge`, data)
+}
+
+export const transferHospitalization = (id: number, data: {
+  targetWardNo: string
+  targetBedNo: string
+  transferReason: string
+}) => {
+  return request.put<Hospitalization>(`/api/medical/hospitalizations/${id}/transfer`, data)
+}
+
+// ==================== 手术室排班 ====================
+export interface OperatingRoomSchedule {
+  id: number
+  scheduleNo: string
+  operatingRoomNo: string
+  operatingRoomName: string
+  recordId?: number
+  petId?: number
+  petName?: string
+  surgeryName: string
+  surgeryType: string
+  veterinarianId: number
+  veterinarianName: string
+  assistantIds?: number[]
+  assistantNames?: string[]
+  anesthesiologistId?: number
+  anesthesiologistName?: string
+  nurseIds?: number[]
+  nurseNames?: string[]
+  scheduledDate: string
+  scheduledStartTime: string
+  scheduledEndTime: string
+  actualStartTime?: string
+  actualEndTime?: string
+  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'emergency'
+  anesthesiaType?: string
+  preoperativeNotes?: string
+  postoperativeNotes?: string
+  surgicalFindings?: string
+  surgicalProcedure?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export const getOperatingRoomSchedules = (params?: {
+  operatingRoomNo?: string
+  veterinarianId?: number
+  scheduledDate?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: OperatingRoomSchedule[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/operating-room-schedules', { params })
+}
+
+export const getOperatingRoomScheduleById = (id: number) => {
+  return request.get<OperatingRoomSchedule>(`/api/medical/operating-room-schedules/${id}`)
+}
+
+export const createOperatingRoomSchedule = (data: {
+  operatingRoomNo: string
+  surgeryName: string
+  surgeryType: string
+  veterinarianId: number
+  scheduledDate: string
+  scheduledStartTime: string
+  scheduledEndTime: string
+  recordId?: number
+  petId?: number
+  assistantIds?: number[]
+  anesthesiologistId?: number
+  nurseIds?: number[]
+  preoperativeNotes?: string
+}) => {
+  return request.post<OperatingRoomSchedule>('/api/medical/operating-room-schedules', data)
+}
+
+export const updateOperatingRoomSchedule = (id: number, data: {
+  surgeryName?: string
+  surgeryType?: string
+  veterinarianId?: number
+  scheduledDate?: string
+  scheduledStartTime?: string
+  scheduledEndTime?: string
+  assistantIds?: number[]
+  anesthesiologistId?: number
+  nurseIds?: number[]
+  preoperativeNotes?: string
+  status?: string
+}) => {
+  return request.put<OperatingRoomSchedule>(`/api/medical/operating-room-schedules/${id}`, data)
+}
+
+export const deleteOperatingRoomSchedule = (id: number) => {
+  return request.delete(`/api/medical/operating-room-schedules/${id}`)
+}
+
+export const startSurgery = (id: number, data: {
+  actualStartTime: string
+  anesthesiaType?: string
+}) => {
+  return request.put<OperatingRoomSchedule>(`/api/medical/operating-room-schedules/${id}/start`, data)
+}
+
+export const completeSurgery = (id: number, data: {
+  actualEndTime: string
+  surgicalFindings?: string
+  surgicalProcedure?: string
+  postoperativeNotes?: string
+}) => {
+  return request.put<OperatingRoomSchedule>(`/api/medical/operating-room-schedules/${id}/complete`, data)
+}
+
+export const cancelSurgery = (id: number, reason: string) => {
+  return request.put<OperatingRoomSchedule>(`/api/medical/operating-room-schedules/${id}/cancel`, { reason })
+}
+
+// ==================== 会员 ====================
+export interface Membership {
+  id: number
+  membershipNo: string
+  userId: number
+  userName: string
+  userPhone: string
+  petIds?: number[]
+  petNames?: string[]
+  membershipType: 'basic' | 'silver' | 'gold' | 'platinum' | 'diamond'
+  level: number
+  points: number
+  totalConsumption: number
+  visitCount: number
+  discountRate: number
+  benefits: string[]
+  status: 'active' | 'expired' | 'frozen' | 'cancelled'
+  validFrom: string
+  validTo: string
+  expiredAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export const getMemberships = (params?: {
+  userId?: number
+  membershipType?: string
+  status?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Membership[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/memberships', { params })
+}
+
+export const getMembershipById = (id: number) => {
+  return request.get<Membership>(`/api/medical/memberships/${id}`)
+}
+
+export const createMembership = (data: {
+  userId: number
+  membershipType: 'basic' | 'silver' | 'gold' | 'platinum' | 'diamond'
+  validFrom: string
+  validTo: string
+}) => {
+  return request.post<Membership>('/api/medical/memberships', data)
+}
+
+export const updateMembership = (id: number, data: {
+  membershipType?: string
+  points?: number
+  status?: string
+  validTo?: string
+}) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}`, data)
+}
+
+export const deleteMembership = (id: number) => {
+  return request.delete(`/api/medical/memberships/${id}`)
+}
+
+export const addMembershipPoints = (id: number, points: number, reason: string) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/points/add`, { points, reason })
+}
+
+export const deductMembershipPoints = (id: number, points: number, reason: string) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/points/deduct`, { points, reason })
+}
+
+export const upgradeMembership = (id: number, membershipType: string) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/upgrade`, { membershipType })
+}
+
+export const renewMembership = (id: number, validTo: string) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/renew`, { validTo })
+}
+
+export const freezeMembership = (id: number, reason: string) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/freeze`, { reason })
+}
+
+export const unfreezeMembership = (id: number) => {
+  return request.put<Membership>(`/api/medical/memberships/${id}/unfreeze`)
+}
+
+// ==================== 健康套餐 ====================
+export interface HealthPackage {
+  id: number
+  packageNo: string
+  name: string
+  description?: string
+  petTypeId?: number
+  petTypeName?: string
+  applicableAge?: string
+  items: HealthPackageItem[]
+  originalPrice: number
+  packagePrice: number
+  duration: number
+  durationUnit: 'days' | 'weeks' | 'months' | 'times'
+  validPeriod: number
+  validPeriodUnit: 'days' | 'months' | 'years'
+  status: 'active' | 'inactive'
+  salesCount: number
+  image?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface HealthPackageItem {
+  id?: number
+  packageId?: number
+  itemId: number
+  itemName: string
+  itemType: 'examination' | 'vaccination' | 'deworming' | 'checkup' | 'other'
+  quantity: number
+  unit: string
+  description?: string
+}
+
+export const getHealthPackages = (params?: {
+  petTypeId?: number
+  status?: string
   keyword?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: HealthPackage[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/health-packages', { params })
+}
+
+export const getHealthPackageById = (id: number) => {
+  return request.get<HealthPackage>(`/api/medical/health-packages/${id}`)
+}
+
+export const createHealthPackage = (data: {
+  name: string
+  description?: string
+  petTypeId?: number
+  applicableAge?: string
+  items: Omit<HealthPackageItem, 'id' | 'packageId'>[]
+  originalPrice: number
+  packagePrice: number
+  duration: number
+  durationUnit: 'days' | 'weeks' | 'months' | 'times'
+  validPeriod: number
+  validPeriodUnit: 'days' | 'months' | 'years'
+  image?: string
+}) => {
+  return request.post<HealthPackage>('/api/medical/health-packages', data)
+}
+
+export const updateHealthPackage = (id: number, data: {
+  name?: string
+  description?: string
+  petTypeId?: number
+  applicableAge?: string
+  items?: Omit<HealthPackageItem, 'id' | 'packageId'>[]
+  originalPrice?: number
+  packagePrice?: number
+  duration?: number
+  durationUnit?: string
+  validPeriod?: number
+  validPeriodUnit?: string
+  image?: string
+  status?: string
+}) => {
+  return request.put<HealthPackage>(`/api/medical/health-packages/${id}`, data)
+}
+
+export const deleteHealthPackage = (id: number) => {
+  return request.delete(`/api/medical/health-packages/${id}`)
+}
+
+export const purchaseHealthPackage = (userId: number, packageId: number) => {
+  return request.post(`/api/medical/health-packages/${packageId}/purchase`, { userId })
+}
+
+// ==================== 提醒 ====================
+export interface Reminder {
+  id: number
+  reminderNo: string
+  userId: number
+  userName: string
+  userPhone: string
+  petId?: number
+  petName?: string
+  reminderType: 'vaccination' | 'deworming' | 'checkup' | 'medication' | 'revisit' | 'other'
+  reminderTitle: string
+  reminderContent: string
+  reminderTime: string
+  status: 'pending' | 'sent' | 'completed' | 'cancelled'
+  repeatType: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
+  repeatCount?: number
+  sentAt?: string
+  completedAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export const getReminders = (params?: {
+  userId?: number
   petId?: number
   reminderType?: string
   status?: string
   startDate?: string
   endDate?: string
+  page?: number
+  pageSize?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Reminder[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/reminders', { params })
 }
 
-export interface ReminderCreate {
-  petId: number
-  reminderType: 'vaccination' | 'deworming' | 'checkup' | 'medication' | 'other'
-  title: string
-  content?: string
-  reminderDate: string
+export const getReminderById = (id: number) => {
+  return request.get<Reminder>(`/api/medical/reminders/${id}`)
+}
+
+export const createReminder = (data: {
+  userId: number
+  petId?: number
+  reminderType: string
+  reminderTitle: string
+  reminderContent: string
   reminderTime: string
-  isRecurring: boolean
-  recurringPattern?: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  repeatType?: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
+  repeatCount?: number
+}) => {
+  return request.post<Reminder>('/api/medical/reminders', data)
 }
 
-export const getUserReminders = (params?: ReminderQuery) => {
-  return request.get<Reminder[]>('/api/user/reminders', { params })
-}
-
-export const getUserReminderDetail = (id: number) => {
-  return request.get<Reminder>(`/api/user/reminders/${id}`)
-}
-
-export const createReminder = (data: ReminderCreate) => {
-  return request.post<Reminder>('/api/user/reminders', data)
-}
-
-export const updateReminder = (id: number, data: Partial<Reminder>) => {
-  return request.put<Reminder>(`/api/user/reminders/${id}`, data)
+export const updateReminder = (id: number, data: {
+  reminderTitle?: string
+  reminderContent?: string
+  reminderTime?: string
+  repeatType?: string
+  repeatCount?: number
+  status?: string
+}) => {
+  return request.put<Reminder>(`/api/medical/reminders/${id}`, data)
 }
 
 export const deleteReminder = (id: number) => {
-  return request.delete(`/api/user/reminders/${id}`)
+  return request.delete(`/api/medical/reminders/${id}`)
 }
 
-export const updateReminderStatus = (id: number, status: string) => {
-  return request.put<Reminder>(`/api/user/reminders/${id}/status`, { status })
+export const sendReminder = (id: number) => {
+  return request.put<Reminder>(`/api/medical/reminders/${id}/send`)
 }
 
-// 保险接口
+export const completeReminder = (id: number) => {
+  return request.put<Reminder>(`/api/medical/reminders/${id}/complete`)
+}
+
+export const cancelReminder = (id: number, reason: string) => {
+  return request.put<Reminder>(`/api/medical/reminders/${id}/cancel`, { reason })
+}
+
+// ==================== 保险 ====================
 export interface Insurance {
   id: number
-  name: string
-  description?: string
+  insuranceNo: string
+  userId: number
+  userName: string
+  userPhone: string
+  petId: number
+  petName: string
+  petType: string
+  petBreed?: string
+  petAge: number
+  petGender?: string
+  insuranceType: 'basic' | 'standard' | 'premium' | 'comprehensive'
+  insuranceName: string
   coverage: string[]
-  premium: number
+  sumInsured: number
   deductible: number
-  maxCoverage: number
-  validDays: number
-  petType?: string
-  ageLimitMin: number
-  ageLimitMax: number
-  status: 'enabled' | 'disabled'
+  reimbursementRate: number
+  premium: number
+  paymentFrequency: 'monthly' | 'quarterly' | 'yearly' | 'one_time'
+  status: 'pending' | 'active' | 'expired' | 'cancelled' | 'claiming'
+  waitingPeriod: number
+  waitingPeriodUnit: 'days' | 'months'
+  validFrom: string
+  validTo: string
+  expiredAt?: string
+  claims?: InsuranceClaim[]
   createdAt: string
   updatedAt: string
 }
 
-export interface InsuranceQuery {
+export interface InsuranceClaim {
+  id?: number
+  insuranceId?: number
+  claimNo: string
+  claimDate: string
+  claimAmount: number
+  approvedAmount?: number
+  claimReason: string
+  diagnosis?: string
+  treatmentCost?: number
+  documents?: string[]
+  status: 'submitted' | 'under_review' | 'approved' | 'rejected' | 'paid'
+  reviewedAt?: string
+  reviewedBy?: string
+  reviewRemark?: string
+  paidAt?: string
+}
+
+export const getInsurances = (params?: {
+  userId?: number
+  petId?: number
+  insuranceType?: string
+  status?: string
   page?: number
   pageSize?: number
-  keyword?: string
-  petType?: string
+}) => {
+  return request.get<{
+    total: number
+    data: Insurance[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/medical/insurances', { params })
+}
+
+export const getInsuranceById = (id: number) => {
+  return request.get<Insurance>(`/api/medical/insurances/${id}`)
+}
+
+export const createInsurance = (data: {
+  userId: number
+  petId: number
+  insuranceType: string
+  paymentFrequency: 'monthly' | 'quarterly' | 'yearly' | 'one_time'
+}) => {
+  return request.post<Insurance>('/api/medical/insurances', data)
+}
+
+export const updateInsurance = (id: number, data: {
+  insuranceType?: string
   status?: string
+  validTo?: string
+}) => {
+  return request.put<Insurance>(`/api/medical/insurances/${id}`, data)
 }
 
-export const getUserInsurances = (params?: InsuranceQuery) => {
-  return request.get<Insurance[]>('/api/user/insurances', { params })
+export const deleteInsurance = (id: number) => {
+  return request.delete(`/api/medical/insurances/${id}`)
 }
 
-export const getUserInsuranceDetail = (id: number) => {
-  return request.get<Insurance>(`/api/user/insurances/${id}`)
+export const renewInsurance = (id: number, validTo: string) => {
+  return request.put<Insurance>(`/api/medical/insurances/${id}/renew`, { validTo })
 }
 
-// 用户端健康套餐
-export const getUserHealthPackages = (params?: HealthPackageQuery) => {
-  return request.get<HealthPackage[]>('/api/user/health-packages', { params })
+export const cancelInsurance = (id: number, reason: string) => {
+  return request.put<Insurance>(`/api/medical/insurances/${id}/cancel`, { reason })
 }
 
-export const getUserHealthPackageDetail = (id: number) => {
-  return request.get<HealthPackage>(`/api/user/health-packages/${id}`)
+export const submitInsuranceClaim = (insuranceId: number, data: {
+  claimReason: string
+  diagnosis?: string
+  treatmentCost?: number
+  documents: string[]
+}) => {
+  return request.post<InsuranceClaim>(`/api/medical/insurances/${insuranceId}/claims`, data)
+}
+
+export const getInsuranceClaims = (insuranceId: number) => {
+  return request.get<InsuranceClaim[]>(`/api/medical/insurances/${insuranceId}/claims`)
+}
+
+export const approveInsuranceClaim = (insuranceId: number, claimId: number, approvedAmount: number, reviewRemark?: string) => {
+  return request.put<InsuranceClaim>(`/api/medical/insurances/${insuranceId}/claims/${claimId}/approve`, {
+    approvedAmount,
+    reviewRemark
+  })
+}
+
+export const rejectInsuranceClaim = (insuranceId: number, claimId: number, reviewRemark: string) => {
+  return request.put<InsuranceClaim>(`/api/medical/insurances/${insuranceId}/claims/${claimId}/reject`, { reviewRemark })
+}
+
+export const payInsuranceClaim = (insuranceId: number, claimId: number) => {
+  return request.put<InsuranceClaim>(`/api/medical/insurances/${insuranceId}/claims/${claimId}/pay`)
 }

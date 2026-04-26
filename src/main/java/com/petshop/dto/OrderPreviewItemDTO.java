@@ -105,6 +105,7 @@ public class OrderPreviewItemDTO {
         private BigDecimal subtotal;
         private String petType;
         private Boolean isLivePet;
+        private Boolean prescriptionRequired;
 
         public Builder productId(Integer productId) {
             this.productId = productId;
@@ -146,8 +147,13 @@ public class OrderPreviewItemDTO {
             return this;
         }
 
+        public Builder prescriptionRequired(Boolean prescriptionRequired) {
+            this.prescriptionRequired = prescriptionRequired;
+            return this;
+        }
+
         public OrderPreviewItemDTO build() {
-            return new OrderPreviewItemDTO(productId, productName, productImage, price, quantity, subtotal, petType, isLivePet);
+            return new OrderPreviewItemDTO(productId, productName, productImage, price, quantity, subtotal, petType, isLivePet, prescriptionRequired);
         }
     }
 }

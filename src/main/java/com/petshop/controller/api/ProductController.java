@@ -30,14 +30,19 @@ public class ProductController {
             @RequestParam(required = false) Integer minStock,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) Integer subCategoryId,
+            @RequestParam(required = false) Integer petTypeId,
             @RequestParam(required = false) String petType,
             @RequestParam(required = false) String petBreed,
             @RequestParam(required = false) String coatColor,
             @RequestParam(required = false) String category,
+            @RequestParam(required = false) String tradeMode,
+            @RequestParam(required = false) String deliveryMethod,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int pageSize) {
-        List<Product> products = productService.searchProducts(
-                name, minPrice, maxPrice, minStock, status, categoryId, page, pageSize);
+        List<Product> products = productService.searchProductsWithFilters(
+                name, minPrice, maxPrice, minStock, status, categoryId, subCategoryId, 
+                petTypeId, petType, tradeMode, deliveryMethod, page, pageSize);
         return ResponseEntity.ok(ApiResponse.success(products));
     }
 

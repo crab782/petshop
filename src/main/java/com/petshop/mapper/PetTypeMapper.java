@@ -11,9 +11,9 @@ import java.util.List;
 @Mapper
 public interface PetTypeMapper extends BaseMapper<PetType> {
 
-    @Select("SELECT * FROM pet_type WHERE status = 'active' ORDER BY category, name")
+    @Select("SELECT * FROM pet_type WHERE enabled = true ORDER BY sort_order, name")
     List<PetType> selectAllActive();
 
-    @Select("SELECT * FROM pet_type WHERE category = #{category} AND status = 'active'")
-    List<PetType> selectByCategory(@Param("category") String category);
+    @Select("SELECT * FROM pet_type WHERE enabled = true ORDER BY sort_order, name")
+    List<PetType> selectAllEnabled();
 }

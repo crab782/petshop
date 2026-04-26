@@ -404,4 +404,51 @@ public class ProductServiceImpl implements ProductService {
         Page<Product> result = productMapper.selectPage(page, wrapper);
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
+
+    @Override
+    public List<Product> searchProductsWithFilters(
+            String name, Double minPrice, Double maxPrice,
+            Integer minStock, String status, Integer categoryId,
+            Integer subCategoryId, Integer petTypeId, String petType,
+            String tradeMode, String deliveryMethod,
+            int page, int pageSize) {
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
+        
+        if (name != null && !name.isEmpty()) {
+            wrapper.like(Product::getName, name);
+        }
+        if (minPrice != null) {
+            wrapper.ge(Product::getPrice, minPrice);
+        }
+        if (maxPrice != null) {
+            wrapper.le(Product::getPrice, maxPrice);
+        }
+        if (minStock != null) {
+            wrapper.ge(Product::getStock, minStock);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(Product::getStatus, status);
+        }
+        if (categoryId != null) {
+            wrapper.eq(Product::getCategoryId, categoryId);
+        }
+        if (subCategoryId != null) {
+            wrapper.eq(Product::getSubCategoryId, subCategoryId);
+        }
+        if (petTypeId != null) {
+            wrapper.eq(Product::getPetTypeId, petTypeId);
+        }
+        if (petType != null && !petType.isEmpty()) {
+            wrapper.eq(Product::getPetType, petType);
+        }
+        if (tradeMode != null && !tradeMode.isEmpty()) {
+            wrapper.eq(Product::getTradeMode, tradeMode);
+        }
+        if (deliveryMethod != null && !deliveryMethod.isEmpty()) {
+            wrapper.eq(Product::getDeliveryMethod, deliveryMethod);
+        }
+        
+        Page<Product> pageResult = productMapper.selectPage(new Page<>(page + 1, pageSize), wrapper);
+        return pageResult.getRecords();
+    }
 }

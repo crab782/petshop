@@ -27,8 +27,8 @@ public class PetTypeServiceImpl implements PetTypeService {
         }
         petType.setCreatedAt(LocalDateTime.now());
         petType.setUpdatedAt(LocalDateTime.now());
-        if (petType.getStatus() == null) {
-            petType.setStatus("active");
+        if (petType.getEnabled() == null) {
+            petType.setEnabled(true);
         }
         petTypeMapper.insert(petType);
         return petType;
@@ -52,8 +52,10 @@ public class PetTypeServiceImpl implements PetTypeService {
         
         existingPetType.setName(petType.getName());
         existingPetType.setIcon(petType.getIcon());
-        existingPetType.setCategory(petType.getCategory());
-        existingPetType.setDescription(petType.getDescription());
+        existingPetType.setCode(petType.getCode());
+        existingPetType.setSpecialRequirements(petType.getSpecialRequirements());
+        existingPetType.setSortOrder(petType.getSortOrder());
+        existingPetType.setEnabled(petType.getEnabled());
         existingPetType.setUpdatedAt(LocalDateTime.now());
         
         petTypeMapper.updateById(existingPetType);
@@ -68,7 +70,7 @@ public class PetTypeServiceImpl implements PetTypeService {
     @Override
     public List<PetType> findAll() {
         return petTypeMapper.selectList(new LambdaQueryWrapper<PetType>()
-                .orderByAsc(PetType::getCategory)
+                .orderByAsc(PetType::getSortOrder)
                 .orderByAsc(PetType::getName));
     }
 
@@ -78,8 +80,11 @@ public class PetTypeServiceImpl implements PetTypeService {
     }
 
     @Override
-    public List<PetType> findByCategory(String category) {
-        return petTypeMapper.selectByCategory(category);
+    public List<PetType> findByEnabled(Boolean enabled) {
+        return petTypeMapper.selectList(new LambdaQueryWrapper<PetType>()
+                .eq(PetType::getEnabled, enabled)
+                .orderByAsc(PetType::getSortOrder)
+                .orderByAsc(PetType::getName));
     }
 
     @Override
@@ -99,8 +104,8 @@ public class PetTypeServiceImpl implements PetTypeService {
         if (petType == null) {
             throw new RuntimeException("宠物类型不存在");
         }
-        String newStatus = "active".equals(petType.getStatus()) ? "inactive" : "active";
-        petType.setStatus(newStatus);
+        boolean newStatus = !Boolean.TRUE.equals(petType.getEnabled());
+        petType.setEnabled(newStatus);
         petType.setUpdatedAt(LocalDateTime.now());
         petTypeMapper.updateById(petType);
         return petType;
@@ -127,7 +132,7 @@ public class PetTypeServiceImpl implements PetTypeService {
         for (Integer id : ids) {
             PetType petType = petTypeMapper.selectById(id);
             if (petType != null) {
-                petType.setStatus("active");
+                petType.setEnabled(true);
                 petType.setUpdatedAt(LocalDateTime.now());
                 petTypeMapper.updateById(petType);
                 count++;
@@ -143,7 +148,7 @@ public class PetTypeServiceImpl implements PetTypeService {
         for (Integer id : ids) {
             PetType petType = petTypeMapper.selectById(id);
             if (petType != null) {
-                petType.setStatus("inactive");
+                petType.setEnabled(false);
                 petType.setUpdatedAt(LocalDateTime.now());
                 petTypeMapper.updateById(petType);
                 count++;
@@ -157,7 +162,7 @@ public class PetTypeServiceImpl implements PetTypeService {
     public PetType enable(Integer id) {
         PetType petType = petTypeMapper.selectById(id);
         if (petType != null) {
-            petType.setStatus("active");
+            petType.setEnabled(true);
             petType.setUpdatedAt(LocalDateTime.now());
             petTypeMapper.updateById(petType);
         }
@@ -169,7 +174,7 @@ public class PetTypeServiceImpl implements PetTypeService {
     public PetType disable(Integer id) {
         PetType petType = petTypeMapper.selectById(id);
         if (petType != null) {
-            petType.setStatus("inactive");
+            petType.setEnabled(false);
             petType.setUpdatedAt(LocalDateTime.now());
             petTypeMapper.updateById(petType);
         }
@@ -177,22 +182,21 @@ public class PetTypeServiceImpl implements PetTypeService {
     }
 
     @Override
-    public long countByCategory(String category) {
+    public long countByEnabled(Boolean enabled) {
         return petTypeMapper.selectCount(new LambdaQueryWrapper<PetType>()
-                .eq(PetType::getCategory, category));
+                .eq(PetType::getEnabled, enabled));
     }
 
     @Override
-    public long countByStatus(String status) {
-        return petTypeMapper.selectCount(new LambdaQueryWrapper<PetType>()
-                .eq(PetType::getStatus, status));
+    public long countByStatus(Boolean enabled) {
+        return countByEnabled(enabled);
     }
 
     @Override
-    public List<PetType> findByStatus(String status) {
+    public List<PetType> findByStatus(Boolean enabled) {
         return petTypeMapper.selectList(new LambdaQueryWrapper<PetType>()
-                .eq(PetType::getStatus, status)
-                .orderByAsc(PetType::getCategory)
+                .eq(PetType::getEnabled, enabled)
+                .orderByAsc(PetType::getSortOrder)
                 .orderByAsc(PetType::getName));
     }
 }

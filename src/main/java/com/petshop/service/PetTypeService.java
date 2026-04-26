@@ -16,7 +16,7 @@ public interface PetTypeService {
 
     List<PetType> findActive();
 
-    List<PetType> findByCategory(String category);
+    List<PetType> findByEnabled(Boolean enabled);
 
     void delete(Integer id);
 
@@ -32,9 +32,9 @@ public interface PetTypeService {
 
     PetType disable(Integer id);
 
-    long countByCategory(String category);
+    long countByEnabled(Boolean enabled);
 
-    long countByStatus(String status);
+    long countByStatus(Boolean enabled);
 
-    List<PetType> findByStatus(String status);
+    List<PetType> findByStatus(Boolean enabled);
 }
