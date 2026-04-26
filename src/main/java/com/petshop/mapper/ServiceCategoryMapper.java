@@ -11,7 +11,7 @@ import java.util.List;
 @Mapper
 public interface ServiceCategoryMapper extends BaseMapper<ServiceCategory> {
 
-    @Select("SELECT * FROM service_category WHERE parent_id IS NULL ORDER BY sort_order")
+    @Select("SELECT * FROM service_category WHERE parent_id = 0 ORDER BY sort_order")
     List<ServiceCategory> selectRootCategories();
 
     @Select("SELECT * FROM service_category WHERE parent_id = #{parentId} ORDER BY sort_order")

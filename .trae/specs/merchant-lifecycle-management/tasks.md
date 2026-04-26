@@ -46,7 +46,7 @@
 
 ## 阶段 2: 商户入驻申请模块（1 周）
 
-### [ ] Task 3: 商户入驻 - 实体类和 DTO
+### [x] Task 3: 商户入驻 - 实体类和 DTO
 - **Priority**: P0
 - **Depends On**: Task 2
 - **Description**:
@@ -60,7 +60,7 @@
   - `programmatic` TR-3.2: @Data 注解完整
   - `programmatic` TR-3.3: 注释完整清晰
 
-### [ ] Task 4: 商户入驻 - Service 层
+### [x] Task 4: 商户入驻 - Service 层
 - **Priority**: P0
 - **Depends On**: Task 3
 - **Description**:

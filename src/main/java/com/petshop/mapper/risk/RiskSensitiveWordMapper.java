@@ -23,13 +23,13 @@ import java.util.Map;
 public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
 
     /**
-     * 按词类型统计敏感词
+     * 按分类统计敏感词
      * 
-     * @param wordType 词类型
+     * @param category 分类
      * @return 敏感词数量
      */
-    @Select("SELECT COUNT(*) FROM risk_sensitive_word WHERE word_type = #{wordType}")
-    Long countByWordType(@Param("wordType") String wordType);
+    @Select("SELECT COUNT(*) FROM risk_sensitive_word WHERE category = #{category}")
+    Long countByCategory(@Param("category") String category);
 
     /**
      * 按状态统计敏感词
@@ -41,20 +41,20 @@ public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
     Long countByStatus(@Param("status") String status);
 
     /**
-     * 按风险等级统计敏感词
+     * 按敏感级别统计敏感词
      * 
-     * @param riskLevel 风险等级
+     * @param level 敏感级别
      * @return 敏感词数量
      */
-    @Select("SELECT COUNT(*) FROM risk_sensitive_word WHERE risk_level = #{riskLevel}")
-    Long countByRiskLevel(@Param("riskLevel") String riskLevel);
+    @Select("SELECT COUNT(*) FROM risk_sensitive_word WHERE level = #{level}")
+    Long countByLevel(@Param("level") String level);
 
     /**
      * 查询所有启用的敏感词
      * 
      * @return 启用的敏感词列表
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE status = 'ENABLED' ORDER BY risk_level DESC, sort_order ASC")
+    @Select("SELECT * FROM risk_sensitive_word WHERE status = 'enabled' ORDER BY level DESC, created_at ASC")
     List<RiskSensitiveWord> selectEnabledWords();
 
     /**
@@ -62,19 +62,19 @@ public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
      * 
      * @return 高风险敏感词列表
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE risk_level IN ('HIGH', 'CRITICAL') " +
-            "AND status = 'ENABLED' ORDER BY risk_level DESC")
+    @Select("SELECT * FROM risk_sensitive_word WHERE level IN ('high', 'critical') " +
+            "AND status = 'enabled' ORDER BY level DESC")
     List<RiskSensitiveWord> selectHighRiskWords();
 
     /**
-     * 按词类型查询敏感词
+     * 按分类查询敏感词
      * 
-     * @param wordType 词类型
+     * @param category 分类
      * @return 敏感词列表
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE word_type = #{wordType} " +
-            "AND status = 'ENABLED' ORDER BY sort_order ASC")
-    List<RiskSensitiveWord> selectByWordType(@Param("wordType") String wordType);
+    @Select("SELECT * FROM risk_sensitive_word WHERE category = #{category} " +
+            "AND status = 'enabled' ORDER BY created_at ASC")
+    List<RiskSensitiveWord> selectByCategory(@Param("category") String category);
 
     /**
      * 查询包含关键词的敏感词
@@ -82,18 +82,18 @@ public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
      * @param keyword 关键词
      * @return 敏感词列表
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE word_content LIKE CONCAT('%', #{keyword}, '%') " +
-            "ORDER BY risk_level DESC")
+    @Select("SELECT * FROM risk_sensitive_word WHERE word LIKE CONCAT('%', #{keyword}, '%') " +
+            "ORDER BY level DESC")
     List<RiskSensitiveWord> selectByKeyword(@Param("keyword") String keyword);
 
     /**
      * 检查敏感词是否存在
      * 
-     * @param wordContent 词内容
+     * @param word 敏感词内容
      * @return 敏感词记录
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE word_content = #{wordContent}")
-    RiskSensitiveWord selectByWordContent(@Param("wordContent") String wordContent);
+    @Select("SELECT * FROM risk_sensitive_word WHERE word = #{word}")
+    RiskSensitiveWord selectByWord(@Param("word") String word);
 
     /**
      * 按时间范围查询敏感词
@@ -109,22 +109,22 @@ public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
             @Param("endTime") LocalDateTime endTime);
 
     /**
-     * 统计各词类型的敏感词数量
+     * 统计各分类的敏感词数量
      * 
-     * @return 词类型和数量映射
+     * @return 分类和数量映射
      */
-    @Select("SELECT word_type, COUNT(*) as count FROM risk_sensitive_word " +
-            "GROUP BY word_type")
-    List<Map<String, Object>> groupByWordType();
+    @Select("SELECT category, COUNT(*) as count FROM risk_sensitive_word " +
+            "GROUP BY category")
+    List<Map<String, Object>> groupByCategory();
 
     /**
-     * 统计各风险等级的敏感词数量
+     * 统计各敏感级别的敏感词数量
      * 
-     * @return 风险等级和数量映射
+     * @return 敏感级别和数量映射
      */
-    @Select("SELECT risk_level, COUNT(*) as count FROM risk_sensitive_word " +
-            "GROUP BY risk_level")
-    List<Map<String, Object>> groupByRiskLevel();
+    @Select("SELECT level, COUNT(*) as count FROM risk_sensitive_word " +
+            "GROUP BY level")
+    List<Map<String, Object>> groupByLevel();
 
     /**
      * 统计各状态的敏感词数量
@@ -138,23 +138,13 @@ public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
     /**
      * 查询需要优先处理的高风险敏感词
      * 
-     * @param riskLevel 风险等级
+     * @param level 敏感级别
      * @param limit 限制数量
      * @return 敏感词列表
      */
-    @Select("SELECT * FROM risk_sensitive_word WHERE risk_level = #{riskLevel} " +
-            "AND status = 'ENABLED' ORDER BY sort_order ASC LIMIT #{limit}")
+    @Select("SELECT * FROM risk_sensitive_word WHERE level = #{level} " +
+            "AND status = 'enabled' ORDER BY created_at ASC LIMIT #{limit}")
     List<RiskSensitiveWord> selectPriorityWords(
-            @Param("riskLevel") String riskLevel,
+            @Param("level") String level,
             @Param("limit") Integer limit);
-
-    /**
-     * 查询即将过期的敏感词
-     * 
-     * @param expiryTime 过期时间
-     * @return 敏感词列表
-     */
-    @Select("SELECT * FROM risk_sensitive_word WHERE expiry_time IS NOT NULL " +
-            "AND expiry_time <= #{expiryTime} AND status = 'ENABLED'")
-    List<RiskSensitiveWord> selectExpiringWords(@Param("expiryTime") LocalDateTime expiryTime);
 }

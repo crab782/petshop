@@ -2,14 +2,14 @@
 
 ## Phase 1: 数据库设计和基础架构
 
-- [ ] Task 1: 数据库设计和迁移脚本
-  - [ ] SubTask 1.1: 设计敏感词库表 (risk_sensitive_word)
-  - [ ] SubTask 1.2: 设计图片审核记录表 (risk_image_audit)
-  - [ ] SubTask 1.3: 设计刷单记录表 (risk_brush_order)
-  - [ ] SubTask 1.4: 设计价格监控记录表 (risk_price_monitor)
-  - [ ] SubTask 1.5: 设计风控规则表 (risk_rule)
-  - [ ] SubTask 1.6: 设计风控日志表 (risk_audit_log)
-  - [ ] SubTask 1.7: 创建数据库迁移脚本 (migrations/V20240101__add_risk_control_tables.sql)
+- [x] Task 1: 数据库设计和迁移脚本
+  - [x] SubTask 1.1: 设计敏感词库表 (risk_sensitive_word) - 已在 platform-risk-control-system.sql 中创建
+  - [x] SubTask 1.2: 设计图片审核记录表 (risk_image_audit) - 已在 V20260426__create_risk_control_enhancements.sql 中创建
+  - [x] SubTask 1.3: 设计刷单记录表 (risk_brush_order) - 已在 platform-risk-control-system.sql 和 risk_control_enhancements.sql 中创建
+  - [x] SubTask 1.4: 设计价格监控记录表 (risk_price_monitor) - 已在 V20260426__create_risk_control_enhancements.sql 中创建
+  - [x] SubTask 1.5: 设计风控规则表 (risk_rule) - 已在 V20260426__create_risk_control_enhancements.sql 中创建
+  - [x] SubTask 1.6: 设计风控日志表 (risk_audit_log) - 已在 platform-risk-control-system.sql 中创建
+  - [x] SubTask 1.7: 创建数据库迁移脚本 (migrations/V20260426__create_risk_control_enhancements.sql)
 
 ## Phase 2: 后端核心模块开发
 

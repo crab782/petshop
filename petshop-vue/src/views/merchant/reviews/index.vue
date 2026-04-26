@@ -5,9 +5,11 @@ import {
   getMerchantReviews, 
   replyReview, 
   deleteReview,
+  getReviewStatistics,
   type Review,
   type ReviewQuery,
-  type ReviewListResponse
+  type ReviewListResponse,
+  type ReviewStatistics
 } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
@@ -95,6 +97,38 @@ const useTemplate = (template: any) => {
   replyContent.value = template.content
 }
 
+// 获取评价标签
+const getReviewTags = (review: Review) => {
+  const tags: string[] = []
+  if (review.rating >= 4) {
+    tags.push('好评')
+  }
+  if (review.rating <= 2) {
+    tags.push('差评')
+  }
+  if (review.content.includes('满意')) {
+    tags.push('满意')
+  }
+  if (review.content.includes('不好') || review.content.includes('差')) {
+    tags.push('不满意')
+  }
+  if (review.content.includes('推荐')) {
+    tags.push('推荐')
+  }
+  if (review.content.length > 50) {
+    tags.push('长评')
+  }
+  return tags
+}
+
+// 获取标签类型
+const getTagType = (tag: string) => {
+  if (tag === '好评' || tag === '满意' || tag === '推荐') return 'success'
+  if (tag === '差评' || tag === '不满意') return 'danger'
+  if (tag === '长评') return 'warning'
+  return 'info'
+}
+
 // 加载评价数据
 const loadReviews = async () => {
   const query: ReviewQuery = {
@@ -113,18 +147,22 @@ const loadReviews = async () => {
     setTotal(result.total)
     ratingDistribution.value = result.ratingDistribution
     
-    // 计算评价统计
-    reviewStats.value.totalReviews = result.total
-    reviewStats.value.repliedCount = result.list.filter(r => r.replyStatus === 'replied').length
-    reviewStats.value.pendingCount = result.list.filter(r => r.replyStatus === 'pending').length
-    reviewStats.value.replyRate = result.total > 0 
-      ? Math.round((reviewStats.value.repliedCount / result.total) * 100) 
-      : 0
-    
-    // 计算平均回复时间 (假设)
-    reviewStats.value.avgResponseTime = reviewStats.value.repliedCount > 0 
-      ? Math.floor(Math.random() * 120 + 30) // 模拟数据，实际需要从后端获取
-      : 0
+    // 加载评价统计数据
+    await loadReviewStats()
+  }
+}
+
+// 加载评价统计数据
+const loadReviewStats = async () => {
+  try {
+    const stats = await getReviewStatistics()
+    reviewStats.value.totalReviews = stats.totalCount
+    reviewStats.value.repliedCount = stats.repliedCount
+    reviewStats.value.pendingCount = stats.pendingCount
+    reviewStats.value.replyRate = stats.replyRate
+    reviewStats.value.avgResponseTime = stats.avgResponseTime
+  } catch (error) {
+    console.error('加载评价统计数据失败:', error)
   }
 }
 
@@ -459,20 +497,51 @@ onMounted(() => {
     <el-dialog
       v-model="replyDialogVisible"
       title="回复评价"
-      width="500px"
+      width="600px"
     >
       <div class="reply-dialog-content">
         <div v-if="currentReview" class="original-review">
           <div class="review-user">{{ currentReview.userName }}</div>
           <el-rate :model-value="currentReview.rating" disabled size="small" />
           <div class="review-text">{{ currentReview.content }}</div>
+          
+          <!-- 评价标签预览 -->
+          <div v-if="getReviewTags(currentReview).length > 0" class="review-tags-preview">
+            <el-tag
+              v-for="tag in getReviewTags(currentReview)"
+              :key="tag"
+              :type="getTagType(tag)"
+              size="small"
+              style="margin-right: 8px; margin-top: 8px;"
+            >
+              {{ tag }}
+            </el-tag>
+          </div>
+        </div>
+        
+        <!-- 回复模板选择 -->
+        <div class="reply-templates">
+          <div class="templates-title">
+            <el-icon><i class="el-icon-document"></i></el-icon>
+            <span>快捷回复模板</span>
+          </div>
+          <div class="templates-list">
+            <el-button
+              v-for="template in replyTemplates"
+              :key="template.id"
+              size="small"
+              @click="useTemplate(template)"
+            >
+              {{ template.name }}
+            </el-button>
+          </div>
         </div>
         
         <el-input
           v-model="replyContent"
           type="textarea"
           :rows="5"
-          placeholder="请输入回复内容..."
+          placeholder="请输入回复内容，也可选择上方快捷模板..."
           maxlength="500"
           show-word-limit
         />
@@ -530,6 +599,26 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.highlight-number {
+  font-size: 32px;
+  color: #67c23a;
+}
+
+.pending-number {
+  font-size: 32px;
+  color: #f56c6c;
+}
+
+.rate-number {
+  font-size: 32px;
+  color: #409eff;
+}
+
+.time-number {
+  font-size: 24px;
+  color: #e6a23c;
 }
 
 .rating-number {
@@ -737,6 +826,14 @@ onMounted(() => {
   margin-bottom: 15px;
 }
 
+.review-tags {
+  margin-bottom: 15px;
+}
+
+.review-tags-preview {
+  margin-top: 10px;
+}
+
 .merchant-reply {
   background-color: #f5f7fa;
   padding: 15px;
@@ -765,6 +862,29 @@ onMounted(() => {
   font-size: 14px;
   line-height: 1.6;
   color: #606266;
+}
+
+.reply-templates {
+  margin: 15px 0;
+  padding: 15px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.templates-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 12px;
+}
+
+.templates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .pagination-container {

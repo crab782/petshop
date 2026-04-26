@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 敏感词库实体
  * 用于存储和管理敏感词库
+ * 对应数据库表：risk_sensitive_word
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -27,20 +28,20 @@ public class RiskSensitiveWord implements Serializable {
      */
     @TableId(value = "id", type = IdType.AUTO)
     @Schema(description = "主键 ID")
-    private Integer id;
+    private Long id;
 
     /**
      * 敏感词
      */
     @TableField("word")
-    @Schema(description = "敏感词")
+    @Schema(description = "敏感词内容")
     private String word;
 
     /**
      * 敏感词分类
      */
     @TableField("category")
-    @Schema(description = "敏感词分类：politics/pornography/violence/fraud/advertisement/abuse/politics_name/other")
+    @Schema(description = "敏感词分类：politics/pornography/violence/fraud/advertisement/abuse/other")
     private String category;
 
     /**

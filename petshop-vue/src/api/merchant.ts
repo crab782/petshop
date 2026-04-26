@@ -756,10 +756,18 @@ export interface ReviewStatistics {
     two: number
     one: number
   }
+  repliedCount: number
+  pendingCount: number
+  replyRate: number
+  avgResponseTime: number
 }
 
 export const getReviewStatistics = () => {
   return request.get<ReviewStatistics>('/api/merchant/reviews/statistics')
+}
+
+export const getReviewManagementStats = () => {
+  return request.get<ReviewStatistics>('/api/admin/operations/merchant-stats/reviews')
 }
 
 export const toggleShopStatus = () => {
@@ -2611,4 +2619,113 @@ export const deleteReview = (id: number) => {
 
 export const markReviewAsRead = (ids: number[]) => {
   return request.post('/api/merchant/reviews/mark-read', { ids })
+}
+
+// ==================== 商品规格和 SKU 管理 ====================
+
+export interface ProductSpec {
+  id: number
+  merchantId: number
+  name: string
+  code: string
+  type: 'text' | 'image' | 'number'
+  sortOrder: number
+  enabled: boolean
+  values?: ProductSpecValue[]
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface ProductSpecValue {
+  id: number
+  specId: number
+  value: string
+  code?: string
+  image?: string
+  sortOrder: number
+  enabled: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface ProductSpecTemplate {
+  id: number
+  merchantId: number
+  name: string
+  description?: string
+  categoryIds?: number[]
+  specs: any[]
+  usageCount?: number
+  isCommon?: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface ProductSku {
+  id: number
+  productId: number
+  merchantId: number
+  skuCode?: string
+  specs: any
+  specText?: string
+  price: number
+  originalPrice?: number
+  costPrice?: number
+  stock: number
+  lowStockThreshold?: number
+  image?: string
+  barcode?: string
+  status: 'enabled' | 'disabled'
+  sortOrder?: number
+  salesCount?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export const getProductSpecs = () => {
+  return request.get<ProductSpec[]>('/api/merchant/product-specs')
+}
+
+export const getSpecValues = (specId: number) => {
+  return request.get<ProductSpecValue[]>(`/api/merchant/product-specs/${specId}/values`)
+}
+
+export const saveSpec = (data: { name: string; code: string; type: string; values?: ProductSpecValue[] }) => {
+  return request.post('/api/merchant/product-specs', data)
+}
+
+export const deleteSpec = (id: number) => {
+  return request.delete(`/api/merchant/product-specs/${id}`)
+}
+
+export const getSpecTemplates = () => {
+  return request.get<ProductSpecTemplate[]>('/api/merchant/product-specs/templates')
+}
+
+export const saveSpecTemplate = (data: ProductSpecTemplate) => {
+  return request.post('/api/merchant/product-specs/templates', data)
+}
+
+export const deleteSpecTemplate = (id: number) => {
+  return request.delete(`/api/merchant/product-specs/templates/${id}`)
+}
+
+export const generateSkuCombinations = (specs: any[]) => {
+  return request.post('/api/merchant/product-specs/generate-sku-combinations', specs)
+}
+
+export const getProductSkus = (productId: number) => {
+  return request.get<ProductSku[]>(`/api/merchant/product-specs/products/${productId}/skus`)
+}
+
+export const saveProductSkus = (productId: number, skus: ProductSku[]) => {
+  return request.post(`/api/merchant/product-specs/products/${productId}/skus`, skus)
+}
+
+export const batchDeleteSkus = (ids: number[]) => {
+  return request.delete('/api/merchant/product-specs/skus/batch', { data: { ids } })
+}
+
+export const updateSkuStatus = (id: number, status: 'enabled' | 'disabled') => {
+  return request.put(`/api/merchant/product-specs/skus/${id}/status`, { status })
 }

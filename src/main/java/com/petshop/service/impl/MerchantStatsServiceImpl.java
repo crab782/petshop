@@ -377,6 +377,26 @@ public class MerchantStatsServiceImpl implements MerchantStatsService {
         
         result.put("ratingDistribution", ratingDistribution);
         
+        // 计算回复率
+        long repliedCount = reviews.stream()
+                .filter(r -> r.getReplyContent() != null && !r.getReplyContent().isEmpty())
+                .count();
+        double replyRate = reviews.size() > 0 ? (double) repliedCount / reviews.size() : 0;
+        result.put("repliedCount", repliedCount);
+        result.put("pendingCount", reviews.size() - repliedCount);
+        result.put("replyRate", Math.round(replyRate * 100) / 100.0);
+        
+        // 计算平均回复时间 (分钟)
+        List<Long> responseTimes = reviews.stream()
+                .filter(r -> r.getReplyTime() != null && r.getCreatedAt() != null)
+                .map(r -> ChronoUnit.MINUTES.between(r.getCreatedAt(), r.getReplyTime()))
+                .filter(minutes -> minutes > 0)
+                .collect(Collectors.toList());
+        
+        double avgResponseTime = responseTimes.isEmpty() ? 0 : 
+                responseTimes.stream().mapToLong(Long::longValue).average().orElse(0.0);
+        result.put("avgResponseTime", Math.round(avgResponseTime));
+        
         return ApiResponse.success(result);
     }
 

@@ -1,8 +1,13 @@
 package com.petshop.service;
 
+import com.petshop.dto.category.CreateServiceCategoryDTO;
+import com.petshop.dto.category.UpdateServiceCategoryDTO;
+import com.petshop.dto.category.ImportServiceCategoryDTO;
+import com.petshop.dto.category.ServiceCategoryDTO;
 import com.petshop.entity.ServiceCategory;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ServiceCategoryService {
 
@@ -39,4 +44,24 @@ public interface ServiceCategoryService {
     long countByStatus(String status);
 
     List<ServiceCategory> findByStatus(String status);
+
+    ServiceCategoryDTO createCategory(CreateServiceCategoryDTO dto);
+
+    ServiceCategoryDTO updateCategory(Integer id, UpdateServiceCategoryDTO dto);
+
+    void deleteCategory(Integer id);
+
+    List<ServiceCategoryDTO> getChildren(Integer parentId, boolean lazy);
+
+    List<ServiceCategoryDTO> getTree();
+
+    void updateSort(Integer id, Integer sortOrder);
+
+    void moveCategory(Integer id, Integer parentId, Integer sortOrder);
+
+    List<ServiceCategory> getServicesByCategory(Integer categoryId);
+
+    int importCategories(List<ImportServiceCategoryDTO> categories);
+
+    List<Map<String, Object>> exportCategories();
 }

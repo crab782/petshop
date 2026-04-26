@@ -31,7 +31,6 @@ import {
   ChatDotRound,
   Medal,
   Menu,
-  Monitor,
   Operation,
   QualityControl,
   OfficeBuilding,
@@ -49,11 +48,12 @@ import {
   Lock,
   Picture,
   Notebook,
-  DataBoard,
   Collection,
   Analysis,
   LightRain,
-  Bell
+  ShoppingCart,
+  Share,
+  Download
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -383,6 +383,68 @@ const menuItems = [
       { key: '/admin/data-statistics/warning', icon: Warning, label: '数据预警' }
     ]
   },
+  // 运营管理
+  {
+    key: 'operations',
+    icon: Operation,
+    label: '运营管理',
+    children: [
+      // 营销运营
+      {
+        key: 'operations-marketing',
+        icon: TrendCharts,
+        label: '营销运营',
+        children: [
+          { key: '/admin/operations/marketing-channel', icon: TrendCharts, label: '推广渠道管理' },
+          { key: '/admin/operations/group-buying', icon: ShoppingCart, label: '拼团活动管理' },
+          { key: '/admin/operations/flash-sale', icon: Timer, label: '秒杀活动管理' },
+          { key: '/admin/operations/distribution', icon: Share, label: '分销管理' }
+        ]
+      },
+      // 合规运营
+      {
+        key: 'operations-compliance',
+        icon: Shield,
+        label: '合规运营',
+        children: [
+          { key: '/admin/operations/privacy-config', icon: Lock, label: '隐私保护配置' },
+          { key: '/admin/operations/compliance-policy', icon: Document, label: '合规政策管理' },
+          { key: '/admin/operations/compliance-audit', icon: Checked, label: '合规审核' }
+        ]
+      },
+      // 服务运营
+      {
+        key: 'operations-service',
+        icon: Service,
+        label: '服务运营',
+        children: [
+          { key: '/admin/operations/technician-qualification', icon: Medal, label: '技师/兽医资质审核' },
+          { key: '/admin/operations/service-dispute', icon: ChatDotRound, label: '服务纠纷处理' }
+        ]
+      },
+      // 店铺运营
+      {
+        key: 'operations-shop',
+        icon: Shop,
+        label: '店铺运营',
+        children: [
+          { key: '/admin/operations/shop-qualification', icon: Files, label: '店铺资质管理' },
+          { key: '/admin/operations/shop-closure', icon: SwitchButton, label: '店铺关闭管理' }
+        ]
+      },
+      // 用户运营
+      {
+        key: 'operations-user',
+        icon: User,
+        label: '用户运营',
+        children: [
+          { key: '/admin/operations/marketing-activity', icon: TrendCharts, label: '营销活动管理' },
+          { key: '/admin/operations/satisfaction-survey', icon: ChatDotRound, label: '满意度调查管理' },
+          { key: '/admin/operations/data-export', icon: Download, label: '数据导出' }
+        ]
+      }
+    ]
+  },
   { key: '/admin/system', icon: Setting, label: '系统设置' },
   { key: '/admin/system/roles', icon: User, label: '角色管理' },
   { key: '/admin/system/logs', icon: Document, label: '操作日志' }
@@ -427,19 +489,31 @@ onUnmounted(() => {
         router
       >
         <template v-for="item in menuItems" :key="item.key">
-          <el-sub-menu v-if="item.children" :index="item.key">
+          <el-sub-menu v-if="item.children && item.children.length > 0" :index="item.key">
             <template #title>
               <el-icon><component :is="item.icon" /></el-icon>
               <span>{{ item.label }}</span>
             </template>
-            <el-menu-item
-              v-for="child in item.children"
-              :key="child.key"
-              :index="child.key"
-            >
-              <el-icon><component :is="child.icon" /></el-icon>
-              <template #title>{{ child.label }}</template>
-            </el-menu-item>
+            <template v-for="child in item.children" :key="child.key">
+              <el-sub-menu v-if="child.children && child.children.length > 0" :index="child.key">
+                <template #title>
+                  <el-icon><component :is="child.icon" /></el-icon>
+                  <span>{{ child.label }}</span>
+                </template>
+                <el-menu-item
+                  v-for="grandchild in child.children"
+                  :key="grandchild.key"
+                  :index="grandchild.key"
+                >
+                  <el-icon><component :is="grandchild.icon" /></el-icon>
+                  <template #title>{{ grandchild.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+              <el-menu-item v-else :index="child.key">
+                <el-icon><component :is="child.icon" /></el-icon>
+                <template #title>{{ child.label }}</template>
+              </el-menu-item>
+            </template>
           </el-sub-menu>
           <el-menu-item v-else :index="item.key">
             <el-icon><component :is="item.icon" /></el-icon>

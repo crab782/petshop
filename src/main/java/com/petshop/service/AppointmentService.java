@@ -48,6 +48,38 @@ public class AppointmentService {
     
     @Autowired
     private NoShowRecordMapper noShowRecordMapper;
+
+    /**
+     * 获取需要自动释放资金的订单列表
+     *
+     * @param threshold 时间阈值
+     * @return 订单列表
+     */
+    public List<com.petshop.orderhub.entity.OrderUnified> getOrdersAutoReleaseFunds(LocalDateTime threshold) {
+        LambdaQueryWrapper<Appointment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Appointment::getStatus, "COMPLETED")
+               .eq(Appointment::getEscrowStatus, "IN_ESCROW")
+               .le(Appointment::getCompletedAt, threshold);
+        
+        List<Appointment> appointments = appointmentMapper.selectList(wrapper);
+        return appointments.stream().map(this::convertToOrderUnified).collect(Collectors.toList());
+    }
+
+    /**
+     * 转换为统一订单
+     */
+    private com.petshop.orderhub.entity.OrderUnified convertToOrderUnified(Appointment appointment) {
+        com.petshop.orderhub.entity.OrderUnified unified = new com.petshop.orderhub.entity.OrderUnified();
+        unified.setId(appointment.getId());
+        unified.setOrderNo("AP" + appointment.getId());
+        unified.setOrderType("APPOINTMENT");
+        unified.setUserId(appointment.getUserId());
+        unified.setMerchantId(appointment.getMerchantId());
+        unified.setTotalAmount(appointment.getTotalPrice());
+        unified.setStatus(appointment.getStatus());
+        unified.setEscrowStatus(appointment.getEscrowStatus());
+        return unified;
+    }
     
     @Autowired
     private UserBanMapper userBanMapper;

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.finance.mapper.InsuranceProductMapper">
+
+    <!-- 根据保险类型查询产品列表 -->
+    <select id="selectByType" resultType="com.petshop.finance.entity.InsuranceProduct">
+        SELECT *
+        FROM insurance_product
+        WHERE type = #{type}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据状态查询产品列表 -->
+    <select id="selectByStatus" resultType="com.petshop.finance.entity.InsuranceProduct">
+        SELECT *
+        FROM insurance_product
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据保险公司查询产品列表 -->
+    <select id="selectByInsuranceCompany" resultType="com.petshop.finance.entity.InsuranceProduct">
+        SELECT *
+        FROM insurance_product
+        WHERE insurance_company = #{insuranceCompany}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据类型和状态查询产品列表 -->
+    <select id="selectByTypeAndStatus" resultType="com.petshop.finance.entity.InsuranceProduct">
+        SELECT *
+        FROM insurance_product
+        WHERE type = #{type}
+          AND status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据保险公司和状态查询产品列表 -->
+    <select id="selectByCompanyAndStatus" resultType="com.petshop.finance.entity.InsuranceProduct">
+        SELECT *
+        FROM insurance_product
+        WHERE insurance_company = #{insuranceCompany}
+          AND status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

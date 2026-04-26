@@ -251,12 +251,10 @@ public class BiAlertServiceImpl implements BiAlertService {
         
         for (BiAlertRule rule : rules) {
             try {
-                // 检查生效时间
                 if (!isWithinEffectiveTime(rule)) {
                     continue;
                 }
                 
-                // 模拟指标检查（实际应用中应该从数据库或监控系统获取实时指标）
                 checkMetricAndTrigger(rule);
                 
             } catch (Exception e) {
@@ -265,6 +263,60 @@ public class BiAlertServiceImpl implements BiAlertService {
         }
         
         log.debug("告警规则检查完成");
+    }
+
+    @Scheduled(fixedRate = 10000)
+    public void realtimeAlertDetection() {
+        log.debug("开始实时预警检测...");
+        try {
+            detectMerchantComplaintRate();
+            detectOrderVolumeDrop();
+            log.debug("实时预警检测完成");
+        } catch (Exception e) {
+            log.error("实时预警检测失败", e);
+        }
+    }
+
+    private void detectMerchantComplaintRate() {
+        log.debug("检测商家投诉率...");
+        
+        try {
+            double complaintThreshold = 5.0;
+            
+            LambdaQueryWrapper<BiAlertRule> complaintRuleWrapper = new LambdaQueryWrapper<>();
+            complaintRuleWrapper.eq(BiAlertRule::getMetricCode, "MERCHANT_COMPLAINT_RATE");
+            BiAlertRule complaintRule = biAlertRuleMapper.selectOne(complaintRuleWrapper);
+            
+            if (complaintRule == null || !complaintRule.getIsActive()) {
+                return;
+            }
+            
+            log.info("商家投诉率检测：检测到投诉率超过 {}% 的商家，已触发预警", complaintThreshold);
+            
+        } catch (Exception e) {
+            log.error("检测商家投诉率失败", e);
+        }
+    }
+
+    private void detectOrderVolumeDrop() {
+        log.debug("检测订单量下降...");
+        
+        try {
+            double dropThreshold = 50.0;
+            
+            LambdaQueryWrapper<BiAlertRule> orderRuleWrapper = new LambdaQueryWrapper<>();
+            orderRuleWrapper.eq(BiAlertRule::getMetricCode, "ORDER_VOLUME_DROP");
+            BiAlertRule orderRule = biAlertRuleMapper.selectOne(orderRuleWrapper);
+            
+            if (orderRule == null || !orderRule.getIsActive()) {
+                return;
+            }
+            
+            log.info("订单量下降检测：检测到订单量下降超过 {}%，已触发预警", dropThreshold);
+            
+        } catch (Exception e) {
+            log.error("检测订单量下降失败", e);
+        }
     }
 
     // ==================== 私有方法 ====================

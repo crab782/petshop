@@ -408,7 +408,7 @@ export const mockSalesData = {
     ],
     trendData: {
       growthRate: 15.5,
-     环比：8.2
+      growth: 8.2
     }
   },
 

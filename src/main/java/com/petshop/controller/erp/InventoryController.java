@@ -40,6 +40,15 @@ public class InventoryController {
     @Autowired
     private InventoryTransferService inventoryTransferService;
 
+    @Autowired
+    private InventoryLockService inventoryLockService;
+
+    @Autowired
+    private InventoryWarningEnhancedService inventoryWarningEnhancedService;
+
+    @Autowired
+    private InventoryStatsService inventoryStatsService;
+
     // ==================== 基础库存管理 ====================
 
     /**
@@ -529,5 +538,191 @@ public class InventoryController {
     @GetMapping("/transfer/records")
     public ApiResponse<List<InventoryTransfer>> getTransferRecords(@RequestParam Integer merchantId) {
         return inventoryTransferService.getTransferRecords(merchantId);
+    }
+
+    // ==================== 库存锁定管理 ====================
+
+    /**
+     * 锁定库存（下单时）
+     */
+    @PostMapping("/lock/stock")
+    public ApiResponse<Map<String, Object>> lockStock(
+            @RequestParam Integer merchantId,
+            @RequestParam Integer productId,
+            @RequestParam Integer quantity,
+            @RequestParam String orderNo,
+            @RequestParam(required = false, defaultValue = "ORDER") String lockType) {
+        return inventoryLockService.lockStock(merchantId, productId, quantity, orderNo, lockType);
+    }
+
+    /**
+     * 扣减库存（支付后）
+     */
+    @PostMapping("/deduct/stock")
+    public ApiResponse<Map<String, Object>> deductStock(
+            @RequestParam Integer merchantId,
+            @RequestParam Integer productId,
+            @RequestParam Integer quantity,
+            @RequestParam String orderNo,
+            @RequestParam(required = false, defaultValue = "PAYMENT") String lockType) {
+        return inventoryLockService.deductStock(merchantId, productId, quantity, orderNo, lockType);
+    }
+
+    /**
+     * 释放锁定库存（订单取消时）
+     */
+    @PostMapping("/release/locked-stock")
+    public ApiResponse<Map<String, Object>> releaseLockedStock(
+            @RequestParam Integer merchantId,
+            @RequestParam Integer productId,
+            @RequestParam Integer quantity,
+            @RequestParam String orderNo,
+            @RequestParam(required = false) String reason) {
+        return inventoryLockService.releaseLockedStock(merchantId, productId, quantity, orderNo, reason);
+    }
+
+    /**
+     * 获取库存状态
+     */
+    @GetMapping("/stock-status")
+    public ApiResponse<Map<String, Object>> getStockStatus(
+            @RequestParam Integer merchantId,
+            @RequestParam Integer productId) {
+        return inventoryLockService.getStockStatus(merchantId, productId);
+    }
+
+    /**
+     * 批量锁定库存
+     */
+    @PostMapping("/lock/batch")
+    public ApiResponse<String> batchLockStock(
+            @RequestParam Integer merchantId,
+            @RequestBody List<Map<String, Integer>> items,
+            @RequestParam String orderNo,
+            @RequestParam(required = false, defaultValue = "ORDER") String lockType) {
+        return inventoryLockService.batchLockStock(merchantId, items, orderNo, lockType);
+    }
+
+    // ==================== 库存预警增强 ====================
+
+    /**
+     * 检查并生成预警
+     */
+    @PostMapping("/warning/check-and-generate")
+    public ApiResponse<String> checkAndGenerateWarnings(@RequestParam Integer merchantId) {
+        return inventoryWarningEnhancedService.checkAndGenerateWarnings(merchantId);
+    }
+
+    /**
+     * 获取预警列表（增强版）
+     */
+    @GetMapping("/warning/list-enhanced")
+    public ApiResponse<List<InventoryWarning>> getWarningListEnhanced(
+            @RequestParam Integer merchantId,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String level) {
+        return inventoryWarningEnhancedService.getWarningList(merchantId, type, status, level);
+    }
+
+    /**
+     * 获取预警统计（增强版）
+     */
+    @GetMapping("/warning/statistics-enhanced")
+    public ApiResponse<Map<String, Object>> getWarningStatisticsEnhanced(@RequestParam Integer merchantId) {
+        return inventoryWarningEnhancedService.getWarningStatistics(merchantId);
+    }
+
+    /**
+     * 处理预警（增强版）
+     */
+    @PostMapping("/warning/process")
+    public ApiResponse<String> processWarning(
+            @PathVariable Integer id,
+            @RequestParam Integer handlerId,
+            @RequestParam(required = false) String handleMeasure,
+            @RequestParam(required = false) String handleResult) {
+        return inventoryWarningEnhancedService.processWarning(id, handlerId, handleMeasure, handleResult);
+    }
+
+    /**
+     * 批量处理预警
+     */
+    @PostMapping("/warning/batch-process-enhanced")
+    public ApiResponse<String> batchProcessWarnings(
+            @RequestBody List<Integer> ids,
+            @RequestParam Integer handlerId,
+            @RequestParam String handleStatus) {
+        return inventoryWarningEnhancedService.batchProcessWarnings(ids, handlerId, handleStatus);
+    }
+
+    /**
+     * 设置预警阈值
+     */
+    @PostMapping("/warning/set-threshold-enhanced")
+    public ApiResponse<String> setWarningThreshold(
+            @RequestParam Integer merchantId,
+            @RequestParam Integer productId,
+            @RequestParam(required = false) Integer minStock,
+            @RequestParam(required = false) Integer maxStock) {
+        return inventoryWarningEnhancedService.setWarningThreshold(merchantId, productId, minStock, maxStock);
+    }
+
+    // ==================== 库存统计报表 ====================
+
+    /**
+     * 获取库存周转率
+     */
+    @GetMapping("/stats/turnover-rate")
+    public ApiResponse<Map<String, Object>> getTurnoverRate(
+            @RequestParam Integer merchantId,
+            @RequestParam(required = false) LocalDateTime startDate,
+            @RequestParam(required = false) LocalDateTime endDate) {
+        return inventoryStatsService.getTurnoverRate(merchantId, startDate, endDate);
+    }
+
+    /**
+     * 获取滞销品分析
+     */
+    @GetMapping("/stats/slow-moving")
+    public ApiResponse<Map<String, Object>> getSlowMovingAnalysis(
+            @RequestParam Integer merchantId,
+            @RequestParam(required = false, defaultValue = "90") Integer days) {
+        return inventoryStatsService.getSlowMovingAnalysis(merchantId, days);
+    }
+
+    /**
+     * 获取库存结构分析
+     */
+    @GetMapping("/stats/structure-analysis")
+    public ApiResponse<Map<String, Object>> getStructureAnalysis(@RequestParam Integer merchantId) {
+        return inventoryStatsService.getStructureAnalysis(merchantId);
+    }
+
+    /**
+     * 获取库龄分析
+     */
+    @GetMapping("/stats/age-analysis")
+    public ApiResponse<Map<String, Object>> getAgeAnalysis(@RequestParam Integer merchantId) {
+        return inventoryStatsService.getAgeAnalysis(merchantId);
+    }
+
+    /**
+     * 获取库存 ABC 分析
+     */
+    @GetMapping("/stats/abc-analysis")
+    public ApiResponse<Map<String, Object>> getAbcAnalysis(@RequestParam Integer merchantId) {
+        return inventoryStatsService.getAbcAnalysis(merchantId);
+    }
+
+    /**
+     * 获取库存汇总报表
+     */
+    @GetMapping("/stats/summary-report")
+    public ApiResponse<Map<String, Object>> getSummaryReport(
+            @RequestParam Integer merchantId,
+            @RequestParam(required = false) LocalDateTime startDate,
+            @RequestParam(required = false) LocalDateTime endDate) {
+        return inventoryStatsService.getSummaryReport(merchantId, startDate, endDate);
     }
 }

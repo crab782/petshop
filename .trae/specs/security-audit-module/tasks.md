@@ -1,31 +1,31 @@
 # Tasks
 
-- [ ] 任务 1: 数据库设计和迁移
-  - [ ] 子任务 1.1: 创建数据库迁移脚本 security-audit-module.sql
-  - [ ] 子任务 1.2: 创建 audit_operation_log 表（操作日志表）
-  - [ ] 子任务 1.3: 创建 audit_login_log 表（登录日志表）
-  - [ ] 子任务 1.4: 创建 audit_api_log 表（API 调用日志表）
-  - [ ] 子任务 1.5: 创建 audit_security_alert 表（安全告警表）
-  - [ ] 子任务 1.6: 创建 audit_ip_blacklist 表（IP 黑名单表）
-  - [ ] 子任务 1.7: 创建 audit_rate_limit_config 表（限流配置表）
-  - [ ] 子任务 1.8: 在 user、merchant、admin 表添加最后登录相关字段
-  - [ ] 子任务 1.9: 执行数据库迁移脚本
+- [x] 任务 1: 数据库设计和迁移
+  - [x] 子任务 1.1: 创建数据库迁移脚本 security-audit-module.sql
+  - [x] 子任务 1.2: 创建 audit_operation_log 表（操作日志表）
+  - [x] 子任务 1.3: 创建 audit_login_log 表（登录日志表）
+  - [x] 子任务 1.4: 创建 audit_api_log 表（API 调用日志表）
+  - [x] 子任务 1.5: 创建 audit_security_alert 表（安全告警表）
+  - [x] 子任务 1.6: 创建 audit_ip_blacklist 表（IP 黑名单表）
+  - [x] 子任务 1.7: 创建 audit_rate_limit_config 表（限流配置表）
+  - [x] 子任务 1.8: 在 user、merchant、admin 表添加最后登录相关字段
+  - [x] 子任务 1.9: 执行数据库迁移脚本
 
-- [ ] 任务 2: 后端 - Entity 实体类
-  - [ ] 子任务 2.1: 创建 AuditOperationLog 实体类
-  - [ ] 子任务 2.2: 创建 AuditLoginLog 实体类
-  - [ ] 子任务 2.3: 创建 AuditApiLog 实体类
-  - [ ] 子任务 2.4: 创建 AuditSecurityAlert 实体类
-  - [ ] 子任务 2.5: 创建 AuditIpBlacklist 实体类
-  - [ ] 子任务 2.6: 创建 AuditRateLimitConfig 实体类
+- [x] 任务 2: 后端 - Entity 实体类
+  - [x] 子任务 2.1: 创建 AuditOperationLog 实体类
+  - [x] 子任务 2.2: 创建 AuditLoginLog 实体类
+  - [x] 子任务 2.3: 创建 AuditApiLog 实体类
+  - [x] 子任务 2.4: 创建 AuditSecurityAlert 实体类
+  - [x] 子任务 2.5: 创建 AuditIpBlacklist 实体类
+  - [x] 子任务 2.6: 创建 AuditRateLimitConfig 实体类
 
-- [ ] 任务 3: 后端 - Mapper 接口
-  - [ ] 子任务 3.1: 创建 AuditOperationLogMapper 接口
-  - [ ] 子任务 3.2: 创建 AuditLoginLogMapper 接口
-  - [ ] 子任务 3.3: 创建 AuditApiLogMapper 接口
-  - [ ] 子任务 3.4: 创建 AuditSecurityAlertMapper 接口
-  - [ ] 子任务 3.5: 创建 AuditIpBlacklistMapper 接口
-  - [ ] 子任务 3.6: 创建 AuditRateLimitConfigMapper 接口
+- [x] 任务 3: 后端 - Mapper 接口
+  - [x] 子任务 3.1: 创建 AuditOperationLogMapper 接口
+  - [x] 子任务 3.2: 创建 AuditLoginLogMapper 接口
+  - [x] 子任务 3.3: 创建 AuditApiLogMapper 接口
+  - [x] 子任务 3.4: 创建 AuditSecurityAlertMapper 接口
+  - [x] 子任务 3.5: 创建 AuditIpBlacklistMapper 接口
+  - [x] 子任务 3.6: 创建 AuditRateLimitConfigMapper 接口
 
 - [ ] 任务 4: 后端 - DTO 数据传输对象
   - [ ] 子任务 4.1: 创建操作日志相关 DTO（请求、响应、统计）

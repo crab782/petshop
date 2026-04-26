@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -26,20 +25,16 @@ public class SensitiveWordRequest {
     @Schema(description = "敏感词内容")
     private String word;
 
-    @Schema(description = "敏感词类型：political-政治，porn-色情，violence-暴力，abuse-辱骂，ad-广告，custom-自定义")
-    @Pattern(regexp = "^(political|porn|violence|abuse|ad|custom)$", message = "敏感词类型无效")
+    @Schema(description = "敏感词分类：politics/pornography/violence/fraud/advertisement/abuse/other")
+    @Pattern(regexp = "^(politics|pornography|violence|fraud|advertisement|abuse|other)$", message = "敏感词分类无效")
     private String wordType;
 
-    @Schema(description = "敏感级别：low-低级，medium-中级，high-高级")
-    @Pattern(regexp = "^(low|medium|high)$", message = "敏感级别无效")
+    @Schema(description = "敏感级别：low/medium/high/critical")
+    @Pattern(regexp = "^(low|medium|high|critical)$", message = "敏感级别无效")
     private String sensitivityLevel;
 
-    @Schema(description = "匹配模式：exact-精确匹配，fuzzy-模糊匹配，regex-正则匹配")
-    @Pattern(regexp = "^(exact|fuzzy|regex)$", message = "匹配模式无效")
-    private String matchPattern;
-
-    @Schema(description = "启用状态")
-    private Boolean enabled;
+    @Schema(description = "状态：enabled/disabled")
+    private String status;
 
     @Schema(description = "关键字搜索")
     private String keyword;
@@ -66,18 +61,15 @@ public class SensitiveWordRequest {
         @Size(max = 100, message = "敏感词内容不能超过 100 字符")
         private String word;
 
-        @NotBlank(message = "敏感词类型不能为空")
+        @NotBlank(message = "敏感词分类不能为空")
+        @Pattern(regexp = "^(politics|pornography|violence|fraud|advertisement|abuse|other)$", message = "敏感词分类无效")
         private String wordType;
 
         @NotBlank(message = "敏感级别不能为空")
+        @Pattern(regexp = "^(low|medium|high|critical)$", message = "敏感级别无效")
         private String sensitivityLevel;
 
-        @NotBlank(message = "匹配模式不能为空")
-        private String matchPattern;
-
-        private String replacement;
-        private Boolean enabled = true;
-        private Long creatorId;
+        private String status = "enabled";
     }
 
     /**
@@ -95,12 +87,14 @@ public class SensitiveWordRequest {
         @Size(max = 100, message = "敏感词内容不能超过 100 字符")
         private String word;
 
+        @Pattern(regexp = "^(politics|pornography|violence|fraud|advertisement|abuse|other)$", message = "敏感词分类无效")
         private String wordType;
+
+        @Pattern(regexp = "^(low|medium|high|critical)$", message = "敏感级别无效")
         private String sensitivityLevel;
-        private String matchPattern;
-        private String replacement;
-        private Boolean enabled;
-        private Long updaterId;
+
+        @Pattern(regexp = "^(enabled|disabled)$", message = "状态无效")
+        private String status;
     }
 
     /**
@@ -114,9 +108,6 @@ public class SensitiveWordRequest {
     public static class BatchImportRequest {
         @NotEmpty(message = "敏感词列表不能为空")
         private List<CreateRequest> words;
-
-        @NotNull(message = "创建人 ID 不能为空")
-        private Long creatorId;
     }
 
     /**
@@ -134,7 +125,5 @@ public class SensitiveWordRequest {
         @NotBlank(message = "操作类型不能为空")
         @Pattern(regexp = "^(enable|disable|delete)$", message = "操作类型无效")
         private String operation;
-
-        private Long operatorId;
     }
 }

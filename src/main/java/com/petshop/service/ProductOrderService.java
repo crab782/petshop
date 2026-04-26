@@ -83,6 +83,38 @@ public class ProductOrderService {
         return order;
     }
 
+    /**
+     * 获取需要自动确认收货的订单列表
+     *
+     * @param threshold 时间阈值
+     * @return 订单列表
+     */
+    public List<com.petshop.orderhub.entity.OrderUnified> getOrdersAutoConfirmReceipt(LocalDateTime threshold) {
+        LambdaQueryWrapper<ProductOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductOrder::getStatus, "SHIPPED")
+               .eq(ProductOrder::getEscrowStatus, "IN_ESCROW")
+               .le(ProductOrder::getShippedAt, threshold);
+        
+        List<ProductOrder> orders = productOrderMapper.selectList(wrapper);
+        return orders.stream().map(this::convertToOrderUnified).collect(Collectors.toList());
+    }
+
+    /**
+     * 转换为统一订单
+     */
+    private com.petshop.orderhub.entity.OrderUnified convertToOrderUnified(ProductOrder order) {
+        com.petshop.orderhub.entity.OrderUnified unified = new com.petshop.orderhub.entity.OrderUnified();
+        unified.setId(order.getId());
+        unified.setOrderNo(order.getOrderNo());
+        unified.setOrderType("PRODUCT");
+        unified.setUserId(order.getUserId());
+        unified.setMerchantId(order.getMerchantId());
+        unified.setTotalAmount(order.getTotalPrice());
+        unified.setStatus(order.getStatus());
+        unified.setEscrowStatus(order.getEscrowStatus());
+        return unified;
+    }
+
     @Transactional
     public ProductOrder create(ProductOrder order) {
         log.info("Creating product order: {}", order);

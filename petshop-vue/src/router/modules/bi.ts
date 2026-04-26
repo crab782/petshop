@@ -186,6 +186,42 @@ const BIRoutes: RouteRecordRaw = {
         title: '告警日志',
         requiresAuth: true
       }
+    },
+    {
+      path: 'realtime-dashboard',
+      name: 'bi-realtime-dashboard',
+      component: () => import('@/views/admin/bi/realtime-dashboard/index.vue'),
+      meta: {
+        title: '实时仪表板',
+        requiresAuth: true
+      }
+    },
+    {
+      path: 'region-heatmap',
+      name: 'bi-region-heatmap',
+      component: () => import('@/views/admin/bi/region-heatmap/index.vue'),
+      meta: {
+        title: '区域热力图',
+        requiresAuth: true
+      }
+    },
+    {
+      path: 'alert-actions',
+      name: 'bi-alert-actions',
+      component: () => import('@/views/admin/bi/alert-actions/index.vue'),
+      meta: {
+        title: '预警处理',
+        requiresAuth: true
+      }
+    },
+    {
+      path: 'merchant-weights',
+      name: 'bi-merchant-weights',
+      component: () => import('@/views/admin/bi/merchant-weights/index.vue'),
+      meta: {
+        title: '商家权重',
+        requiresAuth: true
+      }
     }
   ]
 }

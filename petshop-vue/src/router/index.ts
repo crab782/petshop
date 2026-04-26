@@ -301,6 +301,30 @@ const router = createRouter({
           meta: { title: '保险管理' },
         },
         {
+          path: 'finance/installment/plans',
+          name: 'installment-plans',
+          component: () => import('../views/user/finance/installment/plans.vue'),
+          meta: { title: '分期方案' },
+        },
+        {
+          path: 'finance/installment/calculator',
+          name: 'installment-calculator',
+          component: () => import('../views/user/finance/installment/calculator.vue'),
+          meta: { title: '分期计算器' },
+        },
+        {
+          path: 'finance/installment/orders',
+          name: 'installment-orders',
+          component: () => import('../views/user/finance/installment/my-orders.vue'),
+          meta: { title: '我的分期' },
+        },
+        {
+          path: 'finance/installment/order/:id',
+          name: 'installment-order-detail',
+          component: () => import('../views/user/finance/installment/order-detail.vue'),
+          meta: { title: '分期详情' },
+        },
+        {
           path: 'pay-success',
           name: 'pay-success',
           component: () => import('../views/user/pay-success/index.vue'),
@@ -916,6 +940,20 @@ const router = createRouter({
           component: () => import('../views/admin/operations/shop-closure/index.vue'),
           meta: { title: '店铺关闭管理' },
         },
+        // 技师/兽医资质审核
+        {
+          path: 'operations/technician-qualification',
+          name: 'technician-qualification',
+          component: () => import('../views/admin/technician-qualification/index.vue'),
+          meta: { title: '技师/兽医资质审核' },
+        },
+        // 服务纠纷处理
+        {
+          path: 'operations/service-dispute',
+          name: 'service-dispute',
+          component: () => import('../views/admin/service-dispute/index.vue'),
+          meta: { title: '服务纠纷处理' },
+        },
         // 营销运营
         {
           path: 'operations/marketing-activity',
@@ -934,6 +972,95 @@ const router = createRouter({
           name: 'data-export',
           component: () => import('../views/admin/data-export/index.vue'),
           meta: { title: '数据导出' },
+        },
+        // 营销运营
+        {
+          path: 'operations/marketing-channel',
+          name: 'marketingChannel',
+          component: () => import('../views/admin/marketing-channel/index.vue'),
+          meta: { title: '推广渠道管理', icon: 'TrendCharts', permission: 'admin:operations:marketing-channel' },
+        },
+        {
+          path: 'operations/group-buying',
+          name: 'groupBuying',
+          component: () => import('../views/admin/group-buying/index.vue'),
+          meta: { title: '拼团活动管理', icon: 'ShoppingCart', permission: 'admin:operations:group-buying' },
+        },
+        {
+          path: 'operations/flash-sale',
+          name: 'flashSale',
+          component: () => import('../views/admin/flash-sale/index.vue'),
+          meta: { title: '秒杀活动管理', icon: 'Timer', permission: 'admin:operations:flash-sale' },
+        },
+        {
+          path: 'operations/distribution',
+          name: 'distribution',
+          component: () => import('../views/admin/distribution/index.vue'),
+          meta: { title: '分销管理', icon: 'Share', permission: 'admin:operations:distribution' },
+        },
+        // 合规运营
+        {
+          path: 'operations/privacy-config',
+          name: 'privacyConfig',
+          component: () => import('../views/admin/privacy-config/index.vue'),
+          meta: { title: '隐私保护配置', icon: 'Lock', permission: 'admin:operations:privacy-config' },
+        },
+        {
+          path: 'operations/compliance-policy',
+          name: 'compliancePolicy',
+          component: () => import('../views/admin/compliance-policy/index.vue'),
+          meta: { title: '合规政策管理', icon: 'Document', permission: 'admin:operations:compliance-policy' },
+        },
+        {
+          path: 'operations/compliance-audit',
+          name: 'complianceAudit',
+          component: () => import('../views/admin/compliance-audit/index.vue'),
+          meta: { title: '合规审核', icon: 'Checked', permission: 'admin:operations:compliance-audit' },
+        },
+        // 服务运营
+        {
+          path: 'operations/technician-qualification',
+          name: 'technicianQualification',
+          component: () => import('../views/admin/technician-qualification/index.vue'),
+          meta: { title: '技师/兽医资质审核', icon: 'Medal', permission: 'admin:operations:technician-qualification' },
+        },
+        {
+          path: 'operations/service-dispute',
+          name: 'serviceDispute',
+          component: () => import('../views/admin/service-dispute/index.vue'),
+          meta: { title: '服务纠纷处理', icon: 'ChatDotRound', permission: 'admin:operations:service-dispute' },
+        },
+        // 店铺运营
+        {
+          path: 'operations/shop-qualification',
+          name: 'shopQualification',
+          component: () => import('../views/admin/operations/shop-qualification/index.vue'),
+          meta: { title: '店铺资质管理', icon: 'Files', permission: 'admin:operations:shop-qualification' },
+        },
+        {
+          path: 'operations/shop-closure',
+          name: 'shopClosure',
+          component: () => import('../views/admin/operations/shop-closure/index.vue'),
+          meta: { title: '店铺关闭管理', icon: 'SwitchButton', permission: 'admin:operations:shop-closure' },
+        },
+        // 用户运营
+        {
+          path: 'operations/marketing-activity',
+          name: 'marketingActivity',
+          component: () => import('../views/admin/marketing-activity/index.vue'),
+          meta: { title: '营销活动管理', icon: 'TrendCharts', permission: 'admin:operations:marketing-activity' },
+        },
+        {
+          path: 'operations/satisfaction-survey',
+          name: 'satisfactionSurvey',
+          component: () => import('../views/admin/satisfaction-survey/index.vue'),
+          meta: { title: '满意度调查管理', icon: 'ChatDotRound', permission: 'admin:operations:satisfaction-survey' },
+        },
+        {
+          path: 'operations/data-export',
+          name: 'dataExport',
+          component: () => import('../views/admin/data-export/index.vue'),
+          meta: { title: '数据导出', icon: 'Download', permission: 'admin:operations:data-export' },
         },
       ],
     },
