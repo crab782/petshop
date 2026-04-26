@@ -723,4 +723,95 @@ onMounted(() => {
     width: 100%;
   }
 }
+
+.live-pet-detail {
+  padding: 20px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  gap: 8px;
+}
+
+.info-item .label {
+  color: #909399;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.info-item .value {
+  color: #303133;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.detail-section p {
+  color: #606266;
+  line-height: 1.8;
+  margin-top: 12px;
+}
+
+.health-item {
+  margin-bottom: 16px;
+}
+
+.health-item h4 {
+  margin: 0 0 8px 0;
+  color: #303133;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.health-item p {
+  margin: 0;
+  color: #606266;
+  line-height: 1.6;
+  padding-left: 12px;
+  border-left: 3px solid #409eff;
+}
+
+.photo-gallery {
+  margin-bottom: 24px;
+}
+
+.photo-gallery :deep(.el-carousel__item) {
+  background: #f5f7fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-section {
+  margin-bottom: 24px;
+}
+
+.video-container {
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.video-player {
+  width: 100%;
+  max-height: 400px;
+  display: block;
+}
+
+.detailed-text {
+  color: #606266;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 </style>
