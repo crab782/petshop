@@ -92,8 +92,8 @@ const fetchReminders = async () => {
   loading.value = true
   try {
     const res = await getUserReminders()
-    allReminders.value = res || []
-    reminders.value = res || []
+    allReminders.value = res.data || []
+    reminders.value = res.data || []
   } catch {
     ElMessage.error('获取提醒列表失败')
   } finally {
@@ -104,7 +104,7 @@ const fetchReminders = async () => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res || []
+    pets.value = res.data || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   }

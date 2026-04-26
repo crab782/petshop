@@ -73,7 +73,7 @@ const fetchReferrals = async () => {
       ...searchForm.value
     }
     const res = await getMerchantReferrals(params)
-    referralList.value = res || []
+    referralList.value = res.data || []
     setTotal(referralList.value.length)
   } catch (error) {
     console.error('获取转诊列表失败:', error)

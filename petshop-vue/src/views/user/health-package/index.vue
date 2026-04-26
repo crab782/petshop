@@ -50,7 +50,7 @@ const fetchHealthPackages = async () => {
   loading.value = true
   try {
     const res = await getUserHealthPackages()
-    healthPackages.value = res || []
+    healthPackages.value = res.data || []
   } catch {
     ElMessage.error('获取健康套餐失败')
   } finally {

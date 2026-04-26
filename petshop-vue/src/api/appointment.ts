@@ -26,7 +26,7 @@ export interface CreateAppointmentData {
   serviceId: number
   timeSlotId: number
   petId: number
-  remark?: string
+  notes?: string
 }
 
 export interface CreateAppointmentResponse {

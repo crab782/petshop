@@ -5,6 +5,7 @@ import com.petshop.entity.User;
 import com.petshop.entity.Product;
 
 import java.util.List;
+import java.util.Map;
 
 public interface CartService {
     List<Cart> getCartByUser(User user);
@@ -13,4 +14,7 @@ public interface CartService {
     void removeFromCart(User user, Integer cartId);
     void batchRemoveFromCart(User user, List<Integer> cartIds);
     void clearCart(User user);
+    
+    Map<String, Object> validateCartItems(User user);
+    boolean isMixedCart(List<Cart> cartItems);
 }

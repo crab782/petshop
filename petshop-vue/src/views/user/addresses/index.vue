@@ -204,7 +204,7 @@ const fetchAddresses = async () => {
   loading.value = true
   try {
     const res = await getAddresses()
-    addressList.value = res || []
+    addressList.value = res.data || []
   } catch (error) {
     console.error('获取地址列表失败:', error)
     ElMessage.error('获取地址列表失败，请稍后重试')

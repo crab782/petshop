@@ -20,4 +20,12 @@ public class CartDTO {
     private Integer merchantId;
     private String merchantName;
     private String petType;
+    private Integer petTypeId;
+    private Integer categoryId;
+    private String specialAttributes;
+    private String deliveryMethod;
+    private Boolean prescriptionRequired;
+    private String customInfo;
+    private Integer stock;
+    private String status;
 }

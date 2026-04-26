@@ -61,4 +61,35 @@ public class AuctionBid implements Serializable {
 
     @TableField(exist = false)
     private String userName;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Integer getProductId() { return productId; }
+    public void setProductId(Integer productId) { this.productId = productId; }
+    public Integer getUserId() { return userId; }
+    public void setUserId(Integer userId) { this.userId = userId; }
+    public BigDecimal getBidAmount() { return bidAmount; }
+    public void setBidAmount(BigDecimal bidAmount) { this.bidAmount = bidAmount; }
+    public Boolean getIsHighest() { return isHighest; }
+    public void setIsHighest(Boolean isHighest) { this.isHighest = isHighest; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Boolean getIsWinner() { return isWinner; }
+    public void setIsWinner(Boolean isWinner) { this.isWinner = isWinner; }
+    public Integer getOrderId() { return orderId; }
+    public void setOrderId(Integer orderId) { this.orderId = orderId; }
+    public Boolean getNotificationSent() { return notificationSent; }
+    public void setNotificationSent(Boolean notificationSent) { this.notificationSent = notificationSent; }
+    public LocalDateTime getPaymentDeadline() { return paymentDeadline; }
+    public void setPaymentDeadline(LocalDateTime paymentDeadline) { this.paymentDeadline = paymentDeadline; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
 }

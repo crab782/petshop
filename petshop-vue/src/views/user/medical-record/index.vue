@@ -73,8 +73,8 @@ const fetchMedicalRecords = async () => {
   loading.value = true
   try {
     const res = await getUserMedicalRecords()
-    allRecords.value = res || []
-    medicalRecords.value = res || []
+    allRecords.value = res.data || []
+    medicalRecords.value = res.data || []
   } catch {
     ElMessage.error('获取医疗记录失败')
   } finally {
@@ -85,7 +85,7 @@ const fetchMedicalRecords = async () => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res || []
+    pets.value = res.data || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   }

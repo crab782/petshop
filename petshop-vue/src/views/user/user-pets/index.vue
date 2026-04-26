@@ -64,10 +64,10 @@ const resetForm = () => {
 const fetchPets = async () => {
   loading.value = true
   try {
-    // 使用真实API
+    // 使用真实 API
     const res = await getUserPets()
-    allPets.value = res || []
-    pets.value = res || []
+    allPets.value = res.data || []
+    pets.value = res.data || []
   } catch {
     ElMessage.error('获取宠物列表失败')
   } finally {

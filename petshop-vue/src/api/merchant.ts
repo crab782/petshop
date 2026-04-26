@@ -21,7 +21,7 @@ export interface Order {
   merchantId: number
   appointmentTime: string
   status: string
-  remark?: string
+  notes?: string
   totalPrice: number
 }
 
@@ -69,7 +69,7 @@ export interface Appointment {
   petName: string
   appointmentTime: string
   status: 'pending_payment' | 'paid' | 'checked_in' | 'in_service' | 'completed' | 'cancelled' | 'no_show'
-  remark?: string
+  notes?: string
   totalPrice: number
   queueNumber?: number
 }

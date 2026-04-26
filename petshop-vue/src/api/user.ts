@@ -167,7 +167,7 @@ export const createAppointment = (data: {
   serviceId: number
   petId: number
   appointmentTime: string
-  remark?: string
+  notes?: string
 }) => {
   return request.post('/api/user/appointments', data)
 }
@@ -556,7 +556,7 @@ export interface AppointmentDetail {
   appointmentTime: string
   status: string
   totalPrice: number
-  remark?: string
+  notes?: string
   createdAt: string
   updatedAt: string
 }

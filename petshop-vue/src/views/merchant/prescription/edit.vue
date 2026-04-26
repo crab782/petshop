@@ -72,7 +72,7 @@ const fetchMedicalRecords = async () => {
   fetchingRecords.value = true
   try {
     const res = await getMerchantMedicalRecords({ status: 'completed' })
-    medicalRecords.value = res || []
+    medicalRecords.value = res.data || []
   } catch (error) {
     console.error('获取病历列表失败:', error)
   } finally {

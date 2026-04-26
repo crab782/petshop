@@ -71,7 +71,7 @@ const rules: FormRules = {
 const fetchServices = async () => {
   try {
     const res = await getMerchantServices()
-    services.value = res || []
+    services.value = res.data || []
   } catch (error) {
     console.error('获取服务列表失败:', error)
     services.value = []
@@ -125,7 +125,7 @@ const handleGenerateTimeSlots = async () => {
       durationMinutes: generateForm.value.durationMinutes,
       slotsPerHour: generateForm.value.slotsPerHour
     })
-    timeSlots.value = res || []
+    timeSlots.value = res.data || []
     ElMessage.success('时间段生成成功')
     generateDialogVisible.value = false
     resetGenerateForm()

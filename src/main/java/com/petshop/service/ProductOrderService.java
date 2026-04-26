@@ -8,8 +8,7 @@ import com.petshop.entity.*;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.*;
-import com.petshop.service.OrderValidationService;
-import com.petshop.service.OrderValidationService.ValidationResult;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +18,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+
+@Slf4j
 
 @Service
 public class ProductOrderService {
@@ -38,9 +39,13 @@ public class ProductOrderService {
     private UserMapper userRepository;
 
     @Autowired
-    private OrderValidationService orderValidationService;
+    private VerificationCodeService verificationCodeService;
+
+    @Autowired
+    private MerchantMapper merchantMapper;
 
     public ProductOrder findById(Integer id) {
+        log.debug("Finding order by id: {}", id);
         return productOrderMapper.selectById(id);
     }
 
@@ -133,21 +138,30 @@ public class ProductOrderService {
     
     @Transactional
     public CreateOrderResponse createOrder(Integer userId, CreateOrderRequest request) {
+        log.info("Creating order for user: {}, request: {}", userId, request);
+        
         User user = userRepository.selectById(userId);
         if (user == null) {
+            log.error("User not found: {}", userId);
             throw new ResourceNotFoundException("User not found");
         }
         
-        Address address = addressMapper.selectById(request.getAddressId());
-        if (address == null) {
-            throw new ResourceNotFoundException("Address not found");
-        }
-        
-        if (!address.getUserId().equals(userId)) {
-            throw new BadRequestException("Address does not belong to user");
+        Address address = null;
+        if (request.getAddressId() != null) {
+            address = addressMapper.selectById(request.getAddressId());
+            if (address == null) {
+                log.error("Address not found: {}", request.getAddressId());
+                throw new ResourceNotFoundException("Address not found");
+            }
+            
+            if (!address.getUserId().equals(userId)) {
+                log.error("Address does not belong to user: {}", userId);
+                throw new BadRequestException("Address does not belong to user");
+            }
         }
         
         if (request.getItems() == null || request.getItems().isEmpty()) {
+            log.error("Order items cannot be empty for user: {}", userId);
             throw new BadRequestException("Order items cannot be empty");
         }
         
@@ -160,14 +174,18 @@ public class ProductOrderService {
         for (CreateOrderRequest.OrderItemRequest item : request.getItems()) {
             Product product = productMapper.selectById(item.getProductId());
             if (product == null) {
+                log.error("Product not found: {}", item.getProductId());
                 throw new ResourceNotFoundException("Product not found: " + item.getProductId());
             }
             
             if (!"enabled".equals(product.getStatus())) {
+                log.error("Product is not available: {}", product.getName());
                 throw new BadRequestException("Product is not available: " + product.getName());
             }
             
             if (product.getStock() < item.getQuantity()) {
+                log.error("Insufficient stock for product: {}, available: {}, requested: {}", 
+                        product.getName(), product.getStock(), item.getQuantity());
                 throw new BadRequestException("Insufficient stock for product: " + product.getName());
             }
             
@@ -185,12 +203,14 @@ public class ProductOrderService {
         }
         
         if (merchantProductCount.size() > 1) {
+            log.error("All products must be from the same merchant");
             throw new BadRequestException("All products must be from the same merchant");
         }
         
         Integer merchantId = merchantProductCount.keySet().iterator().next();
         
         String deliveryMethod = resolveDeliveryMethod(hasLivePet, hasRegularProduct, request.getDeliveryMethod());
+        log.info("Resolved delivery method: {}", deliveryMethod);
         
         String tradeMode = request.getTradeMode();
         String prescriptionUrl = request.getPrescriptionUrl();
@@ -209,14 +229,16 @@ public class ProductOrderService {
             
             boolean isPrescriptionRequired = Boolean.TRUE.equals(product.getPrescriptionRequired());
             if (isPrescriptionRequired && (prescriptionUrl == null || prescriptionUrl.trim().isEmpty())) {
-                throw new BadRequestException("处方药商品需要上传处方图片: " + product.getName());
+                log.error("处方药商品需要上传处方图片：{}", product.getName());
+                throw new BadRequestException("处方药商品需要上传处方图片：" + product.getName());
             }
             
             String restrictedRegions = product.getRestrictedRegions();
             if (restrictedRegions != null && !restrictedRegions.isEmpty() && address != null) {
                 String userRegion = address.getProvince();
-                if (orderValidationService.isRegionRestricted(product.getId(), userRegion)) {
-                    throw new BadRequestException("该商品不支持您所在地区: " + product.getName());
+                if (isRegionRestricted(restrictedRegions, userRegion)) {
+                    log.error("商品不支持用户所在地区：{}, user region: {}", product.getName(), userRegion);
+                    throw new BadRequestException("该商品不支持您所在地区：" + product.getName());
                 }
             }
             
@@ -227,7 +249,9 @@ public class ProductOrderService {
                         .filter(i -> i.getProductId().equals(product.getId()))
                         .findFirst().orElse(null);
                 if (item != null && userPurchased + item.getQuantity() > purchaseLimit) {
-                    throw new BadRequestException("购买数量超过限购限制(限购" + purchaseLimit + "件): " + product.getName());
+                    log.error("购买数量超过限购限制：{}, purchased: {}, limit: {}", 
+                            product.getName(), userPurchased + item.getQuantity(), purchaseLimit);
+                    throw new BadRequestException("购买数量超过限购限制 (限购" + purchaseLimit + "件): " + product.getName());
                 }
             }
         }
@@ -237,21 +261,25 @@ public class ProductOrderService {
         if ("pickup".equals(deliveryMethod) || "self_pickup".equals(deliveryMethod)) {
             verificationCode = generateVerificationCode();
             verificationStatus = "pending";
+            log.info("Generated verification code for pickup order: {}", verificationCode);
         }
         
         String auditStatus = "approved";
         boolean hasPrescription = prescriptionUrl != null && !prescriptionUrl.isEmpty();
         if (hasPrescription) {
             auditStatus = "pending";
+            log.info("Order requires prescription audit: {}", auditStatus);
         }
         
         BigDecimal extraFee = BigDecimal.ZERO;
         if (specialAttributes != null) {
             if (specialAttributes.contains("cold_chain")) {
                 extraFee = extraFee.add(new BigDecimal("15.00"));
+                log.info("Added cold chain fee: 15.00");
             }
             if (specialAttributes.contains("large_item")) {
                 extraFee = extraFee.add(new BigDecimal("20.00"));
+                log.info("Added large item fee: 20.00");
             }
         }
         
@@ -264,7 +292,7 @@ public class ProductOrderService {
         order.setStatus("pending");
         order.setPayMethod(request.getPaymentMethod());
         order.setRemark(request.getRemark());
-        order.setShippingAddress(formatAddress(address));
+        order.setShippingAddress(address != null ? formatAddress(address) : null);
         order.setIsLivePetOrder(hasLivePet);
         order.setDeliveryMethod(deliveryMethod);
         order.setCategoryId(categoryId);
@@ -276,7 +304,23 @@ public class ProductOrderService {
         order.setAuditStatus(auditStatus);
         order.setCustomInfo(customInfo);
         
+        log.info("Inserting order: {}", order.getOrderNo());
         productOrderMapper.insert(order);
+        
+        if (verificationCode != null) {
+            Merchant merchant = merchantMapper.selectById(merchantId);
+            LocalDateTime expiresAt = LocalDateTime.now().plusHours(24);
+            
+            verificationCodeService.generateCode(
+                order.getId(), 
+                order.getOrderNo(), 
+                userId, 
+                merchantId, 
+                "pickup",
+                expiresAt
+            );
+            log.info("Created verification code record for order: {}", order.getId());
+        }
         
         for (CreateOrderRequest.OrderItemRequest item : request.getItems()) {
             Product product = productMap.get(item.getProductId());
@@ -290,8 +334,10 @@ public class ProductOrderService {
             
             product.setStock(product.getStock() - item.getQuantity());
             productMapper.updateById(product);
+            log.info("Updated stock for product: {}, new stock: {}", product.getName(), product.getStock());
         }
         
+        log.info("Order created successfully: {}, total: {}", order.getOrderNo(), order.getTotalPrice());
         return new CreateOrderResponse(order.getId(), order.getOrderNo());
     }
     
@@ -712,6 +758,20 @@ public class ProductOrderService {
             }
         }
         return total;
+    }
+
+    private boolean isRegionRestricted(String restrictedRegions, String userRegion) {
+        if (restrictedRegions == null || restrictedRegions.isEmpty() || userRegion == null) {
+            return false;
+        }
+        
+        String[] regions = restrictedRegions.split(",");
+        for (String region : regions) {
+            if (region.trim().equals(userRegion)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String generateVerificationCode() {

@@ -47,7 +47,7 @@ const fetchInsurances = async () => {
   loading.value = true
   try {
     const res = await getUserInsurances()
-    insurances.value = res || []
+    insurances.value = res.data || []
   } catch {
     ElMessage.error('获取保险产品失败')
   } finally {

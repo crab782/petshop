@@ -34,12 +34,13 @@
 
 ---
 
-### 任务2: 后端分类管理API (Backend Category API)
+### 任务 2: 后端分类管理 API (Backend Category API)
 **负责人**: sub-agent-2
-**依赖**: 任务1完成
+**依赖**: 任务 1 完成
 **优先级**: 高
+**状态**: ✅ 已完成
 
-- [ ] 创建分类配置管理API (平台端)
+- [x] 创建分类配置管理 API (平台端)
   - GET /api/admin/categories - 获取分类树
   - POST /api/admin/categories - 创建分类
   - PUT /api/admin/categories/{id} - 更新分类
@@ -73,12 +74,13 @@
 
 ---
 
-### 任务3: 后端商品业务逻辑增强 (Backend Product Business Logic)
+### 任务 3: 后端商品业务逻辑增强 (Backend Product Business Logic)
 **负责人**: sub-agent-3
-**依赖**: 任务1完成
+**依赖**: 任务 1 完成
 **优先级**: 高
+**状态**: ✅ 已完成
 
-- [ ] 实现效期管理逻辑
+- [x] 实现效期管理逻辑
   - 自动计算临期状态
   - 效期提醒定时任务
   - 临期商品筛选查询
@@ -114,12 +116,13 @@
 
 ---
 
-### 任务4: 后端订单和购物车业务逻辑增强 (Backend Order & Cart Logic)
+### 任务 4: 后端订单和购物车业务逻辑增强 (Backend Order & Cart Logic)
 **负责人**: sub-agent-4
-**依赖**: 任务1完成
+**依赖**: 任务 1 完成
 **优先级**: 高
+**状态**: ✅ 已完成
 
-- [ ] 更新订单创建逻辑
+- [x] 更新订单创建逻辑
   - 支持特殊属性验证
   - 支持处方商品审核流程
   - 支持区域限售验证

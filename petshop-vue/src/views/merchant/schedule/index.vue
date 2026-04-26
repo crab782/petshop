@@ -42,7 +42,7 @@ const fetchSchedules = async () => {
     const endDate = new Date(year, month + 1, 0).toISOString().split('T')[0]
 
     const res = await scheduleApi.getSchedulesByDateRange(startDate, endDate)
-    schedules.value = res || []
+    schedules.value = res.data || []
   } catch (error) {
     console.error('获取排班数据失败:', error)
     schedules.value = []

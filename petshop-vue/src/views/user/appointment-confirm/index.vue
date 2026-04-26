@@ -20,7 +20,7 @@ const formRef = ref<FormInstance>()
 const selectedDate = ref<string>('')
 const selectedTimeSlot = ref<TimeSlot | null>(null)
 const selectedPetId = ref<number | null>(null)
-const remark = ref('')
+const notes = ref('')
 
 const timeSlots = ref<TimeSlot[]>([])
 const loadingSlots = ref(false)
@@ -34,7 +34,7 @@ const formData = computed(() => ({
   petId: selectedPetId.value,
   date: selectedDate.value,
   timeSlotId: selectedTimeSlot.value?.id,
-  remark: remark.value
+  notes: notes.value
 }))
 
 const formRules: FormRules = {
@@ -74,7 +74,7 @@ const fetchServiceInfo = async () => {
 const fetchMerchantInfo = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    merchant.value = res || null
+    merchant.value = res.data || null
   } catch {
     ElMessage.error('获取商家信息失败')
   }
@@ -83,7 +83,7 @@ const fetchMerchantInfo = async (merchantId: number) => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    pets.value = res || []
+    pets.value = res.data || []
     if (pets.value.length > 0) {
       selectedPetId.value = pets.value[0].id
     }
@@ -150,7 +150,7 @@ const handleSubmit = async () => {
         serviceId: service.value!.id,
         timeSlotId: selectedTimeSlot.value.id,
         petId: selectedPetId.value,
-        remark: remark.value
+        notes: notes.value
       })
       
       appointmentId.value = res.appointmentId
@@ -382,7 +382,7 @@ onMounted(() => {
 
             <el-form-item label="备注信息">
               <el-input
-                v-model="remark"
+                v-model="notes"
                 type="textarea"
                 :rows="3"
                 placeholder="如有特殊要求，请在此说明（如宠物性格、注意事项等）..."

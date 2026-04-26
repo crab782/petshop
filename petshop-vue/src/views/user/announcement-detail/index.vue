@@ -52,7 +52,7 @@ const fetchAnnouncement = async () => {
 const fetchAllAnnouncements = async () => {
   try {
     const res = await getAnnouncements()
-    allAnnouncements.value = res || []
+    allAnnouncements.value = res.data || []
   } catch {
     allAnnouncements.value = []
   }

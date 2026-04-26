@@ -11,11 +11,12 @@ public class CreateOrderRequest {
     private String tradeMode;
     private String prescriptionUrl;
     private String customInfo;
+    private String specialAttributes;
     
     public CreateOrderRequest() {
     }
     
-    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark, String deliveryMethod, String tradeMode, String prescriptionUrl, String customInfo) {
+    public CreateOrderRequest(List<OrderItemRequest> items, Integer addressId, String paymentMethod, String remark, String deliveryMethod, String tradeMode, String prescriptionUrl, String customInfo, String specialAttributes) {
         this.items = items;
         this.addressId = addressId;
         this.paymentMethod = paymentMethod;
@@ -24,6 +25,7 @@ public class CreateOrderRequest {
         this.tradeMode = tradeMode;
         this.prescriptionUrl = prescriptionUrl;
         this.customInfo = customInfo;
+        this.specialAttributes = specialAttributes;
     }
     
     public List<OrderItemRequest> getItems() {
@@ -88,6 +90,14 @@ public class CreateOrderRequest {
 
     public void setCustomInfo(String customInfo) {
         this.customInfo = customInfo;
+    }
+
+    public String getSpecialAttributes() {
+        return specialAttributes;
+    }
+
+    public void setSpecialAttributes(String specialAttributes) {
+        this.specialAttributes = specialAttributes;
     }
     
     public static class OrderItemRequest {

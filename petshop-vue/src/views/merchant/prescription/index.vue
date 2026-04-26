@@ -55,7 +55,7 @@ const fetchPrescriptions = async () => {
       ...searchForm.value
     }
     const res = await getMerchantPrescriptions(params)
-    prescriptionList.value = res || []
+    prescriptionList.value = res.data || []
     setTotal(prescriptionList.value.length)
   } catch (error) {
     console.error('获取处方列表失败:', error)

@@ -65,7 +65,7 @@ const fetchMembershipLevels = async () => {
   loading.value = true
   try {
     const res = await getMembershipLevels()
-    membershipLevels.value = res || []
+    membershipLevels.value = res.data || []
   } catch {
     ElMessage.error('获取会员等级失败')
   } finally {

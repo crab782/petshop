@@ -506,3 +506,175 @@ export const batchUpdateDepartmentStatus = (ids: number[], status: string) => {
 export const batchDeleteDepartments = (ids: number[]) => {
   return request.delete('/api/admin/departments/batch', { data: { ids } })
 }
+
+// Category Config interfaces and APIs
+export interface Category {
+  id: number
+  name: string
+  code?: string
+  icon?: string
+  parentId?: number
+  parentName?: string
+  level: number
+  sortOrder: number
+  description?: string
+  enabled: boolean
+  specialRules?: string
+  metadata?: string
+  createdAt?: string
+  children?: Category[]
+}
+
+export interface CategorySpecialRules {
+  needExpiryManagement: boolean
+  needColdChain: boolean
+  needPrescription: boolean
+  needSizeSelection: boolean
+  isLargeItem: boolean
+  returnAfterOpen: boolean
+  purchaseLimit: number
+  restrictedRegions: string[]
+  customPrompt: string
+}
+
+export const getAllCategories = (params?: any) => {
+  return request.get<Category[]>('/api/admin/categories', { params })
+}
+
+export const getCategoryTree = (params?: any) => {
+  return request.get<Category[]>('/api/admin/categories/tree', { params })
+}
+
+export const createCategory = (data: Partial<Category>) => {
+  return request.post<Category>('/api/admin/categories', data)
+}
+
+export const updateCategory = (id: number, data: Partial<Category>) => {
+  return request.put<Category>(`/api/admin/categories/${id}`, data)
+}
+
+export const deleteCategory = (id: number) => {
+  return request.delete(`/api/admin/categories/${id}`)
+}
+
+export const toggleCategory = (id: number) => {
+  return request.put<Category>(`/api/admin/categories/${id}/toggle`)
+}
+
+export const updateCategorySort = (items: Array<{ id: number; sortOrder: number }>) => {
+  return request.put('/api/admin/categories/batch/sort', items)
+}
+
+export const updateCategoryRules = (id: number, specialRules: string) => {
+  return request.put<Category>(`/api/admin/categories/${id}/rules`, { specialRules })
+}
+
+// Pet Type Config interfaces and APIs
+export interface PetTypeConfig {
+  id: number
+  name: string
+  code?: string
+  icon?: string
+  category: 'cat' | 'dog' | 'exotic' | 'bird' | 'aquatic' | 'other'
+  description?: string
+  specialRequirements?: string
+  sortOrder: number
+  enabled: boolean
+  createdAt?: string
+}
+
+export const getAllPetTypeConfigs = () => {
+  return request.get<PetTypeConfig[]>('/api/admin/pet-types')
+}
+
+export const createPetTypeConfig = (data: Partial<PetTypeConfig>) => {
+  return request.post<PetTypeConfig>('/api/admin/pet-types', data)
+}
+
+export const updatePetTypeConfig = (id: number, data: Partial<PetTypeConfig>) => {
+  return request.put<PetTypeConfig>(`/api/admin/pet-types/${id}`, data)
+}
+
+export const deletePetTypeConfig = (id: number) => {
+  return request.delete(`/api/admin/pet-types/${id}`)
+}
+
+export const togglePetTypeConfig = (id: number) => {
+  return request.put<PetTypeConfig>(`/api/admin/pet-types/${id}/toggle`)
+}
+
+// Trade Mode interfaces and APIs
+export interface TradeMode {
+  id: number
+  name: string
+  code?: string
+  type: 'service' | 'product' | 'appointment'
+  description?: string
+  workflow?: string
+  sortOrder: number
+  enabled: boolean
+  createdAt?: string
+}
+
+export interface WorkflowStep {
+  step: number
+  name: string
+  description: string
+  actor: 'buyer' | 'seller' | 'system'
+}
+
+export const getAllTradeModes = () => {
+  return request.get<TradeMode[]>('/api/admin/trade-modes')
+}
+
+export const createTradeMode = (data: Partial<TradeMode>) => {
+  return request.post<TradeMode>('/api/admin/trade-modes', data)
+}
+
+export const updateTradeMode = (id: number, data: Partial<TradeMode>) => {
+  return request.put<TradeMode>(`/api/admin/trade-modes/${id}`, data)
+}
+
+export const deleteTradeMode = (id: number) => {
+  return request.delete(`/api/admin/trade-modes/${id}`)
+}
+
+export const toggleTradeMode = (id: number) => {
+  return request.put<TradeMode>(`/api/admin/trade-modes/${id}/toggle`)
+}
+
+// Delivery Method interfaces and APIs
+export interface DeliveryMethod {
+  id: number
+  name: string
+  code?: string
+  type: 'pickup' | 'delivery' | 'shipping' | 'virtual'
+  description?: string
+  buyerInstructions?: string
+  sellerInstructions?: string
+  fee?: number
+  freeThreshold?: number
+  sortOrder: number
+  enabled: boolean
+  createdAt?: string
+}
+
+export const getAllDeliveryMethods = () => {
+  return request.get<DeliveryMethod[]>('/api/admin/delivery-methods')
+}
+
+export const createDeliveryMethod = (data: Partial<DeliveryMethod>) => {
+  return request.post<DeliveryMethod>('/api/admin/delivery-methods', data)
+}
+
+export const updateDeliveryMethod = (id: number, data: Partial<DeliveryMethod>) => {
+  return request.put<DeliveryMethod>(`/api/admin/delivery-methods/${id}`, data)
+}
+
+export const deleteDeliveryMethod = (id: number) => {
+  return request.delete(`/api/admin/delivery-methods/${id}`)
+}
+
+export const toggleDeliveryMethod = (id: number) => {
+  return request.put<DeliveryMethod>(`/api/admin/delivery-methods/${id}/toggle`)
+}
