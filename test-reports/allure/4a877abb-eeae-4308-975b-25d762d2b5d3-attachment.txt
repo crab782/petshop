@@ -1,0 +1,16 @@
+2026-04-26 13:30:38,153 - tests.utils - INFO - ============================================================
+2026-04-26 13:30:38,154 - tests.utils - INFO - Test Case: test_manual_merchant_creation
+2026-04-26 13:30:38,154 - tests.utils - INFO - ============================================================
+2026-04-26 13:30:38,155 - tests.fixtures.test_data - INFO - Creating test merchant...
+2026-04-26 13:30:38,156 - tests.utils - INFO - POST http://localhost:8080/api/auth/merchant/register - Data: {"name": "test_商家_yckqiigt", "contactPerson": "test_联系人", "phone": "13886116383", "email": "test_58ynxvtq@test.com", "password": "Merchant123456", "address": "test_测试地址123号"}
+2026-04-26 13:30:38,157 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost:8080
+2026-04-26 13:30:42,239 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/merchant/register'): Retry(total=2, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:30:42,239 - urllib3.connectionpool - WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/register
+2026-04-26 13:30:42,240 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (2): localhost:8080
+2026-04-26 13:30:46,363 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/merchant/register'): Retry(total=1, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:30:48,364 - urllib3.connectionpool - WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/register
+2026-04-26 13:30:48,365 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (3): localhost:8080
+2026-04-26 13:30:52,470 - urllib3.util.retry - DEBUG - Incremented Retry for (url='/api/auth/merchant/register'): Retry(total=0, connect=None, read=None, redirect=None, status=None)
+2026-04-26 13:30:56,471 - urllib3.connectionpool - WARNING - Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。")': /api/auth/merchant/register
+2026-04-26 13:30:56,472 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (4): localhost:8080
+2026-04-26 13:31:00,573 - tests.fixtures.test_data - ERROR - Error creating test merchant: HTTPConnectionPool(host='localhost', port=8080): Max retries exceeded with url: /api/auth/merchant/register (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8080): Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"))

@@ -1,0 +1,14 @@
+2026-04-26 13:36:24,036 - tests.utils - INFO - ============================================================
+2026-04-26 13:36:24,037 - tests.utils - INFO - Test Case: test_invalid_status_value
+2026-04-26 13:36:24,037 - tests.utils - INFO - ============================================================
+2026-04-26 13:36:24,038 - tests.fixtures.test_data - INFO - Creating test appointment...
+2026-04-26 13:36:24,039 - tests.fixtures.test_data - ERROR - Service ID or Pet ID not available
+2026-04-26 13:36:24,043 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:36:24,044 - tests.fixtures.test_data - INFO - Tearing down test environment...
+2026-04-26 13:36:24,044 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:36:24,045 - tests.fixtures.test_data - INFO - Cleaning up test data...
+2026-04-26 13:36:24,045 - tests.utils - INFO - All tokens cleared
+2026-04-26 13:36:24,045 - tests.fixtures.test_data - INFO - Test data cleanup completed
+2026-04-26 13:36:24,045 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:36:24,046 - tests.fixtures.test_data - INFO - Test environment teardown completed
+2026-04-26 13:36:24,046 - tests.fixtures.test_data - INFO - ============================================================

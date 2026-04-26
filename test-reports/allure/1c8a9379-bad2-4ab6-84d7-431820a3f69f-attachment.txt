@@ -1,0 +1,12 @@
+2026-04-26 13:30:15,733 - tests.utils - INFO - ============================================================
+2026-04-26 13:30:15,734 - tests.utils - INFO - Test Case: test_addresses_created
+2026-04-26 13:30:15,734 - tests.utils - INFO - ============================================================
+2026-04-26 13:30:15,751 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:30:15,752 - tests.fixtures.test_data - INFO - Tearing down test environment...
+2026-04-26 13:30:15,752 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:30:15,753 - tests.fixtures.test_data - INFO - Cleaning up test data...
+2026-04-26 13:30:15,753 - tests.utils - INFO - All tokens cleared
+2026-04-26 13:30:15,753 - tests.fixtures.test_data - INFO - Test data cleanup completed
+2026-04-26 13:30:15,753 - tests.fixtures.test_data - INFO - ============================================================
+2026-04-26 13:30:15,753 - tests.fixtures.test_data - INFO - Test environment teardown completed
+2026-04-26 13:30:15,754 - tests.fixtures.test_data - INFO - ============================================================

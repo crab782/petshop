@@ -1,0 +1,5 @@
+tests\fixtures\test_example.py:75: in test_manual_merchant_creation
+    assert merchant.get("id") is not None
+E   AssertionError: assert None is not None
+E    +  where None = <built-in method get of dict object at 0x000001D93C3D2040>('id')
+E    +    where <built-in method get of dict object at 0x000001D93C3D2040> = {}.get

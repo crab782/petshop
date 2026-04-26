@@ -9,6 +9,7 @@ import time
 from decimal import Decimal
 from typing import Any, Callable, Dict, Optional
 
+import pytest
 import requests
 
 from tests.assertions import AssertionBuilder
@@ -33,7 +34,9 @@ class BaseAPITest:
                 self.assert_status_code(response, 200)
     """
 
-    def __init__(self):
+    @pytest.fixture(autouse=True)
+    def _setup_base_test(self):
+        """自动设置基类属性，每个测试方法执行前调用"""
         self.data_builder = TestDataBuilder()
         self.data_cleanup = DataCleanup()
         self._created_resources = {
@@ -44,6 +47,9 @@ class BaseAPITest:
             "appointments": [],
             "orders": [],
         }
+        yield
+        # 测试结束后清理数据
+        self.cleanup_test_data()
 
     def assert_response_success(self, response: requests.Response) -> None:
         """

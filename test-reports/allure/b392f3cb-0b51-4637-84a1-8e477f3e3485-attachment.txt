@@ -1,0 +1,4 @@
+tests\fixtures\test_example.py:144: in test_quick_setup
+    assert test_data.user_id is not None
+E   assert None is not None
+E    +  where None = TestData(user_id=None, user_token=None, merchant_id=None, merchant_token=None, service_ids=[], product_ids=[], pet_ids=[], address_ids=[], appointment_ids=[], order_ids=[], review_ids=[]).user_id

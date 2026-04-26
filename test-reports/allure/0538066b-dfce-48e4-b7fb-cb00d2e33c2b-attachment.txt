@@ -1,0 +1,5 @@
+INFO     tests.utils:utils.py:180 ============================================================
+INFO     tests.utils:utils.py:181 Test Case: test_invalid_status_transition_cancelled
+INFO     tests.utils:utils.py:184 ============================================================
+INFO     tests.fixtures.test_data:test_data.py:363 Creating test appointment...
+ERROR    tests.fixtures.test_data:test_data.py:369 Service ID or Pet ID not available

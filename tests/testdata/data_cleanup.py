@@ -5,6 +5,79 @@
 """
 
 from typing import Any, List, Optional
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class DataCleanup:
+    """
+    测试数据清理类
+
+    提供统一的测试数据清理接口，支持按资源类型清理。
+    """
+
+    def __init__(self, db_connection: Any = None):
+        """
+        初始化数据清理器
+
+        Args:
+            db_connection: 数据库连接对象（可选）
+        """
+        self.db_connection = db_connection
+
+    def cleanup_by_ids(self, resource_type: str, resource_ids: List[int]) -> int:
+        """
+        按ID列表清理资源
+
+        Args:
+            resource_type: 资源类型（users, merchants, services, products, appointments, orders）
+            resource_ids: 资源ID列表
+
+        Returns:
+            int: 删除的记录数
+        """
+        if not resource_ids:
+            return 0
+
+        if not self.db_connection:
+            logger.warning(f"没有数据库连接，无法清理{resource_type}: {resource_ids}")
+            return 0
+
+        cleanup_map = {
+            "users": cleanup_users,
+            "merchants": cleanup_merchants,
+            "services": cleanup_services,
+            "products": cleanup_products,
+            "appointments": cleanup_appointments,
+            "orders": cleanup_orders,
+            "reviews": cleanup_reviews,
+            "pets": cleanup_pets,
+            "addresses": cleanup_addresses,
+        }
+
+        cleanup_func = cleanup_map.get(resource_type)
+        if cleanup_func:
+            return cleanup_func(resource_ids, self.db_connection)
+        else:
+            logger.warning(f"未知的资源类型: {resource_type}")
+            return 0
+
+    def cleanup_all(self, confirm: bool = False) -> int:
+        """
+        清理所有测试数据
+
+        Args:
+            confirm: 确认标志，必须为True才会执行
+
+        Returns:
+            int: 删除的记录数
+        """
+        if not self.db_connection:
+            logger.warning("没有数据库连接，无法清理所有数据")
+            return 0
+
+        return cleanup_all(self.db_connection, confirm=confirm)
 
 
 def cleanup_users(user_ids: List[int], db_connection: Any) -> int:

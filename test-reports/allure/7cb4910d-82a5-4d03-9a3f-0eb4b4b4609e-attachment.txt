@@ -1,0 +1,5 @@
+2026-04-26 13:35:16,366 - tests.utils - INFO - ============================================================
+2026-04-26 13:35:16,366 - tests.utils - INFO - Test Case: test_user_cancel_pending_appointment
+2026-04-26 13:35:16,366 - tests.utils - INFO - ============================================================
+2026-04-26 13:35:16,368 - tests.fixtures.test_data - INFO - Creating test appointment...
+2026-04-26 13:35:16,368 - tests.fixtures.test_data - ERROR - Service ID or Pet ID not available

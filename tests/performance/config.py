@@ -47,6 +47,30 @@ class PerformanceConfig:
             "min_rps": 100,
             "max_error_rate": 0.01,
         },
+        "pay_order": {
+            "max_response_time_ms": 1000,
+            "max_avg_response_time_ms": 600,
+            "min_rps": 15,
+            "max_error_rate": 0.01,
+        },
+        "ship_order": {
+            "max_response_time_ms": 800,
+            "max_avg_response_time_ms": 400,
+            "min_rps": 20,
+            "max_error_rate": 0.01,
+        },
+        "confirm_order": {
+            "max_response_time_ms": 500,
+            "max_avg_response_time_ms": 250,
+            "min_rps": 30,
+            "max_error_rate": 0.01,
+        },
+        "concurrent_order": {
+            "max_response_time_ms": 1000,
+            "max_avg_response_time_ms": 500,
+            "min_rps": 25,
+            "max_error_rate": 0.01,
+        },
     }
 
     TEST_DATA = {
