@@ -396,7 +396,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable) {
+    public org.springframework.data.domain.Page<Product> findByMerchantIdAndPetType(Integer merchantId, String petType, Pageable pageable) {
         Page<Product> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>()
                 .eq(Product::getMerchantId, merchantId)
