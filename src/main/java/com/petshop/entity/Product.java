@@ -48,8 +48,17 @@ public class Product implements Serializable {
     @TableField("category")
     private String category;
 
+    @TableField("category_id")
+    private Integer categoryId;
+
+    @TableField("sub_category_id")
+    private Integer subCategoryId;
+
     @TableField("pet_type")
     private String petType;
+
+    @TableField("pet_type_id")
+    private Integer petTypeId;
 
     @TableField("pet_breed")
     private String petBreed;
@@ -78,6 +87,9 @@ public class Product implements Serializable {
     @TableField("delivery_method")
     private String deliveryMethod;
 
+    @TableField("delivery_methods")
+    private String deliveryMethods;
+
     @TableField("neutered")
     private Boolean neutered;
 
@@ -104,6 +116,42 @@ public class Product implements Serializable {
 
     @TableField("coat_pattern")
     private String coatPattern;
+
+    @TableField("trade_mode")
+    private String tradeMode;
+
+    @TableField("special_attributes")
+    private String specialAttributes;
+
+    @TableField("expiry_date")
+    private LocalDate expiryDate;
+
+    @TableField("is_near_expiry")
+    private Boolean isNearExpiry = false;
+
+    @TableField("prescription_required")
+    private Boolean prescriptionRequired = false;
+
+    @TableField("purchase_limit")
+    private Integer purchaseLimit;
+
+    @TableField("restricted_regions")
+    private String restrictedRegions;
+
+    @TableField("size_options")
+    private String sizeOptions;
+
+    @TableField("custom_fields")
+    private String customFields;
+
+    @TableField("second_hand_condition")
+    private String secondHandCondition;
+
+    @TableField("auction_config")
+    private String auctionConfig;
+
+    @TableField("crowdfunding_config")
+    private String crowdfundingConfig;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
@@ -134,8 +182,14 @@ public class Product implements Serializable {
     public void setLowStockThreshold(Integer lowStockThreshold) { this.lowStockThreshold = lowStockThreshold; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    public Integer getCategoryId() { return categoryId; }
+    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
+    public Integer getSubCategoryId() { return subCategoryId; }
+    public void setSubCategoryId(Integer subCategoryId) { this.subCategoryId = subCategoryId; }
     public String getPetType() { return petType; }
     public void setPetType(String petType) { this.petType = petType; }
+    public Integer getPetTypeId() { return petTypeId; }
+    public void setPetTypeId(Integer petTypeId) { this.petTypeId = petTypeId; }
     public String getPetBreed() { return petBreed; }
     public void setPetBreed(String petBreed) { this.petBreed = petBreed; }
     public String getPetGender() { return petGender; }
@@ -154,6 +208,8 @@ public class Product implements Serializable {
     public void setParentInfo(String parentInfo) { this.parentInfo = parentInfo; }
     public String getDeliveryMethod() { return deliveryMethod; }
     public void setDeliveryMethod(String deliveryMethod) { this.deliveryMethod = deliveryMethod; }
+    public String getDeliveryMethods() { return deliveryMethods; }
+    public void setDeliveryMethods(String deliveryMethods) { this.deliveryMethods = deliveryMethods; }
     public Boolean getNeutered() { return neutered; }
     public void setNeutered(Boolean neutered) { this.neutered = neutered; }
     public String getBloodlineGrade() { return bloodlineGrade; }
@@ -172,6 +228,30 @@ public class Product implements Serializable {
     public void setCoatColor(String coatColor) { this.coatColor = coatColor; }
     public String getCoatPattern() { return coatPattern; }
     public void setCoatPattern(String coatPattern) { this.coatPattern = coatPattern; }
+    public String getTradeMode() { return tradeMode; }
+    public void setTradeMode(String tradeMode) { this.tradeMode = tradeMode; }
+    public String getSpecialAttributes() { return specialAttributes; }
+    public void setSpecialAttributes(String specialAttributes) { this.specialAttributes = specialAttributes; }
+    public LocalDate getExpiryDate() { return expiryDate; }
+    public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate; }
+    public Boolean getIsNearExpiry() { return isNearExpiry; }
+    public void setIsNearExpiry(Boolean isNearExpiry) { this.isNearExpiry = isNearExpiry; }
+    public Boolean getPrescriptionRequired() { return prescriptionRequired; }
+    public void setPrescriptionRequired(Boolean prescriptionRequired) { this.prescriptionRequired = prescriptionRequired; }
+    public Integer getPurchaseLimit() { return purchaseLimit; }
+    public void setPurchaseLimit(Integer purchaseLimit) { this.purchaseLimit = purchaseLimit; }
+    public String getRestrictedRegions() { return restrictedRegions; }
+    public void setRestrictedRegions(String restrictedRegions) { this.restrictedRegions = restrictedRegions; }
+    public String getSizeOptions() { return sizeOptions; }
+    public void setSizeOptions(String sizeOptions) { this.sizeOptions = sizeOptions; }
+    public String getCustomFields() { return customFields; }
+    public void setCustomFields(String customFields) { this.customFields = customFields; }
+    public String getSecondHandCondition() { return secondHandCondition; }
+    public void setSecondHandCondition(String secondHandCondition) { this.secondHandCondition = secondHandCondition; }
+    public String getAuctionConfig() { return auctionConfig; }
+    public void setAuctionConfig(String auctionConfig) { this.auctionConfig = auctionConfig; }
+    public String getCrowdfundingConfig() { return crowdfundingConfig; }
+    public void setCrowdfundingConfig(String crowdfundingConfig) { this.crowdfundingConfig = crowdfundingConfig; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
