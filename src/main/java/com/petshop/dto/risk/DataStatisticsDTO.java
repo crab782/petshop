@@ -48,7 +48,7 @@ public class DataStatisticsDTO {
     @Schema(description = "高风险访问次数")
     private Long highRiskCount;
 
-    @Schema(description = 平均每日访问次数")
+    @Schema(description = "平均每日访问次数")
     private BigDecimal averageDailyAccess;
 
     @Schema(description = "合规检查通过数")

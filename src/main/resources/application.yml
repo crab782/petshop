@@ -42,11 +42,40 @@ spring:
         refresh:
           adaptive: true
 
+  # Cache Configuration
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+      cache-null-values: false
+      allow-null-values: false
+      key-prefix: 'petshop:'
+
 # Server Configuration
 server:
   port: 8080
   servlet:
     context-path: /
+
+# Management Configuration (Actuator)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,caches,redis
+  endpoint:
+    health:
+      show-details: always
+    caches:
+      enabled: true
+    redis:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name:pet-management-system}
 
 # JWT Configuration
 jwt:

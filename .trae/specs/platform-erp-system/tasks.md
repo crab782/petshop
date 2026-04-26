@@ -328,88 +328,88 @@
 ## Phase 11: 前端页面开发 - 供应链管理
 
 ### 11.1 供应商管理页面
-- [ ] 11.1.1 创建 admin/supplier/list.vue（供应商列表）
-- [ ] 11.1.2 创建 admin/supplier/detail.vue（供应商详情）
-- [ ] 11.1.3 实现供应商评价功能
-- [ ] 11.1.4 实现黑名单管理
+- [x] 11.1.1 创建 admin/supplier/list.vue（供应商列表）
+- [x] 11.1.2 创建 admin/supplier/detail.vue（供应商详情）
+- [x] 11.1.3 实现供应商评价功能
+- [x] 11.1.4 实现黑名单管理
 
 ### 11.2 采购管理页面
-- [ ] 11.2.1 创建 admin/purchase/order/list.vue（采购订单列表）
-- [ ] 11.2.2 创建 admin/purchase/order/detail.vue（订单详情）
-- [ ] 11.2.3 实现采购进度跟踪
-- [ ] 11.2.4 实现采购统计图表
+- [x] 11.2.1 创建 admin/purchase/order/list.vue（采购订单列表）
+- [x] 11.2.2 创建 admin/purchase/order/detail.vue（订单详情）
+- [x] 11.2.3 实现采购进度跟踪
+- [x] 11.2.4 实现采购统计图表
 
 ### 11.3 物流管理页面
-- [ ] 11.3.1 创建 admin/logistics/provider/list.vue（物流商列表）
-- [ ] 11.3.2 创建 admin/logistics/order/track.vue（订单跟踪）
-- [ ] 11.3.3 实现物流时效统计
+- [x] 11.3.1 创建 admin/logistics/provider/list.vue（物流商列表）
+- [x] 11.3.2 创建 admin/logistics/order/track.vue（订单跟踪）
+- [x] 11.3.3 实现物流时效统计
 
 ### 11.4 冷链监控页面
-- [ ] 11.4.1 创建 admin/cold-chain/monitor/list.vue（监控列表）
-- [ ] 11.4.2 实现温度实时监控图表
-- [ ] 11.4.3 实现温度报警展示
-- [ ] 11.4.4 实现冷链追溯功能
+- [x] 11.4.1 创建 admin/cold-chain/monitor/list.vue（监控列表）
+- [x] 11.4.2 实现温度实时监控图表
+- [x] 11.4.3 实现温度报警展示
+- [x] 11.4.4 实现冷链追溯功能
 
 ## Phase 12: 前端页面开发 - 财务管理
 
 ### 12.1 营收统计页面
-- [ ] 12.1.1 创建 admin/finance/revenue/dashboard.vue（营收仪表盘）
-- [ ] 12.1.2 实现营收趋势图表
-- [ ] 12.1.3 实现营收来源分析图表
-- [ ] 12.1.4 实现数据导出功能
+- [x] 12.1.1 创建 admin/finance/revenue/dashboard.vue（营收仪表盘）
+- [x] 12.1.2 实现营收趋势图表
+- [x] 12.1.3 实现营收来源分析图表
+- [x] 12.1.4 实现数据导出功能
 
 ### 12.2 佣金结算页面
-- [ ] 12.2.1 创建 admin/finance/commission/list.vue（结算列表）
-- [ ] 12.2.2 实现佣金计算功能
-- [ ] 12.2.3 实现结算单生成
+- [x] 12.2.1 创建 admin/finance/commission/list.vue（结算列表）
+- [x] 12.2.2 实现佣金计算功能
+- [x] 12.2.3 实现结算单生成
 
 ### 12.3 保证金管理页面
-- [ ] 12.3.1 创建 admin/finance/deposit/list.vue（保证金列表）
-- [ ] 12.3.2 实现保证金退还功能
-- [ ] 12.3.3 实现保证金扣除功能
+- [x] 12.3.1 创建 admin/finance/deposit/list.vue（保证金列表）
+- [x] 12.3.2 实现保证金退还功能
+- [x] 12.3.3 实现保证金扣除功能
 
 ### 12.4 退款管理页面
-- [ ] 12.4.1 创建 admin/finance/refund/list.vue（退款列表）
-- [ ] 12.4.2 实现退款审核功能
-- [ ] 12.4.3 实现退款统计图表
+- [x] 12.4.1 创建 admin/finance/refund/list.vue（退款列表）
+- [x] 12.4.2 实现退款审核功能
+- [x] 12.4.3 实现退款统计图表
 
 ### 12.5 财务报表页面
-- [ ] 12.5.1 创建 admin/finance/statement/list.vue（报表列表）
-- [ ] 12.5.2 实现报表生成功能
-- [ ] 12.5.3 实现报表查看功能
-- [ ] 12.5.4 实现报表导出功能
+- [x] 12.5.1 创建 admin/finance/statement/list.vue（报表列表）
+- [x] 12.5.2 实现报表生成功能
+- [x] 12.5.3 实现报表查看功能
+- [x] 12.5.4 实现报表导出功能
 
 ### 12.6 对账管理页面
-- [ ] 12.6.1 创建 admin/finance/reconciliation/list.vue（对账列表）
-- [ ] 12.6.2 实现对账单生成功能
-- [ ] 12.6.3 实现对账确认功能
+- [x] 12.6.1 创建 admin/finance/reconciliation/list.vue（对账列表）
+- [x] 12.6.2 实现对账单生成功能
+- [x] 12.6.3 实现对账确认功能
 
 ## Phase 13: 前端页面开发 - 库存管理
 
 ### 13.1 库存汇总页面
-- [ ] 13.1.1 创建 admin/inventory/summary/dashboard.vue（库存仪表盘）
-- [ ] 13.1.2 实现库存汇总表格
-- [ ] 13.1.3 实现库存分布地图
+- [x] 13.1.1 创建 admin/inventory/summary/dashboard.vue（库存仪表盘）
+- [x] 13.1.2 实现库存汇总表格
+- [x] 13.1.3 实现库存分布地图
 
 ### 13.2 库存预警页面
-- [ ] 13.2.1 创建 admin/inventory/warning/list.vue（预警列表）
-- [ ] 13.2.2 实现预警处理功能
-- [ ] 13.2.3 实现预警统计图表
+- [x] 13.2.1 创建 admin/inventory/warning/list.vue（预警列表）
+- [x] 13.2.2 实现预警处理功能
+- [x] 13.2.3 实现预警统计图表
 
 ### 13.3 库存调拨页面
-- [ ] 13.3.1 创建 admin/inventory/transfer/list.vue（调拨列表）
-- [ ] 13.3.2 实现调拨申请功能
-- [ ] 13.3.3 实现调拨审核功能
+- [x] 13.3.1 创建 admin/inventory/transfer/list.vue（调拨列表）
+- [x] 13.3.2 实现调拨申请功能
+- [x] 13.3.3 实现调拨审核功能
 
 ### 13.4 滞销品管理页面
-- [ ] 13.4.1 创建 admin/inventory/slow-moving/list.vue（滞销品列表）
-- [ ] 13.4.2 实现滞销品促销功能
-- [ ] 13.4.3 实现滞销品清仓功能
+- [x] 13.4.1 创建 admin/inventory/slow-moving/list.vue（滞销品列表）
+- [x] 13.4.2 实现滞销品促销功能
+- [x] 13.4.3 实现滞销品清仓功能
 
 ### 13.5 临期商品管理页面
-- [ ] 13.5.1 创建 admin/inventory/expiring/list.vue（临期商品列表）
-- [ ] 13.5.2 实现临期预警功能
-- [ ] 13.5.3 实现临期促销功能
+- [x] 13.5.1 创建 admin/inventory/expiring/list.vue（临期商品列表）
+- [x] 13.5.2 实现临期预警功能
+- [x] 13.5.3 实现临期促销功能
 
 ## Phase 14: 测试与优化
 
