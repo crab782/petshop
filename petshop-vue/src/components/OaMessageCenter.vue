@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Bell, Document, Calendar, Check, Delete, Refresh } from '@element-plus/icons-vue'
-import { getReminderList, getUnreadCount, markAsRead, clearReadReminders } from '@/api/merchant/oa/reminder'
+import { getReminderList, getUnreadCount, markAsRead, clearReadReminders, deleteReminder } from '@/api/merchant/oa/reminder'
 import { ElMessage } from 'element-plus'
 
 interface Reminder {
@@ -27,6 +27,7 @@ const unreadCount = ref(0)
 const loading = ref(false)
 const activeTab = ref('all')
 const pollTimer = ref<number | null>(null)
+const lastReminderId = ref<number | null>(null)
 
 const typeMap = {
   approval: { label: '审批', icon: Check, color: '#409EFF' },
@@ -57,11 +58,32 @@ const unreadCountByType = computed(() => {
   return count
 })
 
-const loadReminders = async () => {
+const loadReminders = async (showNotification = false) => {
   loading.value = true
   try {
     const result = await getReminderList({ limit: 10 })
-    reminders.value = result.data || []
+    const newReminders = result.data || []
+    
+    // 检测新消息并发送通知
+    if (showNotification && newReminders.length > 0) {
+      const firstReminder = newReminders[0]
+      if (lastReminderId.value === null || firstReminder.id !== lastReminderId.value) {
+        // 有新消息
+        const typeInfo = typeMap[firstReminder.type as keyof typeof typeMap]
+        ElNotification({
+          title: '新消息提醒',
+          message: `${typeInfo?.label || '消息'}: ${firstReminder.title}`,
+          type: 'info',
+          duration: 4000,
+          position: 'bottom-right',
+          offset: 20,
+          icon: typeInfo?.icon || Bell
+        })
+        lastReminderId.value = firstReminder.id
+      }
+    }
+    
+    reminders.value = newReminders
   } catch (error) {
     console.error('加载消息失败:', error)
   } finally {
@@ -103,6 +125,28 @@ const handleClearRead = async () => {
   }
 }
 
+const handleDelete = async (id: number) => {
+  try {
+    await deleteReminder(id)
+    reminders.value = reminders.value.filter(r => r.id !== id)
+    await loadUnreadCount()
+    ElMessage.success('删除成功')
+  } catch (error) {
+    ElMessage.error('删除失败')
+  }
+}
+
+const handleMarkAllAsRead = async () => {
+  try {
+    // 这里可以添加批量标记 API
+    reminders.value.forEach(r => r.isRead = true)
+    await loadUnreadCount()
+    ElMessage.success('全部标记为已读')
+  } catch (error) {
+    ElMessage.error('操作失败')
+  }
+}
+
 const handleRefresh = () => {
   loadReminders()
   loadUnreadCount()
@@ -125,8 +169,13 @@ const formatTime = (dateString: string) => {
 }
 
 const startPolling = () => {
+  // 初始加载时记录第一条消息 ID
+  if (reminders.value.length > 0) {
+    lastReminderId.value = reminders.value[0].id
+  }
+  
   pollTimer.value = window.setInterval(() => {
-    loadReminders()
+    loadReminders(true) // 轮询时显示通知
     loadUnreadCount()
   }, 30000)
 }
@@ -160,8 +209,9 @@ onUnmounted(() => {
       <div class="drawer-header">
         <h2>消息中心</h2>
         <div class="header-actions">
-          <el-button :icon="Refresh" circle size="small" @click="handleRefresh" />
-          <el-button :icon="Delete" circle size="small" @click="handleClearRead" />
+          <el-button :icon="Check" circle size="small" @click="handleMarkAllAsRead" title="全部标记已读" />
+          <el-button :icon="Refresh" circle size="small" @click="handleRefresh" title="刷新" />
+          <el-button :icon="Delete" circle size="small" @click="handleClearRead" title="清除已读" />
         </div>
       </div>
     </template>
@@ -221,15 +271,25 @@ onUnmounted(() => {
               <p class="message-text">{{ message.content }}</p>
               <div class="message-footer">
                 <span class="message-time">{{ formatTime(message.createdAt) }}</span>
-                <el-button
-                  v-if="!message.isRead"
-                  type="primary"
-                  link
-                  size="small"
-                  @click="handleMarkAsRead(message.id)"
-                >
-                  标记已读
-                </el-button>
+                <div class="message-actions">
+                  <el-button
+                    v-if="!message.isRead"
+                    type="primary"
+                    link
+                    size="small"
+                    @click.stop="handleMarkAsRead(message.id)"
+                  >
+                    标记已读
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    link
+                    size="small"
+                    @click.stop="handleDelete(message.id)"
+                  >
+                    删除
+                  </el-button>
+                </div>
               </div>
             </div>
           </div>
@@ -343,6 +403,12 @@ onUnmounted(() => {
 .message-footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.message-actions {
+  display: flex;
+  gap: 8px;
   align-items: center;
 }
 

@@ -34,7 +34,16 @@ import {
   Monitor,
   Operation,
   QualityControl,
-  OfficeBuilding
+  OfficeBuilding,
+  Warehouse,
+  Box,
+  Van,
+  IceTea,
+  Files,
+  Coin,
+  Wallet,
+  RefreshLeft,
+  Warning
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -137,6 +146,77 @@ const menuItems = [
           { key: '/pms/quality/exception', icon: Warning, label: '质量异常' },
           { key: '/pms/quality/standard-optimize', icon: TrendCharts, label: '标准优化' },
           { key: '/pms/quality/training', icon: User, label: '培训管理' }
+        ]
+      }
+    ]
+  },
+  // ERP 管理菜单
+  {
+    key: 'erp',
+    icon: Warehouse,
+    label: 'ERP 管理',
+    children: [
+      // 店铺管理
+      {
+        key: 'erp-shop',
+        icon: Shop,
+        label: '店铺管理',
+        children: [
+          { key: '/admin/erp/shop/audit', icon: Checked, label: '店铺审核' },
+          { key: '/admin/erp/shop/qualification', icon: Document, label: '店铺资质' },
+          { key: '/admin/erp/shop/level', icon: Medal, label: '店铺等级' },
+          { key: '/admin/erp/shop/violation', icon: Warning, label: '店铺违规' },
+          { key: '/admin/erp/shop/closure', icon: SwitchButton, label: '店铺关闭' }
+        ]
+      },
+      // 商品管控
+      {
+        key: 'erp-product',
+        icon: Goods,
+        label: '商品管控',
+        children: [
+          { key: '/admin/erp/product/audit', icon: Checked, label: '商品审核' },
+          { key: '/admin/erp/product/category', icon: List, label: '商品分类' },
+          { key: '/admin/erp/product/quality', icon: QualityControl, label: '商品质量' },
+          { key: '/admin/erp/product/price', icon: Money, label: '商品价格' }
+        ]
+      },
+      // 供应链管理
+      {
+        key: 'erp-supply',
+        icon: Van,
+        label: '供应链管理',
+        children: [
+          { key: '/admin/erp/supplier', icon: Teamwork, label: '供应商管理' },
+          { key: '/admin/erp/purchase', icon: Box, label: '采购管理' },
+          { key: '/admin/erp/logistics', icon: Van, label: '物流管理' },
+          { key: '/admin/erp/cold-chain', icon: IceTea, label: '冷链监控' }
+        ]
+      },
+      // 财务管理
+      {
+        key: 'erp-finance',
+        icon: Money,
+        label: '财务管理',
+        children: [
+          { key: '/admin/erp/finance/revenue', icon: TrendCharts, label: '平台营收' },
+          { key: '/admin/erp/finance/commission', icon: Coin, label: '佣金结算' },
+          { key: '/admin/erp/finance/deposit', icon: Wallet, label: '保证金' },
+          { key: '/admin/erp/finance/refund', icon: RefreshLeft, label: '退款管理' },
+          { key: '/admin/erp/finance/statement', icon: Files, label: '财务报表' }
+        ]
+      },
+      // 库存管理
+      {
+        key: 'erp-inventory',
+        icon: Warehouse,
+        label: '库存管理',
+        children: [
+          { key: '/admin/erp/inventory/summary', icon: DataBoard, label: '库存汇总' },
+          { key: '/admin/erp/inventory/warning', icon: Warning, label: '库存预警' },
+          { key: '/admin/erp/inventory/transfer', icon: RefreshLeft, label: '库存调拨' },
+          { key: '/admin/erp/inventory/slow-moving', icon: Box, label: '滞销品' },
+          { key: '/admin/erp/inventory/expiring', icon: Timer, label: '临期商品' }
         ]
       }
     ]

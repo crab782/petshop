@@ -36,30 +36,91 @@ const menuItems = [
   { key: '/merchant/stats/appointments', icon: DataLine, label: '预约统计' },
   { key: '/merchant/stats/revenue', icon: TrendCharts, label: '营收统计' },
   { 
-    key: '/merchant/pms-analysis', 
+    key: '/merchant/pms/analysis', 
     icon: DataAnalysis, 
     label: 'PMS 数据分析',
     children: [
-      { key: '/merchant/pms-analysis', label: '数据分析概览' },
-      { key: '/merchant/pms-analysis/service-volume', label: '服务量分析' },
-      { key: '/merchant/pms-analysis/revenue', label: '营收分析' },
-      { key: '/merchant/pms-analysis/satisfaction', label: '满意度分析' },
-      { key: '/merchant/pms-analysis/performance', label: '技师绩效' },
-      { key: '/merchant/pms-analysis/popularity', label: '项目热度' }
+      { key: '/merchant/pms/analysis', label: '数据分析概览' },
+      { key: '/merchant/pms/analysis/service-volume', label: '服务量分析' },
+      { key: '/merchant/pms/analysis/revenue', label: '营收分析' },
+      { key: '/merchant/pms/analysis/satisfaction', label: '满意度分析' },
+      { key: '/merchant/pms/analysis/performance', label: '技师绩效' },
+      { key: '/merchant/pms/analysis/popularity', label: '项目热度' }
+    ]
+  },
+  { 
+    key: '/merchant/pms', 
+    icon: Menu, 
+    label: 'PMS 服务管理',
+    children: [
+      { 
+        key: '/merchant/pms/service-items', 
+        label: '服务项目管理',
+        icon: Grid,
+        children: [
+          { key: '/merchant/pms/service-items', label: '服务项目列表' },
+          { key: '/merchant/pms/service-items/edit', label: '编辑服务项目' },
+          { key: '/merchant/pms/service-process', label: '服务流程管理' },
+          { key: '/merchant/pms/service-standard', label: '服务标准管理' },
+          { key: '/merchant/pms/service-package', label: '服务套餐管理' }
+        ]
+      },
+      { 
+        key: '/merchant/pms/appointments', 
+        label: '预约管理',
+        icon: Calendar,
+        children: [
+          { key: '/merchant/pms/appointments', label: '预约列表' },
+          { key: '/merchant/pms/appointments/calendar', label: '预约日历' },
+          { key: '/merchant/pms/appointments/edit', label: '预约编辑' },
+          { key: '/merchant/pms/appointments/queue', label: '预约排队' },
+          { key: '/merchant/pms/appointments/allocation', label: '预约分配' }
+        ]
+      },
+      { 
+        key: '/merchant/pms/service-records', 
+        label: '服务过程管理',
+        icon: Timer,
+        children: [
+          { key: '/merchant/pms/service-records', label: '服务记录列表' },
+          { key: '/merchant/pms/service-records/detail', label: '服务记录详情' },
+          { key: '/merchant/pms/service-feedback', label: '服务反馈' },
+          { key: '/merchant/pms/service-quality', label: '质量监控' },
+          { key: '/merchant/pms/service-exceptions', label: '服务异常' }
+        ]
+      },
+      { 
+        key: '/merchant/pms/technicians', 
+        label: '技师管理',
+        icon: User,
+        children: [
+          { key: '/merchant/pms/technicians', label: '技师列表' },
+          { key: '/merchant/pms/technicians/edit', label: '技师编辑' },
+          { key: '/merchant/pms/technicians/schedule', label: '排班管理' },
+          { key: '/merchant/pms/technicians/leave', label: '请假管理' },
+          { key: '/merchant/pms/technicians/assessment', label: '考核管理' },
+          { key: '/merchant/pms/technicians/commission', label: '佣金管理' }
+        ]
+      }
     ]
   }
 ]
 
 // CRM 管理子菜单
 const crmMenuItems = [
-  { key: '/merchant/crm', icon: User, label: 'CRM 客户管理' },
-  { key: '/merchant/crm/dashboard', label: 'CRM 数据看板', icon: DataAnalysis },
+  { 
+    key: '/merchant/crm/dashboard', 
+    label: 'CRM 数据看板', 
+    icon: DataAnalysis 
+  },
   { 
     key: '/merchant/crm/customers', 
     label: '客户管理', 
     icon: User,
     children: [
       { key: '/merchant/crm/customers', label: '客户列表' },
+      { key: '/merchant/crm/customers/detail', label: '客户详情' },
+      { key: '/merchant/crm/customers/edit', label: '客户编辑' },
       { key: '/merchant/crm/tags', label: '标签管理' },
       { key: '/merchant/crm/followups', label: '跟进记录' }
     ]
@@ -70,9 +131,10 @@ const crmMenuItems = [
     icon: Wallet,
     children: [
       { key: '/merchant/crm/members', label: '会员列表' },
+      { key: '/merchant/crm/members/detail', label: '会员详情' },
+      { key: '/merchant/crm/members/expiring', label: '即将过期' },
       { key: '/merchant/crm/levels', label: '会员等级' },
-      { key: '/merchant/crm/points', label: '积分管理' },
-      { key: '/merchant/crm/members/expiring', label: '即将过期' }
+      { key: '/merchant/crm/points', label: '积分管理' }
     ]
   },
   { 
@@ -81,7 +143,9 @@ const crmMenuItems = [
     icon: Ticket,
     children: [
       { key: '/merchant/crm/marketing/campaigns', label: '营销活动' },
-      { key: '/merchant/crm/marketing/coupons', label: '优惠券' },
+      { key: '/merchant/crm/marketing/campaigns/edit', label: '编辑活动' },
+      { key: '/merchant/crm/marketing/coupons', label: '优惠券管理' },
+      { key: '/merchant/crm/marketing/coupons/edit', label: '编辑优惠券' },
       { key: '/merchant/crm/marketing/stats', label: '营销统计' }
     ]
   },
@@ -91,6 +155,7 @@ const crmMenuItems = [
     icon: Service,
     children: [
       { key: '/merchant/crm/service/requests', label: '服务请求' },
+      { key: '/merchant/crm/service/requests/:id', label: '服务请求详情' },
       { key: '/merchant/crm/service/satisfaction', label: '满意度调查' },
       { key: '/merchant/crm/service/complaints', label: '投诉处理' }
     ]
@@ -277,12 +342,25 @@ onUnmounted(() => {
                 <span>客户管理</span>
               </template>
               <el-menu-item
-                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/customers')?.children"
-                :key="subItem.key"
-                :index="subItem.key"
+                key="/merchant/crm/customers"
+                :index="'/merchant/crm/customers'"
               >
                 <el-icon><Document /></el-icon>
-                <template #title>{{ subItem.label }}</template>
+                <template #title>客户列表</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/tags"
+                :index="'/merchant/crm/tags'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>标签管理</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/followups"
+                :index="'/merchant/crm/followups'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>跟进记录</template>
               </el-menu-item>
             </el-sub-menu>
             
@@ -293,12 +371,32 @@ onUnmounted(() => {
                 <span>会员管理</span>
               </template>
               <el-menu-item
-                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/members')?.children"
-                :key="subItem.key"
-                :index="subItem.key"
+                key="/merchant/crm/members"
+                :index="'/merchant/crm/members'"
               >
                 <el-icon><Document /></el-icon>
-                <template #title>{{ subItem.label }}</template>
+                <template #title>会员列表</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/members/expiring"
+                :index="'/merchant/crm/members/expiring'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>即将过期</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/levels"
+                :index="'/merchant/crm/levels'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>会员等级</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/points"
+                :index="'/merchant/crm/points'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>积分管理</template>
               </el-menu-item>
             </el-sub-menu>
             
@@ -309,12 +407,25 @@ onUnmounted(() => {
                 <span>营销管理</span>
               </template>
               <el-menu-item
-                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/marketing')?.children"
-                :key="subItem.key"
-                :index="subItem.key"
+                key="/merchant/crm/marketing/campaigns"
+                :index="'/merchant/crm/marketing/campaigns'"
               >
                 <el-icon><Document /></el-icon>
-                <template #title>{{ subItem.label }}</template>
+                <template #title>营销活动</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/marketing/coupons"
+                :index="'/merchant/crm/marketing/coupons'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>优惠券管理</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/marketing/stats"
+                :index="'/merchant/crm/marketing/stats'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>营销统计</template>
               </el-menu-item>
             </el-sub-menu>
             
@@ -325,12 +436,25 @@ onUnmounted(() => {
                 <span>客户服务</span>
               </template>
               <el-menu-item
-                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/service')?.children"
-                :key="subItem.key"
-                :index="subItem.key"
+                key="/merchant/crm/service/requests"
+                :index="'/merchant/crm/service/requests'"
               >
                 <el-icon><Document /></el-icon>
-                <template #title>{{ subItem.label }}</template>
+                <template #title>服务请求</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/service/satisfaction"
+                :index="'/merchant/crm/service/satisfaction'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>满意度调查</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/service/complaints"
+                :index="'/merchant/crm/service/complaints'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>投诉处理</template>
               </el-menu-item>
             </el-sub-menu>
             
@@ -341,12 +465,25 @@ onUnmounted(() => {
                 <span>复购管理</span>
               </template>
               <el-menu-item
-                v-for="subItem in crmMenuItems.find(m => m.key === '/merchant/crm/repurchase')?.children"
-                :key="subItem.key"
-                :index="subItem.key"
+                key="/merchant/crm/repurchase/analysis"
+                :index="'/merchant/crm/repurchase/analysis'"
               >
                 <el-icon><Document /></el-icon>
-                <template #title>{{ subItem.label }}</template>
+                <template #title>复购分析</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/repurchase/reminder"
+                :index="'/merchant/crm/repurchase/reminder'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>复购提醒</template>
+              </el-menu-item>
+              <el-menu-item
+                key="/merchant/crm/repurchase/recommendation"
+                :index="'/merchant/crm/repurchase/recommendation'"
+              >
+                <el-icon><Document /></el-icon>
+                <template #title>推荐管理</template>
               </el-menu-item>
             </el-sub-menu>
           </el-sub-menu>
@@ -366,6 +503,94 @@ onUnmounted(() => {
               <template #title>{{ item.label }}</template>
             </el-menu-item>
           </el-sub-menu>
+          
+          <!-- PMS 服务管理 -->
+            <el-sub-menu index="/merchant/pms-main">
+              <template #title>
+                <el-icon><Menu /></el-icon>
+                <span>PMS 服务管理</span>
+              </template>
+              
+              <!-- 服务项目管理 -->
+              <el-sub-menu index="/merchant/pms/service-items-parent">
+                <template #title>
+                  <el-icon><Grid /></el-icon>
+                  <span>服务项目管理</span>
+                </template>
+                <el-menu-item
+                  v-for="subItem in menuItems.find(m => m.key === '/merchant/pms/service-items')?.children"
+                  :key="subItem.key"
+                  :index="subItem.key"
+                >
+                  <el-icon><Document /></el-icon>
+                  <template #title>{{ subItem.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+              
+              <!-- 预约管理 -->
+              <el-sub-menu index="/merchant/pms/appointments-parent">
+                <template #title>
+                  <el-icon><Calendar /></el-icon>
+                  <span>预约管理</span>
+                </template>
+                <el-menu-item
+                  v-for="subItem in menuItems.find(m => m.key === '/merchant/pms/appointments')?.children"
+                  :key="subItem.key"
+                  :index="subItem.key"
+                >
+                  <el-icon><Document /></el-icon>
+                  <template #title>{{ subItem.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+              
+              <!-- 服务过程管理 -->
+              <el-sub-menu index="/merchant/pms/service-records-parent">
+                <template #title>
+                  <el-icon><Timer /></el-icon>
+                  <span>服务过程管理</span>
+                </template>
+                <el-menu-item
+                  v-for="subItem in menuItems.find(m => m.key === '/merchant/pms/service-records')?.children"
+                  :key="subItem.key"
+                  :index="subItem.key"
+                >
+                  <el-icon><Document /></el-icon>
+                  <template #title>{{ subItem.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+              
+              <!-- 技师管理 -->
+              <el-sub-menu index="/merchant/pms/technicians-parent">
+                <template #title>
+                  <el-icon><User /></el-icon>
+                  <span>技师管理</span>
+                </template>
+                <el-menu-item
+                  v-for="subItem in menuItems.find(m => m.key === '/merchant/pms/technicians')?.children"
+                  :key="subItem.key"
+                  :index="subItem.key"
+                >
+                  <el-icon><Document /></el-icon>
+                  <template #title>{{ subItem.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+              
+              <!-- 数据分析 -->
+              <el-sub-menu index="/merchant/pms/analysis-parent">
+                <template #title>
+                  <el-icon><DataAnalysis /></el-icon>
+                  <span>数据分析</span>
+                </template>
+                <el-menu-item
+                  v-for="subItem in menuItems.find(m => m.key === '/merchant/pms/analysis')?.children"
+                  :key="subItem.key"
+                  :index="subItem.key"
+                >
+                  <el-icon><Document /></el-icon>
+                  <template #title>{{ subItem.label }}</template>
+                </el-menu-item>
+              </el-sub-menu>
+            </el-sub-menu>
         </el-menu>
       </el-aside>
 

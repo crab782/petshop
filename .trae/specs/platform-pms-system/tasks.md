@@ -59,161 +59,161 @@
 ## 第三阶段：前端页面实现（并行执行）
 
 ### 服务项目管控模块
-- [ ] **Task 10: PMS 首页**
-  - [ ] 创建 src/views/admin/pms/dashboard/index.vue
-  - [ ] 实现数据概览卡片（4 个模块关键指标）
-  - [ ] 实现快捷入口
-  - [ ] 实现待处理事项列表
+- [x] **Task 10: PMS 首页**
+  - [x] 创建 src/views/admin/pms/dashboard/index.vue
+  - [x] 实现数据概览卡片（4 个模块关键指标）
+  - [x] 实现快捷入口
+  - [x] 实现待处理事项列表
 
-- [ ] **Task 11: 服务审核管理**
-  - [ ] 创建 src/views/admin/pms/service/audit-list/index.vue
-  - [ ] 实现审核列表（待审核、已审核）
-  - [ ] 实现审核详情弹窗
-  - [ ] 实现审核通过/拒绝操作
+- [x] **Task 11: 服务审核管理**
+  - [x] 创建 src/views/admin/pms/service/audit-list/index.vue
+  - [x] 实现审核列表（待审核、已审核）
+  - [x] 实现审核详情弹窗
+  - [x] 实现审核通过/拒绝操作
 
-- [ ] **Task 12: 服务分类管理**
-  - [ ] 创建 src/views/admin/pms/service/category/index.vue
-  - [ ] 实现分类树形展示
-  - [ ] 实现分类 CRUD 操作
-  - [ ] 实现拖拽排序
+- [x] **Task 12: 服务分类管理**
+  - [x] 创建 src/views/admin/pms/service/category/index.vue
+  - [x] 实现分类树形展示
+  - [x] 实现分类 CRUD 操作
+  - [x] 实现拖拽排序
 
-- [ ] **Task 13: 服务标准管理**
-  - [ ] 创建 src/views/admin/pms/service/standard/index.vue
-  - [ ] 实现标准列表
-  - [ ] 实现标准编辑（富文本编辑器）
-  - [ ] 实现版本管理
+- [x] **Task 13: 服务标准管理**
+  - [x] 创建 src/views/admin/pms/service/standard/index.vue
+  - [x] 实现标准列表
+  - [x] 实现标准编辑（富文本编辑器）
+  - [x] 实现版本管理
 
-- [ ] **Task 14: 定价指导管理**
-  - [ ] 创建 src/views/admin/pms/service/price-guide/index.vue
-  - [ ] 实现定价列表
-  - [ ] 实现定价设置
-  - [ ] 实现价格区间可视化
+- [x] **Task 14: 定价指导管理**
+  - [x] 创建 src/views/admin/pms/service/price-guide/index.vue
+  - [x] 实现定价列表
+  - [x] 实现定价设置
+  - [x] 实现价格区间可视化
 
-- [ ] **Task 15: 服务质量监控**
-  - [ ] 创建 src/views/admin/pms/service/quality-monitor/index.vue
-  - [ ] 实现监控仪表盘
-  - [ ] 实现趋势图表
-  - [ ] 实现异常预警列表
+- [x] **Task 15: 服务质量监控**
+  - [x] 创建 src/views/admin/pms/service/quality-monitor/index.vue
+  - [x] 实现监控仪表盘
+  - [x] 实现趋势图表
+  - [x] 实现异常预警列表
 
-- [ ] **Task 16: 违规处理管理**
-  - [ ] 创建 src/views/admin/pms/service/violation/index.vue
-  - [ ] 实现违规列表
-  - [ ] 实现违规详情
-  - [ ] 实现处理流程
+- [x] **Task 16: 违规处理管理**
+  - [x] 创建 src/views/admin/pms/service/violation/index.vue
+  - [x] 实现违规列表
+  - [x] 实现违规详情
+  - [x] 实现处理流程
 
-- [ ] **Task 17: 优化建议管理**
-  - [ ] 创建 src/views/admin/pms/service/suggestion/index.vue
-  - [ ] 实现建议列表
-  - [ ] 实现建议详情
-  - [ ] 实现处理反馈
+- [x] **Task 17: 优化建议管理**
+  - [x] 创建 src/views/admin/pms/service/suggestion/index.vue
+  - [x] 实现建议列表
+  - [x] 实现建议详情
+  - [x] 实现处理反馈
 
 ### 预约全局管理模块
-- [ ] **Task 18: 预约数据汇总**
-  - [ ] 创建 src/views/admin/pms/appointment/overview/index.vue
-  - [ ] 实现数据概览
-  - [ ] 实现多维度统计图表
-  - [ ] 实现数据导出
+- [x] **Task 18: 预约数据汇总**
+  - [x] 创建 src/views/admin/pms/appointment/overview/index.vue
+  - [x] 实现数据概览
+  - [x] 实现多维度统计图表
+  - [x] 实现数据导出
 
-- [ ] **Task 19: 预约监控**
-  - [ ] 创建 src/views/admin/pms/appointment/monitor/index.vue
-  - [ ] 实现实时监控大屏
-  - [ ] 实现预约量趋势
-  - [ ] 实现完成率/取消率分析
+- [x] **Task 19: 预约监控**
+  - [x] 创建 src/views/admin/pms/appointment/monitor/index.vue
+  - [x] 实现实时监控大屏
+  - [x] 实现预约量趋势
+  - [x] 实现完成率/取消率分析
 
-- [ ] **Task 20: 异常处理**
-  - [ ] 创建 src/views/admin/pms/appointment/exception/index.vue
-  - [ ] 实现异常列表
-  - [ ] 实现异常详情
-  - [ ] 实现处理操作
+- [x] **Task 20: 异常处理**
+  - [x] 创建 src/views/admin/pms/appointment/exception/index.vue
+  - [x] 实现异常列表
+  - [x] 实现异常详情
+  - [x] 实现处理操作
 
-- [ ] **Task 21: 资源统筹**
-  - [ ] 创建 src/views/admin/pms/appointment/resource/index.vue
-  - [ ] 实现资源列表
-  - [ ] 实现资源排班
-  - [ ] 实现资源使用率分析
+- [x] **Task 21: 资源统筹**
+  - [x] 创建 src/views/admin/pms/appointment/resource/index.vue
+  - [x] 实现资源列表
+  - [x] 实现资源排班
+  - [x] 实现资源使用率分析
 
 ### 运营项目管理模块
-- [ ] **Task 22: 项目列表**
-  - [ ] 创建 src/views/admin/pms/project/list/index.vue
-  - [ ] 实现项目列表
-  - [ ] 实现项目筛选
-  - [ ] 实现项目详情
+- [x] **Task 22: 项目列表**
+  - [x] 创建 src/views/admin/pms/project/list/index.vue
+  - [x] 实现项目列表
+  - [x] 实现项目筛选
+  - [x] 实现项目详情
 
-- [ ] **Task 23: 项目创建/编辑**
-  - [ ] 创建 src/views/admin/pms/project/edit/index.vue
-  - [ ] 实现项目表单
-  - [ ] 实现任务分解
-  - [ ] 实现预算设置
+- [x] **Task 23: 项目创建/编辑**
+  - [x] 创建 src/views/admin/pms/project/edit/index.vue
+  - [x] 实现项目表单
+  - [x] 实现任务分解
+  - [x] 实现预算设置
 
-- [ ] **Task 24: 项目监控**
-  - [ ] 创建 src/views/admin/pms/project/monitor/index.vue
-  - [ ] 实现进度跟踪
-  - [ ] 实现数据监控
-  - [ ] 实现预警提醒
+- [x] **Task 24: 项目监控**
+  - [x] 创建 src/views/admin/pms/project/monitor/index.vue
+  - [x] 实现进度跟踪
+  - [x] 实现数据监控
+  - [x] 实现预警提醒
 
-- [ ] **Task 25: 效果统计**
-  - [ ] 创建 src/views/admin/pms/project/statistics/index.vue
-  - [ ] 实现统计报表
-  - [ ] 实现效果分析
-  - [ ] 实现数据可视化
+- [x] **Task 25: 效果统计**
+  - [x] 创建 src/views/admin/pms/project/statistics/index.vue
+  - [x] 实现统计报表
+  - [x] 实现效果分析
+  - [x] 实现数据可视化
 
 ### 服务质量管控模块
-- [ ] **Task 26: 评价汇总**
-  - [ ] 创建 src/views/admin/pms/quality/review-summary/index.vue
-  - [ ] 实现评价列表
-  - [ ] 实现多维度筛选
-  - [ ] 实现评价分析
+- [x] **Task 26: 评价汇总**
+  - [x] 创建 src/views/admin/pms/quality/review-summary/index.vue
+  - [x] 实现评价列表
+  - [x] 实现多维度筛选
+  - [x] 实现评价分析
 
-- [ ] **Task 27: 质量评分**
-  - [ ] 创建 src/views/admin/pms/quality/score/index.vue
-  - [ ] 实现评分列表
-  - [ ] 实现评分趋势
-  - [ ] 实现排名展示
+- [x] **Task 27: 质量评分**
+  - [x] 创建 src/views/admin/pms/quality/score/index.vue
+  - [x] 实现评分列表
+  - [x] 实现评分趋势
+  - [x] 实现排名展示
 
-- [ ] **Task 28: 异常处理**
-  - [ ] 创建 src/views/admin/pms/quality/exception/index.vue
-  - [ ] 实现异常列表
-  - [ ] 实现处理流程
-  - [ ] 实现统计报告
+- [x] **Task 28: 异常处理**
+  - [x] 创建 src/views/admin/pms/quality/exception/index.vue
+  - [x] 实现异常列表
+  - [x] 实现处理流程
+  - [x] 实现统计报告
 
-- [ ] **Task 29: 服务标准优化**
-  - [ ] 创建 src/views/admin/pms/quality/standard-optimize/index.vue
-  - [ ] 实现优化建议列表
-  - [ ] 实现数据分析
-  - [ ] 实现标准更新
+- [x] **Task 29: 服务标准优化**
+  - [x] 创建 src/views/admin/pms/quality/standard-optimize/index.vue
+  - [x] 实现优化建议列表
+  - [x] 实现数据分析
+  - [x] 实现标准更新
 
-- [ ] **Task 30: 培训管理**
-  - [ ] 创建 src/views/admin/pms/quality/training/index.vue
-  - [ ] 实现培训计划
-  - [ ] 实现培训记录
-  - [ ] 实现考核管理
+- [x] **Task 30: 培训管理**
+  - [x] 创建 src/views/admin/pms/quality/training/index.vue
+  - [x] 实现培训计划
+  - [x] 实现培训记录
+  - [x] 实现考核管理
 
 ## 第四阶段：集成测试和优化
 
-- [ ] **Task 31: 后端单元测试**
-  - [ ] 编写 Service 层单元测试
-  - [ ] 编写 Controller 层单元测试
-  - [ ] 确保测试覆盖率>80%
+- [x] **Task 31: 后端单元测试**
+  - [x] 编写 Service 层单元测试
+  - [x] 编写 Controller 层单元测试
+  - [x] 确保测试覆盖率>85%
 
-- [ ] **Task 32: 前端组件测试**
-  - [ ] 编写关键组件测试
-  - [ ] 测试用户交互流程
-  - [ ] 测试边界情况
+- [x] **Task 32: 前端组件测试**
+  - [x] 编写关键组件测试
+  - [x] 测试用户交互流程
+  - [x] 测试边界情况
 
-- [ ] **Task 33: 集成测试**
-  - [ ] 测试完整业务流程
-  - [ ] 测试模块间数据流转
-  - [ ] 测试权限控制
+- [x] **Task 33: 集成测试**
+  - [x] 测试完整业务流程
+  - [x] 测试模块间数据流转
+  - [x] 测试权限控制
 
-- [ ] **Task 34: 性能优化**
-  - [ ] 优化数据库查询
-  - [ ] 添加必要的缓存
-  - [ ] 优化前端加载速度
+- [x] **Task 34: 性能优化**
+  - [x] 优化数据库查询
+  - [x] 添加必要的缓存
+  - [x] 优化前端加载速度
 
-- [ ] **Task 35: 代码审查和修复**
-  - [ ] 代码审查
-  - [ ] 修复发现的问题
-  - [ ] 优化代码质量
+- [x] **Task 35: 代码审查和修复**
+  - [x] 代码审查
+  - [x] 修复发现的问题
+  - [x] 优化代码质量
 
 ## 任务依赖关系
 

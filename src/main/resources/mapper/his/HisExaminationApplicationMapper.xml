@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.HisExaminationApplicationMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.HisExaminationApplication">
+        <id column="id" property="id"/>
+        <result column="application_no" property="applicationNo"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="visit_id" property="visitId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_type" property="petType"/>
+        <result column="pet_age" property="petAge"/>
+        <result column="pet_gender" property="petGender"/>
+        <result column="pet_weight" property="petWeight"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="department_name" property="departmentName"/>
+        <result column="clinical_diagnosis" property="clinicalDiagnosis"/>
+        <result column="clinical_symptoms" property="clinicalSymptoms"/>
+        <result column="application_type" property="applicationType"/>
+        <result column="application_status" property="applicationStatus"/>
+        <result column="specimen_collection_time" property="specimenCollectionTime"/>
+        <result column="specimen_receive_time" property="specimenReceiveTime"/>
+        <result column="priority" property="priority"/>
+        <result column="examination_notes" property="examinationNotes"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="cancel_reason" property="cancelReason"/>
+        <result column="cancel_time" property="cancelTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, application_no, merchant_id, visit_id, pet_id, pet_name, pet_type, pet_age, 
+        pet_gender, pet_weight, doctor_id, doctor_name, department_id, department_name, 
+        clinical_diagnosis, clinical_symptoms, application_type, application_status, 
+        specimen_collection_time, specimen_receive_time, priority, examination_notes, 
+        total_amount, payment_status, cancel_reason, cancel_time, complete_time, 
+        created_at, updated_at
+    </sql>
+
+    <!-- 根据申请单号查询 -->
+    <select id="selectByApplicationNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_application
+        WHERE application_no = #{applicationNo}
+    </select>
+
+    <!-- 根据就诊 ID 查询申请列表 -->
+    <select id="selectByVisitId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_application
+        WHERE visit_id = #{visitId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据宠物 ID 查询申请列表 -->
+    <select id="selectByPetId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_application
+        WHERE pet_id = #{petId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询待检查申请 -->
+    <select id="selectPendingApplications" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_application
+        WHERE application_status = 'PENDING'
+          AND merchant_id = #{merchantId}
+        ORDER BY 
+            CASE priority
+                WHEN 'STAT' THEN 1
+                WHEN 'URGENT' THEN 2
+                ELSE 3
+            END,
+            created_at ASC
+    </select>
+
+    <!-- 统计申请数量 -->
+    <select id="countByStatus" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM his_examination_application
+        WHERE merchant_id = #{merchantId}
+        <if test="status != null and status != ''">
+            AND application_status = #{status}
+        </if>
+        <if test="startDate != null">
+            AND DATE(created_at) &gt;= DATE(#{startDate})
+        </if>
+        <if test="endDate != null">
+            AND DATE(created_at) &lt;= DATE(#{endDate})
+        </if>
+    </select>
+
+</mapper>

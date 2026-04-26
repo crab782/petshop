@@ -353,4 +353,148 @@ public class HisTreatmentController {
         
         return ResponseEntity.ok(response);
     }
+
+    // ==================== 诊疗管理模块新增 API 接口 ====================
+
+    @PostMapping("/his/treatment-plans")
+    @Operation(summary = "创建治疗方案（包含治疗记录）", description = "创建治疗方案并同时创建治疗记录和费用明细")
+    public ResponseEntity<Map<String, Object>> createTreatmentPlanWithRecords(
+            @RequestBody HisTreatmentPlanRequest request,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        HisTreatmentPlanResponse response = treatmentService.createTreatmentPlanWithRecords(
+            request, 
+            userDetails.getUserId()
+        );
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "创建成功");
+        result.put("data", response);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @PutMapping("/his/treatment-plans/{id}")
+    @Operation(summary = "更新治疗方案（包含治疗记录）", description = "更新治疗方案并同时更新治疗记录")
+    public ResponseEntity<Map<String, Object>> updateTreatmentPlanWithRecords(
+            @PathVariable Long id,
+            @RequestBody HisTreatmentPlanRequest request,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        HisTreatmentPlanResponse response = treatmentService.updateTreatmentPlanWithRecords(
+            id, 
+            request, 
+            userDetails.getUserId()
+        );
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "更新成功");
+        result.put("data", response);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/his/treatment-plans/{id}")
+    @Operation(summary = "获取治疗方案详情", description = "获取治疗方案的详细信息，包括治疗记录和费用汇总")
+    public ResponseEntity<Map<String, Object>> getTreatmentPlanDetail(
+            @PathVariable Long id) {
+        
+        HisTreatmentPlanResponse response = treatmentService.getTreatmentPlanDetail(id);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "查询成功");
+        result.put("data", response);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/his/treatment-plans")
+    @Operation(summary = "检索治疗方案列表", description = "根据条件检索治疗方案列表")
+    public ResponseEntity<Map<String, Object>> searchTreatmentPlans(
+            @RequestParam(required = false) Long medicalRecordId,
+            @RequestParam(required = false) String executionStatus,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        List<HisTreatmentPlanResponse> responses = treatmentService.searchTreatmentPlans(
+            medicalRecordId, 
+            executionStatus, 
+            userDetails.getMerchantId()
+        );
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "查询成功");
+        result.put("data", responses);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/his/medical-fees/calculate")
+    @Operation(summary = "计算诊疗费用", description = "根据费用项目计算诊疗费用，支持折扣和医保报销计算")
+    public ResponseEntity<Map<String, Object>> calculateTreatmentFees(
+            @RequestBody HisTreatmentFeeCalculateRequest request) {
+        
+        HisTreatmentFeeCalculateResponse response = treatmentService.calculateTreatmentFees(request);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "计算成功");
+        result.put("data", response);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @PutMapping("/his/treatment-records/{id}/status")
+    @Operation(summary = "更新治疗记录状态", description = "更新治疗记录的执行状态，支持状态流转验证")
+    public ResponseEntity<Map<String, Object>> updateTreatmentRecordStatus(
+            @PathVariable Long id,
+            @RequestBody HisTreatmentRecordStatusUpdateRequest request,
+            @AuthenticationPrincipal MerchantUserDetails userDetails) {
+        
+        HisTreatmentRecord record = treatmentService.updateTreatmentRecordStatus(
+            id, 
+            request, 
+            userDetails.getUserId()
+        );
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "更新成功");
+        result.put("data", record);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/his/treatment-records/plan/{planId}")
+    @Operation(summary = "获取治疗记录列表", description = "根据治疗方案 ID 获取治疗记录列表")
+    public ResponseEntity<Map<String, Object>> getTreatmentRecordsByPlanId(
+            @PathVariable Long planId) {
+        
+        List<HisTreatmentRecord> records = treatmentService.getTreatmentRecordsByPlanId(planId);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "查询成功");
+        result.put("data", records);
+        
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/his/fee-summary/{medicalRecordId}")
+    @Operation(summary = "获取费用汇总信息", description = "获取病历的费用汇总信息，包括总金额、已支付、未支付等")
+    public ResponseEntity<Map<String, Object>> getFeeSummary(
+            @PathVariable Long medicalRecordId) {
+        
+        Map<String, Object> summary = treatmentService.getFeeSummary(medicalRecordId);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("code", 200);
+        result.put("message", "查询成功");
+        result.put("data", summary);
+        
+        return ResponseEntity.ok(result);
+    }
 }

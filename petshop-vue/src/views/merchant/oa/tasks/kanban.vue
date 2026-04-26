@@ -98,6 +98,10 @@ onMounted(() => {
             返回
           </el-button>
           <h2>任务看板</h2>
+          <div class="header-stats">
+            <el-tag type="info">总计：{{ stats.total }}</el-tag>
+            <el-tag type="danger" style="margin-left: 8px">超期：{{ stats.overdue }}</el-tag>
+          </div>
           <el-button type="primary" :icon="Plus" @click="$router.push('/merchant/oa/tasks/create')">
             创建任务
           </el-button>
@@ -116,18 +120,25 @@ onMounted(() => {
               v-for="task in todoTasks"
               :key="task.id"
               class="task-card"
+              :class="{ 'urgent': isUrgent(task.dueDate), 'overdue': isOverdue(task.dueDate, task.status) }"
               draggable="true"
               @dragstart="handleDragStart($event, task)"
               @click="viewDetail(task)"
             >
-              <div class="task-title">{{ task.title }}</div>
+              <div class="task-header">
+                <div class="task-title">{{ task.title }}</div>
+                <el-icon v-if="isOverdue(task.dueDate, task.status)" color="#F56C6C" class="warning-icon"><Warning /></el-icon>
+                <el-icon v-else-if="isUrgent(task.dueDate)" color="#E6A23C" class="warning-icon"><Warning /></el-icon>
+              </div>
               <div class="task-meta">
                 <el-tag :type="getPriorityType(task.priority)" size="small">
-                  {{ task.priority }}
+                  {{ getPriorityType(task.priority) === 'danger' ? '紧急' : getPriorityType(task.priority) === 'warning' ? '高' : getPriorityType(task.priority) === 'info' ? '低' : '中' }}
                 </el-tag>
                 <span class="task-assignee">{{ task.assigneeName }}</span>
               </div>
-              <div class="task-due">截止：{{ formatDate(task.dueDate) }}</div>
+              <div class="task-due" :style="{ color: isOverdue(task.dueDate, task.status) ? '#F56C6C' : isUrgent(task.dueDate) ? '#E6A23C' : '' }">
+                截止：{{ formatDate(task.dueDate) }}
+              </div>
             </div>
           </div>
         </div>
@@ -143,19 +154,26 @@ onMounted(() => {
               v-for="task in inProgressTasks"
               :key="task.id"
               class="task-card"
+              :class="{ 'urgent': isUrgent(task.dueDate), 'overdue': isOverdue(task.dueDate, task.status) }"
               draggable="true"
               @dragstart="handleDragStart($event, task)"
               @click="viewDetail(task)"
             >
-              <div class="task-title">{{ task.title }}</div>
+              <div class="task-header">
+                <div class="task-title">{{ task.title }}</div>
+                <el-icon v-if="isOverdue(task.dueDate, task.status)" color="#F56C6C" class="warning-icon"><Warning /></el-icon>
+                <el-icon v-else-if="isUrgent(task.dueDate)" color="#E6A23C" class="warning-icon"><Warning /></el-icon>
+              </div>
               <div class="task-meta">
                 <el-tag :type="getPriorityType(task.priority)" size="small">
-                  {{ task.priority }}
+                  {{ getPriorityType(task.priority) === 'danger' ? '紧急' : getPriorityType(task.priority) === 'warning' ? '高' : getPriorityType(task.priority) === 'info' ? '低' : '中' }}
                 </el-tag>
                 <span class="task-assignee">{{ task.assigneeName }}</span>
               </div>
-              <el-progress :percentage="task.progress" :stroke-width="8" />
-              <div class="task-due">截止：{{ formatDate(task.dueDate) }}</div>
+              <el-progress :percentage="task.progress" :stroke-width="8" style="margin: 8px 0" />
+              <div class="task-due" :style="{ color: isOverdue(task.dueDate, task.status) ? '#F56C6C' : isUrgent(task.dueDate) ? '#E6A23C' : '' }">
+                截止：{{ formatDate(task.dueDate) }}
+              </div>
             </div>
           </div>
         </div>
@@ -180,7 +198,9 @@ onMounted(() => {
                 <el-tag type="success" size="small">已完成</el-tag>
                 <span class="task-assignee">{{ task.assigneeName }}</span>
               </div>
-              <div class="task-due">完成时间：{{ formatDate(task.completedAt || task.dueDate) }}</div>
+              <div class="task-due">
+                完成：{{ formatDate(task.completedAt || task.dueDate) }}
+              </div>
             </div>
           </div>
         </div>
@@ -191,7 +211,7 @@ onMounted(() => {
 
 <style scoped>
 .task-kanban {
-  padding: 20px;
+  padding: 0;
 }
 
 .card-header {
@@ -205,6 +225,11 @@ onMounted(() => {
   font-size: 20px;
   color: #303133;
   flex: 1;
+}
+
+.header-stats {
+  display: flex;
+  gap: 8px;
 }
 
 .kanban-container {
@@ -251,6 +276,7 @@ onMounted(() => {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: all 0.3s;
+  border-left: 3px solid transparent;
 }
 
 .task-card:hover {
@@ -258,15 +284,37 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
+.task-card.urgent {
+  border-left-color: #E6A23C;
+  background-color: #fdf6ec;
+}
+
+.task-card.overdue {
+  border-left-color: #F56C6C;
+  background-color: #fef0f0;
+}
+
 .task-card.completed {
   opacity: 0.8;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .task-title {
   font-weight: bold;
   color: #303133;
-  margin-bottom: 10px;
   font-size: 14px;
+  flex: 1;
+}
+
+.warning-icon {
+  flex-shrink: 0;
 }
 
 .task-meta {

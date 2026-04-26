@@ -163,13 +163,44 @@ onMounted(() => {
           <el-descriptions-item label="进度">
             <el-progress :percentage="task.progress" :status="task.status === 'completed' ? 'success' : undefined" />
           </el-descriptions-item>
-          <el-descriptions-item label="截止时间">{{ formatDate(task.dueDate) }}</el-descriptions-item>
+          <el-descriptions-item label="截止时间">
+            <span :style="{ color: isOverdue ? '#F56C6C' : isUrgent ? '#E6A23C' : '' }">
+              {{ formatDate(task.dueDate) }}
+            </span>
+            <el-tag v-if="isOverdue" type="danger" size="small" style="margin-left: 8px">已超期</el-tag>
+            <el-tag v-else-if="isUrgent" type="warning" size="small" style="margin-left: 8px">即将超期</el-tag>
+          </el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ formatDate(task.createdAt) }}</el-descriptions-item>
         </el-descriptions>
 
+        <!-- 效率分析 -->
+        <div v-if="efficiencyMetrics" class="section">
+          <h3><el-icon><TrendCharts /></el-icon> 效率分析</h3>
+          <div class="metrics-cards">
+            <el-card shadow="hover" class="metric-card">
+              <div class="metric-label">已进行天数</div>
+              <div class="metric-value">{{ efficiencyMetrics.totalDays }}天</div>
+            </el-card>
+            <el-card shadow="hover" class="metric-card">
+              <div class="metric-label">实际日均进度</div>
+              <div class="metric-value">{{ efficiencyMetrics.progressRate }}%</div>
+            </el-card>
+            <el-card shadow="hover" class="metric-card">
+              <div class="metric-label">预期日均进度</div>
+              <div class="metric-value">{{ efficiencyMetrics.expectedDailyProgress }}%</div>
+            </el-card>
+            <el-card shadow="hover" class="metric-card">
+              <div class="metric-label">剩余天数</div>
+              <div class="metric-value" :style="{ color: remainingDays <= 3 ? '#F56C6C' : '#67C23A' }">
+                {{ remainingDays > 0 ? remainingDays + '天' : '已到期' }}
+              </div>
+            </el-card>
+          </div>
+        </div>
+
         <!-- 进度更新 -->
         <div v-if="task.status !== 'completed' && task.status !== 'cancelled'" class="section">
-          <h3>更新进度</h3>
+          <h3><el-icon><Refresh /></el-icon> 更新进度</h3>
           <div class="progress-control">
             <el-slider v-model="progress" :min="0" :max="100" :step="5" style="flex: 1" />
             <el-button type="primary" :icon="Refresh" :loading="submitting" @click="updateProgress">
@@ -183,7 +214,7 @@ onMounted(() => {
 
         <!-- 任务日志 -->
         <div class="section">
-          <h3>任务日志</h3>
+          <h3><el-icon><Timer /></el-icon> 任务日志</h3>
           <el-timeline>
             <el-timeline-item
               v-for="log in logs"
@@ -209,7 +240,7 @@ onMounted(() => {
 
 <style scoped>
 .task-detail {
-  padding: 20px;
+  padding: 0;
   max-width: 1000px;
   margin: 0 auto;
 }
@@ -239,8 +270,33 @@ onMounted(() => {
   margin-bottom: 15px;
   font-size: 16px;
   color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   border-left: 4px solid #409EFF;
   padding-left: 10px;
+}
+
+.metrics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.metric-card {
+  text-align: center;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
 }
 
 .progress-control {

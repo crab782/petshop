@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.HisExaminationItemMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.HisExaminationItem">
+        <id column="id" property="id"/>
+        <result column="item_code" property="itemCode"/>
+        <result column="item_name" property="itemName"/>
+        <result column="item_type" property="itemType"/>
+        <result column="category" property="category"/>
+        <result column="reference_price" property="referencePrice"/>
+        <result column="unit" property="unit"/>
+        <result column="reference_range" property="referenceRange"/>
+        <result column="specimen_type" property="specimenType"/>
+        <result column="examination_duration" property="examinationDuration"/>
+        <result column="require_fasting" property="requireFasting"/>
+        <result column="description" property="description"/>
+        <result column="result_template" property="resultTemplate"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, item_code, item_name, item_type, category, reference_price, unit, 
+        reference_range, specimen_type, examination_duration, require_fasting, 
+        description, result_template, status, sort, created_at, updated_at
+    </sql>
+
+    <!-- 根据类型查询检查项目 -->
+    <select id="selectByItemType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_item
+        WHERE item_type = #{itemType}
+          AND status = 1
+        ORDER BY sort ASC, item_code ASC
+    </select>
+
+    <!-- 根据分类查询检查项目 -->
+    <select id="selectByCategory" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_item
+        WHERE category = #{category}
+          AND status = 1
+        ORDER BY sort ASC, item_code ASC
+    </select>
+
+    <!-- 搜索检查项目 -->
+    <select id="searchItems" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_item
+        WHERE status = 1
+        <if test="keyword != null and keyword != ''">
+            AND (item_code LIKE CONCAT('%', #{keyword}, '%')
+                 OR item_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="itemType != null and itemType != ''">
+            AND item_type = #{itemType}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        ORDER BY sort ASC, item_code ASC
+    </select>
+
+</mapper>

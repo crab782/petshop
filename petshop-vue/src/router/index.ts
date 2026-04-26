@@ -422,44 +422,6 @@ const router = createRouter({
           meta: { title: '预约管理' },
         },
         {
-          path: 'pms-appointments',
-          name: 'pms-appointments',
-          redirect: '/merchant/pms-appointments',
-          meta: { title: 'PMS 预约管理' },
-          children: [
-            {
-              path: '',
-              name: 'pms-appointments-list',
-              component: () => import('../views/merchant/appointments/index.vue'),
-              meta: { title: '预约列表' },
-            },
-            {
-              path: 'calendar',
-              name: 'pms-appointments-calendar',
-              component: () => import('../views/merchant/appointments/calendar.vue'),
-              meta: { title: '预约日历' },
-            },
-            {
-              path: 'edit/:id?',
-              name: 'pms-appointments-edit',
-              component: () => import('../views/merchant/appointments/edit.vue'),
-              meta: { title: '预约编辑' },
-            },
-            {
-              path: 'queue',
-              name: 'pms-appointments-queue',
-              component: () => import('../views/merchant/appointments/queue.vue'),
-              meta: { title: '排队管理' },
-            },
-            {
-              path: 'allocation',
-              name: 'pms-appointments-allocation',
-              component: () => import('../views/merchant/appointments/allocation.vue'),
-              meta: { title: '预约分配' },
-            },
-          ]
-        },
-        {
           path: 'product-orders',
           name: 'merchant-product-orders',
           component: () => import('../views/merchant/merchant-product-orders/index.vue'),
@@ -502,88 +464,6 @@ const router = createRouter({
           meta: { title: '营收统计' },
         },
         {
-          path: 'pms-analysis',
-          name: 'pms-analysis',
-          redirect: '/merchant/pms-analysis',
-          meta: { title: 'PMS 数据分析' },
-          children: [
-            {
-              path: '',
-              name: 'pms-analysis-overview',
-              component: () => import('../views/merchant/pms-analysis/index.vue'),
-              meta: { title: '数据分析概览' },
-            },
-            {
-              path: 'service-volume',
-              name: 'pms-service-volume',
-              component: () => import('../views/merchant/pms-analysis/service-volume.vue'),
-              meta: { title: '服务量分析' },
-            },
-            {
-              path: 'revenue',
-              name: 'pms-revenue',
-              component: () => import('../views/merchant/pms-analysis/revenue.vue'),
-              meta: { title: '营收分析' },
-            },
-            {
-              path: 'satisfaction',
-              name: 'pms-satisfaction',
-              component: () => import('../views/merchant/pms-analysis/satisfaction.vue'),
-              meta: { title: '满意度分析' },
-            },
-            {
-              path: 'performance',
-              name: 'pms-performance',
-              component: () => import('../views/merchant/pms-analysis/performance.vue'),
-              meta: { title: '技师绩效' },
-            },
-            {
-              path: 'popularity',
-              name: 'pms-popularity',
-              component: () => import('../views/merchant/pms-analysis/popularity.vue'),
-              meta: { title: '项目热度' },
-            },
-          ]
-        },
-        {
-          path: 'pms',
-          name: 'pms',
-          redirect: '/merchant/pms/service-items',
-          meta: { title: 'PMS 服务项目管理' },
-          children: [
-            {
-              path: 'service-items',
-              name: 'pms-service-items',
-              component: () => import('../views/merchant/pms/service-items/index.vue'),
-              meta: { title: '服务项目管理' },
-            },
-            {
-              path: 'service-items/edit',
-              name: 'pms-service-item-edit',
-              component: () => import('../views/merchant/pms/service-items/edit.vue'),
-              meta: { title: '编辑服务项目' },
-            },
-            {
-              path: 'service-process',
-              name: 'pms-service-process',
-              component: () => import('../views/merchant/pms/service-process/index.vue'),
-              meta: { title: '服务流程管理' },
-            },
-            {
-              path: 'service-standard',
-              name: 'pms-service-standard',
-              component: () => import('../views/merchant/pms/service-standard/index.vue'),
-              meta: { title: '服务标准管理' },
-            },
-            {
-              path: 'service-package',
-              name: 'pms-service-package',
-              component: () => import('../views/merchant/pms/service-package/index.vue'),
-              meta: { title: '服务套餐管理' },
-            },
-          ]
-        },
-        {
           path: 'queue',
           name: 'MerchantQueue',
           component: () => import('../views/merchant/queue/index.vue'),
@@ -603,44 +483,8 @@ const router = createRouter({
         },
         // ERP 系统路由
         ...ERPRoutes.children,
-        {
-          path: 'crm',
-          name: 'merchant-crm',
-          redirect: '/merchant/crm/members',
-          meta: { title: 'CRM 会员管理' },
-          children: [
-            {
-              path: 'members',
-              name: 'merchant-crm-members',
-              component: () => import('../views/merchant/crm/members/index.vue'),
-              meta: { title: '会员管理' },
-            },
-            {
-              path: 'members/:id',
-              name: 'merchant-crm-member-detail',
-              component: () => import('../views/merchant/crm/members/detail.vue'),
-              meta: { title: '会员详情' },
-            },
-            {
-              path: 'members/expiring',
-              name: 'merchant-crm-members-expiring',
-              component: () => import('../views/merchant/crm/members/expiring.vue'),
-              meta: { title: '即将过期会员' },
-            },
-            {
-              path: 'levels',
-              name: 'merchant-crm-levels',
-              component: () => import('../views/merchant/crm/levels/index.vue'),
-              meta: { title: '会员等级管理' },
-            },
-            {
-              path: 'points',
-              name: 'merchant-crm-points',
-              component: () => import('../views/merchant/crm/points/index.vue'),
-              meta: { title: '积分管理' },
-            },
-          ],
-        },
+        // CRM 系统路由
+        ...CRMRoutes.children,
         {
           path: 'medical-record',
           name: 'merchant-medical-record',

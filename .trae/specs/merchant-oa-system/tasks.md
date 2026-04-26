@@ -86,7 +86,7 @@
   - `programmatic` TR-3.3: 复杂查询方法正确
 - **Notes**: 使用 MyBatis-Plus，继承 BaseMapper
 
-## [ ] Task 4: 创建后端 Service 层
+## [x] Task 4: 创建后端 Service 层
 - **Priority**: P0
 - **Depends On**: Task 3
 - **Description**:
@@ -177,7 +177,7 @@
   - `programmatic` TR-7.3: 类型定义正确（TypeScript）
 - **Notes**: 使用 Axios，遵循项目 API 调用规范
 
-## [ ] Task 8: 创建流程审批前端页面
+## [x] Task 8: 创建流程审批前端页面
 - **Priority**: P0
 - **Depends On**: Task 6, Task 7
 - **Description**:
@@ -200,7 +200,7 @@
   - `programmatic` TR-8.3: 操作流程正确
 - **Notes**: 使用 Element Plus 组件库
 
-## [ ] Task 9: 创建公文管理前端页面
+## [x] Task 9: 创建公文管理前端页面
 - **Priority**: P0
 - **Depends On**: Task 6, Task 7
 - **Description**:
@@ -223,7 +223,7 @@
   - `programmatic` TR-9.3: 阅读记录准确
 - **Notes**: 使用富文本编辑器（如 WangEditor）
 
-## [ ] Task 10: 创建会议管理前端页面
+## [x] Task 10: 创建会议管理前端页面
 - **Priority**: P0
 - **Depends On**: Task 6, Task 7
 - **Description**:
@@ -246,7 +246,7 @@
   - `programmatic` TR-10.3: 通知发送成功
 - **Notes**: 使用日历组件（如 FullCalendar）
 
-## [ ] Task 11: 创建任务管理前端页面
+## [x] Task 11: 创建任务管理前端页面
 - **Priority**: P0
 - **Depends On**: Task 6, Task 7
 - **Description**:
@@ -337,7 +337,7 @@
   - `programmatic` TR-14.3: 报表导出成功
 - **Notes**: 使用 ECharts 图表库
 
-## [ ] Task 15: 权限和安全性实现
+## [x] Task 15: 权限和安全性实现
 - **Priority**: P0
 - **Depends On**: Task 5
 - **Description**:

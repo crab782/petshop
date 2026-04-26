@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <parent>
+        <groupId>com.petshop</groupId>
+        <artifactId>petshop</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    
+    <artifactId>petshop-crm</artifactId>
+    <name>Petshop CRM Module</name>
+    <description>CRM 模块 - 客户关系管理系统</description>
+    
+    <dependencies>
+        <!-- 依赖主模块的所有依赖 -->
+        <dependency>
+            <groupId>com.petshop</groupId>
+            <artifactId>petshop</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+    </dependencies>
+    
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <includes>
+                        <include>**/com/petshop/entity/crm/**/*.java</include>
+                        <include>**/com/petshop/mapper/crm/**/*.java</include>
+                        <include>**/com/petshop/service/crm/**/*.java</include>
+                        <include>**/com/petshop/controller/admin/crm/**/*.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

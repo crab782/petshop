@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
 @Service
 public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
 
+    private static final Logger logger = LoggerFactory.getLogger(CrmServiceRequestServiceImpl.class);
+
     @Resource
     private CrmServiceRequestMapper crmServiceRequestMapper;
 
@@ -33,6 +35,12 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
 
     @Resource
     private AdminMapper adminMapper;
+
+    @Resource
+    private AppointmentMapper appointmentMapper;
+
+    @Resource
+    private ReviewMapper reviewMapper;
 
     @Override
     public CrmServiceRequest getServiceRequestById(Integer id) {
@@ -540,5 +548,41 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
 
     private String generateRequestNo() {
         return "SR" + System.currentTimeMillis() + new Random().nextInt(1000);
+    }
+
+    @EventListener(condition = "#event.status == 'pending' || #event.status == 'approved'")
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleReviewCreated(Review event) {
+        logger.info("监听到评价创建事件，同步到服务请求模块，评价 ID: {}", event.getId());
+        try {
+            if (event.getRating() != null && event.getRating() <= 2) {
+                CrmServiceRequest serviceRequest = new CrmServiceRequest();
+                serviceRequest.setUserId(event.getUserId());
+                
+                if (event.getAppointmentId() != null) {
+                    Appointment appointment = appointmentMapper.selectById(event.getAppointmentId());
+                    if (appointment != null) {
+                        CrmCustomer customer = crmCustomerMapper.selectByUserId(event.getUserId());
+                        if (customer != null) {
+                            serviceRequest.setCustomerId(customer.getId());
+                        }
+                    }
+                }
+                
+                serviceRequest.setTitle("低分评价跟进：" + event.getId());
+                serviceRequest.setContent("用户对评价 ID: " + event.getId() + " 给出了低分（" + event.getRating() + "分）\n评价内容：" + event.getComment());
+                serviceRequest.setRequestType("complaint");
+                serviceRequest.setPriority(event.getRating() == 1 ? "urgent" : "high");
+                serviceRequest.setStatus("pending");
+                
+                crmServiceRequestMapper.insert(serviceRequest);
+                logger.info("已创建服务请求用于跟进低分评价，服务请求 ID: {}", serviceRequest.getId());
+            } else {
+                logger.info("评价 ID: {} 评分良好，无需创建服务请求", event.getId());
+            }
+        } catch (Exception e) {
+            logger.error("处理评价创建事件失败", e);
+        }
     }
 }

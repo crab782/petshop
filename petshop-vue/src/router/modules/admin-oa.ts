@@ -165,9 +165,18 @@ const OARoutes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'material/detail/:id',
+        name: 'MaterialDetail',
+        component: () => import('@/views/admin/oa/material/detail.vue'),
+        meta: {
+          title: '资料详情',
+          requiresAuth: true
+        }
+      },
+      {
         path: 'material/category',
         name: 'MaterialCategory',
-        component: () => import('@/views/admin/oa/material/category.vue'),
+        component: () => import('@/views/admin/oa/material-category/index.vue'),
         meta: {
           title: '分类管理',
           requiresAuth: true

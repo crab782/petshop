@@ -4,6 +4,7 @@ import com.petshop.dto.his.*;
 import com.petshop.entity.his.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * HIS 诊疗服务接口

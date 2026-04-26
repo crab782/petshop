@@ -8,14 +8,20 @@ import com.petshop.service.OaMeetingService;
 import com.petshop.service.OaMaterialService;
 import com.petshop.service.OaReminderService;
 import com.petshop.service.OaTaskService;
+import com.petshop.util.OaReminderTestUtil;
+import com.petshop.service.OaStatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,19 +37,25 @@ public class MerchantOaController {
     private final OaTaskService taskService;
     private final OaMaterialService materialService;
     private final OaReminderService reminderService;
+    private final OaStatsService statsService;
+    private final OaReminderTestUtil reminderTestUtil;
 
     public MerchantOaController(OaApprovalService approvalService,
                                  OaDocumentService documentService,
                                  OaMeetingService meetingService,
                                  OaTaskService taskService,
                                  OaMaterialService materialService,
-                                 OaReminderService reminderService) {
+                                 OaReminderService reminderService,
+                                 OaStatsService statsService,
+                                 OaReminderTestUtil reminderTestUtil) {
         this.approvalService = approvalService;
         this.documentService = documentService;
         this.meetingService = meetingService;
         this.taskService = taskService;
         this.materialService = materialService;
         this.reminderService = reminderService;
+        this.statsService = statsService;
+        this.reminderTestUtil = reminderTestUtil;
     }
 
     private Integer getCurrentMerchantId() {
@@ -54,17 +66,153 @@ public class MerchantOaController {
         return 1;
     }
 
+    @Operation(summary = "获取 OA 首页统计概览")
+    @GetMapping("/stats/overview")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {
+        Integer merchantId = getCurrentMerchantId();
+        Integer userId = getCurrentUserId();
+        
+        Map<String, Object> stats = statsService.getDashboardOverview(merchantId, userId);
+        return ResponseEntity.ok(ApiResponse.success(stats));
+    }
+
+    @Operation(summary = "获取审批统计")
+    @GetMapping("/stats/approvals")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getApprovalStats(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        Map<String, Object> stats = statsService.getApprovalStats(merchantId, start, end);
+        return ResponseEntity.ok(ApiResponse.success(stats));
+    }
+
+    @Operation(summary = "获取任务统计")
+    @GetMapping("/stats/tasks")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getTaskStats(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        Map<String, Object> stats = statsService.getTaskStats(merchantId, start, end);
+        return ResponseEntity.ok(ApiResponse.success(stats));
+    }
+
+    @Operation(summary = "获取会议统计")
+    @GetMapping("/stats/meetings")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getMeetingStats(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        Map<String, Object> stats = statsService.getMeetingStats(merchantId, start, end);
+        return ResponseEntity.ok(ApiResponse.success(stats));
+    }
+
+    @Operation(summary = "导出审批报表")
+    @GetMapping(value = "/stats/export/approvals", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> exportApprovalReport(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "excel") String type) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        byte[] data = statsService.exportApprovalReport(merchantId, start, end, type);
+        
+        String filename = "审批报表_" + start + "_" + end + "." + (type.equals("csv") ? "csv" : "xlsx");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDispositionFormData("attachment", filename);
+        
+        return ResponseEntity.ok().headers(headers).body(data);
+    }
+
+    @Operation(summary = "导出任务报表")
+    @GetMapping(value = "/stats/export/tasks", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> exportTaskReport(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "excel") String type) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        byte[] data = statsService.exportTaskReport(merchantId, start, end, type);
+        
+        String filename = "任务报表_" + start + "_" + end + "." + (type.equals("csv") ? "csv" : "xlsx");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDispositionFormData("attachment", filename);
+        
+        return ResponseEntity.ok().headers(headers).body(data);
+    }
+
+    @Operation(summary = "导出会议报表")
+    @GetMapping(value = "/stats/export/meetings", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> exportMeetingReport(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "excel") String type) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        byte[] data = statsService.exportMeetingReport(merchantId, start, end, type);
+        
+        String filename = "会议报表_" + start + "_" + end + "." + (type.equals("csv") ? "csv" : "xlsx");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDispositionFormData("attachment", filename);
+        
+        return ResponseEntity.ok().headers(headers).body(data);
+    }
+
+    @Operation(summary = "导出综合报表")
+    @GetMapping(value = "/stats/export/comprehensive", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> exportComprehensiveReport(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "excel") String type) {
+        Integer merchantId = getCurrentMerchantId();
+        
+        LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().minusMonths(1);
+        LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
+        
+        byte[] data = statsService.exportComprehensiveReport(merchantId, start, end, type);
+        
+        String filename = "综合报表_" + start + "_" + end + "." + (type.equals("csv") ? "csv" : "xlsx");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDispositionFormData("attachment", filename);
+        
+        return ResponseEntity.ok().headers(headers).body(data);
+    }
+
     @Operation(summary = "获取仪表盘统计数据")
     @GetMapping("/stats/dashboard")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboard() {
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         Map<String, Object> stats = new HashMap<>();
-        stats.put("pendingApprovals", approvalService.getPendingCount(merchantId, userId));
-        stats.put("myTasks", taskService.getTaskStats(merchantId, userId));
+        stats.put("pendingApprovals", approvalService.getPendingCount(merchantId.intValue(), userId.intValue()));
+        stats.put("myTasks", taskService.getTaskStats(merchantId.intValue(), userId.intValue()));
         stats.put("unreadReminders", reminderService.getUnreadCount(userId));
-        stats.put("myMaterials", materialService.getMaterialCount(merchantId, userId));
+        stats.put("myMaterials", materialService.getMaterialCount(merchantId.intValue(), userId.intValue()));
         
         return ResponseEntity.ok(ApiResponse.success(stats));
     }
@@ -160,8 +308,8 @@ public class MerchantOaController {
     @PostMapping("/documents")
     public ResponseEntity<ApiResponse<Long>> createDocument(
             @RequestBody @Parameter(description = "公文创建请求") OaDocumentRequest request) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         Long documentId = documentService.createDocument(request, merchantId, userId);
         return ResponseEntity.ok(ApiResponse.success(documentId, "创建公文成功"));
@@ -171,8 +319,8 @@ public class MerchantOaController {
     @GetMapping("/documents")
     public ResponseEntity<ApiResponse<List<OaDocumentDTO>>> getDocuments(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaDocumentDTO> documents = documentService.getMyDocuments(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(documents));
@@ -182,7 +330,7 @@ public class MerchantOaController {
     @GetMapping("/documents/{id}")
     public ResponseEntity<ApiResponse<OaDocumentDTO>> getDocumentDetail(
             @PathVariable @Parameter(description = "公文 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         OaDocumentDTO document = documentService.getDocumentDetail(id, userId);
         return ResponseEntity.ok(ApiResponse.success(document));
@@ -193,7 +341,7 @@ public class MerchantOaController {
     public ResponseEntity<ApiResponse<Boolean>> updateDocument(
             @PathVariable @Parameter(description = "公文 ID") Long id,
             @RequestBody @Parameter(description = "公文更新请求") OaDocumentRequest request) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.updateDocument(id, request, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "更新公文成功"));
@@ -203,7 +351,7 @@ public class MerchantOaController {
     @DeleteMapping("/documents/{id}")
     public ResponseEntity<ApiResponse<Boolean>> deleteDocument(
             @PathVariable @Parameter(description = "公文 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.deleteDocument(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "删除公文成功"));
@@ -213,7 +361,7 @@ public class MerchantOaController {
     @PostMapping("/documents/{id}/publish")
     public ResponseEntity<ApiResponse<Boolean>> publishDocument(
             @PathVariable @Parameter(description = "公文 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.publishDocument(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "发布公文成功"));
@@ -223,7 +371,7 @@ public class MerchantOaController {
     @PostMapping("/documents/{id}/read")
     public ResponseEntity<ApiResponse<Boolean>> readDocument(
             @PathVariable @Parameter(description = "公文 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.readDocument(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "阅读成功"));
@@ -233,8 +381,8 @@ public class MerchantOaController {
     @GetMapping("/documents/my")
     public ResponseEntity<ApiResponse<List<OaDocumentDTO>>> getMyDocuments(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaDocumentDTO> documents = documentService.getMyDocuments(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(documents));
@@ -244,8 +392,8 @@ public class MerchantOaController {
     @PostMapping("/meetings")
     public ResponseEntity<ApiResponse<Long>> createMeeting(
             @RequestBody @Parameter(description = "会议创建请求") OaMeetingRequest request) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         Long meetingId = meetingService.createMeeting(request, merchantId, userId);
         return ResponseEntity.ok(ApiResponse.success(meetingId, "创建会议成功"));
@@ -255,8 +403,8 @@ public class MerchantOaController {
     @GetMapping("/meetings")
     public ResponseEntity<ApiResponse<List<OaMeetingDTO>>> getMeetings(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaMeetingDTO> meetings = meetingService.getMyMeetings(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(meetings));
@@ -266,7 +414,7 @@ public class MerchantOaController {
     @GetMapping("/meetings/{id}")
     public ResponseEntity<ApiResponse<OaMeetingDTO>> getMeetingDetail(
             @PathVariable @Parameter(description = "会议 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         OaMeetingDTO meeting = meetingService.getMeetingDetail(id, userId);
         return ResponseEntity.ok(ApiResponse.success(meeting));
@@ -277,7 +425,7 @@ public class MerchantOaController {
     public ResponseEntity<ApiResponse<Boolean>> updateMeeting(
             @PathVariable @Parameter(description = "会议 ID") Long id,
             @RequestBody @Parameter(description = "会议更新请求") OaMeetingRequest request) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = meetingService.updateMeeting(id, request, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "更新会议成功"));
@@ -287,7 +435,7 @@ public class MerchantOaController {
     @DeleteMapping("/meetings/{id}")
     public ResponseEntity<ApiResponse<Boolean>> cancelMeeting(
             @PathVariable @Parameter(description = "会议 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = meetingService.cancelMeeting(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "取消会议成功"));
@@ -298,7 +446,7 @@ public class MerchantOaController {
     public ResponseEntity<ApiResponse<Boolean>> addMinutes(
             @PathVariable @Parameter(description = "会议 ID") Long id,
             @RequestBody @Parameter(description = "会议纪要内容") Map<String, String> body) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         String content = body.get("content");
         
         boolean result = meetingService.addMinutes(id, content, userId);
@@ -309,8 +457,8 @@ public class MerchantOaController {
     @GetMapping("/meetings/my")
     public ResponseEntity<ApiResponse<List<OaMeetingDTO>>> getMyMeetings(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaMeetingDTO> meetings = meetingService.getMyMeetings(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(meetings));
@@ -320,8 +468,8 @@ public class MerchantOaController {
     @PostMapping("/tasks")
     public ResponseEntity<ApiResponse<Long>> createTask(
             @RequestBody @Parameter(description = "任务创建请求") OaTaskRequest request) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         Long taskId = taskService.createTask(request, merchantId, userId);
         return ResponseEntity.ok(ApiResponse.success(taskId, "创建任务成功"));
@@ -331,8 +479,8 @@ public class MerchantOaController {
     @GetMapping("/tasks")
     public ResponseEntity<ApiResponse<List<OaTaskDTO>>> getTasks(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaTaskDTO> tasks = taskService.getMyTasks(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(tasks));
@@ -342,7 +490,7 @@ public class MerchantOaController {
     @GetMapping("/tasks/{id}")
     public ResponseEntity<ApiResponse<OaTaskDTO>> getTaskDetail(
             @PathVariable @Parameter(description = "任务 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         OaTaskDTO task = taskService.getTaskDetail(id, userId);
         return ResponseEntity.ok(ApiResponse.success(task));
@@ -353,7 +501,7 @@ public class MerchantOaController {
     public ResponseEntity<ApiResponse<Boolean>> updateTask(
             @PathVariable @Parameter(description = "任务 ID") Long id,
             @RequestBody @Parameter(description = "任务更新请求") OaTaskRequest request) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean success = true;
         if (request.getAssigneeId() != null) {
@@ -368,7 +516,7 @@ public class MerchantOaController {
     public ResponseEntity<ApiResponse<Boolean>> cancelTask(
             @PathVariable @Parameter(description = "任务 ID") Long id,
             @RequestBody(required = false) @Parameter(description = "取消原因") Map<String, String> body) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         String reason = body != null ? body.get("reason") : null;
         
         boolean result = taskService.cancelTask(id, reason, userId);
@@ -382,7 +530,7 @@ public class MerchantOaController {
             @RequestBody @Parameter(description = "进度更新请求") Map<String, Object> body) {
         Integer progress = (Integer) body.get("progress");
         String description = (String) body.get("description");
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = taskService.updateProgress(id, progress, description, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "更新进度成功"));
@@ -392,7 +540,7 @@ public class MerchantOaController {
     @PostMapping("/tasks/{id}/complete")
     public ResponseEntity<ApiResponse<Boolean>> completeTask(
             @PathVariable @Parameter(description = "任务 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = taskService.completeTask(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "完成任务成功"));
@@ -402,8 +550,8 @@ public class MerchantOaController {
     @GetMapping("/tasks/my")
     public ResponseEntity<ApiResponse<List<OaTaskDTO>>> getMyTasks(
             @RequestParam(required = false) String status) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaTaskDTO> tasks = taskService.getMyTasks(merchantId, userId, status);
         return ResponseEntity.ok(ApiResponse.success(tasks));
@@ -416,8 +564,8 @@ public class MerchantOaController {
             @RequestParam @Parameter(description = "资料标题") String title,
             @RequestParam(required = false) @Parameter(description = "资料描述") String description,
             @RequestParam(required = false) @Parameter(description = "权限设置") String permission) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         Long materialId = materialService.uploadMaterial(file, title, description, permission, merchantId, userId);
         return ResponseEntity.ok(ApiResponse.success(materialId, "上传资料成功"));
@@ -427,8 +575,8 @@ public class MerchantOaController {
     @GetMapping("/materials")
     public ResponseEntity<ApiResponse<List<OaMaterialDTO>>> getMaterials(
             @RequestParam(required = false) String keyword) {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaMaterialDTO> materials;
         if (keyword != null && !keyword.isEmpty()) {
@@ -443,7 +591,7 @@ public class MerchantOaController {
     @GetMapping("/materials/{id}")
     public ResponseEntity<ApiResponse<OaMaterialDTO>> getMaterialDetail(
             @PathVariable @Parameter(description = "资料 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         OaMaterialDTO material = materialService.getMaterialDetail(id, userId);
         return ResponseEntity.ok(ApiResponse.success(material));
@@ -453,7 +601,7 @@ public class MerchantOaController {
     @DeleteMapping("/materials/{id}")
     public ResponseEntity<ApiResponse<Boolean>> deleteMaterial(
             @PathVariable @Parameter(description = "资料 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.deleteMaterial(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "删除资料成功"));
@@ -463,7 +611,7 @@ public class MerchantOaController {
     @PostMapping("/materials/{id}/download")
     public ResponseEntity<ApiResponse<Boolean>> downloadMaterial(
             @PathVariable @Parameter(description = "资料 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.downloadMaterial(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "下载成功"));
@@ -475,7 +623,7 @@ public class MerchantOaController {
             @PathVariable @Parameter(description = "资料 ID") Long id,
             @RequestBody @Parameter(description = "权限设置") Map<String, String> body) {
         String permission = body.get("permission");
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.updatePermission(id, permission, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "更新权限成功"));
@@ -484,8 +632,8 @@ public class MerchantOaController {
     @Operation(summary = "我的资料")
     @GetMapping("/materials/my")
     public ResponseEntity<ApiResponse<List<OaMaterialDTO>>> getMyMaterials() {
-        Long merchantId = getCurrentMerchantId();
-        Long userId = getCurrentUserId();
+        Long merchantId = getCurrentMerchantId().longValue();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaMaterialDTO> materials = materialService.getMyMaterials(merchantId, userId);
         return ResponseEntity.ok(ApiResponse.success(materials));
@@ -497,7 +645,7 @@ public class MerchantOaController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) Boolean isRead,
             @RequestParam(defaultValue = "50") int limit) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         List<OaReminder> reminders = reminderService.getMyReminders(userId, type, isRead, limit);
         return ResponseEntity.ok(ApiResponse.success(reminders));
@@ -506,7 +654,7 @@ public class MerchantOaController {
     @Operation(summary = "获取未读数量")
     @GetMapping("/reminders/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> getUnreadCount() {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         Map<String, Integer> counts = new HashMap<>();
         counts.put("total", reminderService.getUnreadCount(userId));
@@ -518,7 +666,7 @@ public class MerchantOaController {
     @PostMapping("/reminders/{id}/read")
     public ResponseEntity<ApiResponse<Boolean>> markAsRead(
             @PathVariable @Parameter(description = "提醒 ID") Long id) {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = reminderService.markAsRead(id, userId);
         return ResponseEntity.ok(ApiResponse.success(result, "标记成功"));
@@ -527,9 +675,18 @@ public class MerchantOaController {
     @Operation(summary = "清除已读提醒")
     @DeleteMapping("/reminders/read")
     public ResponseEntity<ApiResponse<Boolean>> clearReadReminders() {
-        Long userId = getCurrentUserId();
+        Long userId = getCurrentUserId().longValue();
         
         boolean result = reminderService.clearReadReminders(userId);
         return ResponseEntity.ok(ApiResponse.success(result, "清除成功"));
+    }
+
+    @Operation(summary = "生成测试提醒（开发环境使用）")
+    @PostMapping("/reminders/test")
+    public ResponseEntity<ApiResponse<String>> generateTestReminders() {
+        Long userId = getCurrentUserId().longValue();
+        
+        reminderTestUtil.generateTestReminders(userId);
+        return ResponseEntity.ok(ApiResponse.success("测试提醒生成成功"));
     }
 }

@@ -109,7 +109,7 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
             throw new BusinessException("资料不存在");
         }
         
-        if (!"public".equals(material.getPermission()) && !userId.equals(material.getUploaderId())) {
+        if (!hasMaterialPermission(material, userId)) {
             throw new BusinessException("没有权限下载该资料");
         }
         
@@ -130,7 +130,18 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
             throw new BusinessException("只有上传者可以修改权限");
         }
         
-        material.setIsPublic("public".equals(permission));
+        String permissionType = "PUBLIC";
+        String visibleUserIds = null;
+        
+        if ("PRIVATE".equals(permission) || "private".equals(permission)) {
+            permissionType = "PRIVATE";
+        } else if ("ASSIGNED".equals(permission) || "assigned".equals(permission)) {
+            permissionType = "ASSIGNED";
+            // 这里可以从请求参数中获取 visibleUserIds，暂时留空
+        }
+        
+        material.setPermissionType(permissionType);
+        material.setVisibleUserIds(visibleUserIds);
         material.setUpdatedAt(LocalDateTime.now());
         updateById(material);
         return true;
@@ -212,7 +223,7 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
             throw new BusinessException("资料不存在");
         }
         
-        if (!"public".equals(material.getPermission()) && !userId.equals(material.getUploaderId())) {
+        if (!hasMaterialPermission(material, userId)) {
             throw new BusinessException("没有权限查看该资料");
         }
         
@@ -225,5 +236,43 @@ public class OaMaterialServiceImpl extends ServiceImpl<OaMaterialMapper, OaMater
     @Override
     public int getMaterialCount(Long merchantId, Long userId) {
         return materialMapper.countByUploader(merchantId, userId);
+    }
+    
+    /**
+     * 检查用户是否有权限访问资料
+     */
+    private boolean hasMaterialPermission(OaMaterial material, Long userId) {
+        if (material == null) {
+            return false;
+        }
+        
+        // 上传者本人始终有权限
+        if (userId.equals(material.getUploaderId().longValue())) {
+            return true;
+        }
+        
+        // 公开资料所有人可访问
+        if ("PUBLIC".equals(material.getPermissionType())) {
+            return true;
+        }
+        
+        // 私密资料仅上传者可见（已在上文判断）
+        if ("PRIVATE".equals(material.getPermissionType())) {
+            return false;
+        }
+        
+        // 指定人员资料检查是否在可见范围内
+        if ("ASSIGNED".equals(material.getPermissionType())) {
+            if (material.getVisibleUserIds() != null && !material.getVisibleUserIds().isEmpty()) {
+                String[] userIds = material.getVisibleUserIds().split(",");
+                for (String visibleUserId : userIds) {
+                    if (userId.equals(Long.parseLong(visibleUserId.trim()))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        
+        return false;
     }
 }

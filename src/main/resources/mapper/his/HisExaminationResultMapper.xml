@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.HisExaminationResultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.HisExaminationResult">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="application_no" property="applicationNo"/>
+        <result column="examination_item_id" property="examinationItemId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="item_type" property="itemType"/>
+        <result column="pet_id" property="petId"/>
+        <result column="pet_name" property="petName"/>
+        <result column="examiner_id" property="examinerId"/>
+        <result column="examiner_name" property="examinerName"/>
+        <result column="result_data" property="resultData"/>
+        <result column="result_description" property="resultDescription"/>
+        <result column="result_conclusion" property="resultConclusion"/>
+        <result column="result_status" property="resultStatus"/>
+        <result column="is_critical" property="isCritical"/>
+        <result column="critical_value_note" property="criticalValueNote"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="reviewer_name" property="reviewerName"/>
+        <result column="review_status" property="reviewStatus"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="review_opinion" property="reviewOpinion"/>
+        <result column="specimen_collection_time" property="specimenCollectionTime"/>
+        <result column="specimen_receive_time" property="specimenReceiveTime"/>
+        <result column="result_record_time" property="resultRecordTime"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, application_id, application_no, examination_item_id, item_name, item_type,
+        pet_id, pet_name, examiner_id, examiner_name, result_data, result_description,
+        result_conclusion, result_status, is_critical, critical_value_note,
+        reviewer_id, reviewer_name, review_status, review_time, review_opinion,
+        specimen_collection_time, specimen_receive_time, result_record_time,
+        remarks, created_at, updated_at
+    </sql>
+
+    <!-- 根据申请单 ID 查询结果 -->
+    <select id="selectByApplicationId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_result
+        WHERE application_id = #{applicationId}
+    </select>
+
+    <!-- 根据申请单 ID 和项目 ID 查询结果 -->
+    <select id="selectByApplicationIdAndItemId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_result
+        WHERE application_id = #{applicationId}
+          AND examination_item_id = #{examinationItemId}
+    </select>
+
+    <!-- 根据宠物 ID 查询结果列表 -->
+    <select id="selectByPetId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_result
+        WHERE pet_id = #{petId}
+        ORDER BY result_record_time DESC
+    </select>
+
+    <!-- 查询待审核结果 -->
+    <select id="selectPendingReview" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_result
+        WHERE review_status = 'PENDING'
+        <if test="merchantId != null">
+            AND application_id IN (
+                SELECT id FROM his_examination_application 
+                WHERE merchant_id = #{merchantId}
+            )
+        </if>
+        ORDER BY result_record_time ASC
+    </select>
+
+    <!-- 统计危急值数量 -->
+    <select id="countCriticalValues" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM his_examination_result
+        WHERE is_critical = 1
+          AND review_status = 'PENDING'
+        <if test="startDate != null">
+            AND DATE(created_at) &gt;= DATE(#{startDate})
+        </if>
+        <if test="endDate != null">
+            AND DATE(created_at) &lt;= DATE(#{endDate})
+        </if>
+    </select>
+
+</mapper>

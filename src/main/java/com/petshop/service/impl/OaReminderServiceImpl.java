@@ -109,4 +109,19 @@ public class OaReminderServiceImpl extends ServiceImpl<OaReminderMapper, OaRemin
     public boolean clearReadReminders(Long userId) {
         return reminderMapper.clearOldReadReminders(userId) > 0;
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteReminder(Long reminderId, Long userId) {
+        OaReminder reminder = getById(reminderId);
+        if (reminder == null) {
+            return false;
+        }
+        if (!userId.equals(reminder.getUserId())) {
+            return false;
+        }
+        
+        removeById(reminderId);
+        return true;
+    }
 }

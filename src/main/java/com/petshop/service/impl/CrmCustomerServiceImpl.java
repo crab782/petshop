@@ -5,10 +5,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
 import com.petshop.service.CrmCustomerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import jakarta.annotation.Resource;
 import java.time.LocalDate;
@@ -19,6 +24,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class CrmCustomerServiceImpl implements CrmCustomerService {
+
+    private static final Logger logger = LoggerFactory.getLogger(CrmCustomerServiceImpl.class);
 
     @Resource
     private CrmCustomerMapper crmCustomerMapper;
@@ -445,6 +452,69 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         } else {
             return "normal";
         }
+    }
+    
+    @EventListener(condition = "#event.status == 'completed'")
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleAppointmentCompleted(Appointment event) {
+        logger.info("监听到预约完成事件，用户 ID: {}", event.getUserId());
+        try {
+            CrmCustomer customer = crmCustomerMapper.selectByUserId(event.getUserId());
+            if (customer == null) {
+                customer = createCustomerFromUser(event.getUserId());
+            }
+            updateCustomerConsumption(customer.getId(), event.getTotalPrice());
+            logger.info("客户消费统计已更新，客户 ID: {}", customer.getId());
+        } catch (Exception e) {
+            logger.error("处理预约完成事件失败", e);
+        }
+    }
+
+    @EventListener(condition = "#event.status == 'completed'")
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleOrderCompleted(ProductOrder event) {
+        logger.info("监听到订单完成事件，用户 ID: {}", event.getUserId());
+        try {
+            CrmCustomer customer = crmCustomerMapper.selectByUserId(event.getUserId());
+            if (customer == null) {
+                customer = createCustomerFromUser(event.getUserId());
+            }
+            updateCustomerConsumption(customer.getId(), event.getTotalPrice());
+            logger.info("客户消费统计已更新，客户 ID: {}", customer.getId());
+        } catch (Exception e) {
+            logger.error("处理订单完成事件失败", e);
+        }
+    }
+
+    private CrmCustomer createCustomerFromUser(Integer userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        CrmCustomer customer = new CrmCustomer();
+        customer.setUserId(userId);
+        customer.setName(user.getUsername());
+        customer.setPhone(user.getPhone());
+        customer.setEmail(user.getEmail());
+        customer.setAvatar(user.getAvatar());
+        customer.setGender("male");
+        customer.setBirthday(null);
+        customer.setSource("auto");
+        customer.setLevel("normal");
+        customer.setStatus("active");
+        customer.setJoinDate(LocalDate.now());
+        customer.setTotalConsumption(java.math.BigDecimal.ZERO);
+        customer.setConsumptionCount(0);
+        customer.setPoints(0);
+        customer.setOwnerId(null);
+        
+        crmCustomerMapper.insert(customer);
+        logger.info("自动创建客户记录，客户 ID: {}", customer.getId());
+        
+        return customer;
     }
     
     @Resource

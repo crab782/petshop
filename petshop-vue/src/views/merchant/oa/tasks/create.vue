@@ -174,7 +174,10 @@ onMounted(async () => {
               :key="option.value"
               :label="option.label"
               :value="option.value"
-            />
+            >
+              <span style="float: left">{{ option.label }}</span>
+              <span style="float: right; color: #8492a6; font-size: 12px; margin-left: 10px">{{ option.tip }}</span>
+            </el-option>
           </el-select>
         </el-form-item>
 

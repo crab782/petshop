@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 @Service
 public class CrmMemberServiceImpl implements CrmMemberService {
 
+    private static final Logger logger = LoggerFactory.getLogger(CrmMemberServiceImpl.class);
+
     @Resource
     private CrmMemberMapper crmMemberMapper;
 
@@ -544,5 +546,43 @@ public class CrmMemberServiceImpl implements CrmMemberService {
                 .eq(User::getPhone, phone)
         );
         return users.isEmpty() ? null : users.get(0).getId();
+    }
+
+    @EventListener(condition = "#event.status == 'completed'")
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleAppointmentCompleted(Appointment event) {
+        logger.info("监听到预约完成事件，同步会员积分，用户 ID: {}", event.getUserId());
+        try {
+            CrmMember member = crmMemberMapper.selectByUserId(event.getUserId());
+            if (member != null) {
+                calculateAndAddPoints(member.getId(), event.getTotalPrice());
+                updateMemberConsumption(member.getId(), event.getTotalPrice());
+                logger.info("会员积分和消费统计已更新，会员 ID: {}", member.getId());
+            } else {
+                logger.info("用户{}不是会员，跳过积分同步", event.getUserId());
+            }
+        } catch (Exception e) {
+            logger.error("处理预约完成事件积分同步失败", e);
+        }
+    }
+
+    @EventListener(condition = "#event.status == 'completed'")
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleOrderCompleted(ProductOrder event) {
+        logger.info("监听到订单完成事件，同步会员积分，用户 ID: {}", event.getUserId());
+        try {
+            CrmMember member = crmMemberMapper.selectByUserId(event.getUserId());
+            if (member != null) {
+                calculateAndAddPoints(member.getId(), event.getTotalPrice());
+                updateMemberConsumption(member.getId(), event.getTotalPrice());
+                logger.info("会员积分和消费统计已更新，会员 ID: {}", member.getId());
+            } else {
+                logger.info("用户{}不是会员，跳过积分同步", event.getUserId());
+            }
+        } catch (Exception e) {
+            logger.error("处理订单完成事件积分同步失败", e);
+        }
     }
 }

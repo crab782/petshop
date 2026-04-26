@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.HisExaminationReportMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.HisExaminationReport">
+        <id column="id" property="id"/>
+        <result column="report_no" property="reportNo"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="application_no" property="applicationNo"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="merchant_name" property="merchantName"/>
+        <result column="visit_id" property="visitId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_type" property="petType"/>
+        <result column="pet_breed" property="petBreed"/>
+        <result column="pet_age" property="petAge"/>
+        <result column="pet_gender" property="petGender"/>
+        <result column="pet_weight" property="petWeight"/>
+        <result column="owner_name" property="ownerName"/>
+        <result column="owner_phone" property="ownerPhone"/>
+        <result column="examination_item_id" property="examinationItemId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="item_type" property="itemType"/>
+        <result column="clinical_diagnosis" property="clinicalDiagnosis"/>
+        <result column="clinical_symptoms" property="clinicalSymptoms"/>
+        <result column="specimen_type" property="specimenType"/>
+        <result column="specimen_collection_time" property="specimenCollectionTime"/>
+        <result column="specimen_receive_time" property="specimenReceiveTime"/>
+        <result column="examiner_id" property="examinerId"/>
+        <result column="examiner_name" property="examinerName"/>
+        <result column="examination_time" property="examinationTime"/>
+        <result column="examination_location" property="examinationLocation"/>
+        <result column="result_data" property="resultData"/>
+        <result column="result_description" property="resultDescription"/>
+        <result column="result_conclusion" property="resultConclusion"/>
+        <result column="suggestions" property="suggestions"/>
+        <result column="result_status" property="resultStatus"/>
+        <result column="report_doctor_id" property="reportDoctorId"/>
+        <result column="report_doctor_name" property="reportDoctorName"/>
+        <result column="report_time" property="reportTime"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="reviewer_name" property="reviewerName"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="report_status" property="reportStatus"/>
+        <result column="is_printed" property="isPrinted"/>
+        <result column="print_time" property="printTime"/>
+        <result column="is_sent" property="isSent"/>
+        <result column="send_time" property="sendTime"/>
+        <result column="pdf_path" property="pdfPath"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, report_no, application_id, application_no, merchant_id, merchant_name,
+        visit_id, pet_id, pet_name, pet_type, pet_breed, pet_age, pet_gender, pet_weight,
+        owner_name, owner_phone, examination_item_id, item_name, item_type,
+        clinical_diagnosis, clinical_symptoms, specimen_type, specimen_collection_time,
+        specimen_receive_time, examiner_id, examiner_name, examination_time,
+        examination_location, result_data, result_description, result_conclusion,
+        suggestions, result_status, report_doctor_id, report_doctor_name, report_time,
+        reviewer_id, reviewer_name, review_time, report_status, is_printed, print_time,
+        is_sent, send_time, pdf_path, remarks, created_at, updated_at
+    </sql>
+
+    <!-- 根据报告编号查询 -->
+    <select id="selectByReportNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_report
+        WHERE report_no = #{reportNo}
+    </select>
+
+    <!-- 根据申请单 ID 查询报告 -->
+    <select id="selectByApplicationId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_report
+        WHERE application_id = #{applicationId}
+    </select>
+
+    <!-- 根据宠物 ID 查询报告列表 -->
+    <select id="selectByPetId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_report
+        WHERE pet_id = #{petId}
+          AND report_status = 'FINAL'
+        ORDER BY report_time DESC
+    </select>
+
+    <!-- 查询正式报告 -->
+    <select id="selectFinalReports" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_report
+        WHERE report_status = 'FINAL'
+        <if test="merchantId != null">
+            AND merchant_id = #{merchantId}
+        </if>
+        <if test="petId != null">
+            AND pet_id = #{petId}
+        </if>
+        ORDER BY report_time DESC
+    </select>
+
+    <!-- 更新报告状态 -->
+    <update id="updateReportStatus">
+        UPDATE his_examination_report
+        SET report_status = #{status},
+            review_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 标记报告已打印 -->
+    <update id="markAsPrinted">
+        UPDATE his_examination_report
+        SET is_printed = 1,
+            print_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 标记报告已发送 -->
+    <update id="markAsSent">
+        UPDATE his_examination_report
+        SET is_sent = 1,
+            send_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

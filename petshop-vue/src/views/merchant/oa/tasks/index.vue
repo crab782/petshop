@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Refresh, Grid, List } from '@element-plus/icons-vue'
-import type { Task, TaskQuery, TaskListResponse } from '@/api/oa'
-import { getTasks, cancelTask } from '@/api/oa'
+import { Search, Plus, View, Edit, Delete, Refresh, Grid, List, Download, Warning } from '@element-plus/icons-vue'
+import type { Task, TaskQuery } from '@/api/oa'
+import { getTasks, cancelTask } from '@/api/merchant/oa/task'
 
 const router = useRouter()
 
@@ -123,6 +123,49 @@ const formatDate = (date: string) => {
 // 切换到看板视图
 const goToKanban = () => {
   router.push('/merchant/oa/tasks/kanban')
+}
+
+// 检查是否即将超期（3 天内）
+const isUrgent = (dueDate: string) => {
+  const now = new Date()
+  const due = new Date(dueDate)
+  const diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+  return diffDays <= 3 && diffDays >= 0
+}
+
+// 检查是否已超期
+const isOverdue = (dueDate: string, status: string) => {
+  if (status === 'completed' || status === 'cancelled') return false
+  const now = new Date()
+  const due = new Date(dueDate)
+  return due < now
+}
+
+// 导出任务列表
+const exportTasks = () => {
+  const headers = ['ID', '任务标题', '负责人', '优先级', '状态', '进度', '截止时间']
+  const rows = taskList.value.map(task => [
+    task.id,
+    task.title,
+    task.assigneeName,
+    priorityOptions.find(opt => opt.value === task.priority)?.label || task.priority,
+    statusOptions.find(opt => opt.value === task.status)?.label || task.status,
+    `${task.progress}%`,
+    formatDate(task.dueDate)
+  ])
+  
+  const csvContent = [
+    headers.join(','),
+    ...rows.map(row => row.join(','))
+  ].join('\n')
+  
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `任务列表_${new Date().toLocaleDateString('zh-CN')}.csv`
+  link.click()
+  
+  ElMessage.success('导出成功')
 }
 
 onMounted(() => {
@@ -258,7 +301,52 @@ onMounted(() => {
 
 <style scoped>
 .oa-tasks {
-  padding: 20px;
+  padding: 0;
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  border-radius: 8px;
+}
+
+.stat-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #909399;
+  margin-top: 4px;
 }
 
 .card-header {

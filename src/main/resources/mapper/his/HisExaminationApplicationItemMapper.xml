@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.HisExaminationApplicationItemMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.HisExaminationApplicationItem">
+        <id column="id" property="id"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="examination_item_id" property="examinationItemId"/>
+        <result column="item_code" property="itemCode"/>
+        <result column="item_name" property="itemName"/>
+        <result column="item_type" property="itemType"/>
+        <result column="price" property="price"/>
+        <result column="quantity" property="quantity"/>
+        <result column="subtotal" property="subtotal"/>
+        <result column="specimen_type" property="specimenType"/>
+        <result column="examination_requirement" property="examinationRequirement"/>
+        <result column="execution_status" property="executionStatus"/>
+        <result column="execution_department_id" property="executionDepartmentId"/>
+        <result column="execution_department_name" property="executionDepartmentName"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="execution_time" property="executionTime"/>
+        <result column="remarks" property="remarks"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, application_id, examination_item_id, item_code, item_name, item_type, 
+        price, quantity, subtotal, specimen_type, examination_requirement, 
+        execution_status, execution_department_id, execution_department_name, 
+        operator_id, operator_name, execution_time, remarks, created_at, updated_at
+    </sql>
+
+    <!-- 根据申请单 ID 查询项目明细 -->
+    <select id="selectByApplicationId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_examination_application_item
+        WHERE application_id = #{applicationId}
+        ORDER BY id ASC
+    </select>
+
+    <!-- 批量插入申请项目 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO his_examination_application_item (
+            application_id, examination_item_id, item_code, item_name, item_type,
+            price, quantity, subtotal, specimen_type, examination_requirement,
+            execution_status, execution_department_id, execution_department_name
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.applicationId}, #{item.examinationItemId}, #{item.itemCode}, 
+                #{item.itemName}, #{item.itemType}, #{item.price}, #{item.quantity}, 
+                #{item.subtotal}, #{item.specimenType}, #{item.examinationRequirement}, 
+                #{item.executionStatus}, #{item.executionDepartmentId}, 
+                #{item.executionDepartmentName}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 更新申请执行状态 -->
+    <update id="updateExecutionStatus">
+        UPDATE his_examination_application_item
+        SET execution_status = #{status},
+            operator_id = #{operatorId},
+            operator_name = #{operatorName},
+            execution_time = NOW()
+        WHERE application_id = #{applicationId}
+        <if test="itemId != null">
+            AND examination_item_id = #{itemId}
+        </if>
+    </update>
+
+</mapper>
