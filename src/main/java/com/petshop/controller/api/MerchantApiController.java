@@ -989,10 +989,15 @@ public class MerchantApiController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String category,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) Integer subCategoryId,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String stockStatus,
-            @RequestParam(required = false) String petType) {
+            @RequestParam(required = false) String petType,
+            @RequestParam(required = false) Integer petTypeId,
+            @RequestParam(required = false) String tradeMode,
+            @RequestParam(required = false) String deliveryMethod) {
         Merchant merchant = getCurrentMerchant();
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, pageSize, sort);
@@ -1000,6 +1005,50 @@ public class MerchantApiController {
         
         if (petType != null && !petType.isEmpty()) {
             productPage = productService.findByMerchantIdAndPetType(merchant.getId(), petType, pageable);
+        }
+        
+        if (categoryId != null || subCategoryId != null || petTypeId != null || 
+            minPrice != null || maxPrice != null || tradeMode != null || deliveryMethod != null) {
+            LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>()
+                    .eq(Product::getMerchantId, merchant.getId());
+            
+            if (categoryId != null) {
+                wrapper.eq(Product::getCategoryId, categoryId);
+            }
+            if (subCategoryId != null) {
+                wrapper.eq(Product::getSubCategoryId, subCategoryId);
+            }
+            if (petTypeId != null) {
+                wrapper.eq(Product::getPetTypeId, petTypeId);
+            }
+            if (minPrice != null) {
+                wrapper.ge(Product::getPrice, minPrice);
+            }
+            if (maxPrice != null) {
+                wrapper.le(Product::getPrice, maxPrice);
+            }
+            if (tradeMode != null && !tradeMode.isEmpty()) {
+                wrapper.eq(Product::getTradeMode, tradeMode);
+            }
+            if (deliveryMethod != null && !deliveryMethod.isEmpty()) {
+                wrapper.like(Product::getDeliveryMethods, deliveryMethod);
+            }
+            if (stockStatus != null) {
+                if ("low".equals(stockStatus)) {
+                    wrapper.le(Product::getStock, Product::getLowStockThreshold);
+                } else if ("out".equals(stockStatus)) {
+                    wrapper.eq(Product::getStock, 0);
+                } else if ("available".equals(stockStatus)) {
+                    wrapper.gt(Product::getStock, 0);
+                }
+            }
+            if (status != null && !status.isEmpty()) {
+                wrapper.eq(Product::getStatus, status);
+            }
+            
+            wrapper.orderByDesc(Product::getCreatedAt);
+            productPage = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+            productPage = productService.findByMerchantId(merchant.getId(), pageable);
         }
         
         Map<String, Object> response = new HashMap<>();

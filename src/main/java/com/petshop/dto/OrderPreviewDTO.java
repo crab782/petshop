@@ -15,8 +15,13 @@ public class OrderPreviewDTO {
     private BigDecimal productTotal;
     private BigDecimal shippingFee;
     private BigDecimal discount;
+    private BigDecimal extraFee;
     private BigDecimal totalAmount;
     private Boolean hasLivePet;
     private String recommendedDeliveryMethod;
     private java.util.List<String> availableDeliveryMethods;
+    private Boolean hasPrescriptionRequired;
+    private Boolean hasRegionalRestriction;
+    private java.util.List<String> restrictions;
+    private Boolean requiresPrescription;
 }

@@ -304,6 +304,11 @@ public class ProductOrderService {
         BigDecimal productTotal = BigDecimal.ZERO;
         boolean hasLivePet = false;
         boolean hasRegularProduct = false;
+        boolean hasPrescriptionRequired = false;
+        boolean hasRegionalRestriction = false;
+        BigDecimal extraFee = BigDecimal.ZERO;
+        List<String> availableDeliveryMethods = new ArrayList<>();
+        Set<String> restrictions = new HashSet<>();
         
         for (PreviewOrderRequest.OrderItemRequest item : request.getItems()) {
             Product product = productMapper.selectById(item.getProductId());
@@ -325,6 +330,30 @@ public class ProductOrderService {
                 hasRegularProduct = true;
             }
             
+            if (Boolean.TRUE.equals(product.getPrescriptionRequired())) {
+                hasPrescriptionRequired = true;
+            }
+            
+            if (product.getRestrictedRegions() != null && !product.getRestrictedRegions().isEmpty()) {
+                hasRegionalRestriction = true;
+            }
+            
+            if (product.getSpecialAttributes() != null) {
+                if (product.getSpecialAttributes().contains("cold_chain")) {
+                    extraFee = extraFee.add(new BigDecimal("15.00"));
+                }
+                if (product.getSpecialAttributes().contains("large_item")) {
+                    extraFee = extraFee.add(new BigDecimal("20.00"));
+                }
+            }
+            
+            if (product.getPurchaseLimit() != null && product.getPurchaseLimit() > 0) {
+                int purchased = getUserPurchasedQuantity(product.getId(), userId);
+                if (purchased + item.getQuantity() > product.getPurchaseLimit()) {
+                    restrictions.add("商品 " + product.getName() + " 超出限购限制(限购" + product.getPurchaseLimit() + "件)");
+                }
+            }
+            
             previewItems.add(OrderPreviewItemDTO.builder()
                     .productId(product.getId())
                     .productName(product.getName())
@@ -334,24 +363,29 @@ public class ProductOrderService {
                     .subtotal(subtotal)
                     .petType(product.getPetType())
                     .isLivePet(isLivePet)
+                    .prescriptionRequired(Boolean.TRUE.equals(product.getPrescriptionRequired()))
                     .build());
         }
         
         String recommendedDeliveryMethod = resolveDeliveryMethod(hasLivePet, hasRegularProduct, null);
-        List<String> availableDeliveryMethods = getAvailableDeliveryMethods(hasLivePet, hasRegularProduct);
+        availableDeliveryMethods = getAvailableDeliveryMethods(hasLivePet, hasRegularProduct);
         BigDecimal shippingFee = BigDecimal.ZERO;
         BigDecimal discount = BigDecimal.ZERO;
-        BigDecimal totalAmount = productTotal.add(shippingFee).subtract(discount);
+        BigDecimal totalAmount = productTotal.add(shippingFee).add(extraFee).subtract(discount);
         
         return OrderPreviewDTO.builder()
                 .items(previewItems)
                 .productTotal(productTotal)
                 .shippingFee(shippingFee)
                 .discount(discount)
+                .extraFee(extraFee)
                 .totalAmount(totalAmount)
                 .hasLivePet(hasLivePet)
                 .recommendedDeliveryMethod(recommendedDeliveryMethod)
                 .availableDeliveryMethods(availableDeliveryMethods)
+                .hasPrescriptionRequired(hasPrescriptionRequired)
+                .hasRegionalRestriction(hasRegionalRestriction)
+                .restrictions(new ArrayList<>(restrictions))
                 .build();
     }
     

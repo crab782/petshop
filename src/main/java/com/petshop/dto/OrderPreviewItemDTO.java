@@ -11,11 +11,12 @@ public class OrderPreviewItemDTO {
     private BigDecimal subtotal;
     private String petType;
     private Boolean isLivePet;
+    private Boolean prescriptionRequired;
 
     public OrderPreviewItemDTO() {
     }
 
-    public OrderPreviewItemDTO(Integer productId, String productName, String productImage, BigDecimal price, Integer quantity, BigDecimal subtotal, String petType, Boolean isLivePet) {
+    public OrderPreviewItemDTO(Integer productId, String productName, String productImage, BigDecimal price, Integer quantity, BigDecimal subtotal, String petType, Boolean isLivePet, Boolean prescriptionRequired) {
         this.productId = productId;
         this.productName = productName;
         this.productImage = productImage;
