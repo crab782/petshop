@@ -1329,7 +1329,7 @@ public class AdminApiController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权访问")
     })
     @GetMapping("/services")
-    public ResponseEntity<ApiResponse<PageResponse<com.petshop.entity.Service>>> getServices(
+    public ResponseEntity<ApiResponse<PageResponse<com.petshop.entity.PetService>>> getServices(
             @Parameter(description = "页码，从0开始") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") int pageSize,
             @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword,
@@ -1342,13 +1342,13 @@ public class AdminApiController {
         }
         
         Pageable pageable = PageRequest.of(page, pageSize);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.petshop.entity.Service> servicePage;
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.petshop.entity.PetService> servicePage;
         
         // 这里需要根据ServiceService的实际方法来实现
         // 暂时使用findAll方法
         servicePage = serviceService.findAll(pageable);
         
-        PageResponse<com.petshop.entity.Service> response = PageResponse.<com.petshop.entity.Service>builder()
+        PageResponse<com.petshop.entity.PetService> response = PageResponse.<com.petshop.entity.PetService>builder()
                 .data(servicePage.getRecords())
                 .total(servicePage.getTotal())
                 .page(page)
@@ -1367,7 +1367,7 @@ public class AdminApiController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "服务不存在")
     })
     @PutMapping("/services/{id}/status")
-    public ResponseEntity<ApiResponse<com.petshop.entity.Service>> updateServiceStatus(
+    public ResponseEntity<ApiResponse<com.petshop.entity.PetService>> updateServiceStatus(
             @Parameter(description = "服务ID", required = true) @PathVariable Integer id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "状态更新请求，包含目标状态",
@@ -1386,7 +1386,7 @@ public class AdminApiController {
                     .body(ApiResponse.error(400, "Status cannot be empty"));
         }
         
-        com.petshop.entity.Service service = serviceService.findById(id);
+        com.petshop.entity.PetService service = serviceService.findById(id);
         if (service == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "Service not found"));
@@ -1398,7 +1398,7 @@ public class AdminApiController {
         }
         
         service.setStatus(status);
-        com.petshop.entity.Service updatedService = serviceService.update(service);
+        com.petshop.entity.PetService updatedService = serviceService.update(service);
         return ResponseEntity.ok(ApiResponse.success("Service status updated", updatedService));
     }
     
@@ -1415,7 +1415,7 @@ public class AdminApiController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         
-        com.petshop.entity.Service service = serviceService.findById(id);
+        com.petshop.entity.PetService service = serviceService.findById(id);
         if (service == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -1465,7 +1465,7 @@ public class AdminApiController {
         try {
             int updatedCount = 0;
             for (Integer id : ids) {
-                com.petshop.entity.Service service = serviceService.findById(id);
+                com.petshop.entity.PetService service = serviceService.findById(id);
                 if (service != null) {
                     service.setStatus(status);
                     serviceService.update(service);
@@ -2582,7 +2582,7 @@ public class AdminApiController {
             if (record.getAppointment() != null) {
                 dto.setAppointmentTime(record.getAppointment().getAppointmentTime());
                 if (record.getAppointment().getServiceId() != null) {
-                    com.petshop.entity.Service service = serviceMapper.selectById(record.getAppointment().getServiceId());
+                    com.petshop.entity.PetService service = serviceMapper.selectById(record.getAppointment().getServiceId());
                     if (service != null) {
                         dto.setServiceName(service.getName());
                     }
@@ -2639,7 +2639,7 @@ public class AdminApiController {
             if (record.getAppointment() != null) {
                 dto.setAppointmentTime(record.getAppointment().getAppointmentTime());
                 if (record.getAppointment().getServiceId() != null) {
-                    com.petshop.entity.Service service = serviceMapper.selectById(record.getAppointment().getServiceId());
+                    com.petshop.entity.PetService service = serviceMapper.selectById(record.getAppointment().getServiceId());
                     if (service != null) {
                         dto.setServiceName(service.getName());
                     }

@@ -157,7 +157,8 @@ public class AdminMedicalApiController {
             @Parameter(description = "状态筛选") @RequestParam(required = false) String status) {
         List<PetType> petTypes;
         if (status != null && !status.isEmpty()) {
-            petTypes = petTypeService.findByStatus(status);
+            Boolean enabled = "enabled".equals(status) || "true".equals(status);
+            petTypes = petTypeService.findByStatus(enabled);
         } else {
             petTypes = petTypeService.findAll();
         }
@@ -240,7 +241,8 @@ public class AdminMedicalApiController {
         if (petTypeId != null) {
             allDepartments = departmentService.findByPetTypeId(petTypeId);
         } else if (status != null && !status.isEmpty()) {
-            allDepartments = departmentService.findByStatus(status);
+            Boolean enabled = "enabled".equals(status) || "true".equals(status);
+            allDepartments = departmentService.findByStatus(enabled);
         } else {
             allDepartments = departmentService.findAll();
         }

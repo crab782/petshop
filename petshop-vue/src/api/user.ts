@@ -400,12 +400,20 @@ export const removeFromCart = (id: number) => {
 
 export interface ProductOrder {
   id: number
+  orderNo?: string
   productName: string
   merchantName: string
   quantity: number
   totalPrice: number
   status: string
   orderTime: string
+  orderType?: 'live_pet' | 'regular'
+  category?: string
+  tradeMode?: 'retail' | 'wholesale' | 'auction' | 'crowdfunding'
+  deliveryMethod?: 'logistics' | 'pickup' | 'express'
+  breedName?: string
+  prescriptionStatus?: 'pending' | 'approved' | 'rejected'
+  verificationCode?: string
 }
 
 export const getProductOrders = (params?: {

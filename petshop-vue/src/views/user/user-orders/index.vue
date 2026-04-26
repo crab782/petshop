@@ -2,7 +2,8 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Delete, Refresh } from '@element-plus/icons-vue'
+import { Search, Delete, Refresh, Van, Location, File, Ticket } from '@element-plus/icons-vue'
+import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
   getProductOrders,
@@ -27,6 +28,9 @@ const appointments = ref<Appointment[]>([])
 const productStatusFilter = ref('')
 const appointmentStatusFilter = ref('')
 const orderTypeFilter = ref('')
+const categoryFilter = ref('')
+const tradeModeFilter = ref('')
+const deliveryMethodFilter = ref('')
 const dateRange = ref<[Date, Date] | null>(null)
 const searchKeyword = ref('')
 const currentPage = ref(1)
@@ -35,6 +39,9 @@ const total = ref(0)
 
 const selectedProductOrders = ref<number[]>([])
 const selectedAppointments = ref<number[]>([])
+
+const qrCodeDialogVisible = ref(false)
+const currentQrCodeData = ref('')
 
 const productStatusOptions = [
   { label: '全部状态', value: '' },
@@ -58,6 +65,72 @@ const orderTypeOptions = [
   { label: '活体宠物', value: 'live_pet' },
   { label: '普通商品', value: 'regular' }
 ]
+
+const categoryOptions = [
+  { label: '全部商品分类', value: '' },
+  { label: '宠物食品', value: 'food' },
+  { label: '宠物用品', value: 'supplies' },
+  { label: '宠物医疗', value: 'medical' },
+  { label: '宠物服务', value: 'service' },
+  { label: '宠物玩具', value: 'toy' },
+  { label: '宠物服饰', value: 'clothing' },
+  { label: '宠物清洁', value: 'cleaning' }
+]
+
+const tradeModeOptions = [
+  { label: '全部交易模式', value: '' },
+  { label: '零售', value: 'retail' },
+  { label: '批发', value: 'wholesale' },
+  { label: '拍卖', value: 'auction' },
+  { label: '众筹', value: 'crowdfunding' }
+]
+
+const deliveryMethodOptions = [
+  { label: '全部交付方式', value: '' },
+  { label: '专用物流', value: 'logistics' },
+  { label: '门店自提', value: 'pickup' },
+  { label: '快递配送', value: 'express' }
+]
+
+const tradeModeText = (mode: string) => {
+  const map: Record<string, string> = {
+    'retail': '零售',
+    'wholesale': '批发',
+    'auction': '拍卖',
+    'crowdfunding': '众筹'
+  }
+  return map[mode] || '-'
+}
+
+const tradeModeTagType = (mode: string) => {
+  const map: Record<string, string> = {
+    'retail': 'primary',
+    'wholesale': 'success',
+    'auction': 'warning',
+    'crowdfunding': 'info'
+  }
+  return map[mode] || 'info'
+}
+
+const categoryText = (category: string) => {
+  const map: Record<string, string> = {
+    'food': '宠物食品',
+    'supplies': '宠物用品',
+    'medical': '宠物医疗',
+    'service': '宠物服务',
+    'toy': '宠物玩具',
+    'clothing': '宠物服饰',
+    'cleaning': '宠物清洁'
+  }
+  return map[category] || category || '-'
+}
+
+const deliveryMethodIcon = (method: string) => {
+  if (method === 'logistics') return Van
+  if (method === 'pickup') return Location
+  if (method === 'express') return File
+  return Van
+}
 
 const productStatusTagType = (status: string) => {
   const map: Record<string, string> = {
@@ -124,6 +197,18 @@ const filteredProductOrders = computed(() => {
       const orderType = item.orderType || 'regular'
       return orderType === orderTypeFilter.value
     })
+  }
+
+  if (categoryFilter.value) {
+    list = list.filter(item => item.category === categoryFilter.value)
+  }
+
+  if (tradeModeFilter.value) {
+    list = list.filter(item => item.tradeMode === tradeModeFilter.value)
+  }
+
+  if (deliveryMethodFilter.value) {
+    list = list.filter(item => item.deliveryMethod === deliveryMethodFilter.value)
   }
 
   if (searchKeyword.value) {
@@ -237,6 +322,9 @@ const handleReset = () => {
   productStatusFilter.value = ''
   appointmentStatusFilter.value = ''
   orderTypeFilter.value = ''
+  categoryFilter.value = ''
+  tradeModeFilter.value = ''
+  deliveryMethodFilter.value = ''
   dateRange.value = null
   searchKeyword.value = ''
   currentPage.value = 1
@@ -252,6 +340,17 @@ const handleAppointmentSelectionChange = (selection: Appointment[]) => {
 
 const handleViewProductOrder = (orderId: number) => {
   router.push(`/user/orders/detail/${orderId}`)
+}
+
+const handleViewQrCode = (row: ProductOrder) => {
+  const qrData = JSON.stringify({
+    orderId: row.id,
+    orderNo: row.orderNo || `ORDER${row.id}`,
+    type: 'verification',
+    timestamp: new Date().getTime()
+  })
+  currentQrCodeData.value = qrData
+  qrCodeDialogVisible.value = true
 }
 
 const handleViewAppointment = (appointmentId: number) => {
@@ -470,6 +569,36 @@ onMounted(() => {
                 />
               </el-select>
             </el-form-item>
+            <el-form-item label="商品分类">
+              <el-select v-model="categoryFilter" placeholder="全部商品分类" style="width: 140px">
+                <el-option
+                  v-for="item in categoryOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="交易模式">
+              <el-select v-model="tradeModeFilter" placeholder="全部交易模式" style="width: 140px">
+                <el-option
+                  v-for="item in tradeModeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="交付方式">
+              <el-select v-model="deliveryMethodFilter" placeholder="全部交付方式" style="width: 140px">
+                <el-option
+                  v-for="item in deliveryMethodOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
             <el-form-item label="订单状态">
               <el-select v-model="productStatusFilter" placeholder="全部状态" style="width: 120px">
                 <el-option
@@ -498,15 +627,43 @@ onMounted(() => {
             </el-table-column>
             <el-table-column prop="productName" label="商品名称" min-width="150" show-overflow-tooltip />
             <el-table-column prop="merchantName" label="商家名称" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column label="品种信息" min-width="120" align="center" show-overflow-tooltip>
+            <el-table-column label="分类" width="100" align="center">
               <template #default="{ row }">
-                <span v-if="row.orderType === 'live_pet'">{{ row.breedName || '-' }}</span>
-                <span v-else>-</span>
+                <el-tag size="small" effect="plain">
+                  {{ categoryText(row.category) }}
+                </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="配送方式" width="100" align="center">
+            <el-table-column label="交易模式" width="100" align="center">
               <template #default="{ row }">
-                {{ deliveryMethodText(row.deliveryMethod) }}
+                <el-tag :type="tradeModeTagType(row.tradeMode)" size="small" effect="plain">
+                  {{ tradeModeText(row.tradeMode || 'retail') }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="交付方式" width="110" align="center">
+              <template #default="{ row }">
+                <div class="delivery-method">
+                  <el-icon style="margin-right: 4px;">
+                    <component :is="deliveryMethodIcon(row.deliveryMethod)" />
+                  </el-icon>
+                  <span>{{ deliveryMethodText(row.deliveryMethod) }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="核销码" width="100" align="center">
+              <template #default="{ row }">
+                <el-button
+                  v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
+                  type="info"
+                  size="small"
+                  plain
+                  @click="handleViewQrCode(row)"
+                >
+                  <el-icon><Ticket /></el-icon>
+                  查看
+                </el-button>
+                <span v-else class="text-muted">-</span>
               </template>
             </el-table-column>
             <el-table-column prop="totalPrice" label="总金额" width="100" align="center">
@@ -526,10 +683,19 @@ onMounted(() => {
                 {{ formatDate(row.orderTime) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="200" align="center" fixed="right">
+            <el-table-column label="操作" width="240" align="center" fixed="right">
               <template #default="{ row }">
                 <el-button type="primary" size="small" plain @click="handleViewProductOrder(row.id)">
                   详情
+                </el-button>
+                <el-button
+                  v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
+                  type="info"
+                  size="small"
+                  plain
+                  @click="handleViewQrCode(row)"
+                >
+                  核销码
                 </el-button>
                 <el-button
                   v-if="canCancelProductOrder(row.status)"
@@ -629,12 +795,73 @@ onMounted(() => {
         </el-tab-pane>
       </el-tabs>
     </el-card>
+
+    <el-dialog v-model="qrCodeDialogVisible" title="核销码" width="400px">
+      <div class="qr-code-dialog">
+        <div class="qr-code-container">
+          <qrcode
+            v-if="currentQrCodeData"
+            :value="currentQrCodeData"
+            :size="260"
+            level="H"
+            :options="{ margin: 1 }"
+          />
+        </div>
+        <el-alert
+          title="使用说明"
+          type="info"
+          :closable="false"
+          class="qr-instruction"
+        >
+          <p>请向商家出示此二维码，商家扫码后即可完成核销。</p>
+          <p>核销码仅在自提订单中有效。</p>
+        </el-alert>
+      </div>
+      <template #footer>
+        <el-button @click="qrCodeDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <style scoped>
 .user-orders {
   padding: 20px;
+}
+
+.qr-code-dialog {
+  text-align: center;
+}
+
+.qr-code-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.qr-instruction {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.qr-instruction p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.delivery-method {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-muted {
+  color: #c0c4cc;
+  font-size: 14px;
 }
 
 .card-header {

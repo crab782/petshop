@@ -2,7 +2,8 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, Weight } from '@element-plus/icons-vue'
+import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, Weight, Ticket, File, View, RefreshRight } from '@element-plus/icons-vue'
+import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
@@ -23,6 +24,11 @@ const cancelDialogVisible = ref(false)
 const refundDialogVisible = ref(false)
 const confirmDialogVisible = ref(false)
 const refundReason = ref('')
+const qrCodeDialogVisible = ref(false)
+const prescriptionImageVisible = ref(false)
+const currentPrescriptionImage = ref('')
+const countdownTimer = ref<number | null>(null)
+const auctionCountdown = ref('')
 
 const isLivePetOrder = computed(() => {
   return orderDetail.value?.orderType === 'live_pet'
@@ -51,6 +57,75 @@ const petGenderColor = computed(() => {
 
 const petGenderText = computed(() => {
   return orderDetail.value?.petGender === 'female' ? '母' : orderDetail.value?.petGender === 'male' ? '公' : '-'
+})
+
+const categoryText = computed(() => {
+  const map: Record<string, string> = {
+    'food': '宠物食品',
+    'supplies': '宠物用品',
+    'medical': '宠物医疗',
+    'service': '宠物服务',
+    'toy': '宠物玩具',
+    'clothing': '宠物服饰',
+    'cleaning': '宠物清洁'
+  }
+  return map[orderDetail.value?.category || ''] || orderDetail.value?.category || '未分类'
+})
+
+const tradeModeText = computed(() => {
+  const map: Record<string, string> = {
+    'retail': '零售',
+    'wholesale': '批发',
+    'auction': '拍卖',
+    'crowdfunding': '众筹'
+  }
+  return map[orderDetail.value?.tradeMode || 'retail'] || '零售'
+})
+
+const prescriptionStatusText = computed(() => {
+  const map: Record<string, string> = {
+    'pending': '待审核',
+    'approved': '已通过',
+    'rejected': '已拒绝'
+  }
+  return map[orderDetail.value?.prescriptionStatus || ''] || '-'
+})
+
+const prescriptionStatusTagType = computed(() => {
+  const map: Record<string, string> = {
+    'pending': 'warning',
+    'approved': 'success',
+    'rejected': 'danger'
+  }
+  return map[orderDetail.value?.prescriptionStatus || ''] || 'info'
+})
+
+const isAuctionOrder = computed(() => {
+  return orderDetail.value?.tradeMode === 'auction'
+})
+
+const isCrowdfundingOrder = computed(() => {
+  return orderDetail.value?.tradeMode === 'crowdfunding'
+})
+
+const crowdfundingProgress = computed(() => {
+  if (!orderDetail.value?.crowdfundingConfig) return 0
+  try {
+    const config = JSON.parse(orderDetail.value.crowdfundingConfig)
+    return Math.min(100, Math.round((config.currentAmount / config.targetAmount) * 100))
+  } catch {
+    return 0
+  }
+})
+
+const crowdfundingEndTime = computed(() => {
+  if (!orderDetail.value?.crowdfundingConfig) return null
+  try {
+    const config = JSON.parse(orderDetail.value.crowdfundingConfig)
+    return config.endTime
+  } catch {
+    return null
+  }
 })
 
 const orderId = computed(() => Number(route.params.id))
@@ -183,6 +258,49 @@ const handlePay = () => {
   router.push({ path: '/user/pay', query: { orderId: orderId.value } })
 }
 
+const handleViewQrCode = () => {
+  qrCodeDialogVisible.value = true
+}
+
+const handleViewPrescription = (imageUrl: string) => {
+  currentPrescriptionImage.value = imageUrl
+  prescriptionImageVisible.value = true
+}
+
+const startAuctionCountdown = () => {
+  if (!orderDetail.value?.auctionConfig) return
+  
+  try {
+    const config = JSON.parse(orderDetail.value.auctionConfig)
+    const endTime = new Date(config.endTime).getTime()
+    
+    if (countdownTimer.value) {
+      clearInterval(countdownTimer.value)
+    }
+    
+    countdownTimer.value = window.setInterval(() => {
+      const now = new Date().getTime()
+      const diff = endTime - now
+      
+      if (diff <= 0) {
+        auctionCountdown.value = '已结束'
+        if (countdownTimer.value) {
+          clearInterval(countdownTimer.value)
+        }
+        return
+      }
+      
+      const hours = Math.floor(diff / (1000 * 60 * 60))
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000)
+      
+      auctionCountdown.value = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+    }, 1000)
+  } catch (error) {
+    console.error('解析拍卖配置失败:', error)
+  }
+}
+
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
@@ -197,6 +315,10 @@ const formatDate = (dateStr: string) => {
 
 onMounted(() => {
   fetchOrderDetail()
+  // 如果是拍卖订单，启动倒计时
+  if (isAuctionOrder.value) {
+    startAuctionCountdown()
+  }
 })
 </script>
 
@@ -248,14 +370,102 @@ onMounted(() => {
             <el-descriptions-item label="订单类型">
               <ProductTypeTag :type="orderDetail.orderType || 'regular'" />
             </el-descriptions-item>
+            <el-descriptions-item label="商品分类">
+              <el-tag size="small" effect="plain">{{ categoryText }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="交易模式">
+              <el-tag :type="tradeModeText === '拍卖' ? 'warning' : 'primary'" size="small" effect="plain">
+                {{ tradeModeText }}
+              </el-tag>
+            </el-descriptions-item>
             <el-descriptions-item label="配送方式">{{ deliveryMethodText }}</el-descriptions-item>
             <el-descriptions-item label="支付方式">{{ orderDetail.payMethod || '-' }}</el-descriptions-item>
             <el-descriptions-item label="订单备注">{{ orderDetail.remark || '-' }}</el-descriptions-item>
+            
+            <!-- 处方审核状态 -->
+            <el-descriptions-item label="处方审核" v-if="orderDetail.prescriptionRequired">
+              <el-tag :type="prescriptionStatusTagType" size="small">
+                {{ prescriptionStatusText }}
+              </el-tag>
+            </el-descriptions-item>
+            
+            <!-- 处方图片 -->
+            <el-descriptions-item label="处方图片" v-if="orderDetail.prescriptionImage">
+              <el-button type="primary" size="small" plain @click="handleViewPrescription(orderDetail.prescriptionImage)">
+                <el-icon><View /></el-icon>
+                查看处方
+              </el-button>
+            </el-descriptions-item>
+            
             <el-descriptions-item label="支付时间" v-if="orderDetail.payTime">{{ formatDate(orderDetail.payTime) }}</el-descriptions-item>
             <el-descriptions-item label="发货时间" v-if="orderDetail.shipTime">{{ formatDate(orderDetail.shipTime) }}</el-descriptions-item>
             <el-descriptions-item label="完成时间" v-if="orderDetail.completeTime">{{ formatDate(orderDetail.completeTime) }}</el-descriptions-item>
             <el-descriptions-item label="取消时间" v-if="orderDetail.cancelTime">{{ formatDate(orderDetail.cancelTime) }}</el-descriptions-item>
           </el-descriptions>
+        </el-card>
+
+        <!-- 拍卖订单信息 -->
+        <el-card v-if="isAuctionOrder" class="info-card auction-card">
+          <template #header>
+            <span class="section-title">拍卖信息</span>
+          </template>
+          <div class="auction-info">
+            <div class="auction-countdown">
+              <el-icon><Clock /></el-icon>
+              <span class="countdown-label">距离结束:</span>
+              <span class="countdown-value">{{ auctionCountdown }}</span>
+            </div>
+            <el-divider />
+            <div class="auction-details">
+              <div class="auction-item">
+                <span class="label">当前出价:</span>
+                <span class="value price">¥{{ orderDetail.auctionCurrentPrice?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="auction-item">
+                <span class="label">出价次数:</span>
+                <span class="value">{{ orderDetail.auctionBidCount || 0 }}</span>
+              </div>
+              <div class="auction-item">
+                <span class="label">起拍价:</span>
+                <span class="value">¥{{ orderDetail.auctionStartPrice?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="auction-item">
+                <span class="label">保证金:</span>
+                <span class="value">¥{{ orderDetail.auctionDeposit?.toFixed(2) || '0.00' }}</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+
+        <!-- 众筹订单信息 -->
+        <el-card v-if="isCrowdfundingOrder" class="info-card crowdfunding-card">
+          <template #header>
+            <span class="section-title">众筹信息</span>
+          </template>
+          <div class="crowdfunding-info">
+            <div class="crowdfunding-progress">
+              <el-progress :percentage="crowdfundingProgress" :stroke-width="20" :text-inside="true" />
+            </div>
+            <el-divider />
+            <div class="crowdfunding-details">
+              <div class="crowdfunding-item">
+                <span class="label">已筹金额:</span>
+                <span class="value price">¥{{ orderDetail.crowdfundingCurrentAmount?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="crowdfunding-item">
+                <span class="label">目标金额:</span>
+                <span class="value">¥{{ orderDetail.crowdfundingTargetAmount?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="crowdfunding-item">
+                <span class="label">支持人数:</span>
+                <span class="value">{{ orderDetail.crowdfundingBackerCount || 0 }}</span>
+              </div>
+              <div class="crowdfunding-item">
+                <span class="label">剩余时间:</span>
+                <span class="value">{{ crowdfundingEndTime ? formatDate(crowdfundingEndTime) : '-' }}</span>
+              </div>
+            </div>
+          </div>
         </el-card>
 
         <el-card v-if="isLivePetOrder" class="info-card pet-info-card">
@@ -463,6 +673,56 @@ onMounted(() => {
       <template #footer>
         <el-button @click="confirmDialogVisible = false">取消</el-button>
         <el-button type="success" @click="confirmReceive">确认收货</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 核销码对话框 -->
+    <el-dialog v-model="qrCodeDialogVisible" title="核销码" width="400px">
+      <div class="qr-code-dialog">
+        <div class="qr-code-container">
+          <qrcode
+            :value="JSON.stringify({ orderId: orderDetail?.id, type: 'verification' })"
+            :size="260"
+            level="H"
+            :options="{ margin: 1 }"
+          />
+        </div>
+        <el-alert
+          title="使用说明"
+          type="info"
+          :closable="false"
+          class="qr-instruction"
+        >
+          <p>请向商家出示此二维码，商家扫码后即可完成核销。</p>
+          <p>核销地点：{{ orderDetail?.merchantName || '门店' }}</p>
+          <p v-if="orderDetail?.merchantAddress">地址：{{ orderDetail.merchantAddress }}</p>
+        </el-alert>
+        <div class="verification-code">
+          <el-divider content-position="center">核销码</el-divider>
+          <div class="code-display">
+            <el-tag type="primary" size="large" effect="dark">
+              {{ orderDetail?.verificationCode || 'NO-' + orderDetail?.id }}
+            </el-tag>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="qrCodeDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 处方图片查看对话框 -->
+    <el-dialog v-model="prescriptionImageVisible" title="处方图片" width="600px" :close-on-click-modal="false">
+      <div class="prescription-image-container">
+        <el-image
+          :src="currentPrescriptionImage"
+          fit="contain"
+          class="prescription-image"
+          :preview-src-list="[currentPrescriptionImage]"
+        />
+      </div>
+      <template #footer>
+        <el-button @click="prescriptionImageVisible = false">关闭</el-button>
       </template>
     </el-dialog>
   </div>
