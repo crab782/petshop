@@ -25,6 +25,7 @@ public class OrderPreviewItemDTO {
         this.subtotal = subtotal;
         this.petType = petType;
         this.isLivePet = isLivePet;
+        this.prescriptionRequired = prescriptionRequired;
     }
 
     public Integer getProductId() {
