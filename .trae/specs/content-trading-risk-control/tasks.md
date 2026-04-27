@@ -70,46 +70,46 @@
 
 ## Phase 3: 前端风控管理页面开发
 
-- [ ] Task 8: 风控管理首页
-  - [ ] SubTask 8.1: 创建 risk-control/dashboard 页面
-  - [ ] SubTask 8.2: 实现风控数据统计概览
-  - [ ] SubTask 8.3: 实现风控预警信息展示
+- [x] Task 8: 风控管理首页 - 已完成
+  - [x] SubTask 8.1: 创建 risk-control/dashboard 页面
+  - [x] SubTask 8.2: 实现风控数据统计概览
+  - [x] SubTask 8.3: 实现风控预警信息展示
 
-- [ ] Task 9: 敏感词管理页面
-  - [ ] SubTask 9.1: 创建 risk-control/sensitive-words 页面
-  - [ ] SubTask 9.2: 实现敏感词列表和搜索
-  - [ ] SubTask 9.3: 实现敏感词添加/编辑/删除
-  - [ ] SubTask 9.4: 实现敏感词导入/导出功能
+- [x] Task 9: 敏感词管理页面 - 已完成
+  - [x] SubTask 9.1: 创建 risk-control/sensitive-words 页面
+  - [x] SubTask 9.2: 实现敏感词列表和搜索
+  - [x] SubTask 9.3: 实现敏感词添加/编辑/删除
+  - [x] SubTask 9.4: 实现敏感词导入/导出功能
 
-- [ ] Task 10: 图片审核管理页面
-  - [ ] SubTask 10.1: 创建 risk-control/image-audits 页面
-  - [ ] SubTask 10.2: 实现图片审核记录列表
-  - [ ] SubTask 10.3: 实现人工复审功能
-  - [ ] SubTask 10.4: 实现违规图片管理
+- [x] Task 10: 图片审核管理页面 - 已完成
+  - [x] SubTask 10.1: 创建 risk-control/image-audits 页面
+  - [x] SubTask 10.2: 实现图片审核记录列表
+  - [x] SubTask 10.3: 实现人工复审功能
+  - [x] SubTask 10.4: 实现违规图片管理
 
-- [ ] Task 11: 刷单监控页面
-  - [ ] SubTask 11.1: 创建 risk-control/brush-orders 页面
-  - [ ] SubTask 11.2: 实现刷单记录列表和搜索
-  - [ ] SubTask 11.3: 实现刷单风险详情展示
-  - [ ] SubTask 11.4: 实现刷单统计报表
+- [x] Task 11: 刷单监控页面 - 已完成
+  - [x] SubTask 11.1: 创建 risk-control/brush-orders 页面
+  - [x] SubTask 11.2: 实现刷单记录列表和搜索
+  - [x] SubTask 11.3: 实现刷单风险详情展示
+  - [x] SubTask 11.4: 实现刷单统计报表
 
-- [ ] Task 12: 价格监控页面
-  - [ ] SubTask 12.1: 创建 risk-control/price-monitors 页面
-  - [ ] SubTask 12.2: 实现价格监控记录列表
-  - [ ] SubTask 12.3: 实现异常价格详情展示
-  - [ ] SubTask 12.4: 实现价格统计报表
+- [x] Task 12: 价格监控页面 - 已完成
+  - [x] SubTask 12.1: 创建 risk-control/price-monitors 页面
+  - [x] SubTask 12.2: 实现价格监控记录列表
+  - [x] SubTask 12.3: 实现异常价格详情展示
+  - [x] SubTask 12.4: 实现价格统计报表
 
-- [ ] Task 13: 风控规则配置页面
-  - [ ] SubTask 13.1: 创建 risk-control/rules 页面
-  - [ ] SubTask 13.2: 实现规则列表和搜索
-  - [ ] SubTask 13.3: 实现规则添加/编辑/删除
-  - [ ] SubTask 13.4: 实现规则启用/禁用功能
+- [x] Task 13: 风控规则配置页面 - 已完成
+  - [x] SubTask 13.1: 创建 risk-control/rules 页面
+  - [x] SubTask 13.2: 实现规则列表和搜索
+  - [x] SubTask 13.3: 实现规则添加/编辑/删除
+  - [x] SubTask 13.4: 实现规则启用/禁用功能
 
-- [ ] Task 14: 风控日志审计页面
-  - [ ] SubTask 14.1: 创建 risk-control/audit-logs 页面
-  - [ ] SubTask 14.2: 实现日志列表和搜索
-  - [ ] SubTask 14.3: 实现日志导出功能
-  - [ ] SubTask 14.4: 实现日志统计分析图表
+- [x] Task 14: 风控日志审计页面 - 已完成
+  - [x] SubTask 14.1: 创建 risk-control/audit-logs 页面
+  - [x] SubTask 14.2: 实现日志列表和搜索
+  - [x] SubTask 14.3: 实现日志导出功能
+  - [x] SubTask 14.4: 实现日志统计分析图表
 
 ## Phase 4: 集成测试和部署
 

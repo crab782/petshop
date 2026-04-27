@@ -422,3 +422,70 @@ integration:
       max-file-size: 524288000
       allowed-formats: mp4,avi,mov,mkv
       max-duration: 3600
+
+# Audit Configuration
+audit:
+  # 全局配置
+  enabled: true
+  
+  # 操作日志配置
+  operation-log:
+    enabled: true
+    retention-days: 180
+    async: true
+    log-request-params: true
+    log-response-data: false
+    log-data-diff: true
+  
+  # 登录日志配置
+  login-log:
+    enabled: true
+    retention-days: 90
+    log-location: true
+    log-device: true
+    detect-abnormal: true
+    abnormal-threshold: 5
+    abnormal-time-window: 10
+  
+  # API 日志配置
+  api-log:
+    enabled: true
+    retention-days: 30
+    slow-query-threshold: 1000
+    log-request-body: false
+    log-response-body: false
+    max-log-length: 5000
+    ignore-paths:
+      - /api/public/**
+      - /api/health/**
+      - /actuator/**
+      - /swagger-ui/**
+      - /v3/api-docs/**
+  
+  # 安全告警配置
+  security-alert:
+    enabled: true
+    email-notification: true
+    sms-notification: false
+    auto-handle: false
+    handle-timeout: 24h
+  
+  # IP 黑名单配置
+  ip-blacklist:
+    enabled: true
+    default-ban-duration: 24
+    permanent-ban-threshold: 10
+    auto-uncheck-interval: 60
+    initial-blacklist:
+      - 192.168.1.100
+  
+  # 限流配置
+  rate-limit:
+    enabled: true
+    algorithm: SLIDING_WINDOW
+    default-requests-per-second: 100
+    default-burst-size: 200
+    limit-by-ip: true
+    limit-by-user: true
+    limit-by-api: true
+    timeout-ms: 5000

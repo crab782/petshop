@@ -1,61 +1,61 @@
 # Checklist
 
 ## 数据库迁移
-- [ ] 数据库迁移脚本 security-audit-module.sql 已创建
-- [ ] audit_operation_log 表创建成功，索引正确
-- [ ] audit_login_log 表创建成功，索引正确
-- [ ] audit_api_log 表创建成功，索引正确
-- [ ] audit_security_alert 表创建成功，索引正确
-- [ ] audit_ip_blacklist 表创建成功，索引正确
-- [ ] audit_rate_limit_config 表创建成功，索引正确
-- [ ] user、merchant、admin 表已添加最后登录字段
+- [x] 数据库迁移脚本 security-audit-module.sql 已创建
+- [x] audit_operation_log 表创建成功，索引正确
+- [x] audit_login_log 表创建成功，索引正确
+- [x] audit_api_log 表创建成功，索引正确
+- [x] audit_security_alert 表创建成功，索引正确
+- [x] audit_ip_blacklist 表创建成功，索引正确
+- [x] audit_rate_limit_config 表创建成功，索引正确
+- [x] user、merchant、admin 表已添加最后登录字段
 - [ ] 数据库迁移脚本执行成功，无错误
 
 ## 后端 Entity 实体类
-- [ ] AuditOperationLog 实体类已创建，注解正确
-- [ ] AuditLoginLog 实体类已创建，注解正确
-- [ ] AuditApiLog 实体类已创建，注解正确
-- [ ] AuditSecurityAlert 实体类已创建，注解正确
-- [ ] AuditIpBlacklist 实体类已创建，注解正确
-- [ ] AuditRateLimitConfig 实体类已创建，注解正确
+- [x] AuditOperationLog 实体类已创建，注解正确
+- [x] AuditLoginLog 实体类已创建，注解正确
+- [x] AuditApiLog 实体类已创建，注解正确
+- [x] AuditSecurityAlert 实体类已创建，注解正确
+- [x] AuditIpBlacklist 实体类已创建，注解正确
+- [x] AuditRateLimitConfig 实体类已创建，注解正确
 
 ## 后端 Mapper 接口
-- [ ] AuditOperationLogMapper 接口已创建
-- [ ] AuditLoginLogMapper 接口已创建
-- [ ] AuditApiLogMapper 接口已创建
-- [ ] AuditSecurityAlertMapper 接口已创建
-- [ ] AuditIpBlacklistMapper 接口已创建
-- [ ] AuditRateLimitConfigMapper 接口已创建
+- [x] AuditOperationLogMapper 接口已创建
+- [x] AuditLoginLogMapper 接口已创建
+- [x] AuditApiLogMapper 接口已创建
+- [x] AuditSecurityAlertMapper 接口已创建
+- [x] AuditIpBlacklistMapper 接口已创建
+- [x] AuditRateLimitConfigMapper 接口已创建
 - [ ] 所有 Mapper XML 文件已创建（如有需要）
 
 ## 后端 DTO 类
-- [ ] 操作日志相关 DTO 已创建（请求、响应、统计）
-- [ ] 登录日志相关 DTO 已创建
-- [ ] API 审计相关 DTO 已创建
-- [ ] 安全告警相关 DTO 已创建
-- [ ] IP 黑名单相关 DTO 已创建
-- [ ] 限流配置相关 DTO 已创建
+- [x] 操作日志相关 DTO 已创建（请求、响应、统计）
+- [x] 登录日志相关 DTO 已创建
+- [x] API 审计相关 DTO 已创建
+- [x] 安全告警相关 DTO 已创建
+- [x] IP 黑名单相关 DTO 已创建
+- [x] 限流配置相关 DTO 已创建
 
 ## 后端 Service 层
-- [ ] AuditOperationLogService 接口和实现已完成
-- [ ] AuditLoginLogService 接口和实现已完成
-- [ ] AuditApiLogService 接口和实现已完成
-- [ ] AuditSecurityAlertService 接口和实现已完成
-- [ ] AuditIpBlacklistService 接口和实现已完成
-- [ ] AuditRateLimitConfigService 接口和实现已完成
-- [ ] IP 地址解析服务已完成
-- [ ] 异地登录检测算法已完成
-- [ ] 爬虫检测算法已完成
-- [ ] 限流服务（Redis + Lua）已完成
+- [x] AuditOperationLogService 接口和实现已完成
+- [x] AuditLoginLogService 接口和实现已完成
+- [x] AuditApiLogService 接口和实现已完成
+- [x] AuditSecurityAlertService 接口和实现已完成
+- [x] AuditIpBlacklistService 接口和实现已完成
+- [x] AuditRateLimitConfigService 接口和实现已完成
+- [x] IP 地址解析服务已完成
+- [x] 异地登录检测算法已完成
+- [x] 爬虫检测算法已完成
+- [x] 限流服务（Redis + Lua）已完成
 
 ## 后端 AOP 切面和拦截器
-- [ ] @AuditOperation 注解已创建
-- [ ] AuditOperationAspect AOP 切面已完成
-- [ ] ApiAuditInterceptor API 审计拦截器已完成
-- [ ] LoginAuditInterceptor 登录审计拦截器已完成
+- [x] @AuditOperation 注解已创建
+- [x] AuditOperationAspect AOP 切面已完成
+- [x] ApiAuditInterceptor API 审计拦截器已完成
+- [x] LoginAuditInterceptor 登录审计拦截器已完成
 - [ ] RateLimitInterceptor 限流拦截器已完成
-- [ ] 拦截器注册配置已完成
-- [ ] AOP 切面扫描范围配置正确
+- [x] 拦截器注册配置已完成
+- [x] AOP 切面扫描范围配置正确
 
 ## 后端 Controller 控制器
 - [ ] AuditOperationLogController 已完成（支持查询、导出）
@@ -82,16 +82,16 @@
 - [ ] application.yml 审计配置项已添加
 
 ## 前端 API 调用模块
-- [ ] audit.ts API 调用模块已创建（平台端）
-- [ ] 操作日志查询 API 封装已完成
-- [ ] 登录日志查询 API 封装已完成
-- [ ] API 审计查询 API 封装已完成
-- [ ] 安全告警管理 API 封装已完成
-- [ ] IP 黑名单管理 API 封装已完成
-- [ ] 限流配置管理 API 封装已完成
+- [x] audit.ts API 调用模块已创建（平台端）
+- [x] 操作日志查询 API 封装已完成
+- [x] 登录日志查询 API 封装已完成
+- [x] API 审计查询 API 封装已完成
+- [x] 安全告警管理 API 封装已完成
+- [x] IP 黑名单管理 API 封装已完成
+- [x] 限流配置管理 API 封装已完成
 
 ## 前端审计首页
-- [ ] admin-audit-dashboard 页面组件已创建
+- [x] admin-audit-dashboard 页面组件已创建
 - [ ] 安全概览统计卡片已完成
 - [ ] 告警统计图表已完成（ECharts）
 - [ ] 风险趋势图表已完成

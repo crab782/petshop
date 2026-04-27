@@ -56,7 +56,7 @@
   - [x] 子任务 6.6: 配置拦截器注册
   - [x] 子任务 6.7: 配置 AOP 切面扫描范围
 
-- [x] 任务 7: 后端 - Controller 控制器
+- [x] 任务 7: 后端 - Controller 控制器（高优先级）
   - [x] 子任务 7.1: 创建 AuditOperationLogController（操作日志查询）
   - [x] 子任务 7.2: 创建 AuditLoginLogController（登录日志查询）
   - [x] 子任务 7.3: 创建 AuditApiLogController（API 审计查询）
@@ -64,6 +64,21 @@
   - [x] 子任务 7.5: 创建 AuditIpBlacklistController（IP 黑名单管理）
   - [x] 子任务 7.6: 创建 AuditRateLimitConfigController（限流配置管理）
   - [x] 子任务 7.7: 创建 AuditDashboardController（审计首页统计）
+
+- [ ] 任务 8: 后端 - 安全事件和通知（低优先级）
+  - [ ] 子任务 8.1: 定义安全事件类型（SecurityEvent）
+  - [ ] 子任务 8.2: 创建安全事件监听器（SecurityEventListener）
+  - [ ] 子任务 8.3: 实现站内信通知服务
+  - [ ] 子任务 8.4: 实现短信通知服务（集成第三方 SMS）
+  - [ ] 子任务 8.5: 实现邮件通知服务（集成 SMTP）
+  - [ ] 子任务 8.6: 实现告警升级机制
+
+- [x] 任务 9: 后端 - 配置和工具类（中优先级）
+  - [x] 子任务 9.1: 创建 AuditProperties 配置类
+  - [x] 子任务 9.2: 创建 IpUtils 工具类（IP 解析、地理位置）
+  - [x] 子任务 9.3: 创建 UserAgentUtils 工具类（解析浏览器、设备信息）
+  - [x] 子任务 9.4: 创建 DataCompareUtils 工具类（数据对比）
+  - [x] 子任务 9.5: 在 application.yml 添加审计配置项
 
 - [x] 任务 10: 前端 - API 调用模块
   - [x] 子任务 10.1: 创建 audit.ts API 调用模块（平台端）
@@ -127,7 +142,7 @@
   - [x] 子任务 17.3: 配置审计相关子菜单项
   - [x] 子任务 17.4: 配置审计相关权限
 
-- [ ] 任务 18: 测试和优化
+- [ ] 任务 18: 测试和优化（必要步骤）
   - [ ] 子任务 18.1: 编写后端单元测试
   - [ ] 子任务 18.2: 编写后端集成测试
   - [ ] 子任务 18.3: 前端功能测试
