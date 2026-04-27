@@ -101,13 +101,26 @@ spring:
     timeout: 30000
     lettuce:
       pool:
-        max-active: 8
-        max-idle: 8
-        min-idle: 0
+        max-active: 50
+        max-idle: 20
+        min-idle: 5
         max-wait: -1ms
       cluster:
         refresh:
           adaptive: true
+    
+    # BI Stream Configuration
+    streams:
+      order-stream: bi:stream:orders
+      payment-stream: bi:stream:payments
+      alert-stream: bi:stream:alerts
+    
+    # BI Cache TTL Settings
+    cache:
+      realtime-metrics: 60
+      region-heatmap: 300
+      merchant-weight: 600
+      alert-rules: 1800
 
   # Cache Configuration
   cache:
@@ -422,6 +435,60 @@ integration:
       max-file-size: 524288000
       allowed-formats: mp4,avi,mov,mkv
       max-duration: 3600
+  
+  # Payment Integration Configuration
+  payment:
+    wechat:
+      enabled: ${WECHAT_PAY_ENABLED:false}
+      app-id: ${WECHAT_APP_ID:}
+      mch-id: ${WECHAT_MCH_ID:}
+      api-key: ${WECHAT_API_KEY:}
+      api-v3-key: ${WECHAT_API_V3_KEY:}
+      cert-path: ${WECHAT_CERT_PATH:}
+      notify-url: ${WECHAT_NOTIFY_URL:http://localhost:8080/api/payment/callback/wechat}
+      refund-notify-url: ${WECHAT_REFUND_NOTIFY_URL:http://localhost:8080/api/payment/callback/wechat/refund}
+      connect-timeout: 5000
+      read-timeout: 10000
+    alipay:
+      enabled: ${ALIPAY_ENABLED:false}
+      app-id: ${ALIPAY_APP_ID:}
+      private-key: ${ALIPAY_PRIVATE_KEY:}
+      public-key: ${ALIPAY_PUBLIC_KEY:}
+      alipay-public-key: ${ALIPAY_ALIPAY_PUBLIC_KEY:}
+      gateway-url: ${ALIPAY_GATEWAY_URL:https://openapi.alipay.com/gateway.do}
+      notify-url: ${ALIPAY_NOTIFY_URL:http://localhost:8080/api/payment/callback/alipay}
+      return-url: ${ALIPAY_RETURN_URL:http://localhost:5173/payment/result}
+      sign-type: RSA2
+      charset: UTF-8
+      connect-timeout: 5000
+      read-timeout: 10000
+    unionpay:
+      enabled: ${UNIONPAY_ENABLED:false}
+      merchant-id: ${UNIONPAY_MERCHANT_ID:}
+      cert-path: ${UNIONPAY_CERT_PATH:}
+      cert-password: ${UNIONPAY_CERT_PASSWORD:}
+      gateway-url: ${UNIONPAY_GATEWAY_URL:https://gateway.95516.com}
+      notify-url: ${UNIONPAY_NOTIFY_URL:http://localhost:8080/api/payment/callback/unionpay}
+      return-url: ${UNIONPAY_RETURN_URL:http://localhost:5173/payment/result}
+      connect-timeout: 5000
+      read-timeout: 10000
+    applepay:
+      enabled: ${APPLEPAY_ENABLED:false}
+      merchant-id: ${APPLEPAY_MERCHANT_ID:}
+      cert-path: ${APPLEPAY_CERT_PATH:}
+      key-path: ${APPLEPAY_KEY_PATH:}
+      notify-url: ${APPLEPAY_NOTIFY_URL:http://localhost:8080/api/payment/callback/applepay}
+      connect-timeout: 5000
+      read-timeout: 10000
+    googlepay:
+      enabled: ${GOOGLEPAY_ENABLED:false}
+      merchant-id: ${GOOGLEPAY_MERCHANT_ID:}
+      merchant-name: ${GOOGLEPAY_MERCHANT_NAME:PetShop}
+      gateway: ${GOOGLEPAY_GATEWAY:example}
+      gateway-merchant-id: ${GOOGLEPAY_GATEWAY_MERCHANT_ID:}
+      notify-url: ${GOOGLEPAY_NOTIFY_URL:http://localhost:8080/api/payment/callback/googlepay}
+      connect-timeout: 5000
+      read-timeout: 10000
 
 # Audit Configuration
 audit:

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -15,66 +15,33 @@ import java.util.List;
 @Mapper
 public interface TaxReportMapper extends BaseMapper<TaxReport> {
 
-    /**
-     * 根据报表编号查询
-     *
-     * @param reportNo 报表编号
-     * @return 税务报表
-     */
     TaxReport selectByReportNo(@Param("reportNo") String reportNo);
 
-    /**
-     * 按税务期间查询报表
-     *
-     * @param taxPeriod 税务期间
-     * @return 税务报表
-     */
-    TaxReport selectByTaxPeriod(@Param("taxPeriod") String taxPeriod);
+    List<TaxReport> selectByMerchantId(
+            @Param("merchantId") Long merchantId,
+            @Param("reportType") String reportType,
+            @Param("taxType") String taxType);
 
-    /**
-     * 按报表类型查询报表列表
-     *
-     * @param reportType 报表类型
-     * @param declarationStatus 申报状态
-     * @param startTime 开始时间
-     * @param endTime 结束时间
-     * @return 税务报表列表
-     */
     List<TaxReport> selectByReportType(
             @Param("reportType") String reportType,
-            @Param("declarationStatus") String declarationStatus,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime);
+            @Param("taxType") String taxType,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 
-    /**
-     * 查询待申报的报表
-     *
-     * @param declarationDeadline 申报截止日期
-     * @return 税务报表列表
-     */
-    List<TaxReport> selectPendingDeclaration(@Param("declarationDeadline") LocalDateTime declarationDeadline);
+    List<TaxReport> selectByStatus(@Param("status") String status);
 
-    /**
-     * 统计应纳税额
-     *
-     * @param reportType 报表类型
-     * @param taxPeriod 税务期间
-     * @return 应纳税额
-     */
-    BigDecimal sumTaxPayable(
+    List<TaxReport> selectPendingDeclaration(@Param("deadline") LocalDate deadline);
+
+    BigDecimal sumTaxAmount(
             @Param("reportType") String reportType,
-            @Param("taxPeriod") String taxPeriod);
+            @Param("taxType") String taxType,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 
-    /**
-     * 统计已缴税额
-     *
-     * @param reportType 报表类型
-     * @param startTime 开始时间
-     * @param endTime 结束时间
-     * @return 已缴税额
-     */
-    BigDecimal sumTaxPaid(
+    BigDecimal sumPaidTaxAmount(
             @Param("reportType") String reportType,
-            @Param("startTime") LocalDateTime startTime,
-            @Param("endTime") LocalDateTime endTime);
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
+
+    Integer countByStatus(@Param("status") String status);
 }

@@ -109,7 +109,15 @@ const menuItems = [
       { key: '/admin/oa/meeting', icon: Calendar, label: '会议管理' },
       { key: '/admin/oa/task', icon: Timer, label: '任务管理' },
       { key: '/admin/oa/my-tasks', icon: User, label: '我的任务' },
-      { key: '/admin/oa/material', icon: FolderOpened, label: '资料管理' }
+      {
+        key: '/admin/oa/material',
+        icon: FolderOpened,
+        label: '资料管理',
+        children: [
+          { key: '/admin/oa/material', icon: FolderOpened, label: '资料列表' },
+          { key: '/admin/oa/material-category', icon: List, label: '分类管理' }
+        ]
+      }
     ]
   },
   // PMS 管理菜单

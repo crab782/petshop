@@ -28,4 +28,12 @@ public interface PmsAppointmentService {
     List<PmsAppointment> getCalendarData(Integer merchantId, AppointmentCalendarQuery query);
     
     Map<String, Object> getAppointmentStats(Integer merchantId, LocalDate startDate, LocalDate endDate);
+
+    /**
+     * 获取需要自动释放资金的订单列表
+     *
+     * @param threshold 时间阈值
+     * @return 订单列表
+     */
+    List<com.petshop.orderhub.entity.OrderUnified> getOrdersAutoReleaseFunds(LocalDateTime threshold);
 }

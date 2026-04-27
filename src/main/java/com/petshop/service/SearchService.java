@@ -11,16 +11,20 @@ import com.petshop.entity.Merchant;
 import com.petshop.entity.Product;
 import com.petshop.entity.SearchHistory;
 import com.petshop.entity.PetService;
+import com.petshop.entity.bi.MerchantWeight;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.mapper.ReviewMapper;
 import com.petshop.mapper.SearchHistoryMapper;
 import com.petshop.mapper.PetServiceMapper;
+import com.petshop.service.bi.MerchantWeightService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,6 +48,9 @@ public class SearchService {
     
     @Autowired
     private ReviewMapper reviewMapper;
+    
+    @Autowired
+    private MerchantWeightService merchantWeightService;
     
     public SearchSuggestionsDTO getSearchSuggestions(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
@@ -85,6 +92,8 @@ public class SearchService {
         
         List<MerchantDTO> merchantDTOs = merchants.stream()
                 .map(this::convertToMerchantDTO)
+                .sorted(Comparator.comparing(MerchantDTO::getWeightScore, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(MerchantDTO::getRating, Comparator.nullsLast(Comparator.reverseOrder())))
                 .collect(Collectors.toList());
         
         return SearchSuggestionsDTO.builder()
@@ -229,6 +238,9 @@ public class SearchService {
             rating = Math.round((sum / reviews.size()) * 10.0) / 10.0;
         }
         
+        com.petshop.entity.bi.MerchantWeight merchantWeight = merchantWeightService.getMerchantWeight(merchant.getId().longValue());
+        BigDecimal weightScore = merchantWeight != null ? merchantWeight.getWeightScore() : BigDecimal.valueOf(100);
+        
         return MerchantDTO.builder()
                 .id(merchant.getId())
                 .name(merchant.getName())
@@ -237,6 +249,7 @@ public class SearchService {
                 .phone(merchant.getPhone())
                 .address(merchant.getAddress())
                 .rating(rating)
+                .weightScore(weightScore)
                 .build();
     }
 }

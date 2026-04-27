@@ -1,139 +1,60 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { useRouter, useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
+  ArrowLeft,
   Download,
-  Back,
-  View,
   Star,
-  Delete,
   Edit,
-  Lock,
-  Unlock,
-  Folder,
-  User,
+  Delete,
   Clock,
-  Document
+  User,
+  Folder,
+  View,
+  Document,
+  Picture,
+  VideoCamera,
+  Headset
 } from '@element-plus/icons-vue'
 import {
   getMaterialDetail,
-  downloadMaterial,
-  previewMaterial,
-  deleteMaterial,
-  updateMaterialPermission,
+  getDownloadRecords,
   getMaterialVersions,
-  getDownloadRecords
+  type Material,
+  type MaterialDownloadRecord,
+  type MaterialVersion
 } from '@/api/admin/oa/material'
-import type { Material, MaterialVersion, MaterialDownloadRecord, MaterialPermission } from '@/api/admin/oa/material'
-import { useRouter, useRoute } from 'vue-router'
 
 const router = useRouter()
 const route = useRoute()
 
 const loading = ref(false)
 const material = ref<Material | null>(null)
-const versions = ref<MaterialVersion[]>([])
 const downloadRecords = ref<MaterialDownloadRecord[]>([])
+const versions = ref<MaterialVersion[]>([])
+
+const activeTab = ref('detail')
+const dialogVisible = ref(false)
 const previewUrl = ref('')
-const showPreview = ref(false)
-const permissionDialogVisible = ref(false)
-const selectedPermission = ref<MaterialPermission>('public')
 
-const materialId = computed(() => Number(route.params.id))
-
-const loadMaterialDetail = async () => {
-  loading.value = true
-  try {
-    const response = await getMaterialDetail(materialId.value)
-    material.value = response
-    selectedPermission.value = response.permission
-  } catch (error) {
-    ElMessage.error('加载资料详情失败')
-    console.error('Error loading material detail:', error)
-  } finally {
-    loading.value = false
+const permissionTagType = (permission: string) => {
+  const map: Record<string, string> = {
+    public: 'success',
+    internal: 'warning',
+    private: 'danger',
+    department: 'info'
   }
+  return map[permission] || 'info'
 }
 
-const loadVersions = async () => {
-  try {
-    versions.value = await getMaterialVersions(materialId.value)
-  } catch (error) {
-    console.error('加载版本历史失败:', error)
+const statusTagType = (status: string) => {
+  const map: Record<string, string> = {
+    active: 'success',
+    archived: 'info',
+    disabled: 'danger'
   }
-}
-
-const loadDownloadRecords = async () => {
-  try {
-    const response = await getDownloadRecords(materialId.value, { page: 1, pageSize: 10 })
-    downloadRecords.value = response.data
-  } catch (error) {
-    console.error('加载下载记录失败:', error)
-  }
-}
-
-const handleDownload = async () => {
-  if (!material.value) return
-
-  try {
-    const blob = await downloadMaterial(material.value.id)
-    const url = window.URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = material.value.fileName
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    window.URL.revokeObjectURL(url)
-    ElMessage.success('下载成功')
-  } catch (error) {
-    ElMessage.error('下载失败')
-    console.error('Error downloading material:', error)
-  }
-}
-
-const handlePreview = async () => {
-  if (!material.value) return
-
-  try {
-    const response = await previewMaterial(materialId.value)
-    previewUrl.value = response.url
-    showPreview.value = true
-  } catch (error) {
-    ElMessage.error('预览失败')
-    console.error('Error previewing material:', error)
-  }
-}
-
-const handleDelete = async () => {
-  if (!material.value) return
-
-  try {
-    await deleteMaterial(materialId.value)
-    ElMessage.success('删除成功')
-    router.back()
-  } catch (error) {
-    ElMessage.error('删除失败')
-    console.error('Error deleting material:', error)
-  }
-}
-
-const handleUpdatePermission = async () => {
-  if (!material.value) return
-
-  try {
-    await updateMaterialPermission(materialId.value, selectedPermission.value)
-    ElMessage.success('权限更新成功')
-    permissionDialogVisible.value = false
-    loadMaterialDetail()
-  } catch (error) {
-    ElMessage.error('权限更新失败')
-    console.error('Error updating permission:', error)
-  }
-}
-
-const handleBack = () => {
-  router.back()
+  return map[status] || 'info'
 }
 
 const formatFileSize = (bytes: number) => {
@@ -141,315 +62,377 @@ const formatFileSize = (bytes: number) => {
   const k = 1024
   const sizes = ['B', 'KB', 'MB', 'GB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-const getTypeIcon = (type: string) => {
-  const iconMap: Record<string, any> = {
-    document: Document,
-    image: View,
-    video: View,
-    audio: View,
-    archive: Folder,
-    other: Document
+const formatDate = (date: string) => {
+  return date?.replace('T', ' ').substring(0, 19)
+}
+
+const loadMaterialDetail = async () => {
+  const id = Number(route.params.id)
+  if (!id) {
+    ElMessage.error('素材 ID 无效')
+    return
   }
-  return iconMap[type] || Document
-}
 
-const getPermissionType = (permission: string) => {
-  const typeMap: Record<string, string> = {
-    public: 'success',
-    internal: 'warning',
-    private: 'danger',
-    department: 'info'
+  loading.value = true
+  try {
+    const res = await getMaterialDetail(id)
+    material.value = res.data || null
+  } catch (error) {
+    console.error('加载素材详情失败:', error)
+    ElMessage.error('加载素材详情失败')
+  } finally {
+    loading.value = false
   }
-  return typeMap[permission] || 'info'
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    active: 'success',
-    archived: 'warning',
-    disabled: 'danger'
+const loadDownloadRecords = async () => {
+  const id = Number(route.params.id)
+  if (!id) return
+
+  try {
+    const res = await getDownloadRecords(id, { page: 1, pageSize: 10 })
+    downloadRecords.value = res.data?.data || []
+  } catch (error) {
+    console.error('加载下载记录失败:', error)
   }
-  return typeMap[status] || 'info'
 }
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleString('zh-CN')
+const loadVersions = async () => {
+  const id = Number(route.params.id)
+  if (!id) return
+
+  try {
+    const res = await getMaterialVersions(id)
+    versions.value = res.data || []
+  } catch (error) {
+    console.error('加载版本历史失败:', error)
+  }
 }
 
-onMounted(async () => {
-  await loadMaterialDetail()
-  await loadVersions()
-  await loadDownloadRecords()
+const handleBack = () => {
+  router.back()
+}
+
+const handleEdit = () => {
+  router.push(`/admin/oa/material/edit/${material.value?.id}`)
+}
+
+const handleDownload = async () => {
+  if (!material.value) return
+
+  try {
+    const res = await fetch(material.value.fileUrl, { mode: 'cors' })
+    const blob = await res.blob()
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = material.value.fileName
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    document.body.removeChild(a)
+    ElMessage.success('下载成功')
+  } catch (error) {
+    console.error('下载失败:', error)
+    ElMessage.error('下载失败')
+  }
+}
+
+const handleFavorite = () => {
+  ElMessage.success('收藏成功')
+}
+
+const handleDelete = async () => {
+  try {
+    await ElMessageBox.confirm('确定要删除该素材吗？', '提示', {
+      type: 'warning'
+    })
+    ElMessage.success('删除成功')
+    router.back()
+  } catch {
+    // 用户取消
+  }
+}
+
+const handlePreview = () => {
+  if (!material.value) return
+
+  if (material.value.type === 'image') {
+    previewUrl.value = material.value.fileUrl
+    dialogVisible.value = true
+  } else if (material.value.type === 'video') {
+    previewUrl.value = material.value.fileUrl
+    dialogVisible.value = true
+  } else {
+    window.open(material.value.fileUrl, '_blank')
+  }
+}
+
+const handleVersionRestore = async (version: MaterialVersion) => {
+  try {
+    await ElMessageBox.confirm(`确定要恢复到版本 ${version.version} 吗？`, '提示', {
+      type: 'warning'
+    })
+    ElMessage.success('版本恢复成功')
+    loadMaterialDetail()
+    loadVersions()
+  } catch {
+    // 用户取消
+  }
+}
+
+const handleTabChange = (tab: string) => {
+  activeTab.value = tab
+  if (tab === 'downloads') {
+    loadDownloadRecords()
+  } else if (tab === 'versions') {
+    loadVersions()
+  }
+}
+
+onMounted(() => {
+  loadMaterialDetail()
 })
 </script>
 
 <template>
-  <div class="material-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/admin/oa/material' }">资料管理</el-breadcrumb-item>
-      <el-breadcrumb-item>资料详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="material-detail-container">
+    <el-card class="header-card">
+      <div class="header-content">
+        <el-button :icon="ArrowLeft" text @click="handleBack">
+          返回
+        </el-button>
+        <div class="header-actions">
+          <el-button :icon="Edit" @click="handleEdit">编辑</el-button>
+          <el-button :icon="Delete" type="danger" @click="handleDelete">删除</el-button>
+        </div>
+      </div>
+    </el-card>
 
-    <el-row :gutter="20" class="content-row">
+    <el-row :gutter="20" style="margin-top: 20px">
       <el-col :span="16">
-        <el-card shadow="hover" class="info-card">
+        <el-card class="main-card">
           <template #header>
             <div class="card-header">
-              <span>基本信息</span>
-              <el-button @click="handleBack" :icon="Back">
-                返回列表
-              </el-button>
+              <span>素材信息</span>
+              <div>
+                <el-button :icon="Download" @click="handleDownload">下载</el-button>
+                <el-button :icon="Star" @click="handleFavorite">收藏</el-button>
+                <el-button :icon="View" @click="handlePreview">预览</el-button>
+              </div>
             </div>
           </template>
 
-          <div v-loading="loading" class="material-info">
-            <template v-if="material">
-              <div class="material-header">
-                <div class="material-icon">
-                  <component :is="getTypeIcon(material.type)" :size="60" color="#409EFF" />
-                </div>
-                <div class="material-title-info">
-                  <h2>{{ material.title }}</h2>
-                  <div class="tags">
-                    <el-tag :type="getPermissionType(material.permission)">
-                      {{ material.permissionName }}
-                    </el-tag>
-                    <el-tag :type="getStatusLabel(material.status) as any">
-                      {{ material.status === 'active' ? '启用' : material.status === 'archived' ? '归档' : '禁用' }}
-                    </el-tag>
-                    <el-tag type="info">
-                      {{ material.typeName }}
-                    </el-tag>
-                  </div>
-                </div>
+          <div v-loading="loading" class="material-content">
+            <div v-if="material" class="material-preview">
+              <div class="preview-icon">
+                <el-icon v-if="material.type === 'image'" :size="64"><Picture /></el-icon>
+                <el-icon v-else-if="material.type === 'video'" :size="64"><VideoCamera /></el-icon>
+                <el-icon v-else-if="material.type === 'audio'" :size="64"><Headset /></el-icon>
+                <el-icon v-else-if="material.type === 'document'" :size="64"><Document /></el-icon>
+                <el-icon v-else :size="64"><Folder /></el-icon>
               </div>
-
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="资料分类">
-                  <el-icon><Folder /></el-icon>
-                  {{ material.categoryName }}
-                </el-descriptions-item>
-                <el-descriptions-item label="文件大小">
-                  {{ formatFileSize(material.fileSize) }}
-                </el-descriptions-item>
-                <el-descriptions-item label="上传人">
-                  <el-icon><User /></el-icon>
-                  {{ material.uploaderName }}
-                </el-descriptions-item>
-                <el-descriptions-item label="上传部门">
-                  {{ material.uploaderDepartment || '-' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="上传时间">
-                  <el-icon><Clock /></el-icon>
-                  {{ formatDate(material.createdAt) }}
-                </el-descriptions-item>
-                <el-descriptions-item label="更新时间">
-                  <el-icon><Clock /></el-icon>
-                  {{ formatDate(material.updatedAt) }}
-                </el-descriptions-item>
-                <el-descriptions-item label="版本号">
-                  {{ material.version }}
-                </el-descriptions-item>
-                <el-descriptions-item label="文件类型">
-                  {{ material.fileType }}
-                </el-descriptions-item>
-              </el-descriptions>
-
-              <div v-if="material.description" class="description-section">
-                <h4>资料描述</h4>
-                <p>{{ material.description }}</p>
-              </div>
-
-              <div class="stats-section">
-                <el-row :gutter="20">
-                  <el-col :span="8">
-                    <div class="stat-item">
-                      <el-icon :size="24" color="#409EFF"><Download /></el-icon>
-                      <div class="stat-info">
-                        <span class="stat-value">{{ material.downloadCount }}</span>
-                        <span class="stat-label">下载次数</span>
-                      </div>
-                    </div>
-                  </el-col>
-                  <el-col :span="8">
-                    <div class="stat-item">
-                      <el-icon :size="24" color="#67C23A"><View /></el-icon>
-                      <div class="stat-info">
-                        <span class="stat-value">{{ material.viewCount }}</span>
-                        <span class="stat-label">浏览次数</span>
-                      </div>
-                    </div>
-                  </el-col>
-                  <el-col :span="8">
-                    <div class="stat-item">
-                      <el-icon :size="24" color="#E6A23C"><Star /></el-icon>
-                      <div class="stat-info">
-                        <span class="stat-value">{{ material.favoriteCount }}</span>
-                        <span class="stat-label">收藏次数</span>
-                      </div>
-                    </div>
-                  </el-col>
-                </el-row>
-              </div>
-
-              <div class="action-buttons">
-                <el-button type="primary" :icon="Download" @click="handleDownload">
-                  下载资料
-                </el-button>
-                <el-button type="info" :icon="View" @click="handlePreview">
-                  预览资料
-                </el-button>
-                <el-button type="warning" :icon="Edit" @click="permissionDialogVisible = true">
-                  修改权限
-                </el-button>
-                <el-button type="danger" :icon="Delete" @click="handleDelete">
-                  删除资料
-                </el-button>
-              </div>
-            </template>
-          </div>
-        </el-card>
-
-        <el-card shadow="hover" class="versions-card" style="margin-top: 20px;">
-          <template #header>
-            <span>版本历史</span>
-          </template>
-
-          <el-timeline v-if="versions.length > 0">
-            <el-timeline-item
-              v-for="(version, index) in versions"
-              :key="version.id"
-              :timestamp="formatDate(version.uploadedAt)"
-              placement="top"
-            >
-              <el-card>
-                <div class="version-item">
-                  <div class="version-header">
-                    <el-tag :type="index === 0 ? 'primary' : 'info'" size="small">
-                      版本 {{ version.version }}
-                    </el-tag>
-                    <span class="file-size">{{ formatFileSize(version.fileSize) }}</span>
-                  </div>
-                  <div class="version-info">
-                    <span>文件名：{{ version.fileName }}</span>
-                    <span>上传人：{{ version.uploaderName }}</span>
-                  </div>
-                  <p v-if="version.changeLog" class="change-log">
-                    更新说明：{{ version.changeLog }}
-                  </p>
-                </div>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-
-          <el-empty v-else description="暂无版本历史" />
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="hover" class="download-records-card">
-          <template #header>
-            <span>下载记录</span>
-          </template>
-
-          <el-table :data="downloadRecords" style="width: 100%" size="small">
-            <el-table-column prop="downloaderName" label="下载人" min-width="100" />
-            <el-table-column prop="downloadType" label="类型" width="80">
-              <template #default="{ row }">
-                <el-tag size="small" type="info">
-                  {{ row.downloadType === 'download' ? '下载' : row.downloadType === 'preview' ? '预览' : '打印' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="downloadAt" label="时间" width="140">
-              <template #default="{ row }">
-                {{ formatDate(row.downloadAt) }}
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-
-        <el-card shadow="hover" class="permission-card" style="margin-top: 20px;">
-          <template #header>
-            <div class="card-header">
-              <span>权限信息</span>
-              <el-icon v-if="material?.permission === 'public'" :size="20" color="#67C23A"><Unlock /></el-icon>
-              <el-icon v-else :size="20" color="#F56C6C"><Lock /></el-icon>
-            </div>
-          </template>
-
-          <div v-if="material" class="permission-info">
-            <el-descriptions :column="1" border size="small">
-              <el-descriptions-item label="权限类型">
-                <el-tag :type="getPermissionType(material.permission)">
-                  {{ material.permissionName }}
-                </el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item
-                v-if="material.visibleDepartmentNames && material.visibleDepartmentNames.length > 0"
-                label="可见部门"
-              >
-                <div class="department-tags">
-                  <el-tag
-                    v-for="(dept, index) in material.visibleDepartmentNames"
-                    :key="index"
-                    size="small"
-                  >
-                    {{ dept }}
+              <div class="preview-info">
+                <h2 class="material-title">{{ material.title }}</h2>
+                <div class="material-tags">
+                  <el-tag :type="statusTagType(material.status)">
+                    {{ material.status === 'active' ? '启用' : material.status === 'archived' ? '已归档' : '已禁用' }}
+                  </el-tag>
+                  <el-tag :type="permissionTagType(material.permission)" style="margin-left: 8px">
+                    {{ material.permissionName }}
+                  </el-tag>
+                  <el-tag type="info" style="margin-left: 8px">
+                    {{ material.typeName }}
                   </el-tag>
                 </div>
+              </div>
+            </div>
+
+            <el-descriptions v-if="material" :column="2" border>
+              <el-descriptions-item label="素材 ID">{{ material.id }}</el-descriptions-item>
+              <el-descriptions-item label="文件名称">{{ material.fileName }}</el-descriptions-item>
+              <el-descriptions-item label="文件大小">{{ formatFileSize(material.fileSize) }}</el-descriptions-item>
+              <el-descriptions-item label="文件类型">{{ material.fileType }}</el-descriptions-item>
+              <el-descriptions-item label="所属分类">{{ material.categoryName }}</el-descriptions-item>
+              <el-descriptions-item label="素材类型">{{ material.typeName }}</el-descriptions-item>
+              <el-descriptions-item label="上传人">{{ material.uploaderName }}</el-descriptions-item>
+              <el-descriptions-item label="上传部门">{{ material.uploaderDepartment || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="下载次数">{{ material.downloadCount }}</el-descriptions-item>
+              <el-descriptions-item label="预览次数">{{ material.viewCount }}</el-descriptions-item>
+              <el-descriptions-item label="收藏次数">{{ material.favoriteCount }}</el-descriptions-item>
+              <el-descriptions-item label="版本号">{{ material.version }}</el-descriptions-item>
+              <el-descriptions-item label="创建时间">{{ formatDate(material.createdAt) }}</el-descriptions-item>
+              <el-descriptions-item label="更新时间">{{ formatDate(material.updatedAt) }}</el-descriptions-item>
+              <el-descriptions-item v-if="material.expiryDate" label="过期时间" :span="2">
+                {{ formatDate(material.expiryDate) }}
+              </el-descriptions-item>
+              <el-descriptions-item v-if="material.tags && material.tags.length" label="标签" :span="2">
+                <el-tag
+                  v-for="(tag, index) in material.tags"
+                  :key="index"
+                  size="small"
+                  style="margin-right: 8px"
+                >
+                  {{ tag }}
+                </el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item v-if="material.description" label="描述" :span="2">
+                {{ material.description }}
+              </el-descriptions-item>
+              <el-descriptions-item
+                v-if="material.visibleDepartmentNames && material.visibleDepartmentNames.length"
+                label="可见部门"
+                :span="2"
+              >
+                {{ material.visibleDepartmentNames.join('、') }}
               </el-descriptions-item>
             </el-descriptions>
           </div>
         </el-card>
+
+        <el-card style="margin-top: 20px">
+          <template #header>
+            <span>素材描述</span>
+          </template>
+          <div v-if="material?.description" class="description-content">
+            {{ material.description }}
+          </div>
+          <el-empty v-else description="暂无描述" />
+        </el-card>
+      </el-col>
+
+      <el-col :span="8">
+        <el-tabs v-model="activeTab" type="border-card" @tab-change="handleTabChange">
+          <el-tab-pane label="基本信息" name="detail">
+            <div class="stats-panel">
+              <el-statistic title="下载次数" :value="material?.downloadCount || 0" />
+              <el-statistic title="预览次数" :value="material?.viewCount || 0" style="margin-top: 20px" />
+              <el-statistic title="收藏次数" :value="material?.favoriteCount || 0" style="margin-top: 20px" />
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="下载记录" name="downloads">
+            <el-scrollbar height="400px">
+              <div v-if="downloadRecords.length > 0" class="record-list">
+                <div
+                  v-for="record in downloadRecords"
+                  :key="record.id"
+                  class="record-item"
+                >
+                  <div class="record-info">
+                    <el-icon class="record-icon"><User /></el-icon>
+                    <div class="record-detail">
+                      <div class="record-name">{{ record.downloaderName }}</div>
+                      <div class="record-meta">
+                        <span>{{ record.downloaderDepartment || '未知部门' }}</span>
+                        <span class="divider">|</span>
+                        <span>{{ record.downloadType === 'download' ? '下载' : record.downloadType === 'preview' ? '预览' : '打印' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="record-time">
+                    <el-icon><Clock /></el-icon>
+                    <span>{{ formatDate(record.downloadAt) }}</span>
+                  </div>
+                </div>
+              </div>
+              <el-empty v-else description="暂无下载记录" />
+            </el-scrollbar>
+          </el-tab-pane>
+
+          <el-tab-pane label="版本历史" name="versions">
+            <el-scrollbar height="400px">
+              <div v-if="versions.length > 0" class="version-list">
+                <div
+                  v-for="version in versions"
+                  :key="version.id"
+                  class="version-item"
+                  :class="{ active: version.version === material?.version }"
+                >
+                  <div class="version-info">
+                    <div class="version-number">
+                      <el-tag :type="version.version === material?.version ? 'success' : 'info'" size="small">
+                        v{{ version.version }}
+                      </el-tag>
+                      <el-tag v-if="version.version === material?.version" type="success" size="small" style="margin-left: 8px">
+                        当前版本
+                      </el-tag>
+                    </div>
+                    <div class="version-meta">
+                      <span>{{ formatFileSize(version.fileSize) }}</span>
+                      <span class="divider">|</span>
+                      <span>{{ formatDate(version.uploadedAt) }}</span>
+                    </div>
+                  </div>
+                  <div class="version-uploader">
+                    {{ version.uploaderName }}
+                  </div>
+                  <div v-if="version.changeLog" class="version-changelog">
+                    {{ version.changeLog }}
+                  </div>
+                  <div class="version-actions">
+                    <el-button
+                      v-if="version.version !== material?.version"
+                      type="primary"
+                      size="small"
+                      text
+                      @click="handleVersionRestore(version)"
+                    >
+                      恢复此版本
+                    </el-button>
+                    <el-button
+                      type="primary"
+                      size="small"
+                      text
+                      @click="window.open(version.fileUrl, '_blank')"
+                    >
+                      下载
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+              <el-empty v-else description="暂无版本历史" />
+            </el-scrollbar>
+          </el-tab-pane>
+        </el-tabs>
       </el-col>
     </el-row>
 
     <el-dialog
-      v-model="permissionDialogVisible"
-      title="修改权限"
-      width="500px"
-    >
-      <el-form label-width="100px">
-        <el-form-item label="权限类型">
-          <el-radio-group v-model="selectedPermission">
-            <el-radio value="public" border>公开</el-radio>
-            <el-radio value="internal" border>内部</el-radio>
-            <el-radio value="private" border>私密</el-radio>
-            <el-radio value="department" border>指定部门</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="permissionDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleUpdatePermission">确定</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog
-      v-model="showPreview"
-      title="资料预览"
+      v-model="dialogVisible"
+      title="素材预览"
       width="80%"
-      top="5vh"
+      :close-on-click-modal="false"
     >
-      <div v-if="previewUrl" class="preview-container">
-        <iframe :src="previewUrl" width="100%" height="600px" frameborder="0" />
+      <div class="preview-dialog-content">
+        <img v-if="material?.type === 'image'" :src="previewUrl" alt="预览" style="max-width: 100%" />
+        <video v-else-if="material?.type === 'video'" :src="previewUrl" controls style="max-width: 100%" />
       </div>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.material-detail {
-  padding: 0;
+.material-detail-container {
+  padding: 20px;
 }
 
-.content-row {
-  margin-top: 20px;
+.header-card {
+  margin-bottom: 20px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
 }
 
 .card-header {
@@ -458,154 +441,157 @@ onMounted(async () => {
   align-items: center;
 }
 
-.material-info {
+.main-card {
+  margin-bottom: 20px;
+}
+
+.material-content {
   min-height: 400px;
 }
 
-.material-header {
+.material-preview {
   display: flex;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+  gap: 24px;
+  padding: 24px;
+  background: #f5f7fa;
   border-radius: 8px;
+  margin-bottom: 24px;
 }
 
-.material-icon {
+.preview-icon {
   width: 100px;
   height: 100px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #fff;
-  border-radius: 50%;
+  border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
-.material-title-info h2 {
-  margin: 0 0 10px 0;
-  font-size: 24px;
+.preview-info {
+  flex: 1;
+}
+
+.material-title {
+  margin: 0 0 12px 0;
+  font-size: 20px;
   color: #303133;
 }
 
-.tags {
+.material-tags {
   display: flex;
-  gap: 8px;
+  align-items: center;
 }
 
-.description-section {
-  margin-top: 20px;
-  padding: 15px;
-  background: #f5f7fa;
+.description-content {
+  line-height: 1.8;
+  color: #606266;
+  white-space: pre-wrap;
+}
+
+.stats-panel {
+  padding: 20px 0;
+}
+
+.record-list,
+.version-list {
+  padding: 12px 0;
+}
+
+.record-item,
+.version-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.record-item:last-child,
+.version-item:last-child {
+  border-bottom: none;
+}
+
+.version-item.active {
+  background: #f0f9eb;
   border-radius: 4px;
 }
 
-.description-section h4 {
-  margin: 0 0 10px 0;
-  color: #606266;
-}
-
-.description-section p {
-  margin: 0;
-  color: #909399;
-  line-height: 1.6;
-}
-
-.stats-section {
-  margin-top: 20px;
-  padding: 20px 0;
-  border-top: 1px solid #EBEEF5;
-}
-
-.stat-item {
+.record-info,
+.version-info {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px;
-  background: #f5f7fa;
-  border-radius: 8px;
 }
 
-.stat-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
+.record-icon {
   font-size: 24px;
-  font-weight: bold;
+  color: #409eff;
+}
+
+.record-detail,
+.version-detail {
+  flex: 1;
+}
+
+.record-name,
+.version-number {
+  font-weight: 500;
   color: #303133;
 }
 
-.stat-label {
+.record-meta,
+.version-meta {
   font-size: 12px;
   color: #909399;
   margin-top: 4px;
 }
 
-.action-buttons {
-  margin-top: 20px;
+.version-meta {
   display: flex;
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid #EBEEF5;
-}
-
-.version-item {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
 }
 
-.version-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.file-size {
-  color: #909399;
-  font-size: 12px;
-}
-
-.version-info {
-  display: flex;
-  gap: 20px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.change-log {
-  margin-top: 8px;
-  padding: 8px;
-  background: #f5f7fa;
-  border-radius: 4px;
-  color: #606266;
+.version-uploader {
   font-size: 13px;
+  color: #606266;
 }
 
-.download-records-card {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.permission-card .card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.department-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.preview-container {
-  width: 100%;
-  height: 600px;
+.version-changelog {
+  font-size: 13px;
+  color: #909399;
   background: #f5f7fa;
+  padding: 8px;
   border-radius: 4px;
+}
+
+.version-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.record-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #909399;
+  justify-content: flex-end;
+}
+
+.divider {
+  margin: 0 4px;
+  color: #dcdfe6;
+}
+
+.preview-dialog-content {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

@@ -253,8 +253,8 @@ const selectedWarehouse = ref<any>(null)
 const timeRange = ref('24h')
 
 // 图表实例
-const tempChartRef: HTMLElement | null = null
-const humidityChartRef: HTMLElement | null = null
+let tempChartRef: HTMLElement | null = null
+let humidityChartRef: HTMLElement | null = null
 let tempChartInstance: ECharts | null = null
 let humidityChartInstance: ECharts | null = null
 

@@ -113,25 +113,4 @@ CREATE TABLE `refund_arbitration` (
   `id` INT NOT NULL AUTO_INCREMENT COMMENT '仲裁记录 ID',
   `refund_id` INT NOT NULL COMMENT '退款申请 ID',
   `arbitrator_id` INT NOT NULL COMMENT '仲裁人 ID',
-  `action_type` VARCHAR(20) NOT NULL COMMENT '操作类型 (ASSIGN/SUBMIT_EVIDENCE/SUBMIT_DECISION/ESCALATE)',
-  `action_content` TEXT COMMENT '操作内容 (JSON 格式)',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  PRIMARY KEY (`id`),
-  KEY `idx_refund_id` (`refund_id`),
-  KEY `idx_arbitrator_id` (`arbitrator_id`),
-  KEY `idx_action_type` (`action_type`),
-  CONSTRAINT `fk_refund_arbitration_refund` FOREIGN KEY (`refund_id`) REFERENCES `refund_application` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='退款仲裁记录表';
-
-SET FOREIGN_KEY_CHECKS = 1;
-
--- =====================================================
--- 完成提示
--- =====================================================
-SELECT '退款仲裁系统增强表结构创建成功!' AS status;
-SELECT '共修改/创建 5 张表:' AS tables;
-SELECT '1. refund_application (ALTER) - 退款申请表 (增强)' AS table1;
-SELECT '2. refund_transaction (ALTER) - 退款流水表 (增强)' AS table2;
-SELECT '3. refund_config (CREATE) - 退款配置表' AS table3;
-SELECT '4. refund_evidence (CREATE) - 退款证据表' AS table4;
-SELECT '5. refund_arbitration (CREATE) - 退款仲裁记录表' AS table5;
+  `action_type` VARCHAR(20) NOT NULL COMMENT '操作类型 (ASSIGN/SUBMIT_EVIDENCE/SUBMIT_DECISION/ESCALATE)'

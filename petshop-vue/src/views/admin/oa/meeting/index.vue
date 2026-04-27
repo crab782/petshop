@@ -1,362 +1,180 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-  getMeetingList,
-  cancelMeeting,
-  type Meeting,
-  type MeetingStatus,
-  type MeetingType
-} from '@/api/admin/oa/meeting'
-import { Plus, Search, Refresh, View, Close } from '@element-plus/icons-vue'
-import { useRouter } from 'vue-router'
+import { Search, Plus, Edit, Delete, View, Calendar } from '@element-plus/icons-vue'
 
-const router = useRouter()
+interface Meeting {
+  id: number
+  title: string
+  roomName: string
+  organizer: string
+  department: string
+  startTime: string
+  endTime: string
+  participants: number
+  status: 'scheduled' | 'ongoing' | 'completed' | 'cancelled'
+}
 
 const loading = ref(false)
-const meetingList = ref<Meeting[]>([])
-const searchQuery = ref('')
-const filterStatus = ref('')
-const filterType = ref('')
-const dateRange = ref<[string, string] | null>(null)
+const searchForm = ref({
+  title: '',
+  roomName: '',
+  organizer: '',
+  status: ''
+})
 
+const tableData = ref<Meeting[]>([])
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 0
 })
 
-const statusOptions = [
-  { value: '', label: '全部' },
-  { value: 'scheduled', label: '已安排' },
-  { value: 'in_progress', label: '进行中' },
-  { value: 'completed', label: '已完成' },
-  { value: 'cancelled', label: '已取消' }
-]
+const statusMap: Record<string, any> = {
+  scheduled: { type: 'primary', text: '已安排' },
+  ongoing: { type: 'success', text: '进行中' },
+  completed: { type: 'info', text: '已结束' },
+  cancelled: { type: 'danger', text: '已取消' }
+}
 
-const typeOptions = [
-  { value: '', label: '全部' },
-  { value: 'internal', label: '内部会议' },
-  { value: 'external', label: '外部会议' },
-  { value: 'training', label: '培训' },
-  { value: 'interview', label: '面试' },
-  { value: 'video', label: '视频会议' },
-  { value: 'other', label: '其他' }
-]
-
-const filteredList = ref<Meeting[]>([])
+const loadTableData = () => {
+  loading.value = true
+  setTimeout(() => {
+    tableData.value = [
+      {
+        id: 1,
+        title: '2024 年第一季度经营分析会',
+        roomName: '第一会议室',
+        organizer: '张三',
+        department: '总经办',
+        startTime: '2024-03-28 09:00',
+        endTime: '2024-03-28 11:00',
+        participants: 15,
+        status: 'scheduled'
+      },
+      {
+        id: 2,
+        title: '技术部项目评审会',
+        roomName: '第二会议室',
+        organizer: '李四',
+        department: '技术部',
+        startTime: '2024-03-27 14:00',
+        endTime: '2024-03-27 16:00',
+        participants: 8,
+        status: 'ongoing'
+      },
+      {
+        id: 3,
+        title: '市场部周例会',
+        roomName: '第三会议室',
+        organizer: '王五',
+        department: '市场部',
+        startTime: '2024-03-26 10:00',
+        endTime: '2024-03-26 11:30',
+        participants: 12,
+        status: 'completed'
+      }
+    ]
+    pagination.value.total = tableData.value.length
+    loading.value = false
+  }, 500)
+}
 
 const handleSearch = () => {
-  let result = meetingList.value
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.filter(meeting =>
-      meeting.theme.toLowerCase().includes(query) ||
-      meeting.organizerName.toLowerCase().includes(query) ||
-      meeting.roomName.toLowerCase().includes(query)
-    )
-  }
-  if (filterStatus.value) {
-    result = result.filter(meeting => meeting.status === filterStatus.value)
-  }
-  if (filterType.value) {
-    result = result.filter(meeting => meeting.type === filterType.value)
-  }
-  if (dateRange.value && dateRange.value.length === 2) {
-    const start = new Date(dateRange.value[0]).getTime()
-    const end = new Date(dateRange.value[1]).getTime()
-    result = result.filter(meeting => {
-      const meetingTime = new Date(meeting.startTime).getTime()
-      return meetingTime >= start && meetingTime <= end
-    })
-  }
-  filteredList.value = result
-  pagination.value.total = result.length
-  pagination.value.current = 1
+  loadTableData()
 }
 
 const handleReset = () => {
-  searchQuery.value = ''
-  filterStatus.value = ''
-  filterType.value = ''
-  dateRange.value = null
-  handleSearch()
-}
-
-const handlePageChange = (page: number) => {
-  pagination.value.current = page
-}
-
-const handlePageSizeChange = (size: number) => {
-  pagination.value.pageSize = size
-  pagination.value.current = 1
-  handleSearch()
-}
-
-const loadMeetings = async () => {
-  loading.value = true
-  try {
-    const params: any = {
-      page: pagination.value.current,
-      pageSize: pagination.value.pageSize
-    }
-    if (filterStatus.value) {
-      params.status = filterStatus.value
-    }
-    if (filterType.value) {
-      params.type = filterType.value
-    }
-    if (dateRange.value && dateRange.value.length === 2) {
-      params.startDate = dateRange.value[0]
-      params.endDate = dateRange.value[1]
-    }
-    const response = await getMeetingList(params)
-    meetingList.value = response.data || []
-    filteredList.value = meetingList.value
-    pagination.value.total = response.total || meetingList.value.length
-  } catch (error) {
-    ElMessage.error('加载会议列表失败')
-    console.error('Error loading meetings:', error)
-  } finally {
-    loading.value = false
+  searchForm.value = {
+    title: '',
+    roomName: '',
+    organizer: '',
+    status: ''
   }
+  loadTableData()
 }
 
-const handleViewDetail = (row: Meeting) => {
-  router.push({
-    path: '/admin/oa/meeting/detail',
-    query: { id: row.id }
-  })
+const handleAdd = () => {
+  console.log('创建会议')
 }
 
-const handleCreateMeeting = () => {
-  router.push('/admin/oa/meeting/create')
+const handleView = (row: Meeting) => {
+  console.log('查看:', row)
 }
 
-const handleCancelMeeting = async (row: Meeting) => {
-  if (row.status === 'completed' || row.status === 'cancelled') {
-    ElMessage.warning('当前状态的会议无法取消')
-    return
-  }
-
-  const reason = await ElMessageBox.prompt('请输入取消原因', '取消会议', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputPattern: /.+/,
-    inputErrorMessage: '请输入取消原因',
-    type: 'warning'
-  }).catch(() => null)
-
-  if (!reason) return
-
-  try {
-    await cancelMeeting(row.id, reason.value)
-    ElMessage.success('取消成功')
-    loadMeetings()
-  } catch (error) {
-    ElMessage.error('取消失败')
-    console.error('Error canceling meeting:', error)
-  }
+const handleEdit = (row: Meeting) => {
+  console.log('编辑:', row)
 }
 
-const getStatusLabel = (status: MeetingStatus) => {
-  const map: Record<MeetingStatus, string> = {
-    scheduled: '已安排',
-    in_progress: '进行中',
-    completed: '已完成',
-    cancelled: '已取消'
-  }
-  return map[status] || status
-}
-
-const getStatusClass = (status: MeetingStatus) => {
-  const map: Record<MeetingStatus, string> = {
-    scheduled: 'status-scheduled',
-    in_progress: 'status-in-progress',
-    completed: 'status-completed',
-    cancelled: 'status-cancelled'
-  }
-  return map[status] || ''
-}
-
-const getTypeLabel = (type: MeetingType) => {
-  const map: Record<MeetingType, string> = {
-    internal: '内部会议',
-    external: '外部会议',
-    training: '培训',
-    interview: '面试',
-    video: '视频会议',
-    other: '其他'
-  }
-  return map[type] || type
-}
-
-const formatDateTime = (date: string) => {
-  if (!date) return '-'
-  const d = new Date(date)
-  return d.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+const handleDelete = (row: Meeting) => {
+  console.log('删除:', row)
 }
 
 onMounted(() => {
-  loadMeetings()
+  loadTableData()
 })
 </script>
 
 <template>
-  <div class="meeting-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>会议管理</el-breadcrumb-item>
-    </el-breadcrumb>
-
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入会议主题/组织者/会议室"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
+  <div class="meeting-container">
+    <el-card class="search-card">
+      <el-form :model="searchForm" :inline="true" label-width="80px">
+        <el-form-item label="会议标题">
+          <el-input v-model="searchForm.title" placeholder="请输入标题" clearable />
         </el-form-item>
-        <el-form-item label="会议状态">
-          <el-select
-            v-model="filterStatus"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+        <el-form-item label="会议室">
+          <el-input v-model="searchForm.roomName" placeholder="请输入会议室" clearable />
+        </el-form-item>
+        <el-form-item label="组织者">
+          <el-input v-model="searchForm.organizer" placeholder="请输入组织者" clearable />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+            <el-option label="已安排" value="scheduled" />
+            <el-option label="进行中" value="ongoing" />
+            <el-option label="已结束" value="completed" />
+            <el-option label="已取消" value="cancelled" />
           </el-select>
-        </el-form-item>
-        <el-form-item label="会议类型">
-          <el-select
-            v-model="filterType"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 240px"
-          />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
+          <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
+          <el-button :icon="Search" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleCreateMeeting">
-          创建会议
-        </el-button>
-        <div class="statistics">
-          <span class="stat-item">
-            总会议数：<strong>{{ filteredList.length }}</strong>
-          </span>
-          <span class="stat-item">
-            进行中：<strong>{{ filteredList.filter(m => m.status === 'in_progress').length }}</strong>
-          </span>
-          <span class="stat-item">
-            待开始：<strong>{{ filteredList.filter(m => m.status === 'scheduled').length }}</strong>
-          </span>
+    <el-card class="table-card">
+      <template #header>
+        <div class="card-header">
+          <span>会议列表</span>
+          <el-button type="primary" :icon="Plus" @click="handleAdd">创建会议</el-button>
         </div>
-      </div>
+      </template>
 
-      <el-table
-        :data="filteredList.slice((pagination.current - 1) * pagination.pageSize, pagination.current * pagination.pageSize)"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="会议 ID" width="80" />
-        <el-table-column prop="theme" label="会议主题" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="type" label="会议类型" width="120">
-          <template #default="{ row }">
-            {{ getTypeLabel(row.type) }}
-          </template>
-        </el-table-column>
+      <el-table v-loading="loading" :data="tableData" border stripe>
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="title" label="会议标题" min-width="250" />
         <el-table-column prop="roomName" label="会议室" width="120" />
-        <el-table-column prop="organizerName" label="组织者" width="120" />
-        <el-table-column prop="startTime" label="开始时间" width="160">
+        <el-table-column prop="organizer" label="组织者" width="100" />
+        <el-table-column prop="department" label="部门" width="100" />
+        <el-table-column label="会议时间" width="320">
           <template #default="{ row }">
-            {{ formatDateTime(row.startTime) }}
+            <el-icon><Calendar /></el-icon>
+            {{ row.startTime }} - {{ row.endTime }}
           </template>
         </el-table-column>
-        <el-table-column prop="endTime" label="结束时间" width="160">
-          <template #default="{ row }">
-            {{ formatDateTime(row.endTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="attendeeCount" label="参会人数" width="100" />
-        <el-table-column prop="checkInRate" label="签到率" width="100">
-          <template #default="{ row }">
-            {{ row.checkInRate ? `${(row.checkInRate * 100).toFixed(1)}%` : '-' }}
-          </template>
-        </el-table-column>
+        <el-table-column prop="participants" label="参会人数" width="100" />
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
-            <span :class="['status-tag', getStatusClass(row.status)]">
-              {{ getStatusLabel(row.status) }}
-            </span>
+            <el-tag :type="statusMap[row.status]?.type">
+              {{ statusMap[row.status]?.text }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'scheduled' || row.status === 'in_progress'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleCancelMeeting(row)"
-            >
-              取消
-            </el-button>
+            <el-button type="primary" :icon="View" size="small" text @click="handleView(row)">查看</el-button>
+            <el-button type="primary" :icon="Edit" size="small" text @click="handleEdit(row)">编辑</el-button>
+            <el-button type="danger" :icon="Delete" size="small" text @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -368,8 +186,6 @@ onMounted(() => {
           :page-sizes="[10, 20, 50, 100]"
           :total="pagination.total"
           layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
         />
       </div>
     </el-card>
@@ -377,89 +193,27 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.meeting-management {
-  padding: 0;
+.meeting-container {
+  padding: 20px;
 }
 
 .search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
+  margin-bottom: 20px;
 }
 
 .table-card {
-  margin-top: 20px;
+  margin-bottom: 20px;
 }
 
-.toolbar {
-  margin-bottom: 20px;
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.statistics {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.stat-item {
-  font-size: 14px;
-  color: #606266;
-}
-
-.stat-item strong {
-  color: #409eff;
-  font-weight: 600;
-}
-
-.status-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.status-scheduled {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-
-.status-in-progress {
-  background-color: #e6f7ff;
-  color: #1890ff;
-}
-
-.status-completed {
-  background-color: #e1f3d8;
-  color: #67c23a;
-}
-
-.status-cancelled {
-  background-color: #fef0f0;
-  color: #f56c6c;
 }
 
 .pagination-wrapper {
+  margin-top: 20px;
   display: flex;
   justify-content: flex-end;
-  margin-top: 20px;
-}
-
-@media (max-width: 768px) {
-  .toolbar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .statistics {
-    width: 100%;
-  }
 }
 </style>

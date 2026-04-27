@@ -128,7 +128,7 @@ const stats = ref({
 })
 
 // 图表实例
-const warehouseUsageChartRef: HTMLElement | null = null
+let warehouseUsageChartRef: HTMLElement | null = null
 let chartInstance: ECharts | null = null
 
 // 库存记录

@@ -19,4 +19,5 @@ public class MerchantDTO {
     private String description;
     private Double rating;
     private Boolean isFavorited;
+    private java.math.BigDecimal weightScore;
 }

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.orderhub.mapper.EscrowAccountMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.orderhub.entity.EscrowAccount">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="account_type" property="accountType"/>
+        <result column="balance" property="balance"/>
+        <result column="frozen_balance" property="frozenBalance"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <update id="updateBalance">
+        UPDATE escrow_account
+        SET balance = 
+            <choose>
+                <when test="operation == 'ADD'">balance + #{amount}</when>
+                <when test="operation == 'SUBTRACT'">balance - #{amount}</when>
+            </choose>,
+        updated_at = NOW()
+        WHERE id = #{accountId}
+        <choose>
+            <when test="operation == 'ADD'">AND balance + #{amount} >= 0</when>
+            <when test="operation == 'SUBTRACT'">AND balance - #{amount} >= 0</when>
+        </choose>
+    </update>
+
+    <update id="updateFrozenBalance">
+        UPDATE escrow_account
+        SET frozen_balance = 
+            <choose>
+                <when test="operation == 'FREEZE'">frozen_balance + #{amount}</when>
+                <when test="operation == 'UNFREEZE'">frozen_balance - #{amount}</when>
+            </choose>,
+        updated_at = NOW()
+        WHERE id = #{accountId}
+        <choose>
+            <when test="operation == 'FREEZE'">AND balance - frozen_balance - #{amount} >= 0</when>
+            <when test="operation == 'UNFREEZE'">AND frozen_balance - #{amount} >= 0</when>
+        </choose>
+    </update>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT *
+        FROM escrow_account
+        WHERE user_id = #{userId}
+        AND account_type = 'USER'
+        LIMIT 1
+    </select>
+
+    <select id="selectByMerchantId" resultMap="BaseResultMap">
+        SELECT *
+        FROM escrow_account
+        WHERE merchant_id = #{merchantId}
+        AND account_type = 'MERCHANT'
+        LIMIT 1
+    </select>
+
+</mapper>

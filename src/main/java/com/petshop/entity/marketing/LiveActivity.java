@@ -9,10 +9,6 @@ import lombok.experimental.Accessors;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-/**
- * 直播活动实体类
- * 用于平台级直播活动管理，支持直播带货
- */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)

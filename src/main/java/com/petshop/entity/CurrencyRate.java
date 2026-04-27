@@ -15,39 +15,36 @@ import java.time.LocalDateTime;
 @TableName("currency_rate")
 public class CurrencyRate {
 
-    /**
-     * 主键ID
-     */
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /**
-     * 源货币代码（如CNY, USD, EUR等）
-     */
     private String fromCurrency;
 
-    /**
-     * 目标货币代码
-     */
     private String toCurrency;
 
-    /**
-     * 汇率
-     */
     private BigDecimal rate;
 
-    /**
-     * 生效日期
-     */
-    private LocalDateTime effectiveDate;
+    private BigDecimal inverseRate;
 
-    /**
-     * 创建时间
-     */
+    private LocalDateTime rateDate;
+
+    private LocalDateTime rateTime;
+
+    private String rateSource;
+
+    private Boolean isLive;
+
+    private BigDecimal buyRate;
+
+    private BigDecimal sellRate;
+
+    private BigDecimal middleRate;
+
+    private BigDecimal spread;
+
+    private Boolean isActive;
+
     private LocalDateTime createdAt;
 
-    /**
-     * 更新时间
-     */
     private LocalDateTime updatedAt;
 }

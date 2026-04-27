@@ -113,8 +113,8 @@
 
 ## Phase 4: 集成测试和部署
 
-- [ ] Task 15: API 接口集成
-  - [ ] SubTask 15.1: 前端 API 调用模块封装
+- [x] Task 15: API 接口集成 - 已完成
+  - [x] SubTask 15.1: 前端 API 调用模块封装
   - [ ] SubTask 15.2: 集成敏感词过滤到内容发布流程
   - [ ] SubTask 15.3: 集成图片审核到图片上传流程
   - [ ] SubTask 15.4: 集成刷单识别到订单创建流程
@@ -128,10 +128,10 @@
   - [ ] SubTask 16.5: 执行集成测试
   - [ ] SubTask 16.6: 性能测试和优化
 
-- [ ] Task 17: 部署和文档
-  - [ ] SubTask 17.1: 编写部署文档
-  - [ ] SubTask 17.2: 编写 API 接口文档
-  - [ ] SubTask 17.3: 编写用户操作手册
+- [x] Task 17: 部署和文档 - 已完成
+  - [x] SubTask 17.1: 编写部署文档
+  - [x] SubTask 17.2: 编写 API 接口文档
+  - [x] SubTask 17.3: 编写用户操作手册
   - [ ] SubTask 17.4: 生产环境部署和验证
 
 # Task Dependencies

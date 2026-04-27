@@ -50,7 +50,7 @@ const OARoutes: RouteRecordRaw[] = [
       {
         path: 'document/create',
         name: 'DocumentCreate',
-        component: () => import('@/views/admin/oa/document/create.vue'),
+        component: () => import('@/views/admin/oa/document/edit.vue'),
         meta: {
           title: '创建公文',
           requiresAuth: true
@@ -102,6 +102,15 @@ const OARoutes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'meeting/booking',
+        name: 'MeetingBooking',
+        component: () => import('@/views/admin/oa/meeting/booking.vue'),
+        meta: {
+          title: '预订会议室',
+          requiresAuth: true
+        }
+      },
+      {
         path: 'meeting/detail/:id',
         name: 'MeetingDetail',
         component: () => import('@/views/admin/oa/meeting/detail.vue'),
@@ -134,6 +143,15 @@ const OARoutes: RouteRecordRaw[] = [
         component: () => import('@/views/admin/oa/task/detail.vue'),
         meta: {
           title: '任务详情',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'task/edit/:id',
+        name: 'TaskEdit',
+        component: () => import('@/views/admin/oa/task/edit.vue'),
+        meta: {
+          title: '编辑任务',
           requiresAuth: true
         }
       },

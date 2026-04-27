@@ -1,577 +1,182 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-  getMeetingRoomList,
-  createMeetingRoom,
-  updateMeetingRoom,
-  deleteMeetingRoom,
-  updateMeetingRoomStatus,
-  type MeetingRoom,
-  type MeetingRoomStatus
-} from '@/api/admin/oa/meeting'
-import { Plus, Edit, Delete, Search, Refresh, View } from '@element-plus/icons-vue'
-import { useRouter } from 'vue-router'
+import { Search, Plus, Edit, Delete, View } from '@element-plus/icons-vue'
 
-const router = useRouter()
+interface MeetingRoom {
+  id: number
+  name: string
+  location: string
+  capacity: number
+  facilities: string[]
+  status: 'available' | 'occupied' | 'maintenance'
+  description: string
+}
 
 const loading = ref(false)
-const dialogVisible = ref(false)
-const dialogTitle = ref('')
-const isEdit = ref(false)
-const currentRoomId = ref<number | null>(null)
-
-const meetingRoomList = ref<MeetingRoom[]>([])
-const searchQuery = ref('')
-const filterStatus = ref('')
-const filterCapacity = ref('')
-
-const pagination = ref({
-  current: 1,
-  pageSize: 10,
-  total: 0
-})
-
-const formData = ref({
+const searchForm = ref({
   name: '',
-  code: '',
-  location: '',
-  capacity: 10,
-  facilities: [] as string[],
-  description: '',
-  imageUrl: ''
+  status: ''
 })
 
-const formRef = ref()
+const tableData = ref<MeetingRoom[]>([])
 
-const statusOptions = [
-  { value: '', label: '全部' },
-  { value: 'available', label: '可用' },
-  { value: 'occupied', label: '使用中' },
-  { value: 'maintenance', label: '维护中' },
-  { value: 'disabled', label: '禁用' }
-]
-
-const facilityOptions = [
-  '投影仪',
-  '白板',
-  '视频会议设备',
-  '音响系统',
-  '无线麦克风',
-  '空调',
-  '饮水机',
-  '桌椅'
-]
-
-const rules = {
-  name: [{ required: true, message: '请输入会议室名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入会议室编号', trigger: 'blur' }],
-  location: [{ required: true, message: '请输入会议室位置', trigger: 'blur' }],
-  capacity: [{ required: true, message: '请输入容纳人数', trigger: 'blur' }]
+const statusMap: Record<string, any> = {
+  available: { type: 'success', text: '可用' },
+  occupied: { type: 'warning', text: '使用中' },
+  maintenance: { type: 'danger', text: '维护中' }
 }
 
-const getStatusLabel = (status: MeetingRoomStatus) => {
-  const map: Record<MeetingRoomStatus, string> = {
-    available: '可用',
-    occupied: '使用中',
-    maintenance: '维护中',
-    disabled: '禁用'
-  }
-  return map[status] || status
+const loadTableData = () => {
+  loading.value = true
+  setTimeout(() => {
+    tableData.value = [
+      {
+        id: 1,
+        name: '第一会议室',
+        location: 'A 栋 3 楼',
+        capacity: 20,
+        facilities: ['投影仪', '音响', '视频会议'],
+        status: 'available',
+        description: '大型会议室，适合部门会议'
+      },
+      {
+        id: 2,
+        name: '第二会议室',
+        location: 'A 栋 3 楼',
+        capacity: 10,
+        facilities: ['投影仪', '白板'],
+        status: 'occupied',
+        description: '中型会议室，适合小组讨论'
+      },
+      {
+        id: 3,
+        name: '第三会议室',
+        location: 'B 栋 2 楼',
+        capacity: 6,
+        facilities: ['电视', '白板'],
+        status: 'available',
+        description: '小型会议室，适合面试或私密会谈'
+      }
+    ]
+    loading.value = false
+  }, 500)
 }
-
-const getStatusClass = (status: MeetingRoomStatus) => {
-  const map: Record<MeetingRoomStatus, string> = {
-    available: 'status-available',
-    occupied: 'status-occupied',
-    maintenance: 'status-maintenance',
-    disabled: 'status-disabled'
-  }
-  return map[status] || ''
-}
-
-const filteredList = ref<MeetingRoom[]>([])
 
 const handleSearch = () => {
-  let result = meetingRoomList.value
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.filter(room =>
-      room.name.toLowerCase().includes(query) ||
-      room.location.toLowerCase().includes(query) ||
-      room.code.toLowerCase().includes(query)
-    )
-  }
-  if (filterStatus.value) {
-    result = result.filter(room => room.status === filterStatus.value)
-  }
-  if (filterCapacity.value) {
-    const capacity = parseInt(filterCapacity.value)
-    result = result.filter(room => room.capacity >= capacity)
-  }
-  filteredList.value = result
-  pagination.value.total = result.length
-  pagination.value.current = 1
+  loadTableData()
 }
 
 const handleReset = () => {
-  searchQuery.value = ''
-  filterStatus.value = ''
-  filterCapacity.value = ''
-  handleSearch()
-}
-
-const handlePageChange = (page: number) => {
-  pagination.value.current = page
-}
-
-const handlePageSizeChange = (size: number) => {
-  pagination.value.pageSize = size
-  pagination.value.current = 1
-  handleSearch()
-}
-
-const loadMeetingRooms = async () => {
-  loading.value = true
-  try {
-    const params: any = {
-      page: pagination.value.current,
-      pageSize: pagination.value.pageSize
-    }
-    if (filterStatus.value) {
-      params.status = filterStatus.value
-    }
-    const response = await getMeetingRoomList(params)
-    meetingRoomList.value = response.data || []
-    filteredList.value = meetingRoomList.value
-    pagination.value.total = response.total || meetingRoomList.value.length
-  } catch (error) {
-    ElMessage.error('加载会议室列表失败')
-    console.error('Error loading meeting rooms:', error)
-  } finally {
-    loading.value = false
+  searchForm.value = {
+    name: '',
+    status: ''
   }
+  loadTableData()
 }
 
 const handleAdd = () => {
-  dialogTitle.value = '新增会议室'
-  isEdit.value = false
-  currentRoomId.value = null
-  formData.value = {
-    name: '',
-    code: '',
-    location: '',
-    capacity: 10,
-    facilities: [],
-    description: '',
-    imageUrl: ''
-  }
-  dialogVisible.value = true
+  console.log('添加会议室')
+}
+
+const handleView = (row: MeetingRoom) => {
+  console.log('查看:', row)
 }
 
 const handleEdit = (row: MeetingRoom) => {
-  dialogTitle.value = '编辑会议室'
-  isEdit.value = true
-  currentRoomId.value = row.id
-  formData.value = {
-    name: row.name,
-    code: row.code,
-    location: row.location,
-    capacity: row.capacity,
-    facilities: row.facilities || [],
-    description: row.description || '',
-    imageUrl: row.imageUrl || ''
-  }
-  dialogVisible.value = true
+  console.log('编辑:', row)
 }
 
-const handleDelete = async (row: MeetingRoom) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除会议室 "${row.name}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await deleteMeetingRoom(row.id)
-    ElMessage.success('删除成功')
-    loadMeetingRooms()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting meeting room:', error)
-    }
-  }
-}
-
-const handleStatusChange = async (row: MeetingRoom) => {
-  const newStatus: MeetingRoomStatus = row.status === 'disabled' ? 'available' : 'disabled'
-  const action = newStatus === 'available' ? '启用' : '禁用'
-
-  try {
-    await ElMessageBox.confirm(
-      `确定要${action}会议室 "${row.name}" 吗？`,
-      `${action}确认`,
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await updateMeetingRoomStatus(row.id, newStatus)
-    ElMessage.success(`${action}成功`)
-    loadMeetingRooms()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(`${action}失败`)
-      console.error(`Error ${action} meeting room:`, error)
-    }
-  }
-}
-
-const handleViewDetail = (row: MeetingRoom) => {
-  router.push({
-    path: '/admin/oa/meeting-room/detail',
-    query: { id: row.id }
-  })
-}
-
-const handleSubmit = async () => {
-  if (!formRef.value) return
-
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      if (isEdit.value && currentRoomId.value) {
-        await updateMeetingRoom(currentRoomId.value, formData.value)
-        ElMessage.success('更新成功')
-      } else {
-        await createMeetingRoom(formData.value)
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      loadMeetingRooms()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-      console.error('Error saving meeting room:', error)
-    }
-  })
-}
-
-const handleFacilityChange = (facility: string) => {
-  const index = formData.value.facilities.indexOf(facility)
-  if (index === -1) {
-    formData.value.facilities.push(facility)
-  } else {
-    formData.value.facilities.splice(index, 1)
-  }
+const handleDelete = (row: MeetingRoom) => {
+  console.log('删除:', row)
 }
 
 onMounted(() => {
-  loadMeetingRooms()
+  loadTableData()
 })
 </script>
 
 <template>
-  <div class="meeting-room-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>会议室管理</el-breadcrumb-item>
-    </el-breadcrumb>
-
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入会议室名称/编号/位置"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
+  <div class="meeting-room-container">
+    <el-card class="search-card">
+      <el-form :model="searchForm" :inline="true" label-width="80px">
+        <el-form-item label="会议室名称">
+          <el-input v-model="searchForm.name" placeholder="请输入会议室名称" clearable />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select
-            v-model="filterStatus"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="容纳人数">
-          <el-select
-            v-model="filterCapacity"
-            placeholder="请选择"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="10 人以上" value="10" />
-            <el-option label="20 人以上" value="20" />
-            <el-option label="50 人以上" value="50" />
+          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+            <el-option label="可用" value="available" />
+            <el-option label="使用中" value="occupied" />
+            <el-option label="维护中" value="maintenance" />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
+          <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
+          <el-button :icon="Search" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">
-          新增会议室
-        </el-button>
-      </div>
+    <el-card class="table-card">
+      <template #header>
+        <div class="card-header">
+          <span>会议室列表</span>
+          <el-button type="primary" :icon="Plus" @click="handleAdd">添加会议室</el-button>
+        </div>
+      </template>
 
-      <el-table
-        :data="filteredList.slice((pagination.current - 1) * pagination.pageSize, pagination.current * pagination.pageSize)"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
+      <el-table v-loading="loading" :data="tableData" border stripe>
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="会议室名称" min-width="150" />
-        <el-table-column prop="code" label="会议室编号" width="120" />
-        <el-table-column prop="location" label="位置" min-width="150" />
+        <el-table-column prop="location" label="位置" width="120" />
         <el-table-column prop="capacity" label="容纳人数" width="100" />
-        <el-table-column prop="facilities" label="设施" min-width="200" show-overflow-tooltip>
+        <el-table-column label="设施" min-width="200">
           <template #default="{ row }">
-            {{ row.facilities?.join(', ') || '-' }}
+            <el-tag
+              v-for="facility in row.facilities"
+              :key="facility"
+              size="small"
+              class="mr-1"
+            >
+              {{ facility }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
-            <span :class="['status-tag', getStatusClass(row.status)]">
-              {{ getStatusLabel(row.status) }}
-            </span>
+            <el-tag :type="statusMap[row.status]?.type">
+              {{ statusMap[row.status]?.text }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
+        <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.status === 'disabled'"
-              type="success"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              启用
-            </el-button>
-            <el-button
-              v-else
-              type="warning"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              禁用
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
+            <el-button type="primary" :icon="View" size="small" text @click="handleView(row)">查看</el-button>
+            <el-button type="primary" :icon="Edit" size="small" text @click="handleEdit(row)">编辑</el-button>
+            <el-button type="danger" :icon="Delete" size="small" text @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
     </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="700px"
-      destroy-on-close
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-      >
-        <el-form-item label="会议室名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入会议室名称"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="会议室编号" prop="code">
-          <el-input
-            v-model="formData.code"
-            placeholder="请输入会议室编号，如 A-301"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="位置" prop="location">
-          <el-input
-            v-model="formData.location"
-            placeholder="请输入会议室位置，如 3 楼 A 区"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="容纳人数" prop="capacity">
-          <el-input-number
-            v-model="formData.capacity"
-            :min="1"
-            :max="1000"
-            :step="1"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="设施">
-          <el-checkbox-group v-model="formData.facilities">
-            <el-checkbox
-              v-for="facility in facilityOptions"
-              :key="facility"
-              :label="facility"
-              @change="handleFacilityChange(facility)"
-            >
-              {{ facility }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            placeholder="请输入会议室描述"
-            :rows="3"
-          />
-        </el-form-item>
-        <el-form-item label="图片 URL">
-          <el-input
-            v-model="formData.imageUrl"
-            placeholder="请输入会议室图片 URL"
-            clearable
-          />
-          <div v-if="formData.imageUrl" class="image-preview">
-            <el-image
-              :src="formData.imageUrl"
-              fit="cover"
-              style="width: 200px; height: 150px; margin-top: 10px"
-            />
-          </div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.meeting-room-management {
-  padding: 0;
+.meeting-room-container {
+  padding: 20px;
 }
 
 .search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.toolbar {
   margin-bottom: 20px;
 }
 
-.status-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
+.table-card {
+  margin-bottom: 20px;
 }
 
-.status-available {
-  background-color: #e1f3d8;
-  color: #67c23a;
-}
-
-.status-occupied {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-
-.status-maintenance {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-}
-
-.status-disabled {
-  background-color: #fef0f0;
-  color: #f56c6c;
-}
-
-.pagination-wrapper {
+.card-header {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.image-preview {
-  margin-top: 10px;
-}
-
-:deep(.el-checkbox-group) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
 }
 </style>

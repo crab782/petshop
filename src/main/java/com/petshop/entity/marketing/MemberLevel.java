@@ -10,10 +10,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 会员等级实体类
- * 用于平台级会员等级管理，定义不同会员等级的权益
- */
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)

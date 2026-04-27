@@ -339,7 +339,7 @@ const handleSubmitOrder = async () => {
         id: Date.now(),
         orderNo: `PO${new Date().toISOString().replace(/[-:]/g, '').slice(0, 14)}`,
         ...data,
-        supplierName: suppliers.value.find(s => s.id === data.supplierId)?.name || '',
+        supplierName: suppliers.find(s => s.id === data.supplierId)?.name || '',
         totalAmount: data.items.reduce((sum, item) => sum + item.subtotal, 0),
         status: 'pending_approval',
         createdAt: new Date().toLocaleString('zh-CN')
