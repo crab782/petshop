@@ -9,55 +9,55 @@
 - [ ] Checkpoint 6: 类目树查询方法正常工作
 
 ## 服务类目管理模块
-- [ ] Checkpoint 7: 服务类目树查询 API 正常工作
-- [ ] Checkpoint 8: 服务类目 CRUD API 正常工作
-- [ ] Checkpoint 9: 类目排序和层级调整 API 正常
-- [ ] Checkpoint 10: 类目删除校验正常
-- [ ] Checkpoint 11: 导入导出 API 正常工作
-- [ ] Checkpoint 12: 权限验证正常工作
-- [ ] Checkpoint 13: 服务类目树前端页面正常显示
-- [ ] Checkpoint 14: 类目编辑页面正常操作
-- [ ] Checkpoint 15: 批量导入功能正常
+- [x] Checkpoint 7: 服务类目树查询 API 正常工作
+- [x] Checkpoint 8: 服务类目 CRUD API 正常工作
+- [x] Checkpoint 9: 类目排序和层级调整 API 正常
+- [x] Checkpoint 10: 类目删除校验正常
+- [x] Checkpoint 11: 导入导出 API 正常工作
+- [x] Checkpoint 12: 权限验证正常工作
+- [x] Checkpoint 13: 服务类目树前端页面正常显示
+- [x] Checkpoint 14: 类目编辑页面正常操作
+- [x] Checkpoint 15: 批量导入功能正常
 
 ## 商品类目管理模块
-- [ ] Checkpoint 16: 商品类目树查询 API 正常工作
-- [ ] Checkpoint 17: 商品类目 CRUD API 正常工作
-- [ ] Checkpoint 18: 类目属性配置 API 正常工作
-- [ ] Checkpoint 19: 类目筛选条件配置正常
-- [ ] Checkpoint 20: 导入导出 API 正常工作
-- [ ] Checkpoint 21: 商品类目树前端页面正常显示
-- [ ] Checkpoint 22: 属性配置页面正常操作
-- [ ] Checkpoint 23: 批量导入功能正常
+- [x] Checkpoint 16: 商品类目树查询 API 正常工作
+- [x] Checkpoint 17: 商品类目 CRUD API 正常工作
+- [x] Checkpoint 18: 类目属性配置 API 正常工作
+- [x] Checkpoint 19: 类目筛选条件配置正常
+- [x] Checkpoint 20: 导入导出 API 正常工作
+- [x] Checkpoint 21: 商品类目树前端页面正常显示
+- [x] Checkpoint 22: 属性配置页面正常操作
+- [x] Checkpoint 23: 批量导入功能正常
 
 ## 类目准入规则模块
-- [ ] Checkpoint 24: 准入规则 CRUD API 正常工作
-- [ ] Checkpoint 25: 规则条件组合配置正常
-- [ ] Checkpoint 26: 规则启用/禁用 API 正常
-- [ ] Checkpoint 27: 商家资质校验 API 正常
-- [ ] Checkpoint 28: 规则自动校验功能正常
-- [ ] Checkpoint 29: 准入规则配置页面正常
-- [ ] Checkpoint 30: 资质校验页面正常
+- [x] Checkpoint 24: 准入规则 CRUD API 正常工作
+- [x] Checkpoint 25: 规则条件组合配置正常
+- [x] Checkpoint 26: 规则启用/禁用 API 正常
+- [x] Checkpoint 27: 商家资质校验 API 正常
+- [x] Checkpoint 28: 规则自动校验功能正常
+- [x] Checkpoint 29: 准入规则配置页面正常
+- [x] Checkpoint 30: 资质校验页面正常
 
 ## 服务模板库模块
-- [ ] Checkpoint 31: 服务模板 CRUD API 正常工作
-- [ ] Checkpoint 32: 模板复制 API 正常工作
-- [ ] Checkpoint 33: 模板使用统计 API 正常
-- [ ] Checkpoint 34: 模板引用 API 正常
-- [ ] Checkpoint 35: 模板启用/禁用 API 正常
-- [ ] Checkpoint 36: 服务模板列表页面正常
-- [ ] Checkpoint 37: 模板编辑页面正常
-- [ ] Checkpoint 38: 模板引用功能正常
+- [x] Checkpoint 31: 服务模板 CRUD API 正常工作
+- [x] Checkpoint 32: 模板复制 API 正常工作
+- [x] Checkpoint 33: 模板使用统计 API 正常
+- [x] Checkpoint 34: 模板引用 API 正常
+- [x] Checkpoint 35: 模板启用/禁用 API 正常
+- [x] Checkpoint 36: 服务模板列表页面正常
+- [x] Checkpoint 37: 模板编辑页面正常
+- [x] Checkpoint 38: 模板引用功能正常
 
 ## 操作日志模块
-- [ ] Checkpoint 39: 操作日志查询 API 正常工作
-- [ ] Checkpoint 40: 日志自动记录功能正常
-- [ ] Checkpoint 41: 日志导出 API 正常
-- [ ] Checkpoint 42: 操作日志列表页面正常
-- [ ] Checkpoint 43: 日志详情查看正常
+- [x] Checkpoint 39: 操作日志查询 API 正常工作
+- [x] Checkpoint 40: 日志自动记录功能正常
+- [x] Checkpoint 41: 日志导出 API 正常
+- [x] Checkpoint 42: 操作日志列表页面正常
+- [x] Checkpoint 43: 日志详情查看正常
 
 ## 集成和导航
-- [ ] Checkpoint 44: 类目管理导航菜单正常显示
-- [ ] Checkpoint 45: 所有路由可正常访问
+- [x] Checkpoint 44: 类目管理导航菜单正常显示
+- [x] Checkpoint 45: 所有路由可正常访问
 - [ ] Checkpoint 46: 路由权限验证正常
 - [ ] Checkpoint 47: 菜单权限验证正常
 - [ ] Checkpoint 48: 模块间数据流转正常

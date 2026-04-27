@@ -1,5 +1,6 @@
 package com.petshop.dto.risk;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,27 +25,33 @@ public class BrushOrderDetectionRequest {
     @Schema(description = "检测记录 ID")
     private Long id;
 
+    @Schema(description = "订单 ID")
+    private String orderId;
+
     @Schema(description = "用户 ID")
-    private Long userId;
+    private Integer userId;
 
-    @Schema(description = "商家 ID")
-    private Long merchantId;
+    @Schema(description = "设备 ID")
+    private String deviceId;
 
-    @Schema(description = "刷单类型：sameIP-同 IP 下单，frequent-频繁下单，abnormalTime-异常时间下单，virtualGoods-虚拟商品")
-    @Pattern(regexp = "^(sameIP|frequent|abnormalTime|virtualGoods)$", message = "刷单类型无效")
-    private String brushType;
+    @Schema(description = "IP 地址")
+    private String ipAddress;
 
-    @Schema(description = "可疑分数范围：最小值")
-    @Min(value = 0, message = "可疑分数最小为 0")
-    private Integer minScore;
+    @Schema(description = "检测类型：frequency/pattern/device/ip/behavior")
+    @Pattern(regexp = "^(frequency|pattern|device|ip|behavior)$", message = "检测类型无效")
+    private String detectionType;
 
-    @Schema(description = "可疑分数范围：最大值")
-    @Max(value = 100, message = "可疑分数最大为 100")
-    private Integer maxScore;
+    @Schema(description = "置信度范围：最小值")
+    @Min(value = 0, message = "置信度最小为 0")
+    private BigDecimal minConfidenceScore;
 
-    @Schema(description = "检测状态：pending-待审核，confirmed-已确认，falsePositive-误报，ignored-已忽略")
-    @Pattern(regexp = "^(pending|confirmed|falsePositive|ignored)$", message = "检测状态无效")
-    private String detectStatus;
+    @Schema(description = "置信度范围：最大值")
+    @Max(value = 100, message = "置信度最大为 100")
+    private BigDecimal maxConfidenceScore;
+
+    @Schema(description = "状态：pending/confirmed/false_positive/ignored")
+    @Pattern(regexp = "^(pending|confirmed|false_positive|ignored)$", message = "状态无效")
+    private String status;
 
     @Schema(description = "开始时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -63,54 +71,58 @@ public class BrushOrderDetectionRequest {
     private Integer pageSize = 10;
 
     /**
-     * 创建刷单检测请求
+     * 创建刷单检测记录请求
      */
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    @Schema(description = "创建刷单检测请求")
+    @Schema(description = "创建刷单检测记录请求")
     public static class CreateRequest {
+        @NotBlank(message = "订单 ID 不能为空")
+        private String orderId;
+
         @NotNull(message = "用户 ID 不能为空")
-        private Long userId;
+        private Integer userId;
 
-        @NotNull(message = "商家 ID 不能为空")
-        private Long merchantId;
+        private String deviceId;
 
-        @NotBlank(message = "订单 ID 列表不能为空")
-        private String orderIds;
+        private String ipAddress;
 
-        @NotBlank(message = "刷单类型不能为空")
-        private String brushType;
+        @NotBlank(message = "检测类型不能为空")
+        @Pattern(regexp = "^(frequency|pattern|device|ip|behavior)$", message = "检测类型无效")
+        private String detectionType;
 
-        @NotNull(message = "可疑分数不能为空")
-        @Min(value = 0, message = "可疑分数最小为 0")
-        @Max(value = 100, message = "可疑分数最大为 100")
-        private Integer suspiciousScore;
+        @NotNull(message = "置信度不能为空")
+        @Min(value = 0, message = "置信度最小为 0")
+        @Max(value = 100, message = "置信度最大为 100")
+        private BigDecimal confidenceScore;
 
-        @NotBlank(message = "证据描述不能为空")
-        private String evidence;
+        private String relatedOrders;
+
+        @NotBlank(message = "模式描述不能为空")
+        private String patternDescription;
     }
 
     /**
-     * 更新刷单检测请求
+     * 更新刷单检测记录请求
      */
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    @Schema(description = "更新刷单检测请求")
+    @Schema(description = "更新刷单检测记录请求")
     public static class UpdateRequest {
         @NotNull(message = "ID 不能为空")
         private Long id;
 
-        @Pattern(regexp = "^(pending|confirmed|falsePositive|ignored)$", message = "检测状态无效")
-        private String detectStatus;
+        @Pattern(regexp = "^(pending|confirmed|false_positive|ignored)$", message = "状态无效")
+        private String status;
 
-        @Size(max = 500, message = "处理说明不能超过 500 字符")
-        private String processNote;
+        @Size(max = 500, message = "处理意见不能超过 500 字符")
+        private String handleOpinion;
 
-        private Long auditorId;
+        private Integer handlerId;
     }
 
     /**
@@ -125,12 +137,12 @@ public class BrushOrderDetectionRequest {
         @NotEmpty(message = "ID 列表不能为空")
         private List<Long> ids;
 
-        @NotBlank(message = "审核状态不能为空")
-        private String detectStatus;
+        @NotBlank(message = "状态不能为空")
+        private String status;
 
-        @NotNull(message = "审核人 ID 不能为空")
-        private Long auditorId;
+        @NotNull(message = "处理人 ID 不能为空")
+        private Integer handlerId;
 
-        private String processNote;
+        private String handleOpinion;
     }
 }

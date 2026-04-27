@@ -12,7 +12,11 @@ import java.time.LocalDateTime;
 
 /**
  * 刷单检测记录实体
- * 用于记录和检测刷单行为
+ * 用于存储和管理刷单检测记录
+ * 对应数据库表：risk_brush_order_detection
+ *
+ * @author PetShop
+ * @since 2026-04-27
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -28,7 +32,7 @@ public class RiskBrushOrderDetection implements Serializable {
      */
     @TableId(value = "id", type = IdType.AUTO)
     @Schema(description = "主键 ID")
-    private Integer id;
+    private Long id;
 
     /**
      * 订单 ID
@@ -99,4 +103,11 @@ public class RiskBrushOrderDetection implements Serializable {
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     @Schema(description = "创建时间")
     private LocalDateTime createdAt;
+
+    /**
+     * 更新时间
+     */
+    @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
+    @Schema(description = "更新时间")
+    private LocalDateTime updatedAt;
 }

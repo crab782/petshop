@@ -53,7 +53,8 @@ import {
   LightRain,
   ShoppingCart,
   Share,
-  Download
+  Download,
+  Connection
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -68,6 +69,18 @@ const menuItems = [
   { key: '/admin/merchants', icon: Shop, label: '商家管理' },
   { key: '/admin/merchants/audit', icon: Checked, label: '商家审核' },
   { key: '/admin/services', icon: Service, label: '服务管理' },
+  {
+    key: 'category',
+    icon: List,
+    label: '类目管理',
+    children: [
+      { key: '/admin/service-categories', icon: List, label: '服务类目管理' },
+      { key: '/admin/product-categories', icon: Goods, label: '商品类目管理' },
+      { key: '/admin/category-access-rules', icon: Checked, label: '准入规则管理' },
+      { key: '/admin/service-templates', icon: Document, label: '服务模板库' },
+      { key: '/admin/category-logs', icon: FolderOpened, label: '操作日志' }
+    ]
+  },
   { key: '/admin/products', icon: Goods, label: '商品管理' },
   { key: '/admin/crm/users', icon: UserFilled, label: '用户管理' },
   { key: '/admin/crm/member-management', icon: Medal, label: '会员管理' },
@@ -315,6 +328,21 @@ const menuItems = [
           { key: '/risk/warning/record', icon: Document, label: '预警记录管理' }
         ]
       }
+    ]
+  },
+  // 安全审计菜单
+  {
+    key: 'audit',
+    icon: Shield,
+    label: '安全审计',
+    children: [
+      { key: '/admin/audit/dashboard', icon: DataBoard, label: '审计概览' },
+      { key: '/admin/audit/operation-log', icon: Document, label: '操作日志' },
+      { key: '/admin/audit/login-log', icon: User, label: '登录行为' },
+      { key: '/admin/audit/api-log', icon: Connection, label: 'API 审计' },
+      { key: '/admin/audit/security-alert', icon: Warning, label: '安全告警' },
+      { key: '/admin/audit/ip-blacklist', icon: Lock, label: 'IP 黑名单' },
+      { key: '/admin/audit/rate-limit', icon: Timer, label: '限流配置' }
     ]
   },
   // BI 商业智能菜单

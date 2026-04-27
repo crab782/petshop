@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.RiskRuleHitLogMapper">
+
+    <resultMap id="RiskRuleHitLogMap" type="com.petshop.entity.RiskRuleHitLog">
+        <id property="id" column="id"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="entityType" column="entity_type"/>
+        <result property="entityId" column="entity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="hitValue" column="hit_value"/>
+        <result property="thresholdValue" column="threshold_value"/>
+        <result property="actionTaken" column="action_taken"/>
+        <result property="hitContext" column="hit_context"/>
+        <result property="hitTime" column="hit_time"/>
+    </resultMap>
+
+    <select id="selectByRuleId" resultMap="RiskRuleHitLogMap">
+        SELECT *
+        FROM risk_rule_hit_log
+        WHERE rule_id = #{ruleId}
+        ORDER BY hit_time DESC
+    </select>
+
+    <select id="selectByEntityTypeAndEntityId" resultMap="RiskRuleHitLogMap">
+        SELECT *
+        FROM risk_rule_hit_log
+        WHERE entity_type = #{entityType}
+          AND entity_id = #{entityId}
+        ORDER BY hit_time DESC
+    </select>
+
+    <select id="selectByUserId" resultMap="RiskRuleHitLogMap">
+        SELECT *
+        FROM risk_rule_hit_log
+        WHERE user_id = #{userId}
+        ORDER BY hit_time DESC
+    </select>
+
+    <select id="selectByMerchantId" resultMap="RiskRuleHitLogMap">
+        SELECT *
+        FROM risk_rule_hit_log
+        WHERE merchant_id = #{merchantId}
+        ORDER BY hit_time DESC
+    </select>
+
+    <select id="selectByTimeRange" resultMap="RiskRuleHitLogMap">
+        SELECT *
+        FROM risk_rule_hit_log
+        WHERE hit_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY hit_time DESC
+    </select>
+
+    <select id="countByRuleId" resultType="long">
+        SELECT COUNT(*)
+        FROM risk_rule_hit_log
+        WHERE rule_id = #{ruleId}
+    </select>
+
+    <select id="countByTimeRange" resultType="long">
+        SELECT COUNT(*)
+        FROM risk_rule_hit_log
+        WHERE hit_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="countByRuleIdAndTimeRange" resultType="long">
+        SELECT COUNT(*)
+        FROM risk_rule_hit_log
+        WHERE rule_id = #{ruleId}
+          AND hit_time BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+</mapper>

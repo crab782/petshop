@@ -176,7 +176,7 @@
 
 ## 前端任务
 
-### Task 8: 前端 - 服务类目管理页面
+### Task 8: 前端 - 服务类目管理页面 [x]
 - **Priority**: P1
 - **Depends On**: Task 3
 - **Description**:
@@ -192,7 +192,7 @@
   - `programmatic` TR-8.2: 树形展示正常
   - `programmatic` TR-8.3: CRUD 操作正常
 
-### Task 9: 前端 - 商品类目管理页面
+### Task 9: 前端 - 商品类目管理页面 [x]
 - **Priority**: P1
 - **Depends On**: Task 4
 - **Description**:
@@ -209,7 +209,7 @@
   - `programmatic` TR-9.2: 树形展示正常
   - `programmatic` TR-9.3: 属性配置正常
 
-### Task 10: 前端 - 类目准入规则页面
+### Task 10: 前端 - 类目准入规则页面 [x]
 - **Priority**: P1
 - **Depends On**: Task 5
 - **Description**:
@@ -224,7 +224,7 @@
   - `programmatic` TR-10.2: 规则配置正常
   - `programmatic` TR-10.3: 资质校验正常
 
-### Task 11: 前端 - 服务模板库页面
+### Task 11: 前端 - 服务模板库页面 [x]
 - **Priority**: P1
 - **Depends On**: Task 6
 - **Description**:
@@ -240,7 +240,7 @@
   - `programmatic` TR-11.2: 模板 CRUD 正常
   - `programmatic` TR-11.3: 模板引用正常
 
-### Task 12: 前端 - 操作日志页面
+### Task 12: 前端 - 操作日志页面 [x]
 - **Priority**: P1
 - **Depends On**: Task 7
 - **Description**:
@@ -254,7 +254,7 @@
   - `programmatic` TR-12.2: 日志查询正常
   - `programmatic` TR-12.3: 日志导出正常
 
-### Task 13: 前端 - 路由和导航配置
+### Task 13: 前端 - 路由和导航配置 [x]
 - **Priority**: P0
 - **Depends On**: Task 8, Task 9, Task 10, Task 11, Task 12
 - **Description**:

@@ -9,6 +9,10 @@ import AdminCRMRoutes from './modules/admin-crm'
 import BIRoutes from './modules/bi'
 import RiskRoutes from './modules/risk'
 import ComplianceRoutes from './modules/compliance'
+import AuditRoutes from './modules/audit'
+import FinanceUserRoutes from './modules/finance-user'
+import FinanceAdminRoutes from './modules/finance-admin'
+import InsuranceUserRoutes from './modules/insurance-user'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -384,6 +388,8 @@ const router = createRouter({
           component: () => import('../views/user/urgent-transfer-detail/index.vue'),
           meta: { title: '转让详情' },
         },
+        ...FinanceUserRoutes,
+        ...InsuranceUserRoutes,
       ],
     },
     {
@@ -520,6 +526,36 @@ const router = createRouter({
           meta: { title: '店铺信息' },
         },
         {
+          path: 'application',
+          name: 'merchant-application',
+          component: () => import('../views/merchant/application/index.vue'),
+          meta: { title: '入驻申请' },
+        },
+        {
+          path: 'application/individual',
+          name: 'merchant-application-individual',
+          component: () => import('../views/merchant/application/individual.vue'),
+          meta: { title: '个体工商户申请' },
+        },
+        {
+          path: 'application/enterprise',
+          name: 'merchant-application-enterprise',
+          component: () => import('../views/merchant/application/enterprise.vue'),
+          meta: { title: '企业商户申请' },
+        },
+        {
+          path: 'application/chain',
+          name: 'merchant-application-chain',
+          component: () => import('../views/merchant/application/chain.vue'),
+          meta: { title: '连锁品牌申请' },
+        },
+        {
+          path: 'application/status',
+          name: 'merchant-application-status',
+          component: () => import('../views/merchant/application/status.vue'),
+          meta: { title: '申请进度查询' },
+        },
+        {
           path: 'stats/appointments',
           name: 'stats-appointments',
           component: () => import('../views/merchant/stats-appointments/index.vue'),
@@ -582,6 +618,39 @@ const router = createRouter({
         ...CRMRoutes.children,
         ...OARoutes.children,
         ...PMSRoutes.children,
+        // 商户贷款路由
+        {
+          path: 'finance/merchant-loan',
+          name: 'merchant-loan',
+          redirect: '/merchant/finance/merchant-loan/products',
+          meta: { title: '商户贷款' },
+          children: [
+            {
+              path: 'products',
+              name: 'merchant-loan-products',
+              component: () => import('../views/merchant/finance/merchant-loan/products.vue'),
+              meta: { title: '贷款产品' },
+            },
+            {
+              path: 'apply',
+              name: 'merchant-loan-apply',
+              component: () => import('../views/merchant/finance/merchant-loan/apply.vue'),
+              meta: { title: '申请贷款' },
+            },
+            {
+              path: 'my-loans',
+              name: 'merchant-loan-my-loans',
+              component: () => import('../views/merchant/finance/merchant-loan/my-loans.vue'),
+              meta: { title: '我的贷款' },
+            },
+            {
+              path: 'detail/:id',
+              name: 'merchant-loan-detail',
+              component: () => import('../views/merchant/finance/merchant-loan/loan-detail.vue'),
+              meta: { title: '贷款详情' },
+            },
+          ],
+        },
       ],
     },
     {
@@ -636,6 +705,24 @@ const router = createRouter({
           meta: { title: '服务管理' },
         },
         {
+          path: 'service-categories',
+          name: 'admin-service-categories',
+          component: () => import('../views/admin/service-categories/index.vue'),
+          meta: { title: '服务类目管理' },
+        },
+        {
+          path: 'service-categories/edit',
+          name: 'admin-service-category-edit',
+          component: () => import('../views/admin/service-categories/edit.vue'),
+          meta: { title: '编辑服务类目' },
+        },
+        {
+          path: 'service-categories/import',
+          name: 'admin-service-category-import',
+          component: () => import('../views/admin/service-categories/import.vue'),
+          meta: { title: '批量导入服务类目' },
+        },
+        {
           path: 'products',
           name: 'admin-products',
           component: () => import('../views/admin/admin-products/index.vue'),
@@ -646,6 +733,18 @@ const router = createRouter({
           name: 'product-manage',
           component: () => import('../views/admin/product-manage/index.vue'),
           meta: { title: '商品详情' },
+        },
+        {
+          path: 'product-categories',
+          name: 'admin-product-categories',
+          component: () => import('../views/admin/product-categories/index.vue'),
+          meta: { title: '商品类目管理' },
+        },
+        {
+          path: 'product-categories/attributes',
+          name: 'admin-product-categories-attributes',
+          component: () => import('../views/admin/product-categories/attributes.vue'),
+          meta: { title: '商品类目属性配置' },
         },
         {
           path: 'announcements',
@@ -682,6 +781,42 @@ const router = createRouter({
           name: 'logs',
           component: () => import('../views/admin/logs/index.vue'),
           meta: { title: '操作日志' },
+        },
+        {
+          path: 'category-logs',
+          name: 'category-logs',
+          component: () => import('../views/admin/category-logs/index.vue'),
+          meta: { title: '分类日志管理' },
+        },
+        {
+          path: 'category-logs/detail',
+          name: 'category-log-detail',
+          component: () => import('../views/admin/category-logs/detail.vue'),
+          meta: { title: '分类日志详情' },
+        },
+        {
+          path: 'service-templates',
+          name: 'admin-service-templates',
+          component: () => import('../views/admin/service-templates/index.vue'),
+          meta: { title: '服务模板库' },
+        },
+        {
+          path: 'service-templates/edit',
+          name: 'admin-service-template-edit',
+          component: () => import('../views/admin/service-templates/edit.vue'),
+          meta: { title: '编辑服务模板' },
+        },
+        {
+          path: 'service-templates/detail',
+          name: 'admin-service-template-detail',
+          component: () => import('../views/admin/service-templates/detail.vue'),
+          meta: { title: '模板详情' },
+        },
+        {
+          path: 'service-templates/preview',
+          name: 'admin-service-template-preview',
+          component: () => import('../views/admin/service-templates/preview.vue'),
+          meta: { title: '模板预览' },
         },
         // 异常管理路由
         {
@@ -852,6 +987,30 @@ const router = createRouter({
           ],
         },
         {
+          path: 'category-access-rules',
+          name: 'category-access-rules',
+          component: () => import('../views/admin/category-access-rules/index.vue'),
+          meta: { title: '类目准入规则' },
+        },
+        {
+          path: 'category-access-rules/edit',
+          name: 'category-access-rules-edit',
+          component: () => import('../views/admin/category-access-rules/edit.vue'),
+          meta: { title: '编辑准入规则' },
+        },
+        {
+          path: 'category-access-rules/validate',
+          name: 'category-access-rules-validate',
+          component: () => import('../views/admin/category-access-rules/validate.vue'),
+          meta: { title: '资质校验' },
+        },
+        {
+          path: 'category-access-rules/detail',
+          name: 'category-access-rules-detail',
+          component: () => import('../views/admin/category-access-rules/detail.vue'),
+          meta: { title: '规则详情' },
+        },
+        {
           path: 'platform/announcement',
           name: 'platform-announcement',
           component: () => import('../views/admin/platform-announcement/index.vue'),
@@ -927,6 +1086,8 @@ const router = createRouter({
         },
         // 合规管理路由
         ...ComplianceRoutes,
+        // 安全审计路由
+        ...AuditRoutes,
         // 店铺运营管理
         {
           path: 'operations/qualifications',
@@ -1062,6 +1223,7 @@ const router = createRouter({
           component: () => import('../views/admin/data-export/index.vue'),
           meta: { title: '数据导出', icon: 'Download', permission: 'admin:operations:data-export' },
         },
+        ...FinanceAdminRoutes,
       ],
     },
   ],

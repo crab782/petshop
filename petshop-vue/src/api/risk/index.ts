@@ -11,6 +11,13 @@
  * - 规则管理 (rule-management)
  * - 预警管理 (warning-management)
  * - 风控首页 (dashboard)
+ * - 风控管理 (riskControl)
+ * - 敏感词管理 (sensitiveWord)
+ * - 图片审核 (imageAudit)
+ * - 刷单监控 (brushOrder)
+ * - 价格监控 (priceMonitor)
+ * - 风控规则 (riskRule)
+ * - 风控日志 (riskAuditLog)
  */
 
 // 交易风控 API
@@ -36,3 +43,24 @@ export * from './warning-management'
 
 // 风控首页 API
 export * from './dashboard'
+
+// 风控管理 API
+export * from '../riskControl'
+
+// 敏感词管理 API
+export * from '../sensitiveWord'
+
+// 图片审核 API
+export * from '../imageAudit'
+
+// 刷单监控 API
+export * from '../brushOrder'
+
+// 价格监控 API
+export * from '../priceMonitor'
+
+// 风控规则 API
+export * from '../riskRule'
+
+// 风控日志 API
+export * from '../riskAuditLog'

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.RiskAuditLogMapper">
+
+    <select id="selectByContentType" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log WHERE content_type = #{contentType} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByContentId" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log WHERE content_id = #{contentId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByEntityTypeAndEntityId" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log 
+        WHERE content_type = #{contentType} AND content_id = #{contentId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByOperatorId" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log WHERE operator_id = #{operatorId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByOperatorType" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log WHERE operator_type = #{operatorType} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByAction" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log WHERE action = #{action} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByTimeRange" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log 
+        WHERE created_at BETWEEN #{startTime} AND #{endTime}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByContentTypeAndTimeRange" resultType="com.petshop.entity.RiskAuditLog">
+        SELECT * FROM risk_audit_log 
+        WHERE content_type = #{contentType} 
+        AND created_at BETWEEN #{startTime} AND #{endTime}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByContentType" resultType="long">
+        SELECT COUNT(*) FROM risk_audit_log WHERE content_type = #{contentType}
+    </select>
+
+    <select id="countByOperatorId" resultType="long">
+        SELECT COUNT(*) FROM risk_audit_log WHERE operator_id = #{operatorId}
+    </select>
+
+    <select id="countByAction" resultType="long">
+        SELECT COUNT(*) FROM risk_audit_log WHERE action = #{action}
+    </select>
+
+    <select id="countByTimeRange" resultType="long">
+        SELECT COUNT(*) FROM risk_audit_log 
+        WHERE created_at BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="countByContentTypeAndTimeRange" resultType="long">
+        SELECT COUNT(*) FROM risk_audit_log 
+        WHERE content_type = #{contentType} 
+        AND created_at BETWEEN #{startTime} AND #{endTime}
+    </select>
+
+    <select id="getActionStatistics" resultType="java.util.Map">
+        SELECT 
+            action as action,
+            COUNT(*) as count,
+            DATE(MIN(created_at)) as first_occurrence,
+            DATE(MAX(created_at)) as last_occurrence
+        FROM risk_audit_log
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY action
+        ORDER BY count DESC
+    </select>
+
+    <select id="getContentTypeStatistics" resultType="java.util.Map">
+        SELECT 
+            content_type as contentType,
+            COUNT(*) as count,
+            COUNT(DISTINCT content_id) as uniqueContentCount
+        FROM risk_audit_log
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY content_type
+        ORDER BY count DESC
+    </select>
+
+    <select id="getOperatorTypeStatistics" resultType="java.util.Map">
+        SELECT 
+            operator_type as operatorType,
+            COUNT(*) as count,
+            COUNT(DISTINCT operator_id) as uniqueOperatorCount
+        FROM risk_audit_log
+        <where>
+            <if test="startTime != null">
+                AND created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND created_at &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY operator_type
+        ORDER BY count DESC
+    </select>
+
+    <delete id="deleteExpiredLogs">
+        DELETE FROM risk_audit_log WHERE created_at &lt; #{expiryDate}
+    </delete>
+
+</mapper>

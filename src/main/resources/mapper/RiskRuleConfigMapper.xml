@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.RiskRuleConfigMapper">
+
+    <resultMap id="RiskRuleConfigMap" type="com.petshop.entity.RiskRuleConfig">
+        <id property="id" column="id"/>
+        <result property="ruleCode" column="rule_code"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="ruleType" column="rule_type"/>
+        <result property="ruleDescription" column="rule_description"/>
+        <result property="ruleExpression" column="rule_expression"/>
+        <result property="priority" column="priority"/>
+        <result property="thresholdValue" column="threshold_value"/>
+        <result property="actionType" column="action_type"/>
+        <result property="enabled" column="enabled"/>
+        <result property="version" column="version"/>
+        <result property="effectiveAt" column="effective_at"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectByRuleType" resultMap="RiskRuleConfigMap">
+        SELECT *
+        FROM risk_rule_config
+        WHERE rule_type = #{ruleType}
+        ORDER BY priority DESC
+    </select>
+
+    <select id="selectEnabledRules" resultMap="RiskRuleConfigMap">
+        SELECT *
+        FROM risk_rule_config
+        WHERE enabled = TRUE
+          AND (effective_at IS NULL OR effective_at &lt;= NOW())
+          AND (expires_at IS NULL OR expires_at &gt; NOW())
+        ORDER BY priority DESC
+    </select>
+
+    <select id="selectRulesByPriority" resultMap="RiskRuleConfigMap">
+        SELECT *
+        FROM risk_rule_config
+        WHERE priority &gt;= #{minPriority}
+          AND enabled = TRUE
+        ORDER BY priority DESC
+    </select>
+
+    <select id="selectByRuleCode" resultMap="RiskRuleConfigMap">
+        SELECT *
+        FROM risk_rule_config
+        WHERE rule_code = #{ruleCode}
+    </select>
+
+    <update id="incrementVersion">
+        UPDATE risk_rule_config
+        SET version = version + 1,
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

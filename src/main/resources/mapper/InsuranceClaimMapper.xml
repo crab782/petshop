@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.finance.mapper.InsuranceClaimMapper">
+
+    <resultMap id="BaseResultMap" type="com.petshop.finance.entity.InsuranceClaim">
+        <id column="id" property="id"/>
+        <result column="claim_number" property="claimNumber"/>
+        <result column="policy_id" property="policyId"/>
+        <result column="user_id" property="userId"/>
+        <result column="claim_amount" property="claimAmount"/>
+        <result column="approved_amount" property="approvedAmount"/>
+        <result column="reason" property="reason"/>
+        <result column="description" property="description"/>
+        <result column="evidence_images" property="evidenceImages"/>
+        <result column="medical_records" property="medicalRecords"/>
+        <result column="status" property="status"/>
+        <result column="submitted_at" property="submittedAt"/>
+        <result column="reviewed_at" property="reviewedAt"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="review_comment" property="reviewComment"/>
+        <result column="paid_at" property="paidAt"/>
+        <result column="insurance_company_claim_no" property="insuranceCompanyClaimNo"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByPolicyId" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE policy_id = #{policyId} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByClaimNumber" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE claim_number = #{claimNumber} LIMIT 1
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE status = #{status} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByUserIdAndStatus" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE user_id = #{userId} AND status = #{status} ORDER BY created_at DESC
+    </select>
+
+    <select id="selectByInsuranceCompanyClaimNo" resultMap="BaseResultMap">
+        SELECT * FROM insurance_claim WHERE insurance_company_claim_no = #{insuranceCompanyClaimNo} LIMIT 1
+    </select>
+
+</mapper>

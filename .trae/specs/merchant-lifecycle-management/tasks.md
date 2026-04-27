@@ -76,7 +76,7 @@
   - `programmatic` TR-4.2: 业务逻辑正确
   - `programmatic` TR-4.3: 事务管理正确
 
-### [ ] Task 5: 商户入驻 - Controller 层
+### [x] Task 5: 商户入驻 - Controller 层
 - **Priority**: P0
 - **Depends On**: Task 4
 - **Description**:
@@ -93,7 +93,7 @@
   - `programmatic` TR-5.2: 权限验证正确
   - `programmatic` TR-5.3: 错误处理完善
 
-### [ ] Task 6: 商户入驻 - 前端页面
+### [x] Task 6: 商户入驻 - 前端页面
 - **Priority**: P0
 - **Depends On**: Task 5
 - **Description**:

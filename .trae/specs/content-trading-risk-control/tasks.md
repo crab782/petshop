@@ -13,60 +13,60 @@
 
 ## Phase 2: 后端核心模块开发
 
-- [ ] Task 2: 敏感词过滤子模块
-  - [ ] SubTask 2.1: 创建 SensitiveWord 实体类
-  - [ ] SubTask 2.2: 创建 SensitiveWordMapper 接口
-  - [ ] SubTask 2.3: 创建 SensitiveWordService 接口和实现
-  - [ ] SubTask 2.4: 创建 SensitiveWordController API 控制器
-  - [ ] SubTask 2.5: 实现敏感词检测算法 (DFA 算法)
-  - [ ] SubTask 2.6: 实现敏感词替换功能
-  - [ ] SubTask 2.7: 集成到内容发布流程 (AOP 切面)
+- [x] Task 2: 敏感词过滤子模块 - 已完成
+  - [x] SubTask 2.1: 创建 SensitiveWord 实体类
+  - [x] SubTask 2.2: 创建 SensitiveWordMapper 接口
+  - [x] SubTask 2.3: 创建 SensitiveWordService 接口和实现
+  - [x] SubTask 2.4: 创建 SensitiveWordController API 控制器
+  - [x] SubTask 2.5: 实现敏感词检测算法 (DFA 算法)
+  - [x] SubTask 2.6: 实现敏感词替换功能
+  - [x] SubTask 2.7: 集成到内容发布流程 (AOP 切面)
 
-- [ ] Task 3: 图片 AI 审核子模块
-  - [ ] SubTask 3.1: 创建 ImageAudit 实体类
-  - [ ] SubTask 3.2: 创建 ImageAuditMapper 接口
-  - [ ] SubTask 3.3: 创建 ImageAuditService 接口和实现
-  - [ ] SubTask 3.4: 创建 ImageAuditController API 控制器
-  - [ ] SubTask 3.5: 集成第三方 AI 审核服务 (阿里云/百度 AI)
-  - [ ] SubTask 3.6: 实现图片审核结果处理逻辑
-  - [ ] SubTask 3.7: 实现人工复审功能
+- [x] Task 3: 图片 AI 审核子模块 - 已完成
+  - [x] SubTask 3.1: 创建 ImageAudit 实体类
+  - [x] SubTask 3.2: 创建 ImageAuditMapper 接口
+  - [x] SubTask 3.3: 创建 ImageAuditService 接口和实现
+  - [x] SubTask 3.4: 创建 ImageAuditController API 控制器
+  - [x] SubTask 3.5: 集成第三方 AI 审核服务 (阿里云/百度 AI)
+  - [x] SubTask 3.6: 实现图片审核结果处理逻辑
+  - [x] SubTask 3.7: 实现人工复审功能
 
-- [ ] Task 4: 刷单识别子模块
-  - [ ] SubTask 4.1: 创建 BrushOrder 实体类
-  - [ ] SubTask 4.2: 创建 BrushOrderMapper 接口
-  - [ ] SubTask 4.3: 创建 BrushOrderService 接口和实现
-  - [ ] SubTask 4.4: 创建 BrushOrderController API 控制器
-  - [ ] SubTask 4.5: 实现 IP 监控逻辑 (Redis)
-  - [ ] SubTask 4.6: 实现设备 ID 监控逻辑
-  - [ ] SubTask 4.7: 实现下单频率监控算法
-  - [ ] SubTask 4.8: 实现刷单风险评分模型
+- [x] Task 4: 刷单识别子模块 - 已完成
+  - [x] SubTask 4.1: 创建 BrushOrder 实体类
+  - [x] SubTask 4.2: 创建 BrushOrderMapper 接口
+  - [x] SubTask 4.3: 创建 BrushOrderService 接口和实现
+  - [x] SubTask 4.4: 创建 BrushOrderController API 控制器
+  - [x] SubTask 4.5: 实现 IP 监控逻辑 (Redis)
+  - [x] SubTask 4.6: 实现设备 ID 监控逻辑
+  - [x] SubTask 4.7: 实现下单频率监控算法
+  - [x] SubTask 4.8: 实现刷单风险评分模型
 
-- [ ] Task 5: 异常价格监控子模块
-  - [ ] SubTask 5.1: 创建 PriceMonitor 实体类
-  - [ ] SubTask 5.2: 创建 PriceMonitorMapper 接口
-  - [ ] SubTask 5.3: 创建 PriceMonitorService 接口和实现
-  - [ ] SubTask 5.4: 创建 PriceMonitorController API 控制器
-  - [ ] SubTask 5.5: 建立商品价格基准库
-  - [ ] SubTask 5.6: 实现价格异常检测算法
-  - [ ] SubTask 5.7: 实现异常价格自动拦截功能
+- [x] Task 5: 异常价格监控子模块 - 已完成
+  - [x] SubTask 5.1: 创建 PriceMonitor 实体类
+  - [x] SubTask 5.2: 创建 PriceMonitorMapper 接口
+  - [x] SubTask 5.3: 创建 PriceMonitorService 接口和实现
+  - [x] SubTask 5.4: 创建 PriceMonitorController API 控制器
+  - [x] SubTask 5.5: 建立商品价格基准库
+  - [x] SubTask 5.6: 实现价格异常检测算法
+  - [x] SubTask 5.7: 实现异常价格自动拦截功能
 
-- [ ] Task 6: 风控规则引擎
-  - [ ] SubTask 6.1: 创建 RiskRule 实体类
-  - [ ] SubTask 6.2: 创建 RiskRuleMapper 接口
-  - [ ] SubTask 6.3: 创建 RiskRuleService 接口和实现
-  - [ ] SubTask 6.4: 创建 RiskRuleController API 控制器
-  - [ ] SubTask 6.5: 实现规则配置管理功能
-  - [ ] SubTask 6.6: 实现规则优先级和版本管理
-  - [ ] SubTask 6.7: 实现规则引擎执行逻辑
+- [x] Task 6: 风控规则引擎 - 已完成
+  - [x] SubTask 6.1: 创建 RiskRule 实体类
+  - [x] SubTask 6.2: 创建 RiskRuleMapper 接口
+  - [x] SubTask 6.3: 创建 RiskRuleService 接口和实现
+  - [x] SubTask 6.4: 创建 RiskRuleController API 控制器
+  - [x] SubTask 6.5: 实现规则配置管理功能
+  - [x] SubTask 6.6: 实现规则优先级和版本管理
+  - [x] SubTask 6.7: 实现规则引擎执行逻辑
 
-- [ ] Task 7: 风控日志和审计子模块
-  - [ ] SubTask 7.1: 创建 RiskAuditLog 实体类
-  - [ ] SubTask 7.2: 创建 RiskAuditLogMapper 接口
-  - [ ] SubTask 7.3: 创建 RiskAuditLogService 接口和实现
-  - [ ] SubTask 7.4: 创建 RiskAuditLogController API 控制器
-  - [ ] SubTask 7.5: 实现日志记录功能 (AOP 切面)
-  - [ ] SubTask 7.6: 实现日志查询和导出功能
-  - [ ] SubTask 7.7: 实现日志统计分析功能
+- [x] Task 7: 风控日志和审计子模块 - 已完成
+  - [x] SubTask 7.1: 创建 RiskAuditLog 实体类
+  - [x] SubTask 7.2: 创建 RiskAuditLogMapper 接口
+  - [x] SubTask 7.3: 创建 RiskAuditLogService 接口和实现
+  - [x] SubTask 7.4: 创建 RiskAuditLogController API 控制器
+  - [x] SubTask 7.5: 实现日志记录功能 (AOP 切面)
+  - [x] SubTask 7.6: 实现日志查询和导出功能
+  - [x] SubTask 7.7: 实现日志统计分析功能
 
 ## Phase 3: 前端风控管理页面开发
 

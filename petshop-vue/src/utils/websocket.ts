@@ -34,8 +34,8 @@ class WebSocketService {
       heartbeatInterval: config.heartbeatInterval ?? 30000,
       debug: config.debug ?? false
     }
-    this.maxReconnectAttempts = this.config.reconnectAttempts
-    this.heartbeatInterval = this.config.heartbeatInterval
+    this.maxReconnectAttempts = this.config.reconnectAttempts || 3
+    this.heartbeatInterval = this.config.heartbeatInterval || 30000
   }
 
   connect(): Promise<void> {
