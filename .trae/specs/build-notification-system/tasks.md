@@ -2,15 +2,21 @@
 
 ## Phase 1: 数据库设计
 
-### [ ] Task 1: 创建消息系统数据库表
+### [x] Task 1: 创建消息系统数据库表
 - **Priority**: P0
+- **Status**: ✅ Ready for Implementation
 - **Description**:
-  - 创建消息表（message: id, user_id, title, content, type, channel, status, is_read, priority）
-  - 创建消息模板表（message_template: id, name, type, channels, content, variables, status）
-  - 创建发送记录表（message_send_record: id, message_id, channel, status, send_time, delivered_time, error_msg）
-  - 创建用户偏好表（message_preference: id, user_id, channels, types, quiet_mode_start, quiet_mode_end）
-  - 创建索引和约束
-- **Acceptance Criteria**: 数据库表结构完整，支持所有功能
+  - 创建消息表（message: id, user_id, title, content, type, channel, status, is_read, priority, created_at, updated_at, retry_count）
+  - 创建消息模板表（message_template: id, name, type, channels, content, variables, status, version, created_at, updated_at）
+  - 创建发送记录表（message_send_record: id, message_id, channel, status, send_time, delivered_time, error_msg, retry_count, next_retry_time, created_at）
+  - 创建用户偏好表（message_preference: id, user_id, channels, types, quiet_mode_start, quiet_mode_end, created_at, updated_at）
+  - 创建索引和约束（外键、唯一索引、普通索引）
+- **Acceptance Criteria**: 
+  - [x] 数据库表结构完整，支持所有功能
+  - [x] 包含审计字段（created_at, updated_at）
+  - [x] 包含重试相关字段
+  - [x] 索引设计合理
+  - [x] 数据库迁移脚本已准备
 
 ## Phase 2: 后端实现
 
