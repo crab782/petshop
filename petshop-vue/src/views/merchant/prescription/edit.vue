@@ -16,8 +16,7 @@ import {
   ElDialog,
   ElIcon
 } from 'element-plus'
-import { Plus, Delete, Minus } from '@element-plus/icons-vue'
-import type { FormInstance, FormRules } from 'element-plus'
+import { Plus, Trash2, Minus } from 'lucide-vue-next'
 import {
   getMerchantPrescriptionDetail,
   createMerchantPrescription,

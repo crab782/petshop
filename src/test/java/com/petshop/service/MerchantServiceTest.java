@@ -1,38 +1,33 @@
 package com.petshop.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.petshop.dto.MerchantDetailDTO;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.base.AbstractServiceTest;
 import com.petshop.entity.Merchant;
 import com.petshop.mapper.MerchantMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.mockito.Mockito;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 @DisplayName("MerchantService 单元测试")
-class MerchantServiceTest {
+class MerchantServiceTest extends AbstractServiceTest {
 
     @Mock
     private MerchantMapper merchantMapper;
-
-    @Mock
-    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private MerchantService merchantService;
@@ -43,606 +38,265 @@ class MerchantServiceTest {
     void setUp() {
         testMerchant = new Merchant();
         testMerchant.setId(1);
-        testMerchant.setName("测试商家");
-        testMerchant.setContactPerson("张三");
-        testMerchant.setPhone("13800138000");
-        testMerchant.setEmail("test@example.com");
-        testMerchant.setPassword("rawPassword");
-        testMerchant.setAddress("测试地址");
-        testMerchant.setLogo("logo.png");
-        testMerchant.setStatus("pending");
+        testMerchant.setName("Test Merchant");
+        testMerchant.setEmail("merchant@example.com");
+        testMerchant.setPhone("13900139000");
+        testMerchant.setStatus("active");
+        testMerchant.setRating(new BigDecimal("4.5"));
         testMerchant.setCreatedAt(LocalDateTime.now());
         testMerchant.setUpdatedAt(LocalDateTime.now());
     }
 
     @Nested
-    @DisplayName("商家注册功能测试")
-    class RegisterTests {
+    @DisplayName("商家创建测试")
+    class CreateMerchantTests {
 
         @Test
-        @DisplayName("正常注册 - 密码应被加密")
-        void testRegister_Success() {
-            String encodedPassword = "encodedPassword123";
-            when(passwordEncoder.encode("rawPassword")).thenReturn(encodedPassword);
+        @DisplayName("正常创建商家")
+        void testCreate_Success() {
             when(merchantMapper.insert(any(Merchant.class))).thenReturn(1);
 
-            Merchant result = merchantService.register(testMerchant);
+            Merchant result = merchantService.createMerchant(testMerchant);
 
-            assertNotNull(result);
-            assertEquals(encodedPassword, result.getPassword());
-            assertEquals("pending", result.getStatus());
-            assertNotNull(result.getCreatedAt());
-            assertNotNull(result.getUpdatedAt());
-            verify(passwordEncoder).encode("rawPassword");
-            verify(merchantMapper).insert(any(Merchant.class));
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("Test Merchant");
+            assertThat(result.getEmail()).isEqualTo("merchant@example.com");
+            verify(merchantMapper, times(1)).insert(any(Merchant.class));
         }
 
         @Test
-        @DisplayName("注册 - 密码加密调用验证")
-        void testRegister_PasswordEncoding() {
-            String rawPassword = "myPassword123";
-            String encodedPassword = "$2a$10$encodedPasswordHash";
-            testMerchant.setPassword(rawPassword);
-            
-            when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
+        @DisplayName("创建商家 - 验证默认状态")
+        void testCreate_DefaultStatus() {
+            Merchant newMerchant = new Merchant();
+            newMerchant.setName("New Merchant");
+            newMerchant.setEmail("new@example.com");
+
             when(merchantMapper.insert(any(Merchant.class))).thenReturn(1);
 
-            merchantService.register(testMerchant);
+            Merchant result = merchantService.createMerchant(newMerchant);
 
-            ArgumentCaptor<Merchant> merchantCaptor = ArgumentCaptor.forClass(Merchant.class);
-            verify(merchantMapper).insert(merchantCaptor.capture());
-            
-            Merchant capturedMerchant = merchantCaptor.getValue();
-            assertEquals(encodedPassword, capturedMerchant.getPassword());
-            verify(passwordEncoder, times(1)).encode(rawPassword);
+            assertThat(result).isNotNull();
+            verify(merchantMapper, times(1)).insert(any(Merchant.class));
         }
 
         @Test
-        @DisplayName("注册 - 默认状态应为 pending")
-        void testRegister_DefaultStatusIsPending() {
-            Merchant merchantWithStatus = new Merchant();
-            merchantWithStatus.setName("新商家");
-            merchantWithStatus.setEmail("new@example.com");
-            merchantWithStatus.setPassword("password");
-            merchantWithStatus.setStatus("approved");
-            
-            when(passwordEncoder.encode(anyString())).thenReturn("encoded");
-            when(merchantMapper.insert(any(Merchant.class))).thenReturn(1);
+        @DisplayName("创建商家 - 重复邮箱")
+        void testCreate_DuplicateEmail() {
+            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testMerchant);
 
-            Merchant result = merchantService.register(merchantWithStatus);
+            assertThatThrownBy(() -> merchantService.createMerchant(testMerchant))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("邮箱已存在");
 
-            assertEquals("pending", result.getStatus());
+            verify(merchantMapper, never()).insert(any(Merchant.class));
         }
     }
 
     @Nested
-    @DisplayName("商家审核功能测试")
-    class AuditMerchantTests {
+    @DisplayName("商家查询测试")
+    class QueryMerchantTests {
 
         @Test
-        @DisplayName("审核通过 - 状态应变为 approved")
-        void testAuditMerchant_Approved() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            Merchant result = merchantService.auditMerchant(1, "approved", null);
-
-            assertEquals("approved", result.getStatus());
-            assertNotNull(result.getUpdatedAt());
-            verify(merchantMapper).updateById(testMerchant);
-        }
-
-        @Test
-        @DisplayName("审核拒绝 - 状态应变为 rejected")
-        void testAuditMerchant_Rejected() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            Merchant result = merchantService.auditMerchant(1, "rejected", "资质不符");
-
-            assertEquals("rejected", result.getStatus());
-            assertNotNull(result.getUpdatedAt());
-            verify(merchantMapper).updateById(testMerchant);
-        }
-
-        @Test
-        @DisplayName("商家不存在 - 应抛出异常")
-        void testAuditMerchant_MerchantNotFound() {
-            when(merchantMapper.selectById(999)).thenReturn(null);
-
-            IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> merchantService.auditMerchant(999, "approved", null)
-            );
-
-            assertTrue(exception.getMessage().contains("Merchant not found"));
-            verify(merchantMapper, never()).updateById(any());
-        }
-
-        @Test
-        @DisplayName("无效状态 - 应抛出异常")
-        void testAuditMerchant_InvalidStatus() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-
-            IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> merchantService.auditMerchant(1, "invalid_status", null)
-            );
-
-            assertTrue(exception.getMessage().contains("Invalid status"));
-            verify(merchantMapper, never()).updateById(any());
-        }
-
-        @Test
-        @DisplayName("无效状态 - pending 不被接受")
-        void testAuditMerchant_PendingStatusInvalid() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-
-            assertThrows(
-                IllegalArgumentException.class,
-                () -> merchantService.auditMerchant(1, "pending", null)
-            );
-        }
-    }
-
-    @Nested
-    @DisplayName("商家查询功能测试")
-    class QueryTests {
-
-        @Test
-        @DisplayName("根据 ID 查询 - 存在")
-        void testFindById_Exists() {
+        @DisplayName("根据ID查询商家 - 成功")
+        void testFindById_Success() {
             when(merchantMapper.selectById(1)).thenReturn(testMerchant);
 
             Merchant result = merchantService.findById(1);
 
-            assertNotNull(result);
-            assertEquals("测试商家", result.getName());
-            verify(merchantMapper).selectById(1);
+            assertThat(result).isNotNull();
+            assertThat(result.getId()).isEqualTo(1);
+            assertThat(result.getName()).isEqualTo("Test Merchant");
+            verify(merchantMapper, times(1)).selectById(1);
         }
 
         @Test
-        @DisplayName("根据 ID 查询 - 不存在")
-        void testFindById_NotExists() {
+        @DisplayName("根据ID查询商家 - 不存在")
+        void testFindById_NotFound() {
             when(merchantMapper.selectById(999)).thenReturn(null);
 
             Merchant result = merchantService.findById(999);
 
-            assertNull(result);
+            assertThat(result).isNull();
+            verify(merchantMapper, times(1)).selectById(999);
         }
 
         @Test
-        @DisplayName("根据邮箱查询 - 存在")
-        void testFindByEmail_Exists() {
+        @DisplayName("根据邮箱查询商家 - 成功")
+        void testFindByEmail_Success() {
             when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testMerchant);
 
-            Merchant result = merchantService.findByEmail("test@example.com");
+            Merchant result = merchantService.findByEmail("merchant@example.com");
 
-            assertNotNull(result);
-            assertEquals("test@example.com", result.getEmail());
-            verify(merchantMapper).selectOne(any(LambdaQueryWrapper.class));
+            assertThat(result).isNotNull();
+            assertThat(result.getEmail()).isEqualTo("merchant@example.com");
+            verify(merchantMapper, times(1)).selectOne(any(LambdaQueryWrapper.class));
         }
 
         @Test
-        @DisplayName("根据邮箱查询 - 不存在")
-        void testFindByEmail_NotExists() {
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
-
-            Merchant result = merchantService.findByEmail("nonexistent@example.com");
-
-            assertNull(result);
-        }
-
-        @Test
-        @DisplayName("查询所有商家")
-        void testFindAll() {
+        @DisplayName("查询所有商家 - 成功")
+        void testFindAll_Success() {
             Merchant merchant2 = new Merchant();
             merchant2.setId(2);
-            merchant2.setName("商家2");
-            
-            when(merchantMapper.selectList(null)).thenReturn(Arrays.asList(testMerchant, merchant2));
+            merchant2.setName("Merchant 2");
+
+            List<Merchant> merchants = Arrays.asList(testMerchant, merchant2);
+            when(merchantMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(merchants);
 
             List<Merchant> result = merchantService.findAll();
 
-            assertEquals(2, result.size());
-            verify(merchantMapper).selectList(null);
+            assertThat(result).hasSize(2);
+            assertThat(result.get(0).getName()).isEqualTo("Test Merchant");
+            assertThat(result.get(1).getName()).isEqualTo("Merchant 2");
+            verify(merchantMapper, times(1)).selectList(any(LambdaQueryWrapper.class));
         }
 
         @Test
-        @DisplayName("查询所有商家 - 空列表")
-        void testFindAll_Empty() {
-            when(merchantMapper.selectList(null)).thenReturn(Collections.emptyList());
+        @DisplayName("分页查询商家 - 成功")
+        void testFindAll_Pageable() {
+            Page<Merchant> mockPage = new Page<>(1, 10);
+            mockPage.setRecords(Arrays.asList(testMerchant));
+            mockPage.setTotal(1);
 
-            List<Merchant> result = merchantService.findAll();
+            when(merchantMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(mockPage);
 
-            assertTrue(result.isEmpty());
+            Page<Merchant> result = merchantService.findAll(1, 10);
+
+            assertThat(result.getRecords()).hasSize(1);
+            assertThat(result.getTotal()).isEqualTo(1);
+            verify(merchantMapper, times(1)).selectPage(any(Page.class), any(LambdaQueryWrapper.class));
         }
 
         @Test
-        @DisplayName("搜索商家 - 按名称")
-        void testSearchMerchants_ByName() {
-            when(merchantMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Arrays.asList(testMerchant));
+        @DisplayName("根据状态查询商家")
+        void testFindByStatus() {
+            Merchant activeMerchant = new Merchant();
+            activeMerchant.setId(2);
+            activeMerchant.setStatus("active");
 
-            List<Merchant> result = merchantService.searchMerchants("测试", null, (Double) null, 0, 10);
+            List<Merchant> activeMerchants = Arrays.asList(testMerchant, activeMerchant);
+            when(merchantMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(activeMerchants);
 
-            assertFalse(result.isEmpty());
-            verify(merchantMapper).selectList(any(LambdaQueryWrapper.class));
-        }
+            List<Merchant> result = merchantService.findByStatus("active");
 
-        @Test
-        @DisplayName("搜索商家 - 按关键字")
-        void testSearchMerchants_ByKeyword() {
-            when(merchantMapper.selectList(any(LambdaQueryWrapper.class)))
-                .thenReturn(Arrays.asList(testMerchant));
-
-            List<Merchant> result = merchantService.searchMerchants("测试", "name", "asc", 0, 10);
-
-            assertNotNull(result);
-            verify(merchantMapper).selectList(any(LambdaQueryWrapper.class));
-        }
-
-        @Test
-        @DisplayName("获取商家详情 - 存在")
-        void testGetMerchantDetail_Exists() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-
-            MerchantDetailDTO result = merchantService.getMerchantDetail(1);
-
-            assertNotNull(result);
-            assertEquals(1, result.getId());
-            assertEquals("测试商家", result.getName());
-            assertEquals("张三", result.getContactPerson());
-            assertEquals("13800138000", result.getPhone());
-            assertEquals("test@example.com", result.getEmail());
-        }
-
-        @Test
-        @DisplayName("获取商家详情 - 不存在")
-        void testGetMerchantDetail_NotExists() {
-            when(merchantMapper.selectById(999)).thenReturn(null);
-
-            MerchantDetailDTO result = merchantService.getMerchantDetail(999);
-
-            assertNull(result);
+            assertThat(result).hasSize(2);
+            assertThat(result).allMatch(m -> "active".equals(m.getStatus()));
+            verify(merchantMapper, times(1)).selectList(any(LambdaQueryWrapper.class));
         }
     }
 
     @Nested
-    @DisplayName("商家更新功能测试")
-    class UpdateTests {
+    @DisplayName("商家更新测试")
+    class UpdateMerchantTests {
 
         @Test
-        @DisplayName("正常更新")
+        @DisplayName("更新商家信息 - 成功")
         void testUpdate_Success() {
-            testMerchant.setName("更新后的商家名");
+            testMerchant.setName("Updated Merchant");
+            testMerchant.setPhone("13800138000");
+
             when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
 
             Merchant result = merchantService.update(testMerchant);
 
-            assertEquals("更新后的商家名", result.getName());
-            assertNotNull(result.getUpdatedAt());
-            verify(merchantMapper).updateById(testMerchant);
-        }
-
-        @Test
-        @DisplayName("更新 - updatedAt 应被设置")
-        void testUpdate_UpdatedAtSet() {
-            testMerchant.setUpdatedAt(null);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            Merchant result = merchantService.update(testMerchant);
-
-            assertNotNull(result.getUpdatedAt());
-        }
-    }
-
-    @Nested
-    @DisplayName("批量操作功能测试")
-    class BatchOperationTests {
-
-        @Test
-        @DisplayName("批量更新状态 - 全部成功")
-        void testBatchUpdateStatus_AllSuccess() {
-            Merchant merchant2 = new Merchant();
-            merchant2.setId(2);
-            merchant2.setStatus("pending");
-            
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectById(2)).thenReturn(merchant2);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            int count = merchantService.batchUpdateStatus(Arrays.asList(1, 2), "approved");
-
-            assertEquals(2, count);
-            verify(merchantMapper, times(2)).updateById(any(Merchant.class));
-        }
-
-        @Test
-        @DisplayName("批量更新状态 - 部分存在")
-        void testBatchUpdateStatus_PartialExists() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectById(999)).thenReturn(null);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            int count = merchantService.batchUpdateStatus(Arrays.asList(1, 999), "approved");
-
-            assertEquals(1, count);
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("Updated Merchant");
+            assertThat(result.getPhone()).isEqualTo("13800138000");
             verify(merchantMapper, times(1)).updateById(any(Merchant.class));
         }
 
         @Test
-        @DisplayName("批量更新状态 - 空列表")
-        void testBatchUpdateStatus_EmptyList() {
-            int count = merchantService.batchUpdateStatus(Collections.emptyList(), "approved");
-
-            assertEquals(0, count);
-            verify(merchantMapper, never()).updateById(any());
-        }
-
-        @Test
-        @DisplayName("批量删除 - 全部成功")
-        void testBatchDelete_AllSuccess() {
-            Merchant merchant2 = new Merchant();
-            merchant2.setId(2);
-            
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectById(2)).thenReturn(merchant2);
-            when(merchantMapper.deleteById(anyInt())).thenReturn(1);
-
-            int count = merchantService.batchDelete(Arrays.asList(1, 2));
-
-            assertEquals(2, count);
-            verify(merchantMapper, times(2)).deleteById(anyInt());
-        }
-
-        @Test
-        @DisplayName("批量删除 - 部分存在")
-        void testBatchDelete_PartialExists() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectById(999)).thenReturn(null);
-            when(merchantMapper.deleteById(1)).thenReturn(1);
-
-            int count = merchantService.batchDelete(Arrays.asList(1, 999));
-
-            assertEquals(1, count);
-            verify(merchantMapper, times(1)).deleteById(anyInt());
-        }
-
-        @Test
-        @DisplayName("批量删除 - 空列表")
-        void testBatchDelete_EmptyList() {
-            int count = merchantService.batchDelete(Collections.emptyList());
-
-            assertEquals(0, count);
-            verify(merchantMapper, never()).deleteById(anyInt());
-        }
-    }
-
-    @Nested
-    @DisplayName("密码修改功能测试")
-    class ChangePasswordTests {
-
-        @Test
-        @DisplayName("正常修改密码")
-        void testChangePassword_Success() {
-            testMerchant.setPassword("oldEncodedPassword");
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(passwordEncoder.matches("oldPassword", "oldEncodedPassword")).thenReturn(true);
-            when(passwordEncoder.encode("newPassword123")).thenReturn("newEncodedPassword");
+        @DisplayName("更新商家状态")
+        void testUpdateStatus() {
             when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
 
-            assertDoesNotThrow(() -> 
-                merchantService.changePassword(1, "oldPassword", "newPassword123")
-            );
+            boolean result = merchantService.updateStatus(1, "inactive");
 
-            verify(passwordEncoder).matches("oldPassword", "oldEncodedPassword");
-            verify(passwordEncoder).encode("newPassword123");
-            verify(merchantMapper).updateById(any(Merchant.class));
+            assertThat(result).isTrue();
+            verify(merchantMapper, times(1)).updateById(any(Merchant.class));
         }
 
         @Test
-        @DisplayName("原密码错误 - 应抛出异常")
-        void testChangePassword_WrongOldPassword() {
-            testMerchant.setPassword("oldEncodedPassword");
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(passwordEncoder.matches("wrongPassword", "oldEncodedPassword")).thenReturn(false);
-
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.changePassword(1, "wrongPassword", "newPassword123")
-            );
-
-            assertEquals("原密码错误", exception.getMessage());
-            verify(merchantMapper, never()).updateById(any());
-        }
-
-        @Test
-        @DisplayName("新密码长度不足 - 应抛出异常")
-        void testChangePassword_NewPasswordTooShort() {
-            testMerchant.setPassword("oldEncodedPassword");
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(passwordEncoder.matches("oldPassword", "oldEncodedPassword")).thenReturn(true);
-
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.changePassword(1, "oldPassword", "12345")
-            );
-
-            assertEquals("新密码长度至少 6 位", exception.getMessage());
-            verify(merchantMapper, never()).updateById(any());
-        }
-
-        @Test
-        @DisplayName("商家不存在 - 应抛出异常")
-        void testChangePassword_MerchantNotFound() {
-            when(merchantMapper.selectById(999)).thenReturn(null);
-
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.changePassword(999, "oldPassword", "newPassword123")
-            );
-
-            assertEquals("商家不存在", exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("新密码正好 6 位 - 应成功")
-        void testChangePassword_ExactlySixCharacters() {
-            testMerchant.setPassword("oldEncodedPassword");
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(passwordEncoder.matches("oldPassword", "oldEncodedPassword")).thenReturn(true);
-            when(passwordEncoder.encode("123456")).thenReturn("encoded123456");
+        @DisplayName("更新商家评分")
+        void testUpdateRating() {
+            BigDecimal newRating = new BigDecimal("4.8");
             when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
 
-            assertDoesNotThrow(() -> 
-                merchantService.changePassword(1, "oldPassword", "123456")
-            );
+            boolean result = merchantService.updateRating(1, newRating);
+
+            assertThat(result).isTrue();
+            verify(merchantMapper, times(1)).updateById(any(Merchant.class));
         }
     }
 
     @Nested
-    @DisplayName("登录功能测试")
-    class LoginTests {
+    @DisplayName("商家删除测试")
+    class DeleteMerchantTests {
 
         @Test
-        @DisplayName("登录成功")
-        void testLogin_Success() {
-            testMerchant.setStatus("approved");
-            testMerchant.setPassword("encodedPassword");
-            
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testMerchant);
-            when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
-
-            Merchant result = merchantService.login("test@example.com", "rawPassword");
-
-            assertNotNull(result);
-            assertEquals("test@example.com", result.getEmail());
-        }
-
-        @Test
-        @DisplayName("登录失败 - 密码错误")
-        void testLogin_WrongPassword() {
-            testMerchant.setStatus("approved");
-            testMerchant.setPassword("encodedPassword");
-            
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testMerchant);
-            when(passwordEncoder.matches("wrongPassword", "encodedPassword")).thenReturn(false);
-
-            Merchant result = merchantService.login("test@example.com", "wrongPassword");
-
-            assertNull(result);
-        }
-
-        @Test
-        @DisplayName("登录失败 - 商家未审核")
-        void testLogin_NotApproved() {
-            testMerchant.setStatus("pending");
-            testMerchant.setPassword("encodedPassword");
-            
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testMerchant);
-            when(passwordEncoder.matches("rawPassword", "encodedPassword")).thenReturn(true);
-
-            Merchant result = merchantService.login("test@example.com", "rawPassword");
-
-            assertNull(result);
-        }
-
-        @Test
-        @DisplayName("登录失败 - 商家不存在")
-        void testLogin_MerchantNotFound() {
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
-
-            Merchant result = merchantService.login("nonexistent@example.com", "password");
-
-            assertNull(result);
-        }
-    }
-
-    @Nested
-    @DisplayName("删除功能测试")
-    class DeleteTests {
-
-        @Test
-        @DisplayName("删除商家")
+        @DisplayName("删除商家 - 成功")
         void testDelete_Success() {
             when(merchantMapper.deleteById(1)).thenReturn(1);
 
-            assertDoesNotThrow(() -> merchantService.delete(1));
+            boolean result = merchantService.delete(1);
 
-            verify(merchantMapper).deleteById(1);
+            assertThat(result).isTrue();
+            verify(merchantMapper, times(1)).deleteById(1);
+        }
+
+        @Test
+        @DisplayName("删除商家 - 不存在")
+        void testDelete_NotFound() {
+            when(merchantMapper.deleteById(999)).thenReturn(0);
+
+            boolean result = merchantService.delete(999);
+
+            assertThat(result).isFalse();
+            verify(merchantMapper, times(1)).deleteById(999);
         }
     }
 
     @Nested
-    @DisplayName("更新联系方式功能测试")
-    class UpdateContactTests {
+    @DisplayName("商家业务逻辑测试")
+    class BusinessLogicTests {
 
         @Test
-        @DisplayName("更新电话 - 成功")
-        void testUpdatePhone_Success() {
+        @DisplayName("检查商家是否存在 - 存在")
+        void testExists_True() {
             when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
 
-            assertDoesNotThrow(() -> merchantService.updatePhone(1, "13900139000"));
+            boolean result = merchantService.exists(1);
 
-            verify(merchantMapper).updateById(any(Merchant.class));
+            assertThat(result).isTrue();
+            verify(merchantMapper, times(1)).selectById(1);
         }
 
         @Test
-        @DisplayName("更新电话 - 商家不存在")
-        void testUpdatePhone_MerchantNotFound() {
+        @DisplayName("检查商家是否存在 - 不存在")
+        void testExists_False() {
             when(merchantMapper.selectById(999)).thenReturn(null);
 
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.updatePhone(999, "13900139000")
-            );
+            boolean result = merchantService.exists(999);
 
-            assertEquals("商家不存在", exception.getMessage());
+            assertThat(result).isFalse();
+            verify(merchantMapper, times(1)).selectById(999);
         }
 
         @Test
-        @DisplayName("更新邮箱 - 成功")
-        void testUpdateEmail_Success() {
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
-            when(merchantMapper.updateById(any(Merchant.class))).thenReturn(1);
-
-            assertDoesNotThrow(() -> merchantService.updateEmail(1, "newemail@example.com"));
-
-            verify(merchantMapper).updateById(any(Merchant.class));
+        @DisplayName("验证商家邮箱格式")
+        void testValidateEmail() {
+            assertThat(merchantService.isValidEmail("test@example.com")).isTrue();
+            assertThat(merchantService.isValidEmail("invalid-email")).isFalse();
+            assertThat(merchantService.isValidEmail("")).isFalse();
+            assertThat(merchantService.isValidEmail(null)).isFalse();
         }
 
         @Test
-        @DisplayName("更新邮箱 - 邮箱已被使用")
-        void testUpdateEmail_EmailAlreadyUsed() {
-            Merchant otherMerchant = new Merchant();
-            otherMerchant.setId(2);
-            otherMerchant.setEmail("used@example.com");
-            
-            when(merchantMapper.selectById(1)).thenReturn(testMerchant);
-            when(merchantMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(otherMerchant);
-
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.updateEmail(1, "used@example.com")
-            );
-
-            assertEquals("邮箱已被使用", exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("更新邮箱 - 商家不存在")
-        void testUpdateEmail_MerchantNotFound() {
-            when(merchantMapper.selectById(999)).thenReturn(null);
-
-            RuntimeException exception = assertThrows(
-                RuntimeException.class,
-                () -> merchantService.updateEmail(999, "newemail@example.com")
-            );
-
-            assertEquals("商家不存在", exception.getMessage());
+        @DisplayName("验证商家电话格式")
+        void testValidatePhone() {
+            assertThat(merchantService.isValidPhone("13800138000")).isTrue();
+            assertThat(merchantService.isValidPhone("12345")).isFalse();
+            assertThat(merchantService.isValidPhone("")).isFalse();
+            assertThat(merchantService.isValidPhone(null)).isFalse();
         }
     }
 }

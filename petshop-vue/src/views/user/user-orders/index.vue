@@ -1,10 +1,27 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Delete, Refresh, Van, Location, Files, Ticket } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Trash2, RefreshCw, Truck, MapPin, FileText, Ticket, ChevronDown, X, AlertCircle } from 'lucide-vue-next'
 import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import AlertTitle from '@/components/ui/alert/AlertTitle.vue'
+import AlertDescription from '@/components/ui/alert/AlertDescription.vue'
 import {
   getProductOrders,
   getUserAppointments,
@@ -31,7 +48,8 @@ const orderTypeFilter = ref('')
 const categoryFilter = ref('')
 const tradeModeFilter = ref('')
 const deliveryMethodFilter = ref('')
-const dateRange = ref<[Date, Date] | null>(null)
+const dateRangeStart = ref('')
+const dateRangeEnd = ref('')
 const searchKeyword = ref('')
 const currentPage = ref(1)
 const pageSize = ref(10)
@@ -42,6 +60,10 @@ const selectedAppointments = ref<number[]>([])
 
 const qrCodeDialogVisible = ref(false)
 const currentQrCodeData = ref('')
+const confirmDialogVisible = ref(false)
+const confirmDialogAction = ref<(() => Promise<void>) | null>(null)
+const confirmDialogTitle = ref('')
+const confirmDialogMessage = ref('')
 
 const productStatusOptions = [
   { label: '全部状态', value: '' },
@@ -102,14 +124,14 @@ const tradeModeText = (mode: string) => {
   return map[mode] || '-'
 }
 
-const tradeModeTagType = (mode: string) => {
-  const map: Record<string, string> = {
-    'retail': 'primary',
-    'wholesale': 'success',
-    'auction': 'warning',
-    'crowdfunding': 'info'
+const tradeModeBadgeVariant = (mode: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'retail': 'default',
+    'wholesale': 'secondary',
+    'auction': 'outline',
+    'crowdfunding': 'outline'
   }
-  return map[mode] || 'info'
+  return map[mode] || 'outline'
 }
 
 const categoryText = (category: string) => {
@@ -126,21 +148,21 @@ const categoryText = (category: string) => {
 }
 
 const deliveryMethodIcon = (method: string) => {
-  if (method === 'logistics') return Van
-  if (method === 'pickup') return Location
-  if (method === 'express') return Files
-  return Van
+  if (method === 'logistics') return Truck
+  if (method === 'pickup') return MapPin
+  if (method === 'express') return FileText
+  return Truck
 }
 
-const productStatusTagType = (status: string) => {
-  const map: Record<string, string> = {
-    'pending': 'warning',
-    'paid': 'primary',
-    'shipped': 'info',
-    'completed': 'success',
-    'cancelled': 'danger'
+const productStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'pending': 'outline',
+    'paid': 'default',
+    'shipped': 'secondary',
+    'completed': 'secondary',
+    'cancelled': 'destructive'
   }
-  return map[status] || 'info'
+  return map[status] || 'outline'
 }
 
 const productStatusText = (status: string) => {
@@ -154,14 +176,25 @@ const productStatusText = (status: string) => {
   return map[status] || status
 }
 
-const appointmentStatusTagType = (status: string) => {
+const productStatusColor = (status: string) => {
   const map: Record<string, string> = {
-    'pending': 'warning',
-    'confirmed': 'primary',
-    'completed': 'success',
-    'cancelled': 'info'
+    'pending': 'text-yellow-600 bg-yellow-50',
+    'paid': 'text-blue-600 bg-blue-50',
+    'shipped': 'text-gray-600 bg-gray-50',
+    'completed': 'text-green-600 bg-green-50',
+    'cancelled': 'text-red-600 bg-red-50'
   }
-  return map[status] || 'info'
+  return map[status] || 'text-gray-600 bg-gray-50'
+}
+
+const appointmentStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'pending': 'outline',
+    'confirmed': 'default',
+    'completed': 'secondary',
+    'cancelled': 'outline'
+  }
+  return map[status] || 'outline'
 }
 
 const appointmentStatusText = (status: string) => {
@@ -182,8 +215,6 @@ const deliveryMethodText = (method: string) => {
   }
   return map[method] || method || '-'
 }
-
-
 
 const filteredProductOrders = computed(() => {
   let list = [...productOrders.value]
@@ -220,9 +251,9 @@ const filteredProductOrders = computed(() => {
     )
   }
 
-  if (dateRange.value && Array.isArray(dateRange.value) && dateRange.value.length === 2) {
-    const startDate = new Date(dateRange.value[0])
-    const endDate = new Date(dateRange.value[1])
+  if (dateRangeStart.value && dateRangeEnd.value) {
+    const startDate = new Date(dateRangeStart.value)
+    const endDate = new Date(dateRangeEnd.value)
     endDate.setHours(23, 59, 59, 999)
     list = list.filter(item => {
       const orderDate = new Date(item.orderTime)
@@ -248,9 +279,9 @@ const filteredAppointments = computed(() => {
     )
   }
 
-  if (dateRange.value && Array.isArray(dateRange.value) && dateRange.value.length === 2) {
-    const startDate = new Date(dateRange.value[0])
-    const endDate = new Date(dateRange.value[1])
+  if (dateRangeStart.value && dateRangeEnd.value) {
+    const startDate = new Date(dateRangeStart.value)
+    const endDate = new Date(dateRangeEnd.value)
     endDate.setHours(23, 59, 59, 999)
     list = list.filter(item => {
       const appointmentDate = new Date(item.appointmentTime)
@@ -264,21 +295,22 @@ const filteredAppointments = computed(() => {
 const fetchProductOrders = async () => {
   productLoading.value = true
   try {
-    const params: any = {}
+    const params: Record<string, unknown> = {}
     if (productStatusFilter.value) {
       params.status = productStatusFilter.value
     }
     if (searchKeyword.value) {
       params.keyword = searchKeyword.value
     }
-    if (dateRange.value) {
-      params.startDate = dateRange.value[0].toISOString()
-      params.endDate = dateRange.value[1].toISOString()
+    if (dateRangeStart.value) {
+      params.startDate = new Date(dateRangeStart.value).toISOString()
+    }
+    if (dateRangeEnd.value) {
+      params.endDate = new Date(dateRangeEnd.value).toISOString()
     }
     params.page = currentPage.value
     params.pageSize = pageSize.value
     const res = await getProductOrders(params)
-    // request.ts拦截器已解包，res直接是响应数据 { data: ProductOrder[], total: number }
     if (res && Array.isArray(res.data)) {
       productOrders.value = res.data
       total.value = res.total || res.data.length
@@ -291,7 +323,7 @@ const fetchProductOrders = async () => {
     }
   } catch (error) {
     console.error('获取商品订单失败:', error)
-    ElMessage.error('获取商品订单失败，请稍后重试')
+    toast.error('获取商品订单失败，请稍后重试')
   } finally {
     productLoading.value = false
   }
@@ -300,21 +332,22 @@ const fetchProductOrders = async () => {
 const fetchAppointments = async () => {
   appointmentLoading.value = true
   try {
-    const params: any = {}
+    const params: Record<string, unknown> = {}
     if (appointmentStatusFilter.value) {
       params.status = appointmentStatusFilter.value
     }
     if (searchKeyword.value) {
       params.keyword = searchKeyword.value
     }
-    if (dateRange.value) {
-      params.startDate = dateRange.value[0].toISOString()
-      params.endDate = dateRange.value[1].toISOString()
+    if (dateRangeStart.value) {
+      params.startDate = new Date(dateRangeStart.value).toISOString()
+    }
+    if (dateRangeEnd.value) {
+      params.endDate = new Date(dateRangeEnd.value).toISOString()
     }
     params.page = currentPage.value
     params.pageSize = pageSize.value
     const res = await getUserAppointments(params)
-    // request.ts拦截器已解包，res直接是响应数据 { data: Appointment[], total: number }
     if (res && Array.isArray(res.data)) {
       appointments.value = res.data
     } else if (Array.isArray(res)) {
@@ -324,7 +357,7 @@ const fetchAppointments = async () => {
     }
   } catch (error) {
     console.error('获取服务预约订单失败:', error)
-    ElMessage.error('获取服务预约订单失败，请稍后重试')
+    toast.error('获取服务预约订单失败，请稍后重试')
   } finally {
     appointmentLoading.value = false
   }
@@ -341,17 +374,44 @@ const handleReset = () => {
   categoryFilter.value = ''
   tradeModeFilter.value = ''
   deliveryMethodFilter.value = ''
-  dateRange.value = null
+  dateRangeStart.value = ''
+  dateRangeEnd.value = ''
   searchKeyword.value = ''
   currentPage.value = 1
 }
 
-const handleProductSelectionChange = (selection: ProductOrder[]) => {
-  selectedProductOrders.value = selection.map(item => item.id)
+const toggleProductSelection = (id: number) => {
+  const index = selectedProductOrders.value.indexOf(id)
+  if (index > -1) {
+    selectedProductOrders.value.splice(index, 1)
+  } else {
+    selectedProductOrders.value.push(id)
+  }
 }
 
-const handleAppointmentSelectionChange = (selection: Appointment[]) => {
-  selectedAppointments.value = selection.map(item => item.id)
+const toggleAppointmentSelection = (id: number) => {
+  const index = selectedAppointments.value.indexOf(id)
+  if (index > -1) {
+    selectedAppointments.value.splice(index, 1)
+  } else {
+    selectedAppointments.value.push(id)
+  }
+}
+
+const toggleAllProductSelection = () => {
+  if (selectedProductOrders.value.length === filteredProductOrders.value.length) {
+    selectedProductOrders.value = []
+  } else {
+    selectedProductOrders.value = filteredProductOrders.value.map(item => item.id)
+  }
+}
+
+const toggleAllAppointmentSelection = () => {
+  if (selectedAppointments.value.length === filteredAppointments.value.length) {
+    selectedAppointments.value = []
+  } else {
+    selectedAppointments.value = filteredAppointments.value.map(item => item.id)
+  }
 }
 
 const handleViewProductOrder = (orderId: number) => {
@@ -373,123 +433,104 @@ const handleViewAppointment = (appointmentId: number) => {
   router.push(`/user/appointments/${appointmentId}`)
 }
 
-const handleCancelProductOrder = async (orderId: number) => {
-  try {
-    await ElMessageBox.confirm('确定要取消该订单吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await cancelOrder(orderId)
-    ElMessage.success('订单已取消')
-    fetchProductOrders()
-  } catch (error: unknown) {
-    const err = error as { message?: string }
-    if (err.message !== 'cancel') {
-      ElMessage.error('取消订单失败')
-    }
+const showConfirmDialog = (title: string, message: string, action: () => Promise<void>) => {
+  confirmDialogTitle.value = title
+  confirmDialogMessage.value = message
+  confirmDialogAction.value = action
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmAction = async () => {
+  if (confirmDialogAction.value) {
+    await confirmDialogAction.value()
   }
+  confirmDialogVisible.value = false
+}
+
+const handleCancelProductOrder = async (orderId: number) => {
+  showConfirmDialog('确认取消订单', '确定要取消该订单吗？', async () => {
+    try {
+      await cancelOrder(orderId)
+      toast.success('订单已取消')
+      fetchProductOrders()
+    } catch {
+      toast.error('取消订单失败')
+    }
+  })
 }
 
 const handleCancelAppointment = async (appointmentId: number) => {
-  try {
-    await ElMessageBox.confirm('确定要取消该预约吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await cancelAppointment(appointmentId)
-    ElMessage.success('预约已取消')
-    fetchAppointments()
-  } catch (error: unknown) {
-    const err = error as { message?: string }
-    if (err.message !== 'cancel') {
-      ElMessage.error('取消预约失败')
+  showConfirmDialog('确认取消预约', '确定要取消该预约吗？', async () => {
+    try {
+      await cancelAppointment(appointmentId)
+      toast.success('预约已取消')
+      fetchAppointments()
+    } catch {
+      toast.error('取消预约失败')
     }
-  }
+  })
 }
 
 const handleDeleteProductOrder = async (orderId: number) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该订单吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteOrder(orderId)
-    ElMessage.success('订单已删除')
-    fetchProductOrders()
-  } catch (error: unknown) {
-    const err = error as { message?: string }
-    if (err.message !== 'cancel') {
-      ElMessage.error('删除订单失败')
+  showConfirmDialog('确认删除订单', '确定要删除该订单吗？', async () => {
+    try {
+      await deleteOrder(orderId)
+      toast.success('订单已删除')
+      fetchProductOrders()
+    } catch {
+      toast.error('删除订单失败')
     }
-  }
+  })
 }
 
 const handleBatchCancel = async () => {
   const ids = activeTab.value === 'product' ? selectedProductOrders.value : selectedAppointments.value
   if (ids.length === 0) {
-    ElMessage.warning('请选择要取消的订单')
+    toast.warning('请选择要取消的订单')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(`确定要取消选中的 ${ids.length} 个订单吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    if (activeTab.value === 'product') {
-      await batchCancelOrders(ids)
-      selectedProductOrders.value = []
-      fetchProductOrders()
-    } else {
-      for (const id of ids) {
-        await cancelAppointment(id)
+  showConfirmDialog('确认批量取消', `确定要取消选中的 ${ids.length} 个订单吗？`, async () => {
+    try {
+      if (activeTab.value === 'product') {
+        await batchCancelOrders(ids)
+        selectedProductOrders.value = []
+        fetchProductOrders()
+      } else {
+        for (const id of ids) {
+          await cancelAppointment(id)
+        }
+        selectedAppointments.value = []
+        fetchAppointments()
       }
-      selectedAppointments.value = []
-      fetchAppointments()
+      toast.success('批量取消成功')
+    } catch {
+      toast.error('批量取消失败')
     }
-    ElMessage.success('批量取消成功')
-  } catch (error: unknown) {
-    const err = error as { message?: string }
-    if (err.message !== 'cancel') {
-      ElMessage.error('批量取消失败')
-    }
-  }
+  })
 }
 
 const handleBatchDelete = async () => {
   const ids = activeTab.value === 'product' ? selectedProductOrders.value : selectedAppointments.value
   if (ids.length === 0) {
-    ElMessage.warning('请选择要删除的订单')
+    toast.warning('请选择要删除的订单')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(`确定要删除选中的 ${ids.length} 个订单吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    if (activeTab.value === 'product') {
-      await batchDeleteOrders(ids)
-      selectedProductOrders.value = []
-      fetchProductOrders()
-    } else {
-      ElMessage.warning('预约订单暂不支持批量删除')
-      return
+  showConfirmDialog('确认批量删除', `确定要删除选中的 ${ids.length} 个订单吗？`, async () => {
+    try {
+      if (activeTab.value === 'product') {
+        await batchDeleteOrders(ids)
+        selectedProductOrders.value = []
+        fetchProductOrders()
+        toast.success('批量删除成功')
+      } else {
+        toast.warning('预约订单暂不支持批量删除')
+      }
+    } catch {
+      toast.error('批量删除失败')
     }
-    ElMessage.success('批量删除成功')
-  } catch (error: unknown) {
-    const err = error as { message?: string }
-    if (err.message !== 'cancel') {
-      ElMessage.error('批量删除失败')
-    }
-  }
+  })
 }
 
 const canCancelProductOrder = (status: string) => {
@@ -519,426 +560,445 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-orders">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span class="title">我的订单</span>
+  <div class="user-orders p-5">
+    <Card>
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-bold">我的订单</span>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent class="pt-6">
+        <div class="filter-section mb-5 pb-4 border-b border-gray-200">
+          <div class="flex flex-wrap gap-4 items-end">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-gray-700">关键词</label>
+              <div class="relative">
+                <Input
+                  v-model="searchKeyword"
+                  placeholder="搜索商品/服务/商家"
+                  class="w-[200px] pl-9"
+                  @keyup.enter="handleSearch"
+                />
+                <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              </div>
+            </div>
 
-      <div class="filter-section">
-        <el-form inline>
-          <el-form-item label="关键词">
-            <el-input
-              v-model="searchKeyword"
-              placeholder="搜索商品/服务/商家"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleSearch"
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-gray-700">开始日期</label>
+              <Input
+                v-model="dateRangeStart"
+                type="date"
+                class="w-[150px]"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-gray-700">结束日期</label>
+              <Input
+                v-model="dateRangeEnd"
+                type="date"
+                class="w-[150px]"
+              />
+            </div>
+
+            <div class="flex gap-2">
+              <Button @click="handleSearch">搜索</Button>
+              <Button variant="outline" @click="handleReset">重置</Button>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-tabs">
+          <div class="flex border-b border-gray-200 mb-5">
+            <button
+              class="px-6 py-3 text-sm font-medium transition-colors relative"
+              :class="activeTab === 'product' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+              @click="activeTab = 'product'"
             >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-
-          <el-form-item label="日期范围">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              style="width: 260px"
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">搜索</el-button>
-            <el-button @click="handleReset">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <el-tabs v-model="activeTab" class="order-tabs">
-        <el-tab-pane label="商品订单" name="product">
-          <div class="batch-actions" v-if="selectedProductOrders.length > 0">
-            <span class="selected-count">已选择 {{ selectedProductOrders.length }} 项</span>
-            <el-button type="warning" plain :icon="Refresh" @click="handleBatchCancel">
-              批量取消
-            </el-button>
-            <el-button type="danger" plain :icon="Delete" @click="handleBatchDelete">
-              批量删除
-            </el-button>
+              商品订单
+            </button>
+            <button
+              class="px-6 py-3 text-sm font-medium transition-colors relative"
+              :class="activeTab === 'appointment' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+              @click="activeTab = 'appointment'"
+            >
+              服务预约
+            </button>
           </div>
 
-          <el-form inline style="margin-bottom: 16px;">
-            <el-form-item label="订单类型">
-              <el-select v-model="orderTypeFilter" placeholder="全部类型" style="width: 120px">
-                <el-option
-                  v-for="item in orderTypeOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="商品分类">
-              <el-select v-model="categoryFilter" placeholder="全部商品分类" style="width: 140px">
-                <el-option
-                  v-for="item in categoryOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="交易模式">
-              <el-select v-model="tradeModeFilter" placeholder="全部交易模式" style="width: 140px">
-                <el-option
-                  v-for="item in tradeModeOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="交付方式">
-              <el-select v-model="deliveryMethodFilter" placeholder="全部交付方式" style="width: 140px">
-                <el-option
-                  v-for="item in deliveryMethodOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="订单状态">
-              <el-select v-model="productStatusFilter" placeholder="全部状态" style="width: 120px">
-                <el-option
-                  v-for="item in productStatusOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-form>
+          <div v-show="activeTab === 'product'">
+            <div v-if="selectedProductOrders.length > 0" class="batch-actions flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-600">已选择 {{ selectedProductOrders.length }} 项</span>
+              <Button variant="outline" size="sm" @click="handleBatchCancel">
+                <RefreshCw class="h-4 w-4 mr-1" />
+                批量取消
+              </Button>
+              <Button variant="destructive" size="sm" @click="handleBatchDelete">
+                <Trash2 class="h-4 w-4 mr-1" />
+                批量删除
+              </Button>
+            </div>
 
-          <el-table
-            v-loading="productLoading"
-            :data="filteredProductOrders"
-            style="width: 100%"
-            stripe
-            @selection-change="handleProductSelectionChange"
-          >
-            <el-table-column type="selection" width="50" align="center" />
-            <el-table-column prop="id" label="订单编号" width="100" align="center" />
-            <el-table-column label="订单类型" width="110" align="center">
-              <template #default="{ row }">
-                <ProductTypeTag :type="row.orderType || 'regular'" />
-              </template>
-            </el-table-column>
-            <el-table-column prop="productName" label="商品名称" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="merchantName" label="商家名称" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column label="分类" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag size="small" effect="plain">
-                  {{ categoryText(row.category) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="交易模式" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="tradeModeTagType(row.tradeMode)" size="small" effect="plain">
-                  {{ tradeModeText(row.tradeMode || 'retail') }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="交付方式" width="110" align="center">
-              <template #default="{ row }">
-                <div class="delivery-method">
-                  <el-icon style="margin-right: 4px;">
-                    <component :is="deliveryMethodIcon(row.deliveryMethod)" />
-                  </el-icon>
-                  <span>{{ deliveryMethodText(row.deliveryMethod) }}</span>
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="核销码" width="100" align="center">
-              <template #default="{ row }">
-                <el-button
-                  v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
-                  type="info"
-                  size="small"
-                  plain
-                  @click="handleViewQrCode(row)"
-                >
-                  <el-icon><Ticket /></el-icon>
-                  查看
-                </el-button>
-                <span v-else class="text-muted">-</span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="totalPrice" label="总金额" width="100" align="center">
-              <template #default="{ row }">
-                <span class="price">¥{{ row.totalPrice?.toFixed(2) || '0.00' }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="订单状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="productStatusTagType(row.status)" size="small">
-                  {{ productStatusText(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="下单时间" width="160" align="center">
-              <template #default="{ row }">
-                {{ formatDate(row.orderTime) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="240" align="center" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" size="small" plain @click="handleViewProductOrder(row.id)">
-                  详情
-                </el-button>
-                <el-button
-                  v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
-                  type="info"
-                  size="small"
-                  plain
-                  @click="handleViewQrCode(row)"
-                >
-                  核销码
-                </el-button>
-                <el-button
-                  v-if="canCancelProductOrder(row.status)"
-                  type="warning"
-                  size="small"
-                  plain
-                  @click="handleCancelProductOrder(row.id)"
-                >
-                  取消
-                </el-button>
-                <el-button
-                  v-if="row.status === 'cancelled' || row.status === 'completed'"
-                  type="danger"
-                  size="small"
-                  plain
-                  @click="handleDeleteProductOrder(row.id)"
-                >
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无商品订单" />
-            </template>
-          </el-table>
-        </el-tab-pane>
+            <div class="flex flex-wrap gap-4 mb-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">订单类型</label>
+                <Select v-model="orderTypeFilter">
+                  <SelectTrigger class="w-[120px]">
+                    <SelectValue placeholder="全部类型" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in orderTypeOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">商品分类</label>
+                <Select v-model="categoryFilter">
+                  <SelectTrigger class="w-[140px]">
+                    <SelectValue placeholder="全部商品分类" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in categoryOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">交易模式</label>
+                <Select v-model="tradeModeFilter">
+                  <SelectTrigger class="w-[140px]">
+                    <SelectValue placeholder="全部交易模式" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in tradeModeOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">交付方式</label>
+                <Select v-model="deliveryMethodFilter">
+                  <SelectTrigger class="w-[140px]">
+                    <SelectValue placeholder="全部交付方式" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in deliveryMethodOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">订单状态</label>
+                <Select v-model="productStatusFilter">
+                  <SelectTrigger class="w-[120px]">
+                    <SelectValue placeholder="全部状态" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in productStatusOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-        <el-tab-pane label="服务预约" name="appointment">
-          <div class="batch-actions" v-if="selectedAppointments.length > 0">
-            <span class="selected-count">已选择 {{ selectedAppointments.length }} 项</span>
-            <el-button type="warning" plain :icon="Refresh" @click="handleBatchCancel">
-              批量取消
-            </el-button>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 border-b border-gray-200">
+                    <th class="w-12 px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        :checked="selectedProductOrders.length === filteredProductOrders.length && filteredProductOrders.length > 0"
+                        @change="toggleAllProductSelection"
+                        class="w-4 h-4 rounded border-gray-300"
+                      />
+                    </th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">订单编号</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">订单类型</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">商家名称</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">分类</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">交易模式</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">交付方式</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">核销码</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">总金额</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">订单状态</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">下单时间</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                  </tr>
+                </thead>
+                <tbody v-if="productLoading">
+                  <tr>
+                    <td colspan="13" class="px-3 py-12 text-center text-gray-500">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                        加载中...
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody v-else-if="filteredProductOrders.length === 0">
+                  <tr>
+                    <td colspan="13" class="px-3 py-12 text-center text-gray-500">
+                      <div class="flex flex-col items-center gap-2">
+                        <AlertCircle class="h-12 w-12 text-gray-300" />
+                        <span>暂无商品订单</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody v-else>
+                  <tr
+                    v-for="row in filteredProductOrders"
+                    :key="row.id"
+                    class="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                  >
+                    <td class="w-12 px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        :checked="selectedProductOrders.includes(row.id)"
+                        @change="toggleProductSelection(row.id)"
+                        class="w-4 h-4 rounded border-gray-300"
+                      />
+                    </td>
+                    <td class="px-3 py-3 text-center text-sm">{{ row.id }}</td>
+                    <td class="px-3 py-3 text-center">
+                      <ProductTypeTag :type="row.orderType || 'regular'" />
+                    </td>
+                    <td class="px-3 py-3 text-sm max-w-[200px] truncate">{{ row.productName }}</td>
+                    <td class="px-3 py-3 text-center text-sm max-w-[150px] truncate">{{ row.merchantName }}</td>
+                    <td class="px-3 py-3 text-center">
+                      <Badge variant="outline" class="text-xs">{{ categoryText(row.category) }}</Badge>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <Badge :variant="tradeModeBadgeVariant(row.tradeMode || 'retail')" class="text-xs">
+                        {{ tradeModeText(row.tradeMode || 'retail') }}
+                      </Badge>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <div class="flex items-center justify-center gap-1 text-sm">
+                        <component :is="deliveryMethodIcon(row.deliveryMethod)" class="h-4 w-4 text-gray-400" />
+                        <span>{{ deliveryMethodText(row.deliveryMethod) }}</span>
+                      </div>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <Button
+                        v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
+                        variant="outline"
+                        size="sm"
+                        @click="handleViewQrCode(row)"
+                      >
+                        <Ticket class="h-4 w-4 mr-1" />
+                        查看
+                      </Button>
+                      <span v-else class="text-gray-400">-</span>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <span class="text-red-500 font-bold">¥{{ row.totalPrice?.toFixed(2) || '0.00' }}</span>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <span :class="['px-2 py-1 rounded-full text-xs font-medium', productStatusColor(row.status)]">
+                        {{ productStatusText(row.status) }}
+                      </span>
+                    </td>
+                    <td class="px-3 py-3 text-center text-sm text-gray-600">{{ formatDate(row.orderTime) }}</td>
+                    <td class="px-3 py-3 text-center">
+                      <div class="flex items-center justify-center gap-1 flex-wrap">
+                        <Button variant="outline" size="sm" @click="handleViewProductOrder(row.id)">详情</Button>
+                        <Button
+                          v-if="row.deliveryMethod === 'pickup' && (row.status === 'paid' || row.status === 'shipped')"
+                          variant="outline"
+                          size="sm"
+                          @click="handleViewQrCode(row)"
+                        >
+                          核销码
+                        </Button>
+                        <Button
+                          v-if="canCancelProductOrder(row.status)"
+                          variant="outline"
+                          size="sm"
+                          class="text-yellow-600 border-yellow-300 hover:bg-yellow-50"
+                          @click="handleCancelProductOrder(row.id)"
+                        >
+                          取消
+                        </Button>
+                        <Button
+                          v-if="row.status === 'cancelled' || row.status === 'completed'"
+                          variant="destructive"
+                          size="sm"
+                          @click="handleDeleteProductOrder(row.id)"
+                        >
+                          删除
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <el-form inline style="margin-bottom: 16px;">
-            <el-form-item label="预约状态">
-              <el-select v-model="appointmentStatusFilter" placeholder="全部状态" style="width: 120px">
-                <el-option
-                  v-for="item in appointmentStatusOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-form>
+          <div v-show="activeTab === 'appointment'">
+            <div v-if="selectedAppointments.length > 0" class="batch-actions flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-600">已选择 {{ selectedAppointments.length }} 项</span>
+              <Button variant="outline" size="sm" @click="handleBatchCancel">
+                <RefreshCw class="h-4 w-4 mr-1" />
+                批量取消
+              </Button>
+            </div>
 
-          <el-table
-            v-loading="appointmentLoading"
-            :data="filteredAppointments"
-            style="width: 100%"
-            stripe
-            @selection-change="handleAppointmentSelectionChange"
-          >
-            <el-table-column type="selection" width="50" align="center" />
-            <el-table-column prop="id" label="预约编号" width="100" align="center" />
-            <el-table-column prop="serviceName" label="服务名称" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="merchantName" label="商家名称" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column label="预约时间" width="160" align="center">
-              <template #default="{ row }">
-                {{ formatDate(row.appointmentTime) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="总金额" width="100" align="center">
-              <template #default="{ row }">
-                <span class="price">¥{{ row.totalPrice?.toFixed(2) || '0.00' }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="状态" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag :type="appointmentStatusTagType(row.status)" size="small">
-                  {{ appointmentStatusText(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="160" align="center" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" size="small" plain @click="handleViewAppointment(row.id)">
-                  详情
-                </el-button>
-                <el-button
-                  v-if="canCancelAppointment(row.status)"
-                  type="warning"
-                  size="small"
-                  plain
-                  @click="handleCancelAppointment(row.id)"
-                >
-                  取消
-                </el-button>
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无服务预约订单" />
-            </template>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
+            <div class="flex flex-wrap gap-4 mb-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-gray-700">预约状态</label>
+                <Select v-model="appointmentStatusFilter">
+                  <SelectTrigger class="w-[120px]">
+                    <SelectValue placeholder="全部状态" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in appointmentStatusOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-    <el-dialog v-model="qrCodeDialogVisible" title="核销码" width="400px">
-      <div class="qr-code-dialog">
-        <div class="qr-code-container">
-          <qrcode
-            v-if="currentQrCodeData"
-            :value="currentQrCodeData"
-            :size="260"
-            level="H"
-            :options="{ margin: 1 }"
-          />
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 border-b border-gray-200">
+                    <th class="w-12 px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        :checked="selectedAppointments.length === filteredAppointments.length && filteredAppointments.length > 0"
+                        @change="toggleAllAppointmentSelection"
+                        class="w-4 h-4 rounded border-gray-300"
+                      />
+                    </th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">预约编号</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600">服务名称</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">商家名称</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">预约时间</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">总金额</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">状态</th>
+                    <th class="px-3 py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                  </tr>
+                </thead>
+                <tbody v-if="appointmentLoading">
+                  <tr>
+                    <td colspan="8" class="px-3 py-12 text-center text-gray-500">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                        加载中...
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody v-else-if="filteredAppointments.length === 0">
+                  <tr>
+                    <td colspan="8" class="px-3 py-12 text-center text-gray-500">
+                      <div class="flex flex-col items-center gap-2">
+                        <AlertCircle class="h-12 w-12 text-gray-300" />
+                        <span>暂无服务预约订单</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tbody v-else>
+                  <tr
+                    v-for="row in filteredAppointments"
+                    :key="row.id"
+                    class="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                  >
+                    <td class="w-12 px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        :checked="selectedAppointments.includes(row.id)"
+                        @change="toggleAppointmentSelection(row.id)"
+                        class="w-4 h-4 rounded border-gray-300"
+                      />
+                    </td>
+                    <td class="px-3 py-3 text-center text-sm">{{ row.id }}</td>
+                    <td class="px-3 py-3 text-sm max-w-[200px] truncate">{{ row.serviceName }}</td>
+                    <td class="px-3 py-3 text-center text-sm max-w-[150px] truncate">{{ row.merchantName }}</td>
+                    <td class="px-3 py-3 text-center text-sm text-gray-600">{{ formatDate(row.appointmentTime) }}</td>
+                    <td class="px-3 py-3 text-center">
+                      <span class="text-red-500 font-bold">¥{{ row.totalPrice?.toFixed(2) || '0.00' }}</span>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <Badge :variant="appointmentStatusBadgeVariant(row.status)" class="text-xs">
+                        {{ appointmentStatusText(row.status) }}
+                      </Badge>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                      <div class="flex items-center justify-center gap-1">
+                        <Button variant="outline" size="sm" @click="handleViewAppointment(row.id)">详情</Button>
+                        <Button
+                          v-if="canCancelAppointment(row.status)"
+                          variant="outline"
+                          size="sm"
+                          class="text-yellow-600 border-yellow-300 hover:bg-yellow-50"
+                          @click="handleCancelAppointment(row.id)"
+                        >
+                          取消
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <el-alert
-          title="使用说明"
-          type="info"
-          :closable="false"
-          class="qr-instruction"
-        >
-          <p>请向商家出示此二维码，商家扫码后即可完成核销。</p>
-          <p>核销码仅在自提订单中有效。</p>
-        </el-alert>
-      </div>
-      <template #footer>
-        <el-button @click="qrCodeDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="qrCodeDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>核销码</DialogTitle>
+        </DialogHeader>
+        <div class="qr-code-dialog text-center">
+          <div class="qr-code-container flex justify-center my-5 p-4 bg-gray-50 rounded-lg">
+            <qrcode
+              v-if="currentQrCodeData"
+              :value="currentQrCodeData"
+              :size="260"
+              level="H"
+              :options="{ margin: 1 }"
+            />
+          </div>
+          <Alert class="text-left">
+            <AlertTitle>使用说明</AlertTitle>
+            <AlertDescription>
+              <p class="my-2 text-sm leading-relaxed">请向商家出示此二维码，商家扫码后即可完成核销。</p>
+              <p class="my-2 text-sm leading-relaxed">核销码仅在自提订单中有效。</p>
+            </AlertDescription>
+          </Alert>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="qrCodeDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">{{ confirmDialogMessage }}</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.user-orders {
-  padding: 20px;
-}
-
-.qr-code-dialog {
-  text-align: center;
-}
-
-.qr-code-container {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-  padding: 16px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.qr-instruction {
-  margin-top: 16px;
-  text-align: left;
-}
-
-.qr-instruction p {
-  margin: 8px 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.delivery-method {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.text-muted {
-  color: #c0c4cc;
-  font-size: 14px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.filter-section {
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.filter-section :deep(.el-form-item) {
-  margin-bottom: 0;
-}
-
-.batch-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-}
-
-.selected-count {
-  font-size: 14px;
-  color: #606266;
-}
-
-.order-tabs :deep(.el-tabs__header) {
-  margin-bottom: 20px;
-}
-
-.price {
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-@media (max-width: 768px) {
-  .user-orders {
-    padding: 10px;
-  }
-
-  .filter-section :deep(.el-form-item) {
-    width: 100%;
-    margin-right: 0;
-    margin-bottom: 12px;
-  }
-
-  .filter-section :deep(.el-input),
-  .filter-section :deep(.el-date-editor) {
-    width: 100% !important;
-  }
-}
-</style>

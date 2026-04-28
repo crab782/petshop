@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, Phone, Location, Clock, DocumentChecked, Star } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { User, Phone, MapPin, Clock, FileCheck, Star } from 'lucide-vue-next'
 
 interface AdoptionPet {
   id: number

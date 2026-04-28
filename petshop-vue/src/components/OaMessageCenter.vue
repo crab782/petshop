@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Bell, Document, Calendar, Check, Delete, Refresh } from '@element-plus/icons-vue'
+import { ref, computed, onMounted, onUnmounted, watch, Teleport } from 'vue'
+import { Bell, FileText, Calendar, Check, Trash2, RefreshCw, X, CheckCircle, FileCheck, Clock, ClipboardList } from 'lucide-vue-next'
 import { getReminderList, getUnreadCount, markAsRead, clearReadReminders, deleteReminder } from '@/api/merchant/oa/reminder'
-import { ElMessage } from 'element-plus'
+import { cn } from '@/lib/utils'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Button from '@/components/ui/button/Button.vue'
 
 interface Reminder {
   id: number
@@ -11,6 +13,12 @@ interface Reminder {
   content: string
   isRead: boolean
   createdAt: string
+}
+
+interface Toast {
+  id: number
+  message: string
+  type: 'success' | 'error'
 }
 
 const props = defineProps({
@@ -28,12 +36,14 @@ const loading = ref(false)
 const activeTab = ref('all')
 const pollTimer = ref<number | null>(null)
 const lastReminderId = ref<number | null>(null)
+const toasts = ref<Toast[]>([])
+let toastId = 0
 
 const typeMap = {
-  approval: { label: '审批', icon: Check, color: '#409EFF' },
-  meeting: { label: '会议', icon: Calendar, color: '#E6A23C' },
-  task: { label: '任务', icon: Document, color: '#67C23A' },
-  document: { label: '公文', icon: Document, color: '#F56C6C' }
+  approval: { label: '审批', icon: CheckCircle, color: 'bg-blue-500' },
+  meeting: { label: '会议', icon: Clock, color: 'bg-amber-500' },
+  task: { label: '任务', icon: ClipboardList, color: 'bg-green-500' },
+  document: { label: '公文', icon: FileCheck, color: 'bg-red-500' }
 }
 
 const filteredReminders = computed(() => {
@@ -58,27 +68,29 @@ const unreadCountByType = computed(() => {
   return count
 })
 
+const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+  const id = ++toastId
+  toasts.value.push({ id, message, type })
+  setTimeout(() => {
+    toasts.value = toasts.value.filter(t => t.id !== id)
+  }, 3000)
+}
+
+const closeDrawer = () => {
+  emit('update:visible', false)
+}
+
 const loadReminders = async (showNotification = false) => {
   loading.value = true
   try {
     const result = await getReminderList({ limit: 10 })
     const newReminders = result.data || []
     
-    // 检测新消息并发送通知
     if (showNotification && newReminders.length > 0) {
       const firstReminder = newReminders[0]
       if (lastReminderId.value === null || firstReminder.id !== lastReminderId.value) {
-        // 有新消息
         const typeInfo = typeMap[firstReminder.type as keyof typeof typeMap]
-        ElNotification({
-          title: '新消息提醒',
-          message: `${typeInfo?.label || '消息'}: ${firstReminder.title}`,
-          type: 'info',
-          duration: 4000,
-          position: 'bottom-right',
-          offset: 20,
-          icon: typeInfo?.icon || Bell
-        })
+        showToast(`${typeInfo?.label || '消息'}: ${firstReminder.title}`, 'success')
         lastReminderId.value = firstReminder.id
       }
     }
@@ -108,9 +120,9 @@ const handleMarkAsRead = async (id: number) => {
       reminder.isRead = true
     }
     await loadUnreadCount()
-    ElMessage.success('已标记为已读')
+    showToast('已标记为已读')
   } catch (error) {
-    ElMessage.error('操作失败')
+    showToast('操作失败', 'error')
   }
 }
 
@@ -119,9 +131,9 @@ const handleClearRead = async () => {
     await clearReadReminders()
     reminders.value = reminders.value.filter(r => !r.isRead)
     await loadUnreadCount()
-    ElMessage.success('已清除已读消息')
+    showToast('已清除已读消息')
   } catch (error) {
-    ElMessage.error('清除失败')
+    showToast('清除失败', 'error')
   }
 }
 
@@ -130,27 +142,26 @@ const handleDelete = async (id: number) => {
     await deleteReminder(id)
     reminders.value = reminders.value.filter(r => r.id !== id)
     await loadUnreadCount()
-    ElMessage.success('删除成功')
+    showToast('删除成功')
   } catch (error) {
-    ElMessage.error('删除失败')
+    showToast('删除失败', 'error')
   }
 }
 
 const handleMarkAllAsRead = async () => {
   try {
-    // 这里可以添加批量标记 API
     reminders.value.forEach(r => r.isRead = true)
     await loadUnreadCount()
-    ElMessage.success('全部标记为已读')
+    showToast('全部标记为已读')
   } catch (error) {
-    ElMessage.error('操作失败')
+    showToast('操作失败', 'error')
   }
 }
 
 const handleRefresh = () => {
   loadReminders()
   loadUnreadCount()
-  ElMessage.success('刷新成功')
+  showToast('刷新成功')
 }
 
 const formatTime = (dateString: string) => {
@@ -169,13 +180,12 @@ const formatTime = (dateString: string) => {
 }
 
 const startPolling = () => {
-  // 初始加载时记录第一条消息 ID
   if (reminders.value.length > 0) {
     lastReminderId.value = reminders.value[0].id
   }
   
   pollTimer.value = window.setInterval(() => {
-    loadReminders(true) // 轮询时显示通知
+    loadReminders(true)
     loadUnreadCount()
   }, 30000)
 }
@@ -199,221 +209,224 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <el-drawer
-    v-model="visible"
-    title="消息中心"
-    size="400px"
-    :with-header="true"
-  >
-    <template #header>
-      <div class="drawer-header">
-        <h2>消息中心</h2>
-        <div class="header-actions">
-          <el-button :icon="Check" circle size="small" @click="handleMarkAllAsRead" title="全部标记已读" />
-          <el-button :icon="Refresh" circle size="small" @click="handleRefresh" title="刷新" />
-          <el-button :icon="Delete" circle size="small" @click="handleClearRead" title="清除已读" />
-        </div>
-      </div>
-    </template>
-
-    <div class="message-center">
-      <div class="unread-summary">
-        <el-tag type="danger" effect="dark" round>
-          未读 {{ unreadCount }} 条
-        </el-tag>
-      </div>
-
-      <el-tabs v-model="activeTab" class="message-tabs">
-        <el-tab-pane label="全部" name="all" />
-        <el-tab-pane
-          v-for="(typeInfo, type) in typeMap"
-          :key="type"
-          :label="typeInfo.label"
-          :name="type"
-        >
-          <template #label>
-            <span>
-              {{ typeInfo.label }}
-              <el-tag
-                v-if="unreadCountByType[type] > 0"
-                type="danger"
-                size="small"
-                effect="dark"
+  <Teleport to="body">
+    <Transition name="drawer">
+      <div v-if="visible" class="fixed inset-0 z-50">
+        <div 
+          class="fixed inset-0 bg-black/50 transition-opacity" 
+          @click="closeDrawer"
+        />
+        <div class="fixed right-0 top-0 h-full w-[400px] bg-white shadow-xl flex flex-col">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">消息中心</h2>
+            <div class="flex items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                class="h-8 w-8"
+                @click="handleMarkAllAsRead"
+                title="全部标记已读"
               >
-                {{ unreadCountByType[type] }}
-              </el-tag>
-            </span>
-          </template>
-        </el-tab-pane>
-      </el-tabs>
-
-      <el-empty v-if="filteredReminders.length === 0" description="暂无消息" />
-
-      <el-scrollbar v-else max-height="calc(100vh - 250px)">
-        <div class="message-list">
-          <div
-            v-for="message in filteredReminders"
-            :key="message.id"
-            :class="['message-item', { 'is-read': message.isRead }]"
-          >
-            <div class="message-icon" :style="{ background: typeMap[message.type].color }">
-              <el-icon :size="20">
-                <component :is="typeMap[message.type].icon" />
-              </el-icon>
+                <Check class="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                class="h-8 w-8"
+                @click="handleRefresh"
+                title="刷新"
+              >
+                <RefreshCw class="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                class="h-8 w-8"
+                @click="handleClearRead"
+                title="清除已读"
+              >
+                <Trash2 class="h-4 w-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                class="h-8 w-8"
+                @click="closeDrawer"
+              >
+                <X class="h-4 w-4" />
+              </Button>
             </div>
-            <div class="message-content">
-              <div class="message-header">
-                <span class="message-title">{{ message.title }}</span>
-                <el-tag :type="message.isRead ? 'info' : 'danger'" size="small" effect="plain">
-                  {{ message.isRead ? '已读' : '未读' }}
-                </el-tag>
-              </div>
-              <p class="message-text">{{ message.content }}</p>
-              <div class="message-footer">
-                <span class="message-time">{{ formatTime(message.createdAt) }}</span>
-                <div class="message-actions">
-                  <el-button
-                    v-if="!message.isRead"
-                    type="primary"
-                    link
-                    size="small"
-                    @click.stop="handleMarkAsRead(message.id)"
+          </div>
+
+          <div class="flex-1 overflow-hidden flex flex-col p-4">
+            <div class="flex justify-center mb-4">
+              <Badge variant="destructive" class="px-3 py-1 text-sm">
+                未读 {{ unreadCount }} 条
+              </Badge>
+            </div>
+
+            <div class="flex border-b border-gray-200 mb-4">
+              <button
+                :class="cn(
+                  'px-4 py-2 text-sm font-medium transition-colors relative',
+                  activeTab === 'all' 
+                    ? 'text-primary border-b-2 border-primary' 
+                    : 'text-gray-500 hover:text-gray-700'
+                )"
+                @click="activeTab = 'all'"
+              >
+                全部
+              </button>
+              <button
+                v-for="(typeInfo, type) in typeMap"
+                :key="type"
+                :class="cn(
+                  'px-4 py-2 text-sm font-medium transition-colors relative',
+                  activeTab === type 
+                    ? 'text-primary border-b-2 border-primary' 
+                    : 'text-gray-500 hover:text-gray-700'
+                )"
+                @click="activeTab = type"
+              >
+                <span class="flex items-center gap-1">
+                  {{ typeInfo.label }}
+                  <Badge 
+                    v-if="unreadCountByType[type] > 0"
+                    variant="destructive"
+                    class="ml-1 h-5 min-w-5 px-1.5 text-xs"
                   >
-                    标记已读
-                  </el-button>
-                  <el-button
-                    type="danger"
-                    link
-                    size="small"
-                    @click.stop="handleDelete(message.id)"
+                    {{ unreadCountByType[type] }}
+                  </Badge>
+                </span>
+              </button>
+            </div>
+
+            <div v-if="filteredReminders.length === 0" class="flex-1 flex flex-col items-center justify-center text-gray-400">
+              <Bell class="h-12 w-12 mb-2" />
+              <p class="text-sm">暂无消息</p>
+            </div>
+
+            <div v-else class="flex-1 overflow-y-auto pr-2">
+              <div class="flex flex-col gap-3">
+                <div
+                  v-for="message in filteredReminders"
+                  :key="message.id"
+                  :class="cn(
+                    'flex gap-3 p-3 rounded-lg border border-gray-200 transition-all cursor-pointer hover:bg-gray-50 hover:translate-x-1 hover:shadow-sm',
+                    message.isRead && 'opacity-70'
+                  )"
+                >
+                  <div 
+                    :class="cn(
+                      'w-10 h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0',
+                      typeMap[message.type].color
+                    )"
                   >
-                    删除
-                  </el-button>
+                    <component :is="typeMap[message.type].icon" class="h-5 w-5" />
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-semibold text-gray-900">{{ message.title }}</span>
+                      <Badge 
+                        :variant="message.isRead ? 'secondary' : 'destructive'"
+                        class="text-xs"
+                      >
+                        {{ message.isRead ? '已读' : '未读' }}
+                      </Badge>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed line-clamp-2 mb-2">
+                      {{ message.content }}
+                    </p>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs text-gray-400">{{ formatTime(message.createdAt) }}</span>
+                      <div class="flex items-center gap-2">
+                        <Button
+                          v-if="!message.isRead"
+                          variant="link"
+                          size="sm"
+                          class="h-auto p-0 text-xs text-primary"
+                          @click.stop="handleMarkAsRead(message.id)"
+                        >
+                          标记已读
+                        </Button>
+                        <Button
+                          variant="link"
+                          size="sm"
+                          class="h-auto p-0 text-xs text-destructive"
+                          @click.stop="handleDelete(message.id)"
+                        >
+                          删除
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </el-scrollbar>
+      </div>
+    </Transition>
+  </Teleport>
+
+  <Teleport to="body">
+    <div class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+      <TransitionGroup name="toast">
+        <div
+          v-for="toast in toasts"
+          :key="toast.id"
+          :class="cn(
+            'px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm font-medium',
+            toast.type === 'success' 
+              ? 'bg-green-500 text-white' 
+              : 'bg-red-500 text-white'
+          )"
+        >
+          <CheckCircle v-if="toast.type === 'success'" class="h-4 w-4" />
+          <X v-else class="h-4 w-4" />
+          {{ toast.message }}
+        </div>
+      </TransitionGroup>
     </div>
-  </el-drawer>
+  </Teleport>
 </template>
 
 <style scoped>
-.drawer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.drawer-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.message-center {
-  padding: 16px 0;
-}
-
-.unread-summary {
-  margin-bottom: 16px;
-  text-align: center;
-}
-
-.message-tabs {
-  margin-bottom: 16px;
-}
-
-:deep(.el-tabs__item) {
-  font-size: 14px;
-}
-
-.message-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.message-item {
-  display: flex;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #e4e7ed;
+.drawer-enter-active,
+.drawer-leave-active {
   transition: all 0.3s ease;
-  cursor: pointer;
 }
 
-.message-item:hover {
-  background-color: #f5f7fa;
-  transform: translateX(4px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.drawer-enter-active .fixed.right-0,
+.drawer-leave-active .fixed.right-0 {
+  transition: transform 0.3s ease;
 }
 
-.message-item.is-read {
-  opacity: 0.7;
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
 }
 
-.message-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  flex-shrink: 0;
+.drawer-enter-from .fixed.right-0,
+.drawer-leave-to .fixed.right-0 {
+  transform: translateX(100%);
 }
 
-.message-content {
-  flex: 1;
-  min-width: 0;
+.toast-enter-active,
+.toast-leave-active {
+  transition: all 0.3s ease;
 }
 
-.message-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(100%);
 }
 
-.message-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.message-text {
-  margin: 0 0 8px 0;
-  font-size: 13px;
-  color: #606266;
-  line-height: 1.5;
+.line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.message-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.message-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.message-time {
-  font-size: 12px;
-  color: #909399;
 }
 </style>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getTaskList,
   deleteTask,
   completeTask,
   getTaskStats,
+  batchAssign,
   type Task,
   type TaskStats
 } from '@/api/admin/oa/task'
@@ -13,19 +14,48 @@ import {
   Search,
   Plus,
   Edit,
-  Delete,
-  View,
+  Trash2,
+  Eye,
   Check,
-  Refresh,
-  Warning,
-  DataLine,
+  RefreshCw,
+  AlertTriangle,
+  TrendingUp,
   Calendar,
   User,
   Clock,
-  TrendCharts,
-  PieChart
-} from '@element-plus/icons-vue'
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Home,
+  ChevronRight as ChevronRightIcon
+} from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
 
 const router = useRouter()
 
@@ -72,18 +102,18 @@ const statusOptions = [
   { value: 'overdue', label: '已逾期' }
 ]
 
-const priorityMap: Record<string, any> = {
-  low: { type: 'info', text: '低' },
-  medium: { type: 'warning', text: '中' },
-  high: { type: 'danger', text: '高' },
-  urgent: { type: 'danger', text: '紧急' }
+const priorityMap: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline', text: string }> = {
+  low: { variant: 'outline', text: '低' },
+  medium: { variant: 'secondary', text: '中' },
+  high: { variant: 'destructive', text: '高' },
+  urgent: { variant: 'destructive', text: '紧急' }
 }
 
-const statusMap: Record<string, any> = {
-  pending: { type: 'info', text: '待开始' },
-  in_progress: { type: 'primary', text: '进行中' },
-  completed: { type: 'success', text: '已完成' },
-  overdue: { type: 'danger', text: '已逾期' }
+const statusMap: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline', text: string }> = {
+  pending: { variant: 'outline', text: '待开始' },
+  in_progress: { variant: 'default', text: '进行中' },
+  completed: { variant: 'secondary', text: '已完成' },
+  overdue: { variant: 'destructive', text: '已逾期' }
 }
 
 const assigneeOptions = ref([
@@ -93,6 +123,15 @@ const assigneeOptions = ref([
   { id: 4, name: '赵六', department: '财务部' },
   { id: 5, name: '钱七', department: '人力资源部' }
 ])
+
+const confirmDialogVisible = ref(false)
+const confirmDialogConfig = ref<{
+  title: string
+  message: string
+  type: 'complete' | 'delete'
+  row: Task | null
+  onConfirm: () => Promise<void>
+} | null>(null)
 
 const loadStatistics = async () => {
   statsLoading.value = true
@@ -123,7 +162,7 @@ const loadTableData = async () => {
     tableData.value = response.data || []
     pagination.value.total = response.total || 0
   } catch (error) {
-    ElMessage.error('加载任务列表失败')
+    toast.error('加载任务列表失败')
     console.error('加载任务列表失败:', error)
   } finally {
     loading.value = false
@@ -171,57 +210,77 @@ const handleEdit = (row: Task) => {
   })
 }
 
-const handleDelete = async (row: Task) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除任务「${row.title}」吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await deleteTask(row.id)
-    ElMessage.success('删除成功')
-    loadTableData()
-    loadStatistics()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+const handleDelete = (row: Task) => {
+  confirmDialogConfig.value = {
+    title: '删除确认',
+    message: `确定要删除任务「${row.title}」吗？`,
+    type: 'delete',
+    row: row,
+    onConfirm: async () => {
+      await deleteTask(row.id)
+      toast.success('删除成功')
+      loadTableData()
+      loadStatistics()
     }
+  }
+  confirmDialogVisible.value = true
+}
+
+const handleComplete = (row: Task) => {
+  confirmDialogConfig.value = {
+    title: '完成确认',
+    message: `确定要完成任务「${row.title}」吗？`,
+    type: 'complete',
+    row: row,
+    onConfirm: async () => {
+      await completeTask(row.id)
+      toast.success('任务已完成')
+      loadTableData()
+      loadStatistics()
+    }
+  }
+  confirmDialogVisible.value = true
+}
+
+const handleConfirm = async () => {
+  if (!confirmDialogConfig.value) return
+  
+  try {
+    await confirmDialogConfig.value.onConfirm()
+    confirmDialogVisible.value = false
+  } catch (error) {
+    toast.error('操作失败')
   }
 }
 
-const handleComplete = async (row: Task) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要完成任务「${row.title}」吗？`,
-      '完成确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info'
-      }
-    )
-    await completeTask(row.id)
-    ElMessage.success('任务已完成')
-    loadTableData()
-    loadStatistics()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+const toggleSelection = (row: Task) => {
+  const index = selectedRows.value.findIndex(item => item.id === row.id)
+  if (index > -1) {
+    selectedRows.value.splice(index, 1)
+  } else {
+    selectedRows.value.push(row)
   }
 }
 
-const handleSelectionChange = (rows: Task[]) => {
-  selectedRows.value = rows
+const toggleAllSelection = () => {
+  if (selectedRows.value.length === tableData.value.length) {
+    selectedRows.value = []
+  } else {
+    selectedRows.value = [...tableData.value]
+  }
 }
+
+const isAllSelected = computed(() => {
+  return tableData.value.length > 0 && selectedRows.value.length === tableData.value.length
+})
+
+const isIndeterminate = computed(() => {
+  return selectedRows.value.length > 0 && selectedRows.value.length < tableData.value.length
+})
 
 const handleBatchAssign = () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要分配的任务')
+    toast.warning('请先选择要分配的任务')
     return
   }
   assignForm.assigneeId = 0
@@ -231,28 +290,27 @@ const handleBatchAssign = () => {
 
 const confirmBatchAssign = async () => {
   if (!assignForm.assigneeId) {
-    ElMessage.warning('请选择执行人')
+    toast.warning('请选择执行人')
     return
   }
   assignLoading.value = true
   try {
     const taskIds = selectedRows.value.map(r => r.id)
-    const { batchAssign } = await import('@/api/admin/oa/task')
     await batchAssign(taskIds, assignForm.assigneeId)
-    ElMessage.success('批量分配成功')
+    toast.success('批量分配成功')
     assignDialogVisible.value = false
     selectedRows.value = []
     loadTableData()
     loadStatistics()
   } catch (error) {
-    ElMessage.error('分配失败')
+    toast.error('分配失败')
   } finally {
     assignLoading.value = false
   }
 }
 
-const handleAssigneeChange = (val: number) => {
-  const user = assigneeOptions.value.find(u => u.id === val)
+const handleAssigneeChange = (val: string) => {
+  const user = assigneeOptions.value.find(u => u.id === parseInt(val))
   if (user) {
     assignForm.assigneeName = user.name
   }
@@ -291,13 +349,17 @@ const handlePageSizeChange = (size: number) => {
   loadTableData()
 }
 
+const totalPages = computed(() => {
+  return Math.ceil(pagination.value.total / pagination.value.pageSize)
+})
+
 const statCards = computed(() => {
   if (!statistics.value) return []
   return [
-    { label: '总任务数', value: statistics.value.totalTasks, icon: DataLine, color: '#409eff' },
-    { label: '进行中', value: statistics.value.inProgressTasks, icon: Clock, color: '#e6a23c' },
-    { label: '已完成', value: statistics.value.completedTasks, icon: Check, color: '#67c23a' },
-    { label: '已逾期', value: statistics.value.overdueTasks, icon: Warning, color: '#f56c6c' }
+    { label: '总任务数', value: statistics.value.totalTasks, icon: TrendingUp, color: 'bg-blue-500' },
+    { label: '进行中', value: statistics.value.inProgressTasks, icon: Clock, color: 'bg-yellow-500' },
+    { label: '已完成', value: statistics.value.completedTasks, icon: Check, color: 'bg-green-500' },
+    { label: '已逾期', value: statistics.value.overdueTasks, icon: AlertTriangle, color: 'bg-red-500' }
   ]
 })
 
@@ -308,335 +370,390 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="task-container">
-    <el-card v-loading="statsLoading" class="stats-card">
-      <template #header>
-        <div class="card-header">
-          <span><el-icon><TrendCharts /></el-icon> 任务统计</span>
-          <el-button type="primary" text @click="handleRefresh">
-            <el-icon><Refresh /></el-icon> 刷新
-          </el-button>
-        </div>
-      </template>
-      <div class="stats-grid">
-        <div v-for="stat in statCards" :key="stat.label" class="stat-card" :style="{ borderLeftColor: stat.color }">
-          <div class="stat-icon" :style="{ backgroundColor: stat.color + '20', color: stat.color }">
-            <el-icon><component :is="stat.icon" /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value">{{ stat.value }}</div>
-            <div class="stat-label">{{ stat.label }}</div>
-          </div>
-        </div>
-      </div>
-      <div v-if="statistics" class="stats-rate">
-        <div class="rate-item">
-          <span class="rate-label">完成率</span>
-          <el-progress :percentage="statistics.completionRate" :stroke-width="10" :show-text="false" />
-          <span class="rate-value">{{ statistics.completionRate }}%</span>
-        </div>
-        <div class="rate-item">
-          <span class="rate-label">按时完成率</span>
-          <el-progress :percentage="statistics.onTimeRate" :stroke-width="10" :show-text="false" status="success" />
-          <span class="rate-value">{{ statistics.onTimeRate }}%</span>
-        </div>
-      </div>
-    </el-card>
+  <div class="p-5 space-y-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="flex items-center hover:text-foreground">
+        <Home class="h-4 w-4" />
+      </router-link>
+      <ChevronRightIcon class="h-4 w-4" />
+      <span>OA 管理</span>
+      <ChevronRightIcon class="h-4 w-4" />
+      <span class="text-foreground">任务管理</span>
+    </nav>
 
-    <el-card class="search-card">
-      <el-form :model="searchForm" :inline="true" label-width="90px">
-        <el-form-item label="任务标题">
-          <el-input v-model="searchForm.title" placeholder="请输入标题" clearable style="width: 180px" />
-        </el-form-item>
-        <el-form-item label="负责人">
-          <el-select v-model="searchForm.assignee" placeholder="请选择" clearable style="width: 150px">
-            <el-option v-for="user in assigneeOptions" :key="user.id" :label="user.name" :value="String(user.id)" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select v-model="searchForm.priority" placeholder="请选择" clearable style="width: 120px">
-            <el-option v-for="item in priorityOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始日期">
-          <el-date-picker
-            v-model="searchForm.startDateStart"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始"
-            end-placeholder="结束"
-            value-format="YYYY-MM-DD"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item label="截止日期">
-          <el-date-picker
-            v-model="searchForm.dueDateStart"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始"
-            end-placeholder="结束"
-            value-format="YYYY-MM-DD"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle class="flex items-center gap-2">
+            <TrendingUp class="h-5 w-5" />
+            任务统计
+          </CardTitle>
+          <Button variant="ghost" size="sm" @click="handleRefresh">
+            <RefreshCw class="h-4 w-4 mr-2" />
+            刷新
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="relative" :class="{ 'opacity-50': statsLoading }">
+          <div class="grid grid-cols-4 gap-5 mb-5">
+            <div
+              v-for="stat in statCards"
+              :key="stat.label"
+              class="flex items-center p-4 bg-muted/50 rounded-lg border-l-4"
+              :style="{ borderLeftColor: stat.color.replace('bg-', '').replace('-500', '') }"
+            >
+              <div
+                class="w-12 h-12 rounded-lg flex items-center justify-center mr-4"
+                :class="stat.color + '/20 text-' + stat.color.replace('bg-', '').replace('-500', '-500')"
+              >
+                <component :is="stat.icon" class="h-6 w-6" :class="stat.color.replace('bg-', 'text-').replace('-500', '-600')" />
+              </div>
+              <div>
+                <div class="text-2xl font-semibold">{{ stat.value }}</div>
+                <div class="text-sm text-muted-foreground">{{ stat.label }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div v-if="statistics" class="flex gap-10 pt-5 border-t">
+            <div class="flex-1 flex items-center gap-3">
+              <span class="text-sm text-muted-foreground whitespace-nowrap">完成率</span>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-primary transition-all"
+                  :style="{ width: `${statistics.completionRate}%` }"
+                />
+              </div>
+              <span class="text-base font-semibold min-w-[50px]">{{ statistics.completionRate }}%</span>
+            </div>
+            <div class="flex-1 flex items-center gap-3">
+              <span class="text-sm text-muted-foreground whitespace-nowrap">按时完成率</span>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-green-500 transition-all"
+                  :style="{ width: `${statistics.onTimeRate}%` }"
+                />
+              </div>
+              <span class="text-base font-semibold min-w-[50px]">{{ statistics.onTimeRate }}%</span>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span>任务列表</span>
-          <div class="header-actions">
-            <el-button
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex flex-col space-y-2">
+            <Label>任务标题</Label>
+            <Input
+              v-model="searchForm.title"
+              placeholder="请输入标题"
+              class="w-[180px]"
+            />
+          </div>
+          
+          <div class="flex flex-col space-y-2">
+            <Label>负责人</Label>
+            <Select v-model="searchForm.assignee">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="user in assigneeOptions" :key="user.id" :value="String(user.id)">
+                  {{ user.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex flex-col space-y-2">
+            <Label>优先级</Label>
+            <Select v-model="searchForm.priority">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in priorityOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex flex-col space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>任务列表</CardTitle>
+          <div class="flex gap-3">
+            <Button
               v-if="selectedRows.length > 0"
-              type="warning"
-              :icon="User"
+              variant="secondary"
               @click="handleBatchAssign"
             >
+              <User class="h-4 w-4 mr-2" />
               批量分配 ({{ selectedRows.length }})
-            </el-button>
-            <el-button type="primary" :icon="Plus" @click="handleAdd">创建任务</el-button>
+            </Button>
+            <Button @click="handleAdd">
+              <Plus class="h-4 w-4 mr-2" />
+              创建任务
+            </Button>
           </div>
         </div>
-      </template>
-
-      <el-table
-        v-loading="loading"
-        :data="tableData"
-        border
-        stripe
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="title" label="任务标题" min-width="200" show-overflow-tooltip />
-        <el-table-column label="负责人" width="100">
-          <template #default="{ row }">
-            <div class="assignee-cell">
-              <el-avatar :size="28" :src="undefined">{{ row.assigneeName?.charAt(0) }}</el-avatar>
-              <span>{{ row.assigneeName }}</span>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="priority" label="优先级" width="80">
-          <template #default="{ row }">
-            <el-tag :type="priorityMap[row.priority]?.type" size="small">
-              {{ priorityMap[row.priority]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="isOverdue(row)" type="danger" effect="dark">已逾期</el-tag>
-            <el-tag v-else :type="statusMap[row.status]?.type">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="进度" width="150">
-          <template #default="{ row }">
-            <el-progress
-              :percentage="row.progress"
-              :status="row.status === 'completed' ? 'success' : undefined"
-              :stroke-width="10"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="起止时间" width="200">
-          <template #default="{ row }">
-            <div class="date-cell">
-              <span>{{ formatDate(row.startDate) }}</span>
-              <span class="separator">至</span>
-              <span :class="{ 'overdue-date': isOverdue(row) }">{{ formatDate(row.dueDate) }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" :icon="View" size="small" text @click="handleView(row)">查看</el-button>
-            <el-button type="primary" :icon="Edit" size="small" text @click="handleEdit(row)">编辑</el-button>
-            <el-button v-if="row.status !== 'completed' && !isOverdue(row)" type="success" :icon="Check" size="small" text @click="handleComplete(row)">完成</el-button>
-            <el-button type="danger" :icon="Delete" size="small" text @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-12">
+                    <Checkbox
+                      :model-value="isAllSelected"
+                      :class="{ 'opacity-50': isIndeterminate }"
+                      @update:model-value="toggleAllSelection"
+                    />
+                  </th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[70px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[200px]">任务标题</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">负责人</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">优先级</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[150px]">进度</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[200px]">起止时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[200px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="px-4 py-3">
+                    <Checkbox
+                      :model-value="selectedRows.some(item => item.id === row.id)"
+                      @update:model-value="toggleSelection(row)"
+                    />
+                  </td>
+                  <td class="px-4 py-3">{{ row.id }}</td>
+                  <td class="px-4 py-3 font-medium truncate max-w-[200px]" :title="row.title">{{ row.title }}</td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                      <Avatar class="h-7 w-7">
+                        <span class="text-xs">{{ row.assigneeName?.charAt(0) }}</span>
+                      </Avatar>
+                      <span>{{ row.assigneeName }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge :variant="priorityMap[row.priority]?.variant">
+                      {{ priorityMap[row.priority]?.text }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge v-if="isOverdue(row)" variant="destructive">
+                      已逾期
+                    </Badge>
+                    <Badge v-else :variant="statusMap[row.status]?.variant">
+                      {{ statusMap[row.status]?.text }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                      <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
+                        <div
+                          class="h-full transition-all"
+                          :class="row.status === 'completed' ? 'bg-green-500' : 'bg-primary'"
+                          :style="{ width: `${row.progress}%` }"
+                        />
+                      </div>
+                      <span class="text-xs text-muted-foreground min-w-[35px]">{{ row.progress }}%</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-1 text-xs">
+                      <span>{{ formatDate(row.startDate) }}</span>
+                      <span class="text-muted-foreground">至</span>
+                      <span :class="{ 'text-red-500 font-medium': isOverdue(row) }">
+                        {{ formatDate(row.dueDate) }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-1">
+                      <Button variant="ghost" size="sm" @click="handleView(row)">
+                        <Eye class="h-4 w-4 mr-1" />
+                        查看
+                      </Button>
+                      <Button variant="ghost" size="sm" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4 mr-1" />
+                        编辑
+                      </Button>
+                      <Button
+                        v-if="row.status !== 'completed' && !isOverdue(row)"
+                        variant="ghost"
+                        size="sm"
+                        class="text-green-600 hover:text-green-700 hover:bg-green-50"
+                        @click="handleComplete(row)"
+                      >
+                        <Check class="h-4 w-4 mr-1" />
+                        完成
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        @click="handleDelete(row)"
+                      >
+                        <Trash2 class="h-4 w-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="9" class="h-24 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ pagination.total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pagination.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="pagination.current === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="pagination.current === 1"
+              @click="handlePageChange(pagination.current - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-4 text-sm">
+              {{ pagination.current }} / {{ totalPages || 1 }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="pagination.current >= totalPages"
+              @click="handlePageChange(pagination.current + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="pagination.current >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog v-model="assignDialogVisible" title="批量分配任务" width="400px">
-      <el-form label-width="80px">
-        <el-form-item label="执行人">
-          <el-select
-            v-model="assignForm.assigneeId"
-            placeholder="请选择执行人"
-            style="width: 100%"
-            @change="handleAssigneeChange"
-          >
-            <el-option v-for="user in assigneeOptions" :key="user.id" :label="`${user.name} (${user.department})`" :value="user.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="任务数">
-          <span>{{ selectedRows.length }} 个任务</span>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="assignDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="assignLoading" @click="confirmBatchAssign">确定分配</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogConfig?.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialogConfig?.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="assignDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>批量分配任务</DialogTitle>
+        </DialogHeader>
+        <div class="py-4 space-y-4">
+          <div class="space-y-2">
+            <Label>执行人</Label>
+            <Select @update:model-value="handleAssigneeChange">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择执行人" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="user in assigneeOptions" :key="user.id" :value="String(user.id)">
+                  {{ user.name }} ({{ user.department }})
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>任务数</Label>
+            <div class="text-sm">{{ selectedRows.length }} 个任务</div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="assignDialogVisible = false">取消</Button>
+          <Button :loading="assignLoading" @click="confirmBatchAssign">确定分配</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.task-container {
-  padding: 20px;
-}
-
-.stats-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  background: #f5f7fa;
-  border-radius: 8px;
-  border-left: 4px solid;
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  margin-right: 16px;
-}
-
-.stat-content {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.stats-rate {
-  display: flex;
-  gap: 40px;
-  padding-top: 20px;
-  border-top: 1px solid #ebeef5;
-}
-
-.rate-item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rate-label {
-  font-size: 14px;
-  color: #606266;
-  white-space: nowrap;
-}
-
-.rate-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  min-width: 50px;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.assignee-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.date-cell {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.separator {
-  color: #c0c4cc;
-}
-
-.overdue-date {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 1200px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>

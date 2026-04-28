@@ -17,7 +17,7 @@ import {
   ElDescriptions,
   ElDescriptionsItem
 } from 'element-plus'
-import { ArrowLeft, Check } from '@element-plus/icons-vue'
+import { ArrowLeft, Check } from 'lucide-vue-next'
 import {
   createMerchantHospitalization,
   getMerchantMedicalRecords,

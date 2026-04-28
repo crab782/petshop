@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Search, Plus, Edit, Delete, View, Calendar } from '@element-plus/icons-vue'
+import { Search, Plus, Edit, Trash2, Eye, Calendar } from 'lucide-vue-next'
 
 interface Meeting {
   id: number

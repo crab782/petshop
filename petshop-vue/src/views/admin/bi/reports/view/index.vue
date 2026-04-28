@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   Download,
-  Share,
-  Picture,
-  Document,
+  Share2,
+  Image,
+  FileText,
   Table,
   ArrowLeft,
   Printer,
   ZoomIn,
   ZoomOut,
-  FullScreen,
-  Loading,
+  Maximize,
+  Loader2,
   Check,
-  Close,
-  Setting,
-} from '@element-plus/icons-vue'
+  X,
+  Settings,
+} from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import type { Report, ReportInstance } from '@/api/bi/reports'

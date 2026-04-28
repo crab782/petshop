@@ -12,6 +12,7 @@ import com.petshop.service.risk.VulnerabilityRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,9 +47,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取安全事件列表", description = "获取安全事件记录列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<SecurityEvent>> getSecurityEventList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -75,9 +76,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取安全事件详情", description = "根据 ID 获取安全事件详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<SecurityEvent> getSecurityEventDetail(
             @Parameter(description = "事件 ID", required = true) @PathVariable Long id) {
@@ -101,9 +102,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "处理安全事件", description = "对安全事件进行处理")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> handleSecurityEvent(
             @Parameter(description = "事件 ID", required = true) @RequestParam Long id,
@@ -126,8 +127,8 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取登录记录列表", description = "获取用户登录日志记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<LoginLog>> getLoginLogList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -155,8 +156,8 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取异常登录记录列表", description = "获取异常登录记录，如频繁失败、异地登录等")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<LoginLog>> getAbnormalLoginLogList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -181,8 +182,8 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取攻击记录列表", description = "获取系统攻击检测记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<AttackRecord>> getAttackRecordList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -209,9 +210,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取攻击记录详情", description = "根据 ID 获取攻击记录详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<AttackRecord> getAttackRecordDetail(
             @Parameter(description = "攻击记录 ID", required = true) @PathVariable Long id) {
@@ -235,9 +236,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "添加 IP 黑名单", description = "将攻击 IP 添加到黑名单")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> blockIp(
             @Parameter(description = "IP 地址", required = true) @RequestParam String ipAddress,
@@ -260,8 +261,8 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取漏洞记录列表", description = "获取系统漏洞扫描记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<VulnerabilityRecord>> getVulnerabilityRecordList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -286,9 +287,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取漏洞记录详情", description = "根据 ID 获取漏洞记录详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<VulnerabilityRecord> getVulnerabilityRecordDetail(
             @Parameter(description = "漏洞 ID", required = true) @PathVariable Long id) {
@@ -312,9 +313,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "更新漏洞修复状态", description = "更新漏洞的修复状态")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> fixVulnerability(
             @Parameter(description = "漏洞 ID", required = true) @RequestParam Long id,
@@ -337,9 +338,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "执行漏洞扫描", description = "手动执行系统漏洞扫描")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> executeVulnerabilityScan(
             @Parameter(description = "扫描类型", required = true) @RequestParam String scanType,
@@ -361,8 +362,8 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取安全统计", description = "获取安全相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -384,9 +385,9 @@ public class RiskSecurityController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量处理安全事件", description = "批量处理多个安全事件")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchHandleSecurityEvent(
             @Parameter(description = "事件 ID 列表", required = true) @RequestBody List<Long> ids,

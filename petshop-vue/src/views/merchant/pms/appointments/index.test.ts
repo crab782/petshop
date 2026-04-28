@@ -263,7 +263,8 @@ describe('Appointments', () => {
     const searchButton = wrapper.find('button:contains("搜索")')
     await searchButton.trigger('click')
 
-    expect(wrapper.vm.searchForm.keyword).toBe('APT202401001')
+    const vm = wrapper.vm as any
+    expect(vm.searchForm.keyword).toBe('APT202401001')
   })
 
   it('handles status filter', async () => {
@@ -273,7 +274,8 @@ describe('Appointments', () => {
     const statusSelect = wrapper.find('select')
     await statusSelect.setValue('pending')
 
-    expect(wrapper.vm.searchForm.status).toBe('pending')
+    const vm = wrapper.vm as any
+    expect(vm.searchForm.status).toBe('pending')
   })
 
   it('handles reset', async () => {
@@ -379,7 +381,8 @@ describe('Appointments', () => {
 
   it('displays loading state', () => {
     const wrapper = mount(Appointments)
-    expect(wrapper.vm.loading).toBe(false)
+    const vm = wrapper.vm as any
+    expect(vm.loading).toBe(false)
   })
 
   it('handles search on enter key', async () => {

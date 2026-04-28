@@ -1,12 +1,24 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheck, Clock, Close, InfoFilled, Van, Location, Phone, User, Female, Male, Calendar, ScaleToOriginal, Ticket, CopyDocument, View, RefreshRight } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { CircleCheck, Clock, X, Info, Truck, MapPin, Phone, User, Female, Male, Calendar, Scale, Ticket, Eye, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-vue-next'
 import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import AlertTitle from '@/components/ui/alert/AlertTitle.vue'
+import AlertDescription from '@/components/ui/alert/AlertDescription.vue'
 import {
   getOrderById,
   cancelOrder,
@@ -52,7 +64,7 @@ const petGenderIcon = computed(() => {
 })
 
 const petGenderColor = computed(() => {
-  return orderDetail.value?.petGender === 'female' ? '#f56c6c' : '#409eff'
+  return orderDetail.value?.petGender === 'female' ? 'text-red-500' : 'text-blue-500'
 })
 
 const petGenderText = computed(() => {
@@ -91,13 +103,13 @@ const prescriptionStatusText = computed(() => {
   return map[orderDetail.value?.prescriptionStatus || ''] || '-'
 })
 
-const prescriptionStatusTagType = computed(() => {
-  const map: Record<string, string> = {
-    'pending': 'warning',
-    'approved': 'success',
-    'rejected': 'danger'
+const prescriptionStatusBadgeVariant = computed((): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'pending': 'outline',
+    'approved': 'secondary',
+    'rejected': 'destructive'
   }
-  return map[orderDetail.value?.prescriptionStatus || ''] || 'info'
+  return map[orderDetail.value?.prescriptionStatus || ''] || 'outline'
 })
 
 const isAuctionOrder = computed(() => {
@@ -130,17 +142,30 @@ const crowdfundingEndTime = computed(() => {
 
 const orderId = computed(() => Number(route.params.id))
 
-const getStatusType = (status: string) => {
+const getStatusColor = (status: string) => {
   const map: Record<string, string> = {
-    'pending': 'warning',
-    'paid': 'primary',
-    'shipped': 'info',
-    'completed': 'success',
-    'cancelled': 'danger',
-    'refunding': 'warning',
-    'refunded': 'info'
+    'pending': 'bg-yellow-500',
+    'paid': 'bg-blue-500',
+    'shipped': 'bg-gray-500',
+    'completed': 'bg-green-500',
+    'cancelled': 'bg-red-500',
+    'refunding': 'bg-yellow-500',
+    'refunded': 'bg-gray-500'
   }
-  return map[status] || 'info'
+  return map[status] || 'bg-gray-500'
+}
+
+const getStatusBorderColor = (status: string) => {
+  const map: Record<string, string> = {
+    'pending': 'border-l-yellow-500',
+    'paid': 'border-l-blue-500',
+    'shipped': 'border-l-gray-500',
+    'completed': 'border-l-green-500',
+    'cancelled': 'border-l-red-500',
+    'refunding': 'border-l-yellow-500',
+    'refunded': 'border-l-gray-500'
+  }
+  return map[status] || 'border-l-gray-500'
 }
 
 const getStatusText = (status: string) => {
@@ -156,17 +181,27 @@ const getStatusText = (status: string) => {
   return map[status] || status
 }
 
-const getStatusColor = (status: string) => {
+const getStatusDesc = (status: string) => {
   const map: Record<string, string> = {
-    'pending': '#E6A23C',
-    'paid': '#409EFF',
-    'shipped': '#909399',
-    'completed': '#67C23A',
-    'cancelled': '#F56C6C',
-    'refunding': '#E6A23C',
-    'refunded': '#909399'
+    'pending': '请尽快完成支付',
+    'paid': '商家将尽快发货',
+    'shipped': '商品正在配送中',
+    'completed': '感谢您的购买',
+    'cancelled': '订单已取消',
+    'refunding': '退款申请处理中',
+    'refunded': '退款已完成'
   }
-  return map[status] || '#909399'
+  return map[status] || ''
+}
+
+const getStatusIcon = (status: string) => {
+  const map: Record<string, typeof CircleCheck> = {
+    'completed': CircleCheck,
+    'pending': Clock,
+    'cancelled': X,
+    'shipped': Truck
+  }
+  return map[status] || Info
 }
 
 const canCancel = computed(() => {
@@ -189,17 +224,16 @@ const fetchOrderDetail = async () => {
   loading.value = true
   try {
     if (!orderId.value) {
-      ElMessage.error('订单ID不存在')
+      toast.error('订单ID不存在')
       loading.value = false
       return
     }
     
     const res = await getOrderById(orderId.value)
-    // request.ts拦截器已解包，res直接是数据对象
     orderDetail.value = res
   } catch (error) {
     console.error('Error fetching order detail:', error)
-    ElMessage.error('获取订单详情失败')
+    toast.error('获取订单详情失败')
   } finally {
     loading.value = false
   }
@@ -212,11 +246,11 @@ const handleCancel = () => {
 const confirmCancel = async () => {
   try {
     await cancelOrder(orderId.value)
-    ElMessage.success('订单已取消')
+    toast.success('订单已取消')
     cancelDialogVisible.value = false
     fetchOrderDetail()
   } catch {
-    ElMessage.error('取消订单失败')
+    toast.error('取消订单失败')
   }
 }
 
@@ -226,17 +260,17 @@ const handleRefund = () => {
 
 const confirmRefund = async () => {
   if (!refundReason.value.trim()) {
-    ElMessage.warning('请输入退款原因')
+    toast.warning('请输入退款原因')
     return
   }
   try {
     await refundOrder(orderId.value, refundReason.value)
-    ElMessage.success('退款申请已提交')
+    toast.success('退款申请已提交')
     refundDialogVisible.value = false
     refundReason.value = ''
     fetchOrderDetail()
   } catch {
-    ElMessage.error('退款申请失败')
+    toast.error('退款申请失败')
   }
 }
 
@@ -247,11 +281,11 @@ const handleConfirm = () => {
 const confirmReceive = async () => {
   try {
     await confirmReceiveOrder(orderId.value)
-    ElMessage.success('已确认收货')
+    toast.success('已确认收货')
     confirmDialogVisible.value = false
     fetchOrderDetail()
   } catch {
-    ElMessage.error('确认收货失败')
+    toast.error('确认收货失败')
   }
 }
 
@@ -316,7 +350,6 @@ const formatDate = (dateStr: string) => {
 
 onMounted(() => {
   fetchOrderDetail()
-  // 如果是拍卖订单，启动倒计时
   if (isAuctionOrder.value) {
     startAuctionCountdown()
   }
@@ -324,768 +357,501 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="order-detail">
-    <el-card v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <span class="title">订单详情</span>
-          <el-button @click="router.back()">返回</el-button>
-        </div>
-      </template>
+  <div class="order-detail max-w-[900px] mx-auto p-5">
+    <Card v-if="loading" class="p-12">
+      <div class="flex items-center justify-center gap-2">
+        <div class="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full"></div>
+        加载中...
+      </div>
+    </Card>
 
-      <div v-if="orderDetail">
-        <el-card class="status-card" :style="{ borderColor: getStatusColor(orderDetail.status) }">
-          <div class="status-content">
-            <div class="status-icon" :style="{ backgroundColor: getStatusColor(orderDetail.status) }">
-              <el-icon v-if="orderDetail.status === 'completed'" :size="32"><CircleCheck /></el-icon>
-              <el-icon v-else-if="orderDetail.status === 'pending'" :size="32"><Clock /></el-icon>
-              <el-icon v-else-if="orderDetail.status === 'cancelled'" :size="32"><Close /></el-icon>
-              <el-icon v-else-if="orderDetail.status === 'shipped'" :size="32"><Van /></el-icon>
-              <el-icon v-else :size="32"><InfoFilled /></el-icon>
+    <Card v-else-if="!orderDetail" class="p-12">
+      <div class="flex flex-col items-center gap-2 text-gray-500">
+        <Info class="h-12 w-12 text-gray-300" />
+        <span>订单不存在</span>
+      </div>
+    </Card>
+
+    <template v-else>
+      <Card class="mb-5">
+        <CardHeader class="border-b">
+          <div class="flex justify-between items-center">
+            <span class="text-lg font-bold">订单详情</span>
+            <Button variant="outline" @click="router.back()">返回</Button>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card :class="['mb-5 border-l-4', getStatusBorderColor(orderDetail.status)]">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div :class="['w-14 h-14 rounded-full flex items-center justify-center text-white', getStatusColor(orderDetail.status)]">
+              <component :is="getStatusIcon(orderDetail.status)" class="h-8 w-8" />
             </div>
-            <div class="status-info">
-              <div class="order-type-header">
+            <div class="flex-1">
+              <div class="mb-2">
                 <ProductTypeTag :type="orderDetail.orderType || 'regular'" />
               </div>
-              <div class="status-text">{{ getStatusText(orderDetail.status) }}</div>
-              <div class="status-desc">
-                <span v-if="orderDetail.status === 'pending'">请尽快完成支付</span>
-                <span v-else-if="orderDetail.status === 'paid'">商家将尽快发货</span>
-                <span v-else-if="orderDetail.status === 'shipped'">商品正在配送中</span>
-                <span v-else-if="orderDetail.status === 'completed'">感谢您的购买</span>
-                <span v-else-if="orderDetail.status === 'cancelled'">订单已取消</span>
-                <span v-else-if="orderDetail.status === 'refunding'">退款申请处理中</span>
-                <span v-else-if="orderDetail.status === 'refunded'">退款已完成</span>
-              </div>
+              <div class="text-xl font-bold text-gray-800 mb-1">{{ getStatusText(orderDetail.status) }}</div>
+              <div class="text-sm text-gray-500">{{ getStatusDesc(orderDetail.status) }}</div>
             </div>
           </div>
-        </el-card>
+        </CardContent>
+      </Card>
 
-        <el-card class="info-card">
-          <template #header>
-            <span class="section-title">订单信息</span>
-          </template>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="订单编号">{{ orderDetail.orderNo }}</el-descriptions-item>
-            <el-descriptions-item label="下单时间">{{ formatDate(orderDetail.createTime) }}</el-descriptions-item>
-            <el-descriptions-item label="订单类型">
-              <ProductTypeTag :type="orderDetail.orderType || 'regular'" />
-            </el-descriptions-item>
-            <el-descriptions-item label="商品分类">
-              <el-tag size="small" effect="plain">{{ categoryText }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="交易模式">
-              <el-tag :type="tradeModeText === '拍卖' ? 'warning' : 'primary'" size="small" effect="plain">
-                {{ tradeModeText }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="配送方式">{{ deliveryMethodText }}</el-descriptions-item>
-            <el-descriptions-item label="支付方式">{{ orderDetail.payMethod || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="订单备注">{{ orderDetail.remark || '-' }}</el-descriptions-item>
+      <Card class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">订单信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">订单编号</span>
+              <span class="text-gray-800">{{ orderDetail.orderNo }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">下单时间</span>
+              <span class="text-gray-800">{{ formatDate(orderDetail.createTime) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">订单类型</span>
+              <span><ProductTypeTag :type="orderDetail.orderType || 'regular'" /></span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">商品分类</span>
+              <Badge variant="outline">{{ categoryText }}</Badge>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">交易模式</span>
+              <Badge :variant="tradeModeText === '拍卖' ? 'outline' : 'default'">{{ tradeModeText }}</Badge>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">配送方式</span>
+              <span class="text-gray-800">{{ deliveryMethodText }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">支付方式</span>
+              <span class="text-gray-800">{{ orderDetail.payMethod || '-' }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">订单备注</span>
+              <span class="text-gray-800">{{ orderDetail.remark || '-' }}</span>
+            </div>
             
-            <!-- 处方审核状态 -->
-            <el-descriptions-item label="处方审核" v-if="orderDetail.prescriptionRequired">
-              <el-tag :type="prescriptionStatusTagType" size="small">
-                {{ prescriptionStatusText }}
-              </el-tag>
-            </el-descriptions-item>
+            <div v-if="orderDetail.prescriptionRequired" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">处方审核</span>
+              <Badge :variant="prescriptionStatusBadgeVariant">{{ prescriptionStatusText }}</Badge>
+            </div>
             
-            <!-- 处方图片 -->
-            <el-descriptions-item label="处方图片" v-if="orderDetail.prescriptionImage">
-              <el-button type="primary" size="small" plain @click="handleViewPrescription(orderDetail.prescriptionImage)">
-                <el-icon><View /></el-icon>
+            <div v-if="orderDetail.prescriptionImage" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">处方图片</span>
+              <Button variant="outline" size="sm" @click="handleViewPrescription(orderDetail.prescriptionImage)">
+                <Eye class="h-4 w-4 mr-1" />
                 查看处方
-              </el-button>
-            </el-descriptions-item>
+              </Button>
+            </div>
             
-            <el-descriptions-item label="支付时间" v-if="orderDetail.payTime">{{ formatDate(orderDetail.payTime) }}</el-descriptions-item>
-            <el-descriptions-item label="发货时间" v-if="orderDetail.shipTime">{{ formatDate(orderDetail.shipTime) }}</el-descriptions-item>
-            <el-descriptions-item label="完成时间" v-if="orderDetail.completeTime">{{ formatDate(orderDetail.completeTime) }}</el-descriptions-item>
-            <el-descriptions-item label="取消时间" v-if="orderDetail.cancelTime">{{ formatDate(orderDetail.cancelTime) }}</el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-
-        <!-- 拍卖订单信息 -->
-        <el-card v-if="isAuctionOrder" class="info-card auction-card">
-          <template #header>
-            <span class="section-title">拍卖信息</span>
-          </template>
-          <div class="auction-info">
-            <div class="auction-countdown">
-              <el-icon><Clock /></el-icon>
-              <span class="countdown-label">距离结束:</span>
-              <span class="countdown-value">{{ auctionCountdown }}</span>
+            <div v-if="orderDetail.payTime" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">支付时间</span>
+              <span class="text-gray-800">{{ formatDate(orderDetail.payTime) }}</span>
             </div>
-            <el-divider />
-            <div class="auction-details">
-              <div class="auction-item">
-                <span class="label">当前出价:</span>
-                <span class="value price">¥{{ orderDetail.auctionCurrentPrice?.toFixed(2) || '0.00' }}</span>
+            <div v-if="orderDetail.shipTime" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">发货时间</span>
+              <span class="text-gray-800">{{ formatDate(orderDetail.shipTime) }}</span>
+            </div>
+            <div v-if="orderDetail.completeTime" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">完成时间</span>
+              <span class="text-gray-800">{{ formatDate(orderDetail.completeTime) }}</span>
+            </div>
+            <div v-if="orderDetail.cancelTime" class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">取消时间</span>
+              <span class="text-gray-800">{{ formatDate(orderDetail.cancelTime) }}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="isAuctionOrder" class="mb-5 border-l-4 border-l-yellow-500">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">拍卖信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="flex items-center justify-center gap-2 text-lg font-bold text-red-500 py-4">
+            <Clock class="h-5 w-5" />
+            <span class="text-gray-600 text-base">距离结束:</span>
+            <span class="font-mono">{{ auctionCountdown }}</span>
+          </div>
+          <div class="border-t border-gray-100 pt-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">当前出价</span>
+                <span class="text-lg font-bold text-red-500">¥{{ orderDetail.auctionCurrentPrice?.toFixed(2) || '0.00' }}</span>
               </div>
-              <div class="auction-item">
-                <span class="label">出价次数:</span>
-                <span class="value">{{ orderDetail.auctionBidCount || 0 }}</span>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">出价次数</span>
+                <span class="text-lg font-bold text-gray-800">{{ orderDetail.auctionBidCount || 0 }}</span>
               </div>
-              <div class="auction-item">
-                <span class="label">起拍价:</span>
-                <span class="value">¥{{ orderDetail.auctionStartPrice?.toFixed(2) || '0.00' }}</span>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">起拍价</span>
+                <span class="text-lg font-bold text-gray-800">¥{{ orderDetail.auctionStartPrice?.toFixed(2) || '0.00' }}</span>
               </div>
-              <div class="auction-item">
-                <span class="label">保证金:</span>
-                <span class="value">¥{{ orderDetail.auctionDeposit?.toFixed(2) || '0.00' }}</span>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">保证金</span>
+                <span class="text-lg font-bold text-gray-800">¥{{ orderDetail.auctionDeposit?.toFixed(2) || '0.00' }}</span>
               </div>
             </div>
           </div>
-        </el-card>
+        </CardContent>
+      </Card>
 
-        <!-- 众筹订单信息 -->
-        <el-card v-if="isCrowdfundingOrder" class="info-card crowdfunding-card">
-          <template #header>
-            <span class="section-title">众筹信息</span>
-          </template>
-          <div class="crowdfunding-info">
-            <div class="crowdfunding-progress">
-              <el-progress :percentage="crowdfundingProgress" :stroke-width="20" :text-inside="true" />
-            </div>
-            <el-divider />
-            <div class="crowdfunding-details">
-              <div class="crowdfunding-item">
-                <span class="label">已筹金额:</span>
-                <span class="value price">¥{{ orderDetail.crowdfundingCurrentAmount?.toFixed(2) || '0.00' }}</span>
-              </div>
-              <div class="crowdfunding-item">
-                <span class="label">目标金额:</span>
-                <span class="value">¥{{ orderDetail.crowdfundingTargetAmount?.toFixed(2) || '0.00' }}</span>
-              </div>
-              <div class="crowdfunding-item">
-                <span class="label">支持人数:</span>
-                <span class="value">{{ orderDetail.crowdfundingBackerCount || 0 }}</span>
-              </div>
-              <div class="crowdfunding-item">
-                <span class="label">剩余时间:</span>
-                <span class="value">{{ crowdfundingEndTime ? formatDate(crowdfundingEndTime) : '-' }}</span>
-              </div>
-            </div>
-          </div>
-        </el-card>
-
-        <el-card v-if="isLivePetOrder" class="info-card pet-info-card">
-          <template #header>
-            <span class="section-title">活体宠物信息</span>
-          </template>
-          <el-descriptions :column="2" border class="pet-descriptions">
-            <el-descriptions-item label="品种名称">{{ orderDetail.breedName || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="宠物性别">
-              <el-icon :color="petGenderColor"><petGenderIcon /></el-icon>
-              {{ petGenderText }}
-            </el-descriptions-item>
-            <el-descriptions-item label="出生日期">{{ orderDetail.petBirthDate ? formatDate(orderDetail.petBirthDate) : '-' }}</el-descriptions-item>
-            <el-descriptions-item label="体重">{{ orderDetail.petWeight ? orderDetail.petWeight + 'kg' : '-' }}</el-descriptions-item>
-          </el-descriptions>
-
-          <el-divider content-position="left">宠物照片</el-divider>
-          <ImageGallery :images="orderDetail.actualPhotos || []" />
-
-          <el-divider content-position="left">宠物视频</el-divider>
-          <VideoPlayer :video-url="orderDetail.petVideo || ''" />
-
-          <el-divider content-position="left" v-if="orderDetail.healthRecords && orderDetail.healthRecords.length > 0">健康档案</el-divider>
-          <div v-if="orderDetail.healthRecords && orderDetail.healthRecords.length > 0" class="health-records">
-            <el-alert
-              v-for="(record, index) in orderDetail.healthRecords"
-              :key="index"
-              :title="record.title || '健康记录'"
-              :description="record.content"
-              type="success"
-              show-icon
-              :closable="false"
-              class="health-record-item"
-            />
-          </div>
-
-          <el-divider content-position="left" v-if="orderDetail.specialNotes">特殊说明</el-divider>
-          <el-alert
-            v-if="orderDetail.specialNotes"
-            title="活体宠物配送注意事项"
-            :description="orderDetail.specialNotes"
-            type="warning"
-            show-icon
-            :closable="false"
-          />
-        </el-card>
-
-        <el-card v-if="isRegularOrder" class="info-card">
-          <template #header>
-            <span class="section-title">商品信息</span>
-          </template>
-          <div class="product-list">
-            <div v-for="item in orderDetail.items" :key="item.id" class="product-item">
-              <el-image
-                :src="item.productImage || 'https://via.placeholder.com/80x80'"
-                fit="cover"
-                class="product-image"
+      <Card v-if="isCrowdfundingOrder" class="mb-5 border-l-4 border-l-blue-500">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">众筹信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="py-5">
+            <div class="w-full bg-gray-200 rounded-full h-5 overflow-hidden">
+              <div 
+                class="h-full bg-blue-500 rounded-full transition-all duration-300 flex items-center justify-end pr-2"
+                :style="{ width: `${crowdfundingProgress}%` }"
               >
-                <template #error>
-                  <div class="image-placeholder">
-                    <el-icon :size="32"><InfoFilled /></el-icon>
-                  </div>
-                </template>
-              </el-image>
-              <div class="product-info">
-                <div class="product-name">{{ item.productName }}</div>
-                <div class="product-price">¥{{ item.price.toFixed(2) }} x {{ item.quantity }}</div>
+                <span v-if="crowdfundingProgress > 20" class="text-xs text-white font-medium">{{ crowdfundingProgress }}%</span>
               </div>
-              <div class="product-subtotal">¥{{ item.subtotal.toFixed(2) }}</div>
+            </div>
+            <span v-if="crowdfundingProgress <= 20" class="text-xs text-gray-600 mt-1">{{ crowdfundingProgress }}%</span>
+          </div>
+          <div class="border-t border-gray-100 pt-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">已筹金额</span>
+                <span class="text-lg font-bold text-red-500">¥{{ orderDetail.crowdfundingCurrentAmount?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">目标金额</span>
+                <span class="text-lg font-bold text-gray-800">¥{{ orderDetail.crowdfundingTargetAmount?.toFixed(2) || '0.00' }}</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">支持人数</span>
+                <span class="text-lg font-bold text-gray-800">{{ orderDetail.crowdfundingBackerCount || 0 }}</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="text-sm text-gray-500">剩余时间</span>
+                <span class="text-lg font-bold text-gray-800">{{ crowdfundingEndTime ? formatDate(crowdfundingEndTime) : '-' }}</span>
+              </div>
             </div>
           </div>
-          <div class="total-section">
-            <div class="total-row">
+        </CardContent>
+      </Card>
+
+      <Card v-if="isLivePetOrder" class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">活体宠物信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">品种名称</span>
+              <span class="text-gray-800">{{ orderDetail.breedName || '-' }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">宠物性别</span>
+              <span class="flex items-center gap-1">
+                <component :is="petGenderIcon" :class="['h-4 w-4', petGenderColor]" />
+                {{ petGenderText }}
+              </span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">出生日期</span>
+              <span class="text-gray-800">{{ orderDetail.petBirthDate ? formatDate(orderDetail.petBirthDate) : '-' }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="text-gray-500 w-24 shrink-0">体重</span>
+              <span class="text-gray-800">{{ orderDetail.petWeight ? orderDetail.petWeight + 'kg' : '-' }}</span>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-100 pt-4">
+            <h4 class="font-semibold text-blue-500 mb-3">宠物照片</h4>
+            <ImageGallery :images="orderDetail.actualPhotos || []" />
+          </div>
+
+          <div class="border-t border-gray-100 pt-4 mt-4">
+            <h4 class="font-semibold text-blue-500 mb-3">宠物视频</h4>
+            <VideoPlayer :video-url="orderDetail.petVideo || ''" />
+          </div>
+
+          <div v-if="(orderDetail as any).healthRecords && (orderDetail as any).healthRecords.length > 0" class="border-t border-gray-100 pt-4 mt-4">
+            <h4 class="font-semibold text-blue-500 mb-3">健康档案</h4>
+            <div class="flex flex-col gap-3">
+              <Alert
+                v-for="(record, index) in (orderDetail as any).healthRecords"
+                :key="index"
+                class="border-green-200 bg-green-50"
+              >
+                <CheckCircle class="h-4 w-4 text-green-500" />
+                <AlertTitle class="text-green-700">{{ record.title || '健康记录' }}</AlertTitle>
+                <AlertDescription class="text-green-600">{{ record.content }}</AlertDescription>
+              </Alert>
+            </div>
+          </div>
+
+          <div v-if="(orderDetail as any).specialNotes" class="border-t border-gray-100 pt-4 mt-4">
+            <h4 class="font-semibold text-blue-500 mb-3">特殊说明</h4>
+            <Alert class="border-yellow-200 bg-yellow-50">
+              <AlertTriangle class="h-4 w-4 text-yellow-500" />
+              <AlertTitle class="text-yellow-700">活体宠物配送注意事项</AlertTitle>
+              <AlertDescription class="text-yellow-600">{{ (orderDetail as any).specialNotes }}</AlertDescription>
+            </Alert>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="isRegularOrder" class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">商品信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="flex flex-col gap-4">
+            <div v-for="item in orderDetail.items" :key="item.id" class="flex items-center py-3 border-b border-gray-100 last:border-b-0">
+              <img
+                :src="item.productImage || 'https://via.placeholder.com/80x80'"
+                class="w-20 h-20 rounded object-cover flex-shrink-0"
+                alt=""
+              />
+              <div class="flex-1 ml-4">
+                <div class="font-medium text-gray-800 mb-1">{{ item.productName }}</div>
+                <div class="text-sm text-gray-500">¥{{ item.price.toFixed(2) }} x {{ item.quantity }}</div>
+              </div>
+              <div class="text-lg font-bold text-red-500">¥{{ item.subtotal.toFixed(2) }}</div>
+            </div>
+          </div>
+          <div class="border-t border-gray-100 mt-4 pt-4">
+            <div class="flex justify-between py-2 text-sm text-gray-600">
               <span>商品总价</span>
               <span>¥{{ (orderDetail.totalPrice - orderDetail.freight).toFixed(2) }}</span>
             </div>
-            <div class="total-row">
+            <div class="flex justify-between py-2 text-sm text-gray-600">
               <span>运费</span>
               <span>¥{{ orderDetail.freight.toFixed(2) }}</span>
             </div>
-            <el-divider />
-            <div class="total-row final-total">
-              <span>实付金额</span>
-              <span class="price">¥{{ orderDetail.totalPrice.toFixed(2) }}</span>
+            <div class="border-t border-gray-100 mt-2 pt-2">
+              <div class="flex justify-between py-2 text-base font-bold text-gray-800">
+                <span>实付金额</span>
+                <span class="text-xl text-red-500">¥{{ orderDetail.totalPrice.toFixed(2) }}</span>
+              </div>
             </div>
           </div>
-        </el-card>
+        </CardContent>
+      </Card>
 
-        <el-card v-if="isLivePetOrder" class="info-card">
-          <template #header>
-            <span class="section-title">费用明细</span>
-          </template>
-          <div class="total-section">
-            <div class="total-row">
-              <span>宠物价格</span>
-              <span>¥{{ (orderDetail.totalPrice - orderDetail.freight).toFixed(2) }}</span>
-            </div>
-            <div class="total-row">
-              <span>物流费用</span>
-              <span>¥{{ orderDetail.freight.toFixed(2) }}</span>
-            </div>
-            <el-divider />
-            <div class="total-row final-total">
+      <Card v-if="isLivePetOrder" class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">费用明细</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="flex justify-between py-2 text-sm text-gray-600">
+            <span>宠物价格</span>
+            <span>¥{{ (orderDetail.totalPrice - orderDetail.freight).toFixed(2) }}</span>
+          </div>
+          <div class="flex justify-between py-2 text-sm text-gray-600">
+            <span>物流费用</span>
+            <span>¥{{ orderDetail.freight.toFixed(2) }}</span>
+          </div>
+          <div class="border-t border-gray-100 mt-2 pt-2">
+            <div class="flex justify-between py-2 text-base font-bold text-gray-800">
               <span>实付金额</span>
-              <span class="price">¥{{ orderDetail.totalPrice.toFixed(2) }}</span>
+              <span class="text-xl text-red-500">¥{{ orderDetail.totalPrice.toFixed(2) }}</span>
             </div>
           </div>
-        </el-card>
+        </CardContent>
+      </Card>
 
-        <el-card class="info-card">
-          <template #header>
-            <span class="section-title">配送信息</span>
-          </template>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="配送方式">{{ deliveryMethodText }}</el-descriptions-item>
-            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" label="物流公司">
-              {{ orderDetail.logisticsCompany || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" label="物流单号">
-              {{ orderDetail.trackingNumber || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'pickup'" label="自提门店">
-              {{ orderDetail.merchantName || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="orderDetail.deliveryMethod === 'pickup'" label="门店地址">
-              {{ orderDetail.merchantAddress || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item v-if="orderDetail.address && (orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express')" label="收货地址">
-              <div class="address-info">
-                <div class="address-contact">
-                  <el-icon><User /></el-icon>
-                  <span class="name">{{ orderDetail.address.name }}</span>
-                  <el-icon style="margin-left: 16px;"><Phone /></el-icon>
-                  <span class="phone">{{ orderDetail.address.phone }}</span>
+      <Card class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">配送信息</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="flex flex-col gap-3">
+            <div class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">配送方式</span>
+              <span class="text-gray-800">{{ deliveryMethodText }}</span>
+            </div>
+            <div v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">物流公司</span>
+              <span class="text-gray-800">{{ orderDetail.logisticsCompany || '-' }}</span>
+            </div>
+            <div v-if="orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express'" class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">物流单号</span>
+              <span class="text-gray-800">{{ orderDetail.trackingNumber || '-' }}</span>
+            </div>
+            <div v-if="orderDetail.deliveryMethod === 'pickup'" class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">自提门店</span>
+              <span class="text-gray-800">{{ orderDetail.merchantName || '-' }}</span>
+            </div>
+            <div v-if="orderDetail.deliveryMethod === 'pickup'" class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">门店地址</span>
+              <span class="text-gray-800">{{ orderDetail.merchantAddress || '-' }}</span>
+            </div>
+            <div v-if="orderDetail.address && (orderDetail.deliveryMethod === 'logistics' || orderDetail.deliveryMethod === 'express')" class="flex py-2">
+              <span class="text-gray-500 w-24 shrink-0">收货地址</span>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-4 text-gray-600">
+                  <span class="flex items-center gap-1">
+                    <User class="h-4 w-4 text-gray-400" />
+                    <span class="font-medium text-gray-800">{{ orderDetail.address.name }}</span>
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <Phone class="h-4 w-4 text-gray-400" />
+                    <span>{{ orderDetail.address.phone }}</span>
+                  </span>
                 </div>
-                <div class="address-detail">
-                  <el-icon><Location /></el-icon>
+                <div class="flex items-start gap-1 text-gray-600 text-sm">
+                  <MapPin class="h-4 w-4 text-gray-400 mt-0.5" />
                   <span>{{ orderDetail.address.address }}</span>
                 </div>
               </div>
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <el-card class="info-card" v-if="orderDetail.timeline && orderDetail.timeline.length > 0">
-          <template #header>
-            <span class="section-title">物流跟踪</span>
-          </template>
-          <el-timeline>
-            <el-timeline-item
-              v-for="(item, index) in orderDetail.timeline"
-              :key="index"
-              :timestamp="item.time"
-              :color="index === 0 ? getStatusColor(orderDetail.status) : '#909399'"
-              :hollow="index !== 0"
-            >
-              <div class="timeline-content">
-                <div class="timeline-status">{{ item.status }}</div>
-                <div class="timeline-desc">{{ item.description }}</div>
+      <Card v-if="orderDetail.timeline && orderDetail.timeline.length > 0" class="mb-5">
+        <CardHeader class="border-b">
+          <CardTitle class="text-base font-bold">物流跟踪</CardTitle>
+        </CardHeader>
+        <CardContent class="pt-4">
+          <div class="relative">
+            <div v-for="(item, index) in orderDetail.timeline" :key="index" class="flex gap-4 pb-6 last:pb-0">
+              <div class="flex flex-col items-center">
+                <div 
+                  :class="[
+                    'w-3 h-3 rounded-full',
+                    index === 0 ? getStatusColor(orderDetail.status) : 'bg-gray-300'
+                  ]"
+                />
+                <div v-if="index < orderDetail.timeline!.length - 1" class="w-0.5 flex-1 bg-gray-200 mt-1" />
               </div>
-            </el-timeline-item>
-          </el-timeline>
-        </el-card>
+              <div class="flex-1 pb-1">
+                <div class="font-medium text-gray-800 mb-1">{{ item.status }}</div>
+                <div class="text-sm text-gray-500">{{ item.description }}</div>
+                <div class="text-xs text-gray-400 mt-1">{{ item.time }}</div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <div class="action-section">
-          <el-button v-if="canPay" type="primary" size="large" @click="handlePay">去支付</el-button>
-          <el-button v-if="canConfirm" type="success" size="large" @click="handleConfirm">确认收货</el-button>
-          <el-button v-if="canCancel" type="danger" size="large" plain @click="handleCancel">取消订单</el-button>
-          <el-button v-if="canRefund" type="warning" size="large" plain @click="handleRefund">申请退款</el-button>
-        </div>
+      <div class="flex justify-end gap-3 py-5">
+        <Button v-if="canPay" size="lg" @click="handlePay">去支付</Button>
+        <Button v-if="canConfirm" size="lg" class="bg-green-500 hover:bg-green-600" @click="handleConfirm">确认收货</Button>
+        <Button v-if="canCancel" variant="destructive" size="lg" @click="handleCancel">取消订单</Button>
+        <Button v-if="canRefund" variant="outline" size="lg" class="text-yellow-600 border-yellow-300 hover:bg-yellow-50" @click="handleRefund">申请退款</Button>
       </div>
+    </template>
 
-      <el-empty v-else description="订单不存在" />
-    </el-card>
+    <Dialog v-model:open="cancelDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>确认取消订单</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">确定要取消该订单吗？此操作不可恢复。</p>
+        <DialogFooter>
+          <Button variant="outline" @click="cancelDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="confirmCancel">确认取消</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="cancelDialogVisible" title="确认取消订单" width="400px">
-      <span>确定要取消该订单吗？此操作不可恢复。</span>
-      <template #footer>
-        <el-button @click="cancelDialogVisible = false">取消</el-button>
-        <el-button type="danger" @click="confirmCancel">确认取消</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="refundDialogVisible" title="申请退款" width="500px">
-      <el-form label-width="80px">
-        <el-form-item label="退款原因" required>
-          <el-input
+    <Dialog v-model:open="refundDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>申请退款</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <label class="text-sm font-medium text-gray-700 mb-2 block">退款原因 <span class="text-red-500">*</span></label>
+          <textarea
             v-model="refundReason"
-            type="textarea"
-            :rows="4"
+            class="w-full h-24 px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
             placeholder="请输入退款原因"
             maxlength="200"
-            show-word-limit
           />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="refundDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmRefund">提交申请</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="confirmDialogVisible" title="确认收货" width="400px">
-      <span>确认已收到商品吗？确认后订单将完成。</span>
-      <template #footer>
-        <el-button @click="confirmDialogVisible = false">取消</el-button>
-        <el-button type="success" @click="confirmReceive">确认收货</el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 核销码对话框 -->
-    <el-dialog v-model="qrCodeDialogVisible" title="核销码" width="400px">
-      <div class="qr-code-dialog">
-        <div class="qr-code-container">
-          <qrcode
-            :value="JSON.stringify({ orderId: orderDetail?.id, type: 'verification' })"
-            :size="260"
-            level="H"
-            :options="{ margin: 1 }"
-          />
+          <div class="text-right text-xs text-gray-400 mt-1">{{ refundReason.length }}/200</div>
         </div>
-        <el-alert
-          title="使用说明"
-          type="info"
-          :closable="false"
-          class="qr-instruction"
-        >
-          <p>请向商家出示此二维码，商家扫码后即可完成核销。</p>
-          <p>核销地点：{{ orderDetail?.merchantName || '门店' }}</p>
-          <p v-if="orderDetail?.merchantAddress">地址：{{ orderDetail.merchantAddress }}</p>
-        </el-alert>
-        <div class="verification-code">
-          <el-divider content-position="center">核销码</el-divider>
-          <div class="code-display">
-            <el-tag type="primary" size="large" effect="dark">
-              {{ orderDetail?.verificationCode || 'NO-' + orderDetail?.id }}
-            </el-tag>
+        <DialogFooter>
+          <Button variant="outline" @click="refundDialogVisible = false">取消</Button>
+          <Button @click="confirmRefund">提交申请</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>确认收货</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">确认已收到商品吗？确认后订单将完成。</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button class="bg-green-500 hover:bg-green-600" @click="confirmReceive">确认收货</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="qrCodeDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>核销码</DialogTitle>
+        </DialogHeader>
+        <div class="text-center">
+          <div class="flex justify-center my-5 p-4 bg-gray-50 rounded-lg">
+            <qrcode
+              :value="JSON.stringify({ orderId: orderDetail?.id, type: 'verification' })"
+              :size="260"
+              level="H"
+              :options="{ margin: 1 }"
+            />
+          </div>
+          <Alert class="text-left">
+            <AlertTitle>使用说明</AlertTitle>
+            <AlertDescription>
+              <p class="my-2 text-sm leading-relaxed">请向商家出示此二维码，商家扫码后即可完成核销。</p>
+              <p class="my-2 text-sm leading-relaxed">核销地点：{{ orderDetail?.merchantName || '门店' }}</p>
+              <p v-if="orderDetail?.merchantAddress" class="my-2 text-sm leading-relaxed">地址：{{ orderDetail.merchantAddress }}</p>
+            </AlertDescription>
+          </Alert>
+          <div class="mt-5">
+            <div class="border-t border-gray-100 pt-4">
+              <span class="text-sm text-gray-500">核销码</span>
+              <div class="mt-3">
+                <Badge class="text-lg px-6 py-3 tracking-wider">
+                  {{ orderDetail?.verificationCode || 'NO-' + orderDetail?.id }}
+                </Badge>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <template #footer>
-        <el-button @click="qrCodeDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="qrCodeDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <!-- 处方图片查看对话框 -->
-    <el-dialog v-model="prescriptionImageVisible" title="处方图片" width="600px" :close-on-click-modal="false">
-      <div class="prescription-image-container">
-        <el-image
-          :src="currentPrescriptionImage"
-          fit="contain"
-          class="prescription-image"
-          :preview-src-list="[currentPrescriptionImage]"
-        />
-      </div>
-      <template #footer>
-        <el-button @click="prescriptionImageVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="prescriptionImageVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>处方图片</DialogTitle>
+        </DialogHeader>
+        <div class="flex justify-center items-center min-h-[400px] bg-gray-50 rounded-lg">
+          <img
+            :src="currentPrescriptionImage"
+            class="max-w-full max-h-[500px] object-contain"
+            alt="处方图片"
+          />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="prescriptionImageVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.order-detail {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.status-card {
-  margin-bottom: 20px;
-  border-left: 4px solid;
-}
-
-.status-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.status-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.status-info {
-  flex: 1;
-}
-
-.order-type-header {
-  margin-bottom: 8px;
-}
-
-.status-text {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.status-desc {
-  font-size: 14px;
-  color: #909399;
-}
-
-.info-card {
-  margin-bottom: 20px;
-}
-
-.section-title {
-  font-weight: bold;
-  font-size: 16px;
-}
-
-.product-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.product-item {
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.product-item:last-child {
-  border-bottom: none;
-}
-
-.product-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f5f7fa;
-  color: #909399;
-}
-
-.product-info {
-  flex: 1;
-  margin-left: 16px;
-}
-
-.product-name {
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 4px;
-  color: #303133;
-}
-
-.product-price {
-  font-size: 14px;
-  color: #909399;
-}
-
-.product-subtotal {
-  font-size: 16px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.total-section {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
-}
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  font-size: 14px;
-  color: #606266;
-}
-
-.final-total {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.price {
-  font-size: 20px;
-  color: #f56c6c;
-}
-
-.pet-info-card :deep(.el-divider__text) {
-  font-weight: 600;
-  color: #409eff;
-}
-
-.health-records {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.health-record-item:last-child {
-  margin-bottom: 0;
-}
-
-.pet-descriptions {
-  margin-bottom: 16px;
-}
-
-.address-info {
-  padding: 8px 0;
-}
-
-.address-contact {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-  color: #606266;
-}
-
-.address-contact .el-icon {
-  margin-right: 4px;
-  color: #909399;
-}
-
-.address-contact .name {
-  font-weight: bold;
-  color: #303133;
-}
-
-.address-detail {
-  display: flex;
-  align-items: flex-start;
-  color: #606266;
-  font-size: 14px;
-}
-
-.address-detail .el-icon {
-  margin-right: 4px;
-  color: #909399;
-  margin-top: 2px;
-}
-
-.timeline-content {
-  padding: 4px 0;
-}
-
-.timeline-status {
-  font-weight: bold;
-  margin-bottom: 4px;
-  color: #303133;
-}
-
-.timeline-desc {
-  font-size: 14px;
-  color: #909399;
-}
-
-.action-section {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 20px 0;
-}
-
-.qr-code-dialog {
-  text-align: center;
-}
-
-.qr-code-container {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-  padding: 16px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.qr-instruction {
-  margin-top: 16px;
-  text-align: left;
-}
-
-.qr-instruction p {
-  margin: 8px 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.verification-code {
-  margin-top: 20px;
-}
-
-.code-display {
-  display: flex;
-  justify-content: center;
-  margin-top: 12px;
-}
-
-.code-display .el-tag {
-  font-size: 18px;
-  padding: 12px 24px;
-  letter-spacing: 2px;
-}
-
-.prescription-image-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 400px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.prescription-image {
-  max-width: 100%;
-  max-height: 500px;
-}
-
-.auction-card,
-.crowdfunding-card {
-  border-left: 4px solid;
-}
-
-.auction-card {
-  border-left-color: #e6a23c;
-}
-
-.crowdfunding-card {
-  border-left-color: #409eff;
-}
-
-.auction-countdown {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: bold;
-  color: #f56c6c;
-  padding: 16px 0;
-}
-
-.countdown-label {
-  color: #606266;
-  font-size: 16px;
-}
-
-.countdown-value {
-  font-family: 'Courier New', monospace;
-  color: #f56c6c;
-}
-
-.auction-details,
-.crowdfunding-details {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 16px 0;
-}
-
-.auction-item,
-.crowdfunding-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.auction-item .label,
-.crowdfunding-item .label {
-  font-size: 14px;
-  color: #909399;
-}
-
-.auction-item .value,
-.crowdfunding-item .value {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.crowdfunding-progress {
-  padding: 20px 0;
-}
-
-@media (max-width: 768px) {
-  .order-detail {
-    padding: 10px;
-  }
-
-  .action-section {
-    flex-wrap: wrap;
-  }
-
-  .action-section .el-button {
-    flex: 1;
-    min-width: 120px;
-  }
-}
-</style>

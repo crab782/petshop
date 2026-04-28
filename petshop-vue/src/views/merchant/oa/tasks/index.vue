@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Refresh, Grid, List, Download, Warning } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, Edit, Trash2, Refresh, Grid, List, Download, AlertTriangle } from 'lucide-vue-next'
 import type { Task, TaskQuery } from '@/api/oa'
-import { getTasks, cancelTask } from '@/api/merchant/oa/task'
+import { getMyTasks, cancelTask } from '@/api/merchant/oa/task'
 
 const router = useRouter()
 
@@ -48,7 +48,7 @@ const statusOptions = [
 const getTaskList = async () => {
   loading.value = true
   try {
-    const res = await getTasks(queryParams)
+    const res = await getMyTasks(queryParams)
     taskList.value = res.list
     total.value = res.total
   } catch (error) {

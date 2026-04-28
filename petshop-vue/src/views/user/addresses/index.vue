@@ -1,19 +1,29 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import { Search, Plus, Edit, Delete, Star } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Edit, Trash2, Star, MapPin } from 'lucide-vue-next'
 import { getAddresses, addAddress, updateAddress, deleteAddress, setDefaultAddress, type Address } from '@/api/user'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 
 const loading = ref(false)
 const addressList = ref<Address[]>([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('添加地址')
-const formRef = ref<FormInstance>()
 const editingId = ref<number | null>(null)
 const searchKeyword = ref('')
-
-
 
 const addressForm = reactive({
   contactName: '',
@@ -25,29 +35,14 @@ const addressForm = reactive({
   isDefault: false
 })
 
-const addressRules: FormRules = {
-  contactName: [
-    { required: true, message: '请输入收货人姓名', trigger: 'blur' },
-    { min: 2, max: 20, message: '姓名长度在 2 到 20 个字符', trigger: 'blur' }
-  ],
-  phone: [
-    { required: true, message: '请输入联系电话', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
-  ],
-  province: [
-    { required: true, message: '请选择省份', trigger: 'change' }
-  ],
-  city: [
-    { required: true, message: '请选择城市', trigger: 'change' }
-  ],
-  district: [
-    { required: true, message: '请选择区县', trigger: 'change' }
-  ],
-  detailAddress: [
-    { required: true, message: '请输入详细地址', trigger: 'blur' },
-    { min: 5, max: 100, message: '详细地址长度在 5 到 100 个字符', trigger: 'blur' }
-  ]
-}
+const formErrors = reactive({
+  contactName: '',
+  phone: '',
+  province: '',
+  city: '',
+  district: '',
+  detailAddress: ''
+})
 
 const provinceOptions = [
   { value: '北京市', label: '北京市' },
@@ -204,11 +199,10 @@ const fetchAddresses = async () => {
   loading.value = true
   try {
     const res = await getAddresses()
-    // request.ts拦截器已解包，res直接是数据数组
     addressList.value = res || []
   } catch (error) {
     console.error('获取地址列表失败:', error)
-    ElMessage.error('获取地址列表失败，请稍后重试')
+    toast.error('获取地址列表失败，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -250,64 +244,112 @@ const resetForm = () => {
   selectedCity.value = ''
   currentCityOptions.value = []
   currentDistrictOptions.value = []
-  formRef.value?.resetFields()
+  formErrors.contactName = ''
+  formErrors.phone = ''
+  formErrors.province = ''
+  formErrors.city = ''
+  formErrors.district = ''
+  formErrors.detailAddress = ''
+}
+
+const validateForm = () => {
+  let isValid = true
+  formErrors.contactName = ''
+  formErrors.phone = ''
+  formErrors.province = ''
+  formErrors.city = ''
+  formErrors.district = ''
+  formErrors.detailAddress = ''
+
+  if (!addressForm.contactName.trim()) {
+    formErrors.contactName = '请输入收货人姓名'
+    isValid = false
+  } else if (addressForm.contactName.length < 2 || addressForm.contactName.length > 20) {
+    formErrors.contactName = '姓名长度在 2 到 20 个字符'
+    isValid = false
+  }
+
+  if (!addressForm.phone.trim()) {
+    formErrors.phone = '请输入联系电话'
+    isValid = false
+  } else if (!/^1[3-9]\d{9}$/.test(addressForm.phone)) {
+    formErrors.phone = '请输入正确的手机号'
+    isValid = false
+  }
+
+  if (!addressForm.province) {
+    formErrors.province = '请选择省份'
+    isValid = false
+  }
+
+  if (!addressForm.city) {
+    formErrors.city = '请选择城市'
+    isValid = false
+  }
+
+  if (!addressForm.district) {
+    formErrors.district = '请选择区县'
+    isValid = false
+  }
+
+  if (!addressForm.detailAddress.trim()) {
+    formErrors.detailAddress = '请输入详细地址'
+    isValid = false
+  } else if (addressForm.detailAddress.length < 5 || addressForm.detailAddress.length > 100) {
+    formErrors.detailAddress = '详细地址长度在 5 到 100 个字符'
+    isValid = false
+  }
+
+  return isValid
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validateForm()) return
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      loading.value = true
-      if (editingId.value) {
-        await updateAddress(editingId.value, addressForm)
-        ElMessage.success('修改地址成功')
-      } else {
-        await addAddress(addressForm as Omit<Address, 'id'>)
-        ElMessage.success('添加地址成功')
-      }
-      dialogVisible.value = false
-      fetchAddresses()
-    } catch (error) {
-      console.error('保存地址失败:', error)
-      ElMessage.error(editingId.value ? '修改地址失败，请稍后重试' : '添加地址失败，请稍后重试')
-    } finally {
-      loading.value = false
+  try {
+    loading.value = true
+    if (editingId.value) {
+      await updateAddress(editingId.value, addressForm)
+      toast.success('修改地址成功')
+    } else {
+      await addAddress(addressForm as Omit<Address, 'id'>)
+      toast.success('添加地址成功')
     }
-  })
+    dialogVisible.value = false
+    fetchAddresses()
+  } catch (error) {
+    console.error('保存地址失败:', error)
+    toast.error(editingId.value ? '修改地址失败，请稍后重试' : '添加地址失败，请稍后重试')
+  } finally {
+    loading.value = false
+  }
 }
 
-const handleDelete = (row: Address) => {
-  ElMessageBox.confirm('确定要删除该地址吗？删除后无法恢复', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      await deleteAddress(row.id!)
-      ElMessage.success('删除成功')
-      fetchAddresses()
-    } catch (error) {
-      console.error('删除地址失败:', error)
-      ElMessage.error('删除地址失败，请稍后重试')
-    }
-  }).catch(() => {})
+const handleDelete = async (row: Address) => {
+  if (!confirm('确定要删除该地址吗？删除后无法恢复')) return
+  
+  try {
+    await deleteAddress(row.id!)
+    toast.success('删除成功')
+    fetchAddresses()
+  } catch (error) {
+    console.error('删除地址失败:', error)
+    toast.error('删除地址失败，请稍后重试')
+  }
 }
 
 const handleSetDefault = async (row: Address) => {
   if (row.isDefault) {
-    ElMessage.info('该地址已是默认地址')
+    toast.info('该地址已是默认地址')
     return
   }
   try {
     await setDefaultAddress(row.id!)
-    ElMessage.success('已设为默认地址')
+    toast.success('已设为默认地址')
     fetchAddresses()
   } catch (error) {
     console.error('设置默认地址失败:', error)
-    ElMessage.error('设置默认地址失败，请稍后重试')
+    toast.error('设置默认地址失败，请稍后重试')
   }
 }
 
@@ -324,328 +366,212 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="addresses-page">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span class="title">收货地址管理</span>
-          <el-button type="primary" :icon="Plus" @click="openAddDialog">
+  <div class="addresses-page p-5 max-w-[1200px] mx-auto">
+    <Card>
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg font-bold">收货地址管理</CardTitle>
+          <Button @click="openAddDialog">
+            <Plus class="h-4 w-4 mr-2" />
             添加新地址
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
 
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索收货人、电话或地址"
-          clearable
-          style="width: 300px"
-          @keyup.enter="handleSearch"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <span class="address-count">
-          共 {{ filteredAddressList.length }} 个地址
-        </span>
-      </div>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-5 flex-wrap gap-3">
+          <div class="relative">
+            <Input
+              v-model="searchKeyword"
+              placeholder="搜索收货人、电话或地址"
+              class="w-[300px] pl-9"
+              @keyup.enter="handleSearch"
+            />
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          </div>
+          <span class="text-sm text-gray-500">
+            共 {{ filteredAddressList.length }} 个地址
+          </span>
+        </div>
 
-      <div v-loading="loading" class="address-list">
-        <el-empty v-if="filteredAddressList.length === 0 && !loading" description="暂无收货地址">
-          <el-button type="primary" @click="openAddDialog">添加地址</el-button>
-        </el-empty>
+        <div v-if="loading" class="min-h-[200px] flex items-center justify-center">
+          <div class="flex items-center gap-2 text-gray-500">
+            <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+            加载中...
+          </div>
+        </div>
 
-        <div v-else class="address-grid">
-          <el-card
+        <div v-else-if="filteredAddressList.length === 0" class="min-h-[200px] flex flex-col items-center justify-center gap-4">
+          <div class="text-gray-400 text-center">
+            <MapPin class="h-12 w-12 mx-auto mb-2" />
+            <p>暂无收货地址</p>
+          </div>
+          <Button @click="openAddDialog">添加地址</Button>
+        </div>
+
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(350px,1fr))] gap-5">
+          <div
             v-for="item in filteredAddressList"
             :key="item.id"
-            class="address-card"
-            :class="{ 'is-default': item.isDefault }"
-            shadow="hover"
+            :class="[
+              'relative p-4 bg-white border-2 rounded-lg transition-all hover:-translate-y-0.5 hover:shadow-md',
+              item.isDefault ? 'border-green-500 bg-gradient-to-r from-green-50 to-white' : 'border-transparent bg-gray-50'
+            ]"
           >
-            <div class="address-content">
-              <div class="address-info">
-                <div class="contact-row">
-                  <span class="contact-name">{{ item.contactName }}</span>
-                  <span class="phone">{{ item.phone }}</span>
-                  <el-tag v-if="item.isDefault" type="success" size="small">
-                    <el-icon><Star /></el-icon>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-2.5">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="text-base font-bold text-gray-800">{{ item.contactName }}</span>
+                  <span class="text-sm text-gray-600">{{ item.phone }}</span>
+                  <span
+                    v-if="item.isDefault"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full"
+                  >
+                    <Star class="h-3 w-3" />
                     默认
-                  </el-tag>
+                  </span>
                 </div>
-                <div class="detail-address">
-                  <el-icon><i-ep-location /></el-icon>
-                  {{ getFullAddress(item) }}
+                <div class="flex items-start gap-1 text-sm text-gray-600">
+                  <MapPin class="h-4 w-4 mt-0.5 text-gray-400 flex-shrink-0" />
+                  <span>{{ getFullAddress(item) }}</span>
                 </div>
               </div>
-              <div class="address-actions">
-                <el-button
-                  type="primary"
-                  text
-                  size="small"
-                  :icon="Edit"
-                  @click="openEditDialog(item)"
-                >
+              <div class="flex gap-2 pt-3 border-t border-gray-200 flex-wrap">
+                <Button variant="outline" size="sm" @click="openEditDialog(item)">
+                  <Edit class="h-4 w-4 mr-1" />
                   编辑
-                </el-button>
-                <el-button
-                  type="danger"
-                  text
-                  size="small"
-                  :icon="Delete"
-                  @click="handleDelete(item)"
-                >
+                </Button>
+                <Button variant="outline" size="sm" class="text-red-600 border-red-300 hover:bg-red-50" @click="handleDelete(item)">
+                  <Trash2 class="h-4 w-4 mr-1" />
                   删除
-                </el-button>
-                <el-button
+                </Button>
+                <Button
                   v-if="!item.isDefault"
-                  type="warning"
-                  text
-                  size="small"
-                  :icon="Star"
+                  variant="outline"
+                  size="sm"
+                  class="text-yellow-600 border-yellow-300 hover:bg-yellow-50"
                   @click="handleSetDefault(item)"
                 >
+                  <Star class="h-4 w-4 mr-1" />
                   设为默认
-                </el-button>
+                </Button>
               </div>
             </div>
-          </el-card>
+          </div>
         </div>
-      </div>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="550px"
-      @close="resetForm"
-    >
-      <el-form
-        ref="formRef"
-        :model="addressForm"
-        :rules="addressRules"
-        label-width="100px"
-      >
-        <el-form-item label="收货人" prop="contactName">
-          <el-input
-            v-model="addressForm.contactName"
-            placeholder="请输入收货人姓名"
-            maxlength="20"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="联系电话" prop="phone">
-          <el-input
-            v-model="addressForm.phone"
-            placeholder="请输入联系电话"
-            maxlength="11"
-          />
-        </el-form-item>
-
-        <el-form-item label="省份" prop="province">
-          <el-select
-            v-model="addressForm.province"
-            placeholder="请选择省份"
-            style="width: 100%"
-            @change="handleProvinceChange"
-          >
-            <el-option
-              v-for="item in provinceOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[550px]" @close="resetForm">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="flex flex-col gap-4 py-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">收货人 <span class="text-red-500">*</span></label>
+            <Input
+              v-model="addressForm.contactName"
+              placeholder="请输入收货人姓名"
+              maxlength="20"
+              :class="formErrors.contactName ? 'border-red-500' : ''"
             />
-          </el-select>
-        </el-form-item>
+            <span v-if="formErrors.contactName" class="text-xs text-red-500">{{ formErrors.contactName }}</span>
+          </div>
 
-        <el-form-item label="城市" prop="city">
-          <el-select
-            v-model="addressForm.city"
-            placeholder="请选择城市"
-            style="width: 100%"
-            :disabled="!addressForm.province"
-            @change="handleCityChange"
-          >
-            <el-option
-              v-for="item in currentCityOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">联系电话 <span class="text-red-500">*</span></label>
+            <Input
+              v-model="addressForm.phone"
+              placeholder="请输入联系电话"
+              maxlength="11"
+              :class="formErrors.phone ? 'border-red-500' : ''"
             />
-          </el-select>
-        </el-form-item>
+            <span v-if="formErrors.phone" class="text-xs text-red-500">{{ formErrors.phone }}</span>
+          </div>
 
-        <el-form-item label="区县" prop="district">
-          <el-select
-            v-model="addressForm.district"
-            placeholder="请选择区县"
-            style="width: 100%"
-            :disabled="!addressForm.city"
-          >
-            <el-option
-              v-for="item in currentDistrictOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">省份 <span class="text-red-500">*</span></label>
+            <Select v-model="addressForm.province" @update:model-value="handleProvinceChange">
+              <SelectTrigger :class="formErrors.province ? 'border-red-500' : ''">
+                <SelectValue placeholder="请选择省份" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in provinceOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <span v-if="formErrors.province" class="text-xs text-red-500">{{ formErrors.province }}</span>
+          </div>
 
-        <el-form-item label="详细地址" prop="detailAddress">
-          <el-input
-            v-model="addressForm.detailAddress"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入详细地址（如街道、楼栋、门牌号等）"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">城市 <span class="text-red-500">*</span></label>
+            <Select 
+              v-model="addressForm.city" 
+              :disabled="!addressForm.province"
+              @update:model-value="handleCityChange"
+            >
+              <SelectTrigger :class="formErrors.city ? 'border-red-500' : ''" :disabled="!addressForm.province">
+                <SelectValue placeholder="请选择城市" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in currentCityOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <span v-if="formErrors.city" class="text-xs text-red-500">{{ formErrors.city }}</span>
+          </div>
 
-        <el-form-item>
-          <el-checkbox v-model="addressForm.isDefault">
-            设为默认地址
-          </el-checkbox>
-        </el-form-item>
-      </el-form>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">区县 <span class="text-red-500">*</span></label>
+            <Select 
+              v-model="addressForm.district" 
+              :disabled="!addressForm.city"
+            >
+              <SelectTrigger :class="formErrors.district ? 'border-red-500' : ''" :disabled="!addressForm.city">
+                <SelectValue placeholder="请选择区县" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in currentDistrictOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <span v-if="formErrors.district" class="text-xs text-red-500">{{ formErrors.district }}</span>
+          </div>
 
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">保存</el-button>
-      </template>
-    </el-dialog>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">详细地址 <span class="text-red-500">*</span></label>
+            <textarea
+              v-model="addressForm.detailAddress"
+              placeholder="请输入详细地址（如街道、楼栋、门牌号等）"
+              maxlength="100"
+              rows="3"
+              :class="[
+                'flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none',
+                formErrors.detailAddress ? 'border-red-500' : ''
+              ]"
+            ></textarea>
+            <div class="flex justify-between">
+              <span v-if="formErrors.detailAddress" class="text-xs text-red-500">{{ formErrors.detailAddress }}</span>
+              <span class="text-xs text-gray-400 ml-auto">{{ addressForm.detailAddress.length }}/100</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <Checkbox v-model="addressForm.isDefault" id="isDefault" />
+            <label for="isDefault" class="text-sm text-gray-700 cursor-pointer">设为默认地址</label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.addresses-page {
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.search-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.address-count {
-  color: #909399;
-  font-size: 14px;
-}
-
-.address-list {
-  min-height: 200px;
-}
-
-.address-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 20px;
-}
-
-.address-card {
-  position: relative;
-  transition: all 0.3s;
-  border: 2px solid transparent;
-}
-
-.address-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.address-card.is-default {
-  border-color: #67c23a;
-  background: linear-gradient(to right, #f6ffed, white);
-}
-
-.address-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.address-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contact-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.contact-name {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.phone {
-  font-size: 14px;
-  color: #606266;
-}
-
-.detail-address {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.6;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.detail-address .el-icon {
-  margin-top: 2px;
-  color: #909399;
-}
-
-.address-actions {
-  display: flex;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid #ebeef5;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 768px) {
-  .search-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .search-bar .el-input {
-    width: 100% !important;
-  }
-
-  .address-count {
-    text-align: center;
-  }
-
-  .address-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

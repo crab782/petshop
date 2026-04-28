@@ -19,7 +19,7 @@ import {
   ElForm,
   ElFormItem
 } from 'element-plus'
-import { Plus, Search, Refresh, Check, Close } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Check, X } from 'lucide-vue-next'
 import {
   getMerchantReferrals,
   updateReferralStatus,

@@ -2,7 +2,7 @@ package com.petshop.aspect;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petshop.annotation.RiskAuditLog;
-import com.petshop.entity.RiskAuditLog;
+
 import com.petshop.service.RiskAuditLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +44,7 @@ public class RiskAuditLogAspect {
         Method method = signature.getMethod();
         RiskAuditLog auditLogAnnotation = method.getAnnotation(RiskAuditLog.class);
 
-        RiskAuditLog log = new RiskAuditLog();
+        com.petshop.entity.RiskAuditLog log = new com.petshop.entity.RiskAuditLog();
         
         try {
             fillBasicInfo(log, auditLogAnnotation, joinPoint, method);
@@ -60,7 +60,7 @@ public class RiskAuditLogAspect {
         }
     }
 
-    private void fillBasicInfo(RiskAuditLog log, RiskAuditLog annotation,
+    private void fillBasicInfo(com.petshop.entity.RiskAuditLog log, com.petshop.annotation.RiskAuditLog annotation,
                                ProceedingJoinPoint joinPoint, Method method) throws Exception {
         log.setContentType(annotation.contentType());
         log.setAction(annotation.action());

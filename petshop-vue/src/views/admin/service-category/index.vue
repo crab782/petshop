@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, Grid, List, Upload, Download, Filter } from '@element-plus/icons-vue'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Edit, Trash2, Grid3X3, List, Upload, Download, Filter } from 'lucide-vue-next'
 
 interface ServiceCategory {
   id: number

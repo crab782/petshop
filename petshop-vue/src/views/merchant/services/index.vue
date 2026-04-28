@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElTable, ElTableColumn, ElImage, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption, ElInputNumber, ElTag } from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
+import { Plus, Edit, Trash2, Search, Refresh } from 'lucide-vue-next'
 import { getMerchantServices, deleteService, batchUpdateServiceStatus, batchOnShelfServices, batchOffShelfServices, type MerchantService } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'

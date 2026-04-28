@@ -66,7 +66,7 @@ public class ShopQualificationController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新店铺资质", description = "修改店铺资质信息")
-    public ApiResponse<ShopQualification> update(
+    public ApiResponse<String> update(
             @Parameter(description = "店铺资质信息") @RequestBody ShopQualification shopQualification) {
         return shopQualificationService.updateShopQualification(shopQualification);
     }

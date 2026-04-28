@@ -17,7 +17,7 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     @Override
     public List<MemberPointsLog> findByUserMemberId(Integer userMemberId) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
+                .eq(MemberPointsLog::getUserId, userMemberId)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .list();
     }
@@ -25,7 +25,7 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     @Override
     public List<MemberPointsLog> findByType(String type) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getType, type)
+                .eq(MemberPointsLog::getPointsType, type)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .list();
     }
@@ -33,7 +33,7 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     @Override
     public Page<MemberPointsLog> findByUserMemberIdPage(Integer userMemberId, int page, int size) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
+                .eq(MemberPointsLog::getUserId, userMemberId)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .page(new Page<>(page, size));
     }
@@ -42,10 +42,10 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     public Page<MemberPointsLog> findLogsPage(Integer userMemberId, String type, int page, int size) {
         LambdaQueryWrapper<MemberPointsLog> wrapper = new LambdaQueryWrapper<>();
         if (userMemberId != null) {
-            wrapper.eq(MemberPointsLog::getUserMemberId, userMemberId);
+            wrapper.eq(MemberPointsLog::getUserId, userMemberId);
         }
         if (type != null && !type.isEmpty()) {
-            wrapper.eq(MemberPointsLog::getType, type);
+            wrapper.eq(MemberPointsLog::getPointsType, type);
         }
         wrapper.orderByDesc(MemberPointsLog::getCreatedAt);
         return page(new Page<>(page, size), wrapper);
@@ -55,11 +55,11 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     @Transactional(rollbackFor = Exception.class)
     public boolean logPointsChange(Integer userMemberId, Integer points, String type, String reason, Integer relatedId) {
         MemberPointsLog log = new MemberPointsLog();
-        log.setUserMemberId(userMemberId);
+        log.setUserId(userMemberId.longValue());
         log.setPoints(points);
-        log.setType(type);
-        log.setReason(reason);
-        log.setRelatedId(relatedId);
+        log.setPointsType(type);
+        log.setRemark(reason);
+        log.setSourceId(relatedId != null ? relatedId.longValue() : null);
         log.setCreatedAt(LocalDateTime.now());
         return save(log);
     }
@@ -93,8 +93,8 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     @Override
     public int sumPointsByType(Integer userMemberId, String type) {
         List<MemberPointsLog> logs = lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
-                .eq(MemberPointsLog::getType, type)
+                .eq(MemberPointsLog::getUserId, userMemberId)
+                .eq(MemberPointsLog::getPointsType, type)
                 .list();
         return logs.stream()
                 .mapToInt(MemberPointsLog::getPoints)

@@ -1,7 +1,7 @@
 package com.petshop.controller.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.controller.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.dto.risk.SensitiveWordDTO;
 import com.petshop.dto.risk.SensitiveWordRequest;
 import com.petshop.entity.risk.RiskSensitiveWord;

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElTableV2, ElAutoResizer } from 'element-plus'
 import type { Column } from 'element-plus'
-import { TrendCharts, DataAnalysis, Warning } from '@element-plus/icons-vue'
+import { TrendingUp, BarChart3, AlertTriangle } from 'lucide-vue-next'
 
 // 加载状态
 const loading = ref(false)

@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
   Upload,
-  Delete,
-  Document,
+  Trash2,
+  FileText,
   Plus,
   Bold,
   Italic,
   Underline,
   List,
-  OrderedList,
+  ListOrdered,
   Link as LinkIcon,
   Image as ImageIcon,
   Table
-} from '@element-plus/icons-vue'
+} from 'lucide-vue-next'
 import { getDocumentDetail, saveDocument, uploadAttachment } from '@/api/admin/oa/document'
 
 interface Attachment {

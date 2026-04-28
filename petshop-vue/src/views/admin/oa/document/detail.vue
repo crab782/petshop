@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
-  Document,
+  FileText,
   User,
-  OfficeBuilding,
+  Building2,
   Clock,
-  View,
+  Eye,
   Download,
-  Print,
+  Printer,
   Edit,
-  RefreshLeft
-} from '@element-plus/icons-vue'
+  RotateCcw
+} from 'lucide-vue-next'
 import { getDocumentDetail, getReadRecords, withdrawDocument } from '@/api/admin/oa/document'
 
 interface DocumentDetail {

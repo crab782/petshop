@@ -213,7 +213,7 @@ public class UserApiController {
                         .body(ApiResponse.error(400, (String) validationResult.get("message")));
             }
             
-            Appointment appointment = appointmentMapper.selectById((Integer) validationResult.get("appointmentId"));
+            Appointment appointment = appointmentMapper.selectById(Long.valueOf(validationResult.get("appointmentId").toString()));
 
             CreateAppointmentResultDTO result = CreateAppointmentResultDTO.builder()
                     .appointmentId(appointment.getId())

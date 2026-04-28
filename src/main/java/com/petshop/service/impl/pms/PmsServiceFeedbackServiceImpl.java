@@ -50,7 +50,7 @@ public class PmsServiceFeedbackServiceImpl implements PmsServiceFeedbackService 
     public PmsServiceFeedback getById(Integer id, Integer merchantId) {
         PmsServiceFeedback feedback = feedbackMapper.selectById(id);
         if (feedback == null || !feedback.getMerchantId().equals(merchantId)) {
-            throw new ResourceNotFoundException("反馈不存在");
+            throw new NotFoundException("反馈不存在");
         }
         return feedback;
     }

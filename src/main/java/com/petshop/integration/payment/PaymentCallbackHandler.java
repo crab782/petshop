@@ -66,19 +66,19 @@ public class PaymentCallbackHandler {
     }
 
     private boolean checkIdempotent(String transactionId) {
-        String key = IDEMPOTENT_KEY_PREFIX + transactionId;
+        String key = CALLBACK_IDEMPOTENT_KEY_PREFIX + transactionId;
         Boolean absent = redisTemplate.opsForValue()
                 .setIfAbsent(key, "processing", IDEMPOTENT_EXPIRE_HOURS, TimeUnit.HOURS);
         return Boolean.TRUE.equals(absent);
     }
 
     private void markAsProcessed(String transactionId) {
-        String key = IDEMPOTENT_KEY_PREFIX + transactionId;
+        String key = CALLBACK_IDEMPOTENT_KEY_PREFIX + transactionId;
         redisTemplate.opsForValue().set(key, "processed", IDEMPOTENT_EXPIRE_HOURS, TimeUnit.HOURS);
     }
 
     private void removeIdempotentKey(String transactionId) {
-        String key = IDEMPOTENT_KEY_PREFIX + transactionId;
+        String key = CALLBACK_IDEMPOTENT_KEY_PREFIX + transactionId;
         redisTemplate.delete(key);
     }
 }

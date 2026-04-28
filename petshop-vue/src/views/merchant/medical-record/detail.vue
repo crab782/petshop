@@ -10,7 +10,7 @@ import {
   type Prescription,
   type Examination
 } from '@/api/medical'
-import { Edit, Back, Printer, Download } from '@element-plus/icons-vue'
+import { Edit, ArrowLeft, Printer, Download } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()

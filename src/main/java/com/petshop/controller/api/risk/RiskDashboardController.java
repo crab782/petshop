@@ -35,9 +35,9 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控首页统计概览", description = "获取风控首页的核心统计数据概览")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<Map<String, Object>> getOverview(
             @Parameter(description = "统计维度（天/周/月）", example = "day") @RequestParam(defaultValue = "day") String dimension) {
@@ -58,8 +58,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风险趋势分析", description = "获取风险事件的趋势分析数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getRiskTrend(
             @Parameter(description = "开始时间", required = true) @RequestParam String startTime,
@@ -83,8 +83,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风险分布统计", description = "获取风险事件的分布统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getRiskDistribution(
             @Parameter(description = "统计维度（类型/等级/来源）", example = "type") @RequestParam(defaultValue = "type") String dimension,
@@ -107,8 +107,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取待处理风险列表", description = "获取待处理的风险事件列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<List<Map<String, Object>>> getPendingRiskList(
             @Parameter(description = "数量限制", example = "10") @RequestParam(defaultValue = "10") Integer limit,
@@ -130,8 +130,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取交易风控统计", description = "获取交易风控相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getTransactionStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -153,8 +153,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取内容风控统计", description = "获取内容风控相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getContentStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -176,8 +176,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取资质风控统计", description = "获取资质风控相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getQualificationStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -199,8 +199,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据风控统计", description = "获取数据风控相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getDataStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -222,8 +222,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取安全风控统计", description = "获取安全风控相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getSecurityStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -245,8 +245,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警统计", description = "获取预警相关的详细统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getWarningStats(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -268,8 +268,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风险等级分布", description = "获取不同风险等级的事件分布")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getLevelDistribution(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -291,8 +291,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取处理时效统计", description = "获取风险事件处理时效统计")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getHandleEfficiency(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -314,8 +314,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取 Top 风险来源统计", description = "获取风险来源排名统计")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<List<Map<String, Object>>> getTopSources(
             @Parameter(description = "数量限制", example = "10") @RequestParam(defaultValue = "10") Integer limit,
@@ -338,8 +338,8 @@ public class RiskDashboardController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取实时风险动态", description = "获取最近的风险事件动态")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<List<Map<String, Object>>> getRealtimeActivities(
             @Parameter(description = "数量限制", example = "20") @RequestParam(defaultValue = "20") Integer limit) {

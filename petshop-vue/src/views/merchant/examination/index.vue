@@ -19,7 +19,7 @@ import {
   ElUpload,
   ElUploadFile
 } from 'element-plus'
-import { Plus, Search, Refresh, View, Upload as UploadIcon, Download } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Eye, Upload as UploadIcon, Download } from 'lucide-vue-next'
 import {
   getMerchantExaminations,
   updateExaminationStatus,

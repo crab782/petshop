@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search } from 'lucide-vue-next'
 import { getAnnouncements, getAnnouncementById } from '@/api/announcement'
 
 
@@ -61,7 +61,7 @@ const fetchAnnouncements = async () => {
     // 使用真实API
     const res = await getAnnouncements()
     // request.ts拦截器已解包，res直接是数据数组
-    announcementList.value = (res || []).map(item => ({
+    announcementList.value = (res || []).map((item: any) => ({
       ...item,
       summary: item.content ? item.content.substring(0, 100) + (item.content.length > 100 ? '...' : '') : '',
       category: item.category || 'other'
@@ -93,13 +93,13 @@ const saveReadStatus = () => {
 
 const handleViewDetail = async (row: Announcement) => {
   try {
-    const detailRes = await getAnnouncementById(row.id)
+    const detailRes = await getAnnouncementById(row.id) as any
     const detail = detailRes.data || detailRes
     currentAnnouncement.id = detail.id
     currentAnnouncement.title = detail.title
     currentAnnouncement.content = detail.content
     currentAnnouncement.publishTime = detail.publishTime
-    currentAnnouncement.category = detail.category
+    currentAnnouncement.category = detail.category || 'other'
 
     readAnnouncements.value.add(row.id)
     saveReadStatus()

@@ -111,7 +111,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, CircleCheckFilled } from '@element-plus/icons-vue'
+import { ArrowLeft, CircleCheck } from 'lucide-vue-next'
 import {
   getAssessmentById,
   getCreditLevelColor,

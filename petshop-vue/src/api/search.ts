@@ -1,5 +1,5 @@
 import request from './request'
-import { Service, Product, MerchantInfo } from './user'
+import type { Service, Product, MerchantInfo } from './user'
 
 export interface SearchSuggestions {
   services: Service[]

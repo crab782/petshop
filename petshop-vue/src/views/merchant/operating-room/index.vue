@@ -25,7 +25,7 @@ import {
   ElBadge,
   ElAlert
 } from 'element-plus'
-import { Refresh, Plus, View, Calendar, Grid } from '@element-plus/icons-vue'
+import { Refresh, Plus, Eye, Calendar, Grid3X3 } from 'lucide-vue-next'
 import {
   getMerchantOperatingRoomSchedules,
   updateOperatingRoomScheduleStatus,

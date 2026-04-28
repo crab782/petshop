@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { WarningFilled, Van, Shop } from '@element-plus/icons-vue'
+import { AlertTriangle, Truck, Store } from 'lucide-vue-next'
 
-// 定义 props 类型
 const props = defineProps({
   productType: {
     type: String as () => 'live_pet' | 'pet_supplies',
@@ -15,121 +14,100 @@ const props = defineProps({
   }
 })
 
-// 定义 emits
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-// 计算配送方式选项
 const deliveryOptions = computed(() => {
   if (props.productType === 'live_pet') {
     return [
-      { value: 'pet_specific_logistics', label: '专用物流配送', icon: Van },
-      { value: 'pickup', label: '线下自提', icon: Shop }
+      { value: 'pet_specific_logistics', label: '专用物流配送', icon: Truck },
+      { value: 'pickup', label: '线下自提', icon: Store }
     ]
   }
   return [
-    { value: 'logistics', label: '标准快递配送', icon: Van },
-    { value: 'pickup', label: '线下自提', icon: Shop }
+    { value: 'logistics', label: '标准快递配送', icon: Truck },
+    { value: 'pickup', label: '线下自提', icon: Store }
   ]
 })
 
-// 计算是否显示警告提示
 const showWarning = computed(() => {
   return props.productType === 'live_pet'
 })
 
-// 处理选择变化
 const handleChange = (value: string) => {
   emit('update:modelValue', value)
+}
+
+const isSelected = (value: string) => {
+  return props.modelValue === value
 }
 </script>
 
 <template>
-  <div class="delivery-method-selector">
-    <!-- 警告提示 -->
-    <el-alert
+  <div class="w-full">
+    <div
       v-if="showWarning"
-      title="活体宠物仅支持专用物流配送或线下自提"
-      type="warning"
-      :closable="false"
-      show-icon
-      class="warning-notice"
+      class="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"
     >
-      <template #default>
-        <p class="notice-content">为保障宠物健康和安全，活体宠物不支持普通快递配送</p>
-      </template>
-    </el-alert>
+      <AlertTriangle class="h-5 w-5 flex-shrink-0 text-amber-600" />
+      <div>
+        <p class="text-sm font-medium text-amber-800">
+          活体宠物仅支持专用物流配送或线下自提
+        </p>
+        <p class="mt-1 text-xs text-amber-700">
+          为保障宠物健康和安全，活体宠物不支持普通快递配送
+        </p>
+      </div>
+    </div>
 
-    <!-- 配送方式选择 -->
-    <div class="delivery-options">
-      <el-radio-group :model-value="modelValue" @update:model-value="handleChange">
-        <el-radio
-          v-for="option in deliveryOptions"
-          :key="option.value"
+    <div class="flex flex-col gap-3">
+      <label
+        v-for="option in deliveryOptions"
+        :key="option.value"
+        class="relative flex cursor-pointer items-center rounded-lg border-2 p-4 transition-all duration-200"
+        :class="[
+          isSelected(option.value)
+            ? 'border-primary bg-primary/5'
+            : 'border-border hover:border-primary/50 hover:bg-muted/50'
+        ]"
+      >
+        <input
+          type="radio"
           :value="option.value"
-          border
-          class="delivery-option"
+          :checked="isSelected(option.value)"
+          class="sr-only"
+          @change="handleChange(option.value)"
+        />
+        <div
+          class="mr-3 flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all"
+          :class="[
+            isSelected(option.value)
+              ? 'border-primary bg-primary'
+              : 'border-muted-foreground'
+          ]"
         >
-          <component :is="option.icon" class="option-icon" />
-          <span class="option-label">{{ option.label }}</span>
-        </el-radio>
-      </el-radio-group>
+          <div
+            v-if="isSelected(option.value)"
+            class="h-2 w-2 rounded-full bg-white"
+          />
+        </div>
+        <component
+          :is="option.icon"
+          class="mr-3 h-5 w-5"
+          :class="[
+            isSelected(option.value) ? 'text-primary' : 'text-muted-foreground'
+          ]"
+        />
+        <span
+          class="text-sm font-medium"
+          :class="[
+            isSelected(option.value) ? 'text-primary' : 'text-foreground'
+          ]"
+        >
+          {{ option.label }}
+        </span>
+      </label>
     </div>
   </div>
 </template>
-
-<style scoped>
-.delivery-method-selector {
-  width: 100%;
-}
-
-.warning-notice {
-  margin-bottom: 16px;
-}
-
-.notice-content {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #666;
-}
-
-.delivery-options {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.delivery-option {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  margin-bottom: 8px;
-  transition: all 0.3s ease;
-}
-
-.delivery-option:hover {
-  background-color: #f5f7fa;
-}
-
-.option-icon {
-  width: 18px;
-  height: 18px;
-  margin-right: 8px;
-  color: #409eff;
-}
-
-.option-label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-:deep(.el-radio__input.is-checked + .el-radio__label) {
-  color: #409eff;
-}
-
-:deep(.el-radio.is-bordered.is-checked) {
-  border-color: #409eff;
-  background-color: #ecf5ff;
-}
-</style>

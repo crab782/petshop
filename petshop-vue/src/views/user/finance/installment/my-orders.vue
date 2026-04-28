@@ -76,7 +76,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getMyOrders, cancelOrder, type InstallmentOrder } from '@/api/finance/installment'
 
 const router = useRouter()

@@ -2,18 +2,27 @@
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 import { useUserStore } from '@/stores/user'
 import { useOfflineStore } from '@/stores/offline'
+import { useMessageStore } from '@/stores/message'
 
 onLaunch(() => {
   console.log('App Launch')
   const userStore = useUserStore()
-  userStore.initToken()
-  
   const offlineStore = useOfflineStore()
+  const messageStore = useMessageStore()
+  
   offlineStore.checkNetwork()
+  offlineStore.loadQueue()
+  
+  if (userStore.isLoggedIn) {
+    messageStore.fetchUnreadCount()
+  }
 })
 
 onShow(() => {
   console.log('App Show')
+  const offlineStore = useOfflineStore()
+  offlineStore.checkNetwork()
+  offlineStore.syncQueue()
 })
 
 onHide(() => {

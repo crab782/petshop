@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getUserHealthPackages, type HealthPackage } from '@/api/medical'
-import { ShoppingCart, Check, Clock, Coin, Document } from '@element-plus/icons-vue'
+import { ShoppingCart, Check, Clock, Coins, FileText } from 'lucide-vue-next'
 
 interface PurchasedPackage {
   id: number

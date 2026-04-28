@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Search, View } from '@element-plus/icons-vue'
+import { Search, Eye } from 'lucide-vue-next'
 
 interface ApprovalRecord {
   id: number

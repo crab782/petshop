@@ -168,7 +168,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getLoanDetail,
   getRepaymentPlan,

@@ -92,6 +92,9 @@ public class Appointment implements Serializable {
     @TableField("transaction_id")
     private String transactionId;
 
+    @TableField("escrow_status")
+    private String escrowStatus;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

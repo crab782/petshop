@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getUserInsurances, type Insurance } from '@/api/medical'
-import { FirstAidKit, Document, Phone, CircleCheck, Money, QuestionFilled } from '@element-plus/icons-vue'
+import { Stethoscope, FileText, Phone, CircleCheck, Coins, HelpCircle } from 'lucide-vue-next'
 
 interface UserInsurance {
   id: number

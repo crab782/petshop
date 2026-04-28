@@ -38,9 +38,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取资质审核列表", description = "获取待审核、已审核的资质列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<MerchantQualification>> getAuditList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -67,9 +67,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取资质详情", description = "根据 ID 获取资质详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<MerchantQualification> getDetail(
             @Parameter(description = "资质 ID", required = true) @PathVariable Long id) {
@@ -93,9 +93,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "审核资质", description = "对商家资质进行审核，包括通过、拒绝等操作")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> auditQualification(
             @Parameter(description = "审核请求", required = true) @Valid @RequestBody QualificationAuditRequest request) {
@@ -116,8 +116,8 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取资质到期提醒列表", description = "获取即将到期的资质列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<MerchantQualification>> getExpiringList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -140,8 +140,8 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取已过期资质列表", description = "获取已过期的资质列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<MerchantQualification>> getExpiredList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -164,8 +164,8 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取虚假资质列表", description = "获取被标记为虚假的资质列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<MerchantQualification>> getFakeList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -190,9 +190,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "标记虚假资质", description = "将资质标记为虚假资质")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> markFakeQualification(
             @Parameter(description = "资质 ID", required = true) @RequestParam Long id,
@@ -215,9 +215,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "取消虚假资质标记", description = "取消资质的虚假标记")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> cancelFakeQualification(
             @Parameter(description = "资质 ID", required = true) @RequestParam Long id,
@@ -239,8 +239,8 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取资质统计", description = "获取资质相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -262,9 +262,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量审核资质", description = "批量审核多个资质")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchAuditQualification(
             @Parameter(description = "资质 ID 列表", required = true) @RequestBody List<Long> ids,
@@ -287,9 +287,9 @@ public class RiskQualificationController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "发送到期提醒通知", description = "向商家发送资质到期提醒通知")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> sendExpireNotice(
             @Parameter(description = "资质 ID", required = true) @RequestParam Long id) {

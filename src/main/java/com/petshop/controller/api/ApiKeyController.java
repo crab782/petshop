@@ -1,0 +1,106 @@
+package com.petshop.controller.api;
+
+import com.petshop.dto.ApiKeyCreateRequest;
+import com.petshop.dto.ApiKeyDTO;
+import com.petshop.dto.ApiKeyPermissionUpdateRequest;
+import com.petshop.dto.ApiResponse;
+import com.petshop.service.ApiKeyService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/v1/api-keys")
+public class ApiKeyController {
+
+    @Autowired
+    private ApiKeyService apiKeyService;
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<ApiKeyDTO>> createApiKey(@RequestBody ApiKeyCreateRequest request) {
+        try {
+            ApiKeyDTO dto = apiKeyService.createApiKey(request);
+            return ResponseEntity.ok(ApiResponse.success("创建API密钥成功", dto));
+        } catch (Exception e) {
+            log.error("创建API密钥失败", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "创建失败：" + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ApiKeyDTO>> getApiKeyById(@PathVariable Long id) {
+        ApiKeyDTO dto = apiKeyService.getApiKeyById(id);
+        if (dto == null) {
+            return ResponseEntity.status(404)
+                    .body(ApiResponse.error(404, "API密钥不存在"));
+        }
+        return ResponseEntity.ok(ApiResponse.success(dto));
+    }
+
+    @GetMapping("/application/{applicationId}")
+    public ResponseEntity<ApiResponse<List<ApiKeyDTO>>> getApiKeysByApplicationId(@PathVariable Long applicationId) {
+        List<ApiKeyDTO> keys = apiKeyService.getApiKeysByApplicationId(applicationId);
+        return ResponseEntity.ok(ApiResponse.success(keys));
+    }
+
+    @PutMapping("/{id}/permissions")
+    public ResponseEntity<ApiResponse<ApiKeyDTO>> updateApiKeyPermissions(
+            @PathVariable Long id,
+            @RequestBody ApiKeyPermissionUpdateRequest request) {
+        try {
+            ApiKeyDTO dto = apiKeyService.updateApiKeyPermissions(id, request);
+            return ResponseEntity.ok(ApiResponse.success("更新权限成功", dto));
+        } catch (Exception e) {
+            log.error("更新API密钥权限失败", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "更新失败：" + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/rotate")
+    public ResponseEntity<ApiResponse<ApiKeyDTO>> rotateApiKey(@PathVariable Long id) {
+        try {
+            ApiKeyDTO dto = apiKeyService.rotateApiKey(id);
+            return ResponseEntity.ok(ApiResponse.success("密钥轮换成功", dto));
+        } catch (Exception e) {
+            log.error("轮换API密钥失败", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "轮换失败：" + e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Boolean>> revokeApiKey(@PathVariable Long id) {
+        try {
+            boolean result = apiKeyService.revokeApiKey(id);
+            if (result) {
+                return ResponseEntity.ok(ApiResponse.success("撤销密钥成功", true));
+            } else {
+                return ResponseEntity.status(404)
+                        .body(ApiResponse.error(404, "API密钥不存在"));
+            }
+        } catch (Exception e) {
+            log.error("撤销API密钥失败", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "撤销失败：" + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/validate")
+    public ResponseEntity<ApiResponse<Boolean>> validateApiKey(
+            @RequestParam String accessKey,
+            @RequestParam String secretKey) {
+        boolean valid = apiKeyService.validateApiKey(accessKey, secretKey);
+        if (valid) {
+            return ResponseEntity.ok(ApiResponse.success("密钥验证通过", true));
+        } else {
+            return ResponseEntity.status(401)
+                    .body(ApiResponse.error(401, "密钥验证失败"));
+        }
+    }
+}

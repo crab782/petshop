@@ -193,8 +193,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, User, CircleCheck, Star } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, User, CircleCheck, Star } from 'lucide-vue-next'
 import {
   getTechnicianList,
   deleteTechnician
@@ -264,7 +264,7 @@ const fetchData = async () => {
     stats.total = tableData.value.length
     stats.active = tableData.value.filter(t => t.workStatus === 'active').length
     const avgRating = tableData.value.reduce((sum, t) => sum + (t.avgRating || 0), 0)
-    stats.avgRating = stats.total > 0 ? (avgRating / stats.total).toFixed(1) : 0
+    stats.avgRating = stats.total > 0 ? Number((avgRating / stats.total).toFixed(1)) : 0
   } catch (error) {
     ElMessage.error('获取技师列表失败')
   } finally {

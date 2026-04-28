@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, h } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   User,
-  Money,
+  Coins,
   ShoppingCart,
-  Shop,
-  TrendCharts,
-  DataAnalysis,
-  Warning,
+  Store,
+  TrendingUp,
+  BarChart3,
+  AlertTriangle,
   Clock
-} from '@element-plus/icons-vue'
+} from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import {

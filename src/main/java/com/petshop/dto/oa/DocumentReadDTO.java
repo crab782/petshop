@@ -8,40 +8,34 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-/**
- * 公文阅读 DTO
- */
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "公文阅读 DTO")
+@Builder
+@Schema(description = "公文阅读记录DTO")
 public class DocumentReadDTO {
 
-    @Schema(description = "主键 ID")
-    private Integer id;
+    @Schema(description = "记录ID")
+    private Long id;
 
-    @Schema(description = "公文 ID")
-    private Integer documentId;
+    @Schema(description = "公文ID")
+    private Long documentId;
 
-    @Schema(description = "阅读人 ID")
-    private Integer readerId;
+    @Schema(description = "用户ID")
+    private Long userId;
 
-    @Schema(description = "阅读人姓名")
-    private String readerName;
-
-    @Schema(description = "阅读人部门")
-    private String department;
+    @Schema(description = "用户名")
+    private String username;
 
     @Schema(description = "是否已确认")
-    private Boolean isConfirmed;
+    private Boolean confirmed;
 
     @Schema(description = "确认时间")
-    private LocalDateTime confirmedAt;
+    private LocalDateTime confirmTime;
 
     @Schema(description = "阅读时间")
-    private LocalDateTime readAt;
+    private LocalDateTime readTime;
 
-    @Schema(description = "创建时间")
-    private LocalDateTime createdAt;
+    @Schema(description = "备注")
+    private String remark;
 }

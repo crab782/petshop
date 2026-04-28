@@ -3,6 +3,8 @@ package com.petshop.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.OaDocumentDTO;
 import com.petshop.dto.OaDocumentRequest;
+import com.petshop.dto.oa.DocumentReadDTO;
+import com.petshop.dto.oa.DocumentStatsDTO;
 import com.petshop.entity.OaDocument;
 
 import java.util.List;

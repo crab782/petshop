@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { ElCard, ElButton, ElTable, ElTableColumn, ElMessage, ElRow, ElCol, ElTag, ElEmpty, ElSkeleton } from 'element-plus'
-import { Money, TrendCharts, PieChart, Document, ShoppingCart, Clock, ArrowUp, ArrowDown, Plus } from '@element-plus/icons-vue'
+import { Coins, TrendingUp, PieChart, FileText, ShoppingCart, Clock, ArrowUp, ArrowDown, Plus } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 interface FinanceOverview {

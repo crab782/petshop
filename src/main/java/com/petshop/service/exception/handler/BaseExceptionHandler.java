@@ -84,7 +84,7 @@ public abstract class BaseExceptionHandler implements ExceptionHandlerService {
                 result.setNotifiedUser(true);
             }
             
-            log.info("异常处理完成：{}, 结果：{}", exceptionRecord.getExceptionNo(), result.isSuccess());
+            log.info("异常处理完成：{}, 结果：{}", exceptionRecord.getExceptionNo(), result.getSuccess());
             
             return result;
             

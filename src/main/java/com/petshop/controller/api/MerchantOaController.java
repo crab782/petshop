@@ -6,6 +6,7 @@ import com.petshop.service.OaApprovalService;
 import com.petshop.service.OaDocumentService;
 import com.petshop.service.OaMeetingService;
 import com.petshop.service.OaMaterialService;
+import com.petshop.entity.OaReminder;
 import com.petshop.service.OaReminderService;
 import com.petshop.service.OaTaskService;
 import com.petshop.util.OaReminderTestUtil;

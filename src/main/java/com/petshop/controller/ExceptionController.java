@@ -87,7 +87,7 @@ public class ExceptionController {
     @PostMapping("/{id}/assign")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "分配异常")
-    public ApiResponse<Void> assign(
+    public ApiResponse<String> assign(
             @Parameter(description = "异常 ID") @PathVariable Long id,
             @Parameter(description = "处理人 ID") @RequestParam Long handlerId,
             @Parameter(description = "处理人姓名") @RequestParam String handlerName,
@@ -128,7 +128,7 @@ public class ExceptionController {
     @PostMapping("/{id}/close")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "关闭异常")
-    public ApiResponse<Void> close(
+    public ApiResponse<String> close(
             @Parameter(description = "异常 ID") @PathVariable Long id,
             @Parameter(description = "关闭说明") @RequestParam String remark,
             @Parameter(description = "处理人 ID") @RequestParam Long handlerId

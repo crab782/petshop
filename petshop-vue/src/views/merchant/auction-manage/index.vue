@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, Edit, Delete, Clock, Money } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Edit, Trash2, Clock, Coins } from 'lucide-vue-next'
 
 interface AuctionItem {
   id: number

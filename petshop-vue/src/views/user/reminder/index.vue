@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
 import { getUserReminders, createReminder, updateReminder, deleteReminder, getUserPets, type Reminder, type Pet } from '@/api/medical'
-import { Bell, Clock, Calendar, Edit, Delete, Check, Plus } from '@element-plus/icons-vue'
+import { Bell, Clock, Calendar, Edit, Trash2, Check, Plus } from 'lucide-vue-next'
 
 const loading = ref(false)
 const reminders = ref<Reminder[]>([])
@@ -63,11 +62,12 @@ const filteredReminders = computed(() => {
   let filtered = allReminders.value
 
   if (searchKeyword.value) {
-    filtered = filtered.filter(reminder =>
-      reminder.title?.includes(searchKeyword.value) ||
-      reminder.content?.includes(searchKeyword.value) ||
-      reminder.petName?.includes(searchKeyword.value)
-    )
+    filtered = filtered.filter(reminder => {
+      const r = reminder as any
+      return (r.title || r.reminderTitle || '')?.includes(searchKeyword.value) ||
+        (r.content || r.reminderContent || '')?.includes(searchKeyword.value) ||
+        (reminder.petName || '')?.includes(searchKeyword.value)
+    })
   }
 
   if (selectedPetId.value) {
@@ -93,8 +93,9 @@ const fetchReminders = async () => {
   try {
     const res = await getUserReminders()
     // request.ts拦截器已解包，res直接是数据数组
-    allReminders.value = res || []
-    reminders.value = res || []
+    const data = res as any
+    allReminders.value = data?.data || data || []
+    reminders.value = data?.data || data || []
   } catch {
     ElMessage.error('获取提醒列表失败')
   } finally {
@@ -136,15 +137,16 @@ const handleEdit = (row: Reminder) => {
   isEdit.value = true
   dialogTitle.value = '编辑提醒'
   currentReminderId.value = row.id
+  const rowAny = row as any
   reminderForm.value = {
     petId: row.petId,
-    reminderType: row.reminderType,
-    title: row.title,
-    content: row.content || '',
-    reminderDate: row.reminderDate,
+    reminderType: rowAny.reminderType as any,
+    title: rowAny.title || row.reminderTitle || '',
+    content: rowAny.content || row.reminderContent || '',
+    reminderDate: rowAny.reminderDate || '',
     reminderTime: row.reminderTime,
-    isRecurring: row.isRecurring,
-    recurringPattern: row.recurringPattern
+    isRecurring: rowAny.isRecurring || false,
+    recurringPattern: rowAny.recurringPattern || row.repeatType
   }
   dialogVisible.value = true
 }

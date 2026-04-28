@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.crm.CrmReputationIncentive;
 
 import java.util.List;
+import java.util.Map;
 
 public interface CrmReputationIncentiveService {
 

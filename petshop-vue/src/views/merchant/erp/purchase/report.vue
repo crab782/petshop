@@ -4,7 +4,7 @@ import {
   ElCard, ElRow, ElCol, ElButton, ElSelect, ElOption, ElDatePicker, ElTable, ElTableColumn,
   ElStatistic, ElRadio, ElRadioGroup, ElMessage, ElEmpty
 } from 'element-plus'
-import { Download, TrendCharts, PieChart, LineChart, BarChart } from '@element-plus/icons-vue'
+import { Download, TrendingUp, PieChart, LineChart, BarChart } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { useAsync } from '@/composables/useAsync'

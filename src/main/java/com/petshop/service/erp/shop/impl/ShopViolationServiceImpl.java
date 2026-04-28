@@ -33,7 +33,7 @@ public class ShopViolationServiceImpl extends ServiceImpl<ShopViolationMapper, S
             wrapper.eq(ShopViolation::getShopId, shopId);
         }
         if (status != null) {
-            wrapper.eq(ShopViolation::getStatus, status);
+            wrapper.eq(ShopViolation::getPenaltyStatus, status);
         }
         wrapper.orderByDesc(ShopViolation::getCreatedAt);
         
@@ -72,11 +72,10 @@ public class ShopViolationServiceImpl extends ServiceImpl<ShopViolationMapper, S
             return ApiResponse.error("店铺违规记录不存在");
         }
         
-        shopViolation.setStatus(status);
-        shopViolation.setPenalty(penalty);
-        shopViolation.setRemark(remark);
-        shopViolation.setHandlerId(shopViolation.getHandlerId());
-        shopViolation.setHandleTime(LocalDateTime.now());
+        shopViolation.setPenaltyStatus(status);
+        shopViolation.setPenaltyReason(penalty);
+        shopViolation.setPenaltyBy(shopViolation.getPenaltyBy());
+        shopViolation.setPenaltyTime(LocalDateTime.now());
         shopViolation.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(shopViolation);
@@ -91,9 +90,9 @@ public class ShopViolationServiceImpl extends ServiceImpl<ShopViolationMapper, S
             return ApiResponse.error("店铺违规记录不存在");
         }
         
-        shopViolation.setStatus(3);
-        shopViolation.setCancelReason(reason);
-        shopViolation.setCancelTime(LocalDateTime.now());
+        shopViolation.setPenaltyStatus(3);
+        shopViolation.setAppealContent(reason);
+        shopViolation.setAppealTime(LocalDateTime.now());
         shopViolation.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(shopViolation);
@@ -121,7 +120,7 @@ public class ShopViolationServiceImpl extends ServiceImpl<ShopViolationMapper, S
     @Override
     public ApiResponse<List<ShopViolation>> getPendingViolations() {
         LambdaQueryWrapper<ShopViolation> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ShopViolation::getStatus, 0)
+        wrapper.eq(ShopViolation::getPenaltyStatus, 0)
                 .orderByAsc(ShopViolation::getCreatedAt);
         List<ShopViolation> list = this.list(wrapper);
         return ApiResponse.success(list);

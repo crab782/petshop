@@ -20,7 +20,7 @@ import {
   ElDatePicker,
   ElInputNumber
 } from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh, Check, Close, View } from '@element-plus/icons-vue'
+import { Plus, Edit, Trash2, Search, Refresh, Check, X, Eye } from 'lucide-vue-next'
 import {
   getMerchantPrescriptions,
   updatePrescriptionStatus,

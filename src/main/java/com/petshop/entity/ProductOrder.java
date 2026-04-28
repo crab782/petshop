@@ -89,6 +89,9 @@ public class ProductOrder implements Serializable {
     @TableField("verification_status")
     private String verificationStatus;
 
+    @TableField("escrow_status")
+    private String escrowStatus;
+
     @TableField("prescription_url")
     private String prescriptionUrl;
 

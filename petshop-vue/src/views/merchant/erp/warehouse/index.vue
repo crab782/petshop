@@ -113,7 +113,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { OfficeBuilding, Grid, Location, ColdDrink } from '@element-plus/icons-vue'
+import { Building2, Grid3X3, MapPin, Snowflake } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 

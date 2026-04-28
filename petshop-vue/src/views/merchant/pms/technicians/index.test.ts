@@ -304,7 +304,8 @@ describe('Technicians', () => {
     const searchButton = wrapper.find('button:contains("搜索")')
     await searchButton.trigger('click')
 
-    expect(wrapper.vm.searchForm.name).toBe('张')
+    const vm = wrapper.vm as any
+    expect(vm.searchForm.name).toBe('张')
   })
 
   it('handles search by type', async () => {
@@ -443,7 +444,7 @@ describe('Technicians', () => {
     getTechnicianListMock.mockResolvedValue({ data: mockTechnicians, total: 4 } as any)
 
     const confirmMock = vi.mocked(ElMessageBox.confirm)
-    confirmMock.mockResolvedValue(true)
+    confirmMock.mockResolvedValue({} as any)
 
     const wrapper = mount(Technicians)
     await flushPromises()
@@ -464,7 +465,7 @@ describe('Technicians', () => {
     } as any)
 
     const confirmMock = vi.mocked(ElMessageBox.confirm)
-    confirmMock.mockResolvedValue(true)
+    confirmMock.mockResolvedValue({} as any)
 
     const wrapper = mount(Technicians)
     await flushPromises()
@@ -485,7 +486,7 @@ describe('Technicians', () => {
     deleteMock.mockResolvedValue({} as any)
 
     const confirmMock = vi.mocked(ElMessageBox.confirm)
-    confirmMock.mockResolvedValue(true)
+    confirmMock.mockResolvedValue({} as any)
 
     const wrapper = mount(Technicians)
     await flushPromises()
@@ -507,7 +508,7 @@ describe('Technicians', () => {
     deleteMock.mockResolvedValue({} as any)
 
     const confirmMock = vi.mocked(ElMessageBox.confirm)
-    confirmMock.mockResolvedValue(true)
+    confirmMock.mockResolvedValue({} as any)
 
     const wrapper = mount(Technicians)
     await flushPromises()
@@ -602,7 +603,8 @@ describe('Technicians', () => {
 
   it('displays loading state', () => {
     const wrapper = mount(Technicians)
-    expect(wrapper.vm.loading).toBe(false)
+    const vm = wrapper.vm as any
+    expect(vm.loading).toBe(false)
   })
 
   it('has correct initial stats', () => {

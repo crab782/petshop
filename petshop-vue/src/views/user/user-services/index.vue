@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Calendar, Star } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { Search, Calendar, Star } from 'lucide-vue-next'
+import { toast } from 'sonner'
 import { getUserPurchasedServices, type UserPurchasedService } from '@/api/user'
 
 const router = useRouter()
@@ -35,15 +35,14 @@ const loadServices = async () => {
       pageSize: pageSize.value
     })
 
-    const data = response.data || response
-    if (data) {
-      myServices.value = data.data || data || []
-      total.value = data.total || 0
-      filteredServices.value = data.data || data || []
+    if (response) {
+      myServices.value = response.data || []
+      total.value = response.total || 0
+      filteredServices.value = response.data || []
     }
   } catch (error) {
     console.error('加载服务列表失败:', error)
-    ElMessage.error('加载服务列表失败')
+    toast.error('加载服务列表失败')
   } finally {
     loading.value = false
   }

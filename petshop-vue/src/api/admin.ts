@@ -142,6 +142,20 @@ export const updateMerchantStatus = (id: number, status: string) => {
   return request.put<Merchant>(`/api/admin/merchants/${id}/status`, { status })
 }
 
+export interface MerchantDetail extends Merchant {
+  description?: string
+  businessLicense?: string
+  legalPerson?: string
+  idCard?: string
+  bankAccount?: string
+  bankName?: string
+  auditStatus?: string
+  auditReason?: string
+  services?: AdminService[]
+  products?: Product[]
+  orders?: RecentOrder[]
+}
+
 export const getMerchantDetailById = (id: number) => {
   return request.get<MerchantDetail>(`/api/admin/merchants/${id}`)
 }

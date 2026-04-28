@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import {

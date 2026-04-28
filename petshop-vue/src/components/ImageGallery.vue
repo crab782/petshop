@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Picture } from '@element-plus/icons-vue'
+import { Image } from 'lucide-vue-next'
 
 // 定义 props 类型
 defineProps({

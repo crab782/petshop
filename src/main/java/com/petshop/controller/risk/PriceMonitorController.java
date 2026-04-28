@@ -213,7 +213,7 @@ public class PriceMonitorController {
     public ApiResponse<Map<String, Boolean>> checkTooLowPrice(
             @Parameter(description = "当前价格", required = true) @RequestParam BigDecimal price,
             @Parameter(description = "基准价格", required = true) @RequestParam BigDecimal baselinePrice,
-            @Parameter(description = "阈值（百分比）", defaultValue = "50") @RequestParam(defaultValue = "50") BigDecimal threshold) {
+            @Parameter(description = "阈值（百分比）", example = "50") @RequestParam(defaultValue = "50") BigDecimal threshold) {
         
         boolean isTooLow = priceMonitorService.isTooLowPrice(price, baselinePrice, threshold);
         Map<String, Boolean> result = Map.of("isTooLow", isTooLow);
@@ -229,7 +229,7 @@ public class PriceMonitorController {
     public ApiResponse<Map<String, Boolean>> checkTooHighPrice(
             @Parameter(description = "当前价格", required = true) @RequestParam BigDecimal price,
             @Parameter(description = "基准价格", required = true) @RequestParam BigDecimal baselinePrice,
-            @Parameter(description = "阈值（百分比）", defaultValue = "200") @RequestParam(defaultValue = "200") BigDecimal threshold) {
+            @Parameter(description = "阈值（百分比）", example = "200") @RequestParam(defaultValue = "200") BigDecimal threshold) {
         
         boolean isTooHigh = priceMonitorService.isTooHighPrice(price, baselinePrice, threshold);
         Map<String, Boolean> result = Map.of("isTooHigh", isTooHigh);
@@ -288,7 +288,7 @@ public class PriceMonitorController {
     @GetMapping("/stats/merchant")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<Map<String, Object>>> countByMerchant(
-            @Parameter(description = "天数", defaultValue = "7") @RequestParam(defaultValue = "7") Integer days) {
+            @Parameter(description = "天数", example = "7") @RequestParam(defaultValue = "7") Integer days) {
         return ApiResponse.success(priceMonitorService.countByMerchant(days));
     }
 
@@ -299,7 +299,7 @@ public class PriceMonitorController {
     @GetMapping("/top-deviation")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<List<PriceMonitorDTO>> getTopDeviationRecords(
-            @Parameter(description = "限制数量", defaultValue = "20") @RequestParam(defaultValue = "20") Integer limit) {
+            @Parameter(description = "限制数量", example = "20") @RequestParam(defaultValue = "20") Integer limit) {
         List<RiskPriceMonitor> monitors = priceMonitorService.getTopDeviationRecords(limit);
         List<PriceMonitorDTO> dtos = monitors.stream()
                 .map(this::convertToDTO)

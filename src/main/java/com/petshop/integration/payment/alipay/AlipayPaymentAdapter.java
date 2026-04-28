@@ -8,7 +8,16 @@ import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.request.*;
 import com.alipay.api.response.*;
 import com.petshop.exception.PaymentException;
-import com.petshop.integration.payment.*;
+import com.petshop.integration.payment.RefundRequest;
+import com.petshop.integration.payment.RefundResult;
+import com.petshop.integration.payment.PaymentCallback;
+import com.petshop.integration.payment.PaymentAdapter;
+import com.petshop.integration.payment.PaymentConfig;
+import com.petshop.integration.payment.PaymentMethod;
+import com.petshop.integration.payment.PaymentRequest;
+import com.petshop.integration.payment.PaymentResult;
+import com.petshop.integration.payment.PaymentStatus;
+import com.petshop.integration.payment.PaymentType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

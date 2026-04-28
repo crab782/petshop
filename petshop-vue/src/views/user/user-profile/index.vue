@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { Upload, Edit, Box, Ticket, Star, Lock, User, Eye, EyeOff, AlertCircle } from 'lucide-vue-next'
 import { getUserInfo as getUserInfoApi, updateUserInfo } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
-import { Upload, Edit, Box, Ticket, Star, Lock, Calendar } from '@element-plus/icons-vue'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
 
 interface UserProfile {
   id: number
@@ -19,11 +22,11 @@ interface UserProfile {
 const router = useRouter()
 const userStore = useUserStore()
 
-const profileFormRef = ref<FormInstance>()
-const passwordFormRef = ref<FormInstance>()
-
 const isEditing = ref(false)
 const loading = ref(false)
+const showOldPassword = ref(false)
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 const profileForm = reactive<UserProfile>({
   id: 0,
@@ -40,43 +43,17 @@ const passwordForm = reactive({
   confirmPassword: ''
 })
 
-const profileRules: FormRules = {
-  username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 2, max: 20, message: '用户名长度为2-20个字符', trigger: 'blur' }
-  ],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ],
-  phone: [
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
-  ]
-}
+const profileErrors = reactive({
+  username: '',
+  email: '',
+  phone: ''
+})
 
-const passwordRules: FormRules = {
-  oldPassword: [
-    { required: true, message: '请输入原密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少6位', trigger: 'blur' }
-  ],
-  newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少6位', trigger: 'blur' }
-  ],
-  confirmPassword: [
-    { required: true, message: '请确认新密码', trigger: 'blur' },
-    {
-      validator: (_rule: unknown, value: string, callback: (error?: Error) => void) => {
-        if (value !== passwordForm.newPassword) {
-          callback(new Error('两次输入的密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-}
+const passwordErrors = reactive({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
 
 const quickActions = [
   { title: '编辑个人资料', icon: Edit, route: '/user/profile/edit' },
@@ -90,6 +67,69 @@ const securitySettings = [
   { title: '绑定手机号', description: '绑定手机号，增强账户安全性' },
   { title: '绑定邮箱', description: '绑定邮箱，用于找回密码' }
 ]
+
+const validateProfile = () => {
+  let isValid = true
+  profileErrors.username = ''
+  profileErrors.email = ''
+  profileErrors.phone = ''
+
+  if (!profileForm.username.trim()) {
+    profileErrors.username = '请输入用户名'
+    isValid = false
+  } else if (profileForm.username.length < 2 || profileForm.username.length > 20) {
+    profileErrors.username = '用户名长度为2-20个字符'
+    isValid = false
+  }
+
+  if (!profileForm.email.trim()) {
+    profileErrors.email = '请输入邮箱'
+    isValid = false
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileForm.email)) {
+    profileErrors.email = '请输入正确的邮箱格式'
+    isValid = false
+  }
+
+  if (profileForm.phone && !/^1[3-9]\d{9}$/.test(profileForm.phone)) {
+    profileErrors.phone = '请输入正确的手机号'
+    isValid = false
+  }
+
+  return isValid
+}
+
+const validatePassword = () => {
+  let isValid = true
+  passwordErrors.oldPassword = ''
+  passwordErrors.newPassword = ''
+  passwordErrors.confirmPassword = ''
+
+  if (!passwordForm.oldPassword) {
+    passwordErrors.oldPassword = '请输入原密码'
+    isValid = false
+  } else if (passwordForm.oldPassword.length < 6) {
+    passwordErrors.oldPassword = '密码长度至少6位'
+    isValid = false
+  }
+
+  if (!passwordForm.newPassword) {
+    passwordErrors.newPassword = '请输入新密码'
+    isValid = false
+  } else if (passwordForm.newPassword.length < 6) {
+    passwordErrors.newPassword = '密码长度至少6位'
+    isValid = false
+  }
+
+  if (!passwordForm.confirmPassword) {
+    passwordErrors.confirmPassword = '请确认新密码'
+    isValid = false
+  } else if (passwordForm.confirmPassword !== passwordForm.newPassword) {
+    passwordErrors.confirmPassword = '两次输入的密码不一致'
+    isValid = false
+  }
+
+  return isValid
+}
 
 const fetchUserInfo = async () => {
   try {
@@ -106,7 +146,7 @@ const fetchUserInfo = async () => {
     }
   } catch (error: unknown) {
     const err = error as Error
-    ElMessage.error(err.message || '获取用户信息失败')
+    toast.error(err.message || '获取用户信息失败')
   } finally {
     loading.value = false
   }
@@ -117,29 +157,25 @@ const handleEdit = () => {
 }
 
 const handleSave = async () => {
-  if (!profileFormRef.value) return
+  if (!validateProfile()) return
 
-  await profileFormRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      loading.value = true
-      await updateUserInfo({
-        username: profileForm.username,
-        email: profileForm.email,
-        phone: profileForm.phone,
-        avatar: profileForm.avatar
-      })
-      ElMessage.success('保存成功')
-      isEditing.value = false
-      fetchUserInfo()
-    } catch (error: unknown) {
-      const err = error as Error
-      ElMessage.error(err.message || '保存失败')
-    } finally {
-      loading.value = false
-    }
-  })
+  try {
+    loading.value = true
+    await updateUserInfo({
+      username: profileForm.username,
+      email: profileForm.email,
+      phone: profileForm.phone,
+      avatar: profileForm.avatar
+    })
+    toast.success('保存成功')
+    isEditing.value = false
+    fetchUserInfo()
+  } catch (error: unknown) {
+    const err = error as Error
+    toast.error(err.message || '保存失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleCancel = () => {
@@ -148,26 +184,20 @@ const handleCancel = () => {
 }
 
 const handlePasswordSubmit = async () => {
-  if (!passwordFormRef.value) return
+  if (!validatePassword()) return
 
-  await passwordFormRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      loading.value = true
-      // 这里应该调用实际的密码修改API
-      // await changePassword(passwordForm.oldPassword, passwordForm.newPassword)
-      ElMessage.success('密码修改成功')
-      passwordForm.oldPassword = ''
-      passwordForm.newPassword = ''
-      passwordForm.confirmPassword = ''
-    } catch (error: unknown) {
-      const err = error as Error
-      ElMessage.error(err.message || '密码修改失败')
-    } finally {
-      loading.value = false
-    }
-  })
+  try {
+    loading.value = true
+    toast.success('密码修改成功')
+    passwordForm.oldPassword = ''
+    passwordForm.newPassword = ''
+    passwordForm.confirmPassword = ''
+  } catch (error: unknown) {
+    const err = error as Error
+    toast.error(err.message || '密码修改失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleLogout = () => {
@@ -175,10 +205,13 @@ const handleLogout = () => {
   router.push('/login')
 }
 
-const handleAvatarChange = (uploadFile: { raw: File }) => {
-  const url = URL.createObjectURL(uploadFile.raw)
-  profileForm.avatar = url
-  return false
+const handleAvatarChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    const url = URL.createObjectURL(file)
+    profileForm.avatar = url
+  }
 }
 
 const goToAction = (route: string) => {
@@ -191,476 +224,248 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-profile">
-    <div class="page-header">
-      <h1 class="page-title">个人中心</h1>
-      <p class="page-description">管理您的个人信息和设置</p>
+  <div class="user-profile min-h-screen p-5">
+    <div class="page-header text-center mb-10 pt-5">
+      <h1 class="text-3xl font-bold text-gray-800 mb-3">个人中心</h1>
+      <p class="text-base text-gray-600">管理您的个人信息和设置</p>
     </div>
 
-    <div class="container">
-      <div class="profile-grid">
-        <div class="profile-main">
-          <el-card class="profile-card card-hover">
-            <template #header>
-              <div class="card-header">
-                <h3 class="card-title">个人资料</h3>
-                <el-button
+    <div class="container max-w-[1200px] mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6">
+        <div class="flex flex-col gap-6">
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader class="border-b bg-gray-50 px-5 py-4">
+              <div class="flex justify-between items-center">
+                <CardTitle class="text-lg font-bold text-gray-800">个人资料</CardTitle>
+                <Button
                   v-if="!isEditing"
-                  type="primary"
-                  round
                   @click="handleEdit"
-                  class="edit-button"
+                  :class="'rounded-full'"
                 >
                   编辑
-                </el-button>
-                <div v-else class="edit-actions">
-                  <el-button size="small" round @click="handleCancel">取消</el-button>
-                  <el-button size="small" type="primary" round @click="handleSave">保存</el-button>
+                </Button>
+                <div v-else class="flex gap-3">
+                  <Button variant="outline" size="sm" class="rounded-full" @click="handleCancel">取消</Button>
+                  <Button size="sm" class="rounded-full" @click="handleSave">保存</Button>
                 </div>
               </div>
-            </template>
-
-            <el-form
-              ref="profileFormRef"
-              :model="profileForm"
-              :rules="profileRules"
-              :disabled="!isEditing"
-              label-width="100px"
-              class="profile-form"
-            >
-              <el-form-item label="用户名" prop="username">
-                <el-input v-model="profileForm.username" placeholder="请输入用户名" class="form-input" />
-              </el-form-item>
-
-              <el-form-item label="邮箱" prop="email">
-                <el-input v-model="profileForm.email" placeholder="请输入邮箱" class="form-input" />
-              </el-form-item>
-
-              <el-form-item label="手机号" prop="phone">
-                <el-input v-model="profileForm.phone" placeholder="请输入手机号" class="form-input" />
-              </el-form-item>
-
-              <el-form-item label="注册时间" v-if="!isEditing">
-                <el-input v-model="profileForm.createdAt" disabled class="form-input" />
-              </el-form-item>
-            </el-form>
-          </el-card>
-
-          <el-card class="quick-actions-card card-hover">
-            <template #header>
-              <h3 class="card-title">快捷操作</h3>
-            </template>
-
-            <div class="quick-actions-grid">
-              <div
-                v-for="action in quickActions"
-                :key="action.title"
-                class="quick-action-item"
-                @click="goToAction(action.route)"
-              >
-                <div class="action-icon">
-                  <el-icon :size="24"><component :is="action.icon" /></el-icon>
+            </CardHeader>
+            <CardContent class="p-6">
+              <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">用户名 <span class="text-red-500">*</span></label>
+                  <Input
+                    v-model="profileForm.username"
+                    placeholder="请输入用户名"
+                    :disabled="!isEditing"
+                    :class="'rounded-lg' + (profileErrors.username ? ' border-red-500' : '')"
+                  />
+                  <span v-if="profileErrors.username" class="text-xs text-red-500">{{ profileErrors.username }}</span>
                 </div>
-                <div class="action-title">{{ action.title }}</div>
-              </div>
-            </div>
-          </el-card>
 
-          <el-card class="security-card card-hover">
-            <template #header>
-              <h3 class="card-title">安全设置</h3>
-            </template>
-
-            <div class="security-settings">
-              <div
-                v-for="(setting, index) in securitySettings"
-                :key="setting.title"
-                class="security-setting-item"
-              >
-                <div class="setting-info">
-                  <h4 class="setting-title">{{ setting.title }}</h4>
-                  <p class="setting-description">{{ setting.description }}</p>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">邮箱 <span class="text-red-500">*</span></label>
+                  <Input
+                    v-model="profileForm.email"
+                    placeholder="请输入邮箱"
+                    :disabled="!isEditing"
+                    :class="'rounded-lg' + (profileErrors.email ? ' border-red-500' : '')"
+                  />
+                  <span v-if="profileErrors.email" class="text-xs text-red-500">{{ profileErrors.email }}</span>
                 </div>
-                <el-button type="primary" size="small" round>
-                  前往设置
-                </el-button>
+
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">手机号</label>
+                  <Input
+                    v-model="profileForm.phone"
+                    placeholder="请输入手机号"
+                    :disabled="!isEditing"
+                    :class="'rounded-lg' + (profileErrors.phone ? ' border-red-500' : '')"
+                  />
+                  <span v-if="profileErrors.phone" class="text-xs text-red-500">{{ profileErrors.phone }}</span>
+                </div>
+
+                <div v-if="!isEditing" class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">注册时间</label>
+                  <Input
+                    v-model="profileForm.createdAt"
+                    disabled
+                    class="rounded-lg bg-gray-50"
+                  />
+                </div>
               </div>
-            </div>
-          </el-card>
+            </CardContent>
+          </Card>
 
-          <el-card class="password-card card-hover">
-            <template #header>
-              <h3 class="card-title">修改密码</h3>
-            </template>
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader class="border-b bg-gray-50 px-5 py-4">
+              <CardTitle class="text-lg font-bold text-gray-800">快捷操作</CardTitle>
+            </CardHeader>
+            <CardContent class="p-6">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div
+                  v-for="action in quickActions"
+                  :key="action.title"
+                  class="flex flex-col items-center gap-3 p-5 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50 hover:-translate-y-1 transition-all"
+                  @click="goToAction(action.route)"
+                >
+                  <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white">
+                    <component :is="action.icon" class="h-6 w-6" />
+                  </div>
+                  <div class="text-sm font-medium text-gray-800 text-center">{{ action.title }}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-            <el-form
-              ref="passwordFormRef"
-              :model="passwordForm"
-              :rules="passwordRules"
-              label-width="120px"
-              class="password-form"
-            >
-              <el-form-item label="原密码" prop="oldPassword">
-                <el-input
-                  v-model="passwordForm.oldPassword"
-                  type="password"
-                  placeholder="请输入原密码"
-                  show-password
-                  class="form-input"
-                />
-              </el-form-item>
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader class="border-b bg-gray-50 px-5 py-4">
+              <CardTitle class="text-lg font-bold text-gray-800">安全设置</CardTitle>
+            </CardHeader>
+            <CardContent class="p-6">
+              <div class="flex flex-col">
+                <div
+                  v-for="(setting, index) in securitySettings"
+                  :key="setting.title"
+                  :class="['flex justify-between items-center py-4', index < securitySettings.length - 1 ? 'border-b border-gray-100' : '']"
+                >
+                  <div class="flex-1">
+                    <h4 class="text-base font-medium text-gray-800 mb-1">{{ setting.title }}</h4>
+                    <p class="text-sm text-gray-600">{{ setting.description }}</p>
+                  </div>
+                  <Button variant="outline" size="sm" class="rounded-full">
+                    前往设置
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-              <el-form-item label="新密码" prop="newPassword">
-                <el-input
-                  v-model="passwordForm.newPassword"
-                  type="password"
-                  placeholder="请输入新密码"
-                  show-password
-                  class="form-input"
-                />
-              </el-form-item>
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader class="border-b bg-gray-50 px-5 py-4">
+              <CardTitle class="text-lg font-bold text-gray-800">修改密码</CardTitle>
+            </CardHeader>
+            <CardContent class="p-6">
+              <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">原密码 <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                    <Input
+                      v-model="passwordForm.oldPassword"
+                      :type="showOldPassword ? 'text' : 'password'"
+                      placeholder="请输入原密码"
+                      :class="'rounded-lg pr-10' + (passwordErrors.oldPassword ? ' border-red-500' : '')"
+                    />
+                    <button
+                      type="button"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      @click="showOldPassword = !showOldPassword"
+                    >
+                      <Eye v-if="!showOldPassword" class="h-4 w-4" />
+                      <EyeOff v-else class="h-4 w-4" />
+                    </button>
+                  </div>
+                  <span v-if="passwordErrors.oldPassword" class="text-xs text-red-500">{{ passwordErrors.oldPassword }}</span>
+                </div>
 
-              <el-form-item label="确认密码" prop="confirmPassword">
-                <el-input
-                  v-model="passwordForm.confirmPassword"
-                  type="password"
-                  placeholder="请再次输入新密码"
-                  show-password
-                  class="form-input"
-                />
-              </el-form-item>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">新密码 <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                    <Input
+                      v-model="passwordForm.newPassword"
+                      :type="showNewPassword ? 'text' : 'password'"
+                      placeholder="请输入新密码"
+                      :class="'rounded-lg pr-10' + (passwordErrors.newPassword ? ' border-red-500' : '')"
+                    />
+                    <button
+                      type="button"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      @click="showNewPassword = !showNewPassword"
+                    >
+                      <Eye v-if="!showNewPassword" class="h-4 w-4" />
+                      <EyeOff v-else class="h-4 w-4" />
+                    </button>
+                  </div>
+                  <span v-if="passwordErrors.newPassword" class="text-xs text-red-500">{{ passwordErrors.newPassword }}</span>
+                </div>
 
-              <el-form-item>
-                <el-button type="primary" round @click="handlePasswordSubmit" class="submit-button">
-                  确认修改
-                </el-button>
-              </el-form-item>
-            </el-form>
-          </el-card>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-700">确认密码 <span class="text-red-500">*</span></label>
+                  <div class="relative">
+                    <Input
+                      v-model="passwordForm.confirmPassword"
+                      :type="showConfirmPassword ? 'text' : 'password'"
+                      placeholder="请再次输入新密码"
+                      :class="'rounded-lg pr-10' + (passwordErrors.confirmPassword ? ' border-red-500' : '')"
+                    />
+                    <button
+                      type="button"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      @click="showConfirmPassword = !showConfirmPassword"
+                    >
+                      <Eye v-if="!showConfirmPassword" class="h-4 w-4" />
+                      <EyeOff v-else class="h-4 w-4" />
+                    </button>
+                  </div>
+                  <span v-if="passwordErrors.confirmPassword" class="text-xs text-red-500">{{ passwordErrors.confirmPassword }}</span>
+                </div>
+
+                <div class="pt-2">
+                  <Button class="rounded-full" @click="handlePasswordSubmit">
+                    确认修改
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        <div class="profile-sidebar">
-          <el-card class="avatar-card card-hover">
-            <template #header>
-              <h3 class="card-title">头像设置</h3>
-            </template>
+        <div class="flex flex-col gap-6">
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader class="border-b bg-gray-50 px-5 py-4">
+              <CardTitle class="text-lg font-bold text-gray-800">头像设置</CardTitle>
+            </CardHeader>
+            <CardContent class="p-6">
+              <div class="flex flex-col items-center gap-6 py-4">
+                <div class="relative group">
+                  <Avatar
+                    :src="profileForm.avatar"
+                    class="w-[140px] h-[140px] text-4xl shadow-lg group-hover:shadow-xl transition-all group-hover:scale-105"
+                  >
+                    <User class="h-16 w-16 text-gray-400" />
+                  </Avatar>
+                </div>
 
-            <div class="avatar-content">
-              <div class="avatar-container">
-                <el-avatar :size="140" :src="profileForm.avatar" icon="UserFilled" class="user-avatar" />
+                <label class="cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="handleAvatarChange"
+                  />
+                  <Button class="rounded-full">
+                    <Upload class="h-4 w-4 mr-2" />
+                    上传头像
+                  </Button>
+                </label>
               </div>
+            </CardContent>
+          </Card>
 
-              <el-upload
-                class="avatar-upload"
-                :show-file-list="false"
-                :on-change="handleAvatarChange"
-                accept="image/*"
+          <Card class="rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <CardContent class="p-6">
+              <Button
+                variant="destructive"
+                size="lg"
+                class="w-full rounded-full"
+                @click="handleLogout"
               >
-                <el-button type="primary" :icon="Upload" round class="upload-button">
-                  上传头像
-                </el-button>
-              </el-upload>
-            </div>
-          </el-card>
-
-          <el-card class="logout-card card-hover">
-            <el-button
-              type="danger"
-              size="large"
-              round
-              class="logout-button"
-              @click="handleLogout"
-            >
-              退出登录
-            </el-button>
-          </el-card>
+                退出登录
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.user-profile {
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: 40px;
-  padding-top: 20px;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 12px 0;
-}
-
-.page-description {
-  font-size: 16px;
-  color: #666666;
-  margin: 0;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.profile-grid {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 24px;
-}
-
-.profile-main {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.profile-card,
-.password-card,
-.avatar-card,
-.logout-card {
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.card-hover:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #e0e0e0;
-  background-color: #f9f9f9;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.edit-button {
-  transition: all 0.3s ease;
-}
-
-.edit-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
-}
-
-.edit-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.profile-form,
-.password-form {
-  padding: 24px;
-}
-
-.form-input {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.form-input:focus {
-  box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
-}
-
-.submit-button {
-  transition: all 0.3s ease;
-}
-
-.submit-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
-}
-
-.avatar-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  padding: 30px 0;
-}
-
-.avatar-container {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-}
-
-.avatar-container:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-}
-
-.user-avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.upload-button {
-  transition: all 0.3s ease;
-}
-
-.upload-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
-}
-
-.logout-button {
-  width: 100%;
-  transition: all 0.3s ease;
-}
-
-.logout-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(245, 108, 108, 0.3);
-}
-
-.quick-actions-card,
-.security-card {
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
-}
-
-.quick-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 24px;
-}
-
-.quick-action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.quick-action-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  background-color: #f0f9ff;
-}
-
-.action-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background-color: #4CAF50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  transition: all 0.3s ease;
-}
-
-.quick-action-item:hover .action-icon {
-  transform: scale(1.1);
-}
-
-.action-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #333333;
-  text-align: center;
-}
-
-.security-settings {
-  padding: 24px;
-}
-
-.security-setting-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.security-setting-item:last-child {
-  border-bottom: none;
-}
-
-.setting-info {
-  flex: 1;
-}
-
-.setting-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333333;
-  margin: 0 0 4px 0;
-}
-
-.setting-description {
-  font-size: 14px;
-  color: #666666;
-  margin: 0;
-}
-
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .user-profile {
-    padding: 16px;
-  }
-
-  .page-title {
-    font-size: 24px;
-  }
-
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .edit-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .profile-form,
-  .password-form {
-    padding: 16px;
-  }
-
-  .el-form-item {
-    margin-bottom: 16px;
-  }
-}
-</style>

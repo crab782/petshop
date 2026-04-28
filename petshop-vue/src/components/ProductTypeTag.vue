@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Pet, Box } from '@element-plus/icons-vue'
+import { PawPrint, Package } from 'lucide-vue-next'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { cn } from '@/lib/utils'
 
-// 定义 props 类型
 const props = defineProps({
   type: {
     type: String as () => 'live_pet' | 'pet_supplies',
@@ -11,50 +12,27 @@ const props = defineProps({
   }
 })
 
-// 计算标签类型
-const tagType = computed(() => {
-  return props.type === 'live_pet' ? 'warning' : 'success'
-})
-
-// 计算标签文本
-const tagText = computed(() => {
-  return props.type === 'live_pet' ? '活体宠物' : '宠物周边'
-})
-
-// 计算图标组件
-const iconComponent = computed(() => {
-  return props.type === 'live_pet' ? Pet : Box
+const tagConfig = computed(() => {
+  if (props.type === 'live_pet') {
+    return {
+      text: '活体宠物',
+      icon: PawPrint,
+      class: 'bg-amber-500 text-white hover:bg-amber-600 border-transparent'
+    }
+  }
+  return {
+    text: '宠物周边',
+    icon: Package,
+    class: 'bg-emerald-500 text-white hover:bg-emerald-600 border-transparent'
+  }
 })
 </script>
 
 <template>
-  <el-tag
-    :type="tagType"
-    effect="dark"
-    round
-    size="small"
-    class="product-type-tag"
+  <Badge
+    :class="cn('inline-flex items-center gap-1 px-3 py-1 font-medium', tagConfig.class)"
   >
-    <component :is="iconComponent" class="tag-icon" />
-    <span class="tag-text">{{ tagText }}</span>
-  </el-tag>
+    <component :is="tagConfig.icon" class="w-3.5 h-3.5" />
+    <span class="text-xs">{{ tagConfig.text }}</span>
+  </Badge>
 </template>
-
-<style scoped>
-.product-type-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  font-weight: 500;
-}
-
-.tag-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.tag-text {
-  font-size: 12px;
-}
-</style>

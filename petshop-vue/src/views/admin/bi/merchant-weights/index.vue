@@ -286,9 +286,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh } from 'element-plus/es/components'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, Refresh } from 'lucide-vue-next'
 
 interface MerchantWeight {
   id: number

@@ -115,7 +115,7 @@ public class CrmCustomerServiceSatisfactionController {
     public ApiResponse<List<Map<String, Object>>> getSatisfactionTrends(
             @Parameter(description = "开始日期", required = true) @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期", required = true) @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate,
-            @Parameter(description = "分组方式：day-按日，week-按周，month-按月", defaultValue = "day") 
+            @Parameter(description = "分组方式：day-按日，week-按周，month-按月", example = "day") 
             @RequestParam(defaultValue = "day") String groupBy) {
         
         if (!isAdminAuthenticated()) {

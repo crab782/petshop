@@ -153,7 +153,8 @@ describe('ServiceItems', () => {
     const searchInput = wrapper.find('input[placeholder*="服务名称"]')
     await searchInput.setValue('洗澡')
     
-    expect(searchInput.element.value).toBe('洗澡')
+    const inputElement = searchInput.element as HTMLInputElement
+    expect(inputElement.value).toBe('洗澡')
   })
 
   it('filters services by keyword', async () => {
@@ -525,7 +526,8 @@ describe('ServiceItems', () => {
 
   it('displays loading state', () => {
     const wrapper = mount(ServiceItems)
-    expect(wrapper.vm.loading).toBe(false)
+    const vm = wrapper.vm as any
+    expect(vm.loading).toBe(false)
   })
 
   it('has correct initial form data', () => {

@@ -21,10 +21,9 @@ import {
   ElEmpty,
   ElDivider
 } from 'element-plus'
-import { Plus, Delete, Refresh } from '@element-plus/icons-vue'
+import { Plus, Trash2, Refresh } from 'lucide-vue-next'
 import { scheduleApi, type Schedule, type TimeSlot, type CreateTimeSlotData } from '@/api/schedule'
 import { getMerchantServices, type MerchantService } from '@/api/merchant'
-import type { FormInstance, FormRules } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()

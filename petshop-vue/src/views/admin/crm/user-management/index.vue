@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Check, Close, View, Edit, Delete, Plus, Download } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Check, X, Eye, Edit, Trash2, Plus, Download } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import {
   getUsers,

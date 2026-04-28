@@ -99,7 +99,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { getMyClaims, type InsuranceClaim } from '@/api/insurance'
 
 const loading = ref(false)

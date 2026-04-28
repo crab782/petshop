@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@/api/request'
 
 export interface GeocodingResult {
   success: boolean
@@ -80,32 +80,28 @@ export interface PlaceSearchRequest {
 }
 
 export const geocoding = async (address: string): Promise<GeocodingResult> => {
-  const response = await request.get('/api/map/geocoding', {
+  return request.get<GeocodingResult>('/api/map/geocoding', {
     params: { address }
   })
-  return response.data
 }
 
 export const reverseGeocoding = async (
   longitude: number,
   latitude: number
 ): Promise<ReverseGeocodingResult> => {
-  const response = await request.get('/api/map/reverse-geocoding', {
+  return request.get<ReverseGeocodingResult>('/api/map/reverse-geocoding', {
     params: { longitude, latitude }
   })
-  return response.data
 }
 
-export const planRoute = async (request: RouteRequest): Promise<RouteResult> => {
-  const response = await request.post('/api/map/route', request)
-  return response.data
+export const planRoute = async (routeRequest: RouteRequest): Promise<RouteResult> => {
+  return request.post<RouteResult>('/api/map/route', routeRequest)
 }
 
-export const searchPlaces = async (request: PlaceSearchRequest): Promise<PlaceResult[]> => {
-  const response = await request.get('/api/map/places', {
-    params: request
+export const searchPlaces = async (placeRequest: PlaceSearchRequest): Promise<PlaceResult[]> => {
+  return request.get<PlaceResult[]>('/api/map/places', {
+    params: placeRequest
   })
-  return response.data
 }
 
 export const getNavigationUrl = async (
@@ -115,7 +111,7 @@ export const getNavigationUrl = async (
   destLat: number,
   mode: string = 'driving'
 ): Promise<string> => {
-  const response = await request.get('/api/map/navigation-url', {
+  return request.get<string>('/api/map/navigation-url', {
     params: {
       originLng,
       originLat,
@@ -124,12 +120,10 @@ export const getNavigationUrl = async (
       mode
     }
   })
-  return response.data
 }
 
 export const getProviderStatus = async (): Promise<Record<string, any>> => {
-  const response = await request.get('/api/map/provider-status')
-  return response.data
+  return request.get<Record<string, any>>('/api/map/provider-status')
 }
 
 export const clearMapCache = async (): Promise<void> => {

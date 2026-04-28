@@ -428,7 +428,7 @@ export const uploadNewVersion = (materialId: number, data: FormData) => {
  * @param materialId 资料 ID
  * @param versionId 版本 ID
  */
-export const restoreVersion = (materialId: number, versionId: number) => {
+export const restoreMaterialVersion = (materialId: number, versionId: number) => {
   return request.post(`/api/admin/oa/materials/${materialId}/versions/${versionId}/restore`)
 }
 

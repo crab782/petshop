@@ -1,4 +1,4 @@
-﻿package com.petshop.service.impl.monitor;
+package com.petshop.service.impl.monitor;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

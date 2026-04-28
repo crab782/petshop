@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   ArrowLeft,
   Download,
   Star,
   Edit,
-  Delete,
+  Trash2,
   Clock,
   User,
   Folder,
-  View,
-  Document,
-  Picture,
-  VideoCamera,
-  Headset
-} from '@element-plus/icons-vue'
+  Eye,
+  FileText,
+  Image,
+  Video,
+  Headphones
+} from 'lucide-vue-next'
 import {
   getMaterialDetail,
   getDownloadRecords,

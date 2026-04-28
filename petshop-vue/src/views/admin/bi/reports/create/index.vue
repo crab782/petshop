@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   Save,
-  Document,
-  ChartLine,
-  Setting,
+  FileText,
+  TrendingUp,
+  Settings,
   Filter,
   Table,
-  Picture,
+  Image,
   Download,
   ArrowLeft,
   Plus,
-  Delete,
-} from '@element-plus/icons-vue'
+  Trash2,
+} from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import type { Report, ReportTemplate, ReportSection, ChartConfig } from '@/api/bi/reports'

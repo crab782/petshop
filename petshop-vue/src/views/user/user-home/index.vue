@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Location, Calendar, Goods, ArrowRight, StarFilled, Message, List, Loading, ShoppingCart, InfoFilled } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { MapPin, Calendar, Package, ArrowRight, Star, MessageSquare, List, Loader2, ShoppingCart, Info } from 'lucide-vue-next'
 import { getHomeStats, getRecentActivities, getRecommendedServices, getMerchantList, getProducts, type HomeStats, type Activity, type Service, type MerchantListItem, type Product } from '@/api/user'
 import RecommendProductsDialog from '../components/RecommendProductsDialog.vue'
 
@@ -87,7 +87,7 @@ const loadHomeData = async () => {
   }
 
   try {
-    const productResult = await getProducts({ page: 1, pageSize: 4 })
+    const productResult = await getProducts({ page: 1, pageSize: 4 }) as any
     if (productResult && Array.isArray(productResult)) {
       recommendProducts.value = productResult.slice(0, 4)
     } else if (productResult && Array.isArray(productResult.data)) {

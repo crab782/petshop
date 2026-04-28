@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { VideoPlay, VideoPause } from '@element-plus/icons-vue'
+import { Play, Pause } from 'lucide-vue-next'
 
 // 定义 props 类型
 const props = defineProps({

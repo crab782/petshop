@@ -1,19 +1,41 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElButton, ElTable, ElTableColumn, ElImage, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption, ElInputNumber, ElTag, ElEmpty, ElCascader, ElCheckboxGroup, ElCheckbox } from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Edit, Trash2, Search, Refresh, AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ImageOff } from 'lucide-vue-next'
 import { getMerchantProductsPaged, deleteProduct, updateProductStatus, batchUpdateProductStatus, batchDeleteProducts, type Product, type ProductQuery, getCategories } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
 
 const router = useRouter()
 
 const STORAGE_WARNING_THRESHOLD = 10
 
 const products = ref<Product[]>([])
-const selectedRows = ref<Product[]>([])
+const selectedRows = ref<number[]>([])
 const categoryOptions = ref<any[]>([])
 
 const { loading, error, execute } = useAsync(getMerchantProductsPaged)
@@ -36,13 +58,16 @@ const queryParams = ref<ProductQuery>({
   type: 'all'
 })
 
-const categoryCascaderProps = {
-  value: 'id',
-  label: 'name',
-  children: 'children',
-  checkStrictly: false,
-  emitPath: false
-}
+const confirmDialogVisible = ref(false)
+const confirmDialogConfig = ref<{
+  title: string
+  message: string
+  type: 'info' | 'warning' | 'success' | 'error'
+  onConfirm: () => Promise<void>
+} | null>(null)
+
+const imagePreviewVisible = ref(false)
+const previewImageUrl = ref('')
 
 const tradeModeOptions = [
   { label: '全部', value: 'all' },
@@ -54,7 +79,6 @@ const tradeModeOptions = [
 
 const loadCategories = async () => {
   const res = await getCategories()
-  // request.ts拦截器已解包，res直接是数据数组
   categoryOptions.value = res || []
 }
 
@@ -78,7 +102,7 @@ const fetchProducts = async () => {
   }
 
   if (error.value) {
-    ElMessage.error('获取商品列表失败')
+    toast.error('获取商品列表失败')
   }
 }
 
@@ -117,34 +141,53 @@ const handleSizeChange = (size: number) => {
   fetchProducts()
 }
 
-const handleSelectionChange = (rows: Product[]) => {
-  selectedRows.value = rows
+const isRowSelected = (id: number) => selectedRows.value.includes(id)
+
+const toggleRowSelection = (id: number) => {
+  const index = selectedRows.value.indexOf(id)
+  if (index === -1) {
+    selectedRows.value.push(id)
+  } else {
+    selectedRows.value.splice(index, 1)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedRows.value.length === products.value.length) {
+    selectedRows.value = []
+  } else {
+    selectedRows.value = products.value.map(p => p.id)
+  }
+}
+
+const showConfirmDialog = (config: typeof confirmDialogConfig.value) => {
+  confirmDialogConfig.value = config
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmConfirm = async () => {
+  if (confirmDialogConfig.value) {
+    await confirmDialogConfig.value.onConfirm()
+    confirmDialogVisible.value = false
+    confirmDialogConfig.value = null
+  }
 }
 
 const handleDelete = async (row: Product) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除商品「${row.name}」吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
+  showConfirmDialog({
+    title: '删除确认',
+    message: `确定要删除商品「${row.name}」吗？`,
+    type: 'warning',
+    onConfirm: async () => {
+      await deleteProduct(row.id)
+      toast.success('删除成功')
+
+      if (products.value.length === 1 && pagination.page.value > 1) {
+        pagination.prevPage()
       }
-    )
-
-    await deleteProduct(row.id)
-    ElMessage.success('删除成功')
-
-    if (products.value.length === 1 && pagination.page.value > 1) {
-      pagination.prevPage()
+      fetchProducts()
     }
-    fetchProducts()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error(err.message || '删除失败')
-    }
-  }
+  })
 }
 
 const handleStatusChange = async (row: Product) => {
@@ -153,99 +196,69 @@ const handleStatusChange = async (row: Product) => {
 
   try {
     await updateProductStatus(row.id, newStatus)
-    ElMessage.success(`${newStatus === 'enabled' ? '启用' : '禁用'}成功`)
+    toast.success(`${newStatus === 'enabled' ? '启用' : '禁用'}成功`)
   } catch (err: any) {
-    ElMessage.error(err.message || '状态更新失败')
+    toast.error(err.message || '状态更新失败')
     row.status = oldStatus
   }
 }
 
 const handleBatchEnable = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择商品')
+    toast.warning('请先选择商品')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(
-      `确定要启用选中的 ${selectedRows.value.length} 个商品吗？`,
-      '批量启用确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'info'
-      }
-    )
-
-    const ids = selectedRows.value.map(row => row.id)
-    await batchUpdateProductStatus(ids, 'enabled')
-    ElMessage.success('批量启用成功')
-    fetchProducts()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error(err.message || '批量启用失败')
+  showConfirmDialog({
+    title: '批量启用确认',
+    message: `确定要启用选中的 ${selectedRows.value.length} 个商品吗？`,
+    type: 'info',
+    onConfirm: async () => {
+      await batchUpdateProductStatus(selectedRows.value, 'enabled')
+      toast.success('批量启用成功')
+      fetchProducts()
     }
-  }
+  })
 }
 
 const handleBatchDisable = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择商品')
+    toast.warning('请先选择商品')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(
-      `确定要禁用选中的 ${selectedRows.value.length} 个商品吗？`,
-      '批量禁用确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    const ids = selectedRows.value.map(row => row.id)
-    await batchUpdateProductStatus(ids, 'disabled')
-    ElMessage.success('批量禁用成功')
-    fetchProducts()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error(err.message || '批量禁用失败')
+  showConfirmDialog({
+    title: '批量禁用确认',
+    message: `确定要禁用选中的 ${selectedRows.value.length} 个商品吗？`,
+    type: 'warning',
+    onConfirm: async () => {
+      await batchUpdateProductStatus(selectedRows.value, 'disabled')
+      toast.success('批量禁用成功')
+      fetchProducts()
     }
-  }
+  })
 }
 
 const handleBatchDelete = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择商品')
+    toast.warning('请先选择商品')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedRows.value.length} 个商品吗？此操作不可恢复。`,
-      '批量删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'error'
+  showConfirmDialog({
+    title: '批量删除确认',
+    message: `确定要删除选中的 ${selectedRows.value.length} 个商品吗？此操作不可恢复。`,
+    type: 'error',
+    onConfirm: async () => {
+      await batchDeleteProducts(selectedRows.value)
+      toast.success('批量删除成功')
+
+      if (products.value.length === selectedRows.value.length && pagination.page.value > 1) {
+        pagination.prevPage()
       }
-    )
-
-    const ids = selectedRows.value.map(row => row.id)
-    await batchDeleteProducts(ids)
-    ElMessage.success('批量删除成功')
-
-    if (products.value.length === selectedRows.value.length && pagination.page.value > 1) {
-      pagination.prevPage()
+      fetchProducts()
     }
-    fetchProducts()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error(err.message || '批量删除失败')
-    }
-  }
+  })
 }
 
 const handleEdit = (row: Product) => {
@@ -266,17 +279,15 @@ const formatDate = (date: string | undefined) => {
 }
 
 const getStockStatus = (stock: number) => {
-  if (stock <= 0) return { type: 'danger' as const, text: '缺货' }
-  if (stock <= STORAGE_WARNING_THRESHOLD) return { type: 'warning' as const, text: '库存不足' }
-  return { type: 'success' as const, text: '有货' }
+  if (stock <= 0) return { variant: 'destructive' as const, text: '缺货' }
+  if (stock <= STORAGE_WARNING_THRESHOLD) return { variant: 'warning' as const, text: '库存不足' }
+  return { variant: 'default' as const, text: '有货' }
 }
 
-const isStockLow = (stock: number) => {
-  return stock > 0 && stock <= STORAGE_WARNING_THRESHOLD
-}
-
-const isStockOut = (stock: number) => {
-  return stock <= 0
+const getStockClass = (stock: number) => {
+  if (stock <= 0) return 'bg-red-100 text-red-800 hover:bg-red-100'
+  if (stock <= STORAGE_WARNING_THRESHOLD) return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100'
+  return 'bg-green-100 text-green-800 hover:bg-green-100'
 }
 
 const getProductTypeLabel = (type: string | undefined) => {
@@ -284,9 +295,9 @@ const getProductTypeLabel = (type: string | undefined) => {
   return type === 'live_pet' ? '活体宠物' : '宠物周边'
 }
 
-const getProductTypeTagType = (type: string | undefined) => {
-  if (!type) return 'info' as const
-  return type === 'live_pet' ? 'danger' as const : 'info' as const
+const getProductTypeClass = (type: string | undefined) => {
+  if (!type) return 'bg-gray-100 text-gray-800'
+  return type === 'live_pet' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'
 }
 
 const getTradeModeLabel = (tradeMode: string | undefined) => {
@@ -301,20 +312,27 @@ const getTradeModeLabel = (tradeMode: string | undefined) => {
 }
 
 const getSpecialAttributeTags = (row: Product) => {
-  const tags: Array<{ type: 'danger' | 'warning' | 'info', text: string }> = []
+  const tags: Array<{ class: string; text: string }> = []
   
   if (row.isNearExpiry) {
-    tags.push({ type: 'warning', text: '临期' })
+    tags.push({ class: 'bg-yellow-100 text-yellow-800', text: '临期' })
   }
   if (row.prescriptionRequired) {
-    tags.push({ type: 'danger', text: '处方' })
+    tags.push({ class: 'bg-red-100 text-red-800', text: '处方' })
   }
   if (row.secondHandCondition) {
-    tags.push({ type: 'info', text: '二手' })
+    tags.push({ class: 'bg-blue-100 text-blue-800', text: '二手' })
   }
   
   return tags
 }
+
+const showImagePreview = (url: string) => {
+  previewImageUrl.value = url
+  imagePreviewVisible.value = true
+}
+
+const totalPages = computed(() => Math.ceil(pagination.total.value / pagination.pageSize.value))
 
 watch(
   () => search.debouncedKeyword.value,
@@ -333,311 +351,418 @@ onMounted(async () => {
 
 <template>
   <div class="merchant-products">
-    <div class="page-header">
-      <h2 class="page-title">商品管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">添加商品</el-button>
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-semibold text-gray-800">商品管理</h2>
+      <div class="flex gap-2">
+        <Button @click="handleAdd">
+          <Plus class="h-4 w-4 mr-1" />
+          添加商品
+        </Button>
       </div>
     </div>
 
-    <div class="search-form">
-      <el-form :inline="true" :model="queryParams">
-        <el-form-item label="商品名称">
-          <el-input
-            v-model="queryParams.name"
-            placeholder="请输入商品名称"
-            clearable
-            style="width: 180px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        
-        <el-form-item label="商品分类">
-          <el-cascader
-            v-model="queryParams.categoryId"
-            :options="categoryOptions"
-            :props="categoryCascaderProps"
-            placeholder="请选择分类"
-            style="width: 200px"
-            clearable
-          />
-        </el-form-item>
-        
-        <el-form-item label="商品类型">
-          <el-select v-model="queryParams.type" style="width: 140px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option label="活体宠物" value="live_pet" />
-            <el-option label="宠物周边" value="pet_supplies" />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="交易模式">
-          <el-select v-model="queryParams.tradeMode" style="width: 120px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option
-              v-for="item in tradeModeOptions.filter(item => item.value !== 'all')"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+    <div class="bg-gray-50 p-5 rounded-lg mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">商品名称</Label>
+          <div class="relative">
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              v-model="queryParams.name"
+              placeholder="请输入商品名称"
+              class="pl-9"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="价格区间">
-          <el-input-number
-            v-model="queryParams.minPrice"
-            :min="0"
-            :precision="2"
-            placeholder="最低价"
-            style="width: 120px"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-input-number
-            v-model="queryParams.maxPrice"
-            :min="0"
-            :precision="2"
-            placeholder="最高价"
-            style="width: 120px"
-          />
-        </el-form-item>
-        
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" style="width: 120px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option label="启用" value="enabled" />
-            <el-option label="禁用" value="disabled" />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="特殊属性">
-          <el-checkbox-group v-model="queryParams.isNearExpiry" size="small">
-            <el-checkbox :label="true" border>临期商品</el-checkbox>
-          </el-checkbox-group>
-          <el-checkbox-group v-model="queryParams.prescriptionRequired" size="small" style="margin-left: 8px">
-            <el-checkbox :label="true" border>处方商品</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">商品分类</Label>
+          <Select v-model="queryParams.categoryId" @update:model-value="handleSearch">
+            <SelectTrigger>
+              <SelectValue placeholder="请选择分类" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="undefined">全部</SelectItem>
+              <SelectItem
+                v-for="cat in categoryOptions"
+                :key="cat.id"
+                :value="cat.id"
+              >
+                {{ cat.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">商品类型</Label>
+          <Select v-model="queryParams.type" @update:model-value="handleSearch">
+            <SelectTrigger>
+              <SelectValue placeholder="请选择类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部</SelectItem>
+              <SelectItem value="live_pet">活体宠物</SelectItem>
+              <SelectItem value="pet_supplies">宠物周边</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">交易模式</Label>
+          <Select v-model="queryParams.tradeMode" @update:model-value="handleSearch">
+            <SelectTrigger>
+              <SelectValue placeholder="请选择模式" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="item in tradeModeOptions"
+                :key="item.value"
+                :value="item.value"
+              >
+                {{ item.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">状态</Label>
+          <Select v-model="queryParams.status" @update:model-value="handleSearch">
+            <SelectTrigger>
+              <SelectValue placeholder="请选择状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部</SelectItem>
+              <SelectItem value="enabled">启用</SelectItem>
+              <SelectItem value="disabled">禁用</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">特殊属性</Label>
+          <div class="flex gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <Checkbox
+                :checked="queryParams.isNearExpiry === true"
+                @update:checked="queryParams.isNearExpiry = $event ? true : undefined"
+              />
+              <span class="text-sm">临期</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <Checkbox
+                :checked="queryParams.prescriptionRequired === true"
+                @update:checked="queryParams.prescriptionRequired = $event ? true : undefined"
+              />
+              <span class="text-sm">处方</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <Label class="text-sm text-gray-600">价格区间</Label>
+          <div class="flex items-center gap-2">
+            <Input
+              v-model.number="queryParams.minPrice"
+              type="number"
+              placeholder="最低价"
+              class="w-24"
+              :min="0"
+              :step="0.01"
+            />
+            <span class="text-gray-500">-</span>
+            <Input
+              v-model.number="queryParams.maxPrice"
+              type="number"
+              placeholder="最高价"
+              class="w-24"
+              :min="0"
+              :step="0.01"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <Button @click="handleSearch">
+            <Search class="h-4 w-4 mr-1" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <Refresh class="h-4 w-4 mr-1" />
+            重置
+          </Button>
+        </div>
+      </div>
     </div>
 
-    <div class="batch-actions">
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchEnable">
+    <div class="flex gap-2 mb-4">
+      <Button
+        variant="outline"
+        :disabled="selectedRows.length === 0"
+        @click="handleBatchEnable"
+      >
         批量启用
-      </el-button>
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchDisable">
+      </Button>
+      <Button
+        variant="outline"
+        :disabled="selectedRows.length === 0"
+        @click="handleBatchDisable"
+      >
         批量禁用
-      </el-button>
-      <el-button type="danger" :disabled="selectedRows.length === 0" @click="handleBatchDelete">
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="selectedRows.length === 0"
+        @click="handleBatchDelete"
+      >
         批量删除
-      </el-button>
-      <span v-if="selectedRows.length > 0" class="selected-count">
+      </Button>
+      <span v-if="selectedRows.length > 0" class="ml-4 text-sm text-gray-500 self-center">
         已选择 {{ selectedRows.length }} 项
       </span>
     </div>
 
-    <el-table
-      :data="products"
-      v-loading="loading"
-      style="width: 100%"
-      @selection-change="handleSelectionChange"
-      :empty-text="error ? '加载失败，请重试' : '暂无数据'"
-    >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="商品类型" width="110">
-        <template #default="{ row }">
-          <el-tag :type="getProductTypeTagType(row.type)" size="small">
-            {{ getProductTypeLabel(row.type) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="商品图片" width="100">
-        <template #default="{ row }">
-          <el-image
-            v-if="row.image"
-            :src="row.image"
-            fit="cover"
-            style="width: 60px; height: 60px; border-radius: 4px;"
-            :preview-src-list="[row.image]"
-          />
-          <div v-else class="image-placeholder">暂无图片</div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="name" label="商品名称" min-width="150" show-overflow-tooltip />
-      <el-table-column label="分类" width="150" show-overflow-tooltip>
-        <template #default="{ row }">
-          <span v-if="row.category">{{ row.category }}</span>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="交易模式" width="100">
-        <template #default="{ row }">
-          <el-tag size="small" type="info">
-            {{ getTradeModeLabel(row.tradeMode) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="特殊属性" width="150">
-        <template #default="{ row }">
-          <div class="special-attributes">
-            <el-tag
-              v-for="(tag, index) in getSpecialAttributeTags(row)"
-              :key="index"
-              :type="tag.type"
-              size="small"
-              style="margin-right: 4px"
-            >
-              {{ tag.text }}
-            </el-tag>
-            <span v-if="getSpecialAttributeTags(row).length === 0">-</span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="价格" width="100">
-        <template #default="{ row }">
-          <span class="price-text">{{ formatPrice(row.price) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="库存" width="100">
-        <template #default="{ row }">
-          <div class="stock-cell">
-            <el-tag :type="getStockStatus(row.stock).type" size="small">
-              {{ getStockStatus(row.stock).text }}
-            </el-tag>
-            <span v-if="row.stock > 0" class="stock-count">{{ row.stock }}</span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" width="80">
-        <template #default="{ row }">
-          <el-switch
-            v-model="row.status"
-            active-value="enabled"
-            inactive-value="disabled"
-            @change="handleStatusChange(row)"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" width="110">
-        <template #default="{ row }">
-          {{ formatDate(row.createdAt) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="140" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">
-            编辑
-          </el-button>
-          <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <Card>
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-    <div class="pagination-wrapper">
-      <el-pagination
-        v-model:current-page="pagination.page.value"
-        v-model:page-size="pagination.pageSize.value"
-        :page-sizes="[10, 20, 50]"
-        :total="pagination.total.value"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-        @size-change="handleSizeChange"
-      />
-    </div>
+        <div v-else-if="error" class="text-center py-8">
+          <AlertCircle class="w-10 h-10 mx-auto mb-2 text-gray-400" />
+          <p class="text-gray-500 mb-2">加载失败，请重试</p>
+          <Button size="sm" @click="fetchProducts">重试</Button>
+        </div>
+
+        <div v-else-if="products.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200 bg-gray-50">
+                <th class="py-3 px-4 text-left w-12">
+                  <Checkbox
+                    :checked="selectedRows.length === products.length && products.length > 0"
+                    @update:checked="toggleSelectAll"
+                  />
+                </th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品图片</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">分类</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">交易模式</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">特殊属性</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">价格</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">库存</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="product in products"
+                :key="product.id"
+                class="border-b border-gray-100 hover:bg-gray-50 transition"
+                :class="{ 'bg-blue-50': isRowSelected(product.id) }"
+              >
+                <td class="py-3 px-4">
+                  <Checkbox
+                    :checked="isRowSelected(product.id)"
+                    @update:checked="toggleRowSelection(product.id)"
+                  />
+                </td>
+                <td class="py-3 px-4">
+                  <span
+                    class="px-2 py-1 rounded text-xs font-medium"
+                    :class="getProductTypeClass(product.type)"
+                  >
+                    {{ getProductTypeLabel(product.type) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <div
+                    v-if="product.image"
+                    class="w-14 h-14 rounded overflow-hidden cursor-pointer"
+                    @click="showImagePreview(product.image)"
+                  >
+                    <img
+                      :src="product.image"
+                      :alt="product.name"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div v-else class="w-14 h-14 rounded bg-gray-100 flex items-center justify-center">
+                    <ImageOff class="w-5 h-5 text-gray-400" />
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700 max-w-[200px] truncate" :title="product.name">
+                  {{ product.name }}
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">
+                  {{ product.category || '-' }}
+                </td>
+                <td class="py-3 px-4">
+                  <span class="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                    {{ getTradeModeLabel(product.tradeMode) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex flex-wrap gap-1">
+                    <span
+                      v-for="(tag, index) in getSpecialAttributeTags(product)"
+                      :key="index"
+                      class="px-2 py-0.5 rounded text-xs font-medium"
+                      :class="tag.class"
+                    >
+                      {{ tag.text }}
+                    </span>
+                    <span v-if="getSpecialAttributeTags(product).length === 0" class="text-sm text-gray-400">-</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm font-semibold text-red-500">
+                  {{ formatPrice(product.price) }}
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex flex-col gap-1">
+                    <span
+                      class="px-2 py-0.5 rounded text-xs font-medium"
+                      :class="getStockClass(product.stock)"
+                    >
+                      {{ getStockStatus(product.stock).text }}
+                    </span>
+                    <span v-if="product.stock > 0" class="text-xs text-gray-500">
+                      库存: {{ product.stock }}
+                    </span>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      class="sr-only peer"
+                      :checked="product.status === 'enabled'"
+                      @change="handleStatusChange(product)"
+                    />
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  </label>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">
+                  {{ formatDate(product.createdAt) }}
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(product)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(product)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="pagination.total.value > 0" class="flex items-center justify-between p-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ pagination.total.value }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pagination.pageSize.value.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === 1"
+              @click="handlePageChange(pagination.page.value - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ pagination.page.value }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === totalPages"
+              @click="handlePageChange(pagination.page.value + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="sm:max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogConfig?.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialogConfig?.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmConfirm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="imagePreviewVisible">
+      <DialogContent class="sm:max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>图片预览</DialogTitle>
+        </DialogHeader>
+        <div class="flex justify-center">
+          <img :src="previewImageUrl" alt="Preview" class="max-w-full max-h-[60vh] object-contain" />
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .merchant-products {
   padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.search-form :deep(.el-form-item) {
-  margin-bottom: 16px;
-}
-
-.batch-actions {
-  margin-bottom: 16px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.selected-count {
-  margin-left: 16px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.image-placeholder {
-  width: 60px;
-  height: 60px;
-  border-radius: 4px;
-  background: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #909399;
-  font-size: 12px;
-}
-
-.price-text {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.stock-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stock-count {
-  font-size: 12px;
-  color: #606266;
-}
-
-.special-attributes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
 }
 </style>

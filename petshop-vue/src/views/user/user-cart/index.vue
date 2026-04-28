@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, ShoppingTrolley, Warning, Clock, Van, Plus, Document } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Trash2, ShoppingCart, AlertTriangle, Clock, Truck, Plus, FileText, Minus } from 'lucide-vue-next'
 import { getCart, updateCartItem, removeFromCart, type CartItem } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
 
 const router = useRouter()
 
@@ -89,7 +91,6 @@ const fetchCart = async () => {
   loading.value = true
   try {
     const res = await getCart()
-    // request.ts拦截器已解包，res直接是数据数组
     cartItems.value = (res || []).map((item: any) => ({
       ...item,
       category: item.category || '通用',
@@ -108,7 +109,7 @@ const fetchCart = async () => {
     selectedItems.value = []
   } catch (error) {
     console.error('获取购物车失败:', error)
-    ElMessage.error('获取购物车失败，请稍后重试')
+    toast.error('获取购物车失败，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -155,7 +156,7 @@ const handleQuantityChange = async (item: CartItem, quantity: number) => {
   if (quantity < 1) return
   if (item.productType === 'live_pet' && quantity > 1) {
     quantity = 1
-    ElMessage.warning('活体宠物商品限购1件')
+    toast.warning('活体宠物商品限购1件')
     return
   }
   try {
@@ -163,53 +164,43 @@ const handleQuantityChange = async (item: CartItem, quantity: number) => {
     item.quantity = quantity
   } catch (error) {
     console.error('更新数量失败:', error)
-    ElMessage.error('更新数量失败，请稍后重试')
+    toast.error('更新数量失败，请稍后重试')
     fetchCart()
   }
 }
 
 const handleRemove = async (item: CartItem) => {
+  if (!confirm('确定要从购物车中移除该商品吗？')) return
+  
   try {
-    await ElMessageBox.confirm('确定要从购物车中移除该商品吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await removeFromCart(item.id)
-    ElMessage.success('已移除')
+    toast.success('已移除')
     fetchCart()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('移除商品失败:', error)
-      ElMessage.error('移除商品失败，请稍后重试')
-    }
+  } catch (error) {
+    console.error('移除商品失败:', error)
+    toast.error('移除商品失败，请稍后重试')
   }
 }
 
 const handleBatchRemove = async () => {
   if (selectedItems.value.length === 0) {
-    ElMessage.warning('请选择要删除的商品')
+    toast.warning('请选择要删除的商品')
     return
   }
+  if (!confirm(`确定要删除选中的 ${selectedItems.value.length} 件商品吗？`)) return
+  
   try {
-    await ElMessageBox.confirm(`确定要删除选中的 ${selectedItems.value.length} 件商品吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     for (const id of selectedItems.value) {
       const item = cartItems.value.find((i) => i.id === id)
       if (item) {
         await removeFromCart(item.id)
       }
     }
-    ElMessage.success('已删除选中商品')
+    toast.success('已删除选中商品')
     fetchCart()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('批量删除商品失败:', error)
-      ElMessage.error('批量删除商品失败，请稍后重试')
-    }
+  } catch (error) {
+    console.error('批量删除商品失败:', error)
+    toast.error('批量删除商品失败，请稍后重试')
   }
 }
 
@@ -217,9 +208,29 @@ const handleSelectAll = (val: boolean) => {
   selectedItems.value = val ? cartItems.value.map((item) => item.id) : []
 }
 
+const toggleItemSelection = (itemId: number) => {
+  const idx = selectedItems.value.indexOf(itemId)
+  if (idx > -1) {
+    selectedItems.value.splice(idx, 1)
+  } else {
+    selectedItems.value.push(itemId)
+  }
+}
+
+const toggleGroupSelection = (items: CartItem[], select: boolean) => {
+  items.forEach(item => {
+    const idx = selectedItems.value.indexOf(item.id)
+    if (select && idx === -1) {
+      selectedItems.value.push(item.id)
+    } else if (!select && idx > -1) {
+      selectedItems.value.splice(idx, 1)
+    }
+  })
+}
+
 const handleSettle = () => {
   if (selectedItems.value.length === 0) {
-    ElMessage.warning('请选择要结算的商品')
+    toast.warning('请选择要结算的商品')
     return
   }
   
@@ -229,11 +240,11 @@ const handleSettle = () => {
   
   for (const item of selectedCartItems) {
     if (item.prescriptionRequired && !item.prescriptionUploaded) {
-      ElMessage.warning(`商品"${item.productName}"需要上传处方才能结算`)
+      toast.warning(`商品"${item.productName}"需要上传处方才能结算`)
       return
     }
     if (item.customFields && !item.customInfoFilled) {
-      ElMessage.warning(`商品"${item.productName}"需要填写定制信息才能结算`)
+      toast.warning(`商品"${item.productName}"需要填写定制信息才能结算`)
       return
     }
   }
@@ -270,721 +281,523 @@ const handleSettle = () => {
   })
 }
 
+const handleImageError = (event: Event) => {
+  const target = event.target as HTMLImageElement
+  target.style.display = 'none'
+  const placeholder = target.nextElementSibling as HTMLElement
+  if (placeholder) {
+    placeholder.style.display = 'flex'
+  }
+}
+
 onMounted(() => {
   fetchCart()
 })
 </script>
 
 <template>
-  <div class="cart-page">
-    <el-card>
-      <template #header>
-        <div class="header">
-          <h2>
-            <el-icon><ShoppingTrolley /></el-icon>
+  <div class="max-w-[1200px] mx-auto">
+    <Card>
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <h2 class="m-0 text-lg font-bold flex items-center gap-2">
+            <ShoppingCart class="w-5 h-5" />
             购物车
-            <span v-if="cartItems.length > 0" class="cart-count">({{ cartItems.length }})</span>
+            <span v-if="cartItems.length > 0" class="text-sm font-normal text-gray-400">
+              ({{ cartItems.length }})
+            </span>
           </h2>
-          <el-button
+          <Button
             v-if="selectedItems.length > 0"
-            type="danger"
-            plain
+            variant="destructive"
             @click="handleBatchRemove"
           >
             删除选中 ({{ selectedItems.length }})
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
 
-      <div v-loading="loading">
-        <el-empty v-if="cartItems.length === 0" description="购物车是空的">
-          <el-button type="primary" @click="$router.push('/user/shop')">去逛逛</el-button>
-        </el-empty>
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-        <div v-else class="cart-container">
-          <div class="cart-main">
-            <!-- 活体宠物警告提示 -->
-            <el-alert
-              v-if="hasLivePets"
-              title="注意：活体宠物商品仅支持专用物流配送或线下自提"
-              type="warning"
-              :closable="false"
-              show-icon
-              class="live-pet-warning"
-            />
-
-            <!-- 混合购物车分组显示 -->
-            <template v-if="hasMixedCart">
-              <!-- 活体宠物组 -->
-              <div v-if="groupedItems.live_pet.length > 0" class="cart-group">
-                <div class="group-header">
-                  <ProductTypeTag type="live_pet" />
-                  <span class="group-title">活体宠物</span>
-                  <span class="group-count">({{ groupedItems.live_pet.length }}件)</span>
-                  <span class="group-subtotal">
-                    小计: ¥{{ groupSubtotal(groupedItems.live_pet).toFixed(2) }}
-                  </span>
-                </div>
-                <el-table :data="groupedItems.live_pet" style="width: 100%" row-key="id">
-                  <el-table-column width="60" align="center">
-                    <template #header>
-                      <el-checkbox
-                        :model-value="groupedItems.live_pet.every(item => selectedItems.includes(item.id))"
-                        @change="(val: boolean) => {
-                          if (val) {
-                            groupedItems.live_pet.forEach(item => {
-                              if (!selectedItems.includes(item.id)) selectedItems.push(item.id)
-                            })
-                          } else {
-                            groupedItems.live_pet.forEach(item => {
-                              const idx = selectedItems.indexOf(item.id)
-                              if (idx > -1) selectedItems.splice(idx, 1)
-                            })
-                          }
-                        }"
-                      />
-                    </template>
-                    <template #default="{ row }">
-                      <el-checkbox
-                        v-model="selectedItems"
-                        :value="row.id"
-                        :checked="selectedItems.includes(row.id)"
-                      />
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="商品" min-width="300">
-                    <template #default="{ row }">
-                      <div class="product-cell">
-                        <el-image
-                          :src="row.productImage || 'https://placeholder.com/80x80'"
-                          fit="cover"
-                          class="product-image"
-                        >
-                          <template #error>
-                            <div class="image-error">
-                              <span>🐾</span>
-                            </div>
-                          </template>
-                        </el-image>
-                        <div class="product-info">
-                          <div class="product-name-row">
-                            <span class="product-name">{{ row.productName }}</span>
-                            <ProductTypeTag :type="row.productType || 'pet_supplies'" />
-                          </div>
-                          <span class="product-merchant">{{ row.merchantName }}</span>
-                          <div v-if="row.productType === 'live_pet'" class="pet-info">
-                            <span v-if="row.petBreed" class="pet-breed">品种: {{ row.petBreed }}</span>
-                            <span v-if="row.petGender" class="pet-gender">
-                              性别: {{ row.petGender === 'male' ? '公' : '母' }}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column prop="price" label="单价" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="price">¥{{ row.price.toFixed(2) }}</span>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="数量" width="180" align="center">
-                    <template #default="{ row }">
-                      <el-input-number
-                        :model-value="row.quantity"
-                        :min="1"
-                        :max="row.productType === 'live_pet' ? 1 : 99"
-                        size="small"
-                        @change="(val: number) => handleQuantityChange(row, val)"
-                      />
-                      <span v-if="row.productType === 'live_pet'" class="limit-note">限购1件</span>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="小计" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="操作" width="100" align="center">
-                    <template #default="{ row }">
-                      <el-button
-                        type="danger"
-                        :icon="Delete"
-                        text
-                        @click="handleRemove(row)"
-                      >
-                        删除
-                      </el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-
-              <!-- 宠物周边组 -->
-              <div v-if="groupedItems.pet_supplies.length > 0" class="cart-group">
-                <div class="group-header">
-                  <ProductTypeTag type="pet_supplies" />
-                  <span class="group-title">宠物周边</span>
-                  <span class="group-count">({{ groupedItems.pet_supplies.length }}件)</span>
-                  <span class="group-subtotal">
-                    小计: ¥{{ groupSubtotal(groupedItems.pet_supplies).toFixed(2) }}
-                  </span>
-                </div>
-                <el-table :data="groupedItems.pet_supplies" style="width: 100%" row-key="id">
-                  <el-table-column width="60" align="center">
-                    <template #header>
-                      <el-checkbox
-                        :model-value="groupedItems.pet_supplies.every(item => selectedItems.includes(item.id))"
-                        @change="(val: boolean) => {
-                          if (val) {
-                            groupedItems.pet_supplies.forEach(item => {
-                              if (!selectedItems.includes(item.id)) selectedItems.push(item.id)
-                            })
-                          } else {
-                            groupedItems.pet_supplies.forEach(item => {
-                              const idx = selectedItems.indexOf(item.id)
-                              if (idx > -1) selectedItems.splice(idx, 1)
-                            })
-                          }
-                        }"
-                      />
-                    </template>
-                    <template #default="{ row }">
-                      <el-checkbox
-                        v-model="selectedItems"
-                        :value="row.id"
-                        :checked="selectedItems.includes(row.id)"
-                      />
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="商品" min-width="300">
-                    <template #default="{ row }">
-                      <div class="product-cell">
-                        <el-image
-                          :src="row.productImage || 'https://placeholder.com/80x80'"
-                          fit="cover"
-                          class="product-image"
-                        >
-                          <template #error>
-                            <div class="image-error">
-                              <span>🐾</span>
-                            </div>
-                          </template>
-                        </el-image>
-                        <div class="product-info">
-                          <div class="product-name-row">
-                            <span class="product-name">{{ row.productName }}</span>
-                            <ProductTypeTag :type="row.productType || 'pet_supplies'" />
-                          </div>
-                          <span class="product-merchant">{{ row.merchantName }}</span>
-                        </div>
-                      </div>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column prop="price" label="单价" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="price">¥{{ row.price.toFixed(2) }}</span>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="数量" width="180" align="center">
-                    <template #default="{ row }">
-                      <el-input-number
-                        :model-value="row.quantity"
-                        :min="1"
-                        :max="99"
-                        size="small"
-                        @change="(val: number) => handleQuantityChange(row, val)"
-                      />
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="小计" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
-                    </template>
-                  </el-table-column>
-
-                  <el-table-column label="操作" width="100" align="center">
-                    <template #default="{ row }">
-                      <el-button
-                        type="danger"
-                        :icon="Delete"
-                        text
-                        @click="handleRemove(row)"
-                      >
-                        删除
-                      </el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </template>
-
-            <!-- 非混合购物车，统一显示 -->
-            <template v-else>
-              <el-table :data="cartItems" style="width: 100%" row-key="id">
-                <el-table-column width="60" align="center">
-                  <template #header>
-                    <el-checkbox
-                      :model-value="allSelected"
-                      :indeterminate="isIndeterminate"
-                      @change="handleSelectAll"
-                    />
-                  </template>
-                  <template #default="{ row }">
-                    <el-checkbox
-                      v-model="selectedItems"
-                      :value="row.id"
-                      :checked="selectedItems.includes(row.id)"
-                    />
-                  </template>
-                </el-table-column>
-
-                <el-table-column label="商品" min-width="300">
-                  <template #default="{ row }">
-                    <div class="product-cell">
-                      <el-image
-                        :src="row.productImage || 'https://placeholder.com/80x80'"
-                        fit="cover"
-                        class="product-image"
-                      >
-                        <template #error>
-                          <div class="image-error">
-                            <span>🐾</span>
-                          </div>
-                        </template>
-                      </el-image>
-                      <div class="product-info">
-                        <div class="product-name-row">
-                          <span class="product-name">{{ row.productName }}</span>
-                          <ProductTypeTag :type="row.productType || 'pet_supplies'" />
-                        </div>
-                        <span class="product-merchant">{{ row.merchantName }}</span>
-                        <div v-if="row.productType === 'live_pet'" class="pet-info">
-                          <span v-if="row.petBreed" class="pet-breed">品种: {{ row.petBreed }}</span>
-                          <span v-if="row.petGender" class="pet-gender">
-                            性别: {{ row.petGender === 'male' ? '公' : '母' }}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                </el-table-column>
-
-                <el-table-column prop="price" label="单价" width="120" align="center">
-                  <template #default="{ row }">
-                    <span class="price">¥{{ row.price.toFixed(2) }}</span>
-                  </template>
-                </el-table-column>
-
-                <el-table-column label="数量" width="180" align="center">
-                  <template #default="{ row }">
-                    <el-input-number
-                      :model-value="row.quantity"
-                      :min="1"
-                      :max="row.productType === 'live_pet' ? 1 : 99"
-                      size="small"
-                      @change="(val: number) => handleQuantityChange(row, val)"
-                    />
-                    <span v-if="row.productType === 'live_pet'" class="limit-note">限购1件</span>
-                  </template>
-                </el-table-column>
-
-                <el-table-column label="小计" width="120" align="center">
-                  <template #default="{ row }">
-                    <span class="subtotal">¥{{ subtotal(row).toFixed(2) }}</span>
-                  </template>
-                </el-table-column>
-
-                <el-table-column label="操作" width="100" align="center">
-                  <template #default="{ row }">
-                    <el-button
-                      type="danger"
-                      :icon="Delete"
-                      text
-                      @click="handleRemove(row)"
-                    >
-                      删除
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </template>
+        <template v-else>
+          <div v-if="cartItems.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-400">
+            <ShoppingCart class="w-16 h-16 mb-4 text-gray-300" />
+            <p class="text-sm mb-4">购物车是空的</p>
+            <Button @click="$router.push('/user/shop')">去逛逛</Button>
           </div>
 
-          <div class="cart-sidebar">
-            <el-card shadow="hover" class="settlement-card">
-              <h3 class="settlement-title">结算信息</h3>
-
-              <div class="settlement-row">
-                <span class="settlement-label">已选商品</span>
-                <span class="settlement-value">{{ selectedItems.length }} 种</span>
+          <div v-else class="flex gap-5">
+            <div class="flex-1 min-w-0">
+              <div v-if="hasLivePets" class="flex items-center gap-2 p-4 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700">
+                <AlertTriangle class="w-5 h-5 flex-shrink-0" />
+                <span class="text-sm">注意：活体宠物商品仅支持专用物流配送或线下自提</span>
               </div>
 
-              <div class="settlement-row">
-                <span class="settlement-label">商品总数</span>
-                <span class="settlement-value">{{ totalQuantity }} 件</span>
-              </div>
-
-              <!-- 混合购物车显示分组小计 -->
               <template v-if="hasMixedCart">
-                <el-divider style="margin: 12px 0" />
-                <div class="settlement-row">
-                  <div class="type-label">
+                <div v-if="groupedItems.live_pet.length > 0" class="mb-6">
+                  <div class="flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-t-lg border border-b-0 border-gray-200">
                     <ProductTypeTag type="live_pet" />
-                    <span>活体宠物</span>
+                    <span class="text-sm font-bold text-gray-800">活体宠物</span>
+                    <span class="text-xs text-gray-400">({{ groupedItems.live_pet.length }}件)</span>
+                    <span class="ml-auto text-sm font-bold text-red-500">
+                      小计: ¥{{ groupSubtotal(groupedItems.live_pet).toFixed(2) }}
+                    </span>
                   </div>
-                  <span class="settlement-value">¥{{ livePetTotal.toFixed(2) }}</span>
+                  <div class="border border-gray-200 rounded-b-lg overflow-hidden">
+                    <table class="w-full">
+                      <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                          <th class="w-[60px] py-3 text-center">
+                            <button
+                              type="button"
+                              role="checkbox"
+                              :aria-checked="groupedItems.live_pet.every(item => selectedItems.includes(item.id))"
+                              :class="[
+                                'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                                groupedItems.live_pet.every(item => selectedItems.includes(item.id))
+                                  ? 'bg-primary border-primary'
+                                  : 'border-gray-300 bg-white'
+                              ]"
+                              @click="toggleGroupSelection(groupedItems.live_pet, !groupedItems.live_pet.every(item => selectedItems.includes(item.id)))"
+                            >
+                              <svg v-if="groupedItems.live_pet.every(item => selectedItems.includes(item.id))" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </button>
+                          </th>
+                          <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">商品</th>
+                          <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">单价</th>
+                          <th class="w-[180px] py-3 text-center text-sm font-medium text-gray-600">数量</th>
+                          <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">小计</th>
+                          <th class="w-[100px] py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="row in groupedItems.live_pet" :key="row.id" class="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+                          <td class="py-4 text-center">
+                            <button
+                              type="button"
+                              role="checkbox"
+                              :aria-checked="selectedItems.includes(row.id)"
+                              :class="[
+                                'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                                selectedItems.includes(row.id)
+                                  ? 'bg-primary border-primary'
+                                  : 'border-gray-300 bg-white'
+                              ]"
+                              @click="toggleItemSelection(row.id)"
+                            >
+                              <svg v-if="selectedItems.includes(row.id)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </button>
+                          </td>
+                          <td class="py-4 px-4">
+                            <div class="flex items-center gap-3">
+                              <div class="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                                <img
+                                  :src="row.productImage || 'https://placeholder.com/80x80'"
+                                  :alt="row.productName"
+                                  class="w-full h-full object-cover"
+                                  @error="handleImageError"
+                                />
+                                <div class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl">
+                                  <span>🐾</span>
+                                </div>
+                              </div>
+                              <div class="flex flex-col gap-1 min-w-0">
+                                <div class="flex items-center gap-2 min-w-0">
+                                  <span class="text-sm font-medium text-gray-800 truncate">{{ row.productName }}</span>
+                                  <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                                </div>
+                                <span class="text-xs text-gray-400">{{ row.merchantName }}</span>
+                                <div v-if="row.productType === 'live_pet'" class="flex gap-3 text-xs text-gray-600">
+                                  <span v-if="row.petBreed" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">品种: {{ row.petBreed }}</span>
+                                  <span v-if="row.petGender" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">
+                                    性别: {{ row.petGender === 'male' ? '公' : '母' }}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-4 text-center text-gray-600 font-medium">
+                            ¥{{ row.price.toFixed(2) }}
+                          </td>
+                          <td class="py-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                              <button
+                                type="button"
+                                class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                                :disabled="row.quantity <= 1"
+                                @click="handleQuantityChange(row, row.quantity - 1)"
+                              >
+                                <Minus class="w-3 h-3" />
+                              </button>
+                              <span class="w-10 text-center text-sm">{{ row.quantity }}</span>
+                              <button
+                                type="button"
+                                class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                                :disabled="row.productType === 'live_pet' || row.quantity >= 99"
+                                @click="handleQuantityChange(row, row.quantity + 1)"
+                              >
+                                <Plus class="w-3 h-3" />
+                              </button>
+                            </div>
+                            <span v-if="row.productType === 'live_pet'" class="text-xs text-amber-500 mt-1 block">限购1件</span>
+                          </td>
+                          <td class="py-4 text-center text-red-500 font-bold text-sm">
+                            ¥{{ subtotal(row).toFixed(2) }}
+                          </td>
+                          <td class="py-4 text-center">
+                            <Button variant="ghost" size="sm" class="text-red-500 hover:text-red-600 hover:bg-red-50" @click="handleRemove(row)">
+                              <Trash2 class="w-4 h-4 mr-1" />
+                              删除
+                            </Button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div class="settlement-row">
-                  <div class="type-label">
+
+                <div v-if="groupedItems.pet_supplies.length > 0" class="mb-6">
+                  <div class="flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-t-lg border border-b-0 border-gray-200">
                     <ProductTypeTag type="pet_supplies" />
-                    <span>宠物周边</span>
+                    <span class="text-sm font-bold text-gray-800">宠物周边</span>
+                    <span class="text-xs text-gray-400">({{ groupedItems.pet_supplies.length }}件)</span>
+                    <span class="ml-auto text-sm font-bold text-red-500">
+                      小计: ¥{{ groupSubtotal(groupedItems.pet_supplies).toFixed(2) }}
+                    </span>
                   </div>
-                  <span class="settlement-value">¥{{ petSuppliesTotal.toFixed(2) }}</span>
+                  <div class="border border-gray-200 rounded-b-lg overflow-hidden">
+                    <table class="w-full">
+                      <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                          <th class="w-[60px] py-3 text-center">
+                            <button
+                              type="button"
+                              role="checkbox"
+                              :aria-checked="groupedItems.pet_supplies.every(item => selectedItems.includes(item.id))"
+                              :class="[
+                                'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                                groupedItems.pet_supplies.every(item => selectedItems.includes(item.id))
+                                  ? 'bg-primary border-primary'
+                                  : 'border-gray-300 bg-white'
+                              ]"
+                              @click="toggleGroupSelection(groupedItems.pet_supplies, !groupedItems.pet_supplies.every(item => selectedItems.includes(item.id)))"
+                            >
+                              <svg v-if="groupedItems.pet_supplies.every(item => selectedItems.includes(item.id))" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </button>
+                          </th>
+                          <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">商品</th>
+                          <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">单价</th>
+                          <th class="w-[180px] py-3 text-center text-sm font-medium text-gray-600">数量</th>
+                          <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">小计</th>
+                          <th class="w-[100px] py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="row in groupedItems.pet_supplies" :key="row.id" class="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+                          <td class="py-4 text-center">
+                            <button
+                              type="button"
+                              role="checkbox"
+                              :aria-checked="selectedItems.includes(row.id)"
+                              :class="[
+                                'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                                selectedItems.includes(row.id)
+                                  ? 'bg-primary border-primary'
+                                  : 'border-gray-300 bg-white'
+                              ]"
+                              @click="toggleItemSelection(row.id)"
+                            >
+                              <svg v-if="selectedItems.includes(row.id)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </button>
+                          </td>
+                          <td class="py-4 px-4">
+                            <div class="flex items-center gap-3">
+                              <div class="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                                <img
+                                  :src="row.productImage || 'https://placeholder.com/80x80'"
+                                  :alt="row.productName"
+                                  class="w-full h-full object-cover"
+                                  @error="handleImageError"
+                                />
+                                <div class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl">
+                                  <span>🐾</span>
+                                </div>
+                              </div>
+                              <div class="flex flex-col gap-1 min-w-0">
+                                <div class="flex items-center gap-2 min-w-0">
+                                  <span class="text-sm font-medium text-gray-800 truncate">{{ row.productName }}</span>
+                                  <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                                </div>
+                                <span class="text-xs text-gray-400">{{ row.merchantName }}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="py-4 text-center text-gray-600 font-medium">
+                            ¥{{ row.price.toFixed(2) }}
+                          </td>
+                          <td class="py-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                              <button
+                                type="button"
+                                class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                                :disabled="row.quantity <= 1"
+                                @click="handleQuantityChange(row, row.quantity - 1)"
+                              >
+                                <Minus class="w-3 h-3" />
+                              </button>
+                              <span class="w-10 text-center text-sm">{{ row.quantity }}</span>
+                              <button
+                                type="button"
+                                class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                                :disabled="row.quantity >= 99"
+                                @click="handleQuantityChange(row, row.quantity + 1)"
+                              >
+                                <Plus class="w-3 h-3" />
+                              </button>
+                            </div>
+                          </td>
+                          <td class="py-4 text-center text-red-500 font-bold text-sm">
+                            ¥{{ subtotal(row).toFixed(2) }}
+                          </td>
+                          <td class="py-4 text-center">
+                            <Button variant="ghost" size="sm" class="text-red-500 hover:text-red-600 hover:bg-red-50" @click="handleRemove(row)">
+                              <Trash2 class="w-4 h-4 mr-1" />
+                              删除
+                            </Button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </template>
 
-              <el-divider style="margin: 16px 0" />
+              <template v-else>
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                  <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th class="w-[60px] py-3 text-center">
+                          <button
+                            type="button"
+                            role="checkbox"
+                            :aria-checked="allSelected"
+                            :class="[
+                              'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                              allSelected
+                                ? 'bg-primary border-primary'
+                                : isIndeterminate
+                                  ? 'bg-primary border-primary'
+                                  : 'border-gray-300 bg-white'
+                            ]"
+                            @click="handleSelectAll(!allSelected)"
+                          >
+                            <svg v-if="allSelected || isIndeterminate" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </button>
+                        </th>
+                        <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">商品</th>
+                        <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">单价</th>
+                        <th class="w-[180px] py-3 text-center text-sm font-medium text-gray-600">数量</th>
+                        <th class="w-[120px] py-3 text-center text-sm font-medium text-gray-600">小计</th>
+                        <th class="w-[100px] py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="row in cartItems" :key="row.id" class="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
+                        <td class="py-4 text-center">
+                          <button
+                            type="button"
+                            role="checkbox"
+                            :aria-checked="selectedItems.includes(row.id)"
+                            :class="[
+                              'w-4 h-4 rounded border-2 flex items-center justify-center transition-colors mx-auto',
+                              selectedItems.includes(row.id)
+                                ? 'bg-primary border-primary'
+                                : 'border-gray-300 bg-white'
+                            ]"
+                            @click="toggleItemSelection(row.id)"
+                          >
+                            <svg v-if="selectedItems.includes(row.id)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </button>
+                        </td>
+                        <td class="py-4 px-4">
+                          <div class="flex items-center gap-3">
+                            <div class="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                              <img
+                                :src="row.productImage || 'https://placeholder.com/80x80'"
+                                :alt="row.productName"
+                                class="w-full h-full object-cover"
+                                @error="handleImageError"
+                              />
+                              <div class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl">
+                                <span>🐾</span>
+                              </div>
+                            </div>
+                            <div class="flex flex-col gap-1 min-w-0">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-sm font-medium text-gray-800 truncate">{{ row.productName }}</span>
+                                <ProductTypeTag :type="row.productType || 'pet_supplies'" />
+                              </div>
+                              <span class="text-xs text-gray-400">{{ row.merchantName }}</span>
+                              <div v-if="row.productType === 'live_pet'" class="flex gap-3 text-xs text-gray-600">
+                                <span v-if="row.petBreed" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">品种: {{ row.petBreed }}</span>
+                                <span v-if="row.petGender" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">
+                                  性别: {{ row.petGender === 'male' ? '公' : '母' }}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-4 text-center text-gray-600 font-medium">
+                          ¥{{ row.price.toFixed(2) }}
+                        </td>
+                        <td class="py-4 text-center">
+                          <div class="flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                              :disabled="row.quantity <= 1"
+                              @click="handleQuantityChange(row, row.quantity - 1)"
+                            >
+                              <Minus class="w-3 h-3" />
+                            </button>
+                            <span class="w-10 text-center text-sm">{{ row.quantity }}</span>
+                            <button
+                              type="button"
+                              class="w-7 h-7 rounded border border-gray-300 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                              :disabled="row.productType === 'live_pet' || row.quantity >= 99"
+                              @click="handleQuantityChange(row, row.quantity + 1)"
+                            >
+                              <Plus class="w-3 h-3" />
+                            </button>
+                          </div>
+                          <span v-if="row.productType === 'live_pet'" class="text-xs text-amber-500 mt-1 block">限购1件</span>
+                        </td>
+                        <td class="py-4 text-center text-red-500 font-bold text-sm">
+                          ¥{{ subtotal(row).toFixed(2) }}
+                        </td>
+                        <td class="py-4 text-center">
+                          <Button variant="ghost" size="sm" class="text-red-500 hover:text-red-600 hover:bg-red-50" @click="handleRemove(row)">
+                            <Trash2 class="w-4 h-4 mr-1" />
+                            删除
+                          </Button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+            </div>
 
-              <div class="settlement-row total-row">
-                <span class="settlement-label">应付金额</span>
-                <span class="settlement-amount">¥{{ totalAmount.toFixed(2) }}</span>
-              </div>
+            <div class="w-[280px] flex-shrink-0">
+              <Card class="sticky top-5">
+                <CardContent class="p-5">
+                  <h3 class="m-0 mb-4 text-base font-bold text-gray-800">结算信息</h3>
 
-              <el-button
-                type="primary"
-                class="settle-btn"
-                :disabled="selectedItems.length === 0 || !canCheckout"
-                @click="handleSettle"
-              >
-                去结算 ({{ selectedItems.length }})
-              </el-button>
-              
-              <div v-if="selectedItems.length > 0 && !canCheckout" class="checkout-warning">
-                <el-alert
-                  title="部分商品不满足结算条件"
-                  type="warning"
-                  :closable="false"
-                  show-icon
-                  class="warning-alert"
-                />
-              </div>
+                  <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-600 text-sm">已选商品</span>
+                    <span class="text-gray-800 text-sm">{{ selectedItems.length }} 种</span>
+                  </div>
 
-              <div class="select-all-row">
-                <el-checkbox
-                  :model-value="allSelected"
-                  :indeterminate="isIndeterminate"
-                  @change="handleSelectAll"
-                >
-                  全选
-                </el-checkbox>
-              </div>
-            </el-card>
+                  <div class="flex justify-between items-center mb-3">
+                    <span class="text-gray-600 text-sm">商品总数</span>
+                    <span class="text-gray-800 text-sm">{{ totalQuantity }} 件</span>
+                  </div>
+
+                  <template v-if="hasMixedCart">
+                    <hr class="my-3 border-gray-200" />
+                    <div class="flex justify-between items-center mb-3">
+                      <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <ProductTypeTag type="live_pet" />
+                        <span>活体宠物</span>
+                      </div>
+                      <span class="text-gray-800 text-sm">¥{{ livePetTotal.toFixed(2) }}</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-3">
+                      <div class="flex items-center gap-2 text-sm text-gray-600">
+                        <ProductTypeTag type="pet_supplies" />
+                        <span>宠物周边</span>
+                      </div>
+                      <span class="text-gray-800 text-sm">¥{{ petSuppliesTotal.toFixed(2) }}</span>
+                    </div>
+                  </template>
+
+                  <hr class="my-4 border-gray-200" />
+
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 text-sm">应付金额</span>
+                    <span class="text-red-500 text-2xl font-bold">¥{{ totalAmount.toFixed(2) }}</span>
+                  </div>
+
+                  <Button
+                    class="w-full mt-5 h-11 text-base"
+                    :disabled="selectedItems.length === 0 || !canCheckout"
+                    @click="handleSettle"
+                  >
+                    去结算 ({{ selectedItems.length }})
+                  </Button>
+                  
+                  <div v-if="selectedItems.length > 0 && !canCheckout" class="mt-3">
+                    <div class="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-xs">
+                      <AlertTriangle class="w-4 h-4 flex-shrink-0" />
+                      <span>部分商品不满足结算条件</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 pt-4 border-t border-gray-200 text-center">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      :aria-checked="allSelected"
+                      :class="[
+                        'w-4 h-4 rounded border-2 inline-flex items-center justify-center transition-colors mr-2 align-middle',
+                        allSelected
+                          ? 'bg-primary border-primary'
+                          : isIndeterminate
+                            ? 'bg-primary border-primary'
+                            : 'border-gray-300 bg-white'
+                      ]"
+                      @click="handleSelectAll(!allSelected)"
+                    >
+                      <svg v-if="allSelected || isIndeterminate" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </button>
+                    <span class="text-sm text-gray-600 align-middle">全选</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
-      </div>
-    </el-card>
+        </template>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.cart-page {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cart-count {
-  font-size: 14px;
-  font-weight: normal;
-  color: #909399;
-}
-
-.cart-container {
-  display: flex;
-  gap: 20px;
-}
-
-.cart-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.cart-sidebar {
-  width: 280px;
-  flex-shrink: 0;
-}
-
-.live-pet-warning {
-  margin-bottom: 16px;
-}
-
-.cart-group {
-  margin-bottom: 24px;
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background-color: #f5f7fa;
-  border-radius: 8px 8px 0 0;
-  border: 1px solid #ebeef5;
-  border-bottom: none;
-}
-
-.group-title {
-  font-size: 14px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.group-count {
-  font-size: 12px;
-  color: #909399;
-}
-
-.group-subtotal {
-  margin-left: auto;
-  font-size: 14px;
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-.product-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.product-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-.image-error {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f5f7fa;
-  font-size: 32px;
-}
-
-.product-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.product-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.product-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-}
-
-.product-merchant {
-  font-size: 12px;
-  color: #909399;
-}
-
-.pet-info {
-  display: flex;
-  gap: 12px;
-  font-size: 12px;
-  color: #606266;
-}
-
-.pet-breed,
-.pet-gender {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  background-color: #f0f9ff;
-  border-radius: 4px;
-}
-
-.limit-note {
-  font-size: 12px;
-  color: #e6a23c;
-  margin-left: 8px;
-}
-
-.category-row {
-  margin: 4px 0;
-}
-
-.special-attributes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.attr-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  padding: 2px 8px;
-}
-
-.attr-tag .el-icon {
-  width: 12px;
-  height: 12px;
-}
-
-.limit-info {
-  margin: 4px 0;
-}
-
-.warning-info {
-  margin: 6px 0;
-  width: 100%;
-}
-
-.prescription-warning,
-.custom-warning {
-  padding: 8px 12px;
-  font-size: 12px;
-}
-
-.price {
-  color: #606266;
-  font-weight: 500;
-}
-
-.subtotal {
-  color: #f56c6c;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.settlement-card {
-  position: sticky;
-  top: 20px;
-}
-
-.settlement-title {
-  margin: 0 0 16px 0;
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.settlement-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.settlement-label {
-  color: #606266;
-  font-size: 14px;
-}
-
-.settlement-value {
-  color: #303133;
-  font-size: 14px;
-}
-
-.type-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.total-row {
-  margin-bottom: 0;
-}
-
-.settlement-amount {
-  color: #f56c6c;
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.settle-btn {
-  width: 100%;
-  margin-top: 20px;
-  height: 44px;
-  font-size: 16px;
-}
-
-.select-all-row {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
-  text-align: center;
-}
-
-.checkout-warning {
-  margin-top: 12px;
-}
-
-.warning-alert {
-  font-size: 12px;
-  padding: 8px 12px;
-}
-
 @media (max-width: 768px) {
-  .cart-container {
+  :deep(.flex.gap-5) {
     flex-direction: column;
   }
-
-  .cart-sidebar {
+  
+  :deep(.w-\\[280px\\]) {
     width: 100%;
-  }
-
-  .settlement-card {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    border-radius: 16px 16px 0 0;
-    z-index: 100;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
   }
 }
 </style>

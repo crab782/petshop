@@ -1,4 +1,4 @@
-﻿package com.petshop.service.prediction;
+package com.petshop.service.prediction;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.response.ApiResponse;

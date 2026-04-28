@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, View, Download } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Edit, Trash2, Eye, Download } from 'lucide-vue-next'
 import {
   getCoupons,
   toggleCouponStatus,

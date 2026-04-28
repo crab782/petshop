@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, Sort, Van, Location, Star, Clock } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Truck, MapPin, Star, Clock, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { getServices, getServicesByKeyword, getProducts, type Service, type Product } from '@/api/user'
-import { ElMessage } from 'element-plus'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
-
-
+import { Card, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const router = useRouter()
 
@@ -43,31 +46,30 @@ const serviceTypeLabels: Record<string, string> = {
 }
 
 const serviceTypeColors: Record<string, string> = {
-  grooming: '#67c23a',
-  medical: '#409eff',
-  boarding: '#e6a23c',
-  training: '#909399',
-  transportation: '#f56c6c',
-  funeral: '#606266',
-  other: '#dcdfe6'
+  grooming: 'bg-green-100 text-green-700 border-green-200',
+  medical: 'bg-blue-100 text-blue-700 border-blue-200',
+  boarding: 'bg-amber-100 text-amber-700 border-amber-200',
+  training: 'bg-gray-100 text-gray-700 border-gray-200',
+  transportation: 'bg-red-100 text-red-700 border-red-200',
+  funeral: 'bg-slate-100 text-slate-700 border-slate-200',
+  other: 'bg-gray-100 text-gray-500 border-gray-200'
 }
 
 const filteredAndSortedList = computed(() => {
-  let list = activeView.value === 'services' ? [...serviceList.value] : [...productList.value]
+  let list: any[] = activeView.value === 'services' ? [...serviceList.value] : [...productList.value]
 
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     list = list.filter(s =>
       s.name.toLowerCase().includes(keyword) ||
       (s.description && s.description.toLowerCase().includes(keyword)) ||
-      ((s as Service).merchantName && (s as Service).merchantName.toLowerCase().includes(keyword)) ||
-      ((s as Product).merchantName && (s as Product).merchantName.toLowerCase().includes(keyword))
+      (s.merchantName && s.merchantName.toLowerCase().includes(keyword))
     )
   }
 
   if (activeView.value === 'products') {
     if (productType.value !== 'all') {
-      list = list.filter(s => (s as Product).type === productType.value)
+      list = list.filter(s => s.type === productType.value)
     }
   }
 
@@ -82,14 +84,14 @@ const filteredAndSortedList = computed(() => {
 
   if (activeView.value === 'services') {
     list = list.filter(s => {
-      const duration = (s as Service).duration || 60
+      const duration = s.duration || 60
       return duration >= durationRange.value[0] && duration <= durationRange.value[1]
     })
   }
 
   if (ratingFilter.value > 0) {
     list = list.filter(s => {
-      const rating = (s as Service & { rating?: number }).rating || 4.5
+      const rating = s.rating || 4.5
       return rating >= ratingFilter.value
     })
   }
@@ -128,6 +130,8 @@ const paginatedList = computed(() => {
   return filteredAndSortedList.value.slice(start, end)
 })
 
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
 const fetchServices = async () => {
   loading.value = true
   try {
@@ -141,7 +145,7 @@ const fetchServices = async () => {
       }
       serviceList.value = res || []
     } else {
-      res = await getProducts({ petType: productType.value !== 'all' ? productType.value : undefined })
+      res = await getProducts({ page: 1, pageSize: 100 })
       productList.value = res || []
     }
 
@@ -163,7 +167,7 @@ const fetchServices = async () => {
       { label: '时长从长到短', value: 'duration_desc' }
     ]
   } catch {
-    ElMessage.error('获取列表失败')
+    toast.error('获取列表失败')
   } finally {
     loading.value = false
   }
@@ -234,21 +238,12 @@ const getServiceTypeColor = (type?: string) => {
   return serviceTypeColors[type] || serviceTypeColors.other
 }
 
-const getServiceTypeTagType = (type?: string): 'success' | 'primary' | 'warning' | 'danger' | 'info' => {
-  const typeMap: Record<string, 'success' | 'primary' | 'warning' | 'danger' | 'info'> = {
-    grooming: 'success',
-    medical: 'primary',
-    boarding: 'warning',
-    training: 'info',
-    transportation: 'danger',
-    funeral: 'info',
-    other: 'info'
-  }
-  return typeMap[type || 'other'] || 'info'
-}
-
 const hasRequirements = (service: Service) => {
   return service.requirements && service.requirements.trim().length > 0
+}
+
+const getStarArray = (rating: number) => {
+  return Array.from({ length: 5 }, (_, i) => i < rating)
 }
 
 watch([selectedCategory, priceRange, durationRange, ratingFilter, sortBy], () => {
@@ -261,244 +256,329 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-list-page">
-    <div class="page-header">
-      <h1 class="page-title">服务项目</h1>
-      <div class="header-actions">
-        <el-radio-group v-model="activeView" @change="handleViewChange">
-          <el-radio-button value="services">服务</el-radio-button>
-          <el-radio-button value="products">商品</el-radio-button>
-        </el-radio-group>
-        <el-button
-          :type="showFilterPanel ? 'primary' : 'default'"
-          :icon="Search"
+  <div class="max-w-[1200px] mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 m-0">服务项目</h1>
+      <div class="flex items-center gap-4">
+        <div class="flex border rounded-lg overflow-hidden">
+          <button
+            :class="['px-4 py-2 text-sm font-medium transition-colors', activeView === 'services' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50']"
+            @click="activeView = 'services'; handleViewChange()"
+          >
+            服务
+          </button>
+          <button
+            :class="['px-4 py-2 text-sm font-medium transition-colors', activeView === 'products' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50']"
+            @click="activeView = 'products'; handleViewChange()"
+          >
+            商品
+          </button>
+        </div>
+        <Button
+          :variant="showFilterPanel ? 'default' : 'outline'"
           @click="showFilterPanel = !showFilterPanel"
+          class="flex items-center gap-2"
         >
+          <Search class="w-4 h-4" />
           {{ showFilterPanel ? '收起筛选' : '高级筛选' }}
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <el-tabs v-if="activeView === 'services'" v-model="currentType" @tab-change="handleTabChange" class="category-tabs">
-      <el-tab-pane label="全部" name="all" />
-      <el-tab-pane label="美容洗护" name="grooming" />
-      <el-tab-pane label="医疗服务" name="medical" />
-      <el-tab-pane label="寄养服务" name="boarding" />
-      <el-tab-pane label="训练服务" name="training" />
-      <el-tab-pane label="出行服务" name="transportation" />
-      <el-tab-pane label="殡葬服务" name="funeral" />
-      <el-tab-pane label="其他服务" name="other" />
-    </el-tabs>
-
-    <el-select v-if="activeView === 'products'" v-model="productType" @change="handleViewChange" class="product-type-filter">
-      <el-option label="全部商品" value="all" />
-      <el-option label="活体宠物" value="live_pet" />
-      <el-option label="宠物用品" value="pet_supplies" />
-    </el-select>
-
-    <el-card v-if="showFilterPanel" class="filter-card">
-      <el-form label-width="80px" class="filter-form">
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="关键词">
-              <el-input
-                v-model="searchKeyword"
-                placeholder="搜索服务名称"
-                clearable
-                @keyup.enter="handleSearch"
-              >
-                <template #append>
-                  <el-button :icon="Search" @click="handleSearch" />
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="价格区间">
-              <el-slider
-                v-model="priceRange"
-                range
-                :min="0"
-                :max="1000"
-                :step="10"
-                :format-tooltip="(val: number) => `¥${val}`"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="时长区间">
-              <el-slider
-                v-model="durationRange"
-                range
-                :min="0"
-                :max="240"
-                :step="15"
-                :format-tooltip="(val: number) => `${val}分钟`"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="最低评分">
-              <el-rate
-                v-model="ratingFilter"
-                :allow-half="true"
-                show-score
-                :score-template="ratingFilter > 0 ? `${ratingFilter}分以上` : '不限'"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="排序方式">
-              <el-select v-model="sortBy" placeholder="请选择排序方式" style="width: 100%">
-                <el-option
-                  v-for="opt in sortOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label=" ">
-              <el-button @click="resetFilters">重置筛选</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-    </el-card>
-
-    <div class="result-info">
-      <span>共找到 <strong>{{ total }}</strong> 个{{ activeView === 'services' ? '服务' : '商品' }}</span>
-      <el-select v-model="sortBy" placeholder="排序" style="width: 150px" size="small">
-        <el-option
-          v-for="opt in sortOptions"
-          :key="opt.value"
-          :label="opt.label"
-          :value="opt.value"
-        />
-      </el-select>
+    <div v-if="activeView === 'services'" class="mb-5 border-b">
+      <div class="flex gap-1 overflow-x-auto pb-px">
+        <button
+          v-for="(label, key) in { all: '全部', grooming: '美容洗护', medical: '医疗服务', boarding: '寄养服务', training: '训练服务', transportation: '出行服务', funeral: '殡葬服务', other: '其他服务' }"
+          :key="key"
+          :class="['px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap', currentType === key ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700']"
+          @click="currentType = key as any; handleTabChange()"
+        >
+          {{ label }}
+        </button>
+      </div>
     </div>
 
-    <div v-loading="loading" class="services-content">
-      <el-empty v-if="paginatedList.length === 0 && !loading" :description="activeView === 'services' ? '暂无服务数据' : '暂无商品数据'">
-        <el-button type="primary" @click="resetFilters">重置筛选</el-button>
-      </el-empty>
+    <div v-if="activeView === 'products'" class="mb-5">
+      <Select v-model="productType" @update:model-value="handleViewChange">
+        <SelectTrigger class="w-[200px]">
+          <SelectValue placeholder="选择商品类型" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">全部商品</SelectItem>
+          <SelectItem value="live_pet">活体宠物</SelectItem>
+          <SelectItem value="pet_supplies">宠物用品</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+
+    <Card v-if="showFilterPanel" class="mb-5">
+      <CardContent class="p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-2 block">关键词</label>
+            <div class="flex gap-2">
+              <Input
+                v-model="searchKeyword"
+                placeholder="搜索服务名称"
+                class="flex-1"
+                @keyup.enter="handleSearch"
+              />
+              <Button @click="handleSearch">
+                <Search class="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-2 block">价格区间: ¥{{ priceRange[0] }} - ¥{{ priceRange[1] }}</label>
+            <div class="flex items-center gap-2">
+              <input
+                type="range"
+                v-model.number="priceRange[0]"
+                min="0"
+                max="1000"
+                step="10"
+                class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+              <input
+                type="range"
+                v-model.number="priceRange[1]"
+                min="0"
+                max="1000"
+                step="10"
+                class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-2 block">时长区间: {{ durationRange[0] }}分钟 - {{ durationRange[1] }}分钟</label>
+            <div class="flex items-center gap-2">
+              <input
+                type="range"
+                v-model.number="durationRange[0]"
+                min="0"
+                max="240"
+                step="15"
+                class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+              <input
+                type="range"
+                v-model.number="durationRange[1]"
+                min="0"
+                max="240"
+                step="15"
+                class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-2 block">最低评分</label>
+            <div class="flex items-center gap-1">
+              <Star
+                v-for="(isFilled, index) in getStarArray(ratingFilter)"
+                :key="index"
+                :class="['w-5 h-5 cursor-pointer', isFilled ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
+                @click="ratingFilter = index + 1"
+              />
+              <span class="text-sm text-gray-500 ml-2">{{ ratingFilter > 0 ? `${ratingFilter}分以上` : '不限' }}</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-2 block">排序方式</label>
+            <Select v-model="sortBy">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择排序方式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in sortOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex items-end">
+            <Button variant="outline" @click="resetFilters">重置筛选</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="flex justify-between items-center mb-4">
+      <span class="text-sm text-gray-600">共找到 <strong class="text-primary">{{ total }}</strong> 个{{ activeView === 'services' ? '服务' : '商品' }}</span>
+      <Select v-model="sortBy">
+        <SelectTrigger class="w-[150px]">
+          <SelectValue placeholder="排序" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            v-for="opt in sortOptions"
+            :key="opt.value"
+            :value="opt.value"
+          >
+            {{ opt.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+
+    <div class="min-h-[400px]">
+      <div v-if="loading" class="flex items-center justify-center py-20">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+
+      <div v-else-if="paginatedList.length === 0" class="flex flex-col items-center justify-center py-20 text-gray-400">
+        <p class="mb-4">{{ activeView === 'services' ? '暂无服务数据' : '暂无商品数据' }}</p>
+        <Button @click="resetFilters">重置筛选</Button>
+      </div>
 
       <template v-else>
-        <el-row :gutter="20">
-          <el-col
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <Card
             v-for="item in paginatedList"
             :key="item.id"
-            :xs="24"
-            :sm="12"
-            :md="8"
-            :lg="6"
+            class="overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
           >
-            <el-card class="service-card" shadow="hover">
-              <div v-if="isProduct(item)" class="product-image-wrapper">
-                <el-image
+            <CardContent class="p-0">
+              <div v-if="isProduct(item)" class="relative h-[140px] mb-3 rounded-t-lg overflow-hidden">
+                <img
                   :src="(item as Product).image || 'https://placeholder.com/300x200'"
-                  fit="cover"
-                  class="card-image"
+                  :alt="item.name"
+                  class="w-full h-full object-cover"
                 />
-                <ProductTypeTag v-if="(item as Product).type" :type="(item as Product).type" class="product-type-tag" />
+                <ProductTypeTag
+                  v-if="(item as Product).type"
+                  :type="((item as Product).type || 'live_pet') as 'live_pet' | 'pet_supplies'"
+                  class="absolute top-2 right-2"
+                />
               </div>
-              <div v-else class="service-image">
-                <div class="image-placeholder">{{ getServiceImage(item as Service) }}</div>
-                <el-tag
+              <div v-else class="relative h-[140px] bg-gray-100 rounded-t-lg mb-3 overflow-hidden">
+                <div class="w-full h-full flex items-center justify-center text-5xl">
+                  {{ getServiceImage(item as Service) }}
+                </div>
+                <Badge
                   v-if="(item as Service).serviceType"
-                  class="service-type-tag"
-                  :type="getServiceTypeTagType((item as Service).serviceType)"
-                  size="small"
-                  effect="dark"
+                  :class="['absolute top-2 right-2 text-xs', getServiceTypeColor((item as Service).serviceType)]"
                 >
                   {{ getServiceTypeLabel((item as Service).serviceType) }}
-                </el-tag>
-                <el-tag
+                </Badge>
+                <Badge
                   v-if="hasRequirements(item as Service)"
-                  class="requirements-tag"
-                  type="warning"
-                  size="small"
-                  effect="plain"
+                  class="absolute top-2 right-20 bg-amber-100 text-amber-700 border-amber-200 text-xs"
                 >
                   有要求
-                </el-tag>
+                </Badge>
               </div>
 
-              <div class="service-info">
-                <h3 class="service-name">{{ item.name }}</h3>
+              <div class="px-3 pb-3">
+                <h3 class="text-base font-medium text-gray-800 m-0 mb-2 truncate">{{ item.name }}</h3>
                 <p
-                  class="merchant-name"
+                  class="text-sm text-blue-500 m-0 mb-3 truncate cursor-pointer hover:underline"
                   @click.stop="handleViewMerchant((item as Service).merchantId)"
                 >
                   {{ (item as Service).merchantName }}
                 </p>
 
-                <div v-if="!isProduct(item)" class="service-extended-info">
-                  <div v-if="(item as Service).serviceType === 'boarding'" class="capacity-info">
-                    <el-icon><Van /></el-icon>
+                <div v-if="!isProduct(item)" class="mb-2">
+                  <div v-if="(item as Service).serviceType === 'boarding'" class="flex items-center gap-1 text-xs text-amber-600 p-2 bg-gray-50 rounded mb-1">
+                    <Truck class="w-3 h-3" />
                     <span>剩余床位：{{ (item as Service).availableCapacity }}/{{ (item as Service).maxCapacity }}</span>
                   </div>
-                  <div v-if="(item as Service).serviceType === 'transportation'" class="distance-info">
-                    <el-icon><Location /></el-icon>
+                  <div v-if="(item as Service).serviceType === 'transportation'" class="flex items-center gap-1 text-xs text-blue-600 p-2 bg-gray-50 rounded">
+                    <MapPin class="w-3 h-3" />
                     <span>服务距离：{{ (item as Service).distance }}km</span>
                   </div>
                 </div>
 
-                <div class="service-meta">
-                  <span class="service-price">¥{{ item.price }}</span>
-                  <span v-if="!isProduct(item)" class="service-duration">
-                    <el-icon><Clock /></el-icon>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-lg font-bold text-red-500">¥{{ item.price }}</span>
+                  <span v-if="!isProduct(item)" class="flex items-center gap-1 text-xs text-gray-600">
+                    <Clock class="w-3 h-3" />
                     {{ formatDuration((item as Service).duration || 60) }}
                   </span>
-                  <span v-else class="product-stock-info" :class="{ 'low-stock': (item as Product).stock < 10 }">
+                  <span v-else :class="['text-xs', (item as Product).stock < 10 ? 'text-amber-500 font-bold' : 'text-gray-600']">
                     库存：{{ (item as Product).stock }}
                   </span>
                 </div>
 
-                <div class="service-rating">
-                  <el-icon v-if="(item as Service & { rating?: number }).rating"><Star /></el-icon>
-                  <span class="rating-value">{{ (item as Service & { rating?: number }).rating?.toFixed(1) || '4.5' }}</span>
-                  <span class="rating-count">({{ (item as Service).reviewCount || 0 }})</span>
+                <div class="flex items-center gap-1 mb-3 text-xs">
+                  <Star v-if="(item as Service & { rating?: number }).rating" class="w-3 h-3 text-gray-400" />
+                  <span class="text-red-500 font-bold">{{ (item as Service & { rating?: number }).rating?.toFixed(1) || '4.5' }}</span>
+                  <span class="text-gray-400">({{ (item as Service).reviewCount || 0 }})</span>
                 </div>
 
-                <el-button
+                <Button
                   v-if="!isProduct(item)"
-                  type="primary"
-                  class="book-button"
+                  class="w-full"
                   @click="handleBook(item as Service)"
                 >
                   立即预约
-                </el-button>
-                <el-button
+                </Button>
+                <Button
                   v-else
-                  type="primary"
-                  class="book-button"
+                  class="w-full"
                   @click="router.push(`/user/product/${(item as Product).id}`)"
                 >
                   查看详情
-                </el-button>
+                </Button>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
+            </CardContent>
+          </Card>
+        </div>
 
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[8, 16, 24, 32]"
-            :total="total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @current-change="handlePageChange"
-            @size-change="currentPage = 1"
-          />
+        <div class="flex justify-center items-center gap-2 mt-6">
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="currentPage === 1"
+            @click="handlePageChange(currentPage - 1)"
+          >
+            <ChevronLeft class="w-4 h-4" />
+          </Button>
+          
+          <div class="flex items-center gap-1">
+            <button
+              v-for="page in Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                const start = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
+                return start + i
+              })"
+              :key="page"
+              :class="['w-8 h-8 rounded text-sm font-medium transition-colors', currentPage === page ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100']"
+              @click="handlePageChange(page)"
+            >
+              {{ page }}
+            </button>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="currentPage >= totalPages"
+            @click="handlePageChange(currentPage + 1)"
+          >
+            <ChevronRight class="w-4 h-4" />
+          </Button>
+
+          <span class="text-sm text-gray-500 ml-2">共 {{ total }} 条</span>
+
+          <Select v-model="pageSize" @update:model-value="currentPage = 1">
+            <SelectTrigger class="w-[100px] ml-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="8">8条/页</SelectItem>
+              <SelectItem value="16">16条/页</SelectItem>
+              <SelectItem value="24">24条/页</SelectItem>
+              <SelectItem value="32">32条/页</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </template>
     </div>
@@ -506,246 +586,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.service-list-page {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-}
-
-.category-tabs {
-  margin-bottom: 20px;
-}
-
-.product-type-filter {
-  width: 200px;
-  margin-bottom: 20px;
-}
-
-.filter-card {
-  margin-bottom: 20px;
-}
-
-.filter-form {
-  padding: 10px 0;
-}
-
-.result-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.result-info strong {
-  color: #409eff;
-}
-
-.services-content {
-  min-height: 400px;
-}
-
-.service-card {
-  margin-bottom: 20px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.service-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.service-image {
-  height: 140px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  position: relative;
-}
-
-.service-type-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
-}
-
-.requirements-tag {
-  position: absolute;
-  top: 8px;
-  right: 80px;
-  z-index: 1;
-}
-
-.product-image-wrapper {
-  position: relative;
-  height: 140px;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-image {
-  width: 100%;
-  height: 100%;
-}
-
-.product-type-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 48px;
-}
-
-.service-info {
-  padding: 0 4px;
-}
-
-.service-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 8px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.merchant-name {
-  font-size: 13px;
-  color: #409eff;
-  margin: 0 0 12px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.merchant-name:hover {
-  text-decoration: underline;
-}
-
-.service-extended-info {
-  margin-bottom: 8px;
-}
-
-.capacity-info,
-.distance-info {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #606266;
-  padding: 4px 8px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-  margin-bottom: 4px;
-}
-
-.capacity-info {
-  color: #e6a23c;
-}
-
-.distance-info {
-  color: #409eff;
-}
-
-.service-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.service-price {
-  font-size: 18px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.service-duration {
-  font-size: 13px;
-  color: #606266;
-}
-
-.product-stock-info {
-  font-size: 13px;
-  color: #606266;
-}
-
-.product-stock-info.low-stock {
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-.service-rating {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-
-.rating-value {
-  color: #f56c6c;
-  font-weight: bold;
-}
-
-.rating-count {
-  color: #909399;
-  font-size: 12px;
-}
-
-.book-button {
-  width: 100%;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
-
 @media (max-width: 768px) {
-  .page-header {
+  .flex.justify-between.items-center:first-child {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-
-  .result-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
   }
 }
 </style>

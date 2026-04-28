@@ -23,7 +23,7 @@ import {
   ElRow,
   ElCol
 } from 'element-plus'
-import { Refresh, Download, User, Timer, Check, Close, Bell } from '@element-plus/icons-vue'
+import { Refresh, Download, User, Timer, Check, X, Bell } from 'lucide-vue-next'
 import { getMerchantAppointments, updateAppointmentStatus, type Appointment } from '@/api/merchant'
 import { usePagination } from '@/composables/usePagination'
 import dayjs from 'dayjs'

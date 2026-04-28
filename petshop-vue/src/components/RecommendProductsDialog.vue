@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { ShoppingTrolley, Close } from '@element-plus/icons-vue'
-import ProductTypeTag from './ProductTypeTag.vue'
+import { toast } from 'sonner'
+import { ShoppingCart, X, PawPrint, Package } from 'lucide-vue-next'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
+import Button from '@/components/ui/button/Button.vue'
 
 interface Product {
   id: number
@@ -57,7 +64,7 @@ const toggleSelection = (productId: number) => {
 
 const handleAddToCart = async () => {
   if (selectedProducts.value.length === 0) {
-    ElMessage.warning('请选择要添加的商品')
+    toast.warning('请选择要添加的商品')
     return
   }
   
@@ -65,7 +72,7 @@ const handleAddToCart = async () => {
     emit('add-to-cart', productId)
   }
   
-  ElMessage.success(`已添加 ${selectedProducts.value.length} 件商品到购物车`)
+  toast.success(`已添加 ${selectedProducts.value.length} 件商品到购物车`)
   visible.value = false
   selectedProducts.value = []
 }
@@ -78,8 +85,17 @@ const handleClose = () => {
 }
 
 const remindLater = () => {
-  ElMessage.info('稍后提醒')
+  toast.info('稍后提醒')
   visible.value = false
+}
+
+const handleImageError = (event: Event) => {
+  const target = event.target as HTMLImageElement
+  target.style.display = 'none'
+  const placeholder = target.nextElementSibling as HTMLElement
+  if (placeholder) {
+    placeholder.style.display = 'flex'
+  }
 }
 
 watch(() => props.modelValue, (val) => {
@@ -90,200 +106,138 @@ watch(() => props.modelValue, (val) => {
 </script>
 
 <template>
-  <el-dialog
-    v-model="visible"
-    :title="title"
-    width="600px"
-    :close-on-click-modal="false"
-    @close="handleClose"
-  >
-    <template #header>
-      <div class="dialog-header">
-        <span class="dialog-title">
-          <el-icon><ShoppingTrolley /></el-icon>
-          {{ title }}
-        </span>
-        <el-button text :icon="Close" @click="handleClose" />
-      </div>
-    </template>
-
-    <div v-loading="!recommendProducts || recommendProducts.length === 0">
-      <el-empty v-if="!recommendProducts || recommendProducts.length === 0" description="暂无推荐商品" />
-      
-      <div v-else class="product-list">
-        <div
-          v-for="product in recommendProducts"
-          :key="product.id"
-          :class="['product-item', { selected: selectedProducts.includes(product.id) }]"
-          @click="toggleSelection(product.id)"
-        >
-          <el-checkbox
-            :model-value="selectedProducts.includes(product.id)"
-            @click.stop="toggleSelection(product.id)"
-          />
-          
-          <el-image
-            :src="product.image || 'https://placeholder.com/80x80'"
-            fit="cover"
-            class="product-image"
+  <Dialog :open="visible" @update:open="(val) => visible = val">
+    <DialogContent class="sm:max-w-[600px]" @interact-outside="(e) => e.preventDefault()">
+      <DialogHeader>
+        <div class="flex items-center justify-between w-full">
+          <DialogTitle class="flex items-center gap-2 text-base font-bold text-gray-800">
+            <ShoppingCart class="w-5 h-5" />
+            {{ title }}
+          </DialogTitle>
+          <button
+            type="button"
+            class="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            @click="handleClose"
           >
-            <template #error>
-              <div class="image-placeholder">
+            <X class="w-4 h-4" />
+            <span class="sr-only">Close</span>
+          </button>
+        </div>
+      </DialogHeader>
+
+      <div class="min-h-[200px]">
+        <div
+          v-if="!recommendProducts || recommendProducts.length === 0"
+          class="flex flex-col items-center justify-center py-12 text-gray-400"
+        >
+          <PawPrint class="w-16 h-16 mb-4 text-gray-300" />
+          <p class="text-sm">暂无推荐商品</p>
+        </div>
+
+        <div v-else class="flex flex-col gap-3 max-h-[400px] overflow-y-auto pr-1">
+          <div
+            v-for="product in recommendProducts"
+            :key="product.id"
+            :class="[
+              'flex items-center p-3 border-2 rounded-lg cursor-pointer transition-all duration-200',
+              selectedProducts.includes(product.id)
+                ? 'border-blue-500 bg-blue-50'
+                : 'border-gray-200 hover:border-blue-400 hover:bg-gray-50'
+            ]"
+            @click="toggleSelection(product.id)"
+          >
+            <button
+              type="button"
+              role="checkbox"
+              :aria-checked="selectedProducts.includes(product.id)"
+              :class="[
+                'w-5 h-5 rounded border-2 flex items-center justify-center transition-colors shrink-0',
+                selectedProducts.includes(product.id)
+                  ? 'bg-blue-500 border-blue-500'
+                  : 'border-gray-300 bg-white'
+              ]"
+              @click.stop="toggleSelection(product.id)"
+            >
+              <svg
+                v-if="selectedProducts.includes(product.id)"
+                class="w-3 h-3 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+
+            <div class="relative w-20 h-20 rounded-lg overflow-hidden mx-3 shrink-0 bg-gray-100">
+              <img
+                :src="product.image || 'https://placeholder.com/80x80'"
+                :alt="product.name"
+                class="w-full h-full object-cover"
+                @error="handleImageError"
+              />
+              <div
+                class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl"
+              >
                 <span>🐾</span>
               </div>
-            </template>
-          </el-image>
-          
-          <div class="product-info">
-            <div class="product-name-row">
-              <span class="product-name">{{ product.name }}</span>
-              <ProductTypeTag v-if="product.productType" :type="product.productType" />
             </div>
-            <div class="product-meta">
-              <span v-if="product.category" class="category">{{ product.category }}</span>
-              <span v-if="product.sales" class="sales">销量：{{ product.sales }}</span>
+
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm font-medium text-gray-800 truncate flex-1">
+                  {{ product.name }}
+                </span>
+                <span
+                  v-if="product.productType"
+                  :class="[
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium',
+                    product.productType === 'live_pet'
+                      ? 'bg-amber-100 text-amber-700'
+                      : 'bg-green-100 text-green-700'
+                  ]"
+                >
+                  <PawPrint v-if="product.productType === 'live_pet'" class="w-3 h-3" />
+                  <Package v-else class="w-3 h-3" />
+                  {{ product.productType === 'live_pet' ? '活体宠物' : '宠物周边' }}
+                </span>
+              </div>
+              <div class="flex gap-3 text-xs text-gray-500">
+                <span
+                  v-if="product.category"
+                  class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded"
+                >
+                  {{ product.category }}
+                </span>
+                <span
+                  v-if="product.sales"
+                  class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded"
+                >
+                  销量：{{ product.sales }}
+                </span>
+              </div>
             </div>
-          </div>
-          
-          <div class="product-price">
-            <span class="price">¥{{ product.price.toFixed(2) }}</span>
+
+            <div class="text-right shrink-0 ml-2">
+              <span class="text-lg font-bold text-red-500">
+                ¥{{ product.price.toFixed(2) }}
+              </span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <template #footer>
-      <div class="dialog-footer">
-        <el-button @click="remindLater">稍后提醒</el-button>
-        <el-button
-          type="primary"
+      <DialogFooter class="flex-row justify-between gap-3 sm:justify-between">
+        <Button variant="outline" @click="remindLater">
+          稍后提醒
+        </Button>
+        <Button
           :disabled="selectedProducts.length === 0"
           @click="handleAddToCart"
         >
           一键加购 ({{ selectedProducts.length }})
-        </el-button>
-      </div>
-    </template>
-  </el-dialog>
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
-
-<style scoped>
-.dialog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.dialog-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.product-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.product-item {
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  border: 2px solid #e4e7ed;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.product-item:hover {
-  border-color: #409eff;
-  background-color: #f5f7fa;
-}
-
-.product-item.selected {
-  border-color: #409eff;
-  background-color: #ecf5ff;
-}
-
-.product-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  margin: 0 12px;
-  flex-shrink: 0;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f5f7fa;
-  font-size: 32px;
-}
-
-.product-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.product-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.product-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-}
-
-.product-meta {
-  display: flex;
-  gap: 12px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.category,
-.sales {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  background-color: #f0f9ff;
-  border-radius: 4px;
-}
-
-.product-price {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.price {
-  font-size: 18px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-</style>

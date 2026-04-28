@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox, type UploadProps } from 'element-plus'
-import { ArrowLeft, Upload, Plus, Document, Picture, VideoCamera, Headset, Folder } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Upload, Plus, FileText, Image, Video, Headphones, Folder } from 'lucide-vue-next'
 import { uploadMaterial, getCategoryTree, type MaterialCategory } from '@/api/admin/oa/material'
 
 const router = useRouter()

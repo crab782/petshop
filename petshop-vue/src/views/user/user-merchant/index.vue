@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Search, Star, Location, Phone, Service } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Star, MapPin, Phone, Wrench } from 'lucide-vue-next'
 import {
   getMerchantList,
   addFavorite,
@@ -57,9 +57,8 @@ const fetchMerchantList = async () => {
   loading.value = true
   try {
     const res = await getMerchantList({
-      keyword: searchForm.keyword || undefined,
-      rating: searchForm.rating || undefined,
-      sortBy: searchForm.sortBy,
+      name: searchForm.keyword || undefined,
+      minRating: searchForm.rating || undefined,
       page: currentPage.value,
       pageSize: pageSize.value
     })

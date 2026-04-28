@@ -10,6 +10,7 @@ import com.petshop.service.MerchantUserService;
 import com.petshop.service.MerchantPermissionService;
 import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.MerchantUserMapper;
+import com.petshop.mapper.MerchantPermissionMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

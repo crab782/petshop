@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Check, Close, Refresh, Download, User, Office, Time, Document } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Check, X, Refresh, Download, User, Building2, Clock, FileText } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()

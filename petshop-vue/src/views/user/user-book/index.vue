@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Calendar, Clock, View, Close } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Calendar, Clock, Eye, X } from 'lucide-vue-next'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
 
 const router = useRouter()
@@ -285,25 +285,25 @@ onMounted(() => {
         <el-row :gutter="16">
           <el-col :xs="12" :sm="6">
             <el-card class="stat-card">
-              <div class="stat-value">{{ Array.isArray(appointments.value) ? appointments.value.length : 0 }}</div>
+              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.length : 0 }}</div>
               <div class="stat-label">总预约数</div>
             </el-card>
           </el-col>
           <el-col :xs="12" :sm="6">
             <el-card class="stat-card pending">
-              <div class="stat-value">{{ Array.isArray(appointments.value) ? appointments.value.filter(a => a.status === 'pending').length : 0 }}</div>
+              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'pending').length : 0 }}</div>
               <div class="stat-label">待处理</div>
             </el-card>
           </el-col>
           <el-col :xs="12" :sm="6">
             <el-card class="stat-card confirmed">
-              <div class="stat-value">{{ Array.isArray(appointments.value) ? appointments.value.filter(a => a.status === 'confirmed').length : 0 }}</div>
+              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'confirmed').length : 0 }}</div>
               <div class="stat-label">已确认</div>
             </el-card>
           </el-col>
           <el-col :xs="12" :sm="6">
             <el-card class="stat-card completed">
-              <div class="stat-value">{{ Array.isArray(appointments.value) ? appointments.value.filter(a => a.status === 'completed').length : 0 }}</div>
+              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'completed').length : 0 }}</div>
               <div class="stat-label">已完成</div>
             </el-card>
           </el-col>
@@ -351,8 +351,8 @@ onMounted(() => {
               {{ statusMap[currentAppointment.status] || currentAppointment.status }}
             </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="备注" v-if="currentAppointment.remark">
-            {{ currentAppointment.remark }}
+          <el-descriptions-item label="备注" v-if="currentAppointment.notes">
+            {{ currentAppointment.notes }}
           </el-descriptions-item>
         </el-descriptions>
       </div>

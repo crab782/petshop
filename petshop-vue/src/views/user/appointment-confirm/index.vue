@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import { Clock, Money, User, Phone, Location, Calendar, CreditCard, House, School, Car, PhoneFilled } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Clock, Coins, User, Phone, MapPin, Calendar, CreditCard, Home, School, Car, Phone } from 'lucide-vue-next'
 import { getUserPets, getMerchantInfo, type Pet as PetType, type Service, type MerchantInfo } from '@/api/user'
 import { getAvailableSlots, createAppointment, payAppointment, type TimeSlot } from '@/api/appointment'
 

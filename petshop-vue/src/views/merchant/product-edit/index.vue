@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Plus, Delete, Upload } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Trash2, Upload } from 'lucide-vue-next'
 import { addProduct, updateProduct, getProductById, type Product, getCategories, getPetTypes } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { useForm } from '@/composables/useForm'

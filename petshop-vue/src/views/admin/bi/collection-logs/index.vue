@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Download, Document, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Download, FileText, Refresh } from 'lucide-vue-next'
 import type { CollectionRecord } from '@/api/bi/collection'
 import { getCollectionRecords, getCollectionStatistics, exportCollectionRecords } from '@/api/bi/collection'
 import * as echarts from 'echarts'

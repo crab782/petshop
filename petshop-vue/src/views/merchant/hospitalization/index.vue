@@ -25,7 +25,7 @@ import {
   ElCol,
   ElAlert
 } from 'element-plus'
-import { Refresh, Plus, View, HomeFilled, Money } from '@element-plus/icons-vue'
+import { Refresh, Plus, Eye, Home, Coins } from 'lucide-vue-next'
 import {
   getMerchantHospitalizations,
   updateHospitalizationStatus,

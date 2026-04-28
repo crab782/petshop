@@ -14,7 +14,7 @@ import {
   ElEmpty,
   ElSkeleton
 } from 'element-plus'
-import { Plus, Edit, Delete, View } from '@element-plus/icons-vue'
+import { Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
 import { scheduleApi, type Schedule, type TimeSlot } from '@/api/schedule'
 
 const router = useRouter()

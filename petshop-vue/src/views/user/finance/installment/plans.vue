@@ -61,8 +61,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search } from 'lucide-vue-next'
 import { getAllPlans, type InstallmentPlan } from '@/api/finance/installment'
 
 const router = useRouter()

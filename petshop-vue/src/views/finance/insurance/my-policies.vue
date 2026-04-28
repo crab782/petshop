@@ -113,7 +113,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getMyPolicies, cancelPolicy, type InsurancePolicy } from '@/api/insurance'
 
 const router = useRouter()

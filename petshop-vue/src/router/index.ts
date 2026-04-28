@@ -13,6 +13,9 @@ import AuditRoutes from './modules/audit'
 import FinanceUserRoutes from './modules/finance-user'
 import FinanceAdminRoutes from './modules/finance-admin'
 import InsuranceUserRoutes from './modules/insurance-user'
+import WorkflowRoutes from './modules/workflow'
+import OpenApiRoutes from './modules/open-api'
+import DeveloperRoutes from './modules/developer'
 
 const DEFAULT_TITLE = '宠物服务平台'
 
@@ -1224,6 +1227,16 @@ const router = createRouter({
           meta: { title: '数据导出', icon: 'Download', permission: 'admin:operations:data-export' },
         },
         ...FinanceAdminRoutes,
+        ...WorkflowRoutes,
+        ...OpenApiRoutes.children,
+      ],
+    },
+    {
+      path: '/developer',
+      component: () => import('../views/developer/DeveloperLayout.vue'),
+      meta: { requiresAuth: true, role: 'user' },
+      children: [
+        ...DeveloperRoutes.children,
       ],
     },
   ],

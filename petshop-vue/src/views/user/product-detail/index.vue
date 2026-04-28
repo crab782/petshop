@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ShoppingCart, Star, StarFilled, User, Phone, Location, WarningFilled, Clock, DocumentChecked } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ShoppingCart, Star, User, Phone, MapPin, Clock, FileCheck, Upload, ChevronRight, Minus, Plus, AlertTriangle } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
+import { Card, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Input from '@/components/ui/input/Input.vue'
 import {
   getProductById,
   addToCart,
@@ -75,7 +82,16 @@ const customFields = computed(() => {
 
 const filteredActualPhotos = computed(() => {
   if (!product.value?.actualPhotos) return []
-  return product.value.actualPhotos.filter((p: string) => p && p.trim() !== '')
+  const photos = product.value.actualPhotos
+  if (typeof photos === 'string') {
+    try {
+      const parsed = JSON.parse(photos)
+      return Array.isArray(parsed) ? parsed.filter((p: string) => p && p.trim() !== '') : []
+    } catch {
+      return []
+    }
+  }
+  return Array.isArray(photos) ? photos.filter((p: string) => p && p.trim() !== '') : []
 })
 
 const averageRating = computed(() => {
@@ -101,13 +117,12 @@ const purchaseButtonText = computed(() => {
 const fetchProduct = async () => {
   const id = Number(route.params.id)
   if (isNaN(id)) {
-    ElMessage.error('无效的商品 ID')
+    toast.error('无效的商品 ID')
     return
   }
   loading.value = true
   try {
     const res = await getProductById(id)
-    // request.ts拦截器已解包，res直接是数据对象
     product.value = res
     if (product.value.stock > 0) {
       quantity.value = 1
@@ -118,7 +133,7 @@ const fetchProduct = async () => {
     fetchProductReviews(id)
     checkFavoriteStatus(id)
   } catch {
-    ElMessage.error('获取商品详情失败')
+    toast.error('获取商品详情失败')
   } finally {
     loading.value = false
   }
@@ -127,7 +142,6 @@ const fetchProduct = async () => {
 const fetchMerchantInfo = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    // request.ts拦截器已解包，res直接是数据对象
     merchant.value = res
   } catch {
     merchant.value = null
@@ -137,7 +151,6 @@ const fetchMerchantInfo = async (merchantId: number) => {
 const fetchProductReviews = async (productId: number) => {
   try {
     const res = await getProductReviews(productId)
-    // request.ts拦截器已解包，res直接是数据数组
     reviews.value = res || []
   } catch {
     reviews.value = []
@@ -147,7 +160,6 @@ const fetchProductReviews = async (productId: number) => {
 const checkFavoriteStatus = async (productId: number) => {
   try {
     const res = await checkProductFavorite(productId)
-    // request.ts拦截器已解包，res直接是数据对象
     isFavorited.value = (res as any)?.isFavorited || false
   } catch {
     isFavorited.value = false
@@ -157,7 +169,6 @@ const checkFavoriteStatus = async (productId: number) => {
 const fetchAddresses = async () => {
   try {
     const res = await getAddresses()
-    // request.ts拦截器已解包，res直接是数据数组
     addresses.value = res || []
     if (addresses.value.length > 0) {
       selectedAddressId.value = addresses.value[0].id
@@ -170,20 +181,20 @@ const fetchAddresses = async () => {
 const handleAddToCart = async () => {
   if (!product.value) return
   if (!canPurchase.value) {
-    ElMessage.warning(purchaseButtonText.value)
+    toast.warning(purchaseButtonText.value)
     return
   }
   try {
     await addToCart({ productId: product.value.id, quantity: quantity.value })
-    ElMessage.success('已加入购物车')
+    toast.success('已加入购物车')
   } catch {
-    ElMessage.error('加入购物车失败')
+    toast.error('加入购物车失败')
   }
 }
 
 const handleBuyNow = () => {
   if (!canPurchase.value) {
-    ElMessage.warning(purchaseButtonText.value)
+    toast.warning(purchaseButtonText.value)
     return
   }
   fetchAddresses()
@@ -192,7 +203,7 @@ const handleBuyNow = () => {
 
 const handleCreateOrder = async () => {
   if (!product.value || !selectedAddressId.value) {
-    ElMessage.warning('请选择收货地址')
+    toast.warning('请选择收货地址')
     return
   }
   try {
@@ -201,11 +212,11 @@ const handleCreateOrder = async () => {
       addressId: selectedAddressId.value,
       quantity: quantity.value
     })
-    ElMessage.success('订单创建成功')
+    toast.success('订单创建成功')
     buyDialogVisible.value = false
     router.push('/user/orders')
   } catch {
-    ElMessage.error('创建订单失败')
+    toast.error('创建订单失败')
   }
 }
 
@@ -216,14 +227,14 @@ const handleToggleFavorite = async () => {
     if (isFavorited.value) {
       await removeProductFavorite(product.value.id)
       isFavorited.value = false
-      ElMessage.success('已取消收藏')
+      toast.success('已取消收藏')
     } else {
       await addProductFavorite(product.value.id)
       isFavorited.value = true
-      ElMessage.success('收藏成功')
+      toast.success('收藏成功')
     }
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   } finally {
     favoriteLoading.value = false
   }
@@ -235,7 +246,7 @@ const handlePrescriptionUpload = async (event: Event) => {
   if (!file) return
 
   if (file.size > 5 * 1024 * 1024) {
-    ElMessage.error('图片大小不能超过 5MB')
+    toast.error('图片大小不能超过 5MB')
     return
   }
 
@@ -245,12 +256,12 @@ const handlePrescriptionUpload = async (event: Event) => {
     reader.onload = (e) => {
       prescriptionImage.value = e.target?.result as string
       prescriptionUploading.value = false
-      ElMessage.success('处方上传成功')
+      toast.success('处方上传成功')
     }
     reader.readAsDataURL(file)
   } catch {
     prescriptionUploading.value = false
-    ElMessage.error('处方上传失败')
+    toast.error('处方上传失败')
   }
 }
 
@@ -263,733 +274,474 @@ const getCategoryPath = () => {
   return product.value.category.split('>')
 }
 
+const decreaseQuantity = () => {
+  if (quantity.value > 1) {
+    quantity.value--
+  }
+}
+
+const increaseQuantity = () => {
+  if (product.value && quantity.value < product.value.stock) {
+    quantity.value++
+  }
+}
+
 onMounted(() => {
   fetchProduct()
 })
 </script>
 
 <template>
-  <div class="product-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/user/shop' }">宠物商店</el-breadcrumb-item>
-      <el-breadcrumb-item
-        v-for="(category, index) in getCategoryPath()"
-        :key="index"
-      >
-        {{ category }}
-      </el-breadcrumb-item>
-      <el-breadcrumb-item>商品详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="max-w-[1200px] mx-auto">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-5">
+      <router-link to="/user/shop" class="hover:text-primary">宠物商店</router-link>
+      <ChevronRight class="w-4 h-4" />
+      <template v-for="(category, index) in getCategoryPath()" :key="index">
+        <span>{{ category }}</span>
+        <ChevronRight class="w-4 h-4" />
+      </template>
+      <span class="text-gray-800">商品详情</span>
+    </nav>
 
-    <el-card v-loading="loading" class="product-card">
-      <div v-if="product" class="product-content">
-        <el-row :gutter="40">
-          <el-col :xs="24" :sm="24" :md="10">
-            <el-image
-              :src="product.image || 'https://placeholder.com/400x400'"
-              fit="cover"
-              class="product-image"
-              :preview-src-list="[product.image || 'https://placeholder.com/400x400']"
-            />
-          </el-col>
-          <el-col :xs="24" :sm="24" :md="14">
-            <div class="product-info">
-              <div class="product-header">
-                <h2 class="product-name">{{ product.name }}</h2>
-                <div class="header-actions">
-                  <ProductTypeTag v-if="product.type" :type="product.type" />
-                  <el-button
-                    :type="isFavorited ? 'danger' : 'default'"
-                    :icon="isFavorited ? StarFilled : Star"
-                    :loading="favoriteLoading"
-                    @click="handleToggleFavorite"
-                  >
-                    {{ isFavorited ? '已收藏' : '收藏' }}
-                  </el-button>
-                </div>
-              </div>
+    <Card class="overflow-hidden">
+      <CardContent class="p-5">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-              <div class="special-attributes-bar" v-if="isNearExpiry || isPrescriptionRequired || product.secondHandCondition">
-                <el-tag v-if="isNearExpiry" type="warning" size="small" :icon="Clock">
-                  临期商品
-                </el-tag>
-                <el-tag v-if="isPrescriptionRequired" type="danger" size="small" :icon="FileChecked">
-                  处方商品
-                </el-tag>
-                <el-tag v-if="product.secondHandCondition" type="info" size="small">
-                  二手商品 - {{ product.secondHandCondition }}
-                </el-tag>
-              </div>
-
-              <div class="product-price-row">
-                <span class="product-price">¥{{ product.price }}</span>
-                <span class="product-stock" :class="{ 'low-stock': product.stock < 10 }">
-                  库存：{{ product.stock }}
-                </span>
-              </div>
-
-              <div class="product-rating" v-if="reviews.length > 0">
-                <el-rate :model-value="Number(averageRating)" disabled show-score text-color="#ff9900" />
-                <span class="review-count">({{ reviews.length }}条评价)</span>
-              </div>
-
-              <div class="product-merchant" v-if="merchant">
-                <div class="merchant-header">
-                  <el-icon><User /></el-icon>
-                  <span class="merchant-name">{{ merchant.name || '未知商家' }}</span>
-                </div>
-                <div class="merchant-info">
-                  <div class="info-item">
-                    <el-icon><Star /></el-icon>
-                    <span>评分：{{ merchant.rating || '暂无' }}</span>
-                  </div>
-                  <div class="info-item">
-                    <el-icon><Location /></el-icon>
-                    <span>{{ merchant.address || '暂无地址' }}</span>
-                  </div>
-                  <div class="info-item">
-                    <el-icon><Phone /></el-icon>
-                    <span>{{ merchant.phone || '暂无联系方式' }}</span>
+        <div v-else-if="product" class="product-content">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-5">
+              <img
+                :src="product.image || 'https://placeholder.com/400x400'"
+                :alt="product.name"
+                class="w-full h-[400px] object-cover rounded-lg cursor-pointer"
+                @click="$router.push(`/user/product/${product.id}`)"
+              />
+            </div>
+            <div class="md:col-span-7">
+              <div class="product-info">
+                <div class="flex justify-between items-start gap-4 mb-4">
+                  <h2 class="text-2xl font-bold text-gray-800 m-0">{{ product.name }}</h2>
+                  <div class="flex items-center gap-3">
+                    <ProductTypeTag v-if="product.type" :type="product.type" />
+                    <Button
+                      :variant="isFavorited ? 'destructive' : 'outline'"
+                      :loading="favoriteLoading"
+                      @click="handleToggleFavorite"
+                      class="flex items-center gap-2"
+                    >
+                      <Star :class="['w-4 h-4', { 'fill-current': isFavorited }]" />
+                      {{ isFavorited ? '已收藏' : '收藏' }}
+                    </Button>
                   </div>
                 </div>
-              </div>
 
-              <p class="product-description">{{ product.description || '暂无描述' }}</p>
+                <div v-if="isNearExpiry || isPrescriptionRequired || product?.secondHandCondition" class="flex flex-wrap gap-2 mb-4">
+                  <Badge v-if="isNearExpiry" class="bg-amber-100 text-amber-700 border-amber-200 flex items-center gap-1">
+                    <Clock class="w-3 h-3" />
+                    临期商品
+                  </Badge>
+                  <Badge v-if="isPrescriptionRequired" class="bg-red-100 text-red-700 border-red-200">
+                    处方商品
+                  </Badge>
+                  <Badge v-if="product?.secondHandCondition" class="bg-blue-100 text-blue-700 border-blue-200">
+                    二手商品 - {{ product.secondHandCondition }}
+                  </Badge>
+                </div>
 
-              <div class="size-selector" v-if="hasSizeOptions">
-                <span class="size-label">尺码:</span>
-                <el-radio-group v-model="selectedSize" size="default">
-                  <el-radio-button
-                    v-for="size in sizeOptions"
-                    :key="size"
-                    :value="size"
-                  >
-                    {{ size }}
-                  </el-radio-button>
-                </el-radio-group>
-              </div>
+                <div class="flex items-center gap-5 mb-4">
+                  <span class="text-red-500 text-3xl font-bold">¥{{ product.price }}</span>
+                  <span :class="['text-sm', product.stock < 10 ? 'text-amber-500 font-bold' : 'text-gray-400']">
+                    库存：{{ product.stock }}
+                  </span>
+                </div>
 
-              <div class="custom-field-input" v-if="hasCustomFields">
-                <span class="custom-label">{{ customFields[0]?.label || '定制信息' }}:</span>
-                <el-input
-                  v-model="customFieldValue"
-                  placeholder="请输入定制内容"
-                  maxlength="50"
-                  show-word-limit
-                />
-              </div>
-
-              <div class="prescription-upload" v-if="isPrescriptionRequired">
-                <el-alert
-                  title="处方药提示"
-                  description="根据相关规定，购买处方药需要上传兽医处方。请上传清晰的处方照片或扫描件。"
-                  type="warning"
-                  :closable="false"
-                  show-icon
-                />
-                <div class="upload-area" style="margin-top: 12px">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    @change="handlePrescriptionUpload"
-                    style="display: none"
-                    id="prescription-upload"
-                  />
-                  <label for="prescription-upload" class="upload-btn">
-                    <el-button :loading="prescriptionUploading" icon="Upload">
-                      {{ prescriptionImage ? '重新上传处方' : '上传处方' }}
-                    </el-button>
-                  </label>
-                  <div v-if="prescriptionImage" class="prescription-preview">
-                    <el-image
-                      :src="prescriptionImage"
-                      fit="cover"
-                      style="width: 150px; height: 150px; border-radius: 8px;"
-                      :preview-src-list="[prescriptionImage]"
+                <div v-if="reviews.length > 0" class="flex items-center gap-2 mb-4">
+                  <div class="flex items-center gap-1">
+                    <Star
+                      v-for="(isFilled, index) in getStarArray(Math.round(Number(averageRating)))"
+                      :key="index"
+                      :class="['w-4 h-4', isFilled ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
                     />
                   </div>
+                  <span class="text-sm text-gray-400">({{ reviews.length }}条评价)</span>
                 </div>
-              </div>
 
-              <div class="quantity-row">
-                <span class="quantity-label">数量:</span>
-                <el-input-number
-                  v-model="quantity"
-                  :min="1"
-                  :max="product.stock"
-                  :disabled="product.stock === 0"
-                />
-              </div>
-
-              <div class="action-buttons">
-                <el-button
-                  type="primary"
-                  size="large"
-                  :disabled="!canPurchase"
-                  @click="handleBuyNow"
-                >
-                  {{ purchaseButtonText }}
-                </el-button>
-                <el-button
-                  size="large"
-                  :disabled="!canPurchase"
-                  @click="handleAddToCart"
-                >
-                  <el-icon style="margin-right: 4px"><ShoppingCart /></el-icon>
-                  加入购物车
-                </el-button>
-              </div>
-            </div>
-          </el-col>
-        </el-row>
-      </div>
-
-      <el-empty v-else description="商品不存在" />
-    </el-card>
-
-    <el-card class="detail-tabs">
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="商品介绍" name="description">
-          <div v-if="isLivePet" class="live-pet-detail">
-            <el-divider content-position="left">基本信息</el-divider>
-            <div class="info-grid">
-              <div v-if="product.petBreed" class="info-item">
-                <span class="label">品种:</span>
-                <span class="value">{{ product.petBreed }}</span>
-              </div>
-              <div v-if="product.petGender" class="info-item">
-                <span class="label">性别:</span>
-                <span class="value">{{ product.petGender === 'male' ? '公' : '母' }}</span>
-              </div>
-              <div v-if="product.birthDate" class="info-item">
-                <span class="label">出生日期:</span>
-                <span class="value">{{ product.birthDate }}</span>
-              </div>
-              <div v-if="product.weight !== undefined && product.weight !== null" class="info-item">
-                <span class="label">体重:</span>
-                <span class="value">{{ product.weight }} kg</span>
-              </div>
-              <div v-if="product.coatColor" class="info-item">
-                <span class="label">毛色:</span>
-                <span class="value">{{ product.coatColor }}</span>
-              </div>
-              <div v-if="product.coatPattern" class="info-item">
-                <span class="label">花纹:</span>
-                <span class="value">{{ product.coatPattern }}</span>
-              </div>
-            </div>
-
-            <div v-if="product.appearanceDescription" class="detail-section">
-              <el-divider content-position="left">品相描述</el-divider>
-              <p>{{ product.appearanceDescription }}</p>
-            </div>
-
-            <div v-if="product.bloodlineGrade" class="detail-section">
-              <el-divider content-position="left">血统等级</el-divider>
-              <p>{{ product.bloodlineGrade }}</p>
-            </div>
-
-            <div v-if="product.parentInfo" class="detail-section">
-              <el-divider content-position="left">父母信息</el-divider>
-              <p>{{ product.parentInfo }}</p>
-            </div>
-
-            <div class="detail-section">
-              <el-divider content-position="left">健康记录</el-divider>
-              <div v-if="product.vaccinationRecords" class="health-item">
-                <h4>疫苗记录</h4>
-                <p>{{ product.vaccinationRecords }}</p>
-              </div>
-              <div v-if="product.dewormingRecords" class="health-item">
-                <h4>驱虫记录</h4>
-                <p>{{ product.dewormingRecords }}</p>
-              </div>
-              <div v-if="product.quarantineCertificate" class="health-item">
-                <h4>检疫证明</h4>
-                <p>{{ product.quarantineCertificate }}</p>
-              </div>
-              <div v-if="product.chipNumber" class="health-item">
-                <h4>芯片编号</h4>
-                <p>{{ product.chipNumber }}</p>
-              </div>
-              <div v-if="product.neutered !== undefined" class="health-item">
-                <h4>是否绝育</h4>
-                <p>{{ product.neutered ? '已绝育' : '未绝育' }}</p>
-              </div>
-            </div>
-
-            <div v-if="filteredActualPhotos.length > 0" class="photo-gallery">
-              <el-divider content-position="left">实拍图片</el-divider>
-              <ImageGallery :images="filteredActualPhotos" />
-            </div>
-
-            <div v-if="product.shortVideoUrl" class="video-section">
-              <el-divider content-position="left">短视频</el-divider>
-              <VideoPlayer :video-url="product.shortVideoUrl" />
-            </div>
-
-            <div v-if="product.detailedDescription" class="detail-section">
-              <el-divider content-position="left">详细介绍</el-divider>
-              <div class="detailed-text">{{ product.detailedDescription }}</div>
-            </div>
-
-            <div v-if="product.deliveryMethod" class="detail-section">
-              <el-divider content-position="left">交付方式</el-divider>
-              <p>{{ product.deliveryMethod === 'logistics' ? '物流配送' : '到店自提' }}</p>
-            </div>
-          </div>
-
-          <div v-else class="description-content">
-            <p>{{ product?.description || '暂无商品介绍' }}</p>
-          </div>
-        </el-tab-pane>
-        <el-tab-pane label="评价列表" name="reviews">
-          <div v-if="reviews.length > 0" class="reviews-list">
-            <div class="rating-summary">
-              <div class="rating-score">{{ averageRating }}</div>
-              <div class="rating-info">
-                <el-rate :model-value="Number(averageRating)" disabled text-color="#ff9900" />
-                <span>{{ reviews.length }}条评价</span>
-              </div>
-            </div>
-            <el-divider />
-            <div v-for="review in reviews" :key="review.id" class="review-item">
-              <div class="review-header">
-                <div class="review-user-info">
-                  <el-avatar :size="40">{{ review.userName?.charAt(0) || 'U' }}</el-avatar>
-                  <div class="user-detail">
-                    <span class="review-user">{{ review.userName || '匿名用户' }}</span>
-                    <div class="review-rating">
-                      <el-icon
-                        v-for="(isFilled, index) in getStarArray(review.rating || 0)"
-                        :key="index"
-                        :color="isFilled ? '#f56c6c' : '#dcdfe6'"
-                      >
-                        <Star />
-                      </el-icon>
+                <div v-if="merchant" class="bg-gray-50 rounded-lg p-4 mb-4">
+                  <div class="flex items-center gap-2 mb-3">
+                    <User class="w-4 h-4 text-gray-400" />
+                    <span class="font-bold text-gray-800">{{ merchant.name || '未知商家' }}</span>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                      <Star class="w-4 h-4 text-gray-400" />
+                      <span>评分：{{ merchant.rating || '暂无' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                      <MapPin class="w-4 h-4 text-gray-400" />
+                      <span>{{ merchant.address || '暂无地址' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-600">
+                      <Phone class="w-4 h-4 text-gray-400" />
+                      <span>{{ merchant.phone || '暂无联系方式' }}</span>
                     </div>
                   </div>
                 </div>
-                <span class="review-time">{{ review.createTime }}</span>
+
+                <p class="text-gray-600 text-sm leading-relaxed mb-6">{{ product.description || '暂无描述' }}</p>
+
+                <div v-if="hasSizeOptions" class="flex items-center gap-3 mb-5">
+                  <span class="text-gray-600 text-sm min-w-[60px]">尺码:</span>
+                  <div class="flex gap-2">
+                    <Button
+                      v-for="size in sizeOptions"
+                      :key="size"
+                      :variant="selectedSize === size ? 'default' : 'outline'"
+                      size="sm"
+                      @click="selectedSize = size"
+                    >
+                      {{ size }}
+                    </Button>
+                  </div>
+                </div>
+
+                <div v-if="hasCustomFields" class="flex items-center gap-3 mb-5">
+                  <span class="text-gray-600 text-sm min-w-[60px]">{{ customFields[0]?.label || '定制信息' }}:</span>
+                  <Input
+                    v-model="customFieldValue"
+                    placeholder="请输入定制内容"
+                    maxlength="50"
+                    class="flex-1"
+                  />
+                </div>
+
+                <div v-if="isPrescriptionRequired" class="mb-5">
+                  <div class="flex items-start gap-2 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 mb-3">
+                    <AlertTriangle class="w-5 h-5 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p class="font-medium mb-1">处方药提示</p>
+                      <p class="text-sm">根据相关规定，购买处方药需要上传兽医处方。请上传清晰的处方照片或扫描件。</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      @change="handlePrescriptionUpload"
+                      class="hidden"
+                      id="prescription-upload"
+                    />
+                    <label for="prescription-upload">
+                      <Button :loading="prescriptionUploading" variant="outline" class="flex items-center gap-2">
+                        <Upload class="w-4 h-4" />
+                        {{ prescriptionImage ? '重新上传处方' : '上传处方' }}
+                      </Button>
+                    </label>
+                    <div v-if="prescriptionImage" class="ml-3">
+                      <img
+                        :src="prescriptionImage"
+                        class="w-[150px] h-[150px] object-cover rounded-lg"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 mb-6">
+                  <span class="text-gray-600 text-sm">数量:</span>
+                  <div class="flex items-center border rounded-lg">
+                    <button
+                      type="button"
+                      class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                      :disabled="product.stock === 0 || quantity <= 1"
+                      @click="decreaseQuantity"
+                    >
+                      <Minus class="w-4 h-4" />
+                    </button>
+                    <span class="w-16 text-center border-x">{{ quantity }}</span>
+                    <button
+                      type="button"
+                      class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 disabled:opacity-50"
+                      :disabled="product.stock === 0 || quantity >= product.stock"
+                      @click="increaseQuantity"
+                    >
+                      <Plus class="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex gap-4">
+                  <Button
+                    size="lg"
+                    :disabled="!canPurchase"
+                    @click="handleBuyNow"
+                    class="flex-1"
+                  >
+                    {{ purchaseButtonText }}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    :disabled="!canPurchase"
+                    @click="handleAddToCart"
+                    class="flex items-center gap-2"
+                  >
+                    <ShoppingCart class="w-4 h-4" />
+                    加入购物车
+                  </Button>
+                </div>
               </div>
-              <p class="review-content">{{ review.comment || '暂无评价内容' }}</p>
             </div>
           </div>
-          <el-empty v-else description="暂无评价" />
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
+        </div>
 
-    <el-dialog v-model="buyDialogVisible" title="确认订单" width="500px">
-      <el-form label-width="80px">
-        <el-form-item label="商品">
-          <span>{{ product?.name }}</span>
-        </el-form-item>
-        <el-form-item label="规格" v-if="selectedSize">
-          <span>{{ selectedSize }}</span>
-        </el-form-item>
-        <el-form-item label="定制信息" v-if="customFieldValue">
-          <span>{{ customFieldValue }}</span>
-        </el-form-item>
-        <el-form-item label="购买数量">
-          <span>{{ quantity }}</span>
-        </el-form-item>
-        <el-form-item label="单价">
-          <span class="price">¥{{ product?.price }}</span>
-        </el-form-item>
-        <el-form-item label="总价">
-          <span class="total-price">¥{{ ((product?.price || 0) * quantity).toFixed(2) }}</span>
-        </el-form-item>
-        <el-form-item label="收货地址" required>
-          <el-select v-model="selectedAddressId" placeholder="请选择收货地址" style="width: 100%">
-            <el-option
-              v-for="addr in addresses"
-              :key="addr.id"
-              :label="`${addr.contactName} ${addr.phone} ${addr.province}${addr.city}${addr.district}${addr.detailAddress}`"
-              :value="addr.id"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="buyDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleCreateOrder">确认下单</el-button>
-      </template>
-    </el-dialog>
+        <div v-else class="flex flex-col items-center justify-center py-20 text-gray-400">
+          <p>商品不存在</p>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card class="mt-5">
+      <CardContent class="p-0">
+        <div class="border-b">
+          <div class="flex">
+            <button
+              :class="['px-6 py-4 text-sm font-medium border-b-2 transition-colors', activeTab === 'description' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700']"
+              @click="activeTab = 'description'"
+            >
+              商品介绍
+            </button>
+            <button
+              :class="['px-6 py-4 text-sm font-medium border-b-2 transition-colors', activeTab === 'reviews' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700']"
+              @click="activeTab = 'reviews'"
+            >
+              评价列表
+            </button>
+          </div>
+        </div>
+
+        <div v-if="activeTab === 'description'" class="p-5">
+          <div v-if="isLivePet" class="live-pet-detail">
+            <div class="border-l-4 border-primary pl-4 mb-6">
+              <h3 class="text-base font-medium text-gray-800 mb-2">基本信息</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div v-if="product.petBreed" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">品种:</span>
+                <span class="text-gray-800">{{ product.petBreed }}</span>
+              </div>
+              <div v-if="product.petGender" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">性别:</span>
+                <span class="text-gray-800">{{ product.petGender === 'male' ? '公' : '母' }}</span>
+              </div>
+              <div v-if="product.birthDate" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">出生日期:</span>
+                <span class="text-gray-800">{{ product.birthDate }}</span>
+              </div>
+              <div v-if="product.weight !== undefined && product.weight !== null" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">体重:</span>
+                <span class="text-gray-800">{{ product.weight }} kg</span>
+              </div>
+              <div v-if="product.coatColor" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">毛色:</span>
+                <span class="text-gray-800">{{ product.coatColor }}</span>
+              </div>
+              <div v-if="product.coatPattern" class="flex gap-2">
+                <span class="text-gray-400 font-bold whitespace-nowrap">花纹:</span>
+                <span class="text-gray-800">{{ product.coatPattern }}</span>
+              </div>
+            </div>
+
+            <div v-if="product.appearanceDescription" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">品相描述</h3>
+              </div>
+              <p class="text-gray-600 leading-relaxed">{{ product.appearanceDescription }}</p>
+            </div>
+
+            <div v-if="product.bloodlineGrade" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">血统等级</h3>
+              </div>
+              <p class="text-gray-600 leading-relaxed">{{ product.bloodlineGrade }}</p>
+            </div>
+
+            <div v-if="product.parentInfo" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">父母信息</h3>
+              </div>
+              <p class="text-gray-600 leading-relaxed">{{ product.parentInfo }}</p>
+            </div>
+
+            <div class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">健康记录</h3>
+              </div>
+              <div v-if="product.vaccinationRecords" class="mb-4">
+                <h4 class="text-sm font-bold text-gray-800 mb-2">疫苗记录</h4>
+                <p class="text-gray-600 leading-relaxed pl-3 border-l-2 border-blue-400">{{ product.vaccinationRecords }}</p>
+              </div>
+              <div v-if="product.dewormingRecords" class="mb-4">
+                <h4 class="text-sm font-bold text-gray-800 mb-2">驱虫记录</h4>
+                <p class="text-gray-600 leading-relaxed pl-3 border-l-2 border-blue-400">{{ product.dewormingRecords }}</p>
+              </div>
+              <div v-if="product.quarantineCertificate" class="mb-4">
+                <h4 class="text-sm font-bold text-gray-800 mb-2">检疫证明</h4>
+                <p class="text-gray-600 leading-relaxed pl-3 border-l-2 border-blue-400">{{ product.quarantineCertificate }}</p>
+              </div>
+              <div v-if="product.chipNumber" class="mb-4">
+                <h4 class="text-sm font-bold text-gray-800 mb-2">芯片编号</h4>
+                <p class="text-gray-600 leading-relaxed pl-3 border-l-2 border-blue-400">{{ product.chipNumber }}</p>
+              </div>
+              <div v-if="product.neutered !== undefined" class="mb-4">
+                <h4 class="text-sm font-bold text-gray-800 mb-2">是否绝育</h4>
+                <p class="text-gray-600 leading-relaxed pl-3 border-l-2 border-blue-400">{{ product.neutered ? '已绝育' : '未绝育' }}</p>
+              </div>
+            </div>
+
+            <div v-if="filteredActualPhotos.length > 0" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">实拍图片</h3>
+              </div>
+              <ImageGallery :images="filteredActualPhotos" />
+            </div>
+
+            <div v-if="product.shortVideoUrl" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">短视频</h3>
+              </div>
+              <VideoPlayer :video-url="product.shortVideoUrl" />
+            </div>
+
+            <div v-if="product.detailedDescription" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">详细介绍</h3>
+              </div>
+              <div class="text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{{ product.detailedDescription }}</div>
+            </div>
+
+            <div v-if="product.deliveryMethod" class="mb-6">
+              <div class="border-l-4 border-primary pl-4 mb-3">
+                <h3 class="text-base font-medium text-gray-800">交付方式</h3>
+              </div>
+              <p class="text-gray-600 leading-relaxed">{{ product.deliveryMethod === 'logistics' ? '物流配送' : '到店自提' }}</p>
+            </div>
+          </div>
+
+          <div v-else class="text-gray-600 leading-relaxed">
+            <p>{{ product?.description || '暂无商品介绍' }}</p>
+          </div>
+        </div>
+
+        <div v-else class="p-5">
+          <div v-if="reviews.length > 0">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="text-5xl font-bold text-red-500">{{ averageRating }}</div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-1">
+                  <Star
+                    v-for="(isFilled, index) in getStarArray(Math.round(Number(averageRating)))"
+                    :key="index"
+                    :class="['w-4 h-4', isFilled ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
+                  />
+                </div>
+                <span class="text-sm text-gray-400">{{ reviews.length }}条评价</span>
+              </div>
+            </div>
+            <hr class="border-gray-200 mb-4" />
+            <div v-for="review in reviews" :key="review.id" class="py-4 border-b border-gray-100 last:border-b-0">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <Avatar class="bg-blue-500 text-white">
+                    {{ ((review as any).userName || 'U')?.charAt(0) }}
+                  </Avatar>
+                  <div class="flex flex-col gap-1">
+                    <span class="font-medium text-gray-800">{{ (review as any).userName || '匿名用户' }}</span>
+                    <div class="flex gap-0.5">
+                      <Star
+                        v-for="(isFilled, index) in getStarArray(review.rating || 0)"
+                        :key="index"
+                        :class="['w-4 h-4', isFilled ? 'text-red-400 fill-red-400' : 'text-gray-300']"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <span class="text-xs text-gray-400">{{ (review as any).createTime || '' }}</span>
+              </div>
+              <p class="text-gray-600 text-sm leading-relaxed m-0">{{ review.comment || '暂无评价内容' }}</p>
+            </div>
+          </div>
+          <div v-else class="flex flex-col items-center justify-center py-10 text-gray-400">
+            <p>暂无评价</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="buyDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>确认订单</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">商品</span>
+              <span class="font-medium text-gray-800">{{ product?.name }}</span>
+            </div>
+            <div v-if="selectedSize" class="flex justify-between py-2">
+              <span class="text-gray-400">规格</span>
+              <span class="font-medium text-gray-800">{{ selectedSize }}</span>
+            </div>
+            <div v-if="customFieldValue" class="flex justify-between py-2">
+              <span class="text-gray-400">定制信息</span>
+              <span class="font-medium text-gray-800">{{ customFieldValue }}</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">购买数量</span>
+              <span class="font-medium text-gray-800">{{ quantity }}</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">单价</span>
+              <span class="font-medium text-gray-800">¥{{ product?.price }}</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">总价</span>
+              <span class="text-red-500 text-lg font-bold">¥{{ ((product?.price || 0) * quantity).toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="text-sm font-medium text-gray-700">收货地址 <span class="text-red-500">*</span></label>
+            <Select v-model="selectedAddressId" placeholder="请选择收货地址">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择收货地址" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="addr in addresses"
+                  :key="addr.id"
+                  :value="addr.id"
+                >
+                  {{ addr.contactName }} {{ addr.phone }} {{ addr.province }}{{ addr.city }}{{ addr.district }}{{ addr.detailAddress }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="buyDialogVisible = false">取消</Button>
+          <Button @click="handleCreateOrder">确认下单</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.product-detail {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.product-card {
-  margin-top: 20px;
-}
-
-.product-content {
-  padding: 20px;
-}
-
-.product-image {
-  width: 100%;
-  height: 400px;
-  border-radius: 8px;
-}
-
-.product-info {
-  padding: 10px 0;
-}
-
-.product-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.product-name {
-  margin: 0;
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.special-attributes-bar {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.product-price-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-
-.product-price {
-  color: #f56c6c;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.product-stock {
-  color: #909399;
-  font-size: 14px;
-}
-
-.product-stock.low-stock {
-  color: #e6a23c;
-  font-weight: bold;
-}
-
-.product-rating {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.review-count {
-  color: #909399;
-  font-size: 14px;
-}
-
-.product-merchant {
-  background: #f5f7fa;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.merchant-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.merchant-name {
-  font-weight: bold;
-  color: #303133;
-}
-
-.merchant-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.info-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.product-description {
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-.size-selector,
-.custom-field-input {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.size-label,
-.custom-label {
-  color: #606266;
-  font-size: 14px;
-  min-width: 60px;
-}
-
-.prescription-upload {
-  margin-bottom: 20px;
-}
-
-.upload-area {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.prescription-preview {
-  margin-left: 12px;
-}
-
-.quantity-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.quantity-label {
-  color: #606266;
-  font-size: 14px;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 16px;
-}
-
-.detail-tabs {
-  margin-top: 20px;
-}
-
-.description-content {
-  padding: 20px;
-  color: #606266;
-  line-height: 1.8;
-}
-
-.reviews-list {
-  padding: 10px 0;
-}
-
-.rating-summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.rating-score {
-  font-size: 48px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.rating-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: #909399;
-}
-
-.review-item {
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.review-item:last-child {
-  border-bottom: none;
-}
-
-.review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-
-.review-user-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.review-user {
-  font-weight: bold;
-  color: #303133;
-}
-
-.review-rating {
-  display: flex;
-  gap: 2px;
-}
-
-.review-content {
-  color: #606266;
-  font-size: 14px;
-  margin: 8px 0;
-  line-height: 1.6;
-}
-
-.review-time {
-  color: #909399;
-  font-size: 12px;
-}
-
-.price {
-  color: #606266;
-}
-
-.total-price {
-  color: #f56c6c;
-  font-size: 18px;
-  font-weight: bold;
-}
-
 @media (max-width: 768px) {
-  .product-header {
-    flex-direction: column;
-    gap: 12px;
+  .product-content .grid {
+    gap: 1.5rem;
   }
-
-  .product-name {
-    margin-right: 0;
-  }
-
-  .action-buttons {
-    flex-direction: column;
-  }
-
-  .action-buttons .el-button {
-    width: 100%;
-  }
-}
-
-.live-pet-detail {
-  padding: 20px;
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.info-item {
-  display: flex;
-  gap: 8px;
-}
-
-.info-item .label {
-  color: #909399;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.info-item .value {
-  color: #303133;
-}
-
-.detail-section {
-  margin-bottom: 24px;
-}
-
-.detail-section p {
-  color: #606266;
-  line-height: 1.8;
-  margin-top: 12px;
-}
-
-.health-item {
-  margin-bottom: 16px;
-}
-
-.health-item h4 {
-  margin: 0 0 8px 0;
-  color: #303133;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.health-item p {
-  margin: 0;
-  color: #606266;
-  line-height: 1.6;
-  padding-left: 12px;
-  border-left: 3px solid #409eff;
-}
-
-.photo-gallery {
-  margin-bottom: 24px;
-}
-
-.photo-gallery :deep(.el-carousel__item) {
-  background: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.video-section {
-  margin-bottom: 24px;
-}
-
-.video-container {
-  width: 100%;
-  margin-top: 12px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #000;
-}
-
-.video-player {
-  width: 100%;
-  max-height: 400px;
-  display: block;
-}
-
-.detailed-text {
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  word-break: break-word;
 }
 </style>

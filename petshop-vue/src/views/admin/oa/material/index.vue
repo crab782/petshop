@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Download, Star, More } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, Edit, Trash2, Download, Star, MoreHorizontal } from 'lucide-vue-next'
 import {
   getMaterialList,
   getCategoryTree,

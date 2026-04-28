@@ -73,13 +73,14 @@ public class ActivitiConfig {
         return processEngine.getManagementService();
     }
 
-    @Bean
-    public IdentityService identityService(ProcessEngine processEngine) {
-        return processEngine.getIdentityService();
-    }
+    // IdentityService 和 FormService 在 Activiti 7 中已移除
+    // @Bean
+    // public IdentityService identityService(ProcessEngine processEngine) {
+    //     return processEngine.getIdentityService();
+    // }
 
-    @Bean
-    public FormService formService(ProcessEngine processEngine) {
-        return processEngine.getFormService();
-    }
+    // @Bean
+    // public FormService formService(ProcessEngine processEngine) {
+    //     return processEngine.getFormService();
+    // }
 }

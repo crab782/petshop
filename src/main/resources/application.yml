@@ -546,7 +546,7 @@ audit:
     initial-blacklist:
       - 192.168.1.100
   
-  # 限流配置
+  # Rate Limit Configuration
   rate-limit:
     enabled: true
     algorithm: SLIDING_WINDOW
@@ -556,3 +556,47 @@ audit:
     limit-by-user: true
     limit-by-api: true
     timeout-ms: 5000
+
+# Activiti Workflow Engine Configuration
+activiti:
+  history-level: full
+  db-history-used: true
+  database-schema-update: true
+  async-executor-activate: true
+  job-executor-activate: true
+  check-process-definitions: true
+  deployment-mode: default
+  process-definition-location-prefix: classpath*:/processes/
+  process-definition-location-suffixes:
+    - "**.bpmn20.xml"
+    - "**.bpmn"
+  font:
+    activity-font-name: 宋体
+    label-font-name: 宋体
+    annotation-font-name: 宋体
+
+# Document Preview Configuration
+document:
+  preview:
+    enabled: true
+    provider: kkfileview
+    kk-file-view-url: ${KKFILEVIEW_URL:http://localhost:8012}
+    default-expire-minutes: 60
+    max-file-size: 104857600
+    allowed-formats: pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,gif,bmp,md
+    watermark:
+      enabled: true
+      default-text: ""
+      default-position: center
+      default-opacity: 30
+      default-image-url: ""
+    thumbnail:
+      enabled: true
+      resolutions: small,medium,large
+      small-width: 100
+      medium-width: 200
+      large-width: 400
+    cache:
+      enabled: true
+      ttl-minutes: 60
+      max-size: 1000

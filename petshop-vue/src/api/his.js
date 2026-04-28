@@ -1,7 +1,7 @@
 /**
  * HIS 系统 API 调用模块
  */
-import request from '@/utils/request'
+import request from '@/api/request'
 
 /**
  * HIS 仪表盘数据类型

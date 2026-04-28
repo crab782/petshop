@@ -179,8 +179,8 @@ describe('TasksIndex', () => {
     
     const statusOptions = wrapper.vm.statusOptions
     expect(statusOptions).toHaveLength(4)
-    expect(statusOptions.find(opt => opt.value === 'todo')?.label).toBe('待处理')
-    expect(statusOptions.find(opt => opt.value === 'in_progress')?.label).toBe('进行中')
+    expect(statusOptions.find((opt: any) => opt.value === 'todo')?.label).toBe('待处理')
+    expect(statusOptions.find((opt: any) => opt.value === 'in_progress')?.label).toBe('进行中')
   })
 
   it('has create task button', () => {
@@ -253,7 +253,7 @@ describe('TasksIndex', () => {
   })
 
   it('resets query params', async () => {
-    const getTasksMock = vi.mocked(taskApi.getTasks)
+    const getTasksMock = vi.mocked(taskApi.getMyTasks)
     getTasksMock.mockResolvedValue({
       list: mockTaskList,
       total: 2
@@ -263,14 +263,15 @@ describe('TasksIndex', () => {
     await flushPromises()
     await nextTick()
 
-    wrapper.vm.queryParams.status = 'todo'
-    wrapper.vm.queryParams.priority = 'high'
+    const vm = wrapper.vm as any
+    vm.queryParams.status = 'todo'
+    vm.queryParams.priority = 'high'
     
-    wrapper.vm.resetQuery()
+    vm.resetQuery()
     
-    expect(wrapper.vm.queryParams.status).toBeUndefined()
-    expect(wrapper.vm.queryParams.priority).toBeUndefined()
-    expect(wrapper.vm.queryParams.page).toBe(1)
+    expect(vm.queryParams.status).toBeUndefined()
+    expect(vm.queryParams.priority).toBeUndefined()
+    expect(vm.queryParams.page).toBe(1)
   })
 
   it('formats date correctly', () => {
@@ -330,8 +331,9 @@ describe('TasksIndex', () => {
 
   it('displays loading state', () => {
     const wrapper = mount(TasksIndex)
+    const vm = wrapper.vm as any
     
-    expect(wrapper.vm.loading).toBe(false)
+    expect(vm.loading).toBe(false)
   })
 
   it('has correct initial query params', () => {
@@ -344,7 +346,7 @@ describe('TasksIndex', () => {
   })
 
   it('displays action buttons', async () => {
-    const getTasksMock = vi.mocked(taskApi.getTasks)
+    const getTasksMock = vi.mocked(taskApi.getMyTasks)
     getTasksMock.mockResolvedValue({
       list: mockTaskList,
       total: 2

@@ -1,5 +1,6 @@
 package com.petshop.service.bi;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.BiReportDTO;
 import com.petshop.dto.ReportShareConfig;

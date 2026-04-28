@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Search, ShoppingCart, Package, Store, Trash2, TrendingUp, Clock, Star, AlertCircle } from 'lucide-vue-next'
 import { searchProducts, searchServices, searchMerchants, type Product, type Service, type MerchantInfo } from '@/api/user'
-import { Search, ShoppingCart, Goods, Shop, Delete, TrendCharts, Clock } from '@element-plus/icons-vue'
+import { Card, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 
 const route = useRoute()
@@ -29,7 +38,6 @@ const minPrice = ref<number | undefined>()
 const maxPrice = ref<number | undefined>()
 
 const productTypeFilter = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
-
 
 const loadSearchHistory = () => {
   const history = localStorage.getItem('searchHistory')
@@ -82,7 +90,6 @@ const fetchProducts = async () => {
   loadingProducts.value = true
   try {
     const res = await searchProducts(keyword.value)
-    // request.ts拦截器已解包，res直接是数据数组
     products.value = res || []
   } catch (error) {
     console.error('搜索商品失败:', error)
@@ -96,7 +103,6 @@ const fetchServices = async () => {
   loadingServices.value = true
   try {
     const res = await searchServices(keyword.value)
-    // request.ts拦截器已解包，res直接是数据数组
     services.value = res || []
   } catch (error) {
     console.error('搜索服务失败:', error)
@@ -110,7 +116,6 @@ const fetchMerchants = async () => {
   loadingMerchants.value = true
   try {
     const res = await searchMerchants(keyword.value)
-    // request.ts拦截器已解包，res直接是数据数组
     merchants.value = res || []
   } catch (error) {
     console.error('搜索商家失败:', error)
@@ -175,6 +180,10 @@ const goToMerchantDetail = (merchant: MerchantInfo) => {
   router.push(`/user/shop?id=${merchant.id}`)
 }
 
+const renderStars = (rating: number) => {
+  return Array(5).fill(0).map((_, i) => i < rating)
+}
+
 onMounted(() => {
   loadSearchHistory()
   const queryKeyword = route.query.keyword as string
@@ -186,551 +195,299 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="search-page">
-    <div class="search-header">
-      <h1 class="page-title">搜索</h1>
+  <div class="search-page max-w-[1200px] mx-auto p-6">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 m-0">搜索</h1>
     </div>
 
-    <div class="search-bar">
-      <el-input
-        v-model="keyword"
-        placeholder="请输入关键词搜索商品、服务和商家"
-        size="large"
-        clearable
-        @keyup.enter="handleSearch"
-      >
-        <template #append>
-          <el-button :icon="Search" @click="handleSearch">搜索</el-button>
-        </template>
-      </el-input>
+    <div class="mb-6">
+      <div class="flex gap-2">
+        <div class="relative flex-1">
+          <Input
+            v-model="keyword"
+            placeholder="请输入关键词搜索商品、服务和商家"
+            size="lg"
+            class="pr-4"
+            @keyup.enter="handleSearch"
+          />
+        </div>
+        <Button @click="handleSearch">
+          <Search class="h-4 w-4 mr-2" />
+          搜索
+        </Button>
+      </div>
     </div>
 
-    <div class="search-suggestions" v-if="!hasSearched">
-      <div class="history-section" v-if="searchHistory.length > 0">
-        <div class="section-header">
-          <span class="section-title">
-            <el-icon><Clock /></el-icon>
+    <div v-if="!hasSearched" class="bg-white rounded-lg p-5 mb-6">
+      <div v-if="searchHistory.length > 0" class="mb-5">
+        <div class="flex justify-between items-center mb-3">
+          <span class="flex items-center gap-1.5 text-sm font-medium text-gray-800">
+            <Clock class="h-4 w-4" />
             搜索历史
           </span>
-          <el-button type="danger" text size="small" @click="clearSearchHistory">
-            <el-icon><Delete /></el-icon>
+          <Button variant="ghost" size="sm" class="text-red-500 hover:text-red-600 hover:bg-red-50" @click="clearSearchHistory">
+            <Trash2 class="h-4 w-4 mr-1" />
             清空
-          </el-button>
+          </Button>
         </div>
-        <div class="tag-list">
-          <el-tag
+        <div class="flex flex-wrap gap-2">
+          <span
             v-for="(item, index) in searchHistory"
             :key="index"
-            class="history-tag"
+            class="px-3 py-1.5 text-sm bg-gray-100 text-gray-600 rounded-full cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow"
             @click="handleHistoryClick(item)"
           >
             {{ item }}
-          </el-tag>
+          </span>
         </div>
       </div>
 
-      <div class="hot-section">
-        <div class="section-header">
-          <span class="section-title">
-            <el-icon><TrendCharts /></el-icon>
+      <div>
+        <div class="flex justify-between items-center mb-3">
+          <span class="flex items-center gap-1.5 text-sm font-medium text-gray-800">
+            <TrendingUp class="h-4 w-4" />
             热门搜索
           </span>
         </div>
-        <div class="tag-list">
-          <el-tag
+        <div class="flex flex-wrap gap-2">
+          <span
             v-for="(item, index) in hotKeywords"
             :key="index"
-            type="warning"
-            class="hot-tag"
+            class="px-3 py-1.5 text-sm bg-orange-50 text-orange-600 rounded-full cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow"
             @click="handleHotClick(item)"
           >
             {{ item }}
-          </el-tag>
+          </span>
         </div>
       </div>
     </div>
 
-    <div class="search-results" v-if="hasSearched">
-      <div class="filter-bar">
-        <div class="filter-left">
-          <span class="filter-label">价格筛选：</span>
-          <el-input-number
+    <div v-if="hasSearched" class="bg-white rounded-lg p-4">
+      <div class="flex justify-between items-center flex-wrap gap-4 py-3 border-b border-gray-200 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-gray-600">价格筛选：</span>
+          <Input
             v-model="minPrice"
+            type="number"
             :min="0"
-            :precision="0"
             placeholder="最低价"
-            size="small"
-            style="width: 100px"
+            class="w-[100px]"
           />
-          <span class="price-separator">-</span>
-          <el-input-number
+          <span class="text-gray-400">-</span>
+          <Input
             v-model="maxPrice"
+            type="number"
             :min="0"
-            :precision="0"
             placeholder="最高价"
-            size="small"
-            style="width: 100px"
+            class="w-[100px]"
           />
         </div>
-        <div class="filter-center" v-if="activeTab === 'products'">
-          <span class="filter-label">商品类型：</span>
-          <el-radio-group v-model="productTypeFilter" size="small">
-            <el-radio-button value="all">全部</el-radio-button>
-            <el-radio-button value="live_pet">活体宠物</el-radio-button>
-            <el-radio-button value="pet_supplies">宠物用品</el-radio-button>
-          </el-radio-group>
+        <div v-if="activeTab === 'products'" class="flex items-center gap-2">
+          <span class="text-sm text-gray-600">商品类型：</span>
+          <div class="flex border border-gray-200 rounded-md overflow-hidden">
+            <button
+              :class="['px-3 py-1.5 text-sm transition-colors', productTypeFilter === 'all' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50']"
+              @click="productTypeFilter = 'all'"
+            >
+              全部
+            </button>
+            <button
+              :class="['px-3 py-1.5 text-sm transition-colors border-l border-gray-200', productTypeFilter === 'live_pet' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50']"
+              @click="productTypeFilter = 'live_pet'"
+            >
+              活体宠物
+            </button>
+            <button
+              :class="['px-3 py-1.5 text-sm transition-colors border-l border-gray-200', productTypeFilter === 'pet_supplies' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50']"
+              @click="productTypeFilter = 'pet_supplies'"
+            >
+              宠物用品
+            </button>
+          </div>
         </div>
-        <div class="filter-right">
-          <span class="filter-label">排序：</span>
-          <el-select v-model="sortField" size="small" style="width: 100px">
-            <el-option label="默认" value="default" />
-            <el-option label="价格" value="price" />
-          </el-select>
-          <el-select v-model="sortOrder" size="small" style="width: 80px" v-if="sortField !== 'default'">
-            <el-option label="升序" value="asc" />
-            <el-option label="降序" value="desc" />
-          </el-select>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-gray-600">排序：</span>
+          <Select v-model="sortField">
+            <SelectTrigger class="w-[100px]">
+              <SelectValue placeholder="默认" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">默认</SelectItem>
+              <SelectItem value="price">价格</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="sortField !== 'default'" v-model="sortOrder">
+            <SelectTrigger class="w-[80px]">
+              <SelectValue placeholder="升序" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="asc">升序</SelectItem>
+              <SelectItem value="desc">降序</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <el-tab-pane name="products">
-          <template #label>
-            <span class="tab-label">
-              <el-icon><ShoppingCart /></el-icon>
-              商品 ({{ filteredProducts.length }})
-            </span>
-          </template>
-          <div v-loading="loadingProducts" class="results-content">
-            <el-row :gutter="16" v-if="filteredProducts.length > 0">
-              <el-col
-                v-for="product in filteredProducts"
-                :key="product.id"
-                :xs="12" :sm="8" :md="6"
-              >
-                <el-card
-                  class="product-card"
-                  shadow="hover"
-                  @click="goToProductDetail(product)"
-                >
-                  <div class="product-image">
-                    <img v-if="product.image" :src="product.image" :alt="product.name" />
-                    <el-icon v-else :size="48" color="#909399"><ShoppingCart /></el-icon>
-                  </div>
-                  <div class="product-header">
-                    <h3 class="product-name">{{ product.name }}</h3>
-                    <ProductTypeTag v-if="product.type" :type="product.type" />
-                  </div>
-                  <p class="product-desc" v-if="product.description">
-                    {{ product.description }}
+      <div class="flex border-b border-gray-200 mb-5">
+        <button
+          class="px-6 py-3 text-sm font-medium transition-colors relative flex items-center gap-1"
+          :class="activeTab === 'products' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+          @click="activeTab = 'products'"
+        >
+          <ShoppingCart class="h-4 w-4" />
+          商品 ({{ filteredProducts.length }})
+        </button>
+        <button
+          class="px-6 py-3 text-sm font-medium transition-colors relative flex items-center gap-1"
+          :class="activeTab === 'services' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+          @click="activeTab = 'services'"
+        >
+          <Package class="h-4 w-4" />
+          服务 ({{ filteredServices.length }})
+        </button>
+        <button
+          class="px-6 py-3 text-sm font-medium transition-colors relative flex items-center gap-1"
+          :class="activeTab === 'merchants' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+          @click="activeTab = 'merchants'"
+        >
+          <Store class="h-4 w-4" />
+          商家 ({{ merchants.length }})
+        </button>
+      </div>
+
+      <div v-show="activeTab === 'products'" class="min-h-[200px]">
+        <div v-if="loadingProducts" class="flex items-center justify-center py-12">
+          <div class="flex items-center gap-2 text-gray-500">
+            <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+            加载中...
+          </div>
+        </div>
+        <div v-else-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center py-12">
+          <AlertCircle class="h-12 w-12 text-gray-300 mb-2" />
+          <span class="text-gray-500">暂无商品结果</span>
+        </div>
+        <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <Card
+            v-for="product in filteredProducts"
+            :key="product.id"
+            class="overflow-hidden cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg mb-4"
+            @click="goToProductDetail(product)"
+          >
+            <div class="h-[120px] flex items-center justify-center bg-gray-100 overflow-hidden">
+              <img v-if="product.image" :src="product.image" :alt="product.name" class="w-full h-full object-cover" />
+              <ShoppingCart v-else class="h-12 w-12 text-gray-400" />
+            </div>
+            <CardContent class="p-3">
+              <div class="flex justify-between items-center gap-2 mb-2">
+                <h3 class="text-sm font-medium text-gray-800 truncate flex-1 m-0">{{ product.name }}</h3>
+                <ProductTypeTag v-if="product.type" :type="product.type" />
+              </div>
+              <p v-if="product.description" class="text-xs text-gray-400 truncate mb-2 m-0">
+                {{ product.description }}
+              </p>
+              <div class="flex justify-between items-center">
+                <span class="text-base font-bold text-red-500">¥{{ product.price }}</span>
+                <span v-if="product.stock !== undefined" class="text-xs text-gray-400">
+                  库存: {{ product.stock }}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div v-show="activeTab === 'services'" class="min-h-[200px]">
+        <div v-if="loadingServices" class="flex items-center justify-center py-12">
+          <div class="flex items-center gap-2 text-gray-500">
+            <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+            加载中...
+          </div>
+        </div>
+        <div v-else-if="filteredServices.length === 0" class="flex flex-col items-center justify-center py-12">
+          <AlertCircle class="h-12 w-12 text-gray-300 mb-2" />
+          <span class="text-gray-500">暂无服务结果</span>
+        </div>
+        <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <Card
+            v-for="service in filteredServices"
+            :key="service.id"
+            class="overflow-hidden cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg mb-4"
+            @click="goToServiceDetail(service)"
+          >
+            <div class="h-[120px] flex items-center justify-center bg-blue-50 overflow-hidden">
+              <Package class="h-12 w-12 text-blue-400" />
+            </div>
+            <CardContent class="p-3">
+              <h3 class="text-sm font-medium text-gray-800 truncate mb-1 m-0">{{ service.name }}</h3>
+              <p v-if="service.merchantName" class="text-xs text-gray-400 truncate mb-2 m-0">
+                {{ service.merchantName }}
+              </p>
+              <div class="flex justify-between items-center">
+                <span class="text-base font-bold text-red-500">¥{{ service.price }}</span>
+                <span v-if="service.duration" class="text-xs text-gray-400">
+                  {{ service.duration }}分钟
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div v-show="activeTab === 'merchants'" class="min-h-[200px]">
+        <div v-if="loadingMerchants" class="flex items-center justify-center py-12">
+          <div class="flex items-center gap-2 text-gray-500">
+            <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+            加载中...
+          </div>
+        </div>
+        <div v-else-if="merchants.length === 0" class="flex flex-col items-center justify-center py-12">
+          <AlertCircle class="h-12 w-12 text-gray-300 mb-2" />
+          <span class="text-gray-500">暂无商家结果</span>
+        </div>
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <Card
+            v-for="merchant in merchants"
+            :key="merchant.id"
+            class="overflow-hidden cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg mb-4"
+            @click="goToMerchantDetail(merchant)"
+          >
+            <CardContent class="p-4">
+              <div class="flex gap-4">
+                <div class="w-[80px] h-[80px] rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img v-if="merchant.logo" :src="merchant.logo" :alt="merchant.name" class="w-full h-full object-cover" />
+                  <Store v-else class="h-10 w-10 text-gray-400" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-base font-medium text-gray-800 mb-2 m-0">{{ merchant.name }}</h3>
+                  <p v-if="merchant.address" class="text-xs text-gray-400 truncate mb-2 m-0">
+                    {{ merchant.address }}
                   </p>
-                  <div class="product-footer">
-                    <span class="product-price">¥{{ product.price }}</span>
-                    <span class="product-stock" v-if="product.stock !== undefined">
-                      库存: {{ product.stock }}
+                  <div class="flex flex-col gap-1">
+                    <div class="flex gap-0.5">
+                      <Star
+                        v-for="(filled, i) in renderStars(merchant.rating || 5)"
+                        :key="i"
+                        :class="['h-3 w-3', filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300']"
+                      />
+                    </div>
+                    <span v-if="merchant.phone" class="text-xs text-gray-600">
+                      {{ merchant.phone }}
                     </span>
                   </div>
-                </el-card>
-              </el-col>
-            </el-row>
-            <el-empty v-else description="暂无商品结果" />
-          </div>
-        </el-tab-pane>
-
-        <el-tab-pane name="services">
-          <template #label>
-            <span class="tab-label">
-              <el-icon><Goods /></el-icon>
-              服务 ({{ filteredServices.length }})
-            </span>
-          </template>
-          <div v-loading="loadingServices" class="results-content">
-            <el-row :gutter="16" v-if="filteredServices.length > 0">
-              <el-col
-                v-for="service in filteredServices"
-                :key="service.id"
-                :xs="12" :sm="8" :md="6"
-              >
-                <el-card
-                  class="service-card"
-                  shadow="hover"
-                  @click="goToServiceDetail(service)"
-                >
-                  <div class="service-image">
-                    <el-icon :size="48" color="#409eff"><Goods /></el-icon>
-                  </div>
-                  <h3 class="service-name">{{ service.name }}</h3>
-                  <p class="service-merchant" v-if="service.merchantName">
-                    {{ service.merchantName }}
-                  </p>
-                  <div class="service-footer">
-                    <span class="service-price">¥{{ service.price }}</span>
-                    <span class="service-duration" v-if="service.duration">
-                      {{ service.duration }}分钟
-                    </span>
-                  </div>
-                </el-card>
-              </el-col>
-            </el-row>
-            <el-empty v-else description="暂无服务结果" />
-          </div>
-        </el-tab-pane>
-
-        <el-tab-pane name="merchants">
-          <template #label>
-            <span class="tab-label">
-              <el-icon><Shop /></el-icon>
-              商家 ({{ merchants.length }})
-            </span>
-          </template>
-          <div v-loading="loadingMerchants" class="results-content">
-            <el-row :gutter="16" v-if="merchants.length > 0">
-              <el-col
-                v-for="merchant in merchants"
-                :key="merchant.id"
-                :xs="24" :sm="12" :md="8"
-              >
-                <el-card
-                  class="merchant-card"
-                  shadow="hover"
-                  @click="goToMerchantDetail(merchant)"
-                >
-                  <div class="merchant-info">
-                    <div class="merchant-logo">
-                      <img v-if="merchant.logo" :src="merchant.logo" :alt="merchant.name" />
-                      <el-icon v-else :size="40" color="#909399"><Shop /></el-icon>
-                    </div>
-                    <div class="merchant-detail">
-                      <h3 class="merchant-name">{{ merchant.name }}</h3>
-                      <p class="merchant-address" v-if="merchant.address">
-                        {{ merchant.address }}
-                      </p>
-                      <div class="merchant-meta">
-                        <el-rate
-                          :model-value="merchant.rating || 5"
-                          disabled
-                          size="small"
-                        />
-                        <span class="merchant-phone" v-if="merchant.phone">
-                          {{ merchant.phone }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </el-card>
-              </el-col>
-            </el-row>
-            <el-empty v-else description="暂无商家结果" />
-          </div>
-        </el-tab-pane>
-      </el-tabs>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
 
-    <div class="search-empty" v-if="!hasSearched && searchHistory.length === 0">
-      <el-empty description="请输入关键词进行搜索">
-        <el-button type="primary" @click="handleSearch" :disabled="!keyword.trim()">
-          开始搜索
-        </el-button>
-      </el-empty>
+    <div v-if="!hasSearched && searchHistory.length === 0" class="bg-white rounded-lg p-12 text-center">
+      <AlertCircle class="h-16 w-16 text-gray-300 mx-auto mb-4" />
+      <p class="text-gray-500 mb-4">请输入关键词进行搜索</p>
+      <Button :disabled="!keyword.trim()" @click="handleSearch">
+        开始搜索
+      </Button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.search-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-.search-header {
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-}
-
-.search-bar {
-  margin-bottom: 24px;
-}
-
-.search-suggestions {
-  background-color: #fff;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 24px;
-}
-
-.history-section,
-.hot-section {
-  margin-bottom: 20px;
-}
-
-.hot-section {
-  margin-bottom: 0;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.history-tag,
-.hot-tag {
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.history-tag:hover,
-.hot-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.search-results {
-  background-color: #fff;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.filter-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid #ebeef5;
-  margin-bottom: 16px;
-}
-
-.filter-left,
-.filter-center,
-.filter-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.filter-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.price-separator {
-  color: #909399;
-}
-
-.tab-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.results-content {
-  min-height: 200px;
-}
-
-.product-card,
-.service-card {
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  margin-bottom: 16px;
-}
-
-.product-card:hover,
-.service-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.product-image,
-.service-image {
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-
-.product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.product-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.product-name,
-.service-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-}
-
-.product-desc {
-  font-size: 12px;
-  color: #909399;
-  margin: 0 0 8px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.product-footer,
-.service-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.product-price,
-.service-price {
-  font-size: 16px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.product-stock {
-  font-size: 12px;
-  color: #909399;
-}
-
-.service-merchant {
-  font-size: 12px;
-  color: #909399;
-  margin: 0 0 8px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.service-duration {
-  font-size: 12px;
-  color: #909399;
-}
-
-.merchant-card {
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  margin-bottom: 16px;
-}
-
-.merchant-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.merchant-info {
-  display: flex;
-  gap: 16px;
-}
-
-.merchant-logo {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.merchant-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.merchant-detail {
-  flex: 1;
-  min-width: 0;
-}
-
-.merchant-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 8px 0;
-}
-
-.merchant-address {
-  font-size: 12px;
-  color: #909399;
-  margin: 0 0 8px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.merchant-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.merchant-phone {
-  font-size: 12px;
-  color: #606266;
-}
-
-.search-empty {
-  background-color: #fff;
-  border-radius: 8px;
-  padding: 48px;
-  text-align: center;
-}
-
-@media (max-width: 768px) {
-  .search-page {
-    padding: 16px;
-  }
-
-  .filter-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .filter-left,
-  .filter-right {
-    width: 100%;
-  }
-}
-</style>

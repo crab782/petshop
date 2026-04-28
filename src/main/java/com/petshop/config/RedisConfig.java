@@ -13,12 +13,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisStreamConsumerInfo;
-import org.springframework.data.redis.connection.StreamConsumer;
-import org.springframework.data.redis.connection.StreamOffset;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.stream.StreamReceiver;
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
@@ -145,54 +141,6 @@ public class RedisConfig {
     @Bean
     public RedisConnectionFactory redisConnectionFactory() {
         return new LettuceConnectionFactory();
-    }
-    
-    /**
-     * 配置 StreamReceiver
-     * 用于接收 Redis Stream 消息
-     */
-    @Bean
-    public StreamReceiver streamReceiver(RedisConnectionFactory connectionFactory) {
-        return StreamReceiver.create(connectionFactory);
-    }
-    
-    /**
-     * 配置订单 Stream 消费者
-     * 用于消费订单实时数据
-     */
-    @Bean
-    public StreamConsumer orderStreamConsumer(RedisConnectionFactory connectionFactory) {
-        return StreamConsumer.from(connectionFactory)
-                .consumerName("order-consumer")
-                .consumerGroup("order-group")
-                .offset(StreamOffset.create(getOrderStreamKey(), StreamOffset.Position.BEGINNING))
-                .build();
-    }
-    
-    /**
-     * 配置支付 Stream 消费者
-     * 用于消费支付实时数据
-     */
-    @Bean
-    public StreamConsumer paymentStreamConsumer(RedisConnectionFactory connectionFactory) {
-        return StreamConsumer.from(connectionFactory)
-                .consumerName("payment-consumer")
-                .consumerGroup("payment-group")
-                .offset(StreamOffset.create(getPaymentStreamKey(), StreamOffset.Position.BEGINNING))
-                .build();
-    }
-    
-    /**
-     * 配置告警 Stream 消费者
-     * 用于消费告警实时数据
-     */
-    @Bean
-    public StreamConsumer alertStreamConsumer(RedisConnectionFactory connectionFactory) {
-        return StreamConsumer.from(connectionFactory)
-                .consumerName("alert-consumer")
-                .consumerGroup("alert-group")
-                .offset(StreamOffset.create(getAlertStreamKey(), StreamOffset.Position.BEGINNING))
-                .build();
     }
     
     /**

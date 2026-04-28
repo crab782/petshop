@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, View, Setting, Check, Close, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Edit, Trash2, Eye, Settings, Check, X, ArrowUp, ArrowDown } from 'lucide-vue-next'
 
 const router = useRouter()
 

@@ -40,9 +40,9 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取交易风险列表", description = "支持分页、筛选、排序")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<RiskTransaction>> getList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -80,9 +80,9 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取交易风险详情", description = "根据 ID 获取交易风险详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<RiskTransaction> getDetail(
             @Parameter(description = "交易风险 ID", required = true) @PathVariable Long id) {
@@ -106,9 +106,9 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "处理交易风险", description = "对交易风险进行处理，包括标记为正常、冻结账户、取消订单等")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> handleRisk(
             @Parameter(description = "处理请求", required = true) @Valid @RequestBody RiskTransactionHandleRequest request) {
@@ -129,8 +129,8 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取刷单检测列表", description = "获取疑似刷单的交易记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<RiskTransaction>> getBrushList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -155,8 +155,8 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取恶意订单列表", description = "获取恶意订单记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<RiskTransaction>> getMaliciousList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -180,8 +180,8 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取交易预警列表", description = "获取交易预警记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<RiskTransaction>> getWarningList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -205,8 +205,8 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取交易风险统计", description = "获取交易风险相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -228,9 +228,9 @@ public class RiskTransactionController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量处理交易风险", description = "批量处理多个交易风险记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchHandleRisk(
             @Parameter(description = "交易风险 ID 列表", required = true) @RequestBody List<Long> ids,

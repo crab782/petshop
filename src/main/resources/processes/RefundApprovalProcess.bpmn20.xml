@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:activiti="http://activiti.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://petshop.com/workflow">
+
+    <process id="RefundApprovalProcess" name="退款审批流程" isExecutable="true">
+        <documentation>退款审批流程：用于处理用户退款申请</documentation>
+        
+        <startEvent id="startEvent" name="开始"/>
+        
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="submitRefundTask"/>
+        
+        <userTask id="submitRefundTask" name="提交退款申请" activiti:assignee="${initiator}">
+            <documentation>用户提交退款申请</documentation>
+        </userTask>
+        
+        <sequenceFlow id="flow2" sourceRef="submitRefundTask" targetRef="refundAmountGateway"/>
+        
+        <exclusiveGateway id="refundAmountGateway" name="退款金额判断"/>
+        
+        <sequenceFlow id="flow3" sourceRef="refundAmountGateway" targetRef="financeApproval">
+            <conditionExpression xsi:type="tFormalExpression">${refundAmount > 500}</conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow4" sourceRef="refundAmountGateway" targetRef="managerApproval">
+            <conditionExpression xsi:type="tFormalExpression">${refundAmount &lt;= 500 &amp;&amp; refundAmount > 100}</conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow5" sourceRef="refundAmountGateway" targetRef="autoRefund">
+            <conditionExpression xsi:type="tFormalExpression">${refundAmount &lt;= 100}</conditionExpression>
+        </sequenceFlow>
+        
+        <userTask id="financeApproval" name="财务审批" activiti:candidateGroups="finance">
+            <documentation>退款金额超过500元需要财务审批</documentation>
+        </userTask>
+        
+        <userTask id="managerApproval" name="经理审批" activiti:candidateGroups="manager">
+            <documentation>退款金额在100-500元需要经理审批</documentation>
+        </userTask>
+        
+        <serviceTask id="autoRefund" name="自动退款" activiti:class="com.petshop.workflow.service.AutoRefundService"/>
+        
+        <sequenceFlow id="flow6" sourceRef="financeApproval" targetRef="approvalResultGateway"/>
+        
+        <sequenceFlow id="flow7" sourceRef="managerApproval" targetRef="approvalResultGateway"/>
+        
+        <sequenceFlow id="flow8" sourceRef="autoRefund" targetRef="processRefund"/>
+        
+        <exclusiveGateway id="approvalResultGateway" name="审批结果判断"/>
+        
+        <sequenceFlow id="flow9" sourceRef="approvalResultGateway" targetRef="processRefund">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow10" sourceRef="approvalResultGateway" targetRef="endEventRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+        
+        <serviceTask id="processRefund" name="处理退款" activiti:class="com.petshop.workflow.service.ProcessRefundService"/>
+        
+        <sequenceFlow id="flow11" sourceRef="processRefund" targetRef="endEventApproved"/>
+        
+        <endEvent id="endEventApproved" name="退款成功"/>
+        
+        <endEvent id="endEventRejected" name="退款拒绝"/>
+    </process>
+
+    <bpmndi:BPMNDiagram id="BPMNDiagram_RefundApprovalProcess">
+        <bpmndi:BPMNPlane bpmnElement="RefundApprovalProcess" id="BPMNPlane_RefundApprovalProcess">
+            <bpmndi:BPMNShape bpmnElement="startEvent" id="BPMNShape_startEvent">
+                <omgdc:Bounds height="30.0" width="30.0" x="100.0" y="163.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="submitRefundTask" id="BPMNShape_submitRefundTask">
+                <omgdc:Bounds height="60.0" width="100.0" x="180.0" y="148.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="refundAmountGateway" id="BPMNShape_refundAmountGateway">
+                <omgdc:Bounds height="40.0" width="40.0" x="330.0" y="158.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="financeApproval" id="BPMNShape_financeApproval">
+                <omgdc:Bounds height="60.0" width="100.0" x="420.0" y="30.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="managerApproval" id="BPMNShape_managerApproval">
+                <omgdc:Bounds height="60.0" width="100.0" x="420.0" y="130.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="autoRefund" id="BPMNShape_autoRefund">
+                <omgdc:Bounds height="60.0" width="100.0" x="420.0" y="230.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="approvalResultGateway" id="BPMNShape_approvalResultGateway">
+                <omgdc:Bounds height="40.0" width="40.0" x="570.0" y="90.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="processRefund" id="BPMNShape_processRefund">
+                <omgdc:Bounds height="60.0" width="100.0" x="660.0" y="80.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="endEventApproved" id="BPMNShape_endEventApproved">
+                <omgdc:Bounds height="30.0" width="30.0" x="800.0" y="95.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="endEventRejected" id="BPMNShape_endEventRejected">
+                <omgdc:Bounds height="30.0" width="30.0" x="660.0" y="180.0"/>
+            </bpmndi:BPMNShape>
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+</definitions>

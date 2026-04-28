@@ -44,7 +44,7 @@ public class CrmCustomerServiceTicketController {
     @GetMapping
     public ApiResponse<PageResponse<CrmCustomerServiceTicket>> getTickets(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") int page,
-            @Parameter(description = "每页数量", example = "10") @RequestParam(defaultValue = "10") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "每页数量", example = "10") @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "工单状态") @RequestParam(required = false) String status,
             @Parameter(description = "优先级") @RequestParam(required = false) String priority,
             @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword) {

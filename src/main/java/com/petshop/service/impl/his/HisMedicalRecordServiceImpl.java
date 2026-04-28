@@ -76,9 +76,9 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
         record.setPetType(pet.getType());
         record.setPetBreed(pet.getBreed());
         record.setPetAge(pet.getAge());
-        record.setPetWeight(pet.getWeight());
+        record.setPetWeight(null);
         record.setPetGender(pet.getGender());
-        record.setOwnerId(pet.getUserId());
+        record.setOwnerId(pet.getUserId().longValue());
         record.setOwnerName(owner.getUsername());
         record.setOwnerPhone(owner.getPhone());
         record.setDoctorId(request.getDoctorId());

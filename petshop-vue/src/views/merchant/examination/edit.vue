@@ -14,8 +14,7 @@ import {
   ElUpload,
   ElUploadFile
 } from 'element-plus'
-import { Upload as UploadIcon, Download, Printer } from '@element-plus/icons-vue'
-import type { FormInstance, FormRules } from 'element-plus'
+import { Upload as UploadIcon, Download, Printer } from 'lucide-vue-next'
 import {
   getMerchantExaminationDetail,
   createMerchantExamination,

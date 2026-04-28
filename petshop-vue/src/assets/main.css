@@ -1,52 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 @import './base.css';
-@import 'element-plus/dist/index.css';
 @import './merchant-styles.css';
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
-:root {
-  /* 颜色变量 */
-  --primary-color: #4CAF50;
-  --secondary-color: #FF9800;
-  --dark-color: #333333;
-  --light-color: #F5F5F5;
-  
-  /* 多级字体回退栈 - 6 级回退机制 */
-  /* Level 1: macOS/iOS 系统字体 */
-  /* Level 2: Windows 系统字体 */
-  /* Level 3: 跨平台字体 */
-  /* Level 4-5: 中文字体 */
-  /* Level 6: 通用回退字体 */
-  --font-family-base: -apple-system, BlinkMacSystemFont, 
-                      'Segoe UI', 
-                      Roboto, 'Helvetica Neue', Arial, 
-                      'Microsoft YaHei', '微软雅黑',
-                      sans-serif;
-  
-  /* 等宽字体（用于代码、数字等） */
-  --font-family-mono: 'SF Mono', Monaco, 'Andale Mono', 'Courier New', monospace;
-  
-  /* 字体显示优化 */
-  --font-display: swap;
+@layer base {
+  :root {
+    /* shadcn/ui Design Tokens */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 122 39% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 122 39% 49%;
+    --radius: 0.5rem;
+
+    /* Legacy Color Variables */
+    --primary-color: #4CAF50;
+    --secondary-color: #FF9800;
+    --dark-color: #333333;
+    --light-color: #F5F5F5;
+
+    /* Font Stack */
+    --font-family-base: -apple-system, BlinkMacSystemFont, 
+                        'Segoe UI', 
+                        Roboto, 'Helvetica Neue', Arial, 
+                        'Microsoft YaHei', '微软雅黑',
+                        sans-serif;
+    --font-family-mono: 'SF Mono', Monaco, 'Andale Mono', 'Courier New', monospace;
+    --font-display: swap;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 122 39% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 122 39% 49%;
+  }
 }
 
-/* 全局字体应用 */
 * {
   font-family: var(--font-family-base);
   font-display: var(--font-display);
 }
 
-/* 字体渲染优化 */
 body {
-  background-color: var(--light-color);
-  color: var(--dark-color);
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
   margin: 0;
   padding: 0;
   font-family: var(--font-family-base);
-  /* macOS/iOS 字体平滑 */
   -webkit-font-smoothing: antialiased;
-  /* Firefox 字体平滑 */
   -moz-osx-font-smoothing: grayscale;
-  /* 文本渲染优化 */
   text-rendering: optimizeLegibility;
 }
 
@@ -57,26 +92,7 @@ body {
   font-family: var(--font-family-base);
 }
 
-/* 自定义Element Plus主题 */
-.el-button--primary {
-  --el-button-bg-color: var(--primary-color);
-  --el-button-border-color: var(--primary-color);
-  --el-button-hover-bg-color: #45a049;
-  --el-button-hover-border-color: #45a049;
-  border-radius: 8px;
-}
-
-.el-card {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.el-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* 自定义工具类 */
+/* Custom Utility Classes */
 .card-hover {
   transition: all 0.3s ease;
 }
@@ -90,98 +106,22 @@ body {
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* 响应式布局 */
+/* Responsive Layout */
 @media (max-width: 768px) {
   .container {
     padding: 0 16px;
   }
 }
 
-/* 隐藏 Vue DevTools 扩展添加的悬浮面板元素 */
-.vue-devtools__panel {
+/* Vue DevTools Hide */
+.vue-devtools__panel,
+.vue-devtools__anchor-btn,
+#inspector-container,
+.vue-devtools__inspector-button,
+.vue-devtools__panel-content {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   z-index: -1 !important;
-}
-
-.vue-devtools__anchor-btn {
-  display: none !important;
-}
-
-#inspector-container {
-  display: none !important;
-}
-
-.vue-devtools__inspector-button {
-  display: none !important;
-}
-
-.vue-devtools__panel-content {
-  display: none !important;
-}
-
-/* Element Plus 组件字体统一 */
-/* 确保所有 Element Plus 组件使用统一的字体栈 */
-.el-button,
-.el-input__inner,
-.el-textarea__inner,
-.el-select,
-.el-select-dropdown__item,
-.el-table,
-.el-table__cell,
-.el-dialog,
-.el-dialog__title,
-.el-dialog__body,
-.el-form-item,
-.el-form-item__label,
-.el-menu,
-.el-menu-item,
-.el-sub-menu__title,
-.el-card,
-.el-card__header,
-.el-card__body,
-.el-tabs__item,
-.el-tabs__content,
-.el-message,
-.el-notification,
-.el-pagination,
-.el-popper,
-.el-dropdown-menu,
-.el-dropdown-menu__item,
-.el-checkbox,
-.el-radio,
-.el-switch,
-.el-slider,
-.el-date-picker,
-.el-time-picker,
-.el-cascader,
-.el-transfer,
-.el-tree,
-.el-tree-node__label,
-.el-tree-node__content,
-.el-collapse-item__header,
-.el-collapse-item__content,
-.el-steps,
-.el-step__title,
-.el-step__description,
-.el-badge,
-.el-avatar,
-.el-link,
-.el-breadcrumb,
-.el-breadcrumb__item,
-.el-tag,
-.el-progress,
-.el-rate,
-.el-color-picker,
-.el-upload,
-.el-timeline-item__content {
-  font-family: var(--font-family-base) !important;
-}
-
-/* 表格和代码使用等宽字体（如需要） */
-.el-table code,
-.el-table pre {
-  font-family: var(--font-family-mono) !important;
 }

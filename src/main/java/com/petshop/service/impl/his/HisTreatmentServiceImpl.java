@@ -1,5 +1,10 @@
 package com.petshop.service.impl.his;
 
+import com.petshop.dto.his.HisTreatmentFeeCalculateRequest;
+import com.petshop.dto.his.HisTreatmentFeeCalculateResponse;
+import com.petshop.dto.his.HisTreatmentPlanRequest;
+import com.petshop.dto.his.HisTreatmentPlanResponse;
+import com.petshop.dto.his.HisTreatmentRecordStatusUpdateRequest;
 import com.petshop.entity.his.*;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.his.*;

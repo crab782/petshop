@@ -5,7 +5,7 @@ import {
   ElDialog, ElForm, ElFormItem, ElRate, ElMessage, ElMessageBox, ElPagination,
   Descriptions, DescriptionsItem, Empty
 } from 'element-plus'
-import { Search, Plus, Edit, Delete, View, Star } from '@element-plus/icons-vue'
+import { Search, Plus, Edit, Trash2, Eye, Star } from 'lucide-vue-next'
 import { usePagination } from '@/composables/usePagination'
 import { useForm } from '@/composables/useForm'
 

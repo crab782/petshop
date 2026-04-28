@@ -103,7 +103,7 @@ public class DataExportController {
             @Parameter(description = "状态") @RequestParam(required = false) String status) {
         
         try {
-            List<PetService> services = new ArrayList<>();
+            List<com.petshop.entity.PetService> services = new ArrayList<>();
             
             if (merchantId != null) {
                 services = petServiceService.findByMerchantId(merchantId);
@@ -423,9 +423,9 @@ public class DataExportController {
         return filtered;
     }
 
-    private List<PetService> filterByKeyword(List<PetService> services, String keyword) {
-        List<PetService> filtered = new ArrayList<>();
-        for (PetService service : services) {
+    private List<com.petshop.entity.PetService> filterByKeyword(List<com.petshop.entity.PetService> services, String keyword) {
+        List<com.petshop.entity.PetService> filtered = new ArrayList<>();
+        for (com.petshop.entity.PetService service : services) {
             if (service.getName() != null && service.getName().toLowerCase().contains(keyword.toLowerCase())) {
                 filtered.add(service);
             }
@@ -433,9 +433,9 @@ public class DataExportController {
         return filtered;
     }
 
-    private List<PetService> filterByServiceStatus(List<PetService> services, String status) {
-        List<PetService> filtered = new ArrayList<>();
-        for (PetService service : services) {
+    private List<com.petshop.entity.PetService> filterByServiceStatus(List<com.petshop.entity.PetService> services, String status) {
+        List<com.petshop.entity.PetService> filtered = new ArrayList<>();
+        for (com.petshop.entity.PetService service : services) {
             if (status.equals(service.getStatus())) {
                 filtered.add(service);
             }
@@ -558,10 +558,10 @@ public class DataExportController {
         return outputStream.toByteArray();
     }
 
-    private byte[] generateServiceExcel(List<PetService> services) throws IOException {
+    private byte[] generateServiceExcel(List<com.petshop.entity.PetService> services) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         outputStream.write("服务数据（模拟 Excel）\n".getBytes());
-        for (PetService service : services) {
+        for (com.petshop.entity.PetService service : services) {
             String line = String.format("ID: %d, 名称：%s, 价格：%s, 时长：%d, 状态：%s\n",
                 service.getId(), service.getName(), service.getPrice(),
                 service.getDuration(), service.getStatus());

@@ -380,17 +380,6 @@ export interface ProductOrder {
   crowdfundingTargetAmount?: number
 }
 
-export interface Category {
-  id: number
-  name: string
-  icon?: string
-  description?: string
-  sort: number
-  status: 'enabled' | 'disabled'
-  productCount: number
-  createdAt?: string
-}
-
 export const getCategories = () => {
   return request.get<Category[]>('/api/merchant/categories/tree')
 }
@@ -768,6 +757,10 @@ export const getReviewStatistics = () => {
 
 export const getReviewManagementStats = () => {
   return request.get<ReviewStatistics>('/api/admin/operations/merchant-stats/reviews')
+}
+
+export const getMerchantReviewStats = () => {
+  return request.get<ReviewStatistics>('/api/merchant/reviews/statistics')
 }
 
 export const toggleShopStatus = () => {
@@ -2601,7 +2594,7 @@ export interface ReviewManagementStats {
   }[]
 }
 
-export const getReviewManagementStats = () => {
+export const getMerchantReviewManagementStats = () => {
   return request.get<ReviewManagementStats>('/api/merchant/reviews/management/stats')
 }
 
@@ -2613,7 +2606,7 @@ export const replyToReview = (id: number, replyContent: string) => {
   return request.post<Review>(`/api/merchant/reviews/${id}/reply`, { replyContent })
 }
 
-export const deleteReview = (id: number) => {
+export const deleteReviewForManagement = (id: number) => {
   return request.delete(`/api/merchant/reviews/${id}`)
 }
 

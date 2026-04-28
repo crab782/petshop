@@ -22,7 +22,7 @@ import {
   ElDescriptionsItem,
   ElAlert
 } from 'element-plus'
-import { View, Check, Close, Search, Van, Female, Male, Calendar, ScaleToOriginal } from '@element-plus/icons-vue'
+import { Eye, Check, X, Search, Truck, Circle, CircleDot, Calendar, Maximize } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'

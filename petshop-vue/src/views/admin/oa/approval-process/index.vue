@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Search, Plus, Edit, Delete, View } from '@element-plus/icons-vue'
+import { Search, Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
 
 interface ApprovalProcess {
   id: number

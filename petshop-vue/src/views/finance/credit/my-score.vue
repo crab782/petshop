@@ -179,8 +179,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Refresh } from 'lucide-vue-next'
 import {
   getMyCreditScore,
   assessCredit,

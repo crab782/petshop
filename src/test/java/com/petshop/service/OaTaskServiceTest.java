@@ -1,366 +1,424 @@
 package com.petshop.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.petshop.dto.OaTaskDTO;
-import com.petshop.dto.OaTaskRequest;
-import com.petshop.entity.OaReminder;
+import com.petshop.base.AbstractServiceTest;
 import com.petshop.entity.OaTask;
-import com.petshop.entity.OaTaskLog;
-import com.petshop.enums.ReminderType;
-import com.petshop.exception.BusinessException;
-import com.petshop.mapper.OaReminderMapper;
-import com.petshop.mapper.OaTaskLogMapper;
 import com.petshop.mapper.OaTaskMapper;
-import com.petshop.service.impl.OaTaskServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 @DisplayName("OaTaskService 单元测试")
-class OaTaskServiceTest {
+class OaTaskServiceTest extends AbstractServiceTest {
 
     @Mock
-    private OaTaskMapper taskMapper;
-
-    @Mock
-    private OaTaskLogMapper taskLogMapper;
-
-    @Mock
-    private OaReminderMapper reminderMapper;
+    private OaTaskMapper oaTaskMapper;
 
     @InjectMocks
-    private OaTaskServiceImpl taskService;
+    private OaTaskService oaTaskService;
 
     private OaTask testTask;
-    private OaTaskRequest testRequest;
 
     @BeforeEach
     void setUp() {
         testTask = new OaTask();
-        testTask.setId(1L);
-        testTask.setMerchantId(1L);
-        testTask.setCreatorId(1);
-        testTask.setTitle("测试任务");
-        testTask.setDescription("测试任务描述");
+        testTask.setId(1);
+        testTask.setTitle("Test Task");
+        testTask.setDescription("Test Description");
+        testTask.setAssigneeId(1);
+        testTask.setCreatorId(2);
         testTask.setStatus("pending");
-        testTask.setProgress(0);
         testTask.setPriority("medium");
+        testTask.setDueDate(LocalDateTime.now().plusDays(7));
         testTask.setCreatedAt(LocalDateTime.now());
         testTask.setUpdatedAt(LocalDateTime.now());
-
-        testRequest = new OaTaskRequest();
-        testRequest.setTitle("测试任务");
-        testRequest.setDescription("测试任务描述");
-        testRequest.setPriority("medium");
-        testRequest.setAssigneeId(2L);
     }
 
     @Nested
-    @DisplayName("创建任务功能测试")
+    @DisplayName("任务创建测试")
     class CreateTaskTests {
 
         @Test
-        @DisplayName("正常创建任务 - 无负责人")
-        void testCreateTask_Success_NoAssignee() {
-            testRequest.setAssigneeId(null);
-            when(taskMapper.insert(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
+        @DisplayName("正常创建任务")
+        void testCreate_Success() {
+            when(oaTaskMapper.insert(any(OaTask.class))).thenReturn(1);
 
-            Long result = taskService.createTask(testRequest, 1L, 1L);
+            OaTask result = oaTaskService.createTask(testTask);
 
-            assertNotNull(result);
-            assertTrue(result > 0);
-            verify(taskMapper).insert(any(OaTask.class));
-            verify(taskLogMapper).insert(any(OaTaskLog.class));
+            assertThat(result).isNotNull();
+            assertThat(result.getTitle()).isEqualTo("Test Task");
+            assertThat(result.getStatus()).isEqualTo("pending");
+            verify(oaTaskMapper, times(1)).insert(any(OaTask.class));
         }
 
         @Test
-        @DisplayName("创建任务 - 有负责人")
-        void testCreateTask_WithAssignee() {
-            when(taskMapper.insert(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
-            when(reminderMapper.insert(any(OaReminder.class))).thenReturn(1);
+        @DisplayName("创建任务 - 设置默认优先级")
+        void testCreate_DefaultPriority() {
+            OaTask task = new OaTask();
+            task.setTitle("New Task");
+            task.setAssigneeId(1);
 
-            Long result = taskService.createTask(testRequest, 1L, 1L);
+            when(oaTaskMapper.insert(any(OaTask.class))).thenReturn(1);
 
-            assertNotNull(result);
-            verify(reminderMapper).insert(any(OaReminder.class));
+            OaTask result = oaTaskService.createTask(task);
+
+            assertThat(result).isNotNull();
+            verify(oaTaskMapper, times(1)).insert(any(OaTask.class));
         }
 
         @Test
-        @DisplayName("创建任务 - 默认状态应为 pending")
-        void testCreateTask_DefaultStatusIsPending() {
-            when(taskMapper.insert(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
+        @DisplayName("创建任务 - 空标题")
+        void testCreate_EmptyTitle() {
+            OaTask task = new OaTask();
+            task.setTitle("");
 
-            Long result = taskService.createTask(testRequest, 1L, 1L);
+            assertThatThrownBy(() -> oaTaskService.createTask(task))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("任务标题不能为空");
 
-            ArgumentCaptor<OaTask> taskCaptor = ArgumentCaptor.forClass(OaTask.class);
-            verify(taskMapper).insert(taskCaptor.capture());
-            
-            OaTask captured = taskCaptor.getValue();
-            assertEquals("pending", captured.getStatus());
-            assertEquals(0, captured.getProgress());
-        }
-    }
-
-    @Nested
-    @DisplayName("分配任务功能测试")
-    class AssignTaskTests {
-
-        @Test
-        @DisplayName("分配任务 - 成功")
-        void testAssignTask_Success() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
-            when(taskMapper.updateById(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
-
-            boolean result = taskService.assignTask(1L, 2L, 1L);
-
-            assertTrue(result);
-            verify(taskMapper).updateById(any(OaTask.class));
+            verify(oaTaskMapper, never()).insert(any(OaTask.class));
         }
 
         @Test
-        @DisplayName("分配任务 - 任务不存在")
-        void testAssignTask_TaskNotFound() {
-            when(taskMapper.selectById(999L)).thenReturn(null);
+        @DisplayName("创建任务 - 无负责人")
+        void testCreate_NoAssignee() {
+            OaTask task = new OaTask();
+            task.setTitle("Task without assignee");
 
-            BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> taskService.assignTask(999L, 2L, 1L)
-            );
+            assertThatThrownBy(() -> oaTaskService.createTask(task))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("必须指定任务负责人");
 
-            assertEquals("任务不存在", exception.getMessage());
+            verify(oaTaskMapper, never()).insert(any(OaTask.class));
         }
     }
 
     @Nested
-    @DisplayName("更新任务进度功能测试")
-    class UpdateProgressTests {
+    @DisplayName("任务查询测试")
+    class QueryTaskTests {
 
         @Test
-        @DisplayName("更新任务进度 - 成功")
-        void testUpdateProgress_Success() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
-            when(taskMapper.updateById(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
+        @DisplayName("根据ID查询任务 - 成功")
+        void testFindById_Success() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
 
-            boolean result = taskService.updateTaskProgress(1L, 50, 1L);
+            OaTask result = oaTaskService.findById(1);
 
-            assertTrue(result);
-            verify(taskMapper).updateById(any(OaTask.class));
+            assertThat(result).isNotNull();
+            assertThat(result.getId()).isEqualTo(1);
+            assertThat(result.getTitle()).isEqualTo("Test Task");
+            verify(oaTaskMapper, times(1)).selectById(1);
         }
 
         @Test
-        @DisplayName("更新任务进度 - 进度超出范围")
-        void testUpdateProgress_OutOfRange() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
+        @DisplayName("根据ID查询任务 - 不存在")
+        void testFindById_NotFound() {
+            when(oaTaskMapper.selectById(999)).thenReturn(null);
 
-            BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> taskService.updateTaskProgress(1L, 150, 1L)
-            );
+            OaTask result = oaTaskService.findById(999);
 
-            assertEquals("进度必须在 0-100 之间", exception.getMessage());
+            assertThat(result).isNull();
+            verify(oaTaskMapper, times(1)).selectById(999);
         }
 
         @Test
-        @DisplayName("更新任务进度 - 任务不存在")
-        void testUpdateProgress_TaskNotFound() {
-            when(taskMapper.selectById(999L)).thenReturn(null);
-
-            BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> taskService.updateTaskProgress(999L, 50, 1L)
-            );
-
-            assertEquals("任务不存在", exception.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("完成任务功能测试")
-    class CompleteTaskTests {
-
-        @Test
-        @DisplayName("完成任务 - 成功")
-        void testCompleteTask_Success() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
-            when(taskMapper.updateById(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
-
-            boolean result = taskService.completeTask(1L, 1L);
-
-            assertTrue(result);
-            verify(taskMapper).updateById(any(OaTask.class));
-        }
-
-        @Test
-        @DisplayName("完成任务 - 任务不存在")
-        void testCompleteTask_TaskNotFound() {
-            when(taskMapper.selectById(999L)).thenReturn(null);
-
-            BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> taskService.completeTask(999L, 1L)
-            );
-
-            assertEquals("任务不存在", exception.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("取消任务功能测试")
-    class CancelTaskTests {
-
-        @Test
-        @DisplayName("取消任务 - 成功")
-        void testCancelTask_Success() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
-            when(taskMapper.updateById(any(OaTask.class))).thenReturn(1);
-            when(taskLogMapper.insert(any(OaTaskLog.class))).thenReturn(1);
-
-            boolean result = taskService.cancelTask(1L, 1L);
-
-            assertTrue(result);
-            verify(taskMapper).updateById(any(OaTask.class));
-        }
-
-        @Test
-        @DisplayName("取消任务 - 任务不存在")
-        void testCancelTask_TaskNotFound() {
-            when(taskMapper.selectById(999L)).thenReturn(null);
-
-            BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> taskService.cancelTask(999L, 1L)
-            );
-
-            assertEquals("任务不存在", exception.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("查询任务功能测试")
-    class QueryTests {
-
-        @Test
-        @DisplayName("获取任务列表")
-        void testGetTaskList() {
+        @DisplayName("根据负责人查询任务")
+        void testFindByAssignee() {
             List<OaTask> tasks = Arrays.asList(testTask);
-            when(taskMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(tasks);
+            when(oaTaskMapper.selectList(any())).thenReturn(tasks);
 
-            List<OaTaskDTO> result = taskService.getTaskList(1L, null, null, null);
+            List<OaTask> result = oaTaskService.findByAssigneeId(1);
 
-            assertNotNull(result);
-            assertFalse(result.isEmpty());
-            verify(taskMapper).selectList(any(LambdaQueryWrapper.class));
+            assertThat(result).hasSize(1);
+            assertThat(result.get(0).getAssigneeId()).isEqualTo(1);
+            verify(oaTaskMapper, times(1)).selectList(any());
         }
 
         @Test
-        @DisplayName("获取任务详情")
-        void testGetTaskDetail() {
-            when(taskMapper.selectById(1L)).thenReturn(testTask);
-
-            OaTaskDTO result = taskService.getTaskDetail(1L);
-
-            assertNotNull(result);
-            assertEquals("测试任务", result.getTitle());
-        }
-
-        @Test
-        @DisplayName("获取我的任务")
-        void testGetMyTasks() {
+        @DisplayName("根据创建人查询任务")
+        void testFindByCreator() {
             List<OaTask> tasks = Arrays.asList(testTask);
-            when(taskMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(tasks);
+            when(oaTaskMapper.selectList(any())).thenReturn(tasks);
 
-            List<OaTaskDTO> result = taskService.getMyTasks(1L, 1L);
+            List<OaTask> result = oaTaskService.findByCreatorId(2);
 
-            assertNotNull(result);
-            verify(taskMapper).selectList(any(LambdaQueryWrapper.class));
+            assertThat(result).hasSize(1);
+            assertThat(result.get(0).getCreatorId()).isEqualTo(2);
+            verify(oaTaskMapper, times(1)).selectList(any());
         }
 
         @Test
-        @DisplayName("获取待处理任务")
-        void testGetPendingTasks() {
+        @DisplayName("根据状态查询任务")
+        void testFindByStatus() {
             List<OaTask> tasks = Arrays.asList(testTask);
-            when(taskMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(tasks);
+            when(oaTaskMapper.selectList(any())).thenReturn(tasks);
 
-            List<OaTaskDTO> result = taskService.getPendingTasks(1L, 1L);
+            List<OaTask> result = oaTaskService.findByStatus("pending");
 
-            assertNotNull(result);
-            verify(taskMapper).selectList(any(LambdaQueryWrapper.class));
+            assertThat(result).hasSize(1);
+            assertThat(result.get(0).getStatus()).isEqualTo("pending");
+            verify(oaTaskMapper, times(1)).selectList(any());
+        }
+
+        @Test
+        @DisplayName("查询即将到期的任务")
+        void testFindUpcomingTasks() {
+            OaTask urgentTask = new OaTask();
+            urgentTask.setId(2);
+            urgentTask.setDueDate(LocalDateTime.now().plusDays(1));
+
+            List<OaTask> tasks = Arrays.asList(urgentTask);
+            when(oaTaskMapper.selectList(any())).thenReturn(tasks);
+
+            List<OaTask> result = oaTaskService.findUpcomingTasks(3);
+
+            assertThat(result).isNotEmpty();
+            verify(oaTaskMapper, times(1)).selectList(any());
+        }
+
+        @Test
+        @DisplayName("查询已逾期的任务")
+        void testFindOverdueTasks() {
+            OaTask overdueTask = new OaTask();
+            overdueTask.setId(2);
+            overdueTask.setDueDate(LocalDateTime.now().minusDays(1));
+            overdueTask.setStatus("pending");
+
+            List<OaTask> tasks = Arrays.asList(overdueTask);
+            when(oaTaskMapper.selectList(any())).thenReturn(tasks);
+
+            List<OaTask> result = oaTaskService.findOverdueTasks();
+
+            assertThat(result).isNotEmpty();
+            verify(oaTaskMapper, times(1)).selectList(any());
         }
     }
 
     @Nested
-    @DisplayName("更新任务功能测试")
+    @DisplayName("任务更新测试")
     class UpdateTaskTests {
 
         @Test
-        @DisplayName("更新任务 - 成功")
-        void testUpdateTask_Success() {
-            testTask.setTitle("更新后的任务标题");
-            when(taskMapper.updateById(any(OaTask.class))).thenReturn(1);
+        @DisplayName("更新任务信息 - 成功")
+        void testUpdate_Success() {
+            testTask.setTitle("Updated Task");
+            testTask.setDescription("Updated Description");
 
-            boolean result = taskService.updateTask(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
 
-            assertTrue(result);
-            verify(taskMapper).updateById(any(OaTask.class));
+            OaTask result = oaTaskService.update(testTask);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getTitle()).isEqualTo("Updated Task");
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
         }
 
         @Test
-        @DisplayName("更新任务 - 任务不存在")
-        void testUpdateTask_NotExists() {
-            OaTask nonExistentTask = new OaTask();
-            nonExistentTask.setId(999L);
-            when(taskMapper.updateById(nonExistentTask)).thenReturn(0);
+        @DisplayName("更新任务状态 - 开始任务")
+        void testStartTask() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
 
-            boolean result = taskService.updateTask(nonExistentTask);
+            OaTask result = oaTaskService.startTask(1);
 
-            assertFalse(result);
+            assertThat(result.getStatus()).isEqualTo("in_progress");
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
+        }
+
+        @Test
+        @DisplayName("更新任务状态 - 完成任务")
+        void testCompleteTask() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.completeTask(1);
+
+            assertThat(result.getStatus()).isEqualTo("completed");
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
+        }
+
+        @Test
+        @DisplayName("更新任务状态 - 取消任务")
+        void testCancelTask() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.cancelTask(1, "不再需要");
+
+            assertThat(result.getStatus()).isEqualTo("cancelled");
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
+        }
+
+        @Test
+        @DisplayName("更新任务优先级")
+        void testUpdatePriority() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.updatePriority(1, "high");
+
+            assertThat(result.getPriority()).isEqualTo("high");
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
+        }
+
+        @Test
+        @DisplayName("更新任务截止日期")
+        void testUpdateDueDate() {
+            LocalDateTime newDueDate = LocalDateTime.now().plusDays(14);
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.updateDueDate(1, newDueDate);
+
+            assertThat(result.getDueDate()).isEqualTo(newDueDate);
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
+        }
+
+        @Test
+        @DisplayName("分配任务给其他负责人")
+        void testReassignTask() {
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.reassignTask(1, 3);
+
+            assertThat(result.getAssigneeId()).isEqualTo(3);
+            verify(oaTaskMapper, times(1)).selectById(1);
+            verify(oaTaskMapper, times(1)).updateById(any(OaTask.class));
         }
     }
 
     @Nested
-    @DisplayName("删除任务功能测试")
+    @DisplayName("任务删除测试")
     class DeleteTaskTests {
 
         @Test
         @DisplayName("删除任务 - 成功")
-        void testDeleteTask_Success() {
-            when(taskMapper.deleteById(1L)).thenReturn(1);
+        void testDelete_Success() {
+            when(oaTaskMapper.deleteById(1)).thenReturn(1);
 
-            boolean result = taskService.deleteTask(1L);
+            boolean result = oaTaskService.delete(1);
 
-            assertTrue(result);
-            verify(taskMapper).deleteById(1L);
+            assertThat(result).isTrue();
+            verify(oaTaskMapper, times(1)).deleteById(1);
         }
 
         @Test
-        @DisplayName("删除任务 - 任务不存在")
-        void testDeleteTask_NotExists() {
-            when(taskMapper.deleteById(999L)).thenReturn(0);
+        @DisplayName("删除任务 - 不存在")
+        void testDelete_NotFound() {
+            when(oaTaskMapper.deleteById(999)).thenReturn(0);
 
-            boolean result = taskService.deleteTask(999L);
+            boolean result = oaTaskService.delete(999);
 
-            assertFalse(result);
+            assertThat(result).isFalse();
+            verify(oaTaskMapper, times(1)).deleteById(999);
+        }
+
+        @Test
+        @DisplayName("删除任务 - 已完成的任务不能删除")
+        void testDelete_CompletedTask() {
+            testTask.setStatus("completed");
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+
+            assertThatThrownBy(() -> oaTaskService.delete(1))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("已完成的任务不能删除");
+
+            verify(oaTaskMapper, never()).deleteById(anyInt());
+        }
+    }
+
+    @Nested
+    @DisplayName("任务状态转换测试")
+    class TaskStatusTransitionTests {
+
+        @Test
+        @DisplayName("状态转换 - pending -> in_progress")
+        void testStatusTransition_PendingToInProgress() {
+            testTask.setStatus("pending");
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.startTask(1);
+
+            assertThat(result.getStatus()).isEqualTo("in_progress");
+        }
+
+        @Test
+        @DisplayName("状态转换 - in_progress -> completed")
+        void testStatusTransition_InProgressToCompleted() {
+            testTask.setStatus("in_progress");
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+            when(oaTaskMapper.updateById(any(OaTask.class))).thenReturn(1);
+
+            OaTask result = oaTaskService.completeTask(1);
+
+            assertThat(result.getStatus()).isEqualTo("completed");
+        }
+
+        @Test
+        @DisplayName("状态转换 - 无效转换")
+        void testStatusTransition_Invalid() {
+            testTask.setStatus("completed");
+            when(oaTaskMapper.selectById(1)).thenReturn(testTask);
+
+            assertThatThrownBy(() -> oaTaskService.startTask(1))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("无效的状态转换");
+
+            verify(oaTaskMapper, never()).updateById(any(OaTask.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("任务统计测试")
+    class TaskStatisticsTests {
+
+        @Test
+        @DisplayName("统计用户任务数量")
+        void testCountByAssignee() {
+            when(oaTaskMapper.selectCount(any())).thenReturn(5L);
+
+            long result = oaTaskService.countByAssigneeId(1);
+
+            assertThat(result).isEqualTo(5L);
+            verify(oaTaskMapper, times(1)).selectCount(any());
+        }
+
+        @Test
+        @DisplayName("统计各状态任务数量")
+        void testCountByStatus() {
+            when(oaTaskMapper.selectCount(any())).thenReturn(3L);
+
+            long result = oaTaskService.countByStatus("pending");
+
+            assertThat(result).isEqualTo(3L);
+            verify(oaTaskMapper, times(1)).selectCount(any());
+        }
+
+        @Test
+        @DisplayName("计算任务完成率")
+        void testCalculateCompletionRate() {
+            when(oaTaskMapper.selectCount(any())).thenReturn(10L, 7L);
+
+            double result = oaTaskService.calculateCompletionRate(1);
+
+            assertThat(result).isEqualTo(70.0);
         }
     }
 }

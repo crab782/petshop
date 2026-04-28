@@ -1,33 +1,44 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, type Component } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   User,
-  HomeFilled,
-  Goods,
+  Home,
+  Package,
   Calendar,
-  Setting,
-  ScaleToOriginal,
-  SwitchButton,
-  Fold,
-  Expand,
+  Settings,
+  Maximize2,
+  LogOut,
+  ChevronsLeft,
+  ChevronsRight,
   Search,
   Bell,
   Star,
   Ticket,
-  Shop,
+  Store,
   ShoppingCart,
   List,
-  Document,
-  Edit,
-  Notification,
-  Location,
-  ChatDotRound,
-  Reading,
-  House,
-  UserFilled
-} from '@element-plus/icons-vue'
+  FileText,
+  Pencil,
+  MapPin,
+  MessageCircle,
+  BookOpen,
+  UserCircle
+} from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import DropdownMenu from '@/components/ui/dropdown-menu/DropdownMenu.vue'
+import DropdownMenuTrigger from '@/components/ui/dropdown-menu/DropdownMenuTrigger.vue'
+import DropdownMenuContent from '@/components/ui/dropdown-menu/DropdownMenuContent.vue'
+import DropdownMenuItem from '@/components/ui/dropdown-menu/DropdownMenuItem.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
 import { getCart } from '@/api/user'
+
+interface MenuItem {
+  key: string
+  icon: Component
+  label: string
+}
 
 const router = useRouter()
 const route = useRoute()
@@ -36,25 +47,24 @@ const searchQuery = ref('')
 const userInfo = ref<any>(null)
 const cartCount = ref(0)
 
-// 静态菜单数据，避免每次渲染重新创建
-const menuItems = [
-  { key: '/user/home', icon: Shop, label: '商店浏览' },
-  { key: '/user/services', icon: ScaleToOriginal, label: '服务浏览' },
+const menuItems: MenuItem[] = [
+  { key: '/user/home', icon: Store, label: '商店浏览' },
+  { key: '/user/services', icon: Maximize2, label: '服务浏览' },
   { key: '/user/services/list', icon: List, label: '服务列表' },
   { key: '/user/appointments/book', icon: Calendar, label: '预约服务' },
-  { key: '/user/pets', icon: Goods, label: '宠物管理' },
+  { key: '/user/pets', icon: Package, label: '宠物管理' },
   { key: '/user/appointments', icon: Ticket, label: '预约管理' },
-  { key: '/user/orders', icon: Document, label: '订单管理' },
+  { key: '/user/orders', icon: FileText, label: '订单管理' },
   { key: '/user/favorites', icon: Star, label: '收藏评价' },
-  { key: '/user/profile', icon: Setting, label: '个人中心' },
-  { key: '/user/profile/edit', icon: Edit, label: '编辑资料' },
-  { key: '/user/announcements', icon: Reading, label: '公告列表' },
+  { key: '/user/profile', icon: Settings, label: '个人中心' },
+  { key: '/user/profile/edit', icon: Pencil, label: '编辑资料' },
+  { key: '/user/announcements', icon: BookOpen, label: '公告列表' },
   { key: '/user/cart', icon: ShoppingCart, label: '购物车' },
-  { key: '/user/reviews', icon: ChatDotRound, label: '服务评价' },
+  { key: '/user/reviews', icon: MessageCircle, label: '服务评价' },
   { key: '/user/reviews/my', icon: Star, label: '我的评价' },
   { key: '/user/search', icon: Search, label: '搜索页' },
-  { key: '/user/notifications', icon: Notification, label: '消息通知' },
-  { key: '/user/addresses', icon: Location, label: '收货地址' }
+  { key: '/user/notifications', icon: Bell, label: '消息通知' },
+  { key: '/user/addresses', icon: MapPin, label: '收货地址' }
 ]
 
 const username = computed(() => {
@@ -67,14 +77,12 @@ const username = computed(() => {
   return '用户'
 })
 
-const handleCommand = (command: string) => {
-  if (command === 'logout') {
-    localStorage.removeItem('user_token')
-    localStorage.removeItem('userInfo')
-    sessionStorage.removeItem('user_token')
-    sessionStorage.removeItem('userInfo')
-    router.push('/login')
-  }
+const handleLogout = () => {
+  localStorage.removeItem('user_token')
+  localStorage.removeItem('userInfo')
+  sessionStorage.removeItem('user_token')
+  sessionStorage.removeItem('userInfo')
+  router.push('/login')
 }
 
 const handleSearch = () => {
@@ -103,312 +111,155 @@ const loadCartCount = async () => {
   }
 }
 
-// 优化：只在需要时加载数据
+const isActive = (key: string) => {
+  return routePath.value === key
+}
+
 onMounted(() => {
   loadUserInfo()
   loadCartCount()
 })
 
-// 优化：监听路由变化，避免不必要的重渲染
 const routePath = ref(route.path)
 watch(() => route.path, (newPath) => {
   routePath.value = newPath
 }, { deep: false })
 
-// 优化：确保组件销毁时清理资源
 onUnmounted(() => {
-  // 清理逻辑
+  
 })
 </script>
 
 <template>
-  <el-container class="layout-container">
-    <el-aside :width="isCollapse ? '64px' : '200px'" class="aside">
-      <div class="logo-area">
-        <i class="fa fa-paw text-primary text-2xl mr-2"></i>
-        <span v-if="!isCollapse" class="logo-text">宠物家园</span>
+  <div class="flex h-screen bg-gray-100">
+    <aside
+      :class="[
+        'bg-white border-r border-gray-200 shadow-md transition-all duration-300 overflow-hidden flex flex-col',
+        isCollapse ? 'w-16' : 'w-52'
+      ]"
+    >
+      <div class="h-[60px] flex items-center justify-center gap-2 text-green-500 text-lg font-bold border-b border-gray-200 bg-white shadow-sm shrink-0">
+        <i class="fa fa-paw text-2xl"></i>
+        <span v-if="!isCollapse" class="whitespace-nowrap">宠物家园</span>
       </div>
-      <el-menu
-        :default-active="routePath"
-        :collapse="isCollapse"
-        :collapse-transition="false"
-        class="menu"
-        router
-      >
-        <el-menu-item 
-          v-for="item in menuItems" 
-          :key="item.key" 
-          :index="item.key"
-        >
-          <el-icon><component :is="item.icon" /></el-icon>
-          <template #title>{{ item.label }}</template>
-        </el-menu-item>
-      </el-menu>
-    </el-aside>
-
-    <el-container>
-      <el-header class="header">
-        <div class="header-left">
-          <el-button text @click="isCollapse = !isCollapse" class="menu-toggle">
-            <el-icon :size="20"><component :is="isCollapse ? Expand : Fold" /></el-icon>
-          </el-button>
-          <div class="search-container">
-            <el-input
-              v-model="searchQuery"
-              placeholder="搜索服务、商品、商家"
-              prefix-icon="Search"
-              @keyup.enter="handleSearch"
-              class="search-input"
+      
+      <nav class="flex-1 overflow-y-auto py-2">
+        <ul class="space-y-1 px-2">
+          <li v-for="item in menuItems" :key="item.key">
+            <RouterLink
+              :to="item.key"
+              :class="[
+                'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200',
+                isActive(item.key)
+                  ? 'bg-green-500 text-white'
+                  : 'text-gray-700 hover:bg-gray-100'
+              ]"
             >
-              <template #append>
-                <el-button @click="handleSearch" type="primary" :icon="Search" />
-              </template>
-            </el-input>
+              <component :is="item.icon" :size="20" :class="['shrink-0', isCollapse && 'mx-auto']" />
+              <span v-if="!isCollapse" class="whitespace-nowrap">{{ item.label }}</span>
+            </RouterLink>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-[60px] bg-green-500 text-white flex items-center justify-between px-6 shadow-lg shrink-0">
+        <div class="flex items-center gap-4 flex-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            class="text-white hover:bg-white/20"
+            @click="isCollapse = !isCollapse"
+          >
+            <component :is="isCollapse ? ChevronsRight : ChevronsLeft" :size="20" />
+          </Button>
+          <div class="flex-1 max-w-md">
+            <div class="relative">
+              <Input
+                v-model="searchQuery"
+                type="text"
+                placeholder="搜索服务、商品、商家"
+                class="w-full bg-white/20 border-none text-white placeholder:text-white/70 rounded-full pr-10"
+                @keyup.enter="handleSearch"
+              />
+              <button
+                @click="handleSearch"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
+              >
+                <Search :size="18" />
+              </button>
+            </div>
           </div>
         </div>
-        <div class="header-right">
-          <el-badge :value="cartCount" :hidden="cartCount === 0" class="cart-badge">
-            <el-button text @click="router.push('/user/cart')" class="cart-btn">
-              <el-icon :size="20"><ShoppingCart /></el-icon>
-            </el-button>
-          </el-badge>
-          <el-badge value="3" class="notification-badge">
-            <el-button text @click="router.push('/user/notifications')" class="notification-btn">
-              <el-icon :size="20"><Bell /></el-icon>
-            </el-button>
-          </el-badge>
-          <el-dropdown @command="handleCommand">
-            <span class="user-info">
-              <el-avatar :size="32" icon="UserFilled" />
-              <span class="username">{{ username }}</span>
-            </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="logout">
-                  <el-icon><SwitchButton /></el-icon>
-                  退出登录
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+        
+        <div class="flex items-center gap-4">
+          <div class="relative">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="text-white hover:bg-white/20"
+              @click="router.push('/user/cart')"
+            >
+              <ShoppingCart :size="20" />
+              <span
+                v-if="cartCount > 0"
+                class="absolute -top-1 -right-1 min-w-[16px] h-4 bg-red-500 rounded-full text-xs flex items-center justify-center px-1"
+              >
+                {{ cartCount > 99 ? '99+' : cartCount }}
+              </span>
+            </Button>
+          </div>
+          
+          <div class="relative">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="text-white hover:bg-white/20"
+              @click="router.push('/user/notifications')"
+            >
+              <Bell :size="20" />
+              <span class="absolute -top-1 -right-1 min-w-[16px] h-4 bg-red-500 rounded-full text-xs flex items-center justify-center px-1">
+                3
+              </span>
+            </Button>
+          </div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <button class="flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:bg-white/20">
+                <Avatar class="w-8 h-8 bg-white/20">
+                  <UserCircle :size="32" class="text-white/80" />
+                </Avatar>
+                <span class="hidden sm:inline">{{ username }}</span>
+                <i class="fa fa-caret-down text-white ml-1"></i>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-48">
+              <DropdownMenuItem class="cursor-pointer" @select="handleLogout">
+                <LogOut :size="16" class="mr-2" />
+                退出登录
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </el-header>
+      </header>
 
-      <el-main class="main">
+      <main class="flex-1 overflow-y-auto p-5 bg-gray-100">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </main>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.layout-container {
-  min-height: 100vh;
-  height: 100%;
-  /* 使用全局字体变量 */
-  font-family: var(--font-family-base);
-}
-
-.aside {
-  background-color: #f5f5f5;
-  border-right: 1px solid #e0e0e0;
-  transition: width 0.3s;
-  overflow: hidden;
-}
-
-.logo-area {
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #4CAF50;
-  font-size: 18px;
-  font-weight: bold;
-  border-bottom: 1px solid #e0e0e0;
-  background-color: white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.logo-text {
-  white-space: nowrap;
-}
-
-.menu {
-  border-right: none;
-  background-color: #f5f5f5;
-  height: 100%;
-  min-height: calc(100vh - 60px);
-}
-
-.menu :deep(.el-menu-item) {
-  color: #333333;
-  margin: 8px 12px;
-  border-radius: 8px;
-  height: 48px;
-  line-height: 48px;
-  transition: all 0.3s ease;
-}
-
-.menu :deep(.el-menu-item:hover),
-.menu :deep(.el-menu-item.is-active) {
-  background-color: #4CAF50;
-  color: white;
-  transform: translateX(4px);
-}
-
-.header {
-  background-color: #4CAF50;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 60px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex: 1;
-}
-
-.menu-toggle {
-  color: white;
-}
-
-.search-container {
-  flex: 1;
-  max-width: 500px;
-}
-
-.search-input {
-  background-color: rgba(255, 255, 255, 0.2);
-  border: none;
-  border-radius: 20px;
-  color: white;
-}
-
-.search-input :deep(.el-input__wrapper) {
-  background-color: rgba(255, 255, 255, 0.2);
-  border: none;
-  border-radius: 20px;
-}
-
-.search-input :deep(.el-input__placeholder) {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.search-input :deep(.el-input__inner) {
-  color: white;
-}
-
-.search-input :deep(.el-input__prefix-inner) {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.notification-badge {
-  margin-right: 16px;
-}
-
-.cart-badge {
-  margin-right: 16px;
-}
-
-.cart-btn {
-  color: white;
-  transition: all 0.3s ease;
-}
-
-.cart-btn:hover {
-  color: #f5f5f5;
-  transform: scale(1.1);
-}
-
-.notification-btn {
-  color: white;
-  transition: all 0.3s ease;
-}
-
-.notification-btn:hover {
-  color: #f5f5f5;
-  transform: scale(1.1);
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: white;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.user-info:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-}
-
-.username {
-  color: white;
-  font-size: 14px;
-  font-weight: medium;
-}
-
-.main {
-  background-color: #f5f5f5;
-  padding: 20px;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-}
-
-:deep(.el-avatar) {
-  background-color: rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
-}
-
-.user-info:hover :deep(.el-avatar) {
-  transform: scale(1.05);
-}
-
-:deep(.el-dropdown-menu) {
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border: none;
-}
-
-:deep(.el-dropdown-item) {
-  padding: 8px 16px;
-  transition: all 0.3s ease;
-}
-
-:deep(.el-dropdown-item:hover) {
-  background-color: #f5f5f5;
-  transform: translateX(4px);
-}
-
-/* 响应式设计 */
 @media (max-width: 768px) {
-  .aside {
+  aside {
     position: fixed;
     left: 0;
     top: 0;
     z-index: 1000;
     height: 100vh;
-  }
-
-  .main {
-    padding: 16px;
   }
 }
 </style>

@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   ArrowLeft,
   Check,
-  Close,
+  X,
   Star,
-  TrendCharts,
+  TrendingUp,
   Timer,
   User,
-  DataLine,
+  TrendingDown,
   CircleCheck,
-  Warning,
-  Document,
+  AlertTriangle,
+  FileText,
   Download,
-  ChatDotSquare
-} from '@element-plus/icons-vue'
+  MessageSquare
+} from 'lucide-vue-next'
 import type { Recommendation, RecommendationAction } from '@/api/bi/recommendations'
 import {
   getRecommendationDetail,

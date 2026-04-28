@@ -1,6 +1,7 @@
 package com.petshop.finance.controller;
 
 import com.petshop.dto.ApiResponse;
+import com.petshop.finance.dto.InsuranceClaimDTO;
 import com.petshop.finance.entity.*;
 import com.petshop.finance.service.*;
 import org.springframework.beans.factory.annotation.Autowired;

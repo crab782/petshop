@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Warning, Van, Shop, Location, Document, Picture } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { AlertTriangle, Truck, Store, MapPin, FileText, Image as ImageIcon } from 'lucide-vue-next'
 import { getAddresses, createOrder, type Address } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import DeliveryMethodSelector from '@/components/DeliveryMethodSelector.vue'
 import RecommendProductsDialog from '@/components/RecommendProductsDialog.vue'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
 
 interface CartItem {
   productId: number
@@ -231,7 +234,7 @@ const fetchAddresses = async () => {
       selectedAddressId.value = defaultAddr ? defaultAddr.id! : addresses.value[0].id!
     }
   } catch {
-    ElMessage.error('获取收货地址失败')
+    toast.error('获取收货地址失败')
   } finally {
     loading.value = false
   }
@@ -247,11 +250,11 @@ const handleAddAddress = () => {
 
 const handleSubmitOrder = async () => {
   if (!selectedAddressId.value && !deliveryGroups.value.some(g => g.method === 'pickup')) {
-    ElMessage.warning('请选择收货地址')
+    toast.warning('请选择收货地址')
     return
   }
   if (cartItems.value.length === 0) {
-    ElMessage.warning('购物车为空')
+    toast.warning('购物车为空')
     return
   }
   submitting.value = true
@@ -276,12 +279,21 @@ const handleSubmitOrder = async () => {
         }
       })
     } else {
-      ElMessage.error('订单提交失败')
+      toast.error('订单提交失败')
     }
   } catch {
-    ElMessage.error('订单提交失败')
+    toast.error('订单提交失败')
   } finally {
     submitting.value = false
+  }
+}
+
+const handleImageError = (event: Event) => {
+  const target = event.target as HTMLImageElement
+  target.style.display = 'none'
+  const placeholder = target.nextElementSibling as HTMLElement
+  if (placeholder) {
+    placeholder.style.display = 'flex'
   }
 }
 
@@ -339,262 +351,322 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="checkout-page">
-    <el-card>
-      <template #header>
-        <h2>确认订单</h2>
-      </template>
+  <div class="max-w-[900px] mx-auto p-5">
+    <Card>
+      <CardHeader class="border-b">
+        <h2 class="m-0 text-lg font-bold">确认订单</h2>
+      </CardHeader>
 
-      <div v-loading="loading">
-        <!-- 活体宠物警告 -->
-        <el-alert
-          v-if="hasLivePets"
-          title="注意：活体宠物商品仅支持专用物流配送或线下自提"
-          type="warning"
-          :closable="false"
-          show-icon
-          class="live-pet-warning"
-        />
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-        <!-- 配送方式选择 -->
-        <el-card shadow="never" class="delivery-section">
-          <template #header>
-            <span class="section-title">配送方式</span>
-          </template>
+        <template v-else>
+          <div v-if="hasLivePets" class="flex items-center gap-2 p-4 m-5 mb-0 bg-amber-50 border border-amber-200 rounded-lg text-amber-700">
+            <AlertTriangle class="w-5 h-5 flex-shrink-0" />
+            <span class="text-sm">注意：活体宠物商品仅支持专用物流配送或线下自提</span>
+          </div>
 
-          <!-- 混合购物车：按配送方式分组显示 -->
-          <template v-if="hasMixedCart">
-            <div v-for="group in deliveryGroups" :key="group.method" class="delivery-group">
-              <div class="group-header">
-                <span class="group-title">{{ getDeliveryMethodName(group.method) }}</span>
-                <span class="group-items-count">({{ group.items.length }}件商品)</span>
-              </div>
-              <div v-for="item in group.items" :key="item.productId" class="group-item">
-                <el-image
-                  :src="item.productImage || 'https://placeholder.com/60x60'"
-                  fit="cover"
-                  class="small-product-image"
-                />
-                <div class="group-item-info">
-                  <div class="product-name-row">
-                    <span class="product-name-small">{{ item.productName }}</span>
-                    <ProductTypeTag :type="item.productType || 'pet_supplies'" />
+          <Card class="m-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <span class="text-sm font-bold">配送方式</span>
+            </CardHeader>
+            <CardContent class="p-4">
+              <template v-if="hasMixedCart">
+                <div v-for="group in deliveryGroups" :key="group.method" class="p-4 mb-5 last:mb-0 border border-gray-200 rounded-lg bg-gray-50">
+                  <div class="flex items-center gap-2 mb-3 pb-3 border-b border-dashed border-gray-300">
+                    <span class="text-sm font-bold text-gray-800">{{ getDeliveryMethodName(group.method) }}</span>
+                    <span class="text-xs text-gray-400">({{ group.items.length }}件商品)</span>
                   </div>
-                  <span class="product-quantity-small">x{{ item.quantity }}</span>
+                  <div v-for="item in group.items" :key="item.productId" class="flex items-center py-2 gap-3">
+                    <div class="relative w-15 h-15 rounded overflow-hidden flex-shrink-0 bg-gray-100">
+                      <img
+                        :src="item.productImage || 'https://placeholder.com/60x60'"
+                        :alt="item.productName"
+                        class="w-full h-full object-cover"
+                        @error="handleImageError"
+                      />
+                      <div class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-xl">
+                        <span>🐾</span>
+                      </div>
+                    </div>
+                    <div class="flex-1 flex justify-between items-center">
+                      <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <span class="text-[13px] font-medium text-gray-800 truncate">{{ item.productName }}</span>
+                        <ProductTypeTag :type="item.productType || 'pet_supplies'" />
+                      </div>
+                      <span class="text-xs text-gray-400">x{{ item.quantity }}</span>
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-center mt-3 pt-3 border-t border-dashed border-gray-300 text-sm text-gray-600">
+                    <span>小计: ¥{{ group.subtotal.toFixed(2) }}</span>
+                    <span v-if="group.deliveryFee > 0" class="text-amber-500 text-[13px]">
+                      运费: ¥{{ group.deliveryFee.toFixed(2) }}
+                    </span>
+                  </div>
+                </div>
+              </template>
+
+              <template v-else>
+                <DeliveryMethodSelector
+                  v-if="hasLivePets"
+                  v-model="selectedDeliveryMethod"
+                  product-type="live_pet"
+                />
+                <DeliveryMethodSelector
+                  v-else
+                  v-model="selectedDeliveryMethod"
+                  product-type="pet_supplies"
+                />
+              </template>
+            </CardContent>
+          </Card>
+
+          <Card v-if="selectedDeliveryMethod !== 'pickup'" class="mx-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-bold">收货地址</span>
+                <Button variant="link" class="p-0 h-auto" @click="handleAddAddress">添加新地址</Button>
+              </div>
+            </CardHeader>
+            <CardContent class="p-4">
+              <div class="flex flex-col gap-3">
+                <label
+                  v-for="addr in addresses"
+                  :key="addr.id"
+                  :class="[
+                    'flex items-start p-3 border-2 rounded-lg cursor-pointer transition-all',
+                    selectedAddressId === addr.id
+                      ? 'border-primary bg-primary/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <input
+                    type="radio"
+                    :value="addr.id"
+                    :checked="selectedAddressId === addr.id"
+                    class="sr-only"
+                    @change="selectedAddressId = addr.id"
+                  />
+                  <div :class="[
+                    'w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors mt-0.5 mr-3 flex-shrink-0',
+                    selectedAddressId === addr.id
+                      ? 'border-primary bg-primary'
+                      : 'border-gray-300 bg-white'
+                  ]">
+                    <div v-if="selectedAddressId === addr.id" class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <span class="font-bold text-gray-800">{{ addr.contactName }}</span>
+                    <span class="text-gray-400 text-sm">{{ addr.phone }}</span>
+                    <span class="text-gray-600 text-sm">{{ formatAddress(addr) }}</span>
+                  </div>
+                </label>
+              </div>
+              <div v-if="addresses.length === 0" class="flex flex-col items-center justify-center py-12 text-gray-400">
+                <MapPin class="w-12 h-12 mb-3 text-gray-300" />
+                <p class="text-sm">暂无收货地址，请添加</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card v-if="selectedDeliveryMethod === 'pickup' || (hasMixedCart && deliveryGroups.some(g => g.method === 'pickup'))" class="mx-5 mb-5 border shadow-none bg-blue-50">
+            <CardHeader class="border-b py-3 px-4">
+              <div class="flex items-center gap-2">
+                <MapPin class="w-4 h-4" />
+                <span class="text-sm font-bold">自提点信息</span>
+              </div>
+            </CardHeader>
+            <CardContent class="p-4">
+              <div class="py-3">
+                <div class="text-base font-bold text-gray-800 mb-3">{{ pickupLocation.name }}</div>
+                <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+                  <MapPin class="w-4 h-4" />
+                  <span>{{ pickupLocation.address }}</span>
+                </div>
+                <div class="flex gap-4 text-[13px] text-gray-400">
+                  <span>联系电话: {{ pickupLocation.phone }}</span>
+                  <span>营业时间: {{ pickupLocation.workingHours }}</span>
                 </div>
               </div>
-              <div class="group-subtotal">
-                <span>小计: ¥{{ group.subtotal.toFixed(2) }}</span>
-                <span v-if="group.deliveryFee > 0" class="delivery-fee">
-                  运费: ¥{{ group.deliveryFee.toFixed(2) }}
-                </span>
+            </CardContent>
+          </Card>
+
+          <Card class="mx-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <span class="text-sm font-bold">支付方式</span>
+            </CardHeader>
+            <CardContent class="p-4">
+              <div class="flex flex-col gap-3">
+                <label
+                  v-for="method in paymentMethods"
+                  :key="method.value"
+                  :class="[
+                    'flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all',
+                    selectedPaymentMethod === method.value
+                      ? 'border-primary bg-primary/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <input
+                    type="radio"
+                    :value="method.value"
+                    :checked="selectedPaymentMethod === method.value"
+                    class="sr-only"
+                    @change="selectedPaymentMethod = method.value"
+                  />
+                  <div :class="[
+                    'w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors mr-3 flex-shrink-0',
+                    selectedPaymentMethod === method.value
+                      ? 'border-primary bg-primary'
+                      : 'border-gray-300 bg-white'
+                  ]">
+                    <div v-if="selectedPaymentMethod === method.value" class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl">{{ method.icon }}</span>
+                    <span class="text-sm text-gray-800">{{ method.label }}</span>
+                  </div>
+                </label>
               </div>
-            </div>
-          </template>
+            </CardContent>
+          </Card>
 
-          <!-- 非混合购物车：统一选择配送方式 -->
-          <template v-else>
-            <DeliveryMethodSelector
-              v-if="hasLivePets"
-              v-model="selectedDeliveryMethod"
-              product-type="live_pet"
-            />
-            <DeliveryMethodSelector
-              v-else
-              v-model="selectedDeliveryMethod"
-              product-type="pet_supplies"
-            />
-          </template>
-        </el-card>
+          <Card class="mx-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <span class="text-sm font-bold">商品清单</span>
+            </CardHeader>
+            <CardContent class="p-4">
+              <div v-for="item in cartItems" :key="item.productId" class="flex items-center py-4 border-b border-gray-100 last:border-b-0">
+                <div class="relative w-20 h-20 rounded overflow-hidden flex-shrink-0 bg-gray-100">
+                  <img
+                    :src="item.productImage || 'https://placeholder.com/80x80'"
+                    :alt="item.productName"
+                    class="w-full h-full object-cover"
+                    @error="handleImageError"
+                  />
+                  <div class="absolute inset-0 hidden items-center justify-center bg-gray-100 text-3xl">
+                    <span>🐾</span>
+                  </div>
+                </div>
+                <div class="flex-1 ml-4">
+                  <div class="flex items-center gap-2">
+                    <h4 class="m-0 text-sm font-bold text-gray-800">{{ item.productName }}</h4>
+                    <ProductTypeTag :type="item.productType || 'pet_supplies'" />
+                  </div>
+                  <p class="m-0 mt-1 text-xs text-gray-400">{{ item.merchantName }}</p>
+                  <div v-if="item.productType === 'live_pet'" class="flex gap-3 mt-1 text-xs text-gray-600">
+                    <span v-if="item.petBreed" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">品种: {{ item.petBreed }}</span>
+                    <span v-if="item.petGender" class="inline-flex items-center px-2 py-0.5 bg-blue-50 rounded">
+                      性别: {{ item.petGender === 'male' ? '公' : '母' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="mx-6 text-gray-400 text-sm">x{{ item.quantity }}</div>
+                <div class="flex flex-col items-end">
+                  <span class="text-gray-600 text-sm">¥{{ item.price }}</span>
+                  <span class="text-red-500 font-bold text-sm">小计: ¥{{ (item.price * item.quantity).toFixed(2) }}</span>
+                </div>
+              </div>
+              <div v-if="cartItems.length === 0" class="flex flex-col items-center justify-center py-12 text-gray-400">
+                <Store class="w-12 h-12 mb-3 text-gray-300" />
+                <p class="text-sm">购物车为空</p>
+              </div>
+            </CardContent>
+          </Card>
 
-        <!-- 收货地址 -->
-        <el-card v-if="selectedDeliveryMethod !== 'pickup'" shadow="never" class="address-section">
-          <template #header>
-            <div class="section-title">
-              <span>收货地址</span>
-              <el-button type="primary" link @click="handleAddAddress">添加新地址</el-button>
+          <Card class="mx-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <span class="text-sm font-bold">费用明细</span>
+            </CardHeader>
+            <CardContent class="p-4">
+              <div class="px-2">
+                <div class="flex justify-between py-2 text-sm text-gray-600">
+                  <span>商品总价</span>
+                  <span>¥{{ productTotal.toFixed(2) }}</span>
+                </div>
+
+                <template v-if="hasMixedCart">
+                  <div v-for="group in deliveryGroups" :key="group.method" class="flex justify-between py-1.5 text-[13px] text-gray-400">
+                    <span>{{ getDeliveryMethodName(group.method) }}运费</span>
+                    <span>¥{{ group.deliveryFee.toFixed(2) }}</span>
+                  </div>
+                </template>
+
+                <div v-else class="flex justify-between py-2 text-sm text-gray-600">
+                  <span>运费</span>
+                  <span>¥{{ shippingFee.toFixed(2) }}</span>
+                </div>
+
+                <hr class="my-3 border-gray-200" />
+
+                <div class="flex justify-between py-2 text-base font-bold text-gray-800">
+                  <span>总计</span>
+                  <span class="text-red-500 text-xl">¥{{ orderTotal.toFixed(2) }}</span>
+                </div>
+              </div>
+
+              <div v-if="hasMixedCart" class="mt-4">
+                <hr class="border-gray-200 mb-4" />
+                <div class="text-xs text-gray-400 mb-3">商品类型明细</div>
+                <div class="flex justify-between items-center py-2">
+                  <div class="flex items-center gap-2 text-[13px] text-gray-600">
+                    <ProductTypeTag type="live_pet" />
+                    <span>活体宠物</span>
+                  </div>
+                  <span class="text-sm font-bold text-gray-800">
+                    ¥{{ deliveryGroups.find(g => g.method === 'pet_specific_logistics')?.subtotal.toFixed(2) || '0.00' }}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                  <div class="flex items-center gap-2 text-[13px] text-gray-600">
+                    <ProductTypeTag type="pet_supplies" />
+                    <span>宠物周边</span>
+                  </div>
+                  <span class="text-sm font-bold text-gray-800">
+                    ¥{{ deliveryGroups.find(g => g.method === 'logistics')?.subtotal.toFixed(2) || '0.00' }}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card class="mx-5 mb-5 border shadow-none">
+            <CardHeader class="border-b py-3 px-4">
+              <span class="text-sm font-bold">备注</span>
+            </CardHeader>
+            <CardContent class="p-4">
+              <textarea
+                v-model="remark"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                rows="3"
+                placeholder="请输入订单备注（可选）"
+                maxlength="200"
+              ></textarea>
+              <div class="text-right text-xs text-gray-400 mt-1">
+                {{ remark.length }}/200
+              </div>
+            </CardContent>
+          </Card>
+
+          <div class="flex justify-between items-center p-5 bg-gray-50 rounded-lg m-5">
+            <div class="text-sm text-gray-600">
+              共 {{ cartItems.length }} 件商品，合计：
+              <span class="text-red-500 text-xl font-bold ml-2">¥{{ orderTotal.toFixed(2) }}</span>
             </div>
-          </template>
-          <el-radio-group v-model="selectedAddressId" class="address-list">
-            <el-radio
-              v-for="addr in addresses"
-              :key="addr.id"
-              :value="addr.id"
-              class="address-item"
+            <Button
+              size="lg"
+              :loading="submitting"
+              :disabled="!selectedAddressId && selectedDeliveryMethod !== 'pickup' || cartItems.length === 0"
+              @click="handleSubmitOrder"
             >
-              <div class="address-info">
-                <span class="address-name">{{ addr.contactName }}</span>
-                <span class="address-phone">{{ addr.phone }}</span>
-                <span class="address-detail">{{ formatAddress(addr) }}</span>
-              </div>
-            </el-radio>
-          </el-radio-group>
-          <el-empty v-if="addresses.length === 0" description="暂无收货地址，请添加" />
-        </el-card>
-
-        <!-- 自提点信息 -->
-        <el-card v-if="selectedDeliveryMethod === 'pickup' || (hasMixedCart && deliveryGroups.some(g => g.method === 'pickup'))" shadow="never" class="pickup-section">
-          <template #header>
-            <div class="section-title">
-              <el-icon><Location /></el-icon>
-              <span>自提点信息</span>
-            </div>
-          </template>
-          <div class="pickup-info">
-            <div class="pickup-name">{{ pickupLocation.name }}</div>
-            <div class="pickup-detail">
-              <el-icon><Location /></el-icon>
-              <span>{{ pickupLocation.address }}</span>
-            </div>
-            <div class="pickup-contact">
-              <span>联系电话: {{ pickupLocation.phone }}</span>
-              <span>营业时间: {{ pickupLocation.workingHours }}</span>
-            </div>
+              提交订单
+            </Button>
           </div>
-        </el-card>
-
-        <!-- 支付方式 -->
-        <el-card shadow="never" class="payment-section">
-          <template #header>
-            <span class="section-title">支付方式</span>
-          </template>
-          <el-radio-group v-model="selectedPaymentMethod" class="payment-list">
-            <el-radio
-              v-for="method in paymentMethods"
-              :key="method.value"
-              :value="method.value"
-              class="payment-item"
-            >
-              <div class="payment-info">
-                <span class="payment-icon">{{ method.icon }}</span>
-                <span class="payment-label">{{ method.label }}</span>
-              </div>
-            </el-radio>
-          </el-radio-group>
-        </el-card>
-
-        <!-- 商品清单 -->
-        <el-card shadow="never" class="product-section">
-          <template #header>
-            <span class="section-title">商品清单</span>
-          </template>
-          <div v-for="item in cartItems" :key="item.productId" class="product-item">
-            <el-image
-              :src="item.productImage || 'https://placeholder.com/80x80'"
-              fit="cover"
-              class="product-image"
-            />
-            <div class="product-detail">
-              <div class="product-name-row">
-                <h4 class="product-name">{{ item.productName }}</h4>
-                <ProductTypeTag :type="item.productType || 'pet_supplies'" />
-              </div>
-              <p class="product-desc">{{ item.merchantName }}</p>
-              <div v-if="item.productType === 'live_pet'" class="pet-info">
-                <span v-if="item.petBreed" class="pet-breed">品种: {{ item.petBreed }}</span>
-                <span v-if="item.petGender" class="pet-gender">
-                  性别: {{ item.petGender === 'male' ? '公' : '母' }}
-                </span>
-              </div>
-            </div>
-            <div class="product-quantity">x{{ item.quantity }}</div>
-            <div class="product-price">
-              <span class="unit-price">¥{{ item.price }}</span>
-              <span class="subtotal">小计: ¥{{ (item.price * item.quantity).toFixed(2) }}</span>
-            </div>
-          </div>
-          <el-empty v-if="cartItems.length === 0" description="购物车为空" />
-        </el-card>
-
-        <!-- 费用明细 -->
-        <el-card shadow="never" class="fee-section">
-          <template #header>
-            <span class="section-title">费用明细</span>
-          </template>
-          <div class="fee-detail">
-            <div class="fee-row">
-              <span>商品总价</span>
-              <span>¥{{ productTotal.toFixed(2) }}</span>
-            </div>
-
-            <!-- 混合购物车显示分组运费 -->
-            <template v-if="hasMixedCart">
-              <div v-for="group in deliveryGroups" :key="group.method" class="delivery-fee-row">
-                <span>{{ getDeliveryMethodName(group.method) }}运费</span>
-                <span>¥{{ group.deliveryFee.toFixed(2) }}</span>
-              </div>
-            </template>
-
-            <!-- 非混合购物车显示统一运费 -->
-            <div v-else class="fee-row">
-              <span>运费</span>
-              <span>¥{{ shippingFee.toFixed(2) }}</span>
-            </div>
-
-            <el-divider />
-            <div class="fee-row total-row">
-              <span>总计</span>
-              <span class="total-price">¥{{ orderTotal.toFixed(2) }}</span>
-            </div>
-          </div>
-
-          <!-- 商品类型明细 -->
-          <div v-if="hasMixedCart" class="type-breakdown">
-            <el-divider content-position="left">商品类型明细</el-divider>
-            <div class="type-row">
-              <div class="type-label">
-                <ProductTypeTag type="live_pet" />
-                <span>活体宠物</span>
-              </div>
-              <span class="type-amount">
-                ¥{{ deliveryGroups.find(g => g.method === 'pet_specific_logistics')?.subtotal.toFixed(2) || '0.00' }}
-              </span>
-            </div>
-            <div class="type-row">
-              <div class="type-label">
-                <ProductTypeTag type="pet_supplies" />
-                <span>宠物周边</span>
-              </div>
-              <span class="type-amount">
-                ¥{{ deliveryGroups.find(g => g.method === 'logistics')?.subtotal.toFixed(2) || '0.00' }}
-              </span>
-            </div>
-          </div>
-        </el-card>
-
-        <!-- 备注 -->
-        <el-card shadow="never" class="remark-section">
-          <template #header>
-            <span class="section-title">备注</span>
-          </template>
-          <el-input
-            v-model="remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入订单备注（可选）"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-card>
-
-        <!-- 提交区域 -->
-        <div class="submit-section">
-          <div class="submit-info">
-            <span>共 {{ cartItems.length }} 件商品，合计：</span>
-            <span class="submit-total">¥{{ orderTotal.toFixed(2) }}</span>
-          </div>
-          <el-button
-            type="primary"
-            size="large"
-            :loading="submitting"
-            :disabled="!selectedAddressId && selectedDeliveryMethod !== 'pickup' || cartItems.length === 0"
-            @click="handleSubmitOrder"
-          >
-            提交订单
-          </el-button>
-        </div>
-      </div>
-    </el-card>
+        </template>
+      </CardContent>
+    </Card>
     
     <RecommendProductsDialog
       v-model="showRecommendDialog"
@@ -607,473 +679,9 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.checkout-page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.checkout-page h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.live-pet-warning {
-  margin-bottom: 20px;
-}
-
-.delivery-section,
-.address-section,
-.product-section,
-.fee-section,
-.remark-section,
-.payment-section,
-.pickup-section {
-  margin-bottom: 20px;
-}
-
-.delivery-group {
-  margin-bottom: 20px;
-  padding: 16px;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-  background-color: #fafafa;
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed #dcdfe6;
-}
-
-.group-title {
-  font-size: 14px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.group-items-count {
-  font-size: 12px;
-  color: #909399;
-}
-
-.group-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 0;
-  gap: 12px;
-}
-
-.small-product-image {
-  width: 60px;
-  height: 60px;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
-.group-item-info {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.product-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.product-name-small {
-  font-size: 13px;
-  font-weight: 500;
-  color: #303133;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.product-quantity-small {
-  font-size: 12px;
-  color: #909399;
-}
-
-.group-subtotal {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed #dcdfe6;
-  font-size: 14px;
-  color: #606266;
-}
-
-.delivery-fee {
-  color: #e6a23c;
-  font-size: 13px;
-}
-
-.pickup-section {
-  background-color: #f0f9ff;
-}
-
-.pickup-info {
-  padding: 12px 0;
-}
-
-.pickup-name {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 12px;
-}
-
-.pickup-detail {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 8px;
-}
-
-.pickup-contact {
-  display: flex;
-  gap: 16px;
-  font-size: 13px;
-  color: #909399;
-}
-
-.payment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.payment-item {
-  padding: 12px;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  transition: all 0.3s ease;
-}
-
-.payment-item:hover {
-  border-color: #4CAF50;
-  box-shadow: 0 2px 4px rgba(76, 175, 80, 0.1);
-}
-
-.payment-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.payment-icon {
-  font-size: 24px;
-}
-
-.payment-label {
-  font-size: 14px;
-  color: #303133;
-}
-
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: bold;
-}
-
-.address-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.address-item {
-  padding: 12px;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-}
-
-.address-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.address-name {
-  font-weight: bold;
-}
-
-.address-phone {
-  color: #909399;
-  font-size: 14px;
-}
-
-.address-detail {
-  color: #606266;
-  font-size: 14px;
-}
-
-.product-item {
-  display: flex;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.product-item:last-child {
-  border-bottom: none;
-}
-
-.product-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 4px;
-}
-
-.product-detail {
-  flex: 1;
-  margin-left: 16px;
-}
-
-.product-name {
-  margin: 0;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.product-desc {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #909399;
-}
-
-.pet-info {
-  display: flex;
-  gap: 12px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: #606266;
-}
-
-.pet-breed,
-.pet-gender {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  background-color: #f0f9ff;
-  border-radius: 4px;
-}
-
-.category-tag {
-  margin: 6px 0;
-}
-
-.special-attributes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.attr-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  padding: 2px 8px;
-}
-
-.attr-tag .el-icon {
-  width: 12px;
-  height: 12px;
-}
-
-.prescription-display,
-.custom-info-display {
-  margin: 8px 0;
-  padding: 8px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-}
-
-.prescription-title,
-.custom-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #606266;
-  margin-bottom: 6px;
-}
-
-.prescription-image {
-  width: 120px;
-  height: 120px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.custom-content {
-  font-size: 13px;
-  color: #303133;
-  line-height: 1.5;
-}
-
-.region-restriction {
-  margin-top: 6px;
-}
-
-.region-warning {
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-.product-quantity {
-  margin: 0 24px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.product-price {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.unit-price {
-  color: #606266;
-  font-size: 14px;
-}
-
-.subtotal {
-  color: #f56c6c;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.fee-detail {
-  padding: 0 8px;
-}
-
-.fee-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-  font-size: 14px;
-  color: #606266;
-}
-
-.delivery-fee-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  font-size: 13px;
-  color: #909399;
-}
-
-.total-row {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.total-price {
-  color: #f56c6c;
-  font-size: 20px;
-}
-
-.type-breakdown {
-  margin-top: 16px;
-}
-
-.type-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-}
-
-.type-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.type-amount {
-  font-size: 14px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.submit-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  background: #f5f7fa;
-  border-radius: 8px;
-  margin-top: 20px;
-}
-
-.submit-info {
-  font-size: 14px;
-  color: #606266;
-}
-
-.submit-total {
-  color: #f56c6c;
-  font-size: 20px;
-  font-weight: bold;
-  margin-left: 8px;
-}
-
 @media (max-width: 768px) {
-  .checkout-page {
+  .max-w-\\[900px\\] {
     padding: 10px;
-  }
-
-  .product-item {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .product-detail {
-    margin-left: 0;
-  }
-
-  .product-quantity {
-    margin: 0;
-  }
-
-  .product-price {
-    align-items: flex-end;
-  }
-
-  .submit-section {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .submit-info {
-    width: 100%;
-    text-align: center;
-  }
-
-  .submit-total {
-    margin-left: 0;
   }
 }
 </style>

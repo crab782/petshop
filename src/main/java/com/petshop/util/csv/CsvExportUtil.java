@@ -33,7 +33,7 @@ public class CsvExportUtil {
         }
     }
 
-    public static Writer handleEncoding(OutputStream outputStream) {
+    public static Writer handleEncoding(ByteArrayOutputStream outputStream) {
         return new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
     }
 

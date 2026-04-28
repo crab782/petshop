@@ -2,13 +2,13 @@ package com.petshop.controller.api.risk;
 
 import com.petshop.dto.request.DataExportRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.dto.response.ApiResponse;
 import com.petshop.entity.risk.DataAccessLog;
 import com.petshop.entity.risk.DataAnomaly;
 import com.petshop.service.risk.DataAccessLogService;
 import com.petshop.service.risk.DataAnomalyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,10 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 数据风控 Controller
- * 处理数据访问监控、数据异常管理、数据导出审计等业务
- */
 @Slf4j
 @RestController
 @RequestMapping("/api/admin/risk/data")
@@ -34,9 +30,6 @@ public class RiskDataController {
     private final DataAccessLogService dataAccessLogService;
     private final DataAnomalyService dataAnomalyService;
 
-    /**
-     * 获取数据访问日志列表
-     */
     @GetMapping("/access-log/list")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据访问日志列表", description = "获取数据访问记录日志")
@@ -45,7 +38,7 @@ public class RiskDataController {
         @ApiResponse(responseCode = "401", description = "未授权"),
         @ApiResponse(responseCode = "403", description = "禁止访问")
     })
-    public ApiResponse<PageResult<DataAccessLog>> getAccessLogList(
+    public com.petshop.dto.response.ApiResponse<PageResult<DataAccessLog>> getAccessLogList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "用户 ID") @RequestParam(required = false) Long userId,
@@ -54,19 +47,15 @@ public class RiskDataController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime,
             @Parameter(description = "IP 地址") @RequestParam(required = false) String ipAddress) {
-        
         try {
             PageResult<DataAccessLog> result = dataAccessLogService.getList(page, size, userId, accessType, tableName, startTime, endTime, ipAddress);
-            return ApiResponse.success(result);
+            return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据访问日志列表失败", e);
-            return ApiResponse.error("获取数据访问日志列表失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据访问日志列表失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据访问日志详情
-     */
     @GetMapping("/access-log/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据访问日志详情", description = "根据 ID 获取数据访问日志详细信息")
@@ -75,24 +64,20 @@ public class RiskDataController {
         @ApiResponse(responseCode = "404", description = "记录不存在"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<DataAccessLog> getAccessLogDetail(
+    public com.petshop.dto.response.ApiResponse<DataAccessLog> getAccessLogDetail(
             @Parameter(description = "日志 ID", required = true) @PathVariable Long id) {
-        
         try {
             DataAccessLog accessLog = dataAccessLogService.getDetail(id);
             if (accessLog == null) {
-                return ApiResponse.error("记录不存在");
+                return com.petshop.dto.response.ApiResponse.error("记录不存在");
             }
-            return ApiResponse.success(accessLog);
+            return com.petshop.dto.response.ApiResponse.success(accessLog);
         } catch (Exception e) {
             log.error("获取数据访问日志详情失败，ID: {}", id, e);
-            return ApiResponse.error("获取数据访问日志详情失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据访问日志详情失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据异常列表
-     */
     @GetMapping("/anomaly/list")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据异常列表", description = "获取数据访问异常记录")
@@ -100,7 +85,7 @@ public class RiskDataController {
         @ApiResponse(responseCode = "200", description = "成功"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<DataAnomaly>> getAnomalyList(
+    public com.petshop.dto.response.ApiResponse<PageResult<DataAnomaly>> getAnomalyList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "异常类型") @RequestParam(required = false) String anomalyType,
@@ -108,19 +93,15 @@ public class RiskDataController {
             @Parameter(description = "风险等级") @RequestParam(required = false) String riskLevel,
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
-        
         try {
             PageResult<DataAnomaly> result = dataAnomalyService.getList(page, size, anomalyType, handleStatus, riskLevel, startTime, endTime);
-            return ApiResponse.success(result);
+            return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据异常列表失败", e);
-            return ApiResponse.error("获取数据异常列表失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据异常列表失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据异常详情
-     */
     @GetMapping("/anomaly/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据异常详情", description = "根据 ID 获取数据异常详细信息")
@@ -129,24 +110,20 @@ public class RiskDataController {
         @ApiResponse(responseCode = "404", description = "记录不存在"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<DataAnomaly> getAnomalyDetail(
+    public com.petshop.dto.response.ApiResponse<DataAnomaly> getAnomalyDetail(
             @Parameter(description = "异常 ID", required = true) @PathVariable Long id) {
-        
         try {
             DataAnomaly anomaly = dataAnomalyService.getDetail(id);
             if (anomaly == null) {
-                return ApiResponse.error("记录不存在");
+                return com.petshop.dto.response.ApiResponse.error("记录不存在");
             }
-            return ApiResponse.success(anomaly);
+            return com.petshop.dto.response.ApiResponse.success(anomaly);
         } catch (Exception e) {
             log.error("获取数据异常详情失败，ID: {}", id, e);
-            return ApiResponse.error("获取数据异常详情失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据异常详情失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 处理数据异常
-     */
     @PostMapping("/anomaly/handle")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "处理数据异常", description = "对数据异常进行处理")
@@ -155,23 +132,19 @@ public class RiskDataController {
         @ApiResponse(responseCode = "400", description = "参数错误"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> handleAnomaly(
+    public com.petshop.dto.response.ApiResponse<Void> handleAnomaly(
             @Parameter(description = "异常 ID", required = true) @RequestParam Long id,
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
-        
         try {
             dataAnomalyService.handleAnomaly(id, handleType, handleRemark);
-            return ApiResponse.success("处理成功");
+            return com.petshop.dto.response.ApiResponse.success("处理成功");
         } catch (Exception e) {
             log.error("处理数据异常失败", e);
-            return ApiResponse.error("处理失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("处理失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 申请数据导出
-     */
     @PostMapping("/export/apply")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "申请数据导出", description = "申请导出业务数据")
@@ -180,21 +153,17 @@ public class RiskDataController {
         @ApiResponse(responseCode = "400", description = "参数错误"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> applyDataExport(
+    public com.petshop.dto.response.ApiResponse<Void> applyDataExport(
             @Parameter(description = "导出申请", required = true) @Valid @RequestBody DataExportRequest request) {
-        
         try {
             dataAnomalyService.applyDataExport(request);
-            return ApiResponse.success("申请成功");
+            return com.petshop.dto.response.ApiResponse.success("申请成功");
         } catch (Exception e) {
             log.error("申请数据导出失败", e);
-            return ApiResponse.error("申请失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("申请失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据导出记录列表
-     */
     @GetMapping("/export/list")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据导出记录列表", description = "获取数据导出审计记录")
@@ -202,26 +171,22 @@ public class RiskDataController {
         @ApiResponse(responseCode = "200", description = "成功"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<Map<String, Object>>> getExportList(
+    public com.petshop.dto.response.ApiResponse<PageResult<Map<String, Object>>> getExportList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "申请人 ID") @RequestParam(required = false) Long applicantId,
             @Parameter(description = "审批状态") @RequestParam(required = false) String approvalStatus,
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
-        
         try {
             PageResult<Map<String, Object>> result = dataAnomalyService.getExportList(page, size, applicantId, approvalStatus, startTime, endTime);
-            return ApiResponse.success(result);
+            return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据导出记录列表失败", e);
-            return ApiResponse.error("获取数据导出记录列表失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据导出记录列表失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 审批数据导出申请
-     */
     @PostMapping("/export/approve")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "审批数据导出申请", description = "审批数据导出申请")
@@ -230,23 +195,19 @@ public class RiskDataController {
         @ApiResponse(responseCode = "400", description = "参数错误"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> approveDataExport(
+    public com.petshop.dto.response.ApiResponse<Void> approveDataExport(
             @Parameter(description = "导出申请 ID", required = true) @RequestParam Long exportId,
             @Parameter(description = "审批结果", required = true) @RequestParam String approvalResult,
             @Parameter(description = "审批意见") @RequestParam(required = false) String approvalRemark) {
-        
         try {
             dataAnomalyService.approveDataExport(exportId, approvalResult, approvalRemark);
-            return ApiResponse.success("审批成功");
+            return com.petshop.dto.response.ApiResponse.success("审批成功");
         } catch (Exception e) {
             log.error("审批数据导出申请失败", e);
-            return ApiResponse.error("审批失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("审批失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据合规检查列表
-     */
     @GetMapping("/compliance/list")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据合规检查列表", description = "获取数据合规检查记录")
@@ -254,26 +215,22 @@ public class RiskDataController {
         @ApiResponse(responseCode = "200", description = "成功"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<Map<String, Object>>> getComplianceList(
+    public com.petshop.dto.response.ApiResponse<PageResult<Map<String, Object>>> getComplianceList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "检查类型") @RequestParam(required = false) String checkType,
             @Parameter(description = "合规状态") @RequestParam(required = false) String complianceStatus,
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
-        
         try {
             PageResult<Map<String, Object>> result = dataAnomalyService.getComplianceList(page, size, checkType, complianceStatus, startTime, endTime);
-            return ApiResponse.success(result);
+            return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据合规检查列表失败", e);
-            return ApiResponse.error("获取数据合规检查列表失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据合规检查列表失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 执行数据合规检查
-     */
     @PostMapping("/compliance/check")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "执行数据合规检查", description = "手动执行数据合规检查")
@@ -282,22 +239,18 @@ public class RiskDataController {
         @ApiResponse(responseCode = "400", description = "参数错误"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> executeComplianceCheck(
+    public com.petshop.dto.response.ApiResponse<Void> executeComplianceCheck(
             @Parameter(description = "检查类型", required = true) @RequestParam String checkType,
             @Parameter(description = "检查范围") @RequestParam(required = false) String checkScope) {
-        
         try {
             dataAnomalyService.executeComplianceCheck(checkType, checkScope);
-            return ApiResponse.success("检查执行成功");
+            return com.petshop.dto.response.ApiResponse.success("检查执行成功");
         } catch (Exception e) {
             log.error("执行数据合规检查失败", e);
-            return ApiResponse.error("检查执行失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("检查执行失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 获取数据访问统计
-     */
     @GetMapping("/statistics")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取数据访问统计", description = "获取数据访问相关统计数据")
@@ -305,22 +258,18 @@ public class RiskDataController {
         @ApiResponse(responseCode = "200", description = "成功"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Map<String, Object>> getStatistics(
+    public com.petshop.dto.response.ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
-        
         try {
             Map<String, Object> statistics = dataAccessLogService.getStatistics(startTime, endTime);
-            return ApiResponse.success(statistics);
+            return com.petshop.dto.response.ApiResponse.success(statistics);
         } catch (Exception e) {
             log.error("获取数据访问统计失败", e);
-            return ApiResponse.error("获取数据访问统计失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("获取数据访问统计失败：" + e.getMessage());
         }
     }
 
-    /**
-     * 批量处理数据异常
-     */
     @PostMapping("/anomaly/batch-handle")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量处理数据异常", description = "批量处理多个数据异常")
@@ -329,17 +278,16 @@ public class RiskDataController {
         @ApiResponse(responseCode = "400", description = "参数错误"),
         @ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> batchHandleAnomaly(
+    public com.petshop.dto.response.ApiResponse<Void> batchHandleAnomaly(
             @Parameter(description = "异常 ID 列表", required = true) @RequestBody List<Long> ids,
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
-        
         try {
             dataAnomalyService.batchHandleAnomaly(ids, handleType, handleRemark);
-            return ApiResponse.success("批量处理成功");
+            return com.petshop.dto.response.ApiResponse.success("批量处理成功");
         } catch (Exception e) {
             log.error("批量处理数据异常失败", e);
-            return ApiResponse.error("批量处理失败：" + e.getMessage());
+            return com.petshop.dto.response.ApiResponse.error("批量处理失败：" + e.getMessage());
         }
     }
 }

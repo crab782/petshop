@@ -43,9 +43,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取内容审核列表", description = "获取待审核、已审核的内容列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<RiskContent>> getAuditList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -72,9 +72,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取内容审核详情", description = "根据 ID 获取内容审核详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<RiskContent> getAuditDetail(
             @Parameter(description = "内容 ID", required = true) @PathVariable Long id) {
@@ -98,9 +98,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "审核内容", description = "对内容进行审核，包括通过、拒绝、删除等操作")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> auditContent(
             @Parameter(description = "审核请求", required = true) @Valid @RequestBody ContentAuditRequest request) {
@@ -121,8 +121,8 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取内容举报列表", description = "获取用户举报的内容记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<RiskContent>> getReportList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -148,9 +148,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "处理内容举报", description = "对用户举报的内容进行处理")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> handleReport(
             @Parameter(description = "举报 ID", required = true) @RequestParam Long reportId,
@@ -173,8 +173,8 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取敏感词列表", description = "获取敏感词库列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<SensitiveWord>> getSensitiveWordList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -199,9 +199,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取敏感词详情", description = "根据 ID 获取敏感词详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<SensitiveWord> getSensitiveWordDetail(
             @Parameter(description = "敏感词 ID", required = true) @PathVariable Long id) {
@@ -225,9 +225,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "创建敏感词", description = "添加新的敏感词到词库")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> createSensitiveWord(
             @Parameter(description = "敏感词信息", required = true) @Valid @RequestBody SensitiveWordRequest request) {
@@ -248,10 +248,10 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "更新敏感词", description = "更新敏感词信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> updateSensitiveWord(
             @Parameter(description = "敏感词 ID", required = true) @PathVariable Long id,
@@ -273,9 +273,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "删除敏感词", description = "从词库中删除敏感词")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> deleteSensitiveWord(
             @Parameter(description = "敏感词 ID", required = true) @PathVariable Long id) {
@@ -296,9 +296,9 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量删除敏感词", description = "批量删除多个敏感词")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchDeleteSensitiveWord(
             @Parameter(description = "敏感词 ID 列表", required = true) @RequestBody List<Long> ids) {
@@ -319,8 +319,8 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取审核日志列表", description = "获取内容审核操作日志")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<Map<String, Object>>> getAuditLogList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -346,8 +346,8 @@ public class RiskContentController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取内容审核统计", description = "获取内容审核相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,

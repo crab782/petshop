@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { getTaskDetail, updateTask, type Task, type TaskPriority, type TaskType } from '@/api/admin/oa/task'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()

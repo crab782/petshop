@@ -42,9 +42,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控规则列表", description = "获取风控规则列表，支持分页、筛选")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<RiskRule>> getRiskRuleList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -70,9 +70,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控规则详情", description = "根据 ID 获取风控规则详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<RiskRule> getRiskRuleDetail(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id) {
@@ -96,9 +96,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "创建风控规则", description = "添加新的风控规则")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> createRiskRule(
             @Parameter(description = "风控规则信息", required = true) @Valid @RequestBody RiskRuleRequest request) {
@@ -119,10 +119,10 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "更新风控规则", description = "更新风控规则信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> updateRiskRule(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id,
@@ -144,9 +144,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "删除风控规则", description = "删除风控规则")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> deleteRiskRule(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id) {
@@ -167,9 +167,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量删除风控规则", description = "批量删除多个风控规则")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchDeleteRiskRule(
             @Parameter(description = "规则 ID 列表", required = true) @RequestBody List<Long> ids) {
@@ -190,9 +190,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "启用风控规则", description = "启用风控规则")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> enableRiskRule(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id) {
@@ -213,9 +213,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "禁用风控规则", description = "禁用风控规则")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> disableRiskRule(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id) {
@@ -236,8 +236,8 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控模型列表", description = "获取风控模型列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<RiskModel>> getRiskModelList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -261,9 +261,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控模型详情", description = "根据 ID 获取风控模型详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<RiskModel> getRiskModelDetail(
             @Parameter(description = "模型 ID", required = true) @PathVariable Long id) {
@@ -287,9 +287,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "创建风控模型", description = "添加新的风控模型")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> createRiskModel(
             @Parameter(description = "风控模型信息", required = true) @Valid @RequestBody RiskModel model) {
@@ -310,10 +310,10 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "更新风控模型", description = "更新风控模型信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> updateRiskModel(
             @Parameter(description = "模型 ID", required = true) @PathVariable Long id,
@@ -335,9 +335,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "删除风控模型", description = "删除风控模型")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> deleteRiskModel(
             @Parameter(description = "模型 ID", required = true) @PathVariable Long id) {
@@ -358,9 +358,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "启用风控模型", description = "启用风控模型")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> enableRiskModel(
             @Parameter(description = "模型 ID", required = true) @PathVariable Long id) {
@@ -381,9 +381,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "禁用风控模型", description = "禁用风控模型")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> disableRiskModel(
             @Parameter(description = "模型 ID", required = true) @PathVariable Long id) {
@@ -404,8 +404,8 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取风控规则统计", description = "获取风控规则相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics() {
         
@@ -425,9 +425,9 @@ public class RiskRuleController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "测试风控规则", description = "测试风控规则是否生效")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> testRiskRule(
             @Parameter(description = "规则 ID", required = true) @PathVariable Long id,

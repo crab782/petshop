@@ -224,8 +224,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Delete } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Trash2 } from 'lucide-vue-next'
 import {
   getRecords,
   getStatistics,

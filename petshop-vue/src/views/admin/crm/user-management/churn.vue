@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, View, Bell, Message, Discount } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Eye, Bell, MessageSquare, Percent } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import {

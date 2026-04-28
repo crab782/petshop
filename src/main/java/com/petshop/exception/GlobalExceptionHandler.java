@@ -80,6 +80,14 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(400, "Validation failed"));
     }
 
+    @ExceptionHandler(ApiGatewayException.class)
+    public ResponseEntity<ApiResponse<Object>> handleApiGatewayException(ApiGatewayException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getCode());
+        return ResponseEntity
+                .status(status)
+                .body(ApiResponse.error(ex.getCode(), ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleGlobalException(Exception ex) {
         ex.printStackTrace();

@@ -4,9 +4,9 @@ defineOptions({
 })
 
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getPendingShops, auditShop, type Shop } from '@/api/admin'
-import { Check, Close, View, Search } from '@element-plus/icons-vue'
+import { Check, X, Eye, Search } from 'lucide-vue-next'
 
 const loading = ref(false)
 const shops = ref<Shop[]>([])

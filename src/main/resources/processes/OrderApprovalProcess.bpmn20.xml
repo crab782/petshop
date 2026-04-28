@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:activiti="http://activiti.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://petshop.com/workflow">
+
+    <process id="OrderApprovalProcess" name="订单审批流程" isExecutable="true">
+        <documentation>订单审批流程：用于处理用户订单的审批</documentation>
+        
+        <startEvent id="startEvent" name="开始"/>
+        
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="submitOrderTask"/>
+        
+        <userTask id="submitOrderTask" name="提交订单" activiti:assignee="${initiator}">
+            <documentation>用户提交订单</documentation>
+        </userTask>
+        
+        <sequenceFlow id="flow2" sourceRef="submitOrderTask" targetRef="orderAmountGateway"/>
+        
+        <exclusiveGateway id="orderAmountGateway" name="订单金额判断"/>
+        
+        <sequenceFlow id="flow3" sourceRef="orderAmountGateway" targetRef="managerApproval">
+            <conditionExpression xsi:type="tFormalExpression">${orderAmount > 1000}</conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow4" sourceRef="orderAmountGateway" targetRef="autoApproval">
+            <conditionExpression xsi:type="tFormalExpression">${orderAmount &lt;= 1000}</conditionExpression>
+        </sequenceFlow>
+        
+        <userTask id="managerApproval" name="经理审批" activiti:candidateGroups="manager">
+            <documentation>订单金额超过1000元需要经理审批</documentation>
+        </userTask>
+        
+        <serviceTask id="autoApproval" name="自动审批" activiti:class="com.petshop.workflow.service.AutoApprovalService"/>
+        
+        <sequenceFlow id="flow5" sourceRef="managerApproval" targetRef="approvalResultGateway"/>
+        
+        <sequenceFlow id="flow6" sourceRef="autoApproval" targetRef="endEventApproved"/>
+        
+        <exclusiveGateway id="approvalResultGateway" name="审批结果判断"/>
+        
+        <sequenceFlow id="flow7" sourceRef="approvalResultGateway" targetRef="endEventApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow8" sourceRef="approvalResultGateway" targetRef="endEventRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+        
+        <endEvent id="endEventApproved" name="审批通过"/>
+        
+        <endEvent id="endEventRejected" name="审批拒绝"/>
+    </process>
+
+    <bpmndi:BPMNDiagram id="BPMNDiagram_OrderApprovalProcess">
+        <bpmndi:BPMNPlane bpmnElement="OrderApprovalProcess" id="BPMNPlane_OrderApprovalProcess">
+            <bpmndi:BPMNShape bpmnElement="startEvent" id="BPMNShape_startEvent">
+                <omgdc:Bounds height="30.0" width="30.0" x="100.0" y="163.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="submitOrderTask" id="BPMNShape_submitOrderTask">
+                <omgdc:Bounds height="60.0" width="100.0" x="180.0" y="148.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="orderAmountGateway" id="BPMNShape_orderAmountGateway">
+                <omgdc:Bounds height="40.0" width="40.0" x="330.0" y="158.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="managerApproval" id="BPMNShape_managerApproval">
+                <omgdc:Bounds height="60.0" width="100.0" x="420.0" y="60.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="autoApproval" id="BPMNShape_autoApproval">
+                <omgdc:Bounds height="60.0" width="100.0" x="420.0" y="240.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="approvalResultGateway" id="BPMNShape_approvalResultGateway">
+                <omgdc:Bounds height="40.0" width="40.0" x="570.0" y="70.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="endEventApproved" id="BPMNShape_endEventApproved">
+                <omgdc:Bounds height="30.0" width="30.0" x="660.0" y="75.0"/>
+            </bpmndi:BPMNShape>
+            <bpmndi:BPMNShape bpmnElement="endEventRejected" id="BPMNShape_endEventRejected">
+                <omgdc:Bounds height="30.0" width="30.0" x="660.0" y="165.0"/>
+            </bpmndi:BPMNShape>
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+</definitions>

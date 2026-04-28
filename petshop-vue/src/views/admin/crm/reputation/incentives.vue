@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getIncentives,
   getIncentiveDetail,
@@ -17,16 +17,16 @@ import {
 import {
   Search,
   Refresh,
-  View,
+  Eye,
   Edit,
-  Delete,
+  Trash2,
   Check,
-  Close,
+  X,
   Plus,
-  Document,
-  TrendCharts,
-  Coin
-} from '@element-plus/icons-vue'
+  FileText,
+  TrendingUp,
+  Coins
+} from 'lucide-vue-next'
 
 const loading = ref(false)
 const incentiveList = ref<Incentive[]>([])

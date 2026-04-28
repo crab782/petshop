@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { CircleCheck, ShoppingBag, HomeFilled, Clock, Right, StarFilled, InfoFilled } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { CircleCheck, ShoppingBag, Home, Clock, ChevronRight, Star, Info } from 'lucide-vue-next'
 import { getOrderById, type OrderDetail, type Product, getProducts } from '@/api/user'
 import RecommendProductsDialog from '../components/RecommendProductsDialog.vue'
 

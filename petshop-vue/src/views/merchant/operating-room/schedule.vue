@@ -21,7 +21,7 @@ import {
   ElTable,
   ElTableColumn
 } from 'element-plus'
-import { ArrowLeft, Check, Warning } from '@element-plus/icons-vue'
+import { ArrowLeft, Check, AlertTriangle } from 'lucide-vue-next'
 import {
   createMerchantOperatingRoomSchedule,
   getMerchantMedicalRecords,

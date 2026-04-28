@@ -250,7 +250,7 @@ public class InventoryLockServiceImpl implements com.petshop.service.erp.invento
             result.put("availableStock", availableQuantity);
             result.put("lowStockThreshold", lowStockThreshold);
             result.put("isLowStock", availableQuantity <= lowStockThreshold);
-            result.put("stockStatus", getStockStatus(availableQuantity, lowStockThreshold));
+            result.put("stockStatus", calculateStockStatus(availableQuantity, lowStockThreshold));
 
             return ApiResponse.success(result);
 
@@ -355,7 +355,7 @@ public class InventoryLockServiceImpl implements com.petshop.service.erp.invento
         inventoryOutRecordMapper.insert(outRecord);
     }
 
-    private String getStockStatus(Integer availableQuantity, Integer threshold) {
+    private String calculateStockStatus(Integer availableQuantity, Integer threshold) {
         if (availableQuantity <= 0) {
             return "out_of_stock";
         } else if (availableQuantity <= threshold * 0.5) {

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { useAsync, useForm } from '@/composables'
 import { addService, updateService, getServiceById } from '@/api/merchant'
 import type { MerchantService } from '@/api/merchant'
-import type { FormInstance, FormRules } from 'element-plus'
-import { Picture } from '@element-plus/icons-vue'
+import { Image } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()

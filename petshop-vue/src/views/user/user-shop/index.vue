@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Star, Phone, Location, Goods, Service, ChatLineSquare, ShoppingCart } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
   getMerchantInfo,
@@ -45,7 +45,7 @@ const avgRating = computed(() => {
 
 const fetchMerchantInfo = async () => {
   if (!merchantId.value) {
-    ElMessage.error('店铺ID不存在')
+    toast.error('店铺ID不存在')
     error.value = true
     return
   }
@@ -70,7 +70,7 @@ const fetchMerchantInfo = async () => {
     isFavorited.value = favoriteList.some(f => f.merchantId === merchantId.value)
   } catch {
     error.value = true
-    ElMessage.error('获取店铺信息失败')
+    toast.error('获取店铺信息失败')
   } finally {
     loading.value = false
   }
@@ -80,21 +80,21 @@ const handleToggleFavorite = async () => {
   try {
     if (isFavorited.value) {
       await removeFavorite(merchantId.value)
-      ElMessage.success('已取消收藏')
+      toast.success('已取消收藏')
       isFavorited.value = false
     } else {
       await addFavorite(merchantId.value)
-      ElMessage.success('收藏成功')
+      toast.success('收藏成功')
       isFavorited.value = true
     }
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleContact = () => {
   if (merchantInfo.value?.phone) {
-    ElMessage.success(`商家电话：${merchantInfo.value.phone}`)
+    toast.success(`商家电话：${merchantInfo.value.phone}`)
   }
 }
 
@@ -105,9 +105,9 @@ const handleBookService = (service: ServiceType) => {
 const handleAddToCart = async (product: Product) => {
   try {
     await addToCart({ productId: product.id, quantity: 1 })
-    ElMessage.success('已加入购物车')
+    toast.success('已加入购物车')
   } catch {
-    ElMessage.error('加入购物车失败')
+    toast.error('加入购物车失败')
   }
 }
 

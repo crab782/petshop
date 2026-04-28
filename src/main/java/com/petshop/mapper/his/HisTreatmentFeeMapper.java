@@ -72,7 +72,7 @@ public interface HisTreatmentFeeMapper extends BaseMapper<HisTreatmentFee> {
     /**
      * 按费用类型统计
      */
-    List<java.util.Map<String, Object>> groupByFeeType(@Param("medicalRecordId") Long medicalRecordId);
+    List<java.util.Map<String, Object>> groupByFeeTypeByMedicalRecord(@Param("medicalRecordId") Long medicalRecordId);
 
     /**
      * 查询费用汇总信息

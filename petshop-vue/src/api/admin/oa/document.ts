@@ -287,7 +287,7 @@ export const getDocumentVersions = (id: number) => {
  * @param documentId 公文 ID
  * @param versionId 版本 ID
  */
-export const restoreVersion = (documentId: number, versionId: number) => {
+export const restoreDocumentVersion = (documentId: number, versionId: number) => {
   return request.post(`/api/admin/oa/documents/${documentId}/versions/${versionId}/restore`)
 }
 

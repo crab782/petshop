@@ -108,18 +108,18 @@ public class RuleEngineServiceImpl implements RuleEngineService {
                            String entityType, Integer entityId, Integer userId,
                            Integer merchantId, Object hitValue, Object thresholdValue,
                            String actionTaken, Object context) {
-        RiskRuleHitLog log = new RiskRuleHitLog();
-        log.setRuleId(ruleId);
-        log.setRuleCode(ruleCode);
-        log.setRuleName(ruleName);
-        log.setEntityType(entityType);
-        log.setEntityId(entityId);
-        log.setUserId(userId);
-        log.setMerchantId(merchantId);
+        RiskRuleHitLog hitLog = new RiskRuleHitLog();
+        hitLog.setRuleId(ruleId);
+        hitLog.setRuleCode(ruleCode);
+        hitLog.setRuleName(ruleName);
+        hitLog.setEntityType(entityType);
+        hitLog.setEntityId(entityId);
+        hitLog.setUserId(userId);
+        hitLog.setMerchantId(merchantId);
         log.setHitValue(convertToBigDecimal(hitValue));
         log.setThresholdValue(thresholdValue instanceof BigDecimal ? 
                 (BigDecimal) thresholdValue : new BigDecimal(thresholdValue.toString()));
-        log.setActionTaken(actionTaken);
+        hitLog.setActionTaken(actionTaken);
         
         try {
             log.setHitContext(objectMapper.writeValueAsString(context));

@@ -190,8 +190,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Money, ShoppingCart, Shop, User, Top } from 'element-plus/es/components'
+import { toast } from 'sonner'
+import { Coins, ShoppingCart, Store, User, TrendingUp } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import { getRealtimeData, getAlerts } from '@/api/bi/dashboard'

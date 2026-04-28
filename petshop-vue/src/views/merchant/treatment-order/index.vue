@@ -21,7 +21,7 @@ import {
   ElDescriptions,
   ElDescriptionsItem
 } from 'element-plus'
-import { Refresh, Plus, View, Edit, Search } from '@element-plus/icons-vue'
+import { Refresh, Plus, Eye, Edit, Search } from 'lucide-vue-next'
 import {
   getMerchantTreatmentOrders,
   updateTreatmentOrderStatus,

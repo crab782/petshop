@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getReputationReviews,
   getReputationReviewDetail,
@@ -11,7 +11,7 @@ import {
   deleteReputationReview,
   type ReputationReview
 } from '@/api/admin/crm/reputation'
-import { Search, Refresh, View, Check, Close, Delete, Star, ChatLineRound } from '@element-plus/icons-vue'
+import { Search, Refresh, Eye, Check, X, Trash2, Star, MessageCircle } from 'lucide-vue-next'
 
 const loading = ref(false)
 const reviewList = ref<ReputationReview[]>([])

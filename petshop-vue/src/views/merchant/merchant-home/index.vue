@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElCard, ElStatistic, ElRow, ElCol, ElTable, ElTableColumn, ElButton, ElTag, ElEmpty, ElMessage } from 'element-plus'
-import { ShoppingCart, Clock, Money, TrendCharts, Plus, Edit, Document, Check, Star } from '@element-plus/icons-vue'
+import { ShoppingCart, Clock, Coins, TrendingUp, Plus, Edit, FileText, Check, Star } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import {
   getMerchantDashboard,

@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Star, Clock, User, Location, Phone, Calendar, Plus, StarFilled, ChatDotRound, Warning } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Star, Clock, User, MapPin, Phone, Calendar, Plus, MessageCircle, AlertTriangle, ChevronRight, ArrowLeft } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Input from '@/components/ui/input/Input.vue'
 import {
   getServiceById,
   getMerchantInfo,
@@ -28,13 +35,13 @@ const serviceTypeLabels: Record<string, string> = {
 }
 
 const serviceTypeColors: Record<string, string> = {
-  grooming: '#67c23a',
-  medical: '#409eff',
-  boarding: '#e6a23c',
-  training: '#909399',
-  transportation: '#f56c6c',
-  funeral: '#606266',
-  other: '#dcdfe6'
+  grooming: 'bg-green-100 text-green-700 border-green-200',
+  medical: 'bg-blue-100 text-blue-700 border-blue-200',
+  boarding: 'bg-amber-100 text-amber-700 border-amber-200',
+  training: 'bg-gray-100 text-gray-700 border-gray-200',
+  transportation: 'bg-red-100 text-red-700 border-red-200',
+  funeral: 'bg-slate-100 text-slate-700 border-slate-200',
+  other: 'bg-gray-100 text-gray-500 border-gray-200'
 }
 
 const getServiceTypeLabel = (type?: string) => {
@@ -47,19 +54,6 @@ const getServiceTypeColor = (type?: string) => {
   return serviceTypeColors[type] || serviceTypeColors.other
 }
 
-const getServiceTypeTagType = (type?: string): 'success' | 'primary' | 'warning' | 'danger' | 'info' => {
-  const typeMap: Record<string, 'success' | 'primary' | 'warning' | 'danger' | 'info'> = {
-    grooming: 'success',
-    medical: 'primary',
-    boarding: 'warning',
-    training: 'info',
-    transportation: 'danger',
-    funeral: 'info',
-    other: 'info'
-  }
-  return typeMap[type || 'other'] || 'info'
-}
-
 const route = useRoute()
 const router = useRouter()
 
@@ -69,8 +63,6 @@ const merchant = ref<MerchantInfo | null>(null)
 const reviews = ref<MerchantReview[]>([])
 const pets = ref<Pet[]>([])
 const activeTab = ref('description')
-
-
 
 const selectedPetId = ref<number | null>(null)
 const appointmentTime = ref<string>('')
@@ -92,20 +84,19 @@ const fetchService = async () => {
   loading.value = true
   try {
     if (isNaN(id)) {
-      ElMessage.error('无效的服务ID')
+      toast.error('无效的服务ID')
       loading.value = false
       return
     }
 
     const res = await getServiceById(id)
-    // request.ts拦截器已解包，res直接是数据对象
     service.value = res
     if (service.value?.merchantId) {
       await fetchMerchant(service.value.merchantId)
       await fetchReviews(service.value.merchantId)
     }
   } catch {
-    ElMessage.error('获取服务详情失败')
+    toast.error('获取服务详情失败')
   } finally {
     loading.value = false
   }
@@ -114,7 +105,6 @@ const fetchService = async () => {
 const fetchMerchant = async (merchantId: number) => {
   try {
     const res = await getMerchantInfo(merchantId)
-    // request.ts拦截器已解包，res直接是数据对象
     merchant.value = res
     isFavorited.value = merchant.value?.isFavorited || false
   } catch {
@@ -125,7 +115,6 @@ const fetchMerchant = async (merchantId: number) => {
 const fetchReviews = async (merchantId: number) => {
   try {
     const res = await getMerchantReviews(merchantId)
-    // request.ts拦截器已解包，res直接是数据数组
     reviews.value = res || []
   } catch {
     reviews.value = []
@@ -135,9 +124,8 @@ const fetchReviews = async (merchantId: number) => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    // request.ts拦截器已解包，res直接是数据数组
     pets.value = res || []
-    if (pets.value.length > 0) {
+    if (pets.value.length > 0 && pets.value[0]) {
       selectedPetId.value = pets.value[0].id
     }
   } catch {
@@ -147,7 +135,7 @@ const fetchPets = async () => {
 
 const handleBook = () => {
   if (pets.value.length === 0) {
-    ElMessage.warning('请先添加宠物信息')
+    toast.warning('请先添加宠物信息')
     router.push('/user/pets')
     return
   }
@@ -156,11 +144,11 @@ const handleBook = () => {
 
 const handleSubmitAppointment = async () => {
   if (!selectedPetId.value) {
-    ElMessage.warning('请选择预约宠物')
+    toast.warning('请选择预约宠物')
     return
   }
   if (!appointmentTime.value) {
-    ElMessage.warning('请选择预约时间')
+    toast.warning('请选择预约时间')
     return
   }
   if (!service.value) return
@@ -173,11 +161,11 @@ const handleSubmitAppointment = async () => {
       appointmentTime: appointmentTime.value,
       remark: remark.value
     })
-    ElMessage.success('预约成功')
+    toast.success('预约成功')
     bookDialogVisible.value = false
     router.push('/user/book')
   } catch {
-    ElMessage.error('预约失败，请稍后重试')
+    toast.error('预约失败，请稍后重试')
   } finally {
     submitting.value = false
   }
@@ -190,14 +178,14 @@ const handleToggleFavorite = async () => {
     if (isFavorited.value) {
       await removeFavorite(merchant.value.id)
       isFavorited.value = false
-      ElMessage.success('已取消收藏')
+      toast.success('已取消收藏')
     } else {
       await addFavorite(merchant.value.id)
       isFavorited.value = true
-      ElMessage.success('收藏成功')
+      toast.success('收藏成功')
     }
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   } finally {
     favoriteLoading.value = false
   }
@@ -232,770 +220,350 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/user/services' }">服务项目</el-breadcrumb-item>
-      <el-breadcrumb-item>服务详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="max-w-[1200px] mx-auto">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-5">
+      <router-link to="/user/services" class="hover:text-primary">服务项目</router-link>
+      <ChevronRight class="w-4 h-4" />
+      <span class="text-gray-800">服务详情</span>
+    </nav>
 
-    <el-card v-loading="loading" class="service-card">
-      <div v-if="service" class="service-content">
-        <el-row :gutter="40">
-          <el-col :xs="24" :sm="24" :md="10">
-            <div class="service-image-container">
-              <div class="image-placeholder">
-                <span class="service-emoji">🐾</span>
+    <Card class="overflow-hidden">
+      <CardContent class="p-5">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="service" class="service-content">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-5">
+              <div class="w-full h-[400px] rounded-lg overflow-hidden bg-gray-100">
+                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600">
+                  <span class="text-[120px]">🐾</span>
+                </div>
               </div>
             </div>
-          </el-col>
-          <el-col :xs="24" :sm="24" :md="14">
-            <div class="service-info">
-              <div class="service-title-row">
-                <h2 class="service-name">{{ service.name }}</h2>
-                <el-tag
-                  v-if="service.serviceType"
-                  class="service-type-tag"
-                  :type="getServiceTypeTagType(service.serviceType)"
-                  effect="dark"
-                  size="large"
-                >
-                  {{ getServiceTypeLabel(service.serviceType) }}
-                </el-tag>
-              </div>
+            <div class="md:col-span-7">
+              <div class="service-info">
+                <div class="flex items-start justify-between gap-4 flex-wrap mb-4">
+                  <h2 class="text-2xl font-bold text-gray-800 m-0 flex-1">{{ service.name }}</h2>
+                  <Badge
+                    v-if="service.serviceType"
+                    :class="['px-3 py-1 text-sm font-medium', getServiceTypeColor(service.serviceType)]"
+                  >
+                    {{ getServiceTypeLabel(service.serviceType) }}
+                  </Badge>
+                </div>
 
-              <div class="service-rating">
-                <el-rate :model-value="Number(averageRating)" disabled show-score size="small" />
-                <span class="review-count">({{ reviews.length }}条评价)</span>
-              </div>
+                <div class="flex items-center gap-2 mb-4">
+                  <div class="flex items-center gap-1">
+                    <Star
+                      v-for="(isFilled, index) in getStarArray(Math.round(Number(averageRating)))"
+                      :key="index"
+                      :class="['w-4 h-4', isFilled ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
+                    />
+                  </div>
+                  <span class="text-sm text-gray-400">({{ reviews.length }}条评价)</span>
+                </div>
 
-              <div class="service-price-row">
-                <span class="service-price">¥{{ service.price }}</span>
-                <span class="service-duration">
-                  <el-icon><Clock /></el-icon>
-                  {{ service.duration || 60 }}分钟
-                </span>
-              </div>
+                <div class="flex items-center gap-5 mb-4">
+                  <span class="text-red-500 text-3xl font-bold">¥{{ service.price }}</span>
+                  <span class="flex items-center gap-1 text-gray-600 text-sm">
+                    <Clock class="w-4 h-4" />
+                    {{ service.duration || 60 }}分钟
+                  </span>
+                </div>
 
-              <div v-if="service.serviceType === 'boarding'" class="service-capacity-info">
-                <el-icon><Van /></el-icon>
-                <span>床位容量：{{ service.availableCapacity }}/{{ service.maxCapacity }}</span>
-                <span class="capacity-detail">（剩余 {{ service.availableCapacity }} 个床位）</span>
-              </div>
+                <div v-if="service.serviceType === 'boarding'" class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg mb-4 text-amber-600 text-sm">
+                  <span>床位容量：{{ service.availableCapacity }}/{{ service.maxCapacity }}</span>
+                  <span class="text-gray-400 text-xs">（剩余 {{ service.availableCapacity }} 个床位）</span>
+                </div>
 
-              <div v-if="service.serviceType === 'transportation'" class="service-distance-info">
-                <el-icon><Location /></el-icon>
-                <span>服务距离：{{ service.distance }}km</span>
-              </div>
+                <div v-if="service.serviceType === 'transportation'" class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg mb-4 text-blue-600 text-sm">
+                  <MapPin class="w-4 h-4" />
+                  <span>服务距离：{{ service.distance }}km</span>
+                </div>
 
-              <div v-if="service.requirements" class="service-requirements-badge">
-                <el-icon><Warning /></el-icon>
-                <span>此服务有特殊要求，请查看详情</span>
-              </div>
+                <div v-if="service.requirements" class="flex items-center gap-2 p-3 bg-amber-50 border-l-4 border-amber-400 rounded mb-4 text-amber-600 text-sm">
+                  <AlertTriangle class="w-4 h-4" />
+                  <span>此服务有特殊要求，请查看详情</span>
+                </div>
 
-              <p class="service-description">{{ service.description || '暂无描述' }}</p>
+                <p class="text-gray-600 text-sm leading-relaxed mb-6">{{ service.description || '暂无描述' }}</p>
 
-              <div class="action-buttons">
-                <el-button
-                  type="primary"
-                  size="large"
-                  @click="handleBook"
-                >
-                  <el-icon><Calendar /></el-icon>
-                  立即预约
-                </el-button>
-                <el-button
-                  size="large"
-                  :type="isFavorited ? 'warning' : 'default'"
-                  :loading="favoriteLoading"
-                  @click="handleToggleFavorite"
-                >
-                  <el-icon v-if="isFavorited"><StarFilled /></el-icon>
-                  <el-icon v-else><Star /></el-icon>
-                  {{ isFavorited ? '已收藏' : '收藏' }}
-                </el-button>
+                <div class="flex gap-4">
+                  <Button
+                    size="lg"
+                    @click="handleBook"
+                    class="flex items-center gap-2"
+                  >
+                    <Calendar class="w-4 h-4" />
+                    立即预约
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    :loading="favoriteLoading"
+                    @click="handleToggleFavorite"
+                    class="flex items-center gap-2"
+                  >
+                    <Star :class="['w-4 h-4', { 'fill-amber-400 text-amber-400': isFavorited }]" />
+                    {{ isFavorited ? '已收藏' : '收藏' }}
+                  </Button>
+                </div>
               </div>
             </div>
-          </el-col>
-        </el-row>
-      </div>
+          </div>
+        </div>
 
-      <el-empty v-else description="服务不存在" />
-    </el-card>
+        <div v-else class="flex flex-col items-center justify-center py-20 text-gray-400">
+          <p>服务不存在</p>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card class="merchant-card" v-if="merchant">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">商家信息</span>
-          <el-button type="primary" text @click="router.push(`/user/shop?id=${merchant.id}`)">
+    <Card v-if="merchant" class="mt-5">
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <span class="text-base font-medium text-gray-800">商家信息</span>
+          <Button variant="link" @click="router.push(`/user/shop?id=${merchant.id}`)">
             查看店铺
-          </el-button>
+          </Button>
         </div>
-      </template>
-      <div class="merchant-info">
-        <div class="merchant-logo">
-          <img v-if="merchant.logo" :src="merchant.logo" :alt="merchant.name" />
-          <el-icon v-else :size="40" color="#909399"><User /></el-icon>
-        </div>
-        <div class="merchant-detail">
-          <h3 class="merchant-name">{{ merchant.name }}</h3>
-          <div class="merchant-meta">
-            <div class="meta-item">
-              <el-icon><Star /></el-icon>
-              <span>评分: {{ merchant.rating || averageRating }}</span>
-            </div>
-            <div class="meta-item" v-if="merchant.address">
-              <el-icon><Location /></el-icon>
-              <span>{{ merchant.address }}</span>
-            </div>
-            <div class="meta-item" v-if="merchant.phone">
-              <el-icon><Phone /></el-icon>
-              <span>{{ merchant.phone }}</span>
-            </div>
+      </CardHeader>
+      <CardContent class="p-5">
+        <div class="flex gap-5">
+          <div class="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center flex-shrink-0">
+            <img v-if="merchant.logo" :src="merchant.logo" :alt="merchant.name" class="w-full h-full object-cover" />
+            <User v-else class="w-10 h-10 text-gray-400" />
           </div>
-          <p class="merchant-desc" v-if="merchant.description">
-            {{ merchant.description }}
-          </p>
-        </div>
-      </div>
-    </el-card>
-
-    <el-card class="detail-tabs">
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="服务介绍" name="description">
-          <div class="description-content">
-            <div class="section">
-              <h4 class="section-title">服务详情</h4>
-              <p class="content-text">{{ service?.description || '暂无服务介绍' }}</p>
-            </div>
-            
-            <div v-if="service?.requirements" class="requirements-section">
-              <h4 class="section-title">
-                <el-icon><Warning /></el-icon>
-                服务要求
-              </h4>
-              <div class="requirements-content">
-                <el-alert
-                  title="预约前请仔细阅读服务要求"
-                  type="warning"
-                  :closable="false"
-                  show-icon
-                  class="mb-2"
-                />
-                <p class="content-text">{{ service.requirements }}</p>
+          <div class="flex-1">
+            <h3 class="text-lg font-medium text-gray-800 m-0 mb-3">{{ merchant.name }}</h3>
+            <div class="flex flex-wrap gap-4 mb-3">
+              <div class="flex items-center gap-2 text-sm text-gray-600">
+                <Star class="w-4 h-4 text-gray-400" />
+                <span>评分: {{ merchant.rating || averageRating }}</span>
+              </div>
+              <div v-if="merchant.address" class="flex items-center gap-2 text-sm text-gray-600">
+                <MapPin class="w-4 h-4 text-gray-400" />
+                <span>{{ merchant.address }}</span>
+              </div>
+              <div v-if="merchant.phone" class="flex items-center gap-2 text-sm text-gray-600">
+                <Phone class="w-4 h-4 text-gray-400" />
+                <span>{{ merchant.phone }}</span>
               </div>
             </div>
-
-            <div v-if="service?.equipment" class="equipment-section">
-              <h4 class="section-title">
-                <el-icon><Plus /></el-icon>
-                设备设施
-              </h4>
-              <div class="equipment-content">
-                <el-alert
-                  title="先进的设备设施确保服务质量"
-                  type="info"
-                  :closable="false"
-                  show-icon
-                  class="mb-2"
-                />
-                <p class="content-text">{{ service.equipment }}</p>
-              </div>
-            </div>
-
-            <div v-if="service?.serviceType === 'boarding'" class="boarding-info-section">
-              <h4 class="section-title">
-                <el-icon><Van /></el-icon>
-                寄养详情
-              </h4>
-              <div class="boarding-info-content">
-                <el-descriptions :column="2" border>
-                  <el-descriptions-item label="最大容量">{{ service.maxCapacity }} 个床位</el-descriptions-item>
-                  <el-descriptions-item label="剩余床位">{{ service.availableCapacity }} 个</el-descriptions-item>
-                  <el-descriptions-item label="床位使用率">{{ ((1 - service.availableCapacity / (service.maxCapacity || 1)) * 100).toFixed(1) }}%</el-descriptions-item>
-                </el-descriptions>
-              </div>
-            </div>
-
-            <div v-if="service?.serviceType === 'transportation'" class="transportation-info-section">
-              <h4 class="section-title">
-                <el-icon><Location /></el-icon>
-                出行详情
-              </h4>
-              <div class="transportation-info-content">
-                <el-descriptions :column="2" border>
-                  <el-descriptions-item label="服务距离">{{ service.distance }} km</el-descriptions-item>
-                  <el-descriptions-item label="服务时间">根据距离计算</el-descriptions-item>
-                </el-descriptions>
-              </div>
-            </div>
+            <p v-if="merchant.description" class="text-sm text-gray-400 leading-relaxed m-0">
+              {{ merchant.description }}
+            </p>
           </div>
-        </el-tab-pane>
-        <el-tab-pane name="reviews">
-          <template #label>
-            <span class="tab-label">
-              <el-icon><ChatDotRound /></el-icon>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card class="mt-5">
+      <CardContent class="p-0">
+        <div class="border-b">
+          <div class="flex">
+            <button
+              :class="['px-6 py-4 text-sm font-medium border-b-2 transition-colors', activeTab === 'description' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700']"
+              @click="activeTab = 'description'"
+            >
+              服务介绍
+            </button>
+            <button
+              :class="['px-6 py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2', activeTab === 'reviews' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700']"
+              @click="activeTab = 'reviews'"
+            >
+              <MessageCircle class="w-4 h-4" />
               评价列表 ({{ reviews.length }})
-            </span>
-          </template>
-          <div v-if="reviews.length > 0" class="reviews-list">
-            <div v-for="review in reviews" :key="review.id" class="review-item">
-              <div class="review-header">
-                <div class="review-user-info">
-                  <el-avatar :size="40" class="user-avatar">
+            </button>
+          </div>
+        </div>
+
+        <div v-if="activeTab === 'description'" class="p-5">
+          <div class="mb-6">
+            <h4 class="text-base font-medium text-gray-800 mb-3 pb-2 border-b-2 border-gray-100">服务详情</h4>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ service?.description || '暂无服务介绍' }}</p>
+          </div>
+
+          <div v-if="service?.requirements" class="p-4 bg-amber-50 border-l-4 border-amber-400 rounded mb-6">
+            <h4 class="text-base font-medium text-gray-800 mb-3 pb-2 border-b-2 border-gray-100 flex items-center gap-2">
+              <AlertTriangle class="w-4 h-4" />
+              服务要求
+            </h4>
+            <div class="flex items-start gap-2 p-3 bg-amber-100 border border-amber-200 rounded text-amber-700 mb-3">
+              <AlertTriangle class="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span class="text-sm">预约前请仔细阅读服务要求</span>
+            </div>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ service.requirements }}</p>
+          </div>
+
+          <div v-if="service?.equipment" class="p-4 bg-blue-50 border-l-4 border-blue-400 rounded mb-6">
+            <h4 class="text-base font-medium text-gray-800 mb-3 pb-2 border-b-2 border-gray-100 flex items-center gap-2">
+              <Plus class="w-4 h-4" />
+              设备设施
+            </h4>
+            <div class="flex items-start gap-2 p-3 bg-blue-100 border border-blue-200 rounded text-blue-700 mb-3">
+              <span class="text-sm">先进的设备设施确保服务质量</span>
+            </div>
+            <p class="text-gray-600 text-sm leading-relaxed">{{ service.equipment }}</p>
+          </div>
+
+          <div v-if="service?.serviceType === 'boarding'" class="p-4 bg-gray-50 border-l-4 border-gray-400 rounded mb-6">
+            <h4 class="text-base font-medium text-gray-800 mb-3 pb-2 border-b-2 border-gray-100 flex items-center gap-2">
+              <span>🏠</span>
+              寄养详情
+            </h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-3 bg-white border rounded">
+                <span class="text-gray-400 text-sm">最大容量</span>
+                <p class="text-gray-800 font-medium m-0">{{ service.maxCapacity }} 个床位</p>
+              </div>
+              <div class="p-3 bg-white border rounded">
+                <span class="text-gray-400 text-sm">剩余床位</span>
+                <p class="text-gray-800 font-medium m-0">{{ service.availableCapacity || 0 }} 个</p>
+              </div>
+              <div class="p-3 bg-white border rounded col-span-2">
+                <span class="text-gray-400 text-sm">床位使用率</span>
+                <p class="text-gray-800 font-medium m-0">{{ ((1 - (service.availableCapacity || 0) / (service.maxCapacity || 1)) * 100).toFixed(1) }}%</p>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="service?.serviceType === 'transportation'" class="p-4 bg-red-50 border-l-4 border-red-400 rounded mb-6">
+            <h4 class="text-base font-medium text-gray-800 mb-3 pb-2 border-b-2 border-gray-100 flex items-center gap-2">
+              <MapPin class="w-4 h-4" />
+              出行详情
+            </h4>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-3 bg-white border rounded">
+                <span class="text-gray-400 text-sm">服务距离</span>
+                <p class="text-gray-800 font-medium m-0">{{ service.distance }} km</p>
+              </div>
+              <div class="p-3 bg-white border rounded">
+                <span class="text-gray-400 text-sm">服务时间</span>
+                <p class="text-gray-800 font-medium m-0">根据距离计算</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="p-5">
+          <div v-if="reviews.length > 0">
+            <div v-for="review in reviews" :key="review.id" class="py-4 border-b border-gray-100 last:border-b-0">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <Avatar class="bg-blue-500 text-white">
                     {{ review.userName?.charAt(0) || 'U' }}
-                  </el-avatar>
-                  <div class="user-detail">
-                    <span class="review-user">{{ review.userName }}</span>
-                    <div class="review-rating">
-                      <el-icon
+                  </Avatar>
+                  <div class="flex flex-col gap-1">
+                    <span class="font-medium text-gray-800">{{ review.userName }}</span>
+                    <div class="flex gap-0.5">
+                      <Star
                         v-for="(isFilled, index) in getStarArray(review.rating)"
                         :key="index"
-                        :color="isFilled ? '#f56c6c' : '#dcdfe6'"
-                      >
-                        <Star />
-                      </el-icon>
+                        :class="['w-4 h-4', isFilled ? 'text-red-400 fill-red-400' : 'text-gray-300']"
+                      />
                     </div>
                   </div>
                 </div>
-                <span class="review-time">{{ formatDate(review.createTime) }}</span>
+                <span class="text-xs text-gray-400">{{ formatDate(review.createTime) }}</span>
               </div>
-              <p class="review-content">{{ review.content }}</p>
+              <p class="text-gray-600 text-sm leading-relaxed m-0 pl-13">{{ review.content }}</p>
             </div>
           </div>
-          <el-empty v-else description="暂无评价" />
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
-
-    <el-dialog
-      v-model="bookDialogVisible"
-      title="预约服务"
-      width="500px"
-      destroy-on-close
-    >
-      <div class="book-dialog-content" v-if="service">
-        <div class="service-summary">
-          <div class="summary-item">
-            <span class="summary-label">服务名称：</span>
-            <span class="summary-value">{{ service.name }}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">服务价格：</span>
-            <span class="summary-value price">¥{{ service.price }}</span>
+          <div v-else class="flex flex-col items-center justify-center py-10 text-gray-400">
+            <p>暂无评价</p>
           </div>
         </div>
+      </CardContent>
+    </Card>
 
-        <el-divider />
+    <Dialog v-model:open="bookDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>预约服务</DialogTitle>
+        </DialogHeader>
+        <div class="py-4" v-if="service">
+          <div class="bg-gray-50 rounded-lg p-4 mb-4">
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">服务名称：</span>
+              <span class="font-medium text-gray-800">{{ service.name }}</span>
+            </div>
+            <div class="flex justify-between py-2">
+              <span class="text-gray-400">服务价格：</span>
+              <span class="text-red-500 text-lg font-bold">¥{{ service.price }}</span>
+            </div>
+          </div>
 
-        <el-form label-width="100px" class="book-form">
-          <el-form-item label="选择宠物" required>
-            <el-select
-              v-model="selectedPetId"
-              placeholder="请选择预约宠物"
-              class="full-width"
-            >
-              <el-option
-                v-for="pet in pets"
-                :key="pet.id"
-                :label="`${pet.name} (${pet.type})`"
-                :value="pet.id"
-              >
-                <div class="pet-option">
-                  <span>{{ pet.name }}</span>
-                  <span class="pet-type">{{ pet.type }}</span>
-                </div>
-              </el-option>
-            </el-select>
-          </el-form-item>
+          <hr class="border-gray-200 mb-4" />
 
-          <el-form-item label="预约时间" required>
-            <el-date-picker
-              v-model="appointmentTime"
-              type="datetime"
-              placeholder="请选择预约时间"
-              :disabled-date="disabledDate"
-              format="YYYY-MM-DD HH:mm"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              class="full-width"
-            />
-          </el-form-item>
+          <div class="space-y-4">
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-2 block">选择宠物 <span class="text-red-500">*</span></label>
+              <Select v-model="selectedPetId" placeholder="请选择预约宠物">
+                <SelectTrigger class="w-full">
+                  <SelectValue placeholder="请选择预约宠物" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="pet in pets"
+                    :key="pet.id"
+                    :value="pet.id"
+                  >
+                    {{ pet.name }} ({{ pet.type }})
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <el-form-item label="备注信息">
-            <el-input
-              v-model="remark"
-              type="textarea"
-              :rows="3"
-              placeholder="如有特殊要求，请在此说明..."
-              maxlength="200"
-              show-word-limit
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <el-button @click="bookDialogVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="submitting"
-          @click="handleSubmitAppointment"
-        >
-          确认预约
-        </el-button>
-      </template>
-    </el-dialog>
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-2 block">预约时间 <span class="text-red-500">*</span></label>
+              <input
+                type="datetime-local"
+                v-model="appointmentTime"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </div>
+
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-2 block">备注信息</label>
+              <textarea
+                v-model="remark"
+                rows="3"
+                maxlength="200"
+                placeholder="如有特殊要求，请在此说明..."
+                class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="bookDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitAppointment">确认预约</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.service-detail {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.service-card {
-  margin-top: 20px;
-}
-
-.service-content {
-  padding: 20px;
-}
-
-.service-image-container {
-  width: 100%;
-  height: 400px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #f5f7fa;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.service-emoji {
-  font-size: 120px;
-}
-
-.service-info {
-  padding: 10px 0;
-}
-
-.service-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.service-name {
-  margin: 0;
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  flex: 1;
-}
-
-.service-type-tag {
-  flex-shrink: 0;
-}
-
-.service-rating {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.review-count {
-  font-size: 14px;
-  color: #909399;
-}
-
-.service-price-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-
-.service-price {
-  color: #f56c6c;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.service-duration {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.service-description {
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-.service-capacity-info,
-.service-distance-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.service-capacity-info {
-  color: #e6a23c;
-}
-
-.service-capacity-info .capacity-detail {
-  color: #909399;
-  font-size: 12px;
-}
-
-.service-distance-info {
-  color: #409eff;
-}
-
-.service-requirements-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background-color: #fdf6ec;
-  border-left: 4px solid #e6a23c;
-  border-radius: 4px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: #e6a23c;
-}
-
-.description-content {
-  padding: 20px 0;
-}
-
-.section {
-  margin-bottom: 24px;
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 12px 0;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #f0f0f0;
-}
-
-.content-text {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  margin: 0;
-}
-
-.requirements-section,
-.equipment-section,
-.boarding-info-section,
-.transportation-info-section {
-  margin-top: 24px;
-  padding: 16px;
-  background-color: #fdf6ec;
-  border-left: 4px solid #e6a23c;
-  border-radius: 4px;
-}
-
-.equipment-section {
-  background-color: #ecf5ff;
-  border-left-color: #409eff;
-}
-
-.boarding-info-section {
-  background-color: #f4f4f5;
-  border-left-color: #909399;
-}
-
-.transportation-info-section {
-  background-color: #fef0f0;
-  border-left-color: #f56c6c;
-}
-
-.requirements-content,
-.equipment-content,
-.boarding-info-content,
-.transportation-info-content {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-}
-
-.mb-2 {
-  margin-bottom: 12px;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 16px;
-}
-
-.merchant-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.merchant-info {
-  display: flex;
-  gap: 20px;
-}
-
-.merchant-logo {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.merchant-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.merchant-detail {
-  flex: 1;
-}
-
-.merchant-name {
-  font-size: 18px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 12px 0;
-}
-
-.merchant-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.merchant-desc {
-  font-size: 14px;
-  color: #909399;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.detail-tabs {
-  margin-top: 20px;
-}
-
-.tab-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.description-content {
-  padding: 20px;
-  color: #606266;
-  line-height: 1.8;
-}
-
-.reviews-list {
-  padding: 10px 0;
-}
-
-.review-item {
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.review-item:last-child {
-  border-bottom: none;
-}
-
-.review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-
-.review-user-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-avatar {
-  background-color: #409eff;
-  color: #fff;
-}
-
-.user-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.review-user {
-  font-weight: 500;
-  color: #303133;
-}
-
-.review-rating {
-  display: flex;
-  gap: 2px;
-}
-
-.review-content {
-  color: #606266;
-  font-size: 14px;
-  margin: 0;
-  line-height: 1.6;
-  padding-left: 52px;
-}
-
-.review-time {
-  color: #909399;
-  font-size: 12px;
-}
-
-.book-dialog-content {
-  padding: 10px 0;
-}
-
-.service-summary {
-  background-color: #f5f7fa;
-  padding: 16px;
-  border-radius: 8px;
-}
-
-.summary-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-}
-
-.summary-label {
-  color: #909399;
-}
-
-.summary-value {
-  font-weight: 500;
-  color: #303133;
-}
-
-.summary-value.price {
-  color: #f56c6c;
-  font-size: 18px;
-}
-
-.book-form {
-  margin-top: 16px;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.pet-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pet-type {
-  color: #909399;
-  font-size: 12px;
-}
-
 @media (max-width: 768px) {
-  .service-image-container {
-    height: 250px;
+  .service-content .grid {
+    gap: 1.5rem;
   }
 
-  .service-title-row {
-    flex-direction: column;
+  .service-info h2 {
+    font-size: 1.25rem;
   }
 
-  .service-name {
-    font-size: 20px;
-  }
-
-  .service-type-tag {
-    width: 100%;
-    text-align: center;
-  }
-
-  .service-price {
-    font-size: 24px;
-  }
-
-  .action-buttons {
-    flex-direction: column;
-  }
-
-  .action-buttons .el-button {
-    width: 100%;
-  }
-
-  .merchant-info {
+  .flex.gap-5 {
     flex-direction: column;
     align-items: center;
     text-align: center;
   }
 
-  .merchant-meta {
-    justify-content: center;
-  }
-
-  .review-content {
+  .pl-13 {
     padding-left: 0;
   }
 }

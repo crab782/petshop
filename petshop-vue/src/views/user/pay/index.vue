@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Money, Timer, CreditCard, Check, Close, Loading, Picture, Van } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { DollarSign, Timer, CreditCard, Check, X, Loader2, Image as ImageIcon, Truck } from 'lucide-vue-next'
 import { payOrder, getOrderById, type OrderDetail } from '@/api/user'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import { Badge } from '@/components/ui/badge'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,25 +51,29 @@ const statusConfig = {
     text: '待支付',
     type: 'warning',
     icon: Timer,
-    color: '#e6a23c'
+    color: '#e6a23c',
+    bgColor: 'bg-amber-100 text-amber-700'
   },
   paying: {
     text: '支付中',
     type: 'primary',
-    icon: Loading,
-    color: '#409eff'
+    icon: Loader2,
+    color: '#409eff',
+    bgColor: 'bg-blue-100 text-blue-700'
   },
   success: {
     text: '支付成功',
     type: 'success',
     icon: Check,
-    color: '#67c23a'
+    color: '#67c23a',
+    bgColor: 'bg-green-100 text-green-700'
   },
   failed: {
     text: '支付失败',
     type: 'danger',
-    icon: Close,
-    color: '#f56c6c'
+    icon: X,
+    color: '#f56c6c',
+    bgColor: 'bg-red-100 text-red-700'
   }
 }
 
@@ -85,7 +92,7 @@ const fetchOrderInfo = async () => {
   try {
     const orderId = Number(route.query.orderId)
     if (!orderId) {
-      ElMessage.error('订单参数缺失')
+      toast.error('订单参数缺失')
       router.push('/user/orders')
       return
     }
@@ -94,7 +101,7 @@ const fetchOrderInfo = async () => {
     order.value = data
 
     if (order.value.status !== 'pending') {
-      ElMessage.warning('该订单已支付或已取消')
+      toast.warning('该订单已支付或已取消')
       router.push('/user/orders')
       return
     }
@@ -107,7 +114,7 @@ const fetchOrderInfo = async () => {
       startCountdown()
     }
   } catch {
-    ElMessage.error('获取订单信息失败')
+    toast.error('获取订单信息失败')
     router.push('/user/orders')
   } finally {
     loading.value = false
@@ -124,7 +131,7 @@ const startCountdown = () => {
       countdown.value--
     } else {
       stopCountdown()
-      ElMessage.warning('订单已超时，请重新下单')
+      toast.warning('订单已超时，请重新下单')
       router.push('/user/orders')
     }
   }, 1000)
@@ -139,30 +146,20 @@ const stopCountdown = () => {
 
 const handlePay = async () => {
   if (!order.value || isExpired.value) {
-    ElMessage.error('订单已超时，无法支付')
+    toast.error('订单已超时，无法支付')
     return
   }
 
   const selectedMethod = payMethodOptions.find(m => m.value === payMethod.value)
 
-  try {
-    await ElMessageBox.confirm(
-      `确定使用${selectedMethod?.label}支付 ¥${order.value.totalPrice.toFixed(2)}？`,
-      '确认支付',
-      {
-        confirmButtonText: '确认支付',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm(`确定使用${selectedMethod?.label}支付 ¥${order.value.totalPrice.toFixed(2)}？`)) {
+    return
+  }
 
-    if (payMethod.value === 'bank') {
-      await handleBankPay()
-    } else {
-      await handleQRCodePay()
-    }
-  } catch {
-    // 用户取消
+  if (payMethod.value === 'bank') {
+    await handleBankPay()
+  } else {
+    await handleQRCodePay()
   }
 }
 
@@ -179,7 +176,7 @@ const handleQRCodePay = async () => {
   } catch {
     payStatus.value = 'failed'
     showQRCode.value = false
-    ElMessage.error('发起支付失败，请稍后重试')
+    toast.error('发起支付失败，请稍后重试')
   }
 }
 
@@ -194,14 +191,14 @@ const handleBankPay = async () => {
     await simulatePayment()
 
     payStatus.value = 'success'
-    ElMessage.success('支付成功')
+    toast.success('支付成功')
 
     setTimeout(() => {
       router.push('/user/orders/detail/' + order.value?.id)
     }, 1500)
   } catch {
     payStatus.value = 'failed'
-    ElMessage.error('支付失败，请稍后重试')
+    toast.error('支付失败，请稍后重试')
   }
 }
 
@@ -216,7 +213,7 @@ const startPayPolling = () => {
       stopPayPolling()
       payStatus.value = 'failed'
       showQRCode.value = false
-      ElMessage.error('支付超时，请重新支付')
+      toast.error('支付超时，请重新支付')
       return
     }
 
@@ -225,7 +222,7 @@ const startPayPolling = () => {
       stopPayPolling()
       payStatus.value = 'success'
       showQRCode.value = false
-      ElMessage.success('支付成功')
+      toast.success('支付成功')
 
       setTimeout(() => {
         router.push('/user/orders/detail/' + order.value?.id)
@@ -291,6 +288,15 @@ const generateQRCodeURL = () => {
   return `${baseURL}?size=${size}&data=${encodeURIComponent(data)}`
 }
 
+const handleImageError = (event: Event) => {
+  const target = event.target as HTMLImageElement
+  target.style.display = 'none'
+  const placeholder = target.nextElementSibling as HTMLElement
+  if (placeholder) {
+    placeholder.style.display = 'flex'
+  }
+}
+
 onMounted(() => {
   fetchOrderInfo()
 })
@@ -302,691 +308,271 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pay-page">
-    <el-card v-loading="loading" class="pay-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">订单支付</span>
-          <el-tag
-            :type="currentStatus.type"
-            :icon="currentStatus.icon"
-            effect="dark"
-          >
+  <div class="max-w-[700px] mx-auto p-5">
+    <Card class="rounded-xl shadow-lg">
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <span class="text-xl font-bold text-gray-800">订单支付</span>
+          <Badge :class="currentStatus.bgColor" class="flex items-center gap-1 px-3 py-1">
+            <component :is="currentStatus.icon" class="w-4 h-4" :class="{ 'animate-spin': payStatus === 'paying' }" />
             {{ currentStatus.text }}
-          </el-tag>
+          </Badge>
         </div>
-      </template>
+      </CardHeader>
 
-      <div v-if="order" class="pay-content">
-        <!-- 订单信息 -->
-        <el-alert
-          type="info"
-          :closable="false"
-          show-icon
-          class="order-alert"
-        >
-          <template #title>
-            <div class="order-info">
-              <div class="info-row">
-                <span class="info-label">订单编号：</span>
-                <span class="info-value">{{ order.orderNo }}</span>
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <template v-else-if="order">
+          <div class="p-5">
+            <div class="flex items-start gap-3 p-4 mb-5 bg-blue-50 border border-blue-200 rounded-lg text-blue-700">
+              <div class="w-5 h-5 mt-0.5 flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
               </div>
-              <div class="info-row">
-                <span class="info-label">下单时间：</span>
-                <span class="info-value">{{ order.createTime }}</span>
-              </div>
-              <div class="info-row">
-                <span class="info-label">收货地址：</span>
-                <span class="info-value">{{ order.address.name }} {{ order.address.phone }} {{ order.address.address }}</span>
+              <div class="flex-1">
+                <div class="flex items-center py-2">
+                  <span class="text-gray-400 w-[80px] flex-shrink-0">订单编号：</span>
+                  <span class="text-gray-800 font-medium">{{ order.orderNo }}</span>
+                </div>
+                <div class="flex items-center py-2">
+                  <span class="text-gray-400 w-[80px] flex-shrink-0">下单时间：</span>
+                  <span class="text-gray-800 font-medium">{{ order.createTime }}</span>
+                </div>
+                <div class="flex items-center py-2">
+                  <span class="text-gray-400 w-[80px] flex-shrink-0">收货地址：</span>
+                  <span class="text-gray-800 font-medium">{{ order.address.name }} {{ order.address.phone }} {{ order.address.address }}</span>
+                </div>
               </div>
             </div>
-          </template>
-        </el-alert>
 
-        <!-- 活体宠物订单提示 -->
-        <el-alert
-          v-if="hasLivePetOrder"
-          type="warning"
-          :closable="false"
-          show-icon
-          class="live-pet-alert"
-        >
-          <template #title>
-            <div class="live-pet-order-info">
-              <el-icon><Van /></el-icon>
-              <span>该订单包含活体宠物商品，将使用专用物流配送</span>
+            <div v-if="hasLivePetOrder" class="flex items-center gap-2 p-4 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700">
+              <Truck class="w-5 h-5 flex-shrink-0" />
+              <span class="text-sm font-medium">该订单包含活体宠物商品，将使用专用物流配送</span>
             </div>
-          </template>
-        </el-alert>
 
-        <!-- 处方商品审核状态 -->
-        <el-alert
-          v-if="hasPrescriptionItems"
-          :title="prescriptionAuditStatus === 'pending' ? '处方待审核' : prescriptionAuditStatus === 'approved' ? '处方已审核通过' : '处方审核未通过'"
-          :type="prescriptionAuditStatus === 'pending' ? 'info' : prescriptionAuditStatus === 'approved' ? 'success' : 'error'"
-          :closable="false"
-          show-icon
-          class="prescription-alert"
-        >
-          <template #title>
-            <div class="prescription-status-info">
-              <el-icon v-if="prescriptionAuditStatus === 'pending'"><Timer /></el-icon>
-              <el-icon v-else-if="prescriptionAuditStatus === 'approved'"><Check /></el-icon>
-              <el-icon v-else><Close /></el-icon>
+            <div v-if="hasPrescriptionItems" class="flex items-center gap-2 p-4 mb-4 rounded-lg text-sm font-medium"
+              :class="{
+                'bg-blue-50 border border-blue-200 text-blue-700': prescriptionAuditStatus === 'pending',
+                'bg-green-50 border border-green-200 text-green-700': prescriptionAuditStatus === 'approved',
+                'bg-red-50 border border-red-200 text-red-700': prescriptionAuditStatus === 'rejected'
+              }">
+              <Timer v-if="prescriptionAuditStatus === 'pending'" class="w-5 h-5 flex-shrink-0" />
+              <Check v-else-if="prescriptionAuditStatus === 'approved'" class="w-5 h-5 flex-shrink-0" />
+              <X v-else class="w-5 h-5 flex-shrink-0" />
               <span>
                 {{ prescriptionAuditStatus === 'pending' ? '处方待审核，审核通过后方可发货' : prescriptionAuditStatus === 'approved' ? '处方已审核通过，可以正常发货' : '处方审核未通过，请联系客服' }}
               </span>
             </div>
-          </template>
-        </el-alert>
 
-        <!-- 特殊商品提示 -->
-        <el-alert
-          v-if="hasColdChainItems || hasNearExpiryItems"
-          type="info"
-          :closable="false"
-          show-icon
-          class="special-items-alert"
-        >
-          <template #title>
-            <div class="special-items-info">
-              <span v-if="hasColdChainItems">
-                <el-icon><Van /></el-icon>
+            <div v-if="hasColdChainItems || hasNearExpiryItems" class="flex flex-col gap-1.5 p-4 mb-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 text-[13px]">
+              <span v-if="hasColdChainItems" class="flex items-center gap-1.5">
+                <Truck class="w-4 h-4" />
                 <span>该订单包含冷链商品，将使用冷链物流配送</span>
               </span>
-              <span v-if="hasNearExpiryItems">
-                <el-icon><Timer /></el-icon>
+              <span v-if="hasNearExpiryItems" class="flex items-center gap-1.5">
+                <Timer class="w-4 h-4" />
                 <span>该订单包含临期商品，请注意及时使用</span>
               </span>
             </div>
-          </template>
-        </el-alert>
 
-        <!-- 支付倒计时 -->
-        <div v-if="!isExpired && payStatus === 'pending'" class="countdown-section">
-          <el-icon class="countdown-icon"><Timer /></el-icon>
-          <span class="countdown-text">支付剩余时间：</span>
-          <span class="countdown-time">{{ formatCountdown }}</span>
-        </div>
+            <div v-if="!isExpired && payStatus === 'pending'" class="flex items-center justify-center p-5 mb-5 bg-gradient-to-br from-red-50 to-white rounded-lg">
+              <Timer class="w-5 h-5 text-red-500 mr-2" />
+              <span class="text-gray-600 mr-2">支付剩余时间：</span>
+              <span class="text-2xl font-bold text-red-500 font-mono">{{ formatCountdown }}</span>
+            </div>
 
-        <div v-if="isExpired" class="expired-section">
-          <el-result
-            icon="warning"
-            title="订单已超时"
-            sub-title="该订单已超过支付时限，请重新下单"
-          >
-            <template #extra>
-              <el-button type="primary" @click="handleBack">返回订单列表</el-button>
-            </template>
-          </el-result>
-        </div>
-
-        <!-- 商品列表 -->
-        <div v-if="!isExpired && !showQRCode" class="products-section">
-          <h3 class="section-title">商品清单</h3>
-          <div class="product-list">
-            <div
-              v-for="item in order.items"
-              :key="item.id"
-              class="product-item"
-            >
-              <el-image
-                :src="item.productImage || 'https://via.placeholder.com/60'"
-                fit="cover"
-                class="product-image"
-              >
-                <template #error>
-                  <div class="image-placeholder">
-                    <el-icon><Picture /></el-icon>
-                  </div>
-                </template>
-              </el-image>
-              <div class="product-info">
-                <div class="product-name">{{ item.productName }}</div>
-                <div class="product-meta">
-                  <span>¥{{ item.price.toFixed(2) }}</span>
-                  <span>x{{ item.quantity }}</span>
+            <div v-if="isExpired" class="py-5">
+              <div class="flex flex-col items-center justify-center py-8">
+                <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 </div>
-              </div>
-              <div class="product-subtotal">
-                ¥{{ item.subtotal.toFixed(2) }}
+                <h3 class="text-lg font-bold text-gray-800 mb-2">订单已超时</h3>
+                <p class="text-sm text-gray-400 mb-4">该订单已超过支付时限，请重新下单</p>
+                <Button @click="handleBack">返回订单列表</Button>
               </div>
             </div>
-          </div>
-        </div>
 
-        <el-divider v-if="!isExpired && !showQRCode" />
-
-        <!-- 支付金额 -->
-        <div v-if="!isExpired && !showQRCode" class="amount-section">
-          <div class="amount-row">
-            <span>商品总额：</span>
-            <span>¥{{ order.totalPrice.toFixed(2) }}</span>
-          </div>
-          <div class="amount-row">
-            <span>运费：</span>
-            <span>¥{{ order.freight.toFixed(2) }}</span>
-          </div>
-          <el-divider />
-          <div class="amount-row total">
-            <span>应付金额：</span>
-            <span class="total-amount">
-              <span class="currency">¥</span>
-              <span class="money">{{ (order.totalPrice + order.freight).toFixed(2) }}</span>
-            </span>
-          </div>
-        </div>
-
-        <el-divider v-if="!isExpired && !showQRCode" />
-
-        <!-- 支付方式选择 -->
-        <div v-if="!isExpired && !showQRCode" class="pay-method-section">
-          <h3 class="section-title">选择支付方式</h3>
-          <el-radio-group v-model="payMethod" class="pay-method-group">
-            <el-radio
-              v-for="method in payMethodOptions"
-              :key="method.value"
-              :value="method.value"
-              class="pay-method-item"
-            >
-              <div class="pay-method-content">
+            <div v-if="!isExpired && !showQRCode" class="mb-5">
+              <h3 class="text-base font-semibold text-gray-800 mb-4">商品清单</h3>
+              <div class="flex flex-col gap-3">
                 <div
-                  class="pay-icon"
-                  :style="{ backgroundColor: method.color }"
+                  v-for="item in order.items"
+                  :key="item.id"
+                  class="flex items-center p-3 bg-gray-50 rounded-lg"
                 >
-                  <el-icon v-if="method.icon === 'CreditCard'"><CreditCard /></el-icon>
-                  <span v-else>{{ method.label.charAt(0) }}</span>
-                </div>
-                <div class="pay-method-info">
-                  <div class="pay-method-name">{{ method.label }}</div>
-                  <div class="pay-method-desc">{{ method.description }}</div>
+                  <div class="relative w-15 h-15 rounded-md overflow-hidden mr-3 bg-gray-100">
+                    <img
+                      :src="item.productImage || 'https://via.placeholder.com/60'"
+                      :alt="item.productName"
+                      class="w-full h-full object-cover"
+                      @error="handleImageError"
+                    />
+                    <div class="absolute inset-0 hidden items-center justify-center bg-gray-200 text-gray-400">
+                      <ImageIcon class="w-6 h-6" />
+                    </div>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm text-gray-800 mb-1">{{ item.productName }}</div>
+                    <div class="flex gap-3 text-xs text-gray-400">
+                      <span>¥{{ item.price.toFixed(2) }}</span>
+                      <span>x{{ item.quantity }}</span>
+                    </div>
+                  </div>
+                  <div class="text-base font-semibold text-gray-800">
+                    ¥{{ item.subtotal.toFixed(2) }}
+                  </div>
                 </div>
               </div>
-            </el-radio>
-          </el-radio-group>
-        </div>
+            </div>
 
-        <!-- 扫码支付 -->
-        <div v-if="showQRCode && payStatus === 'paying'" class="qrcode-section">
-          <div class="qrcode-header">
-            <h3>{{ payMethodOptions.find(m => m.value === payMethod)?.label }}扫码支付</h3>
-            <p>请使用{{ payMethodOptions.find(m => m.value === payMethod)?.label }}扫描下方二维码完成支付</p>
+            <hr v-if="!isExpired && !showQRCode" class="border-gray-200 my-5" />
+
+            <div v-if="!isExpired && !showQRCode" class="py-2">
+              <div class="flex justify-between items-center py-2 text-gray-600">
+                <span>商品总额：</span>
+                <span>¥{{ order.totalPrice.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 text-gray-600">
+                <span>运费：</span>
+                <span>¥{{ order.freight.toFixed(2) }}</span>
+              </div>
+              <hr class="border-gray-200 my-3" />
+              <div class="flex justify-between items-center pt-4">
+                <span class="text-gray-800">应付金额：</span>
+                <span class="text-red-500">
+                  <span class="text-lg align-top">¥</span>
+                  <span class="text-[28px] font-bold">{{ (order.totalPrice + order.freight).toFixed(2) }}</span>
+                </span>
+              </div>
+            </div>
+
+            <hr v-if="!isExpired && !showQRCode" class="border-gray-200 my-5" />
+
+            <div v-if="!isExpired && !showQRCode" class="py-2">
+              <h3 class="text-base font-semibold text-gray-800 mb-4">选择支付方式</h3>
+              <div class="flex flex-col gap-3">
+                <label
+                  v-for="method in payMethodOptions"
+                  :key="method.value"
+                  :class="[
+                    'flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all',
+                    payMethod === method.value
+                      ? 'border-primary bg-primary/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <input
+                    type="radio"
+                    :value="method.value"
+                    :checked="payMethod === method.value"
+                    class="sr-only"
+                    @change="payMethod = method.value"
+                  />
+                  <div :class="[
+                    'w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors mr-3 flex-shrink-0',
+                    payMethod === method.value
+                      ? 'border-primary bg-primary'
+                      : 'border-gray-300 bg-white'
+                  ]">
+                    <div v-if="payMethod === method.value" class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                  </div>
+                  <div
+                    class="w-12 h-12 rounded-lg flex items-center justify-center text-lg font-bold text-white flex-shrink-0 mr-4"
+                    :style="{ backgroundColor: method.color }"
+                  >
+                    <CreditCard v-if="method.icon === 'CreditCard'" class="w-6 h-6" />
+                    <span v-else>{{ method.label.charAt(0) }}</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-base font-semibold text-gray-800 mb-1">{{ method.label }}</div>
+                    <div class="text-xs text-gray-400">{{ method.description }}</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div v-if="showQRCode && payStatus === 'paying'" class="text-center py-8">
+              <div class="mb-6">
+                <h3 class="text-xl text-gray-800 mb-2">{{ payMethodOptions.find(m => m.value === payMethod)?.label }}扫码支付</h3>
+                <p class="text-gray-400">请使用{{ payMethodOptions.find(m => m.value === payMethod)?.label }}扫描下方二维码完成支付</p>
+              </div>
+
+              <div class="inline-block p-5 bg-white border-2 border-gray-200 rounded-xl mb-5">
+                <img :src="generateQRCodeURL()" alt="支付二维码" class="w-[200px] h-[200px]" />
+              </div>
+
+              <div class="text-base text-gray-600 mb-5">
+                支付金额：
+                <span class="text-2xl font-bold text-red-500">¥{{ order.totalPrice.toFixed(2) }}</span>
+              </div>
+
+              <div class="flex items-center justify-center gap-2 text-blue-500 mb-4">
+                <Loader2 class="w-5 h-5 animate-spin" />
+                <span>等待支付中...</span>
+              </div>
+
+              <Button variant="ghost" class="text-gray-400" @click="handleCancelPay">
+                取消支付
+              </Button>
+            </div>
+
+            <div v-if="payStatus === 'success'" class="py-5">
+              <div class="flex flex-col items-center justify-center py-8">
+                <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
+                  <Check class="w-8 h-8 text-green-500" />
+                </div>
+                <h3 class="text-lg font-bold text-gray-800 mb-2">支付成功</h3>
+                <p class="text-sm text-gray-400">您的订单已支付成功，即将跳转到订单列表</p>
+              </div>
+            </div>
+
+            <div v-if="payStatus === 'failed'" class="py-5">
+              <div class="flex flex-col items-center justify-center py-8">
+                <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                  <X class="w-8 h-8 text-red-500" />
+                </div>
+                <h3 class="text-lg font-bold text-gray-800 mb-2">支付失败</h3>
+                <p class="text-sm text-gray-400 mb-4">支付过程中出现问题，请重试或选择其他支付方式</p>
+                <div class="flex gap-3">
+                  <Button @click="handleRetry">重新支付</Button>
+                  <Button variant="outline" @click="handleBack">返回订单</Button>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="!isExpired && !showQRCode && payStatus === 'pending'" class="flex justify-center gap-5 mt-8 pt-5 border-t border-gray-200">
+              <Button size="lg" variant="outline" @click="handleBack">
+                返回订单
+              </Button>
+              <Button
+                size="lg"
+                :loading="paying"
+                class="min-w-[200px] h-12 text-base font-semibold"
+                @click="handlePay"
+              >
+                立即支付 ¥{{ (order.totalPrice + order.freight).toFixed(2) }}
+              </Button>
+            </div>
           </div>
+        </template>
 
-          <div class="qrcode-container">
-            <img :src="generateQRCodeURL()" alt="支付二维码" class="qrcode-image" />
+        <div v-else class="flex flex-col items-center justify-center py-20 text-gray-400">
+          <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>
           </div>
-
-          <div class="qrcode-amount">
-            <span>支付金额：</span>
-            <span class="amount">¥{{ order.totalPrice.toFixed(2) }}</span>
-          </div>
-
-          <div class="qrcode-status">
-            <el-icon class="loading-icon"><Loading /></el-icon>
-            <span>等待支付中...</span>
-          </div>
-
-          <el-button
-            type="text"
-            class="cancel-btn"
-            @click="handleCancelPay"
-          >
-            取消支付
-          </el-button>
+          <p class="text-sm">订单信息不存在</p>
         </div>
-
-        <!-- 支付成功 -->
-        <div v-if="payStatus === 'success'" class="result-section">
-          <el-result
-            icon="success"
-            title="支付成功"
-            sub-title="您的订单已支付成功，即将跳转到订单列表"
-          />
-        </div>
-
-        <!-- 支付失败 -->
-        <div v-if="payStatus === 'failed'" class="result-section">
-          <el-result
-            icon="error"
-            title="支付失败"
-            sub-title="支付过程中出现问题，请重试或选择其他支付方式"
-          >
-            <template #extra>
-              <el-button type="primary" @click="handleRetry">重新支付</el-button>
-              <el-button @click="handleBack">返回订单</el-button>
-            </template>
-          </el-result>
-        </div>
-
-        <!-- 操作按钮 -->
-        <div v-if="!isExpired && !showQRCode && payStatus === 'pending'" class="submit-section">
-          <el-button size="large" @click="handleBack">
-            返回订单
-          </el-button>
-          <el-button
-            type="primary"
-            size="large"
-            :loading="paying"
-            class="pay-button"
-            @click="handlePay"
-          >
-            立即支付 ¥{{ (order.totalPrice + order.freight).toFixed(2) }}
-          </el-button>
-        </div>
-      </div>
-
-      <el-empty v-else-if="!loading" description="订单信息不存在" />
-    </el-card>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.pay-page {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.pay-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.pay-content {
-  padding: 10px 0;
-}
-
-.order-alert {
-  margin-bottom: 20px;
-}
-
-.order-info {
-  padding: 5px 0;
-}
-
-.info-row {
-  display: flex;
-  align-items: center;
-  padding: 8px 0;
-}
-
-.info-label {
-  color: #909399;
-  width: 100px;
-  flex-shrink: 0;
-}
-
-.info-value {
-  color: #303133;
-  font-weight: 500;
-  flex: 1;
-}
-
-.countdown-section {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.countdown-icon {
-  font-size: 20px;
-  color: #f56c6c;
-  margin-right: 8px;
-}
-
-.countdown-text {
-  color: #606266;
-  margin-right: 8px;
-}
-
-.countdown-time {
-  font-size: 24px;
-  font-weight: bold;
-  color: #f56c6c;
-  font-family: 'Courier New', monospace;
-}
-
-.expired-section {
-  padding: 20px 0;
-}
-
-.products-section {
-  margin-bottom: 20px;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0 0 16px 0;
-}
-
-.product-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.product-item {
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.product-image {
-  width: 60px;
-  height: 60px;
-  border-radius: 6px;
-  margin-right: 12px;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e4e7ed;
-  color: #909399;
-}
-
-.product-info {
-  flex: 1;
-}
-
-.product-name {
-  font-size: 14px;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.product-meta {
-  display: flex;
-  gap: 12px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.product-subtotal {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.amount-section {
-  padding: 10px 0;
-}
-
-.amount-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  color: #606266;
-}
-
-.amount-row.total {
-  padding-top: 16px;
-}
-
-.total-amount {
-  color: #f56c6c;
-}
-
-.currency {
-  font-size: 18px;
-  vertical-align: top;
-}
-
-.money {
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.pay-method-section {
-  padding: 10px 0;
-}
-
-.pay-method-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-}
-
-.pay-method-item {
-  height: auto;
-  min-height: 70px;
-  margin: 0;
-  padding: 16px;
-  border: 2px solid #dcdfe6;
-  border-radius: 12px;
-  transition: all 0.3s;
-}
-
-.pay-method-item:hover {
-  border-color: #409eff;
-  background-color: #f5f7fa;
-}
-
-.pay-method-item.is-checked {
-  border-color: #409eff;
-  background-color: #ecf5ff;
-}
-
-.pay-method-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.pay-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: bold;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.pay-method-info {
-  flex: 1;
-}
-
-.pay-method-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.pay-method-desc {
-  font-size: 12px;
-  color: #909399;
-}
-
-.qrcode-section {
-  text-align: center;
-  padding: 30px 0;
-}
-
-.qrcode-header h3 {
-  font-size: 20px;
-  color: #303133;
-  margin: 0 0 8px 0;
-}
-
-.qrcode-header p {
-  color: #909399;
-  margin: 0 0 24px 0;
-}
-
-.qrcode-container {
-  display: inline-block;
-  padding: 20px;
-  background: #fff;
-  border: 2px solid #e4e7ed;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.qrcode-image {
-  width: 200px;
-  height: 200px;
-}
-
-.qrcode-amount {
-  font-size: 16px;
-  color: #606266;
-  margin-bottom: 20px;
-}
-
-.qrcode-amount .amount {
-  font-size: 24px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.qrcode-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #409eff;
-  margin-bottom: 16px;
-}
-
-.loading-icon {
-  animation: rotate 1s linear infinite;
-}
-
-@keyframes rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.cancel-btn {
-  color: #909399;
-}
-
-.result-section {
-  padding: 20px 0;
-}
-
-.submit-section {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.pay-button {
-  min-width: 200px;
-  height: 48px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.live-pet-alert {
-  margin-bottom: 16px;
-}
-
-.live-pet-order-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.prescription-alert {
-  margin-bottom: 16px;
-}
-
-.prescription-status-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.special-items-alert {
-  margin-bottom: 16px;
-}
-
-.special-items-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.special-items-info span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 @media (max-width: 768px) {
-  .pay-page {
+  .max-w-\\[700px\\] {
     padding: 10px;
-  }
-
-  .pay-method-content {
-    gap: 12px;
-  }
-
-  .pay-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-  }
-
-  .pay-method-name {
-    font-size: 14px;
-  }
-
-  .pay-method-desc {
-    font-size: 11px;
-  }
-
-  .submit-section {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .pay-button {
-    width: 100%;
   }
 }
 </style>

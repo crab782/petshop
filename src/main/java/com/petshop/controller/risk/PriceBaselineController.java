@@ -150,7 +150,7 @@ public class PriceBaselineController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<PriceBaselineDTO> getByProductType(
             @Parameter(description = "商品类型", required = true) @RequestParam String productType,
-            @Parameter(description = "基准类型", defaultValue = "average") @RequestParam(defaultValue = "average") String baselineType) {
+            @Parameter(description = "基准类型", example = "average") @RequestParam(defaultValue = "average") String baselineType) {
         RiskPriceBaseline baseline = priceBaselineService.getByProductType(productType, baselineType);
         if (baseline == null) {
             return ApiResponse.error("价格基准不存在");

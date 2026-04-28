@@ -1,4 +1,4 @@
-﻿package com.petshop.service.monitor;
+package com.petshop.service.monitor;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;

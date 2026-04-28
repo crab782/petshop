@@ -42,9 +42,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警配置列表", description = "获取预警配置列表")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权"),
-        @ApiResponse(responseCode = "403", description = "禁止访问")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
     public ApiResponse<PageResult<WarningConfig>> getWarningConfigList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -69,9 +69,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警配置详情", description = "根据 ID 获取预警配置详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<WarningConfig> getWarningConfigDetail(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
@@ -95,9 +95,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "创建预警配置", description = "添加新的预警配置")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> createWarningConfig(
             @Parameter(description = "预警配置信息", required = true) @Valid @RequestBody WarningConfigRequest request) {
@@ -118,10 +118,10 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "更新预警配置", description = "更新预警配置信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> updateWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id,
@@ -143,9 +143,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "删除预警配置", description = "删除预警配置")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> deleteWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
@@ -166,9 +166,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量删除预警配置", description = "批量删除多个预警配置")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchDeleteWarningConfig(
             @Parameter(description = "配置 ID 列表", required = true) @RequestBody List<Long> ids) {
@@ -189,9 +189,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "启用预警配置", description = "启用预警配置")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> enableWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
@@ -212,9 +212,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "禁用预警配置", description = "禁用预警配置")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> disableWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
@@ -235,8 +235,8 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警记录列表", description = "获取预警触发记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<WarningRecord>> getWarningRecordList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -263,9 +263,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警记录详情", description = "根据 ID 获取预警记录详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "404", description = "记录不存在"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<WarningRecord> getWarningRecordDetail(
             @Parameter(description = "预警记录 ID", required = true) @PathVariable Long id) {
@@ -289,9 +289,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "处理预警记录", description = "对预警记录进行处理")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> handleWarningRecord(
             @Parameter(description = "预警记录 ID", required = true) @RequestParam Long id,
@@ -314,9 +314,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "批量处理预警记录", description = "批量处理多个预警记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> batchHandleWarningRecord(
             @Parameter(description = "预警记录 ID 列表", required = true) @RequestBody List<Long> ids,
@@ -339,8 +339,8 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警通知列表", description = "获取预警通知发送记录")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<PageResult<Map<String, Object>>> getWarningNotificationList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
@@ -366,9 +366,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "重新发送预警通知", description = "重新发送失败的预警通知")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> resendWarningNotification(
             @Parameter(description = "通知 ID", required = true) @PathVariable Long id) {
@@ -389,8 +389,8 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "获取预警统计", description = "获取预警相关统计数据")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> getStatistics(
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
@@ -412,9 +412,9 @@ public class RiskWarningController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "测试预警配置", description = "测试预警配置是否生效")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "成功"),
-        @ApiResponse(responseCode = "400", description = "参数错误"),
-        @ApiResponse(responseCode = "401", description = "未授权")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Map<String, Object>> testWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id,

@@ -1,17 +1,17 @@
 package com.petshop.controller.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.ApiResponse;
 import com.petshop.dto.risk.ImageAuditDTO;
 import com.petshop.dto.risk.ImageAuditRequest;
 import com.petshop.entity.risk.RiskImageAudit;
 import com.petshop.service.risk.ImageAuditService;
-import com.petshop.vo.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Validated;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;

@@ -53,7 +53,7 @@ public class PmsProjectTaskController {
             @Parameter(description = "项目 ID") @PathVariable Long projectId,
             @Validated @RequestBody ProjectTaskRequest request
     ) {
-        log.info("创建项目任务，projectId: {}, name: {}, assigneeId: {}", projectId, request.getName(), request.getAssigneeId());
+        log.info("创建项目任务，projectId: {}, name: {}, assigneeId: {}", projectId, request.getTaskName(), request.getAssigneeId());
         try {
             ProjectTaskDTO task = new ProjectTaskDTO();
             return ApiResponse.success(task);
@@ -70,7 +70,7 @@ public class PmsProjectTaskController {
             @Parameter(description = "任务 ID") @PathVariable Long id,
             @Validated @RequestBody ProjectTaskRequest request
     ) {
-        log.info("更新项目任务，id: {}, name: {}, status: {}", id, request.getName(), request.getStatus());
+        log.info("更新项目任务，id: {}, name: {}, status: {}", id, request.getTaskName(), request.getStatus());
         try {
             ProjectTaskDTO task = new ProjectTaskDTO();
             return ApiResponse.success(task);
@@ -83,7 +83,7 @@ public class PmsProjectTaskController {
     @DeleteMapping("/tasks/{id}")
     @PreAuthorize("hasAuthority('admin:pms:project:task:delete')")
     @Operation(summary = "删除任务", description = "删除项目任务")
-    public ApiResponse<Void> deleteTask(
+    public ApiResponse<String> deleteTask(
             @Parameter(description = "任务 ID") @PathVariable Long id
     ) {
         log.info("删除项目任务，id: {}", id);

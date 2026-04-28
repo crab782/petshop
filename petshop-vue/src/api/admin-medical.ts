@@ -289,7 +289,6 @@ export interface Drug {
   price: number
   stock: number
   minStock: number
-  unit: string
   usage: string
   dosage: string
   contraindications?: string

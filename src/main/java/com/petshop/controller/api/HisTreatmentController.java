@@ -1,5 +1,8 @@
 package com.petshop.controller.api;
 
+import com.petshop.dto.his.HisTreatmentFeeCalculateRequest;
+import com.petshop.dto.his.HisTreatmentPlanRequest;
+import com.petshop.dto.his.HisTreatmentRecordStatusUpdateRequest;
 import com.petshop.entity.his.*;
 import com.petshop.security.model.MerchantUserDetails;
 import com.petshop.service.his.HisTreatmentService;

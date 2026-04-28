@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getTaskDetail,
   updateTask,
@@ -20,14 +20,14 @@ import {
   ArrowLeft,
   Edit,
   Check,
-  Close,
-  VideoPause,
-  VideoPlay,
+  X,
+  Pause,
+  Play,
   Clock,
-  Document,
+  FileText,
   User,
-  ChatDotRound
-} from '@element-plus/icons-vue'
+  MessageCircle
+} from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()

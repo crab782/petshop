@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { getUserMedicalRecordDetail, type MedicalRecord } from '@/api/medical'
-import { ArrowLeft, Download, Printer, Document, Clock, User, House } from '@element-plus/icons-vue'
+import { ArrowLeft, Download, Printer, FileText, Clock, User, Home } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
