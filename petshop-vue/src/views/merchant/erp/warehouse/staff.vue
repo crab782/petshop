@@ -289,8 +289,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { toast } from 'sonner'
-import { Plus } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
+import type { FormInstance, FormRules } from 'element-plus'
 
 // 搜索表单
 const searchForm = reactive({

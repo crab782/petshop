@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { toast } from 'sonner'
-import { ArrowLeft } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { ArrowLeft } from '@element-plus/icons-vue'
 import {
   getCampaignDetail,
   createCampaign,

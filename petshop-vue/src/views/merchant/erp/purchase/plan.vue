@@ -5,7 +5,7 @@ import {
   ElDialog, ElForm, ElFormItem, ElMessage, ElMessageBox, ElPagination, ElDatePicker,
   ElDescriptions, ElDescriptionsItem, ElProgress, ElRow, ElCol, ElStatistic
 } from 'element-plus'
-import { Search, Plus, Eye, Edit, Trash2, TrendingUp, Coins, Package } from 'lucide-vue-next'
+import { Search, Plus, View, Edit, Delete, TrendCharts, Money, Goods } from '@element-plus/icons-vue'
 import { usePagination } from '@/composables/usePagination'
 import { useForm } from '@/composables/useForm'
 

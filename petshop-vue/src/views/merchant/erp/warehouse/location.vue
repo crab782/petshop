@@ -143,7 +143,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
-import { Scan, MapPin } from 'lucide-vue-next'
+import { Scanner, Position } from '@element-plus/icons-vue'
 
 // 搜索表单
 const searchForm = reactive({

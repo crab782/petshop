@@ -143,8 +143,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { toast } from 'sonner'
-import { ArrowLeft, Edit, Calendar, User, Bell } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { ArrowLeft, Edit, Calendar, User, Bell } from '@element-plus/icons-vue'
 import {
   getRecordById,
   updateStatus,

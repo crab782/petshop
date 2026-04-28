@@ -5,8 +5,9 @@ import {
   ElDialog, ElForm, ElFormItem, ElMessage, ElDatePicker, ElUpload, ElUploadFile,
   ElDescriptions, ElDescriptionsItem, ElRate, ElInputNumber, ElCheckbox, ElCheckboxGroup
 } from 'element-plus'
-import { Search, Eye, Camera, FileText, Check, X, Upload } from 'lucide-vue-next'
+import { Search, View, Camera, Document, Check, Close, Upload } from '@element-plus/icons-vue'
 import { usePagination } from '@/composables/usePagination'
+import type { UploadUserFile } from 'element-plus'
 
 interface PurchaseOrder {
   id: number

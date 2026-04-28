@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue'
-import { toast } from 'sonner'
-import { ArrowLeft, User, ShoppingBag, Clock, TrendingUp, LineChart } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Back, User, ShoppingBag, Clock, TrendCharts, DataLine } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'

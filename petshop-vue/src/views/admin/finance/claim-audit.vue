@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
 import {
   getClaims,
   approveClaim,

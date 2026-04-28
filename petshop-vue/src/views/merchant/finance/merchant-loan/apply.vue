@@ -128,7 +128,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { getLoanProducts, applyLoan, type MerchantLoanProduct } from '@/api/merchant-loan'
 
 const router = useRouter()

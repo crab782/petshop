@@ -110,7 +110,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
 import { getInsuranceProducts, type InsuranceProduct } from '@/api/insurance'
 
 const router = useRouter()

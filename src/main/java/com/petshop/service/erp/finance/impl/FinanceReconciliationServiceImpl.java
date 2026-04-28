@@ -53,9 +53,9 @@ public class FinanceReconciliationServiceImpl extends ServiceImpl<FinanceReconci
         if (reconciliation == null) {
             return ApiResponse.error(404, "对账记录不存在");
         }
-        reconciliation.setRemark(remark);
+        reconciliation.setDifferenceRemark(remark);
         reconciliation.setStatus("processed");
-        reconciliation.setUpdatedAt(LocalDateTime.now());
+        reconciliation.setProcessedTime(LocalDateTime.now());
         this.updateById(reconciliation);
         return ApiResponse.success("差异处理成功");
     }

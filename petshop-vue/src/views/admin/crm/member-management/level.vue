@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { toast } from 'sonner'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useMemberStore } from '@/stores/member'
 import type { MemberLevel } from '@/api/admin/crm'
-import { Search, Refresh, Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
+import { Search, Refresh, Plus, Edit, Delete, View } from '@element-plus/icons-vue'
 
 const memberStore = useMemberStore()
 

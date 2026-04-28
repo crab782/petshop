@@ -96,7 +96,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
 import {
   getAllPlans,
   calculateInstallment,
