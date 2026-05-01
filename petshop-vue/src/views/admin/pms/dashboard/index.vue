@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import {
-  DataBoard,
-  Service,
+  BarChart3,
   Calendar,
-  Operation,
-  QualityControl,
-  TrendCharts,
+  Settings,
+  ClipboardCheck,
+  TrendingUp,
   Star,
-  Warning
-} from '@element-plus/icons-vue'
+  AlertTriangle,
+  ChevronRight,
+  Wrench,
+  Gauge,
+  FileText,
+  Users,
+  DollarSign
+} from 'lucide-vue-next'
 import { getPmsDashboardData } from '@/api/pms/dashboard'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 // 统计数据
 const dashboardData = ref({
@@ -46,13 +55,46 @@ const todoItems = ref([
 
 // 快捷操作
 const quickActions = ref([
-  { icon: Service, label: '服务审核', path: '/pms/service/audit', color: '#409EFF' },
-  { icon: Calendar, label: '预约监控', path: '/pms/appointment/monitor', color: '#67C23A' },
-  { icon: Operation, label: '项目管理', path: '/pms/project/list', color: '#E6A23C' },
-  { icon: QualityControl, label: '质量评分', path: '/pms/quality/score', color: '#F56C6C' },
-  { icon: TrendCharts, label: '效果统计', path: '/pms/project/statistics', color: '#909399' },
-  { icon: Star, label: '评价汇总', path: '/pms/quality/review-summary', color: '#FF9900' }
+  { icon: Settings, label: '服务审核', path: '/pms/service/audit', color: 'text-blue-500' },
+  { icon: Calendar, label: '预约监控', path: '/pms/appointment/monitor', color: 'text-green-500' },
+  { icon: Wrench, label: '项目管理', path: '/pms/project/list', color: 'text-amber-500' },
+  { icon: Gauge, label: '质量评分', path: '/pms/quality/score', color: 'text-red-500' },
+  { icon: TrendingUp, label: '效果统计', path: '/pms/project/statistics', color: 'text-gray-500' },
+  { icon: Star, label: '评价汇总', path: '/pms/quality/review-summary', color: 'text-orange-500' }
 ])
+
+// 模块导航链接
+const serviceModuleLinks = [
+  { label: '服务审核', path: '/pms/service/audit' },
+  { label: '分类管理', path: '/pms/service/category' },
+  { label: '服务标准', path: '/pms/service/standard' },
+  { label: '定价指导', path: '/pms/service/price-guide' },
+  { label: '质量监控', path: '/pms/service/quality-monitor' },
+  { label: '违规处理', path: '/pms/service/violation' },
+  { label: '优化建议', path: '/pms/service/suggestion' }
+]
+
+const appointmentModuleLinks = [
+  { label: '预约概览', path: '/pms/appointment/overview' },
+  { label: '预约监控', path: '/pms/appointment/monitor' },
+  { label: '异常处理', path: '/pms/appointment/exception' },
+  { label: '资源统筹', path: '/pms/appointment/resource' }
+]
+
+const projectModuleLinks = [
+  { label: '项目列表', path: '/pms/project/list' },
+  { label: '项目创建', path: '/pms/project/edit' },
+  { label: '项目监控', path: '/pms/project/monitor' },
+  { label: '效果统计', path: '/pms/project/statistics' }
+]
+
+const qualityModuleLinks = [
+  { label: '评价汇总', path: '/pms/quality/review-summary' },
+  { label: '质量评分', path: '/pms/quality/score' },
+  { label: '质量异常', path: '/pms/quality/exception' },
+  { label: '标准优化', path: '/pms/quality/standard-optimize' },
+  { label: '培训管理', path: '/pms/quality/training' }
+]
 
 // 加载数据
 const loadDashboardData = async () => {
@@ -63,7 +105,14 @@ const loadDashboardData = async () => {
     }
   } catch (error) {
     console.error('加载 PMS 首页数据失败:', error)
+    toast.error('加载 PMS 首页数据失败')
   }
+}
+
+// 导航到指定路径
+const navigateTo = (path: string) => {
+  // 这里使用 window.location 或 vue-router，根据实际项目配置
+  window.location.href = `#${path}`
 }
 
 onMounted(() => {
@@ -72,425 +121,241 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="pms-dashboard">
+  <div class="pms-dashboard min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
     <!-- 页面标题 -->
-    <div class="page-header">
-      <h2>PMS 管理平台</h2>
-      <p>平台管理系统 - 统一管控服务项目、预约、运营项目和服务质量</p>
+    <div class="page-header mb-6">
+      <h2 class="text-3xl font-bold text-gray-900 mb-2">PMS 管理平台</h2>
+      <p class="text-gray-600">平台管理系统 - 统一管控服务项目、预约、运营项目和服务质量</p>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
+    <div class="stats-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
       <!-- 服务项目统计 -->
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card service-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><Service /></el-icon>
+      <Card class="stat-card service-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+        <CardContent class="p-5 flex items-center gap-5">
+          <div class="stat-icon w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <BarChart3 :size="40" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">服务项目</div>
-            <div class="stat-value">{{ dashboardData.serviceStats.totalServices }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">服务项目</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ dashboardData.serviceStats.totalServices }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>待审核：{{ dashboardData.serviceStats.pendingAudits }}</span>
               <span>已上架：{{ dashboardData.serviceStats.activeServices }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
       <!-- 预约统计 -->
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card appointment-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><Calendar /></el-icon>
+      <Card class="stat-card appointment-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+        <CardContent class="p-5 flex items-center gap-5">
+          <div class="stat-icon w-20 h-20 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white shrink-0">
+            <Calendar :size="40" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">预约管理</div>
-            <div class="stat-value">{{ dashboardData.appointmentStats.totalToday }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">预约管理</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ dashboardData.appointmentStats.totalToday }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>待确认：{{ dashboardData.appointmentStats.pendingConfirm }}</span>
               <span>异常：{{ dashboardData.appointmentStats.exceptions }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
       <!-- 运营项目统计 -->
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card project-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><Operation /></el-icon>
+      <Card class="stat-card project-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+        <CardContent class="p-5 flex items-center gap-5">
+          <div class="stat-icon w-20 h-20 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <Wrench :size="40" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">运营项目</div>
-            <div class="stat-value">{{ dashboardData.projectStats.totalProjects }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">运营项目</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ dashboardData.projectStats.totalProjects }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>进行中：{{ dashboardData.projectStats.ongoingProjects }}</span>
               <span>本月完成：{{ dashboardData.projectStats.completedThisMonth }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
       <!-- 服务质量统计 -->
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card quality-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><QualityControl /></el-icon>
+      <Card class="stat-card quality-card hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+        <CardContent class="p-5 flex items-center gap-5">
+          <div class="stat-icon w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <Gauge :size="40" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">服务质量</div>
-            <div class="stat-value">{{ dashboardData.qualityStats.avgRating }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">服务质量</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ dashboardData.qualityStats.avgRating }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>评价数：{{ dashboardData.qualityStats.totalReviews }}</span>
               <span>投诉：{{ dashboardData.qualityStats.complaints }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- 快捷操作和待处理事项 -->
-    <el-row :gutter="20" class="content-row">
+    <div class="content-row grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
       <!-- 快捷操作 -->
-      <el-col :span="16">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><TrendCharts /></el-icon>
-              <span>快捷操作</span>
-            </div>
-          </template>
-          <div class="quick-actions">
+      <Card class="lg:col-span-2 shadow-md">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <TrendingUp class="text-blue-500" :size="20" />
+            快捷操作
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="quick-actions grid grid-cols-3 gap-5">
             <div
               v-for="action in quickActions"
               :key="action.path"
-              class="quick-action-item"
-              @click="$router.push(action.path)"
+              class="quick-action-item flex flex-col items-center p-5 rounded-lg bg-gray-100 cursor-pointer hover:bg-blue-50 hover:-translate-y-1 transition-all duration-300"
+              @click="navigateTo(action.path)"
             >
-              <el-icon :size="32" :color="action.color">
-                <component :is="action.icon" />
-              </el-icon>
-              <span class="action-label">{{ action.label }}</span>
+              <component :is="action.icon" :size="32" :class="action.color" />
+              <span class="action-label mt-2 text-sm text-gray-700">{{ action.label }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
       <!-- 待处理事项 -->
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Warning /></el-icon>
-              <span>待处理事项</span>
+      <Card class="shadow-md">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <AlertTriangle class="text-amber-500" :size="20" />
+            待处理事项
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="space-y-3">
+            <div
+              v-for="item in todoItems"
+              :key="item.id"
+              class="todo-item cursor-pointer"
+              @click="navigateTo(item.path)"
+            >
+              <div class="todo-content flex justify-between items-center p-3 rounded-md bg-gray-100 hover:bg-blue-50 transition-all duration-300">
+                <div class="flex items-center gap-2">
+                  <Badge v-if="item.count > 0" variant="destructive" class="px-2 py-1">
+                    {{ item.count }}
+                  </Badge>
+                  <span class="text-sm text-gray-700">{{ item.title }}</span>
+                </div>
+                <ChevronRight :size="16" class="text-gray-400" />
+              </div>
             </div>
-          </template>
-          <el-badge
-            v-for="item in todoItems"
-            :key="item.id"
-            :value="item.count"
-            class="todo-item"
-            :type="item.count > 0 ? 'danger' : 'info'"
-          >
-            <div class="todo-content" @click="$router.push(item.path)">
-              <span>{{ item.title }}</span>
-              <el-icon><ArrowRight /></el-icon>
-            </div>
-          </el-badge>
-        </el-card>
-      </el-col>
-    </el-row>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- 模块导航 -->
-    <el-row :gutter="20" class="module-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="module-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Service /></el-icon>
-              <span>服务项目管控</span>
-            </div>
-          </template>
-          <div class="module-links">
-            <el-link
-              v-for="link in [
-                { label: '服务审核', path: '/pms/service/audit' },
-                { label: '分类管理', path: '/pms/service/category' },
-                { label: '服务标准', path: '/pms/service/standard' },
-                { label: '定价指导', path: '/pms/service/price-guide' },
-                { label: '质量监控', path: '/pms/service/quality-monitor' },
-                { label: '违规处理', path: '/pms/service/violation' },
-                { label: '优化建议', path: '/pms/service/suggestion' }
-              ]"
+    <div class="module-row grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 服务项目管控 -->
+      <Card class="module-card shadow-md hover:shadow-lg transition-shadow">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <BarChart3 class="text-blue-500" :size="20" />
+            服务项目管控
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="module-links flex flex-wrap gap-2">
+            <Button
+              v-for="link in serviceModuleLinks"
               :key="link.path"
-              :underline="false"
-              @click="$router.push(link.path)"
+              variant="secondary"
+              size="sm"
+              class="hover:bg-blue-100"
+              @click="navigateTo(link.path)"
             >
               {{ link.label }}
-            </el-link>
+            </Button>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover" class="module-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Calendar /></el-icon>
-              <span>预约全局管理</span>
-            </div>
-          </template>
-          <div class="module-links">
-            <el-link
-              v-for="link in [
-                { label: '预约概览', path: '/pms/appointment/overview' },
-                { label: '预约监控', path: '/pms/appointment/monitor' },
-                { label: '异常处理', path: '/pms/appointment/exception' },
-                { label: '资源统筹', path: '/pms/appointment/resource' }
-              ]"
+      <!-- 预约全局管理 -->
+      <Card class="module-card shadow-md hover:shadow-lg transition-shadow">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <Calendar class="text-green-500" :size="20" />
+            预约全局管理
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="module-links flex flex-wrap gap-2">
+            <Button
+              v-for="link in appointmentModuleLinks"
               :key="link.path"
-              :underline="false"
-              @click="$router.push(link.path)"
+              variant="secondary"
+              size="sm"
+              class="hover:bg-green-100"
+              @click="navigateTo(link.path)"
             >
               {{ link.label }}
-            </el-link>
+            </Button>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover" class="module-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Operation /></el-icon>
-              <span>运营项目管理</span>
-            </div>
-          </template>
-          <div class="module-links">
-            <el-link
-              v-for="link in [
-                { label: '项目列表', path: '/pms/project/list' },
-                { label: '项目创建', path: '/pms/project/edit' },
-                { label: '项目监控', path: '/pms/project/monitor' },
-                { label: '效果统计', path: '/pms/project/statistics' }
-              ]"
+      <!-- 运营项目管理 -->
+      <Card class="module-card shadow-md hover:shadow-lg transition-shadow">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <Wrench class="text-amber-500" :size="20" />
+            运营项目管理
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="module-links flex flex-wrap gap-2">
+            <Button
+              v-for="link in projectModuleLinks"
               :key="link.path"
-              :underline="false"
-              @click="$router.push(link.path)"
+              variant="secondary"
+              size="sm"
+              class="hover:bg-amber-100"
+              @click="navigateTo(link.path)"
             >
               {{ link.label }}
-            </el-link>
+            </Button>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover" class="module-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><QualityControl /></el-icon>
-              <span>服务质量管控</span>
-            </div>
-          </template>
-          <div class="module-links">
-            <el-link
-              v-for="link in [
-                { label: '评价汇总', path: '/pms/quality/review-summary' },
-                { label: '质量评分', path: '/pms/quality/score' },
-                { label: '质量异常', path: '/pms/quality/exception' },
-                { label: '标准优化', path: '/pms/quality/standard-optimize' },
-                { label: '培训管理', path: '/pms/quality/training' }
-              ]"
+      <!-- 服务质量管控 -->
+      <Card class="module-card shadow-md hover:shadow-lg transition-shadow">
+        <CardHeader class="border-b">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <Gauge class="text-red-500" :size="20" />
+            服务质量管控
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="p-5">
+          <div class="module-links flex flex-wrap gap-2">
+            <Button
+              v-for="link in qualityModuleLinks"
               :key="link.path"
-              :underline="false"
-              @click="$router.push(link.path)"
+              variant="secondary"
+              size="sm"
+              class="hover:bg-red-100"
+              @click="navigateTo(link.path)"
             >
               {{ link.label }}
-            </el-link>
+            </Button>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.pms-dashboard {
-  padding: 20px;
-
-  .page-header {
-    margin-bottom: 20px;
-
-    h2 {
-      margin: 0 0 10px 0;
-      font-size: 24px;
-      color: #303133;
-    }
-
-    p {
-      margin: 0;
-      color: #909399;
-      font-size: 14px;
-    }
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      border-radius: 8px;
-      transition: all 0.3s;
-
-      &:hover {
-        transform: translateY(-5px);
-      }
-
-      .stat-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        margin-right: 20px;
-      }
-
-      .stat-content {
-        flex: 1;
-
-        .stat-title {
-          font-size: 14px;
-          color: #909399;
-          margin-bottom: 8px;
-        }
-
-        .stat-value {
-          font-size: 32px;
-          font-weight: bold;
-          color: #303133;
-          margin-bottom: 8px;
-        }
-
-        .stat-detail {
-          display: flex;
-          gap: 15px;
-          font-size: 12px;
-          color: #909399;
-        }
-      }
-    }
-
-    .service-card .stat-icon {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-
-    .appointment-card .stat-icon {
-      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      color: white;
-    }
-
-    .project-card .stat-icon {
-      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      color: white;
-    }
-
-    .quality-card .stat-icon {
-      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-      color: white;
-    }
-  }
-
-  .content-row {
-    margin-bottom: 20px;
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: bold;
-      font-size: 16px;
-    }
-
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-
-      .quick-action-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 20px;
-        border-radius: 8px;
-        background: #f5f7fa;
-        cursor: pointer;
-        transition: all 0.3s;
-
-        &:hover {
-          background: #ecf5ff;
-          transform: translateY(-3px);
-        }
-
-        .action-label {
-          margin-top: 10px;
-          font-size: 14px;
-          color: #606266;
-        }
-      }
-    }
-
-    .todo-item {
-      margin-bottom: 15px;
-      cursor: pointer;
-
-      .todo-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px;
-        border-radius: 4px;
-        background: #f5f7fa;
-        transition: all 0.3s;
-
-        &:hover {
-          background: #ecf5ff;
-        }
-      }
-    }
-  }
-
-  .module-row {
-    .module-card {
-      .card-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: bold;
-        font-size: 16px;
-      }
-
-      .module-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-
-        .el-link {
-          padding: 5px 10px;
-          background: #f5f7fa;
-          border-radius: 4px;
-          transition: all 0.3s;
-
-          &:hover {
-            background: #ecf5ff;
-          }
-        }
-      }
-    }
-  }
-}
+/* 自定义样式补充 */
 </style>
