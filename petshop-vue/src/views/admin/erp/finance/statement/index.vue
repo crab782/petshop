@@ -1,153 +1,226 @@
 <template>
-  <div class="statement-container">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <span>财务报表管理</span>
-          <el-button type="primary" @click="handleGenerate">
-            <el-icon><DocumentAdd /></el-icon>
-            生成报表
-          </el-button>
+  <div class="statement-container p-5">
+    <Card>
+      <CardHeader class="flex flex-row items-center justify-between pb-6">
+        <CardTitle class="text-xl font-bold">财务报表管理</CardTitle>
+        <Button @click="handleGenerate">
+          <FilePlus class="mr-2 h-4 w-4" />
+          生成报表
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-6">
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium">报表类型</label>
+            <Select v-model="searchForm.type" placeholder="请选择类型" class="w-[150px]">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="income_statement">利润表</SelectItem>
+                <SelectItem value="balance_sheet">资产负债表</SelectItem>
+                <SelectItem value="cash_flow">现金流量表</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium">报表期间</label>
+            <Select v-model="searchForm.period" placeholder="请选择期间" class="w-[150px]">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择期间" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="monthly">月度</SelectItem>
+                <SelectItem value="quarterly">季度</SelectItem>
+                <SelectItem value="yearly">年度</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium">日期范围</label>
+            <div class="flex items-center gap-2">
+              <Input type="date" v-model="searchForm.dateRange[0]" class="w-[150px]" />
+              <span>至</span>
+              <Input type="date" v-model="searchForm.dateRange[1]" class="w-[150px]" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <Button variant="default" @click="handleSearch">
+              <Search class="mr-2 h-4 w-4" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="mr-2 h-4 w-4" />
+              重置
+            </Button>
+          </div>
         </div>
-      </template>
 
-      <!-- 搜索栏 -->
-      <el-form :model="searchForm" :inline="true" class="mb-4">
-        <el-form-item label="报表类型">
-          <el-select v-model="searchForm.type" placeholder="请选择类型" clearable style="width: 150px">
-            <el-option label="利润表" value="income_statement" />
-            <el-option label="资产负债表" value="balance_sheet" />
-            <el-option label="现金流量表" value="cash_flow" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="报表期间">
-          <el-select v-model="searchForm.period" placeholder="请选择期间" clearable style="width: 150px">
-            <el-option label="月度" value="monthly" />
-            <el-option label="季度" value="quarterly" />
-            <el-option label="年度" value="yearly" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        <div v-if="loading" class="flex items-center justify-center py-12">
+          <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          <span class="ml-3 text-muted-foreground">加载中...</span>
+        </div>
+        <div v-else-if="tableData.length === 0" class="flex flex-col items-center justify-center py-12 text-muted-foreground">
+          <FileX class="h-12 w-12 mb-3" />
+          <p>暂无数据</p>
+        </div>
+        <div v-else class="space-y-4">
+          <div class="relative overflow-x-auto rounded-md border">
+            <table class="w-full text-sm">
+              <thead class="bg-muted">
+                <tr>
+                  <th class="px-4 py-3 text-left font-medium">报表编号</th>
+                  <th class="px-4 py-3 text-left font-medium">报表类型</th>
+                  <th class="px-4 py-3 text-center font-medium">报表期间</th>
+                  <th class="px-4 py-3 text-left font-medium">期间日期</th>
+                  <th class="px-4 py-3 text-right font-medium">总收入</th>
+                  <th class="px-4 py-3 text-right font-medium">总支出</th>
+                  <th class="px-4 py-3 text-right font-medium">净利润</th>
+                  <th class="px-4 py-3 text-center font-medium">状态</th>
+                  <th class="px-4 py-3 text-right font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in tableData" :key="row.statementNo" class="border-t hover:bg-muted/50">
+                  <td class="px-4 py-3">{{ row.statementNo }}</td>
+                  <td class="px-4 py-3">
+                    <Badge v-if="row.type === 'income_statement'" variant="default">利润表</Badge>
+                    <Badge v-else-if="row.type === 'balance_sheet'" variant="success">资产负债表</Badge>
+                    <Badge v-else-if="row.type === 'cash_flow'" variant="warning">现金流量表</Badge>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <Badge v-if="row.period === 'monthly'" variant="outline" class="text-xs">月度</Badge>
+                    <Badge v-else-if="row.period === 'quarterly'" variant="outline" class="text-xs">季度</Badge>
+                    <Badge v-else-if="row.period === 'yearly'" variant="outline" class="text-xs">年度</Badge>
+                  </td>
+                  <td class="px-4 py-3">{{ row.periodDate }}</td>
+                  <td class="px-4 py-3 text-right text-red-500">¥{{ row.totalRevenue.toFixed(2) }}</td>
+                  <td class="px-4 py-3 text-right text-red-500">¥{{ row.totalExpense.toFixed(2) }}</td>
+                  <td class="px-4 py-3 text-right" :class="row.netProfit >= 0 ? 'text-green-600' : 'text-red-600'">
+                    ¥{{ row.netProfit.toFixed(2) }}
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <Badge v-if="row.status === 'generated'" variant="success">已生成</Badge>
+                    <Badge v-else variant="outline">草稿</Badge>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="flex justify-end gap-2">
+                      <Button variant="outline" size="sm" @click="handleViewDetail(row)">详情</Button>
+                      <Button variant="outline" size="sm" @click="handleDownload(row)">下载</Button>
+                      <Button variant="destructive" size="sm" @click="handleDelete(row)">删除</Button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-      <!-- 表格 -->
-      <el-table v-loading="loading" :data="tableData" border stripe style="width: 100%">
-        <el-table-column prop="statementNo" label="报表编号" width="180" />
-        <el-table-column prop="type" label="报表类型" width="150">
-          <template #default="{ row }">
-            <el-tag v-if="row.type === 'income_statement'" type="primary">利润表</el-tag>
-            <el-tag v-else-if="row.type === 'balance_sheet'" type="success">资产负债表</el-tag>
-            <el-tag v-else-if="row.type === 'cash_flow'" type="warning">现金流量表</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="period" label="报表期间" width="120">
-          <template #default="{ row }">
-            <el-tag v-if="row.period === 'monthly'" size="small">月度</el-tag>
-            <el-tag v-else-if="row.period === 'quarterly'" size="small">季度</el-tag>
-            <el-tag v-else-if="row.period === 'yearly'" size="small">年度</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="periodDate" label="期间日期" width="180" />
-        <el-table-column prop="totalRevenue" label="总收入" width="120" align="right">
-          <template #default="{ row }">
-            <span class="text-price">¥{{ row.totalRevenue.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalExpense" label="总支出" width="120" align="right">
-          <template #default="{ row }">
-            <span class="text-price">¥{{ row.totalExpense.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="netProfit" label="净利润" width="120" align="right">
-          <template #default="{ row }">
-            <span :class="row.netProfit >= 0 ? 'text-success' : 'text-danger'">
-              ¥{{ row.netProfit.toFixed(2) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.status === 'generated'" type="success">已生成</el-tag>
-            <el-tag v-else type="info">草稿</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" size="small" @click="handleViewDetail(row)">详情</el-button>
-            <el-button link type="primary" size="small" @click="handleDownload(row)">下载</el-button>
-            <el-button link type="danger" size="small" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-muted-foreground">
+              共 {{ pagination.total }} 条
+            </div>
+            <div class="flex gap-2">
+              <Select v-model.number="pagination.size" class="w-[100px]">
+                <SelectTrigger>
+                  <SelectValue>{{ pagination.size }} 条/页</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="10">10 条/页</SelectItem>
+                  <SelectItem :value="20">20 条/页</SelectItem>
+                  <SelectItem :value="50">50 条/页</SelectItem>
+                  <SelectItem :value="100">100 条/页</SelectItem>
+                </SelectContent>
+              </Select>
+              <div class="flex gap-1">
+                <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="handlePageChange(pagination.page - 1)">
+                  上一页
+                </Button>
+                <span class="flex items-center px-3 text-sm">第 {{ pagination.page }} 页</span>
+                <Button variant="outline" size="sm" :disabled="pagination.page >= Math.ceil(pagination.total / pagination.size)" @click="handlePageChange(pagination.page + 1)">
+                  下一页
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.size"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="fetchData"
-        @current-change="fetchData"
-        class="mt-4"
-      />
-    </el-card>
-
-    <el-dialog v-model="dialogVisible" title="财务报表详情" width="900px">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="报表编号">{{ currentStatement.statementNo }}</el-descriptions-item>
-        <el-descriptions-item label="报表类型">
-          <el-tag v-if="currentStatement.type === 'income_statement'" type="primary">利润表</el-tag>
-          <el-tag v-else-if="currentStatement.type === 'balance_sheet'" type="success">资产负债表</el-tag>
-          <el-tag v-else-if="currentStatement.type === 'cash_flow'" type="warning">现金流量表</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="报表期间">{{ currentStatement.periodDate }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag v-if="currentStatement.status === 'generated'" type="success">已生成</el-tag>
-          <el-tag v-else type="info">草稿</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="总收入">
-          <span class="text-price">¥{{ currentStatement.totalRevenue.toFixed(2) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="总支出">
-          <span class="text-price">¥{{ currentStatement.totalExpense.toFixed(2) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="净利润" :span="2">
-          <span :class="currentStatement.netProfit >= 0 ? 'text-success' : 'text-danger'">
-            ¥{{ currentStatement.netProfit.toFixed(2) }}
-          </span>
-        </el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent class="max-w-[900px]">
+        <DialogHeader>
+          <DialogTitle>财务报表详情</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">报表编号</label>
+              <p class="text-sm">{{ currentStatement.statementNo }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">报表类型</label>
+              <Badge v-if="currentStatement.type === 'income_statement'" variant="default">利润表</Badge>
+              <Badge v-else-if="currentStatement.type === 'balance_sheet'" variant="success">资产负债表</Badge>
+              <Badge v-else-if="currentStatement.type === 'cash_flow'" variant="warning">现金流量表</Badge>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">报表期间</label>
+              <p class="text-sm">{{ currentStatement.periodDate }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">状态</label>
+              <Badge v-if="currentStatement.status === 'generated'" variant="success">已生成</Badge>
+              <Badge v-else variant="outline">草稿</Badge>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">总收入</label>
+              <p class="text-sm text-red-500">¥{{ currentStatement.totalRevenue.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm font-medium text-muted-foreground">总支出</label>
+              <p class="text-sm text-red-500">¥{{ currentStatement.totalExpense.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm font-medium text-muted-foreground">净利润</label>
+              <p class="text-lg font-bold" :class="currentStatement.netProfit >= 0 ? 'text-green-600' : 'text-red-600'">
+                ¥{{ currentStatement.netProfit.toFixed(2) }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { DocumentAdd, Search, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { FilePlus, Search, RefreshCw, FileX } from 'lucide-vue-next'
 import { getFinancialStatementList } from '@/api/erp/financial-statement'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 
 const searchForm = reactive({ type: '', period: '', dateRange: [] })
 const tableData = ref([])
@@ -165,7 +238,7 @@ const fetchData = async () => {
       pagination.total = res.data.total
     }
   } catch (error) {
-    ElMessage.error('获取数据失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -173,20 +246,17 @@ const fetchData = async () => {
 
 const handleSearch = () => { pagination.page = 1; fetchData() }
 const handleReset = () => { searchForm.type = ''; searchForm.period = ''; searchForm.dateRange = []; handleSearch() }
+const handlePageChange = (page: number) => { pagination.page = page; fetchData() }
 const handleViewDetail = (row: any) => { currentStatement.value = { ...row }; dialogVisible.value = true }
-const handleGenerate = () => { ElMessage.info('生成报表功能待实现') }
-const handleDownload = (row: any) => { ElMessage.info('下载功能待实现') }
-const handleDelete = (row: any) => { ElMessage.info('删除功能待实现') }
+const handleGenerate = () => { toast.info('生成报表功能待实现') }
+const handleDownload = (row: any) => { toast.info('下载功能待实现') }
+const handleDelete = (row: any) => { toast.info('删除功能待实现') }
 
 onMounted(() => { fetchData() })
 </script>
 
 <style scoped>
-.statement-container { padding: 20px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.text-price { color: #f56c6c; }
-.text-success { color: #67c23a; }
-.text-danger { color: #f56c6c; }
-.mb-4 { margin-bottom: 16px; }
-.mt-4 { margin-top: 16px; }
+.statement-container {
+  padding: 20px;
+}
 </style>
