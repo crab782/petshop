@@ -30,7 +30,7 @@ const pagination = ref({
 const warningList = ref<TradeWarningRecord[]>([])
 const warningConfigs = ref<any[]>([])
 let refreshTimer: NodeJS.Timeout | null = null
-const unreadCount = ref(0)
+let unreadCount = ref(0)
 
 const warningLevelOptions = [
   { value: 'low', label: '低级别', color: 'success' },
