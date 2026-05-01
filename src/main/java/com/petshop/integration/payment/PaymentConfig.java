@@ -27,10 +27,6 @@ public class PaymentConfig {
         private String refundNotifyUrl;
         private Integer connectTimeout = 5000;
         private Integer readTimeout = 10000;
-
-        public boolean isEnabled() {
-            return enabled;
-        }
     }
 
     @Data
@@ -47,10 +43,6 @@ public class PaymentConfig {
         private String charset = "UTF-8";
         private Integer connectTimeout = 5000;
         private Integer readTimeout = 10000;
-
-        public boolean isEnabled() {
-            return enabled;
-        }
     }
 
     @Data
@@ -64,42 +56,6 @@ public class PaymentConfig {
         private String returnUrl;
         private Integer connectTimeout = 5000;
         private Integer readTimeout = 10000;
-
-        public boolean isEnabled() {
-            return enabled;
-        }
-
-        public String getMerchantId() {
-            return merchantId;
-        }
-
-        public String getCertPath() {
-            return certPath;
-        }
-
-        public String getCertPassword() {
-            return certPassword;
-        }
-
-        public String getGatewayUrl() {
-            return gatewayUrl;
-        }
-
-        public String getNotifyUrl() {
-            return notifyUrl;
-        }
-
-        public String getReturnUrl() {
-            return returnUrl;
-        }
-
-        public Integer getConnectTimeout() {
-            return connectTimeout;
-        }
-
-        public Integer getReadTimeout() {
-            return readTimeout;
-        }
     }
 
     @Data
@@ -111,10 +67,6 @@ public class PaymentConfig {
         private String notifyUrl;
         private Integer connectTimeout = 5000;
         private Integer readTimeout = 10000;
-
-        public boolean isEnabled() {
-            return enabled;
-        }
     }
 
     @Data
@@ -127,14 +79,6 @@ public class PaymentConfig {
         private String notifyUrl;
         private Integer connectTimeout = 5000;
         private Integer readTimeout = 10000;
-
-        public boolean isEnabled() {
-            return enabled;
-        }
-    }
-
-    public UnionPayConfig getUnionpay() {
-        return unionpay;
     }
 
     public boolean isPaymentEnabled(PaymentMethod method) {

@@ -106,12 +106,6 @@ public class FinanceReconciliation implements Serializable {
     private String differenceReason;
 
     /**
-     * 差异备注
-     */
-    @TableField("difference_remark")
-    private String differenceRemark;
-
-    /**
      * 支付方式：cash-现金/card-银行卡/wechat-微信/alipay-支付宝/bank_transfer-银行转账
      */
     @TableField("payment_method")
@@ -242,12 +236,6 @@ public class FinanceReconciliation implements Serializable {
      */
     @TableField("confirm_time")
     private LocalDateTime confirmTime;
-
-    /**
-     * 处理时间
-     */
-    @TableField("processed_time")
-    private LocalDateTime processedTime;
 
     /**
      * 备注

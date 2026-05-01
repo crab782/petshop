@@ -15,7 +15,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     public List<MemberBenefit> findByStatus(String status) {
         return lambdaQuery()
                 .eq(MemberBenefit::getStatus, status)
-                .orderByAsc(MemberBenefit::getSortOrder)
+                .orderByAsc(MemberBenefit::getSort)
                 .list();
     }
     
@@ -23,14 +23,14 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     public List<MemberBenefit> findByBenefitType(String benefitType) {
         return lambdaQuery()
                 .eq(MemberBenefit::getBenefitType, benefitType)
-                .orderByAsc(MemberBenefit::getSortOrder)
+                .orderByAsc(MemberBenefit::getSort)
                 .list();
     }
     
     @Override
     public List<MemberBenefit> findAllOrderBySort() {
         return lambdaQuery()
-                .orderByAsc(MemberBenefit::getSortOrder)
+                .orderByAsc(MemberBenefit::getSort)
                 .list();
     }
     
@@ -52,7 +52,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
                 .like(MemberBenefit::getApplicableLevels, "," + levelId + "]")
                 .or()
                 .like(MemberBenefit::getApplicableLevels, "," + levelId + ",")
-                .orderByAsc(MemberBenefit::getSortOrder)
+                .orderByAsc(MemberBenefit::getSort)
                 .list();
     }
     

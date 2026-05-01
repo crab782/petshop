@@ -153,8 +153,8 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         }
         
         // 更新会议状态为进行中（如果当前状态是未开始）
-        if ("scheduled".equals(meeting.getStatus())) {
-            meeting.setStatus("in_progress");
+        if (meeting.getStatus() == 0) {
+            meeting.setStatus(1); // 进行中
         }
         
         updateById(meeting);
@@ -162,7 +162,7 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
     }
 
     @Override
-    public boolean hasTimeConflict(Long meetingRoomId, LocalDateTime startTime, LocalDateTime endTime, Long excludeMeetingId) {
+    public boolean hasTimeConflict(Integer meetingRoomId, LocalDateTime startTime, LocalDateTime endTime, Long excludeMeetingId) {
         if (meetingRoomId == null || startTime == null || endTime == null) {
             return false;
         }

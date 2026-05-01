@@ -47,7 +47,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Integer>> createActivity(
             @Valid @RequestBody @Parameter(description = "活动信息") Activity activity) {
         Activity created = activityService.create(activity);
-        return ResponseEntity.ok(ApiResponse.success("活动创建成功", created.getId()));
+        return ResponseEntity.ok(ApiResponse.success(created.getId(), "活动创建成功"));
     }
 
     /**

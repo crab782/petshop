@@ -151,7 +151,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             CrmCustomerServiceSatisfaction satisfaction = crmCustomerServiceSatisfactionService.replySatisfaction(satisfactionId, replyContent);
-            return ApiResponse.success("回复成功", satisfaction);
+            return ApiResponse.success(satisfaction, "回复成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "回复失败：" + e.getMessage());
         }
@@ -168,7 +168,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             CrmCustomerServiceSatisfaction createdSatisfaction = crmCustomerServiceSatisfactionService.createSatisfaction(satisfaction);
-            return ApiResponse.success("满意度评价创建成功", createdSatisfaction);
+            return ApiResponse.success(createdSatisfaction, "满意度评价创建成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "创建满意度评价失败：" + e.getMessage());
         }

@@ -39,12 +39,6 @@ public class NotificationService {
         return notificationMapper.selectById(id);
     }
 
-    @Transactional
-    public Notification save(Notification notification) {
-        notificationMapper.insert(notification);
-        return notification;
-    }
-
     public boolean isOwner(Integer notificationId, Integer userId) {
         Notification notification = findById(notificationId);
         return notification != null && notification.getUserId().equals(userId);

@@ -42,8 +42,4 @@ public class AppointmentExceptionDTO {
     private LocalDateTime exceptionTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
-    private int totalCount;
-    private int pendingCount;
-    private int handledCount;
-    private int closedCount;
 }

@@ -25,9 +25,6 @@ public class ApiKeyDTO {
     @Schema(description = "API 密钥（Access Key）")
     private String accessKey;
 
-    @Schema(description = "密钥（Secret Key）")
-    private String secretKey;
-
     @Schema(description = "密钥名称")
     private String keyName;
 

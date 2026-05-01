@@ -116,18 +116,18 @@ public class RuleEngineServiceImpl implements RuleEngineService {
         hitLog.setEntityId(entityId);
         hitLog.setUserId(userId);
         hitLog.setMerchantId(merchantId);
-        hitLog.setHitValue(convertToBigDecimal(hitValue));
-        hitLog.setThresholdValue(thresholdValue instanceof BigDecimal ? 
+        log.setHitValue(convertToBigDecimal(hitValue));
+        log.setThresholdValue(thresholdValue instanceof BigDecimal ? 
                 (BigDecimal) thresholdValue : new BigDecimal(thresholdValue.toString()));
         hitLog.setActionTaken(actionTaken);
         
         try {
-            hitLog.setHitContext(objectMapper.writeValueAsString(context));
+            log.setHitContext(objectMapper.writeValueAsString(context));
         } catch (Exception e) {
             log.warn("序列化命中上下文失败", e);
         }
 
-        riskRuleHitLogService.logRuleHit(hitLog);
+        riskRuleHitLogService.logRuleHit(log);
     }
 
     private Map<String, Object> convertToMap(Object context) {

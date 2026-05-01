@@ -103,37 +103,6 @@ public class ProductQuality implements Serializable {
     private String spotCheckRecord;
 
     /**
-     * 状态：0-待检，1-已检
-     */
-    @TableField("status")
-    private Integer status;
-
-    /**
-     * 检验结果：1-合格，2-不合格
-     */
-    @TableField("result")
-    private Integer result;
-
-    /**
-     * 备注
-     */
-    @TableField("remark")
-    private String remark;
-
-    /**
-     * 检验员 ID
-     */
-    @TableField("inspector_id")
-    private Long inspectorId;
-
-    /**
-     * 检验时间
-     */
-    @TableField("inspect_time")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime inspectTime;
-
-    /**
      * 创建时间
      */
     @TableField(value = "created_at", fill = FieldFill.INSERT)

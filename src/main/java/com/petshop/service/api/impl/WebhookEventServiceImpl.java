@@ -57,7 +57,7 @@ public class WebhookEventServiceImpl extends ServiceImpl<WebhookEventMapper, Web
     public List<WebhookEvent> getFailedEvents(Integer limit) {
         LambdaQueryWrapper<WebhookEvent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(WebhookEvent::getStatus, "failed")
-                .lt(WebhookEvent::getRetryCount, 5)
+                .lt(WebhookEvent::getRetryCount, WebhookEvent::getMaxRetries)
                 .and(w -> w.isNull(WebhookEvent::getNextRetryAt)
                         .or().le(WebhookEvent::getNextRetryAt, LocalDateTime.now()))
                 .orderByAsc(WebhookEvent::getCreatedAt);

@@ -120,24 +120,6 @@ public class WebhookSubscriptionServiceImpl extends ServiceImpl<WebhookSubscript
         return true;
     }
 
-    @Override
-    public void sendWebhook(com.petshop.entity.api.WebhookEvent webhookEvent) {
-        log.info("发送 Webhook 事件，事件 ID: {}, 类型: {}", webhookEvent.getId(), webhookEvent.getEventType());
-        
-        WebhookSubscription subscription = this.getById(webhookEvent.getSubscriptionId());
-        if (subscription == null) {
-            log.warn("未找到订阅，订阅 ID: {}", webhookEvent.getSubscriptionId());
-            return;
-        }
-
-        if (!subscription.getEnabled()) {
-            log.warn("订阅已禁用，订阅 ID: {}", webhookEvent.getSubscriptionId());
-            return;
-        }
-
-        log.info("Webhook 发送成功，订阅 ID: {}, 回调 URL: {}", subscription.getId(), subscription.getCallbackUrl());
-    }
-
     private String generateSecret() {
         byte[] bytes = new byte[32];
         secureRandom.nextBytes(bytes);

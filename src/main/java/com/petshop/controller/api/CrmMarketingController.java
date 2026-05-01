@@ -276,10 +276,14 @@ public class CrmMarketingController {
                         .body(ApiResponse.error(400, "会员 ID 列表不能为空"));
             }
 
-            Map<String, Object> distributeResult = crmMarketingService.batchDistributeCoupon(
+            int distributedCount = crmMarketingService.batchDistributeCoupon(
                     couponId, memberIds, merchant.getId());
 
-            return ResponseEntity.ok(ApiResponse.success("批量发放优惠券成功", distributeResult));
+            Map<String, Object> result = new HashMap<>();
+            result.put("distributedCount", distributedCount);
+            result.put("couponId", couponId);
+
+            return ResponseEntity.ok(ApiResponse.success("批量发放优惠券成功", result));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));

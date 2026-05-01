@@ -115,7 +115,7 @@ public class RedisConfig {
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
-                .withInitialCacheConfigurations(cacheConfigMap)
+                .withInitialCacheConfig(cacheConfigMap)
                 .transactionAware()
                 .build();
     }

@@ -20,9 +20,6 @@ public class Appointment implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
 
-    @TableField("appointment_no")
-    private String appointmentNo;
-
     @TableField("user_id")
     private Integer userId;
 
@@ -124,8 +121,6 @@ public class Appointment implements Serializable {
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
-    public String getAppointmentNo() { return appointmentNo; }
-    public void setAppointmentNo(String appointmentNo) { this.appointmentNo = appointmentNo; }
     public Integer getUserId() { return userId; }
     public void setUserId(Integer userId) { this.userId = userId; }
     public Integer getMerchantId() { return merchantId; }

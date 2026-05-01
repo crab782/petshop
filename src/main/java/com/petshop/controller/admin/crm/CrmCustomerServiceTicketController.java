@@ -95,7 +95,7 @@ public class CrmCustomerServiceTicketController {
 
         try {
             CrmCustomerServiceTicket ticket = crmCustomerServiceTicketService.assignTicket(ticketId, agentId);
-            return ApiResponse.success("工单分配成功", ticket);
+            return ApiResponse.success(ticket, "工单分配成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "分配工单失败：" + e.getMessage());
         }
@@ -113,7 +113,7 @@ public class CrmCustomerServiceTicketController {
 
         try {
             CrmCustomerServiceTicket ticket = crmCustomerServiceTicketService.resolveTicket(ticketId, responseContent);
-            return ApiResponse.success("工单处理成功", ticket);
+            return ApiResponse.success(ticket, "工单处理成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "处理工单失败：" + e.getMessage());
         }
@@ -131,7 +131,7 @@ public class CrmCustomerServiceTicketController {
 
         try {
             CrmCustomerServiceTicket ticket = crmCustomerServiceTicketService.updateTicketStatus(ticketId, status);
-            return ApiResponse.success("工单状态更新成功", ticket);
+            return ApiResponse.success(ticket, "工单状态更新成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "更新工单状态失败：" + e.getMessage());
         }
@@ -148,7 +148,7 @@ public class CrmCustomerServiceTicketController {
 
         try {
             CrmCustomerServiceTicket createdTicket = crmCustomerServiceTicketService.createTicket(ticket);
-            return ApiResponse.success("工单创建成功", createdTicket);
+            return ApiResponse.success(createdTicket, "工单创建成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "创建工单失败：" + e.getMessage());
         }
@@ -237,7 +237,7 @@ public class CrmCustomerServiceTicketController {
 
         try {
             CrmCustomerServiceTicket ticket = crmCustomerServiceTicketService.addSatisfaction(ticketId, score, comment);
-            return ApiResponse.success("满意度评价成功", ticket);
+            return ApiResponse.success(ticket, "满意度评价成功");
         } catch (Exception e) {
             return ApiResponse.error(500, "添加满意度评价失败：" + e.getMessage());
         }

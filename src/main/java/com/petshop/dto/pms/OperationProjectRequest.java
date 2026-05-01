@@ -48,14 +48,6 @@ public class OperationProjectRequest {
     
     private Integer merchantId;
     
-    @Size(max = 1000, message = "目标受众长度不能超过 1000 字符")
-    private String targetAudience;
-    
-    @Size(max = 2000, message = "预期成果长度不能超过 2000 字符")
-    private String expectedResult;
-    
-    private Long managerId;
-    
     private LocalDate startDate;
     
     private LocalDate endDate;

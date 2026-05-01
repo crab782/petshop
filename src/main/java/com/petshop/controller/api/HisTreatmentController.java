@@ -1,9 +1,7 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.his.HisTreatmentFeeCalculateRequest;
-import com.petshop.dto.his.HisTreatmentFeeCalculateResponse;
 import com.petshop.dto.his.HisTreatmentPlanRequest;
-import com.petshop.dto.his.HisTreatmentPlanResponse;
 import com.petshop.dto.his.HisTreatmentRecordStatusUpdateRequest;
 import com.petshop.entity.his.*;
 import com.petshop.security.model.MerchantUserDetails;
@@ -38,7 +36,7 @@ public class HisTreatmentController {
             @RequestBody HisConsultationRecord record,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisConsultationRecord result = treatmentService.createConsultationRecord(record, userDetails.getUserId().longValue());
+        HisConsultationRecord result = treatmentService.createConsultationRecord(record, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -69,7 +67,7 @@ public class HisTreatmentController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.completeConsultation(id, userDetails.getUserId().longValue());
+        treatmentService.completeConsultation(id, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -84,7 +82,7 @@ public class HisTreatmentController {
             @RequestBody HisDiagnosisResult result,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisDiagnosisResult diagnosis = treatmentService.createDiagnosisResult(result, userDetails.getUserId().longValue());
+        HisDiagnosisResult diagnosis = treatmentService.createDiagnosisResult(result, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -117,7 +115,7 @@ public class HisTreatmentController {
             @RequestParam(required = false) String comment,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.reviewDiagnosisResult(id, status, comment, userDetails.getUserId().longValue());
+        treatmentService.reviewDiagnosisResult(id, status, comment, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -132,7 +130,7 @@ public class HisTreatmentController {
             @RequestBody HisTreatmentPlan plan,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisTreatmentPlan result = treatmentService.createTreatmentPlan(plan, userDetails.getUserId().longValue());
+        HisTreatmentPlan result = treatmentService.createTreatmentPlan(plan, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -163,7 +161,7 @@ public class HisTreatmentController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.executeTreatmentPlan(id, userDetails.getUserId().longValue());
+        treatmentService.executeTreatmentPlan(id, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -178,7 +176,7 @@ public class HisTreatmentController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.completeTreatmentPlan(id, userDetails.getUserId().longValue());
+        treatmentService.completeTreatmentPlan(id, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -193,7 +191,7 @@ public class HisTreatmentController {
             @RequestBody HisPrescription prescription,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisPrescription result = treatmentService.createPrescription(prescription, null, userDetails.getUserId().longValue());
+        HisPrescription result = treatmentService.createPrescription(prescription, null, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -241,7 +239,7 @@ public class HisTreatmentController {
             @RequestParam(required = false) String comment,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.reviewPrescription(id, status, comment, userDetails.getUserId().longValue());
+        treatmentService.reviewPrescription(id, status, comment, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -256,7 +254,7 @@ public class HisTreatmentController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.dispensePrescription(id, userDetails.getUserId().longValue());
+        treatmentService.dispensePrescription(id, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -270,7 +268,7 @@ public class HisTreatmentController {
     public ResponseEntity<Map<String, Object>> getPendingReviewPrescriptions(
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        List<HisPrescription> prescriptions = treatmentService.getPendingReviewPrescriptions(userDetails.getMerchantId().longValue());
+        List<HisPrescription> prescriptions = treatmentService.getPendingReviewPrescriptions(userDetails.getMerchantId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -286,7 +284,7 @@ public class HisTreatmentController {
             @RequestBody HisTreatmentFee fee,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisTreatmentFee result = treatmentService.addTreatmentFee(fee, userDetails.getUserId().longValue());
+        HisTreatmentFee result = treatmentService.addTreatmentFee(fee, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -318,7 +316,7 @@ public class HisTreatmentController {
             @RequestParam String paymentMethod,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        treatmentService.payFee(id, paymentMethod, userDetails.getUserId().longValue());
+        treatmentService.payFee(id, paymentMethod, userDetails.getUserId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -334,7 +332,7 @@ public class HisTreatmentController {
             @RequestParam LocalDateTime endTime,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        BigDecimal total = treatmentService.sumTotalAmount(userDetails.getMerchantId().longValue(), startTime, endTime);
+        BigDecimal total = treatmentService.sumTotalAmount(userDetails.getMerchantId(), startTime, endTime);
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -349,7 +347,7 @@ public class HisTreatmentController {
     public ResponseEntity<Map<String, Object>> groupFeesByType(
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        List<HisTreatmentFee> fees = treatmentService.groupFeesByType(userDetails.getMerchantId().longValue());
+        List<HisTreatmentFee> fees = treatmentService.groupFeesByType(userDetails.getMerchantId());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -369,7 +367,7 @@ public class HisTreatmentController {
         
         HisTreatmentPlanResponse response = treatmentService.createTreatmentPlanWithRecords(
             request, 
-            userDetails.getUserId().longValue()
+            userDetails.getUserId()
         );
         
         Map<String, Object> result = new HashMap<>();
@@ -390,7 +388,7 @@ public class HisTreatmentController {
         HisTreatmentPlanResponse response = treatmentService.updateTreatmentPlanWithRecords(
             id, 
             request, 
-            userDetails.getUserId().longValue()
+            userDetails.getUserId()
         );
         
         Map<String, Object> result = new HashMap<>();
@@ -426,7 +424,7 @@ public class HisTreatmentController {
         List<HisTreatmentPlanResponse> responses = treatmentService.searchTreatmentPlans(
             medicalRecordId, 
             executionStatus, 
-            userDetails.getMerchantId().longValue()
+            userDetails.getMerchantId()
         );
         
         Map<String, Object> result = new HashMap<>();
@@ -462,7 +460,7 @@ public class HisTreatmentController {
         HisTreatmentRecord record = treatmentService.updateTreatmentRecordStatus(
             id, 
             request, 
-            userDetails.getUserId().longValue()
+            userDetails.getUserId()
         );
         
         Map<String, Object> result = new HashMap<>();

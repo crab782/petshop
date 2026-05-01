@@ -88,7 +88,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
             this.save(category);
             
             ProductCategoryResponse response = convertToResponse(category);
-            return ApiResponse.success("创建成功", response);
+            return ApiResponse.success(response, "创建成功");
         } catch (Exception e) {
             log.error("创建商品类目失败", e);
             return ApiResponse.error("创建商品类目失败：" + e.getMessage());
@@ -311,7 +311,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
             result.put("failCount", failCount);
             result.put("errors", errors);
             
-            return ApiResponse.success(String.format("导入完成，成功%d条，失败%d条", successCount, failCount), result);
+            return ApiResponse.success(result, String.format("导入完成，成功%d条，失败%d条", successCount, failCount));
         } catch (Exception e) {
             log.error("批量导入商品类目失败", e);
             return ApiResponse.error("批量导入商品类目失败：" + e.getMessage());

@@ -34,7 +34,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
         
         if (StringUtils.hasText(keyword)) {
             wrapper.like(ProductCategory::getCategoryName, keyword)
-                    .or().like(ProductCategory::getCategoryDescription, keyword);
+                    .or().like(ProductCategory::getDescription, keyword);
         }
         if (parentId != null) {
             wrapper.eq(ProductCategory::getParentId, parentId);
@@ -44,7 +44,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
         if (status != null) {
             wrapper.eq(ProductCategory::getStatus, status);
         }
-        wrapper.orderByAsc(ProductCategory::getSortOrder);
+        wrapper.orderByAsc(ProductCategory::getSort);
         
         Page<ProductCategory> resultPage = this.page(page, wrapper);
         
@@ -109,7 +109,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
     public ApiResponse<List<ProductCategory>> getEnabledCategories() {
         LambdaQueryWrapper<ProductCategory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProductCategory::getStatus, 1)
-                .orderByAsc(ProductCategory::getSortOrder);
+                .orderByAsc(ProductCategory::getSort);
         List<ProductCategory> list = this.list(wrapper);
         return ApiResponse.success(list);
     }
@@ -119,13 +119,13 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
         List<ProductCategory> allCategories = this.list();
         List<ProductCategory> rootCategories = allCategories.stream()
                 .filter(c -> c.getParentId() == null)
-                .sorted((a, b) -> a.getSortOrder() - b.getSortOrder())
+                .sorted((a, b) -> a.getSort() - b.getSort())
                 .collect(Collectors.toList());
         
         for (ProductCategory root : rootCategories) {
             List<ProductCategory> children = allCategories.stream()
                     .filter(c -> root.getId().equals(c.getParentId()))
-                    .sorted((a, b) -> a.getSortOrder() - b.getSortOrder())
+                    .sorted((a, b) -> a.getSort() - b.getSort())
                     .collect(Collectors.toList());
             root.setChildren(children);
         }
@@ -138,7 +138,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
         LambdaQueryWrapper<ProductCategory> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProductCategory::getParentId, parentId)
                 .eq(ProductCategory::getStatus, 1)
-                .orderByAsc(ProductCategory::getSortOrder);
+                .orderByAsc(ProductCategory::getSort);
         List<ProductCategory> list = this.list(wrapper);
         return ApiResponse.success(list);
     }
@@ -150,7 +150,7 @@ public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMappe
             return ApiResponse.error("商品分类不存在");
         }
         
-        productCategory.setSortOrder(sort);
+        productCategory.setSort(sort);
         productCategory.setUpdatedAt(LocalDateTime.now());
         this.updateById(productCategory);
         

@@ -4,10 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
-import lombok.Getter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -28,13 +26,13 @@ public class CurrencyRate {
 
     private BigDecimal inverseRate;
 
-    private LocalDate rateDate;
+    private LocalDateTime rateDate;
 
     private LocalDateTime rateTime;
 
     private String rateSource;
 
-    private Boolean live;
+    private Boolean isLive;
 
     private BigDecimal buyRate;
 
@@ -44,17 +42,9 @@ public class CurrencyRate {
 
     private BigDecimal spread;
 
-    private Boolean active;
+    private Boolean isActive;
 
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
-
-    public Boolean getActive() {
-        return active;
-    }
-
-    public Boolean getLive() {
-        return live;
-    }
 }

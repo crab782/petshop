@@ -420,8 +420,7 @@ public class RiskWarningServiceImpl extends ServiceImpl<RiskWarningMapper, RiskW
             wrapper.in(RiskWarning::getStatus, "resolved", "ignored")
                     .lt(RiskWarning::getHandledAt, cutoffDate);
             
-            boolean success = remove(wrapper);
-            int count = success ? 1 : 0;
+            int count = remove(wrapper);
             
             log.info("清理已处理预警完成，清理：{} 条", count);
             return count;

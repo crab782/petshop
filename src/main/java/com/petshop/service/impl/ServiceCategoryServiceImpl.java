@@ -321,9 +321,9 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
             if (!lazy) {
                 dto.setChildren(getChildren(category.getId(), lazy));
             } else {
-                Long childrenCount = serviceCategoryMapper.selectCount(new LambdaQueryWrapper<ServiceCategory>()
+                int childrenCount = serviceCategoryMapper.selectCount(new LambdaQueryWrapper<ServiceCategory>()
                         .eq(ServiceCategory::getParentId, category.getId()));
-                dto.setChildrenCount(childrenCount.intValue());
+                dto.setChildrenCount(childrenCount);
             }
             dtos.add(dto);
         }
@@ -478,9 +478,9 @@ public class ServiceCategoryServiceImpl implements ServiceCategoryService {
         int serviceCount = countServicesByCategory(category.getId());
         dto.setServiceCount(serviceCount);
         
-        Long childrenCount = serviceCategoryMapper.selectCount(new LambdaQueryWrapper<ServiceCategory>()
+        int childrenCount = serviceCategoryMapper.selectCount(new LambdaQueryWrapper<ServiceCategory>()
                 .eq(ServiceCategory::getParentId, category.getId()));
-        dto.setChildrenCount(childrenCount.intValue());
+        dto.setChildrenCount(childrenCount);
         
         return dto;
     }

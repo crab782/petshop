@@ -71,7 +71,7 @@ public class PmsAppointmentExceptionController {
     ) {
         log.info("处理预约异常，id: {}, handleType: {}, reason: {}", id, request.getHandleType(), request.getReason());
         try {
-            return ApiResponse.success(null);
+            return ApiResponse.success("处理异常成功");
         } catch (Exception e) {
             log.error("处理预约异常失败，id: {}", id, e);
             return ApiResponse.error("处理异常失败：" + e.getMessage());

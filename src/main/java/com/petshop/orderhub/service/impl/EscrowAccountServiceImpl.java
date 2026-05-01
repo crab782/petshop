@@ -435,7 +435,7 @@ public class EscrowAccountServiceImpl implements EscrowAccountService {
         if (orderId.toString().startsWith("AP")) {
             return convertToOrderUnified(appointmentService.getById(orderId));
         } else if (orderId.toString().startsWith("PR")) {
-            return convertToOrderUnified(productOrderService.findById(orderId));
+            return convertToOrderUnified(productOrderService.getById(orderId));
         }
         return null;
     }
@@ -445,14 +445,14 @@ public class EscrowAccountServiceImpl implements EscrowAccountService {
             return null;
         }
         OrderUnified unified = new OrderUnified();
-        if (order instanceof com.petshop.entity.pms.PmsAppointment) {
-            com.petshop.entity.pms.PmsAppointment appt = (com.petshop.entity.pms.PmsAppointment) order;
+        if (order instanceof com.petshop.entity.Appointment) {
+            com.petshop.entity.Appointment appt = (com.petshop.entity.Appointment) order;
             unified.setId(appt.getId());
             unified.setOrderNo("AP" + appt.getId());
             unified.setOrderType("APPOINTMENT");
             unified.setUserId(appt.getUserId());
             unified.setMerchantId(appt.getMerchantId());
-            unified.setTotalAmount(appt.getTotalAmount());
+            unified.setTotalAmount(appt.getTotalPrice());
             unified.setStatus(appt.getStatus());
         } else if (order instanceof com.petshop.entity.ProductOrder) {
             com.petshop.entity.ProductOrder prodOrder = (com.petshop.entity.ProductOrder) order;
@@ -469,36 +469,36 @@ public class EscrowAccountServiceImpl implements EscrowAccountService {
 
     private void updateOrderStatus(Integer orderId, String status) {
         if (orderId.toString().startsWith("AP")) {
-            com.petshop.entity.pms.PmsAppointment appointment = appointmentService.getById(orderId);
+            com.petshop.entity.Appointment appointment = appointmentService.getById(orderId);
             if (appointment != null) {
                 appointment.setStatus(status);
                 appointment.setUpdatedAt(LocalDateTime.now());
                 appointmentService.updateById(appointment);
             }
         } else if (orderId.toString().startsWith("PR")) {
-            com.petshop.entity.ProductOrder order = productOrderService.findById(orderId);
+            com.petshop.entity.ProductOrder order = productOrderService.getById(orderId);
             if (order != null) {
                 order.setStatus(status);
                 order.setUpdatedAt(LocalDateTime.now());
-                productOrderService.update(order);
+                productOrderService.updateById(order);
             }
         }
     }
 
     private void updateEscrowStatus(Integer orderId, String escrowStatus) {
         if (orderId.toString().startsWith("AP")) {
-            com.petshop.entity.pms.PmsAppointment appointment = appointmentService.getById(orderId);
+            com.petshop.entity.Appointment appointment = appointmentService.getById(orderId);
             if (appointment != null) {
                 appointment.setEscrowStatus(escrowStatus);
                 appointment.setUpdatedAt(LocalDateTime.now());
                 appointmentService.updateById(appointment);
             }
         } else if (orderId.toString().startsWith("PR")) {
-            com.petshop.entity.ProductOrder order = productOrderService.findById(orderId);
+            com.petshop.entity.ProductOrder order = productOrderService.getById(orderId);
             if (order != null) {
                 order.setEscrowStatus(escrowStatus);
                 order.setUpdatedAt(LocalDateTime.now());
-                productOrderService.update(order);
+                productOrderService.updateById(order);
             }
         }
     }

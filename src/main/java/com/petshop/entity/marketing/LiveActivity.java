@@ -87,12 +87,6 @@ public class LiveActivity implements Serializable {
     @TableField("view_count")
     private Integer viewCount;
 
-    @TableField("viewer_count")
-    private Integer viewerCount;
-
-    @TableField("max_viewer_count")
-    private Integer maxViewerCount;
-
     @TableField("like_count")
     private Integer likeCount;
 

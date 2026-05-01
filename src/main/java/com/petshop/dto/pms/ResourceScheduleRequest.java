@@ -8,7 +8,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,14 +20,6 @@ import java.util.List;
 @Builder
 @Schema(description = "资源调度请求")
 public class ResourceScheduleRequest {
-    @Schema(description = "商家 ID")
-    @NotNull(message = "商家 ID 不能为空")
-    private Long merchantId;
-
-    @Schema(description = "调度日期")
-    @NotNull(message = "调度日期不能为空")
-    private LocalDate scheduleDate;
-
     @Schema(description = "资源 ID")
     private Long resourceId;
 

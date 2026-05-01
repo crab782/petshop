@@ -18,11 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -69,9 +67,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
                     // 文本审核不通过
                     audit.setAuditStatus("rejected");
                     audit.setRejectReason(textResult.getRejectReason());
-                    if (textResult.getSensitiveWords() != null) {
-                        audit.setSensitiveWords(com.alibaba.fastjson.JSON.toJSONString(textResult.getSensitiveWords()));
-                    }
+                    audit.setSensitiveWords(textResult.getSensitiveWords());
                     updateById(audit);
                     
                     return textResult;
@@ -118,7 +114,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             return ContentAuditDTO.builder()
                     .auditStatus("rejected")
                     .rejectReason(rejectReason)
-                    .sensitiveWords(sensitiveWords)
+                    .sensitiveWords(com.alibaba.fastjson.JSON.toJSONString(sensitiveWords))
                     .build();
         }
         
@@ -192,14 +188,16 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
         try {
             log.info("添加敏感词，word: {}, category: {}, severity: {}", word, category, severity);
             
+            // 1. 检查是否已存在
             LambdaQueryWrapper<RiskSensitiveWord> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(RiskSensitiveWord::getWord, word);
             
-            if (riskSensitiveWordMapper.selectCount(wrapper) > 0) {
+            if (count(wrapper) > 0) {
                 log.warn("敏感词已存在，word: {}", word);
                 throw new BusinessException("敏感词已存在");
             }
             
+            // 2. 创建敏感词记录
             RiskSensitiveWord sensitiveWord = new RiskSensitiveWord();
             sensitiveWord.setWord(word);
             sensitiveWord.setCategory(category);
@@ -207,9 +205,9 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             sensitiveWord.setHitCount(0);
             sensitiveWord.setStatus("enabled");
             
-            int rows = riskSensitiveWordMapper.insert(sensitiveWord);
-            boolean success = rows > 0;
+            boolean success = save(sensitiveWord);
             if (success) {
+                // 3. 更新缓存
                 SENSITIVE_WORD_CACHE.put(word, sensitiveWord);
                 log.info("敏感词添加成功，id: {}", sensitiveWord.getId());
             }
@@ -273,7 +271,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
     }
 
     @Override
-    public Page<RiskSensitiveWord> getSensitiveWords(Page<RiskSensitiveWord> page, String keyword, String category) {
+    public Page<?> getSensitiveWords(Page<?> page, String keyword, String category) {
         log.debug("查询敏感词列表，keyword: {}, category: {}", keyword, category);
         
         LambdaQueryWrapper<RiskSensitiveWord> wrapper = new LambdaQueryWrapper<>();
@@ -515,17 +513,12 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             LambdaQueryWrapper<RiskSensitiveWord> wrapper = new LambdaQueryWrapper<>();
             wrapper.gt(RiskSensitiveWord::getHitCount, 0);
             
-            List<RiskSensitiveWord> words = riskSensitiveWordMapper.selectList(wrapper);
+            List<RiskSensitiveWord> words = list(wrapper);
             for (RiskSensitiveWord word : words) {
                 word.setHitCount(0);
             }
             
-            boolean success = true;
-            for (RiskSensitiveWord word : words) {
-                if (riskSensitiveWordMapper.updateById(word) <= 0) {
-                    success = false;
-                }
-            }
+            boolean success = updateBatchById(words);
             if (success) {
                 log.info("敏感词计数重置完成");
             }
@@ -541,11 +534,13 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
     public String exportSensitiveWords() {
         log.info("导出敏感词列表");
         
-        List<RiskSensitiveWord> words = riskSensitiveWordMapper.selectList(null);
+        List<RiskSensitiveWord> words = list();
         StringBuilder csv = new StringBuilder();
         
+        // CSV 表头
         csv.append("ID，敏感词，分类，严重程度，命中次数，状态\n");
         
+        // CSV 数据
         for (RiskSensitiveWord word : words) {
             csv.append(word.getId()).append(",")
                     .append(word.getWord()).append(",")

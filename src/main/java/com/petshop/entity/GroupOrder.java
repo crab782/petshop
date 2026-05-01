@@ -29,12 +29,6 @@ public class GroupOrder implements Serializable {
     @TableField("user_id")
     private Integer userId;
 
-    @TableField("merchant_id")
-    private Integer merchantId;
-
-    @TableField("order_no")
-    private String orderNo;
-
     @TableField("order_type")
     private String orderType;
 
@@ -49,9 +43,6 @@ public class GroupOrder implements Serializable {
 
     @TableField("group_price")
     private BigDecimal groupPrice;
-
-    @TableField("total_price")
-    private BigDecimal totalPrice;
 
     @TableField("total_amount")
     private BigDecimal totalAmount;

@@ -67,11 +67,4 @@ public interface WebhookSubscriptionService extends IService<WebhookSubscription
      * @return 操作是否成功
      */
     boolean disableSubscription(Integer subscriptionId);
-
-    /**
-     * 发送 Webhook
-     *
-     * @param webhookEvent Webhook 事件
-     */
-    void sendWebhook(com.petshop.entity.api.WebhookEvent webhookEvent);
 }

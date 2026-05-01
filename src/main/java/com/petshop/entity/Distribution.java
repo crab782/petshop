@@ -26,14 +26,8 @@ public class Distribution implements Serializable {
     @TableField("parent_distributor_id")
     private Integer parentDistributorId;
 
-    @TableField("parent_id")
-    private Integer parentId;
-
     @TableField("distributor_level")
     private Integer distributorLevel;
-
-    @TableField("level")
-    private Integer level;
 
     @TableField("distributor_code")
     private String distributorCode;
@@ -64,9 +58,6 @@ public class Distribution implements Serializable {
 
     @TableField("pending_commission")
     private BigDecimal pendingCommission;
-
-    @TableField("available_commission")
-    private BigDecimal availableCommission;
 
     @TableField("total_referrals")
     private Integer totalReferrals;

@@ -54,12 +54,6 @@ public class OaTaskLog {
     private String action;
 
     /**
-     * 日志类型
-     */
-    @Schema(description = "日志类型")
-    private String logType;
-
-    /**
      * 操作内容
      */
     @Schema(description = "操作内容")

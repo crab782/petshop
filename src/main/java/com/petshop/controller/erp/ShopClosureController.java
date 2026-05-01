@@ -212,9 +212,9 @@ public class ShopClosureController {
      */
     @GetMapping("/export")
     @Operation(summary = "导出关闭记录", description = "导出店铺关闭记录为 Excel")
-    public ApiResponse<byte[]> exportClosureRecords(
-            @Parameter(description = "导出格式") @RequestParam(defaultValue = "xlsx") String format,
-            @Parameter(description = "状态筛选") @RequestParam(required = false) String status) {
-        return shopClosureService.exportClosureRecords(format, status);
+    public ApiResponse<List<Map<String, Object>>> exportClosureRecords(
+            @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        return shopClosureService.exportClosureRecords(startDate, endDate);
     }
 }

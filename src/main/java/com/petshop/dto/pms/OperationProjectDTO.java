@@ -43,9 +43,4 @@ public class OperationProjectDTO {
     private String currentPhase;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
-
-    private Long totalCount;
-    private Long ongoingCount;
-    private Long completedCount;
-    private Long planningCount;
 }

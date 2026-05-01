@@ -105,13 +105,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         channel.setChannelName(channelDTO.getChannelName());
         channel.setChannelType(channelDTO.getChannelType());
         channel.setDescription(channelDTO.getDescription());
-        if (channelDTO.getStartDate() != null) {
-            channel.setStartDate(channelDTO.getStartDate().toLocalDate());
-        }
-        if (channelDTO.getEndDate() != null) {
-            channel.setEndDate(channelDTO.getEndDate().toLocalDate());
-        }
+        channel.setBudget(channelDTO.getBudget());
+        channel.setActualCost(channelDTO.getActualCost());
+        channel.setStartDate(channelDTO.getStartDate());
+        channel.setEndDate(channelDTO.getEndDate());
         channel.setStatus(channelDTO.getStatus() != null ? channelDTO.getStatus() : "active");
+        channel.setConversionRate(channelDTO.getConversionRate());
         channel.setTotalClicks(channelDTO.getTotalClicks());
         channel.setTotalConversions(channelDTO.getTotalConversions());
         channel.setCreatedAt(LocalDateTime.now());
@@ -130,13 +129,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         channel.setChannelName(channelDTO.getChannelName());
         channel.setChannelType(channelDTO.getChannelType());
         channel.setDescription(channelDTO.getDescription());
-        if (channelDTO.getStartDate() != null) {
-            channel.setStartDate(channelDTO.getStartDate().toLocalDate());
-        }
-        if (channelDTO.getEndDate() != null) {
-            channel.setEndDate(channelDTO.getEndDate().toLocalDate());
-        }
+        channel.setBudget(channelDTO.getBudget());
+        channel.setActualCost(channelDTO.getActualCost());
+        channel.setStartDate(channelDTO.getStartDate());
+        channel.setEndDate(channelDTO.getEndDate());
         channel.setStatus(channelDTO.getStatus());
+        channel.setConversionRate(channelDTO.getConversionRate());
         channel.setTotalClicks(channelDTO.getTotalClicks());
         channel.setTotalConversions(channelDTO.getTotalConversions());
         channel.setUpdatedAt(LocalDateTime.now());
@@ -193,17 +191,20 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         stats.setChannelId(channel.getId());
         stats.setChannelName(channel.getChannelName());
         stats.setChannelType(channel.getChannelType());
+        stats.setBudget(channel.getBudget());
+        stats.setActualCost(channel.getActualCost());
         stats.setTotalClicks(channel.getTotalClicks() != null ? channel.getTotalClicks() : 0);
         stats.setTotalConversions(channel.getTotalConversions() != null ? channel.getTotalConversions() : 0);
+        stats.setConversionRate(channel.getConversionRate());
 
-        if (stats.getTotalClicks() > 0 && channel.getTotalCommission() != null) {
-            stats.setCostPerClick(channel.getTotalCommission().divide(
+        if (stats.getTotalClicks() > 0 && channel.getActualCost() != null) {
+            stats.setCostPerClick(channel.getActualCost().divide(
                 new BigDecimal(stats.getTotalClicks()), 2, BigDecimal.ROUND_HALF_UP
             ));
         }
 
-        if (stats.getTotalConversions() > 0 && channel.getTotalCommission() != null) {
-            stats.setCostPerConversion(channel.getTotalCommission().divide(
+        if (stats.getTotalConversions() > 0 && channel.getActualCost() != null) {
+            stats.setCostPerConversion(channel.getActualCost().divide(
                 new BigDecimal(stats.getTotalConversions()), 2, BigDecimal.ROUND_HALF_UP
             ));
         }
@@ -222,14 +223,13 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         );
 
         List<MarketingChannel> channels = marketingChannelMapper.selectList(null);
-        
-        BigDecimal totalRevenue = channels.stream()
-                .map(MarketingChannel::getTotalRevenue)
+        BigDecimal totalBudget = channels.stream()
+                .map(MarketingChannel::getBudget)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        BigDecimal totalCommission = channels.stream()
-                .map(MarketingChannel::getTotalCommission)
+        BigDecimal totalActualCost = channels.stream()
+                .map(MarketingChannel::getActualCost)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -243,7 +243,8 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
 
         overview.setTotalChannels((int) totalCount);
         overview.setActiveChannels((int) activeCount);
-        overview.setTotalRevenue(totalRevenue);
+        overview.setTotalBudget(totalBudget);
+        overview.setTotalActualCost(totalActualCost);
         overview.setTotalClicks(totalClicks);
         overview.setTotalConversions(totalConversions);
 
@@ -268,6 +269,8 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
                     stats.setChannelId(channel.getId());
                     stats.setChannelName(channel.getChannelName());
                     stats.setChannelType(channel.getChannelType());
+                    stats.setBudget(channel.getBudget());
+                    stats.setActualCost(channel.getActualCost());
                     stats.setTotalClicks(channel.getTotalClicks() != null ? channel.getTotalClicks() : 0);
                     stats.setTotalConversions(channel.getTotalConversions() != null ? channel.getTotalConversions() : 0);
                     return stats;
@@ -286,16 +289,21 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         analysis.put("channel", convertToDTO(channel));
         analysis.put("totalClicks", channel.getTotalClicks());
         analysis.put("totalConversions", channel.getTotalConversions());
-        analysis.put("totalRevenue", channel.getTotalRevenue());
-        analysis.put("totalCommission", channel.getTotalCommission());
+        
+        if (channel.getTotalClicks() != null && channel.getTotalClicks() > 0) {
+            analysis.put("conversionRate", channel.getConversionRate());
+        }
+        
+        if (channel.getBudget() != null && channel.getActualCost() != null) {
+            analysis.put("costEfficiency", channel.getActualCost().divide(
+                channel.getBudget(), 4, BigDecimal.ROUND_HALF_UP
+            ));
+        }
 
         boolean isEffective = false;
-        if (channel.getTotalRevenue() != null && channel.getTotalCommission() != null &&
-            channel.getTotalRevenue().compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal roi = channel.getTotalRevenue().subtract(channel.getTotalCommission())
-                    .divide(channel.getTotalCommission(), 4, BigDecimal.ROUND_HALF_UP);
-            analysis.put("roi", roi);
-            isEffective = roi.compareTo(BigDecimal.ONE) > 0;
+        if (channel.getConversionRate() != null && 
+            channel.getConversionRate().compareTo(new BigDecimal("0.05")) >= 0) {
+            isEffective = true;
         }
         analysis.put("isEffective", isEffective);
         
@@ -308,13 +316,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         dto.setChannelName(channel.getChannelName());
         dto.setChannelType(channel.getChannelType());
         dto.setDescription(channel.getDescription());
-        if (channel.getStartDate() != null) {
-            dto.setStartDate(channel.getStartDate().atStartOfDay());
-        }
-        if (channel.getEndDate() != null) {
-            dto.setEndDate(channel.getEndDate().atStartOfDay());
-        }
+        dto.setBudget(channel.getBudget());
+        dto.setActualCost(channel.getActualCost());
+        dto.setStartDate(channel.getStartDate());
+        dto.setEndDate(channel.getEndDate());
         dto.setStatus(channel.getStatus());
+        dto.setConversionRate(channel.getConversionRate());
         dto.setTotalClicks(channel.getTotalClicks());
         dto.setTotalConversions(channel.getTotalConversions());
         dto.setCreatedAt(channel.getCreatedAt());

@@ -49,7 +49,7 @@ public class TicketController {
         String userName = getCurrentUserName();
 
         Long ticketId = ticketService.createTicket(request, merchantId, userId, userName);
-        return ResponseEntity.ok(ApiResponse.success("创建工单成功", ticketId));
+        return ResponseEntity.ok(ApiResponse.success(ticketId, "创建工单成功"));
     }
 
     @Operation(summary = "分配工单")

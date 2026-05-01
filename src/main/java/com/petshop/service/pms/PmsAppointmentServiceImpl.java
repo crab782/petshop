@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -42,16 +41,6 @@ public class PmsAppointmentServiceImpl implements PmsAppointmentService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HHmm");
-
-    @Override
-    public PmsAppointment getById(Integer id) {
-        return appointmentMapper.selectById(id);
-    }
-
-    @Override
-    public void updateById(PmsAppointment appointment) {
-        appointmentMapper.updateById(appointment);
-    }
 
     @Override
     public List<PmsAppointment> getAppointmentList(Integer merchantId, AppointmentListQuery query) {
@@ -310,29 +299,5 @@ public class PmsAppointmentServiceImpl implements PmsAppointmentService {
         String dateStr = LocalDate.now().format(DATE_FORMATTER);
         String timeStr = LocalTime.now().format(TIME_FORMATTER);
         return "APT" + merchantId + dateStr + timeStr + (int)(Math.random() * 1000);
-    }
-
-    @Override
-    public List<com.petshop.orderhub.entity.OrderUnified> getOrdersAutoReleaseFunds(LocalDateTime threshold) {
-        LambdaQueryWrapper<PmsAppointment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsAppointment::getStatus, "completed")
-               .eq(PmsAppointment::getEscrowStatus, "IN_ESCROW")
-               .le(PmsAppointment::getCompletedAt, threshold);
-        
-        List<PmsAppointment> appointments = appointmentMapper.selectList(wrapper);
-        return appointments.stream().map(this::convertToOrderUnified).collect(Collectors.toList());
-    }
-
-    private com.petshop.orderhub.entity.OrderUnified convertToOrderUnified(PmsAppointment appointment) {
-        com.petshop.orderhub.entity.OrderUnified unified = new com.petshop.orderhub.entity.OrderUnified();
-        unified.setId(appointment.getId());
-        unified.setOrderNo("AP" + appointment.getId());
-        unified.setOrderType("APPOINTMENT");
-        unified.setUserId(appointment.getUserId());
-        unified.setMerchantId(appointment.getMerchantId());
-        unified.setTotalAmount(appointment.getTotalAmount());
-        unified.setStatus(appointment.getStatus());
-        unified.setEscrowStatus(appointment.getEscrowStatus());
-        return unified;
     }
 }

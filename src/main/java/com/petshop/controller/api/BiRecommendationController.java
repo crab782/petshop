@@ -85,7 +85,7 @@ public class BiRecommendationController {
             @Parameter(description = "建议 ID", required = true) @RequestParam Long recommendationId,
             @Parameter(description = "反馈内容", required = true) @RequestParam String feedback) {
         biRecommendationService.submitFeedback(recommendationId, feedback);
-        return ApiResponse.success("反馈提交成功", null);
+        return ApiResponse.success(null, "反馈提交成功");
     }
 
     @Operation(summary = "采纳建议", description = "标记建议为已采纳")
@@ -95,7 +95,7 @@ public class BiRecommendationController {
             @Parameter(description = "建议 ID", required = true) @PathVariable Long id,
             @Parameter(description = "采纳人", required = true) @RequestParam String adoptedBy) {
         biRecommendationService.adoptRecommendation(id, adoptedBy);
-        return ApiResponse.success("建议已采纳", null);
+        return ApiResponse.success(null, "建议已采纳");
     }
 
     @Operation(summary = "生成建议", description = "手动触发 BI 建议生成")
@@ -103,6 +103,6 @@ public class BiRecommendationController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> generateRecommendations() {
         biRecommendationService.generateRecommendations();
-        return ApiResponse.success("建议生成成功", null);
+        return ApiResponse.success(null, "建议生成成功");
     }
 }

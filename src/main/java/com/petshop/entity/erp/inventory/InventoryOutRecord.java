@@ -34,24 +34,6 @@ public class InventoryOutRecord implements Serializable {
     private String outNumber;
 
     /**
-     * 出库编号（简写）
-     */
-    @TableField("out_no")
-    private String outNo;
-
-    /**
-     * 商品 ID
-     */
-    @TableField("product_id")
-    private Integer productId;
-
-    /**
-     * 出库日期
-     */
-    @TableField("out_date")
-    private LocalDateTime outDate;
-
-    /**
      * 商家 ID
      */
     @TableField("merchant_id")

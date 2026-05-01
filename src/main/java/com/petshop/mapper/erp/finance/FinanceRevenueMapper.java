@@ -1,9 +1,0 @@
-package com.petshop.mapper.erp.finance;
-
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.erp.finance.FinanceRevenue;
-import org.apache.ibatis.annotations.Mapper;
-
-@Mapper
-public interface FinanceRevenueMapper extends BaseMapper<FinanceRevenue> {
-}

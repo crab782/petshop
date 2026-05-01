@@ -107,7 +107,7 @@ public class HisExaminationServiceImpl implements HisExaminationService {
         application.setPetType(pet.getType());
         application.setPetAge(pet.getAge());
         application.setPetGender(pet.getGender());
-        application.setPetWeight(pet.getWeight() != null ? BigDecimal.valueOf(pet.getWeight()) : null);
+        application.setPetWeight(pet.getWeight());
         application.setDoctorId(doctorId);
         application.setDoctorName(doctorName);
         application.setDepartmentId(departmentId);

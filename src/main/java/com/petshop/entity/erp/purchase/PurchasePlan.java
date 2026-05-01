@@ -244,42 +244,6 @@ public class PurchasePlan implements Serializable {
     private String approveOpinion;
 
     /**
-     * 计划编号
-     */
-    @TableField("plan_no")
-    private String planNo;
-
-    /**
-     * 拒绝原因
-     */
-    @TableField("reject_reason")
-    private String rejectReason;
-
-    /**
-     * 拒绝时间
-     */
-    @TableField("reject_time")
-    private LocalDateTime rejectTime;
-
-    /**
-     * 执行时间
-     */
-    @TableField("execute_time")
-    private LocalDateTime executeTime;
-
-    /**
-     * 取消原因
-     */
-    @TableField("cancel_reason")
-    private String cancelReason;
-
-    /**
-     * 取消时间
-     */
-    @TableField("cancelled_time")
-    private LocalDateTime cancelledTime;
-
-    /**
      * 备注
      */
     @TableField("remark")

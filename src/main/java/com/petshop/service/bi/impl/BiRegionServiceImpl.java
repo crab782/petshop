@@ -1,10 +1,8 @@
 package com.petshop.service.bi.impl;
 
-import com.petshop.dto.bi.RegionAnomalyDTO;
-import com.petshop.dto.bi.RegionDrillDownDTO;
-import com.petshop.dto.bi.RegionHeatmapDTO;
-import com.petshop.dto.bi.RegionStatsDTO;
+import cn.hutool.core.date.DateUtil;
 import com.petshop.entity.ProductOrder;
+import com.petshop.entity.bi.BiDataWarehouse;
 import com.petshop.mapper.ProductOrderMapper;
 import com.petshop.mapper.bi.BiDataWarehouseMapper;
 import com.petshop.service.bi.BiRegionService;
@@ -15,12 +13,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -40,48 +36,87 @@ public class BiRegionServiceImpl implements BiRegionService {
     private static final long CACHE_TTL_MINUTES = 10;
 
     @Override
-    public List<RegionStatsDTO> getRegionStats(String startDate, String endDate, String regionLevel) {
-        String cacheKey = CACHE_KEY_REGION_STATS + startDate + ":" + endDate + ":" + regionLevel;
-        @SuppressWarnings("unchecked")
-        List<RegionStatsDTO> cached = (List<RegionStatsDTO>) redisTemplate.opsForValue().get(cacheKey);
+    public List<Map<String, Object>> getRegionStats(String regionLevel, String metricType) {
+        String cacheKey = CACHE_KEY_REGION_STATS + regionLevel + ":" + metricType;
+        List<Map<String, Object>> cached = (List<Map<String, Object>>) redisTemplate.opsForValue().get(cacheKey);
         if (cached != null) {
             return cached;
         }
 
-        List<RegionStatsDTO> stats = calculateRegionStats(startDate, endDate, regionLevel);
+        List<Map<String, Object>> stats = calculateRegionStats(regionLevel, metricType);
         redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
         return stats;
     }
 
     @Override
-    public List<RegionAnomalyDTO> getRegionAnomalies(String startDate, String endDate, String regionCode, Boolean isHandled) {
-        String cacheKey = CACHE_KEY_REGION_ANOMALIES + ":" + startDate + ":" + endDate + ":" + regionCode + ":" + isHandled;
-        @SuppressWarnings("unchecked")
-        List<RegionAnomalyDTO> cached = (List<RegionAnomalyDTO>) redisTemplate.opsForValue().get(cacheKey);
+    public List<Map<String, Object>> getRegionAnomalies(String startDate, String endDate) {
+        String cacheKey = CACHE_KEY_REGION_ANOMALIES + ":" + startDate + ":" + endDate;
+        List<Map<String, Object>> cached = (List<Map<String, Object>>) redisTemplate.opsForValue().get(cacheKey);
         if (cached != null) {
             return cached;
         }
 
-        List<RegionAnomalyDTO> anomalies = queryRegionAnomalies(startDate, endDate, regionCode, isHandled);
+        List<Map<String, Object>> anomalies = detectRegionAnomalies(startDate, endDate);
         redisTemplate.opsForValue().set(cacheKey, anomalies, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
         return anomalies;
     }
 
     @Override
-    public Map<String, Object> getRegionDrillDown(RegionDrillDownDTO drillDownDTO) {
+    public Map<String, Object> detectAnomalies() {
+        Map<String, Object> result = new HashMap<>();
+        List<Map<String, Object>> anomalies = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+        LocalDate lastWeek = today.minusWeeks(1);
+
+        List<Map<String, Object>> regionStats = getRegionStats("province", "sales");
+
+        for (Map<String, Object> region : regionStats) {
+            String regionCode = (String) region.get("regionCode");
+            BigDecimal currentSales = (BigDecimal) region.get("currentSales");
+            BigDecimal previousSales = (BigDecimal) region.get("previousSales");
+
+            if (previousSales != null && previousSales.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal growthRate = currentSales.subtract(previousSales)
+                    .divide(previousSales, 4, BigDecimal.ROUND_HALF_UP)
+                    .multiply(BigDecimal.valueOf(100));
+
+                if (growthRate.compareTo(BigDecimal.valueOf(300)) > 0) {
+                    Map<String, Object> anomaly = new HashMap<>();
+                    anomaly.put("regionCode", regionCode);
+                    anomaly.put("regionName", region.get("regionName"));
+                    anomaly.put("currentSales", currentSales);
+                    anomaly.put("previousSales", previousSales);
+                    anomaly.put("growthRate", growthRate);
+                    anomaly.put("anomalyType", "SALES_SURGE");
+                    anomaly.put("detectedAt", LocalDateTime.now());
+                    anomalies.add(anomaly);
+                }
+            }
+        }
+
+        result.put("anomalies", anomalies);
+        result.put("totalCount", anomalies.size());
+        result.put("detectedAt", LocalDateTime.now());
+
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> drillDown(String regionCode, String metricType) {
         Map<String, Object> result = new HashMap<>();
 
         Map<String, Object> drillDownData = new HashMap<>();
-        drillDownData.put("regionCode", drillDownDTO.getRegionCode());
-        drillDownData.put("metricType", drillDownDTO.getMetricType());
+        drillDownData.put("regionCode", regionCode);
+        drillDownData.put("metricType", metricType);
 
-        LocalDateTime startDateTime = LocalDate.parse(drillDownDTO.getStartDate(), DATE_FORMATTER).atStartOfDay();
-        LocalDateTime endDateTime = LocalDate.parse(drillDownDTO.getEndDate(), DATE_FORMATTER).atTime(LocalTime.MAX);
+        LocalDateTime startOfMonth = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime now = LocalDateTime.now();
 
         List<ProductOrder> orders = productOrderMapper.selectList(
             new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProductOrder>()
-                .ge(ProductOrder::getCreatedAt, startDateTime)
-                .le(ProductOrder::getCreatedAt, endDateTime)
+                .ge(ProductOrder::getCreatedAt, startOfMonth)
+                .le(ProductOrder::getCreatedAt, now)
                 .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
         );
 
@@ -93,86 +128,12 @@ public class BiRegionServiceImpl implements BiRegionService {
         drillDownData.put("totalSales", totalSales);
         drillDownData.put("orderCount", orders.size());
         drillDownData.put("avgOrderValue", orders.isEmpty() ? BigDecimal.ZERO :
-            totalSales.divide(BigDecimal.valueOf(orders.size()), 2, RoundingMode.HALF_UP));
+            totalSales.divide(BigDecimal.valueOf(orders.size()), 2, BigDecimal.ROUND_HALF_UP));
 
         result.put("drillDownData", drillDownData);
         result.put("timestamp", LocalDateTime.now());
 
         return result;
-    }
-
-    @Override
-    public List<RegionHeatmapDTO> getHeatmapData(String date, String metricType, String regionLevel) {
-        List<RegionHeatmapDTO> result = new ArrayList<>();
-
-        LocalDate queryDate = LocalDate.parse(date, DATE_FORMATTER);
-        LocalDateTime startDateTime = queryDate.atStartOfDay();
-        LocalDateTime endDateTime = queryDate.atTime(LocalTime.MAX);
-
-        List<ProductOrder> orders = productOrderMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProductOrder>()
-                .ge(ProductOrder::getCreatedAt, startDateTime)
-                .le(ProductOrder::getCreatedAt, endDateTime)
-                .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
-        );
-
-        RegionHeatmapDTO heatmapDTO = new RegionHeatmapDTO();
-        heatmapDTO.setRegionCode("DEFAULT");
-        heatmapDTO.setRegionName("默认地区");
-        heatmapDTO.setLongitude(BigDecimal.valueOf(116.4074));
-        heatmapDTO.setLatitude(BigDecimal.valueOf(39.9042));
-        heatmapDTO.setOrderCount(orders.size());
-
-        BigDecimal totalGmv = orders.stream()
-            .map(ProductOrder::getTotalPrice)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        heatmapDTO.setGmv(totalGmv);
-
-        if ("gmv".equals(metricType)) {
-            heatmapDTO.setHeatValue(totalGmv);
-        } else if ("order".equals(metricType)) {
-            heatmapDTO.setHeatValue(BigDecimal.valueOf(orders.size()));
-        } else {
-            heatmapDTO.setHeatValue(BigDecimal.valueOf(orders.size()));
-        }
-
-        heatmapDTO.setHeatLevel(calculateHeatLevel(heatmapDTO.getHeatValue()));
-        result.add(heatmapDTO);
-
-        return result;
-    }
-
-    @Override
-    public void detectRegionAnomalies(String date) {
-        log.info("开始检测区域异常，日期: {}", date);
-        try {
-            LocalDate queryDate = LocalDate.parse(date, DATE_FORMATTER);
-            LocalDateTime startDateTime = queryDate.atStartOfDay();
-            LocalDateTime endDateTime = queryDate.atTime(LocalTime.MAX);
-
-            List<ProductOrder> orders = productOrderMapper.selectList(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProductOrder>()
-                    .ge(ProductOrder::getCreatedAt, startDateTime)
-                    .le(ProductOrder::getCreatedAt, endDateTime)
-                    .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
-            );
-
-            log.info("检测完成，订单数: {}", orders.size());
-        } catch (Exception e) {
-            log.error("检测区域异常失败", e);
-        }
-    }
-
-    @Override
-    public void refreshRegionCache() {
-        log.debug("开始刷新地域缓存...");
-        try {
-            refreshRegionStats();
-            log.debug("地域缓存刷新完成");
-        } catch (Exception e) {
-            log.error("刷新地域缓存失败", e);
-        }
     }
 
     @Scheduled(fixedRate = 600000)
@@ -187,54 +148,70 @@ public class BiRegionServiceImpl implements BiRegionService {
     }
 
     private void refreshRegionStats() {
-        LocalDate today = LocalDate.now();
-        LocalDate startDate = today.minusDays(7);
         List<String> regionLevels = Arrays.asList("province", "city", "district");
+        List<String> metricTypes = Arrays.asList("sales", "orders", "users");
 
         for (String level : regionLevels) {
-            String cacheKey = CACHE_KEY_REGION_STATS + startDate.toString() + ":" + today.toString() + ":" + level;
-            List<RegionStatsDTO> stats = calculateRegionStats(startDate.toString(), today.toString(), level);
-            redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+            for (String metric : metricTypes) {
+                String cacheKey = CACHE_KEY_REGION_STATS + level + ":" + metric;
+                List<Map<String, Object>> stats = calculateRegionStats(level, metric);
+                redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+            }
         }
         log.debug("刷新地域统计数据完成");
     }
 
-    private List<RegionStatsDTO> calculateRegionStats(String startDate, String endDate, String regionLevel) {
-        List<RegionStatsDTO> result = new ArrayList<>();
+    private List<Map<String, Object>> calculateRegionStats(String regionLevel, String metricType) {
+        List<Map<String, Object>> result = new ArrayList<>();
 
-        LocalDateTime startDateTime = LocalDate.parse(startDate, DATE_FORMATTER).atStartOfDay();
-        LocalDateTime endDateTime = LocalDate.parse(endDate, DATE_FORMATTER).atTime(LocalTime.MAX);
+        Map<String, Map<String, Object>> regionMap = new HashMap<>();
+
+        LocalDateTime startOfMonth = LocalDate.now().withDayOfMonth(1).atStartOfDay();
+        LocalDateTime now = LocalDateTime.now();
 
         List<ProductOrder> orders = productOrderMapper.selectList(
             new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProductOrder>()
-                .ge(ProductOrder::getCreatedAt, startDateTime)
-                .le(ProductOrder::getCreatedAt, endDateTime)
-                .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
+                .ge(ProductOrder::getCreatedAt, startOfMonth)
+                .le(ProductOrder::getCreatedAt, now)
         );
 
-        RegionStatsDTO statsDTO = new RegionStatsDTO();
-        statsDTO.setRegionCode("DEFAULT");
-        statsDTO.setRegionName("默认地区");
-        statsDTO.setOrderCount(orders.size());
+        for (ProductOrder order : orders) {
+            String regionCode = "DEFAULT";
+            String regionName = "默认地区";
 
-        BigDecimal totalGmv = orders.stream()
-            .map(ProductOrder::getTotalPrice)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        statsDTO.setGmv(totalGmv);
+            regionMap.computeIfAbsent(regionCode, k -> {
+                Map<String, Object> regionData = new HashMap<>();
+                regionData.put("regionCode", regionCode);
+                regionData.put("regionName", regionName);
+                regionData.put("sales", BigDecimal.ZERO);
+                regionData.put("orderCount", 0L);
+                return regionData;
+            });
 
-        if (!orders.isEmpty()) {
-            statsDTO.setAverageOrderValue(totalGmv.divide(BigDecimal.valueOf(orders.size()), 2, RoundingMode.HALF_UP));
-        } else {
-            statsDTO.setAverageOrderValue(BigDecimal.ZERO);
+            Map<String, Object> regionData = regionMap.get(regionCode);
+            if ("sales".equals(metricType) || "all".equals(metricType)) {
+                BigDecimal currentSales = (BigDecimal) regionData.get("sales");
+                regionData.put("sales", currentSales.add(order.getTotalPrice()));
+            }
+            if ("orders".equals(metricType) || "all".equals(metricType)) {
+                Long currentCount = (Long) regionData.get("orderCount");
+                regionData.put("orderCount", currentCount + 1);
+            }
         }
 
-        result.add(statsDTO);
+        result.addAll(regionMap.values());
+
+        result.sort((a, b) -> {
+            BigDecimal salesA = (BigDecimal) a.get("sales");
+            BigDecimal salesB = (BigDecimal) b.get("sales");
+            return salesB.compareTo(salesA);
+        });
+
         return result;
     }
 
-    private List<RegionAnomalyDTO> queryRegionAnomalies(String startDate, String endDate, String regionCode, Boolean isHandled) {
-        List<RegionAnomalyDTO> anomalies = new ArrayList<>();
+    private List<Map<String, Object>> detectRegionAnomalies(String startDate, String endDate) {
+        List<Map<String, Object>> anomalies = new ArrayList<>();
 
         try {
             LocalDate start = LocalDate.parse(startDate, DATE_FORMATTER);
@@ -242,7 +219,7 @@ public class BiRegionServiceImpl implements BiRegionService {
 
             LocalDateTime currentPeriodStart = start.atStartOfDay();
             LocalDateTime currentPeriodEnd = end.atTime(LocalTime.MAX);
-            LocalDate previousPeriodStart = start.minusDays(ChronoUnit.DAYS.between(start, end) + 1);
+            LocalDate previousPeriodStart = start.minusDays(DateUtil.between(start, end) + 1);
             LocalDate previousPeriodEnd = start.minusDays(1);
             LocalDateTime previousPeriodStartDateTime = previousPeriodStart.atStartOfDay();
             LocalDateTime previousPeriodEndDateTime = previousPeriodEnd.atTime(LocalTime.MAX);
@@ -261,55 +238,49 @@ public class BiRegionServiceImpl implements BiRegionService {
                     .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
             );
 
-            BigDecimal currentSales = currentOrders.stream()
-                .map(ProductOrder::getTotalPrice)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            Map<String, BigDecimal> currentRegionSales = currentOrders.stream()
+                .collect(Collectors.groupingBy(
+                    o -> "DEFAULT",
+                    Collectors.mapping(ProductOrder::getTotalPrice,
+                        Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
+                ));
 
-            BigDecimal previousSales = previousOrders.stream()
-                .map(ProductOrder::getTotalPrice)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            Map<String, BigDecimal> previousRegionSales = previousOrders.stream()
+                .collect(Collectors.groupingBy(
+                    o -> "DEFAULT",
+                    Collectors.mapping(ProductOrder::getTotalPrice,
+                        Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
+                ));
 
-            if (previousSales.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal growthRate = currentSales.subtract(previousSales)
-                    .divide(previousSales, 4, RoundingMode.HALF_UP)
-                    .multiply(BigDecimal.valueOf(100));
+            for (Map.Entry<String, BigDecimal> entry : currentRegionSales.entrySet()) {
+                String regionCode = entry.getKey();
+                BigDecimal currentSales = entry.getValue();
+                BigDecimal previousSales = previousRegionSales.getOrDefault(regionCode, BigDecimal.ZERO);
 
-                if (growthRate.compareTo(BigDecimal.valueOf(300)) > 0) {
-                    RegionAnomalyDTO anomaly = new RegionAnomalyDTO();
-                    anomaly.setRegionCode("DEFAULT");
-                    anomaly.setRegionName("默认地区");
-                    anomaly.setAnomalyType("SALES_SURGE");
-                    anomaly.setMetricName("sales");
-                    anomaly.setAnomalyValue(currentSales);
-                    anomaly.setNormalRange("0-" + previousSales.multiply(BigDecimal.valueOf(2)));
-                    anomaly.setDeviationRate(growthRate);
-                    anomaly.setAnomalyLevel("HIGH");
-                    anomaly.setDescription("销售额异常增长: " + growthRate + "%");
-                    anomaly.setDetectTime(LocalDateTime.now());
-                    anomaly.setIsHandled(false);
-                    anomalies.add(anomaly);
+                if (previousSales.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal growthRate = currentSales.subtract(previousSales)
+                        .divide(previousSales, 4, BigDecimal.ROUND_HALF_UP)
+                        .multiply(BigDecimal.valueOf(100));
+
+                    if (growthRate.compareTo(BigDecimal.valueOf(300)) > 0) {
+                        Map<String, Object> anomaly = new HashMap<>();
+                        anomaly.put("regionCode", regionCode);
+                        anomaly.put("regionName", "默认地区");
+                        anomaly.put("currentSales", currentSales);
+                        anomaly.put("previousSales", previousSales);
+                        anomaly.put("growthRate", growthRate);
+                        anomaly.put("anomalyType", "SALES_SURGE");
+                        anomaly.put("startDate", startDate);
+                        anomaly.put("endDate", endDate);
+                        anomaly.put("detectedAt", LocalDateTime.now());
+                        anomalies.add(anomaly);
+                    }
                 }
             }
         } catch (Exception e) {
-            log.error("查询地域异常失败", e);
+            log.error("检测地域异常失败", e);
         }
 
         return anomalies;
-    }
-
-    private Integer calculateHeatLevel(BigDecimal heatValue) {
-        if (heatValue.compareTo(BigDecimal.valueOf(10000)) > 0) {
-            return 5;
-        } else if (heatValue.compareTo(BigDecimal.valueOf(5000)) > 0) {
-            return 4;
-        } else if (heatValue.compareTo(BigDecimal.valueOf(1000)) > 0) {
-            return 3;
-        } else if (heatValue.compareTo(BigDecimal.valueOf(100)) > 0) {
-            return 2;
-        } else {
-            return 1;
-        }
     }
 }

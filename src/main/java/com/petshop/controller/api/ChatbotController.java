@@ -61,7 +61,7 @@ public class ChatbotController {
         }
 
         ChatbotResponse response = chatbotService.escalateToHuman(userId, sessionId, reason);
-        return ResponseEntity.ok(ApiResponse.success("已为您转接人工客服", response));
+        return ResponseEntity.ok(ApiResponse.success(response, "已为您转接人工客服"));
     }
 
     @Operation(summary = "获取聊天历史", description = "获取用户的聊天历史记录")
@@ -82,7 +82,7 @@ public class ChatbotController {
         Integer rating = body.get("rating") != null ? Integer.valueOf(body.get("rating").toString()) : null;
 
         chatbotService.saveFeedback(logId, feedback, rating);
-        return ResponseEntity.ok(ApiResponse.success("感谢您的反馈", true));
+        return ResponseEntity.ok(ApiResponse.success(true, "感谢您的反馈"));
     }
 
     @Operation(summary = "获取意图建议", description = "根据部分输入获取可能的意图建议")

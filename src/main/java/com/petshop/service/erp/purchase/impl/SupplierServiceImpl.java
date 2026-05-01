@@ -135,7 +135,9 @@ public class SupplierServiceImpl extends ServiceImpl<SupplierMapper, Supplier> i
             supplier.setApproveOpinion(opinion);
         } else {
             supplier.setApproveStatus("rejected");
-            supplier.setApproveOpinion(opinion);
+            supplier.setRejecterId(1);
+            supplier.setRejectTime(LocalDateTime.now());
+            supplier.setRejectReason(opinion);
         }
 
         this.updateById(supplier);

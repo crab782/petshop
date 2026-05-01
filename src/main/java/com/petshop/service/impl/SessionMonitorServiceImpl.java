@@ -52,8 +52,8 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
         session.setEndTime(endTime);
         session.setStatus("ended");
         
-        Long durationLong = ChronoUnit.SECONDS.between(session.getStartTime(), endTime);
-        session.setDuration(durationLong.intValue());
+        Long duration = ChronoUnit.SECONDS.between(session.getStartTime(), endTime);
+        session.setDuration(duration);
         session.setUpdatedAt(LocalDateTime.now());
         
         userSessionMapper.updateById(session);
@@ -71,7 +71,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
         }
         
         if (session.getDuration() != null) {
-            return session.getDuration().longValue();
+            return session.getDuration();
         }
         
         if ("active".equals(session.getStatus()) && session.getStartTime() != null) {

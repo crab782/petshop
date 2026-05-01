@@ -53,9 +53,6 @@ public class RiskModel {
     @Schema(description = "模型状态：training-训练中，active-激活，inactive-未激活，deprecated-已废弃")
     private String modelStatus;
 
-    @Schema(description = "启用状态")
-    private Boolean enabled;
-
     @Schema(description = "训练开始时间")
     private LocalDateTime trainingStartTime;
 

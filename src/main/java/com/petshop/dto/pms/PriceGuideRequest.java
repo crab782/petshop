@@ -23,13 +23,6 @@ import java.time.LocalDateTime;
 public class PriceGuideRequest {
     private Integer id;
     
-    @NotNull(message = "服务 ID 不能为空")
-    private Long serviceId;
-    
-    @NotNull(message = "价格不能为空")
-    @DecimalMin(value = "0.00", message = "价格不能为负数")
-    private BigDecimal price;
-    
     @NotNull(message = "分类 ID 不能为空")
     private Integer categoryId;
     

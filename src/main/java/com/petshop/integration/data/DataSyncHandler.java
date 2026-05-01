@@ -156,25 +156,4 @@ public class DataSyncHandler {
         
         return status;
     }
-    
-    public boolean isAdapterAvailable(String adapterType) {
-        if (adapterType == null || adapterType.isEmpty()) {
-            return false;
-        }
-        
-        try {
-            DataRequest request = DataRequest.builder()
-                    .requestId(java.util.UUID.randomUUID().toString())
-                    .adapterType(adapterType)
-                    .operation("PING")
-                    .timestamp(LocalDateTime.now())
-                    .build();
-            
-            DataResult<?> result = dataService.query(adapterType, request);
-            return result.isSuccess();
-        } catch (Exception e) {
-            log.warn("Adapter {} is not available: {}", adapterType, e.getMessage());
-            return false;
-        }
-    }
 }

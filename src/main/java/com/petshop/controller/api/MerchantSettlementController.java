@@ -43,7 +43,7 @@ public class MerchantSettlementController {
                 request.getMerchantId(), 
                 request.getPeriod()
         );
-        return ResponseEntity.ok(ApiResponse.success("结算单生成成功", settlement));
+        return ResponseEntity.ok(ApiResponse.success(settlement, "结算单生成成功"));
     }
 
     @Operation(summary = "确认结算单")
@@ -55,7 +55,7 @@ public class MerchantSettlementController {
             request.setConfirmBy(getCurrentUserId());
         }
         MerchantSettlement settlement = merchantSettlementService.confirmSettlement(id, request);
-        return ResponseEntity.ok(ApiResponse.success("结算单确认成功", settlement));
+        return ResponseEntity.ok(ApiResponse.success(settlement, "结算单确认成功"));
     }
 
     @Operation(summary = "提出异议")
@@ -68,7 +68,7 @@ public class MerchantSettlementController {
             return ResponseEntity.ok(ApiResponse.error(400, "异议原因不能为空"));
         }
         MerchantSettlement settlement = merchantSettlementService.raiseObjection(id, reason);
-        return ResponseEntity.ok(ApiResponse.success("异议提交成功", settlement));
+        return ResponseEntity.ok(ApiResponse.success(settlement, "异议提交成功"));
     }
 
     @Operation(summary = "获取结算单详情")
@@ -113,7 +113,7 @@ public class MerchantSettlementController {
         }
 
         merchantSettlementService.handleObjection(id, status, result);
-        return ResponseEntity.ok(ApiResponse.success("异议处理成功", true));
+        return ResponseEntity.ok(ApiResponse.success(true, "异议处理成功"));
     }
 
     @Operation(summary = "获取结算统计")

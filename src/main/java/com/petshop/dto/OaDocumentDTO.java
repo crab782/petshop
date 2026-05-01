@@ -20,5 +20,4 @@ public class OaDocumentDTO {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private List<Long> readerIds;
-    private List<OaDocumentReadDTO> readers;
 }

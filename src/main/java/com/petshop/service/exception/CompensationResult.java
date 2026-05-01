@@ -54,26 +54,6 @@ public class CompensationResult {
      */
     private String compensationRemark;
     
-    public String getCompensationRemark() {
-        return compensationRemark;
-    }
-    
-    public void setSuccess(Boolean success) {
-        this.success = success;
-    }
-    
-    public void setMessage(String message) {
-        this.message = message;
-    }
-    
-    public void setCompensationType(String compensationType) {
-        this.compensationType = compensationType;
-    }
-    
-    public void setCompensationAmount(BigDecimal compensationAmount) {
-        this.compensationAmount = compensationAmount;
-    }
-    
     /**
      * 创建成功结果
      */

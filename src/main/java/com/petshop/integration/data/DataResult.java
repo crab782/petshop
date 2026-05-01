@@ -52,16 +52,7 @@ public class DataResult<T> {
                 .build();
     }
     
-    public static <T> DataResult<T> success(T data, Long total) {
-        return DataResult.<T>builder()
-                .success(true)
-                .data(data)
-                .total(total)
-                .timestamp(LocalDateTime.now())
-                .build();
-    }
-    
-    public static <T> DataResult<T> successList(List<T> dataList, Long total) {
+    public static <T> DataResult<T> success(List<T> dataList, Long total) {
         return DataResult.<T>builder()
                 .success(true)
                 .dataList(dataList)

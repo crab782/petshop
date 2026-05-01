@@ -52,20 +52,6 @@ public class RiskSensitiveWord implements Serializable {
     private String level;
 
     /**
-     * 严重程度
-     */
-    @TableField("severity")
-    @Schema(description = "严重程度：1-低，2-中，3-高")
-    private Integer severity;
-
-    /**
-     * 命中次数
-     */
-    @TableField("hit_count")
-    @Schema(description = "命中次数")
-    private Integer hitCount;
-
-    /**
      * 状态
      */
     @TableField("status")

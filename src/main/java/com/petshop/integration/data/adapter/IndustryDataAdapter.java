@@ -43,7 +43,7 @@ public class IndustryDataAdapter implements DataAdapter<Map<String, Object>> {
                 case "REPORT":
                     return queryDataReport(request);
                 default:
-                    return DataResult.error("INVALID_OPERATION", "Use queryList for list operations");
+                    return queryList(request);
             }
         } catch (Exception e) {
             log.error("Query failed for IndustryDataAdapter", e);
@@ -80,7 +80,6 @@ public class IndustryDataAdapter implements DataAdapter<Map<String, Object>> {
     }
     
     @Override
-    @SuppressWarnings("unchecked")
     public DataResult<List<Map<String, Object>>> queryList(DataRequest request) {
         if (!dataConfig.getIndustry().isEnabled()) {
             return DataResult.error("ADAPTER_DISABLED", "Industry adapter is disabled");
@@ -101,22 +100,11 @@ public class IndustryDataAdapter implements DataAdapter<Map<String, Object>> {
             );
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> data = (List<Map<String, Object>>) response.getBody();
-                DataResult<List<Map<String, Object>>> result = new DataResult<>();
-                result.setSuccess(true);
-                result.setData(data);
-                result.setTotal((long) data.size());
-                result.setTimestamp(java.time.LocalDateTime.now());
-                return result;
+                List<Map<String, Object>> data = response.getBody();
+                return DataResult.success(data, (long) data.size());
             }
             
-            DataResult<List<Map<String, Object>>> emptyResult = new DataResult<>();
-            emptyResult.setSuccess(true);
-            emptyResult.setData(new ArrayList<>());
-            emptyResult.setTotal(0L);
-            emptyResult.setTimestamp(java.time.LocalDateTime.now());
-            return emptyResult;
+            return DataResult.success(new ArrayList<>(), 0L);
         } catch (Exception e) {
             log.error("Failed to query industry data list", e);
             return DataResult.error("QUERY_FAILED", e.getMessage());

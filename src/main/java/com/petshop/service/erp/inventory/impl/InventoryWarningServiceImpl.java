@@ -32,7 +32,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
             wrapper.eq(InventoryWarning::getWarningType, type);
         }
         if (status != null && !status.isEmpty()) {
-            wrapper.eq(InventoryWarning::getHandleStatus, status);
+            wrapper.eq(InventoryWarning::getStatus, status);
         }
         
         wrapper.orderByDesc(InventoryWarning::getCreatedAt);
@@ -65,10 +65,10 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
             return ApiResponse.error(404, "预警记录不存在");
         }
 
-        warning.setHandleStatus(status);
+        warning.setStatus(status);
         warning.setRemark(remark);
-        warning.setHandleTime(LocalDateTime.now());
-        warning.setHandlerId(1);
+        warning.setProcessedTime(LocalDateTime.now());
+        warning.setProcessorId(1);
 
         this.updateById(warning);
         return ApiResponse.success("预警处理成功");
@@ -84,8 +84,8 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
         for (Integer id : ids) {
             InventoryWarning warning = this.getById(id);
             if (warning != null) {
-                warning.setHandleStatus(status);
-                warning.setHandleTime(LocalDateTime.now());
+                warning.setStatus(status);
+                warning.setProcessedTime(LocalDateTime.now());
                 this.updateById(warning);
             }
         }
@@ -103,22 +103,24 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
 
         LambdaQueryWrapper<InventoryWarning> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InventoryWarning::getMerchantId, merchantId)
-                .eq(InventoryWarning::getInventoryId, itemId);
+                .eq(InventoryWarning::getItemId, itemId);
         
         List<InventoryWarning> existing = this.list(wrapper);
         
         if (existing.isEmpty()) {
             InventoryWarning warning = new InventoryWarning();
             warning.setMerchantId(merchantId);
-            warning.setInventoryId(itemId);
-            warning.setWarningThreshold(minStock);
+            warning.setItemId(itemId);
+            warning.setMinStock(minStock);
+            warning.setMaxStock(maxStock);
             warning.setWarningType("stock");
-            warning.setHandleStatus("active");
+            warning.setStatus("active");
             warning.setCreatedAt(LocalDateTime.now());
             this.save(warning);
         } else {
             for (InventoryWarning warning : existing) {
-                warning.setWarningThreshold(minStock);
+                warning.setMinStock(minStock);
+                warning.setMaxStock(maxStock);
                 this.updateById(warning);
             }
         }
@@ -139,7 +141,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
                 .collect(Collectors.groupingBy(InventoryWarning::getWarningType, Collectors.counting()));
         
         Map<String, Long> statusCount = warnings.stream()
-                .collect(Collectors.groupingBy(InventoryWarning::getHandleStatus, Collectors.counting()));
+                .collect(Collectors.groupingBy(InventoryWarning::getStatus, Collectors.counting()));
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("total", warnings.size());

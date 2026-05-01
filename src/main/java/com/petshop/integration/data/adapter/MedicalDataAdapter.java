@@ -113,7 +113,6 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
         }
     }
     
-    @SuppressWarnings("unchecked")
     private DataResult<Map<String, Object>> queryVaccines(DataRequest request) {
         if (!dataConfig.getMedical().isEnabled()) {
             return DataResult.error("ADAPTER_DISABLED", "Medical adapter is disabled");
@@ -146,23 +145,16 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 List<Map<String, Object>> vaccines = response.getBody();
-                Map<String, Object> result = new HashMap<>();
-                result.put("data", vaccines);
-                result.put("total", vaccines.size());
-                return DataResult.success(result);
+                return DataResult.success(vaccines, (long) vaccines.size());
             }
             
-            Map<String, Object> emptyResult = new HashMap<>();
-            emptyResult.put("data", new ArrayList<>());
-            emptyResult.put("total", 0);
-            return DataResult.success(emptyResult);
+            return DataResult.success(new ArrayList<>(), 0L);
         } catch (Exception e) {
             log.error("Failed to query vaccines", e);
             return DataResult.error("QUERY_FAILED", e.getMessage());
         }
     }
     
-    @SuppressWarnings("unchecked")
     private DataResult<Map<String, Object>> queryDiseases(DataRequest request) {
         if (!dataConfig.getMedical().isEnabled()) {
             return DataResult.error("ADAPTER_DISABLED", "Medical adapter is disabled");
@@ -195,23 +187,16 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 List<Map<String, Object>> diseases = response.getBody();
-                Map<String, Object> result = new HashMap<>();
-                result.put("data", diseases);
-                result.put("total", diseases.size());
-                return DataResult.success(result);
+                return DataResult.success(diseases, (long) diseases.size());
             }
             
-            Map<String, Object> emptyResult = new HashMap<>();
-            emptyResult.put("data", new ArrayList<>());
-            emptyResult.put("total", 0);
-            return DataResult.success(emptyResult);
+            return DataResult.success(new ArrayList<>(), 0L);
         } catch (Exception e) {
             log.error("Failed to query diseases", e);
             return DataResult.error("QUERY_FAILED", e.getMessage());
         }
     }
     
-    @SuppressWarnings("unchecked")
     private DataResult<Map<String, Object>> queryDrugs(DataRequest request) {
         if (!dataConfig.getMedical().isEnabled()) {
             return DataResult.error("ADAPTER_DISABLED", "Medical adapter is disabled");
@@ -244,16 +229,10 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 List<Map<String, Object>> drugs = response.getBody();
-                Map<String, Object> result = new HashMap<>();
-                result.put("data", drugs);
-                result.put("total", drugs.size());
-                return DataResult.success(result);
+                return DataResult.success(drugs, (long) drugs.size());
             }
             
-            Map<String, Object> emptyResult = new HashMap<>();
-            emptyResult.put("data", new ArrayList<>());
-            emptyResult.put("total", 0);
-            return DataResult.success(emptyResult);
+            return DataResult.success(new ArrayList<>(), 0L);
         } catch (Exception e) {
             log.error("Failed to query drugs", e);
             return DataResult.error("QUERY_FAILED", e.getMessage());

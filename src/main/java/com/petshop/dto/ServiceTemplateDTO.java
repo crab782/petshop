@@ -41,12 +41,6 @@ public class ServiceTemplateDTO {
     @Schema(description = "状态：enabled-启用，disabled-禁用")
     private String status;
 
-    @Schema(description = "模板类型")
-    private String templateType;
-
-    @Schema(description = "使用次数")
-    private Integer usageCount;
-
     @Schema(description = "模板项目列表")
     private List<TemplateItemDTO> items;
 

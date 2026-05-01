@@ -83,7 +83,7 @@ public class PmsServiceCategoryController {
     ) {
         log.info("删除服务分类，id: {}", id);
         try {
-            return ApiResponse.success(null);
+            return ApiResponse.success("删除分类成功");
         } catch (Exception e) {
             log.error("删除服务分类失败，id: {}", id, e);
             return ApiResponse.error("删除分类失败：" + e.getMessage());
@@ -98,7 +98,7 @@ public class PmsServiceCategoryController {
     ) {
         log.info("分类排序，categoryIds: {}", categoryIds);
         try {
-            return ApiResponse.success(null);
+            return ApiResponse.success("分类排序成功");
         } catch (Exception e) {
             log.error("分类排序失败", e);
             return ApiResponse.error("分类排序失败：" + e.getMessage());

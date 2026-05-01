@@ -1,7 +1,5 @@
 package com.petshop.service.pms.impl;
 
-import com.petshop.dto.pms.TechnicianScheduleByDateDTO;
-import com.petshop.dto.pms.TechnicianScheduleByTechnicianDTO;
 import com.petshop.dto.pms.TechnicianScheduleCreateRequest;
 import com.petshop.dto.pms.TechnicianScheduleDTO;
 import com.petshop.dto.pms.TechnicianScheduleStatsDTO;
@@ -16,15 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -150,6 +143,7 @@ public class PmsTechnicianScheduleServiceImpl implements PmsTechnicianScheduleSe
         return false;
     }
 
+    @Override
     public TechnicianScheduleStatsDTO getStatistics(Integer merchantId, LocalDate startDate, LocalDate endDate) {
         log.info("获取排班统计：merchantId={}, startDate={}, endDate={}", merchantId, startDate, endDate);
 

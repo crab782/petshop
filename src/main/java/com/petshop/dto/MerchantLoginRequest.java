@@ -26,12 +26,4 @@ public class MerchantLoginRequest {
     public String getLoginIdentifier() {
         return loginIdentifier;
     }
-    
-    public String getPassword() {
-        return password;
-    }
-    
-    public void setPassword(String password) {
-        this.password = password;
-    }
 }

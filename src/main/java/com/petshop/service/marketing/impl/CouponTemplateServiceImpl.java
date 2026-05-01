@@ -15,7 +15,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public List<CouponTemplate> findByType(String type) {
         return lambdaQuery()
-                .eq(CouponTemplate::getCouponType, type)
+                .eq(CouponTemplate::getType, type)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -32,8 +32,8 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     public List<CouponTemplate> findValidTemplates(LocalDateTime now) {
         return lambdaQuery()
                 .eq(CouponTemplate::getStatus, "enabled")
-                .le(CouponTemplate::getValidStartTime, now)
-                .ge(CouponTemplate::getValidEndTime, now)
+                .le(CouponTemplate::getValidStart, now)
+                .ge(CouponTemplate::getValidEnd, now)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -41,7 +41,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public List<CouponTemplate> findByApplicableScope(String scope) {
         return lambdaQuery()
-                .eq(CouponTemplate::getApplyScope, scope)
+                .eq(CouponTemplate::getApplicableScope, scope)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -64,6 +64,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
         if (template == null) {
             return false;
         }
+        template.setUsedQuantity(template.getUsedQuantity() + quantity);
         return updateById(template);
     }
     
@@ -83,7 +84,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public CouponTemplate findByCouponCode(String couponCode) {
         return lambdaQuery()
-                .eq(CouponTemplate::getTemplateCode, couponCode)
+                .eq(CouponTemplate::getName, couponCode)
                 .one();
     }
 }

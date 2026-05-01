@@ -8,8 +8,6 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 商品分类表
@@ -95,10 +93,4 @@ public class ProductCategory implements Serializable {
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
-
-    /**
-     * 子分类列表（非数据库字段）
-     */
-    @TableField(exist = false)
-    private List<ProductCategory> children = new ArrayList<>();
 }

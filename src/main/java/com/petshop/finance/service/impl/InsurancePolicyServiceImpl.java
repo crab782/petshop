@@ -1,6 +1,7 @@
 package com.petshop.finance.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.dto.InsurancePolicyDTO;
 import com.petshop.finance.dto.InsurancePolicyStatus;
 import com.petshop.finance.dto.PurchaseInsuranceRequest;
@@ -10,7 +11,6 @@ import com.petshop.finance.mapper.InsurancePolicyMapper;
 import com.petshop.finance.mapper.InsuranceProductMapper;
 import com.petshop.finance.service.InsurancePolicyService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -76,12 +76,11 @@ public class InsurancePolicyServiceImpl implements InsurancePolicyService {
 
     @Override
     public Page<InsurancePolicyDTO> findByUserId(Integer userId, Pageable pageable) {
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> page = 
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        Page<InsurancePolicy> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsurancePolicy> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InsurancePolicy::getUserId, userId)
                 .orderByDesc(InsurancePolicy::getCreatedAt);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
+        Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
 
         List<InsurancePolicyDTO> dtoList = result.getRecords().stream()
                 .map(this::convertToDTO)
@@ -92,13 +91,12 @@ public class InsurancePolicyServiceImpl implements InsurancePolicyService {
 
     @Override
     public Page<InsurancePolicyDTO> findByUserIdAndStatus(Integer userId, String status, Pageable pageable) {
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> page = 
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        Page<InsurancePolicy> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsurancePolicy> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InsurancePolicy::getUserId, userId)
                 .eq(InsurancePolicy::getStatus, status)
                 .orderByDesc(InsurancePolicy::getCreatedAt);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
+        Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
 
         List<InsurancePolicyDTO> dtoList = result.getRecords().stream()
                 .map(this::convertToDTO)
@@ -109,11 +107,10 @@ public class InsurancePolicyServiceImpl implements InsurancePolicyService {
 
     @Override
     public Page<InsurancePolicyDTO> findAll(Pageable pageable) {
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> page = 
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        Page<InsurancePolicy> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsurancePolicy> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(InsurancePolicy::getCreatedAt);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
+        Page<InsurancePolicy> result = insurancePolicyMapper.selectPage(page, wrapper);
 
         List<InsurancePolicyDTO> dtoList = result.getRecords().stream()
                 .map(this::convertToDTO)

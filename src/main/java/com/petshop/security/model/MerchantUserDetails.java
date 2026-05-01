@@ -61,13 +61,6 @@ public class MerchantUserDetails {
     }
     
     /**
-     * 获取用户 ID（兼容接口）
-     */
-    public Integer getId() {
-        return userId;
-    }
-
-    /**
      * 检查是否拥有指定权限
      */
     public boolean hasPermission(String permission) {

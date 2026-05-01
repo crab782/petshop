@@ -70,7 +70,7 @@ public class PmsImprovementSuggestionController {
     ) {
         log.info("处理优化建议，id: {}, handleType: {}, reason: {}", id, request.getHandleType(), request.getReason());
         try {
-            return ApiResponse.success(null);
+            return ApiResponse.success("处理建议成功");
         } catch (Exception e) {
             log.error("处理优化建议失败，id: {}", id, e);
             return ApiResponse.error("处理建议失败：" + e.getMessage());

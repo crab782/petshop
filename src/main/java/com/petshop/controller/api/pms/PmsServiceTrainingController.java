@@ -103,7 +103,7 @@ public class PmsServiceTrainingController {
     ) {
         log.info("删除服务培训，id: {}", id);
         try {
-            return ApiResponse.success();
+            return ApiResponse.success("删除培训成功");
         } catch (Exception e) {
             log.error("删除服务培训失败，id: {}", id, e);
             return ApiResponse.error("删除培训失败：" + e.getMessage());
@@ -118,7 +118,7 @@ public class PmsServiceTrainingController {
     ) {
         log.info("发布服务培训，id: {}", id);
         try {
-            return ApiResponse.success();
+            return ApiResponse.success("发布培训成功");
         } catch (Exception e) {
             log.error("发布服务培训失败，id: {}", id, e);
             return ApiResponse.error("发布培训失败：" + e.getMessage());
@@ -133,7 +133,7 @@ public class PmsServiceTrainingController {
     ) {
         log.info("取消服务培训，id: {}", id);
         try {
-            return ApiResponse.success();
+            return ApiResponse.success("取消培训成功");
         } catch (Exception e) {
             log.error("取消服务培训失败，id: {}", id, e);
             return ApiResponse.error("取消培训失败：" + e.getMessage());

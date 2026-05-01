@@ -3,6 +3,7 @@ package com.petshop.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.petshop.enums.ReminderType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,25 +28,19 @@ public class OaReminder {
      */
     @TableId(type = IdType.AUTO)
     @Schema(description = "主键 ID")
-    private Long id;
-
-    /**
-     * 用户 ID
-     */
-    @Schema(description = "用户 ID")
-    private Long userId;
+    private Integer id;
 
     /**
      * 提醒类型
      */
     @Schema(description = "提醒类型")
-    private String reminderType;
+    private ReminderType type;
 
     /**
      * 关联 ID（审批 ID、会议 ID、任务 ID、公文 ID 等）
      */
     @Schema(description = "关联 ID")
-    private Long relatedId;
+    private Integer relatedId;
 
     /**
      * 关联类型（APPROVAL, MEETING, TASK, DOCUMENT）
@@ -69,7 +64,7 @@ public class OaReminder {
      * 接收人 ID（商家用户 ID）
      */
     @Schema(description = "接收人 ID")
-    private Long receiverId;
+    private Integer receiverId;
 
     /**
      * 接收人姓名
@@ -81,7 +76,7 @@ public class OaReminder {
      * 发送人 ID
      */
     @Schema(description = "发送人 ID")
-    private Long senderId;
+    private Integer senderId;
 
     /**
      * 发送人姓名

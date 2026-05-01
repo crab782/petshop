@@ -30,15 +30,16 @@ public class CommissionSettlementController {
      * 分页查询佣金结算列表
      */
     @GetMapping("/list")
-    @Operation(summary = "分页查询佣金结算列表", description = "支持按商家 ID、结算状态筛选")
+    @Operation(summary = "分页查询佣金结算列表", description = "支持按商家 ID、结算周期、结算状态筛选")
     public ApiResponse<Map<String, Object>> getList(
             @Parameter(description = "商家 ID") @RequestParam(required = false) Long merchantId,
-            @Parameter(description = "结算状态：0-待结算，1-结算中，2-已结算，3-已驳回") @RequestParam(required = false) Integer status,
+            @Parameter(description = "周期类型：1-日结，2-周结，3-月结") @RequestParam(required = false) Integer cycleType,
+            @Parameter(description = "结算状态：0-待结算，1-结算中，2-已结算，3-已驳回") @RequestParam(required = false) Integer settlementStatus,
             @Parameter(description = "开始日期") @RequestParam(required = false) LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam(required = false) LocalDate endDate,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer pageSize) {
-        return commissionSettlementService.getCommissionSettlementPage(merchantId, status, startDate, endDate, pageNum, pageSize);
+        return commissionSettlementService.getCommissionSettlementPage(merchantId, cycleType, settlementStatus, startDate, endDate, pageNum, pageSize);
     }
 
     /**

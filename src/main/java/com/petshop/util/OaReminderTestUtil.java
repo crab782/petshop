@@ -20,7 +20,7 @@ public class OaReminderTestUtil {
     /**
      * 生成审批提醒
      */
-    public void generateApprovalReminder(Long userId, String title, Long relatedId) {
+    public void generateApprovalReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
         reminder.setUserId(userId);
         reminder.setReminderType("APPROVAL");
@@ -37,7 +37,7 @@ public class OaReminderTestUtil {
     /**
      * 生成会议提醒
      */
-    public void generateMeetingReminder(Long userId, String title, Long relatedId) {
+    public void generateMeetingReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
         reminder.setUserId(userId);
         reminder.setReminderType("MEETING");
@@ -54,7 +54,7 @@ public class OaReminderTestUtil {
     /**
      * 生成任务提醒
      */
-    public void generateTaskReminder(Long userId, String title, Long relatedId) {
+    public void generateTaskReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
         reminder.setUserId(userId);
         reminder.setReminderType("TASK");
@@ -71,7 +71,7 @@ public class OaReminderTestUtil {
     /**
      * 生成公文提醒
      */
-    public void generateDocumentReminder(Long userId, String title, Long relatedId) {
+    public void generateDocumentReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
         reminder.setUserId(userId);
         reminder.setReminderType("DOCUMENT");
@@ -89,9 +89,9 @@ public class OaReminderTestUtil {
      * 批量生成测试数据
      */
     public void generateTestReminders(Long userId) {
-        generateApprovalReminder(userId, "请假申请审批", 1L);
-        generateMeetingReminder(userId, "周例会", 1L);
-        generateTaskReminder(userId, "月度报告提交", 1L);
-        generateDocumentReminder(userId, "公司通知 2024 年第 1 号", 1L);
+        generateApprovalReminder(userId, "请假申请审批", 1);
+        generateMeetingReminder(userId, "周例会", 1);
+        generateTaskReminder(userId, "月度报告提交", 1);
+        generateDocumentReminder(userId, "公司通知 2024 年第 1 号", 1);
     }
 }

@@ -27,11 +27,6 @@ public interface RefundManagementService extends IService<RefundManagement> {
     ApiResponse<Map<String, Object>> getRefundPage(Long orderId, Integer status, Integer refundType, Integer pageNum, Integer pageSize);
 
     /**
-     * 分页查询退款记录（管理端）
-     */
-    ApiResponse<Map<String, Object>> getRefundManagementPage(Long orderId, Integer orderType, Integer refundType, Integer refundStatus, Integer platformIntervention, Integer pageNum, Integer pageSize);
-
-    /**
      * 查询退款详情
      *
      * @param id 退款记录 ID
@@ -40,32 +35,12 @@ public interface RefundManagementService extends IService<RefundManagement> {
     ApiResponse<RefundManagement> getRefundDetail(Long id);
 
     /**
-     * 查询退款详情（管理端）
-     */
-    ApiResponse<RefundManagement> getRefundManagementDetail(Long id);
-
-    /**
      * 创建退款记录
      *
      * @param refundManagement 退款信息
      * @return 创建的退款记录
      */
     ApiResponse<RefundManagement> createRefund(RefundManagement refundManagement);
-
-    /**
-     * 创建退款记录（管理端）
-     */
-    ApiResponse<RefundManagement> createRefundManagement(RefundManagement refundManagement);
-
-    /**
-     * 更新退款记录
-     */
-    ApiResponse<RefundManagement> updateRefundManagement(RefundManagement refundManagement);
-
-    /**
-     * 删除退款记录
-     */
-    ApiResponse<String> deleteRefundManagement(Long id);
 
     /**
      * 申请退款
@@ -90,21 +65,6 @@ public interface RefundManagementService extends IService<RefundManagement> {
     ApiResponse<String> auditRefund(Long id, Boolean approved, String opinion);
 
     /**
-     * 平台审核通过
-     */
-    ApiResponse<String> platformApprove(Long id, String opinion);
-
-    /**
-     * 平台审核拒绝
-     */
-    ApiResponse<String> platformReject(Long id, String reason);
-
-    /**
-     * 平台介入处理
-     */
-    ApiResponse<String> platformIntervene(Long id, String opinion);
-
-    /**
      * 确认退款
      *
      * @param id             退款记录 ID
@@ -112,11 +72,6 @@ public interface RefundManagementService extends IService<RefundManagement> {
      * @return 确认结果
      */
     ApiResponse<String> confirmRefund(Long id, String transactionNo);
-
-    /**
-     * 执行退款
-     */
-    ApiResponse<String> executeRefund(Long id);
 
     /**
      * 拒绝退款
@@ -150,9 +105,4 @@ public interface RefundManagementService extends IService<RefundManagement> {
      * @return 退款历史
      */
     ApiResponse<List<RefundManagement>> getUserRefundHistory(Long userId);
-
-    /**
-     * 获取退款统计
-     */
-    ApiResponse<Map<String, Object>> getRefundStatistics();
 }

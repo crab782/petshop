@@ -2,8 +2,6 @@ package com.petshop.controller.api.risk;
 
 import com.petshop.dto.request.DataExportRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.dto.risk.DataAccessLogRequest;
-import com.petshop.dto.risk.DataAnomalyRequest;
 import com.petshop.entity.risk.DataAccessLog;
 import com.petshop.entity.risk.DataAnomaly;
 import com.petshop.service.risk.DataAccessLogService;
@@ -19,9 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -53,21 +48,7 @@ public class RiskDataController {
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime,
             @Parameter(description = "IP 地址") @RequestParam(required = false) String ipAddress) {
         try {
-            DataAccessLogRequest request = DataAccessLogRequest.builder()
-                    .pageNum(page)
-                    .pageSize(size)
-                    .userId(userId)
-                    .accessType(accessType)
-                    .build();
-            
-            if (startTime != null && !startTime.isEmpty()) {
-                request.setStartTime(LocalDateTime.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-            }
-            if (endTime != null && !endTime.isEmpty()) {
-                request.setEndTime(LocalDateTime.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-            }
-            
-            PageResult<DataAccessLog> result = dataAccessLogService.getPage(request);
+            PageResult<DataAccessLog> result = dataAccessLogService.getList(page, size, userId, accessType, tableName, startTime, endTime, ipAddress);
             return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据访问日志列表失败", e);
@@ -86,7 +67,7 @@ public class RiskDataController {
     public com.petshop.dto.response.ApiResponse<DataAccessLog> getAccessLogDetail(
             @Parameter(description = "日志 ID", required = true) @PathVariable Long id) {
         try {
-            DataAccessLog accessLog = dataAccessLogService.getById(id);
+            DataAccessLog accessLog = dataAccessLogService.getDetail(id);
             if (accessLog == null) {
                 return com.petshop.dto.response.ApiResponse.error("记录不存在");
             }
@@ -113,23 +94,7 @@ public class RiskDataController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         try {
-            DataAnomalyRequest request = DataAnomalyRequest.builder()
-                    .pageNum(page)
-                    .pageSize(size)
-                    .anomalyType(anomalyType)
-                    .build();
-            
-            if (handleStatus != null && !handleStatus.isEmpty()) {
-                request.setProcessStatus(handleStatus);
-            }
-            if (startTime != null && !startTime.isEmpty()) {
-                request.setStartTime(LocalDateTime.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-            }
-            if (endTime != null && !endTime.isEmpty()) {
-                request.setEndTime(LocalDateTime.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-            }
-            
-            PageResult<DataAnomaly> result = dataAnomalyService.getPage(request);
+            PageResult<DataAnomaly> result = dataAnomalyService.getList(page, size, anomalyType, handleStatus, riskLevel, startTime, endTime);
             return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据异常列表失败", e);
@@ -148,7 +113,7 @@ public class RiskDataController {
     public com.petshop.dto.response.ApiResponse<DataAnomaly> getAnomalyDetail(
             @Parameter(description = "异常 ID", required = true) @PathVariable Long id) {
         try {
-            DataAnomaly anomaly = dataAnomalyService.getById(id);
+            DataAnomaly anomaly = dataAnomalyService.getDetail(id);
             if (anomaly == null) {
                 return com.petshop.dto.response.ApiResponse.error("记录不存在");
             }
@@ -172,8 +137,8 @@ public class RiskDataController {
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
         try {
-            dataAnomalyService.handleAnomaly(id, handleType, handleRemark, 1L);
-            return com.petshop.dto.response.ApiResponse.success();
+            dataAnomalyService.handleAnomaly(id, handleType, handleRemark);
+            return com.petshop.dto.response.ApiResponse.success("处理成功");
         } catch (Exception e) {
             log.error("处理数据异常失败", e);
             return com.petshop.dto.response.ApiResponse.error("处理失败：" + e.getMessage());
@@ -191,7 +156,8 @@ public class RiskDataController {
     public com.petshop.dto.response.ApiResponse<Void> applyDataExport(
             @Parameter(description = "导出申请", required = true) @Valid @RequestBody DataExportRequest request) {
         try {
-            return com.petshop.dto.response.ApiResponse.success();
+            dataAnomalyService.applyDataExport(request);
+            return com.petshop.dto.response.ApiResponse.success("申请成功");
         } catch (Exception e) {
             log.error("申请数据导出失败", e);
             return com.petshop.dto.response.ApiResponse.error("申请失败：" + e.getMessage());
@@ -213,13 +179,7 @@ public class RiskDataController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         try {
-            PageResult<Map<String, Object>> result = PageResult.<Map<String, Object>>builder()
-                    .list(List.of())
-                    .total(0L)
-                    .pageNum(page)
-                    .pageSize(size)
-                    .pages(0)
-                    .build();
+            PageResult<Map<String, Object>> result = dataAnomalyService.getExportList(page, size, applicantId, approvalStatus, startTime, endTime);
             return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据导出记录列表失败", e);
@@ -240,7 +200,8 @@ public class RiskDataController {
             @Parameter(description = "审批结果", required = true) @RequestParam String approvalResult,
             @Parameter(description = "审批意见") @RequestParam(required = false) String approvalRemark) {
         try {
-            return com.petshop.dto.response.ApiResponse.success();
+            dataAnomalyService.approveDataExport(exportId, approvalResult, approvalRemark);
+            return com.petshop.dto.response.ApiResponse.success("审批成功");
         } catch (Exception e) {
             log.error("审批数据导出申请失败", e);
             return com.petshop.dto.response.ApiResponse.error("审批失败：" + e.getMessage());
@@ -262,13 +223,7 @@ public class RiskDataController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         try {
-            PageResult<Map<String, Object>> result = PageResult.<Map<String, Object>>builder()
-                    .list(List.of())
-                    .total(0L)
-                    .pageNum(page)
-                    .pageSize(size)
-                    .pages(0)
-                    .build();
+            PageResult<Map<String, Object>> result = dataAnomalyService.getComplianceList(page, size, checkType, complianceStatus, startTime, endTime);
             return com.petshop.dto.response.ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取数据合规检查列表失败", e);
@@ -288,7 +243,8 @@ public class RiskDataController {
             @Parameter(description = "检查类型", required = true) @RequestParam String checkType,
             @Parameter(description = "检查范围") @RequestParam(required = false) String checkScope) {
         try {
-            return com.petshop.dto.response.ApiResponse.success();
+            dataAnomalyService.executeComplianceCheck(checkType, checkScope);
+            return com.petshop.dto.response.ApiResponse.success("检查执行成功");
         } catch (Exception e) {
             log.error("执行数据合规检查失败", e);
             return com.petshop.dto.response.ApiResponse.error("检查执行失败：" + e.getMessage());
@@ -306,9 +262,7 @@ public class RiskDataController {
             @Parameter(description = "开始时间") @RequestParam(required = false) String startTime,
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         try {
-            Map<String, Object> statistics = new HashMap<>();
-            statistics.put("totalAccess", dataAccessLogService.countAccess(null, null, null, null));
-            statistics.put("pendingAnomalies", dataAnomalyService.countAnomalies(null, "pending"));
+            Map<String, Object> statistics = dataAccessLogService.getStatistics(startTime, endTime);
             return com.petshop.dto.response.ApiResponse.success(statistics);
         } catch (Exception e) {
             log.error("获取数据访问统计失败", e);
@@ -329,10 +283,8 @@ public class RiskDataController {
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
         try {
-            for (Long id : ids) {
-                dataAnomalyService.handleAnomaly(id, handleType, handleRemark, 1L);
-            }
-            return com.petshop.dto.response.ApiResponse.success();
+            dataAnomalyService.batchHandleAnomaly(ids, handleType, handleRemark);
+            return com.petshop.dto.response.ApiResponse.success("批量处理成功");
         } catch (Exception e) {
             log.error("批量处理数据异常失败", e);
             return com.petshop.dto.response.ApiResponse.error("批量处理失败：" + e.getMessage());

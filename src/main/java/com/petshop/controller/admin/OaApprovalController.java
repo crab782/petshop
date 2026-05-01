@@ -2,7 +2,6 @@ package com.petshop.controller.admin;
 
 import com.petshop.dto.ApiResponse;
 import com.petshop.dto.oa.ApprovalActionDTO;
-import com.petshop.dto.oa.ApprovalDTO;
 import com.petshop.dto.oa.ApprovalInstanceDTO;
 import com.petshop.dto.oa.ApprovalProcessDTO;
 import com.petshop.dto.oa.ApprovalProcessRequest;
@@ -57,7 +56,7 @@ public class OaApprovalController {
     public ResponseEntity<ApiResponse<Integer>> createProcess(
             @Valid @RequestBody @Parameter(description = "审批流程创建请求") ApprovalProcessRequest request) {
         Integer processId = processService.createProcess(request, 0);
-        return ResponseEntity.ok(ApiResponse.success("审批流程创建成功", processId));
+        return ResponseEntity.ok(ApiResponse.success(processId, "审批流程创建成功"));
     }
 
     /**
@@ -73,7 +72,7 @@ public class OaApprovalController {
             @PathVariable @Parameter(description = "流程定义 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "审批流程更新请求") ApprovalProcessRequest request) {
         boolean result = processService.updateProcess(id, request, 0);
-        return ResponseEntity.ok(ApiResponse.success("审批流程更新成功", result));
+        return ResponseEntity.ok(ApiResponse.success(result, "审批流程更新成功"));
     }
 
     /**
@@ -87,7 +86,7 @@ public class OaApprovalController {
     public ResponseEntity<ApiResponse<Boolean>> deleteProcess(
             @PathVariable @Parameter(description = "流程定义 ID") Integer id) {
         boolean result = processService.deleteProcess(id);
-        return ResponseEntity.ok(ApiResponse.success("审批流程删除成功", result));
+        return ResponseEntity.ok(ApiResponse.success(result, "审批流程删除成功"));
     }
 
     /**
@@ -125,8 +124,8 @@ public class OaApprovalController {
     @PostMapping("/instance")
     public ResponseEntity<ApiResponse<Integer>> createInstance(
             @Valid @RequestBody @Parameter(description = "审批创建请求") CreateApprovalRequest request) {
-        Integer instanceId = approvalService.createApproval(request, 0, 0);
-        return ResponseEntity.ok(ApiResponse.success("审批实例创建成功", instanceId));
+        Integer instanceId = approvalService.createApproval(request, 0, "平台管理员");
+        return ResponseEntity.ok(ApiResponse.success(instanceId, "审批实例创建成功"));
     }
 
     /**
@@ -138,10 +137,10 @@ public class OaApprovalController {
      */
     @Operation(summary = "获取审批实例列表", description = "获取审批流程实例列表，支持按状态和类型筛选")
     @GetMapping("/instance/list")
-    public ResponseEntity<ApiResponse<List<ApprovalDTO>>> getInstanceList(
+    public ResponseEntity<ApiResponse<List<ApprovalInstanceDTO>>> getInstanceList(
             @RequestParam(required = false) @Parameter(description = "实例状态") String status,
             @RequestParam(required = false) @Parameter(description = "审批类型") String type) {
-        List<ApprovalDTO> instances = approvalService.getMyApprovals(null, 0, status);
+        List<ApprovalInstanceDTO> instances = approvalService.getApprovals(status, type, null, null);
         return ResponseEntity.ok(ApiResponse.success(instances));
     }
 
@@ -157,8 +156,8 @@ public class OaApprovalController {
     @PostMapping("/action/approve")
     public ResponseEntity<ApiResponse<Boolean>> approve(
             @Valid @RequestBody @Parameter(description = "审批操作请求") ApprovalActionDTO actionDTO) {
-        boolean result = instanceService.approve(actionDTO.getApprovalId(), 0, actionDTO.getOpinion());
-        return ResponseEntity.ok(ApiResponse.success("审批通过成功", result));
+        boolean result = instanceService.approve(actionDTO.getInstanceId(), 0, actionDTO.getOpinion());
+        return ResponseEntity.ok(ApiResponse.success(result, "审批通过成功"));
     }
 
     /**
@@ -171,8 +170,8 @@ public class OaApprovalController {
     @PostMapping("/action/reject")
     public ResponseEntity<ApiResponse<Boolean>> reject(
             @Valid @RequestBody @Parameter(description = "审批操作请求") ApprovalActionDTO actionDTO) {
-        boolean result = instanceService.reject(actionDTO.getApprovalId(), 0, actionDTO.getOpinion());
-        return ResponseEntity.ok(ApiResponse.success("审批拒绝成功", result));
+        boolean result = instanceService.reject(actionDTO.getInstanceId(), 0, actionDTO.getReason());
+        return ResponseEntity.ok(ApiResponse.success(result, "审批拒绝成功"));
     }
 
     // ==================== 我的待办/已办接口 ====================

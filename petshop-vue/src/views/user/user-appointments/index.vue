@@ -1,9 +1,20 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Calendar, Timer } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Calendar, Timer, AlertTriangle } from 'lucide-vue-next'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import AlertDescription from '@/components/ui/alert/AlertDescription.vue'
 
 interface AppointmentWithExtra extends Appointment {
   timeSlot?: string
@@ -171,7 +182,7 @@ const fetchAppointments = async () => {
     updatePaymentCountdowns()
     startCountdownTimer()
   } catch {
-    ElMessage.error('获取预约列表失败')
+    toast.error('获取预约列表失败')
   } finally {
     loading.value = false
   }
@@ -190,11 +201,11 @@ const confirmCancel = async () => {
   if (!currentCancelId.value) return
   try {
     await cancelAppointment(currentCancelId.value)
-    ElMessage.success('取消预约成功')
+    toast.success('取消预约成功')
     cancelDialogVisible.value = false
     fetchAppointments()
   } catch {
-    ElMessage.error('取消预约失败')
+    toast.error('取消预约失败')
   }
 }
 

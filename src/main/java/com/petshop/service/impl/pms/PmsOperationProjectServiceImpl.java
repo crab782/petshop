@@ -2,13 +2,13 @@ package com.petshop.service.impl.pms;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.pms.OperationProjectDTO;
 import com.petshop.dto.pms.OperationProjectRequest;
 import com.petshop.entity.pms.PmsOperationProject;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsOperationProjectMapper;
 import com.petshop.service.pms.PmsOperationProjectService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,10 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProjectMapper, PmsOperationProject> implements PmsOperationProjectService {
+@RequiredArgsConstructor
+public class PmsOperationProjectServiceImpl implements PmsOperationProjectService {
+
+    private final PmsOperationProjectMapper projectMapper;
 
     @Override
     public Page<PmsOperationProject> listProjects(String projectType, String status, LocalDate startDate, 
@@ -50,12 +53,12 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         }
         wrapper.orderByDesc(PmsOperationProject::getCreatedAt);
         
-        return baseMapper.selectPage(page, wrapper);
+        return projectMapper.selectPage(page, wrapper);
     }
 
     @Override
     public PmsOperationProject getById(Integer id) {
-        PmsOperationProject project = baseMapper.selectById(id);
+        PmsOperationProject project = projectMapper.selectById(id);
         if (project == null) {
             throw new ResourceNotFoundException("项目不存在");
         }
@@ -75,9 +78,9 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         project.setTargetAudience(request.getTargetAudience());
         project.setExpectedResult(request.getExpectedResult());
         project.setStatus("planning");
-        project.setManagerId(request.getManagerId() != null ? request.getManagerId().intValue() : null);
+        project.setManagerId(request.getManagerId());
         
-        baseMapper.insert(project);
+        projectMapper.insert(project);
         log.info("创建运营项目成功，id: {}, name: {}", project.getId(), project.getProjectName());
         return project;
     }
@@ -100,10 +103,10 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
             project.setExpectedResult(request.getExpectedResult());
         }
         if (request.getManagerId() != null) {
-            project.setManagerId(request.getManagerId().intValue());
+            project.setManagerId(request.getManagerId());
         }
         
-        baseMapper.updateById(project);
+        projectMapper.updateById(project);
         log.info("更新运营项目成功，id: {}, name: {}", id, project.getProjectName());
         return project;
     }
@@ -112,7 +115,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
     @Transactional(rollbackFor = Exception.class)
     public void delete(Integer id) {
         getById(id);
-        baseMapper.deleteById(id);
+        projectMapper.deleteById(id);
         log.info("删除运营项目成功，id: {}", id);
     }
 
@@ -134,7 +137,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
     public void updateStatus(Integer id, String status) {
         PmsOperationProject project = getById(id);
         project.setStatus(status);
-        baseMapper.updateById(project);
+        projectMapper.updateById(project);
         log.info("更新项目状态成功，id: {}, status: {}", id, status);
     }
 
@@ -144,7 +147,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         PmsOperationProject project = getById(id);
         project.setStatus("completed");
         project.setActualResult(actualResult);
-        baseMapper.updateById(project);
+        projectMapper.updateById(project);
         log.info("完成项目成功，id: {}", id);
     }
 
@@ -154,7 +157,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         PmsOperationProject project = getById(id);
         project.setStatus("cancelled");
         project.setDescription(project.getDescription() + " [取消原因：" + reason + "]");
-        baseMapper.updateById(project);
+        projectMapper.updateById(project);
         log.info("取消项目成功，id: {}, reason: {}", id, reason);
     }
 
@@ -164,11 +167,12 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         if (status != null) {
             wrapper.eq(PmsOperationProject::getStatus, status);
         }
-        return baseMapper.selectCount(wrapper);
+        return projectMapper.selectCount(wrapper);
     }
 
     @Override
     public Map<String, Long> countByProjectType() {
+        // 简化实现，实际应该使用 SQL GROUP BY
         return Map.of();
     }
 
@@ -176,7 +180,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
     public List<PmsOperationProject> listOngoingProjects() {
         LambdaQueryWrapper<PmsOperationProject> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsOperationProject::getStatus, "ongoing");
-        return baseMapper.selectList(wrapper);
+        return projectMapper.selectList(wrapper);
     }
 
     @Override
@@ -184,7 +188,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         LambdaQueryWrapper<PmsOperationProject> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PmsOperationProject::getStatus, "planning")
                .le(PmsOperationProject::getStartDate, LocalDate.now().plusDays(days));
-        return baseMapper.selectList(wrapper);
+        return projectMapper.selectList(wrapper);
     }
 
     @Override
@@ -192,16 +196,16 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         LambdaQueryWrapper<PmsOperationProject> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(PmsOperationProject::getStatus, "ongoing", "planning")
                .le(PmsOperationProject::getEndDate, LocalDate.now().plusDays(days));
-        return baseMapper.selectList(wrapper);
+        return projectMapper.selectList(wrapper);
     }
 
     @Override
     public OperationProjectDTO getProjectOverview() {
         OperationProjectDTO dto = new OperationProjectDTO();
-        dto.setTotalCount(baseMapper.selectCount(new LambdaQueryWrapper<>()));
-        dto.setOngoingCount(Long.valueOf(countByStatus("ongoing")));
-        dto.setCompletedCount(Long.valueOf(countByStatus("completed")));
-        dto.setPlanningCount(Long.valueOf(countByStatus("planning")));
+        dto.setTotalCount(projectMapper.selectCount(new LambdaQueryWrapper<>()));
+        dto.setOngoingCount(countByStatus("ongoing"));
+        dto.setCompletedCount(countByStatus("completed"));
+        dto.setPlanningCount(countByStatus("planning"));
         return dto;
     }
 
@@ -215,7 +219,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
             wrapper.le(PmsOperationProject::getEndDate, endDate);
         }
         
-        List<PmsOperationProject> projects = baseMapper.selectList(wrapper);
+        List<PmsOperationProject> projects = projectMapper.selectList(wrapper);
         
         BigDecimal totalBudget = BigDecimal.ZERO;
         BigDecimal usedBudget = BigDecimal.ZERO;

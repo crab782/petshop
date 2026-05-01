@@ -354,9 +354,9 @@ public class PmsServiceItemController {
             List<PmsServiceStandard> standards = pmsServiceStandardService.findByServiceItemId(id);
             PmsServiceStandard standard;
             if (standards != null && !standards.isEmpty()) {
-                standard = pmsServiceStandardService.update(standards.get(0).getId(), request);
+                standard = pmsServiceStandardService.update(standards.get(0).getId(), request, merchant.getId());
             } else {
-                standard = pmsServiceStandardService.create(request, merchant.getId());
+                standard = pmsServiceStandardService.create(id, request, merchant.getId());
             }
 
             return ResponseEntity.ok(ApiResponse.success("服务标准更新成功", standard));

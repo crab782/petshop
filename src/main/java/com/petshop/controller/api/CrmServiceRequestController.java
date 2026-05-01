@@ -65,28 +65,30 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "获取服务请求列表", description = "获取商家客户服务请求列表，支持分页和筛选")
     @GetMapping("/service/requests")
-    public ResponseEntity<ApiResponse<Page<CrmServiceRequest>>> getServiceRequests(
+    public ResponseEntity<ApiResponse<Page<ServiceRequestDTO>>> getServiceRequests(
             @Parameter(description = "页码", example = "0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "每页大小", example = "10") @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "排序字段", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "排序方向", example = "desc") @RequestParam(defaultValue = "desc") String sortDir,
-            @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword,
             @Parameter(description = "服务请求类型") @RequestParam(required = false) String type,
             @Parameter(description = "服务请求状态") @RequestParam(required = false) String status,
-            @Parameter(description = "优先级") @RequestParam(required = false) String priority) {
-        getCurrentMerchant();
+            @Parameter(description = "客户 ID") @RequestParam(required = false) Integer customerId,
+            @Parameter(description = "开始日期", example = "2024-01-01") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+            @Parameter(description = "结束日期", example = "2024-12-31") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
+        Merchant merchant = getCurrentMerchant();
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<CrmServiceRequest> requestPage = crmServiceRequestService.searchServiceRequests(keyword, type, status, priority, pageable);
+        Page<ServiceRequestDTO> requestPage = crmServiceRequestService.getServiceRequests(
+                merchant.getId(), type, status, customerId, startDate, endDate, pageable);
         return ResponseEntity.ok(ApiResponse.success(requestPage));
     }
 
     @Operation(summary = "获取服务请求详情", description = "根据服务请求 ID 获取详细信息")
     @GetMapping("/service/requests/{id}")
-    public ResponseEntity<ApiResponse<CrmServiceRequest>> getServiceRequest(
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> getServiceRequest(
             @Parameter(description = "服务请求 ID", example = "1") @PathVariable Integer id) {
-        getCurrentMerchant();
-        CrmServiceRequest request = crmServiceRequestService.getServiceRequestById(id);
+        Merchant merchant = getCurrentMerchant();
+        ServiceRequestDTO request = crmServiceRequestService.getServiceRequestById(id, merchant.getId());
         if (request == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "服务请求不存在"));
@@ -96,25 +98,23 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "更新服务请求", description = "更新服务请求（分配/处理/关闭）")
     @PutMapping("/service/requests/{id}")
-    public ResponseEntity<ApiResponse<CrmServiceRequest>> updateServiceRequest(
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> updateServiceRequest(
             @Parameter(description = "服务请求 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "更新信息") @RequestBody Map<String, Object> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            CrmServiceRequest existingRequest = crmServiceRequestService.getServiceRequestById(id);
-            if (existingRequest == null) {
+            String status = (String) request.get("status");
+            String handlerId = request.get("handlerId") != null ? request.get("handlerId").toString() : null;
+            String response = (String) request.get("response");
+            String remark = (String) request.get("remark");
+
+            ServiceRequestDTO updatedRequest = crmServiceRequestService.updateServiceRequest(
+                    id, status, handlerId, response, remark, merchant.getId());
+            
+            if (updatedRequest == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务请求不存在"));
             }
-
-            if (request.get("status") != null) {
-                existingRequest.setStatus((String) request.get("status"));
-            }
-            if (request.get("response") != null) {
-                existingRequest.setSolution((String) request.get("response"));
-            }
-
-            CrmServiceRequest updatedRequest = crmServiceRequestService.updateServiceRequest(existingRequest);
             return ResponseEntity.ok(ApiResponse.success("服务请求更新成功", updatedRequest));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
@@ -127,21 +127,22 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "分配服务请求", description = "将服务请求分配给指定客服人员")
     @PostMapping("/service/requests/{id}/assign")
-    public ResponseEntity<ApiResponse<CrmServiceRequest>> assignServiceRequest(
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> assignServiceRequest(
             @Parameter(description = "服务请求 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "分配信息") @RequestBody Map<String, Object> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            String handlerIdStr = request.get("handlerId") != null ? request.get("handlerId").toString() : null;
+            String handlerId = request.get("handlerId") != null ? request.get("handlerId").toString() : null;
+            String remark = (String) request.get("remark");
 
-            if (handlerIdStr == null || handlerIdStr.trim().isEmpty()) {
+            if (handlerId == null || handlerId.trim().isEmpty()) {
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error(400, "处理人 ID 不能为空"));
             }
 
-            Integer handlerId = Integer.parseInt(handlerIdStr);
-            CrmServiceRequest updatedRequest = crmServiceRequestService.assignRequest(id, handlerId);
-
+            ServiceRequestDTO updatedRequest = crmServiceRequestService.assignServiceRequest(
+                    id, handlerId, remark, merchant.getId());
+            
             if (updatedRequest == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务请求不存在"));
@@ -158,20 +159,22 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "处理服务请求", description = "处理服务请求并填写处理结果")
     @PostMapping("/service/requests/{id}/handle")
-    public ResponseEntity<ApiResponse<CrmServiceRequest>> handleServiceRequest(
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> handleServiceRequest(
             @Parameter(description = "服务请求 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "处理信息") @RequestBody Map<String, String> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
             String response = request.get("response");
+            String remark = request.get("remark");
 
             if (response == null || response.trim().isEmpty()) {
                 return ResponseEntity.badRequest()
                         .body(ApiResponse.error(400, "处理结果不能为空"));
             }
 
-            CrmServiceRequest updatedRequest = crmServiceRequestService.respondToRequest(id, response);
-
+            ServiceRequestDTO updatedRequest = crmServiceRequestService.handleServiceRequest(
+                    id, response, remark, merchant.getId());
+            
             if (updatedRequest == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务请求不存在"));
@@ -188,13 +191,15 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "关闭服务请求", description = "关闭服务请求")
     @PostMapping("/service/requests/{id}/close")
-    public ResponseEntity<ApiResponse<CrmServiceRequest>> closeServiceRequest(
+    public ResponseEntity<ApiResponse<ServiceRequestDTO>> closeServiceRequest(
             @Parameter(description = "服务请求 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "关闭原因") @RequestBody(required = false) Map<String, String> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            CrmServiceRequest updatedRequest = crmServiceRequestService.closeRequest(id);
-
+            String remark = request != null ? request.get("remark") : null;
+            ServiceRequestDTO updatedRequest = crmServiceRequestService.closeServiceRequest(
+                    id, remark, merchant.getId());
+            
             if (updatedRequest == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务请求不存在"));
@@ -211,20 +216,27 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "获取满意度调查列表", description = "获取商家满意度调查列表，支持分页和筛选")
     @GetMapping("/service/surveys")
-    public ResponseEntity<ApiResponse<List<CrmSatisfactionSurvey>>> getSurveys(
+    public ResponseEntity<ApiResponse<Page<CrmSatisfactionSurvey>>> getSurveys(
+            @Parameter(description = "页码", example = "0") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "每页大小", example = "10") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "排序字段", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
+            @Parameter(description = "排序方向", example = "desc") @RequestParam(defaultValue = "desc") String sortDir,
             @Parameter(description = "调查标题关键字") @RequestParam(required = false) String keyword,
             @Parameter(description = "调查状态") @RequestParam(required = false) String status) {
-        getCurrentMerchant();
-        List<CrmSatisfactionSurvey> surveys = crmServiceRequestService.getAllSurveys();
-        return ResponseEntity.ok(ApiResponse.success(surveys));
+        Merchant merchant = getCurrentMerchant();
+        Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<CrmSatisfactionSurvey> surveyPage = crmServiceRequestService.getSurveys(
+                merchant.getId(), keyword, status, pageable);
+        return ResponseEntity.ok(ApiResponse.success(surveyPage));
     }
 
     @Operation(summary = "获取满意度调查详情", description = "根据调查 ID 获取详细信息")
     @GetMapping("/service/surveys/{id}")
     public ResponseEntity<ApiResponse<CrmSatisfactionSurvey>> getSurvey(
             @Parameter(description = "调查 ID", example = "1") @PathVariable Integer id) {
-        getCurrentMerchant();
-        CrmSatisfactionSurvey survey = crmServiceRequestService.getSurveyById(id);
+        Merchant merchant = getCurrentMerchant();
+        CrmSatisfactionSurvey survey = crmServiceRequestService.getSurveyById(id, merchant.getId());
         if (survey == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "满意度调查不存在"));
@@ -236,7 +248,7 @@ public class CrmServiceRequestController {
     @PostMapping("/service/surveys")
     public ResponseEntity<ApiResponse<CrmSatisfactionSurvey>> createSurvey(
             @Parameter(description = "满意度调查信息") @RequestBody Map<String, Object> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
             String title = (String) request.get("title");
             String description = (String) request.get("description");
@@ -248,16 +260,11 @@ public class CrmServiceRequestController {
                         .body(ApiResponse.error(400, "调查标题不能为空"));
             }
 
-            CrmSatisfactionSurvey survey = new CrmSatisfactionSurvey();
-            survey.setSurveyTitle(title);
-            survey.setSurveyDescription(description);
-            survey.setQuestions(questions);
-            survey.setStatus(status != null ? status : "draft");
-
-            CrmSatisfactionSurvey createdSurvey = crmServiceRequestService.createSurvey(survey);
-
+            CrmSatisfactionSurvey survey = crmServiceRequestService.createSurvey(
+                    title, description, questions, status, merchant.getId());
+            
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("满意度调查创建成功", createdSurvey));
+                    .body(ApiResponse.success("满意度调查创建成功", survey));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));
@@ -272,29 +279,20 @@ public class CrmServiceRequestController {
     public ResponseEntity<ApiResponse<CrmSatisfactionSurvey>> updateSurvey(
             @Parameter(description = "调查 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "调查信息") @RequestBody Map<String, Object> request) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            CrmSatisfactionSurvey existingSurvey = crmServiceRequestService.getSurveyById(id);
-            if (existingSurvey == null) {
+            String title = (String) request.get("title");
+            String description = (String) request.get("description");
+            String questions = (String) request.get("questions");
+            String status = (String) request.get("status");
+
+            CrmSatisfactionSurvey updatedSurvey = crmServiceRequestService.updateSurvey(
+                    id, title, description, questions, status, merchant.getId());
+            
+            if (updatedSurvey == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "满意度调查不存在"));
             }
-
-            if (request.get("title") != null) {
-                existingSurvey.setSurveyTitle((String) request.get("title"));
-            }
-            if (request.get("description") != null) {
-                existingSurvey.setSurveyDescription((String) request.get("description"));
-            }
-            if (request.get("questions") != null) {
-                existingSurvey.setQuestions((String) request.get("questions"));
-            }
-            if (request.get("status") != null) {
-                existingSurvey.setStatus((String) request.get("status"));
-            }
-
-            CrmSatisfactionSurvey updatedSurvey = crmServiceRequestService.createSurvey(existingSurvey);
-
             return ResponseEntity.ok(ApiResponse.success("满意度调查更新成功", updatedSurvey));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
@@ -307,11 +305,11 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "获取调查统计", description = "获取满意度调查的统计数据")
     @GetMapping("/service/surveys/{id}/stats")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getSurveyStats(
+    public ResponseEntity<ApiResponse<SurveyStatsDTO>> getSurveyStats(
             @Parameter(description = "调查 ID", example = "1") @PathVariable Integer id) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            Map<String, Object> stats = crmServiceRequestService.getSurveyStatistics(id);
+            SurveyStatsDTO stats = crmServiceRequestService.getSurveyStats(id, merchant.getId());
             if (stats == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "满意度调查不存在"));
@@ -327,15 +325,13 @@ public class CrmServiceRequestController {
     @PostMapping("/service/surveys/{id}/publish")
     public ResponseEntity<ApiResponse<CrmSatisfactionSurvey>> publishSurvey(
             @Parameter(description = "调查 ID", example = "1") @PathVariable Integer id) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            CrmSatisfactionSurvey survey = crmServiceRequestService.getSurveyById(id);
-            if (survey == null) {
+            CrmSatisfactionSurvey publishedSurvey = crmServiceRequestService.publishSurvey(id, merchant.getId());
+            if (publishedSurvey == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "满意度调查不存在"));
             }
-            survey.setStatus("published");
-            CrmSatisfactionSurvey publishedSurvey = crmServiceRequestService.createSurvey(survey);
             return ResponseEntity.ok(ApiResponse.success("满意度调查发布成功", publishedSurvey));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
@@ -350,15 +346,13 @@ public class CrmServiceRequestController {
     @PostMapping("/service/surveys/{id}/close")
     public ResponseEntity<ApiResponse<CrmSatisfactionSurvey>> closeSurvey(
             @Parameter(description = "调查 ID", example = "1") @PathVariable Integer id) {
-        getCurrentMerchant();
+        Merchant merchant = getCurrentMerchant();
         try {
-            CrmSatisfactionSurvey survey = crmServiceRequestService.getSurveyById(id);
-            if (survey == null) {
+            CrmSatisfactionSurvey closedSurvey = crmServiceRequestService.closeSurvey(id, merchant.getId());
+            if (closedSurvey == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "满意度调查不存在"));
             }
-            survey.setStatus("closed");
-            CrmSatisfactionSurvey closedSurvey = crmServiceRequestService.createSurvey(survey);
             return ResponseEntity.ok(ApiResponse.success("满意度调查关闭成功", closedSurvey));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
@@ -371,10 +365,14 @@ public class CrmServiceRequestController {
 
     @Operation(summary = "获取服务请求统计", description = "获取商家服务请求统计数据")
     @GetMapping("/service/requests/stats")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getServiceRequestStats() {
-        getCurrentMerchant();
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getServiceRequestStats(
+            @Parameter(description = "开始日期", example = "2024-01-01") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+            @Parameter(description = "结束日期", example = "2024-12-31") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
+        Merchant merchant = getCurrentMerchant();
         try {
-            Map<String, Object> stats = crmServiceRequestService.getServiceRequestStatistics();
+            LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
+            LocalDate end = endDate != null ? endDate : LocalDate.now();
+            Map<String, Object> stats = crmServiceRequestService.getServiceRequestStats(merchant.getId(), start, end);
             return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

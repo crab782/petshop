@@ -8,6 +8,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 风控规则请求 DTO
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,9 +20,6 @@ public class RiskRuleRequest {
     @Schema(description = "规则 ID")
     private Long id;
 
-    @Schema(description = "规则编码")
-    private String ruleCode;
-
     @Schema(description = "规则名称")
     @NotBlank(message = "规则名称不能为空")
     private String ruleName;
@@ -27,12 +27,6 @@ public class RiskRuleRequest {
     @Schema(description = "规则类型：transaction-交易，content-内容，qualification-资质，security-安全")
     @NotBlank(message = "规则类型不能为空")
     private String ruleType;
-
-    @Schema(description = "模型类型")
-    private String modelType;
-
-    @Schema(description = "规则表达式")
-    private String expression;
 
     @Schema(description = "规则表达式")
     @NotBlank(message = "规则表达式不能为空")
@@ -52,20 +46,11 @@ public class RiskRuleRequest {
     @Schema(description = "启用状态")
     private Boolean enabled;
 
-    @Schema(description = "状态")
-    private String status;
-
     @Schema(description = "优先级")
     private Integer priority;
 
     @Schema(description = "关键字搜索")
     private String keyword;
-
-    @Schema(description = "分页：页码")
-    private Integer page = 1;
-
-    @Schema(description = "分页：每页数量")
-    private Integer size = 10;
 
     @Schema(description = "分页：页码")
     private Integer pageNum = 1;

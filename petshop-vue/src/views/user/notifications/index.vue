@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Message, ShoppingCart, Calendar, ChatDotRound, Check, Delete } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Mail, ShoppingCart, Calendar, MessageSquare, Loader2, Check, Trash2 } from 'lucide-vue-next'
 import {
   getNotifications,
   markAsRead,
@@ -11,12 +11,29 @@ import {
   deleteBatchNotifications,
   type Notification
 } from '@/api/notification'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
 
 const loading = ref(false)
 const activeTab = ref('all')
 const readFilter = ref<string>('all')
 const notificationList = ref<Notification[]>([])
 const detailDialogVisible = ref(false)
+const confirmDialogVisible = ref(false)
+const confirmDialogTitle = ref('')
+const confirmDialogMessage = ref('')
+const confirmDialogAction = ref<(() => Promise<void>) | null>(null)
 const currentNotification = reactive<Notification>({
   id: 0,
   type: 'system',
@@ -28,6 +45,7 @@ const currentNotification = reactive<Notification>({
 })
 
 const selectedIds = ref<number[]>([])
+const selectedRows = ref<Notification[]>([])
 
 const filteredList = computed(() => {
   let list = notificationList.value
@@ -50,10 +68,10 @@ const unreadCount = computed(() => {
 })
 
 const notificationTypes = [
-  { value: 'system', label: '系统通知', icon: Message, color: '#409eff' },
-  { value: 'order', label: '订单通知', icon: ShoppingCart, color: '#67c23a' },
-  { value: 'appointment', label: '预约通知', icon: Calendar, color: '#e6a23c' },
-  { value: 'review', label: '评价通知', icon: ChatDotRound, color: '#f56c6c' }
+  { value: 'system', label: '系统通知', icon: Mail, color: '#3b82f6' },
+  { value: 'order', label: '订单通知', icon: ShoppingCart, color: '#22c55e' },
+  { value: 'appointment', label: '预约通知', icon: Calendar, color: '#f59e0b' },
+  { value: 'review', label: '评价通知', icon: MessageSquare, color: '#ef4444' }
 ]
 
 const getNotificationTypeInfo = (type: string) => {
@@ -72,17 +90,40 @@ const getTypeLabel = (type: string) => {
   return getNotificationTypeInfo(type).label
 }
 
+const getTypeBadgeColor = (type: string) => {
+  const map: Record<string, string> = {
+    'system': 'bg-blue-100 text-blue-800',
+    'order': 'bg-green-100 text-green-800',
+    'appointment': 'bg-yellow-100 text-yellow-800',
+    'review': 'bg-red-100 text-red-800'
+  }
+  return map[type] || 'bg-gray-100 text-gray-800'
+}
+
 const fetchNotifications = async () => {
   try {
     loading.value = true
     const res = await getNotifications()
-    // request.ts拦截器已解包，res直接是数据数组
     notificationList.value = res || []
   } catch {
-    ElMessage.error('获取通知列表失败')
+    toast.error('获取通知列表失败')
   } finally {
     loading.value = false
   }
+}
+
+const showConfirmDialog = (title: string, message: string, action: () => Promise<void>) => {
+  confirmDialogTitle.value = title
+  confirmDialogMessage.value = message
+  confirmDialogAction.value = action
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmAction = async () => {
+  if (confirmDialogAction.value) {
+    await confirmDialogAction.value()
+  }
+  confirmDialogVisible.value = false
 }
 
 const handleViewDetail = async (row: Notification) => {
@@ -91,7 +132,7 @@ const handleViewDetail = async (row: Notification) => {
       await markAsRead(row.id)
       row.isRead = true
     } catch {
-      ElMessage.error('标记已读失败')
+      toast.error('标记已读失败')
     }
   }
   currentNotification.id = row.id
@@ -108,49 +149,61 @@ const handleMarkAsRead = async (row: Notification) => {
   try {
     await markAsRead(row.id)
     row.isRead = true
-    ElMessage.success('已标记为已读')
+    toast.success('已标记为已读')
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleDelete = async (row: Notification) => {
-  try {
-    await ElMessageBox.confirm('确定要删除这条通知吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteNotification(row.id)
-    notificationList.value = notificationList.value.filter(item => item.id !== row.id)
-    ElMessage.success('删除成功')
-  } catch {
-  }
+  showConfirmDialog(
+    '删除确认',
+    '确定要删除这条通知吗？删除后无法恢复',
+    async () => {
+      try {
+        await deleteNotification(row.id)
+        notificationList.value = notificationList.value.filter(item => item.id !== row.id)
+        toast.success('删除成功')
+      } catch {
+        toast.error('删除失败')
+      }
+    }
+  )
 }
 
 const handleMarkAllAsRead = async () => {
-  try {
-    await ElMessageBox.confirm('确定要将所有通知标为已读吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await markAllAsRead()
-    notificationList.value.forEach(item => {
-      item.isRead = true
-    })
-    ElMessage.success('已全部标为已读')
-  } catch {
-  }
+  showConfirmDialog(
+    '标记全部已读',
+    '确定要将所有通知标为已读吗？',
+    async () => {
+      try {
+        await markAllAsRead()
+        notificationList.value.forEach(item => {
+          item.isRead = true
+        })
+        toast.success('已全部标为已读')
+      } catch {
+        toast.error('操作失败')
+      }
+    }
+  )
 }
 
-const handleSelectionChange = (selection: Notification[]) => {
-  selectedIds.value = selection.map(item => item.id)
+const handleCheckboxChange = (row: Notification, checked: boolean) => {
+  if (checked) {
+    if (!selectedIds.value.includes(row.id)) {
+      selectedIds.value.push(row.id)
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedIds.value = selectedIds.value.filter(id => id !== row.id)
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleBatchMarkRead = async () => {
   if (selectedIds.value.length === 0) {
-    ElMessage.warning('请选择要标记的通知')
+    toast.warning('请选择要标记的通知')
     return
   }
   try {
@@ -161,29 +214,37 @@ const handleBatchMarkRead = async () => {
       }
     })
     selectedIds.value = []
-    ElMessage.success('批量标记成功')
+    selectedRows.value = []
+    toast.success('批量标记成功')
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleBatchDelete = async () => {
   if (selectedIds.value.length === 0) {
-    ElMessage.warning('请选择要删除的通知')
+    toast.warning('请选择要删除的通知')
     return
   }
-  try {
-    await ElMessageBox.confirm(`确定要删除选中的 ${selectedIds.value.length} 条通知吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteBatchNotifications(selectedIds.value)
-    notificationList.value = notificationList.value.filter(item => !selectedIds.value.includes(item.id))
-    selectedIds.value = []
-    ElMessage.success('批量删除成功')
-  } catch {
-  }
+  showConfirmDialog(
+    '批量删除确认',
+    `确定要删除选中的 ${selectedIds.value.length} 条通知吗？`,
+    async () => {
+      try {
+        await deleteBatchNotifications(selectedIds.value)
+        notificationList.value = notificationList.value.filter(item => !selectedIds.value.includes(item.id))
+        selectedIds.value = []
+        selectedRows.value = []
+        toast.success('批量删除成功')
+      } catch {
+        toast.error('操作失败')
+      }
+    }
+  )
+}
+
+const handleTabChange = (tab: string) => {
+  activeTab.value = tab
 }
 
 onMounted(() => {

@@ -180,7 +180,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         ShopEmployeeAttendance attendance = new ShopEmployeeAttendance();
         attendance.setEmployeeId(employeeId);
-        attendance.setMerchantId(employee.getMerchantId().longValue());
+        attendance.setMerchantId(employee.getMerchantId());
         attendance.setAttendanceDate(LocalDateTime.now());
         attendance.setClockInTime(clockInTime);
         attendance.setStatus("present");
@@ -267,7 +267,6 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         double totalWorkHours = records.stream()
                 .filter(r -> r.getWorkHours() != null)
-                .map(ShopEmployeeAttendance::getWorkHours)
                 .mapToDouble(Double::doubleValue)
                 .sum();
         stats.put("totalWorkHours", totalWorkHours);

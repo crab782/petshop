@@ -141,8 +141,8 @@ public class CrmMemberPointsServiceImpl implements CrmMemberPointsService {
         }
         
         CrmMemberPointsLog pointsLog = new CrmMemberPointsLog();
-        pointsLog.setMemberId(memberId != null ? memberId.longValue() : null);
-        pointsLog.setUserId(memberPoints.getUserId() != null ? memberPoints.getUserId().longValue() : null);
+        pointsLog.setMemberId(memberId);
+        pointsLog.setUserId(memberPoints.getUserId());
         pointsLog.setChangeType(type);
         pointsLog.setChangeAmount(points);
         pointsLog.setBalanceBefore(oldBalance);

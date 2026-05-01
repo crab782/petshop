@@ -55,24 +55,4 @@ public class PaymentRequest {
         }
         return outTradeNo;
     }
-
-    public String getOrderId() {
-        return orderId;
-    }
-
-    public PaymentType getPaymentType() {
-        return paymentType;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public String getAttach() {
-        return attach;
-    }
-
-    public LocalDateTime getExpireTime() {
-        return expireTime;
-    }
 }

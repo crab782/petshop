@@ -72,18 +72,6 @@ public class QualificationAuditDTO {
     @Schema(description = "审核耗时（毫秒）")
     private Long auditDuration;
 
-    @Schema(description = "是否为伪造资质")
-    private boolean isFake;
-
-    @Schema(description = "伪造类型")
-    private String fakeType;
-
-    @Schema(description = "置信度分数")
-    private int confidenceScore;
-
-    @Schema(description = "检测方式")
-    private String detectionMethod;
-
     @Schema(description = "创建时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;

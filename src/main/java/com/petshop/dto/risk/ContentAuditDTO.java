@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 内容审核 DTO
@@ -59,12 +58,6 @@ public class ContentAuditDTO {
 
     @Schema(description = "审核说明")
     private String auditNote;
-
-    @Schema(description = "拒绝原因")
-    private String rejectReason;
-
-    @Schema(description = "敏感词列表")
-    private List<String> sensitiveWords;
 
     @Schema(description = "创建时间")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

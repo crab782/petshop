@@ -43,8 +43,8 @@ public class NotificationController {
     @PostMapping
     public ResponseEntity<ApiResponse<Integer>> createNotification(
             @RequestBody @Parameter(description = "通知信息") Notification notification) {
-        Notification saved = notificationService.save(notification);
-        return ResponseEntity.ok(ApiResponse.success("通知创建成功", saved.getId()));
+        notificationService.save(notification);
+        return ResponseEntity.ok(ApiResponse.success(notification.getId(), "通知创建成功"));
     }
 
     /**

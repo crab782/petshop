@@ -699,9 +699,9 @@ public class MerchantApiController {
         try {
             LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
-            ApiResponse<Map<String, Object>> response = merchantStatsService.getAppointmentStats(
+            Map<String, Object> stats = merchantStatsService.getAppointmentStats(
                     merchant.getId(), start, end);
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取预约统计失败：" + e.getMessage()));
@@ -1897,8 +1897,8 @@ public class MerchantApiController {
         try {
             LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
-            ApiResponse<Map<String, Object>> response = merchantStatsService.getRevenueStats(merchant.getId(), start, end);
-            return ResponseEntity.ok(response);
+            Map<String, Object> stats = merchantStatsService.getRevenueStats(merchant.getId(), start, end);
+            return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取营收统计失败：" + e.getMessage()));

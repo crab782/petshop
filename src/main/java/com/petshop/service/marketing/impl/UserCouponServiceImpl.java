@@ -102,9 +102,9 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
     
     @Override
     public int countUserCoupons(Integer userId, String status) {
-        return Math.toIntExact(lambdaQuery()
+        return (int) lambdaQuery()
                 .eq(UserCoupon::getUserId, userId)
                 .eq(status != null && !status.isEmpty(), UserCoupon::getStatus, status)
-                .count());
+                .count();
     }
 }

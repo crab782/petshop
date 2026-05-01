@@ -55,9 +55,6 @@ public class UserSession implements Serializable {
     @TableField("is_bounce")
     private Boolean isBounce;
 
-    @TableField("status")
-    private String status;
-
     @TableField("entry_page")
     private String entryPage;
 
@@ -96,8 +93,6 @@ public class UserSession implements Serializable {
     public void setPageViews(Integer pageViews) { this.pageViews = pageViews; }
     public Boolean getIsBounce() { return isBounce; }
     public void setIsBounce(Boolean isBounce) { this.isBounce = isBounce; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
     public String getEntryPage() { return entryPage; }
     public void setEntryPage(String entryPage) { this.entryPage = entryPage; }
     public String getExitPage() { return exitPage; }

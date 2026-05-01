@@ -3,7 +3,6 @@ package com.petshop.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.OaTaskDTO;
-import com.petshop.dto.OaTaskLogDTO;
 import com.petshop.dto.OaTaskRequest;
 import com.petshop.entity.OaReminder;
 import com.petshop.entity.OaTask;
@@ -39,7 +38,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     public Long createTask(OaTaskRequest request, Long merchantId, Long userId) {
         OaTask task = new OaTask();
         BeanUtils.copyProperties(request, task);
-        task.setMerchantId(merchantId.intValue());
+        task.setMerchantId(merchantId);
         task.setCreatorId(userId.intValue());
         task.setStatus("pending");
         task.setProgress(0);
@@ -65,13 +64,13 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
             updateById(task);
             
             OaReminder reminder = OaReminder.builder()
-                    .receiverId(request.getAssigneeId())
-                    .reminderType("TASK")
+                    .receiverId(request.getAssigneeId().intValue())
+                    .type(ReminderType.TASK)
                     .relatedType("TASK")
-                    .relatedId(task.getId().longValue())
+                    .relatedId(task.getId())
                     .title("新任务通知")
                     .content("您有一个新任务：" + task.getTitle())
-                    .senderId(userId)
+                    .senderId(userId.intValue())
                     .isRead(false)
                     .remindAt(LocalDateTime.now())
                     .createdAt(LocalDateTime.now())
@@ -85,7 +84,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean assignTask(Long taskId, Long assigneeId, Long userId) {
-        OaTask task = getById(taskId.intValue());
+        OaTask task = getById(taskId);
         if (task == null) {
             throw new BusinessException("任务不存在");
         }
@@ -94,12 +93,10 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         updateById(task);
         
         OaTaskLog log = new OaTaskLog();
-        log.setTaskId(taskId.intValue());
+        log.setTaskId(taskId);
         log.setLogType("assign");
-        log.setOperatorId(userId.intValue());
+        log.setOperatorId(userId);
         log.setContent("分配任务给用户：" + assigneeId);
-        log.setAction("ASSIGN");
-        log.setCreatedAt(LocalDateTime.now());
         taskLogMapper.insert(log);
         
         OaReminder reminder = new OaReminder();
@@ -109,7 +106,6 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         reminder.setContent("您被分配了一个新任务：" + task.getTitle());
         reminder.setRelatedId(taskId);
         reminder.setIsRead(false);
-        reminder.setCreatedAt(LocalDateTime.now());
         reminderMapper.insert(reminder);
         
         return true;
@@ -118,7 +114,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateProgress(Long taskId, Integer progress, String description, Long userId) {
-        OaTask task = getById(taskId.intValue());
+        OaTask task = getById(taskId);
         if (task == null) {
             throw new BusinessException("任务不存在");
         }
@@ -134,12 +130,10 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         updateById(task);
         
         OaTaskLog log = new OaTaskLog();
-        log.setTaskId(taskId.intValue());
+        log.setTaskId(taskId);
         log.setLogType("progress");
-        log.setOperatorId(userId.intValue());
+        log.setOperatorId(userId);
         log.setContent("更新进度：" + progress + "% - " + (description != null ? description : ""));
-        log.setAction("UPDATE");
-        log.setCreatedAt(LocalDateTime.now());
         taskLogMapper.insert(log);
         
         return true;
@@ -148,7 +142,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean completeTask(Long taskId, Long userId) {
-        OaTask task = getById(taskId.intValue());
+        OaTask task = getById(taskId);
         if (task == null) {
             throw new BusinessException("任务不存在");
         }
@@ -159,12 +153,10 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         updateById(task);
         
         OaTaskLog log = new OaTaskLog();
-        log.setTaskId(taskId.intValue());
+        log.setTaskId(taskId);
         log.setLogType("complete");
-        log.setOperatorId(userId.intValue());
+        log.setOperatorId(userId);
         log.setContent("完成任务");
-        log.setAction("COMPLETE");
-        log.setCreatedAt(LocalDateTime.now());
         taskLogMapper.insert(log);
         
         return true;
@@ -173,7 +165,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelTask(Long taskId, String reason, Long userId) {
-        OaTask task = getById(taskId.intValue());
+        OaTask task = getById(taskId);
         if (task == null) {
             throw new BusinessException("任务不存在");
         }
@@ -187,7 +179,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         updateById(task);
         
         OaTaskLog log = OaTaskLog.builder()
-                .taskId(taskId.intValue())
+                .taskId(taskId)
                 .operatorId(userId.intValue())
                 .operatorName("")
                 .action("CANCEL")
@@ -234,7 +226,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
                 dto.setCreatedAt(task.getCreatedAt());
                 dto.setUpdatedAt(task.getUpdatedAt());
                 
-                List<OaTaskLog> logs = taskLogMapper.findByTaskId(task.getId().longValue());
+                List<OaTaskLog> logs = taskLogMapper.findByTaskId(task.getId());
                 List<OaTaskLogDTO> logDTOs = new ArrayList<>();
                 for (OaTaskLog log : logs) {
                     OaTaskLogDTO logDTO = new OaTaskLogDTO();
@@ -293,7 +285,7 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
 
     @Override
     public OaTaskDTO getTaskDetail(Long taskId, Long userId) {
-        OaTask task = getById(taskId.intValue());
+        OaTask task = getById(taskId);
         if (task == null) {
             throw new BusinessException("任务不存在");
         }
@@ -302,9 +294,9 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
         BeanUtils.copyProperties(task, dto);
         
         List<OaTaskLog> logs = taskLogMapper.findByTaskId(taskId);
-        List<OaTaskLogDTO> logDTOs = new ArrayList<>();
+        List<com.petshop.dto.OaTaskLogDTO> logDTOs = new ArrayList<>();
         for (OaTaskLog log : logs) {
-            OaTaskLogDTO logDTO = new OaTaskLogDTO();
+            com.petshop.dto.OaTaskLogDTO logDTO = new com.petshop.dto.OaTaskLogDTO();
             BeanUtils.copyProperties(log, logDTO);
             logDTOs.add(logDTO);
         }
@@ -333,13 +325,13 @@ public class OaTaskServiceImpl extends ServiceImpl<OaTaskMapper, OaTask> impleme
                 
                 // 到期前 1 天提醒
                 if (dueDate.isAfter(now) && dueDate.minusDays(1).isBefore(now)) {
-                    Long receiverId = task.getOwnerId() != null ? task.getOwnerId().longValue() : task.getCreatorId().longValue();
+                    Integer receiverId = task.getOwnerId() != null ? task.getOwnerId() : task.getCreatorId();
                     
                     OaReminder reminder = OaReminder.builder()
                             .receiverId(receiverId)
-                            .reminderType("TASK")
+                            .type(ReminderType.TASK)
                             .relatedType("TASK")
-                            .relatedId(task.getId().longValue())
+                            .relatedId(task.getId())
                             .title("任务即将到期提醒")
                             .content("任务 \"" + task.getTitle() + "\" 即将到期，请及时完成")
                             .isRead(false)

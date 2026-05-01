@@ -63,12 +63,6 @@ public class PointsLogDTO {
     private Integer balanceAfter;
     
     /**
-     * 描述
-     */
-    @Size(max = 200, message = "描述长度不能超过 200 个字符")
-    private String description;
-    
-    /**
      * 关联业务类型：order-订单，activity-活动，signin-签到，refund-退款，manual-手动
      */
     @Size(max = 20, message = "关联业务类型长度不能超过 20 个字符")

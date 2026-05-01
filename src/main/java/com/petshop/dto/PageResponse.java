@@ -60,14 +60,6 @@ public class PageResponse<T> {
         this.totalPages = totalPages;
     }
 
-    public List<T> getList() {
-        return data;
-    }
-
-    public void setList(List<T> list) {
-        this.data = list;
-    }
-
     public static <T> Builder<T> builder() {
         return new Builder<T>();
     }

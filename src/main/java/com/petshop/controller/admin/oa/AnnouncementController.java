@@ -45,8 +45,8 @@ public class AnnouncementController {
     @PostMapping
     public ResponseEntity<ApiResponse<Integer>> createAnnouncement(
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
-        announcementService.create(announcement);
-        return ResponseEntity.ok(ApiResponse.success("公告创建成功", announcement.getId()));
+        announcementService.save(announcement);
+        return ResponseEntity.ok(ApiResponse.success(announcement.getId(), "公告创建成功"));
     }
 
     /**
@@ -61,8 +61,9 @@ public class AnnouncementController {
     public ResponseEntity<ApiResponse<Boolean>> updateAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
-        announcementService.update(id, announcement);
-        return ResponseEntity.ok(ApiResponse.success(true, "公告更新成功"));
+        announcement.setId(id);
+        boolean result = announcementService.updateById(announcement);
+        return ResponseEntity.ok(ApiResponse.success(result, "公告更新成功"));
     }
 
     /**
@@ -75,8 +76,8 @@ public class AnnouncementController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Boolean>> deleteAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        announcementService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "公告删除成功"));
+        boolean result = announcementService.removeById(id);
+        return ResponseEntity.ok(ApiResponse.success(result, "公告删除成功"));
     }
 
     /**
@@ -89,7 +90,7 @@ public class AnnouncementController {
     @PostMapping("/{id}/publish")
     public ResponseEntity<ApiResponse<Boolean>> publishAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        Announcement announcement = announcementService.findEntityById(id);
+        Announcement announcement = announcementService.getById(id);
         if (announcement == null) {
             return ResponseEntity.ok(ApiResponse.success(false, "公告不存在"));
         }

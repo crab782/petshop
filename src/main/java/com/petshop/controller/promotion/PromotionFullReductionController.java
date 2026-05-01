@@ -50,7 +50,7 @@ public class PromotionFullReductionController {
     @PostMapping
     public ApiResponse<PromotionFullReductionDTO> create(@RequestBody PromotionFullReductionDTO dto) {
         PromotionFullReductionDTO result = fullReductionService.create(dto);
-        return ApiResponse.success("创建成功", result);
+        return ApiResponse.success(result, "创建成功");
     }
 
     @PutMapping("/{id}")
@@ -60,7 +60,7 @@ public class PromotionFullReductionController {
     ) {
         dto.setId(id);
         PromotionFullReductionDTO result = fullReductionService.update(dto);
-        return ApiResponse.success("更新成功", result);
+        return ApiResponse.success(result, "更新成功");
     }
 
     @DeleteMapping("/{id}")
@@ -72,13 +72,13 @@ public class PromotionFullReductionController {
     @PostMapping("/{id}/start")
     public ApiResponse<PromotionFullReductionDTO> start(@PathVariable Integer id) {
         PromotionFullReductionDTO result = fullReductionService.start(id);
-        return ApiResponse.success("活动已启动", result);
+        return ApiResponse.success(result, "活动已启动");
     }
 
     @PostMapping("/{id}/end")
     public ApiResponse<PromotionFullReductionDTO> end(@PathVariable Integer id) {
         PromotionFullReductionDTO result = fullReductionService.end(id);
-        return ApiResponse.success("活动已结束", result);
+        return ApiResponse.success(result, "活动已结束");
     }
 
     @PostMapping("/check")

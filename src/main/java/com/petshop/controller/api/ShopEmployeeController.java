@@ -107,7 +107,7 @@ public class ShopEmployeeController {
             }
             
             if (position != null && !position.trim().isEmpty()) {
-                wrapper.eq(MerchantUser::getRole, position);
+                wrapper.eq(MerchantUser::getPosition, position);
             }
             
             wrapper.orderByDesc(MerchantUser::getCreatedAt);
@@ -182,7 +182,7 @@ public class ShopEmployeeController {
             employee.setCreatedAt(LocalDateTime.now());
             employee.setUpdatedAt(LocalDateTime.now());
             
-            merchantUserService.registerEmployee(employee, employee.getPassword());
+            merchantUserService.create(employee);
             
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(ApiResponse.success("员工添加成功", employee));
@@ -220,13 +220,13 @@ public class ShopEmployeeController {
                         .body(ApiResponse.error(403, "无权操作此员工"));
             }
             
-            employee.setId(id.intValue());
+            employee.setId(id);
             employee.setMerchantId(merchant.getId());
             employee.setPassword(null);
             employee.setCreatedAt(existingEmployee.getCreatedAt());
             employee.setUpdatedAt(LocalDateTime.now());
             
-            merchantUserService.updateEmployee(employee);
+            merchantUserService.update(employee);
             
             return ResponseEntity.ok(ApiResponse.success("员工信息更新成功", employee));
         } catch (Exception e) {
@@ -261,7 +261,7 @@ public class ShopEmployeeController {
                         .body(ApiResponse.error(403, "无权操作此员工"));
             }
             
-            merchantUserService.deleteEmployee(id.intValue());
+            merchantUserService.delete(id.intValue());
             
             return ResponseEntity.ok(ApiResponse.success("员工删除成功", null));
         } catch (Exception e) {
@@ -306,20 +306,21 @@ public class ShopEmployeeController {
                         .body(ApiResponse.error(400, "岗位名称不能为空"));
             }
             
-            employee.setRole(position);
+            employee.setPosition(position);
             employee.setUpdatedAt(LocalDateTime.now());
-            merchantUserService.updateEmployee(employee);
+            merchantUserService.update(employee);
             
             if (request.containsKey("permissions")) {
                 @SuppressWarnings("unchecked")
                 List<String> permissions = (List<String>) request.get("permissions");
                 
                 merchantPermissionMapper.delete(new LambdaQueryWrapper<MerchantPermission>()
-                    .eq(MerchantPermission::getRoleId, employee.getId()));
+                    .eq(MerchantPermission::getUserId, id));
                 
                 for (String permissionCode : permissions) {
                     MerchantPermission permission = new MerchantPermission();
-                    permission.setRoleId(employee.getId());
+                    permission.setUserId(id.intValue());
+                    permission.setMerchantId(merchant.getId());
                     permission.setPermissionCode(permissionCode);
                     permission.setCreatedAt(LocalDateTime.now());
                     merchantPermissionMapper.insert(permission);
@@ -361,7 +362,7 @@ public class ShopEmployeeController {
             
             List<MerchantPermission> permissions = merchantPermissionMapper.selectList(
                 new LambdaQueryWrapper<MerchantPermission>()
-                    .eq(MerchantPermission::getRoleId, id)
+                    .eq(MerchantPermission::getUserId, id)
             );
             
             return ResponseEntity.ok(ApiResponse.success(permissions));
@@ -468,13 +469,13 @@ public class ShopEmployeeController {
             Map<String, Object> salaryInfo = new HashMap<>();
             salaryInfo.put("employeeId", id);
             salaryInfo.put("employeeName", employee.getRealName());
-            salaryInfo.put("position", employee.getRole());
+            salaryInfo.put("position", employee.getPosition());
             salaryInfo.put("month", salaryMonth);
-            salaryInfo.put("baseSalary", 5000);
+            salaryInfo.put("baseSalary", employee.getBaseSalary() != null ? employee.getBaseSalary() : 0);
             salaryInfo.put("performanceBonus", 1000);
             salaryInfo.put("allowance", 500);
             salaryInfo.put("deduction", 0);
-            salaryInfo.put("actualSalary", 5000 + 1000 + 500);
+            salaryInfo.put("actualSalary", (employee.getBaseSalary() != null ? employee.getBaseSalary() : 0) + 1000 + 500);
             
             return ResponseEntity.ok(ApiResponse.success(salaryInfo));
         } catch (Exception e) {
@@ -519,7 +520,7 @@ public class ShopEmployeeController {
             
             employee.setStatus(status);
             employee.setUpdatedAt(LocalDateTime.now());
-            merchantUserService.updateStatus(employee.getId(), status);
+            merchantUserService.update(employee);
             
             return ResponseEntity.ok(ApiResponse.success("员工状态更新成功", null));
         } catch (Exception e) {

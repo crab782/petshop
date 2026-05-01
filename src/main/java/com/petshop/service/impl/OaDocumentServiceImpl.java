@@ -9,6 +9,7 @@ import com.petshop.dto.oa.DocumentStatsDTO;
 import com.petshop.entity.OaDocument;
 import com.petshop.entity.OaDocumentRead;
 import com.petshop.entity.OaReminder;
+import com.petshop.enums.DocumentStatus;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.OaDocumentMapper;
 import com.petshop.mapper.OaDocumentReadMapper;
@@ -50,7 +51,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         document.setStatus("draft");
         
         save(document);
-        return document.getId() != null ? document.getId().longValue() : null;
+        return document.getId();
     }
 
     @Override
@@ -121,7 +122,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             documentReadMapper.updateById(existingRead);
         } else {
             OaDocumentRead read = new OaDocumentRead();
-            read.setDocumentId(documentId != null ? documentId.intValue() : null);
+            read.setDocumentId(documentId);
             read.setUserId(userId);
             read.setReadAt(LocalDateTime.now());
             documentReadMapper.insert(read);
@@ -253,7 +254,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         } else {
             OaDocumentRead read = OaDocumentRead.builder()
                     .documentId(Math.toIntExact(documentId))
-                    .userId(userId)
+                    .readerId(Math.toIntExact(userId))
                     .isConfirmed(true)
                     .confirmedAt(LocalDateTime.now())
                     .readAt(LocalDateTime.now())
@@ -366,24 +367,40 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         
         DocumentStatsDTO stats = DocumentStatsDTO.builder().build();
         
-        stats.setTotalDocuments((long) allDocuments.size());
+        stats.setTotal(allDocuments.size());
         
         long publishedCount = allDocuments.stream()
-                .filter(d -> "published".equals(d.getStatus()))
+                .filter(d -> DocumentStatus.PUBLISHED.name().equals(d.getStatus()))
                 .count();
-        stats.setCompletedCount(publishedCount);
+        stats.setPublished((int) publishedCount);
         
         long draftCount = allDocuments.stream()
-                .filter(d -> "draft".equals(d.getStatus()))
+                .filter(d -> DocumentStatus.DRAFT.name().equals(d.getStatus()))
                 .count();
-        stats.setPendingCount(draftCount);
+        stats.setDraft((int) draftCount);
         
         long archivedCount = allDocuments.stream()
-                .filter(d -> "archived".equals(d.getStatus()))
+                .filter(d -> DocumentStatus.ARCHIVED.name().equals(d.getStatus()))
                 .count();
-        stats.setProcessingCount(archivedCount);
+        stats.setArchived((int) archivedCount);
         
         LocalDateTime now = LocalDateTime.now();
+        long todayCount = allDocuments.stream()
+                .filter(d -> d.getPublishedAt() != null)
+                .filter(d -> d.getPublishedAt().toLocalDate().equals(now.toLocalDate()))
+                .count();
+        stats.setTodayPublished((int) todayCount);
+        
+        long weekCount = allDocuments.stream()
+                .filter(d -> d.getPublishedAt() != null)
+                .filter(d -> {
+                    LocalDate publishDate = d.getPublishedAt().toLocalDate();
+                    return publishDate.isAfter(now.minusWeeks(1).toLocalDate()) && 
+                           publishDate.isBefore(now.toLocalDate().plusDays(1));
+                })
+                .count();
+        stats.setWeekPublished((int) weekCount);
+        
         long monthCount = allDocuments.stream()
                 .filter(d -> d.getPublishedAt() != null)
                 .filter(d -> {
@@ -392,7 +409,43 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
                            publishDate.getYear() == now.getYear();
                 })
                 .count();
-        stats.setMonthlyNewCount(monthCount);
+        stats.setMonthPublished((int) monthCount);
+        
+        int totalReaders = 0;
+        int totalReadCount = 0;
+        int totalConfirmed = 0;
+        
+        for (OaDocument document : allDocuments) {
+            int readers = documentReadMapper.countUniqueReaders(document.getId());
+            totalReaders += readers;
+            totalReadCount += readers;
+            
+            if (Boolean.TRUE.equals(document.getNeedConfirm())) {
+                totalConfirmed += documentReadMapper.countConfirmed(document.getId());
+            }
+        }
+        
+        stats.setTotalReaders(totalReaders);
+        stats.setTotalReadCount(totalReadCount);
+        stats.setTotalConfirmed(totalConfirmed);
+        
+        if (publishedCount > 0) {
+            stats.setAvgReadRate((double) totalReaders / publishedCount * 100);
+            stats.setAvgConfirmRate((double) totalConfirmed / publishedCount * 100);
+        }
+        
+        Map<String, Long> typeCountMap = allDocuments.stream()
+                .collect(Collectors.groupingBy(OaDocument::getType, Collectors.counting()));
+        
+        stats.setNoticeCount(typeCountMap.getOrDefault("NOTICE", 0L).intValue());
+        stats.setAnnouncementCount(typeCountMap.getOrDefault("ANNOUNCEMENT", 0L).intValue());
+        stats.setDecisionCount(typeCountMap.getOrDefault("DECISION", 0L).intValue());
+        stats.setBulletinCount(typeCountMap.getOrDefault("BULLETIN", 0L).intValue());
+        stats.setReportCount(typeCountMap.getOrDefault("REPORT", 0L).intValue());
+        stats.setRequestCount(typeCountMap.getOrDefault("REQUEST", 0L).intValue());
+        stats.setReplyCount(typeCountMap.getOrDefault("REPLY", 0L).intValue());
+        stats.setLetterCount(typeCountMap.getOrDefault("LETTER", 0L).intValue());
+        stats.setMinutesCount(typeCountMap.getOrDefault("MINUTES", 0L).intValue());
         
         return stats;
     }
@@ -415,7 +468,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             LocalDateTime endOfDay = currentDate.plusDays(1).atStartOfDay();
             
             LambdaQueryWrapper<OaDocument> publishedWrapper = new LambdaQueryWrapper<>();
-            publishedWrapper.eq(OaDocument::getStatus, "published")
+            publishedWrapper.eq(OaDocument::getStatus, DocumentStatus.PUBLISHED.name())
                            .ge(OaDocument::getPublishedAt, startOfDay)
                            .lt(OaDocument::getPublishedAt, endOfDay);
             long publishedCount = count(publishedWrapper);

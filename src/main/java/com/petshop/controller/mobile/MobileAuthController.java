@@ -2,12 +2,15 @@ package com.petshop.controller.mobile;
 
 import com.petshop.dto.*;
 import com.petshop.service.AuthService;
+import com.petshop.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -17,6 +20,9 @@ public class MobileAuthController {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private UserService userService;
 
     @Operation(summary = "手机号验证码登录", description = "使用手机号和验证码登录")
     @PostMapping("/login")
@@ -158,7 +164,7 @@ public class MobileAuthController {
     @GetMapping("/user-info")
     public ResponseEntity<ApiResponse<UserDTO>> getUserInfo() {
         try {
-            UserDTO user = authService.getCurrentUser();
+            UserDTO user = userService.getCurrentUser();
             return ResponseEntity.ok(ApiResponse.success("获取成功", user));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -170,7 +176,7 @@ public class MobileAuthController {
     @PutMapping("/user-info")
     public ResponseEntity<ApiResponse<UserDTO>> updateUserInfo(@RequestBody UserDTO userDTO) {
         try {
-            UserDTO user = authService.updateUserInfo(userDTO);
+            UserDTO user = userService.updateCurrentUser(userDTO);
             return ResponseEntity.ok(ApiResponse.success("更新成功", user));
         } catch (Exception e) {
             return ResponseEntity.status(500)

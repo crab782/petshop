@@ -38,15 +38,6 @@ public class GroupBuying implements Serializable {
     @TableField("group_size")
     private Integer groupSize;
 
-    @TableField("min_participants")
-    private Integer minParticipants;
-
-    @TableField("max_participants")
-    private Integer maxParticipants;
-
-    @TableField("current_participants")
-    private Integer currentParticipants;
-
     @TableField("group_price")
     private BigDecimal groupPrice;
 

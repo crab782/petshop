@@ -32,7 +32,7 @@ public class UserMemberServiceImpl extends ServiceImpl<UserMemberMapper, UserMem
     public List<UserMember> findByLevelId(Integer levelId) {
         return lambdaQuery()
                 .eq(UserMember::getLevelId, levelId)
-                .orderByDesc(UserMember::getTotalAmount)
+                .orderByDesc(UserMember::getTotalConsumption)
                 .list();
     }
     
@@ -73,13 +73,13 @@ public class UserMemberServiceImpl extends ServiceImpl<UserMemberMapper, UserMem
         }
         
         UserMember userMember = new UserMember();
-        userMember.setUserId(userId.longValue());
+        userMember.setUserId(userId);
         userMember.setLevelId(defaultLevel != null ? defaultLevel.getId() : null);
         userMember.setTotalPoints(0);
         userMember.setAvailablePoints(0);
-        userMember.setTotalAmount(BigDecimal.ZERO);
+        userMember.setTotalConsumption(BigDecimal.ZERO);
         userMember.setStatus("active");
-        userMember.setRegisterTime(LocalDateTime.now());
+        userMember.setMemberSince(LocalDateTime.now());
         
         return save(userMember);
     }
@@ -97,7 +97,7 @@ public class UserMemberServiceImpl extends ServiceImpl<UserMemberMapper, UserMem
             return false;
         }
         
-        userMember.setLevelId(newLevelId.longValue());
+        userMember.setLevelId(newLevelId);
         return updateById(userMember);
     }
     
@@ -138,11 +138,10 @@ public class UserMemberServiceImpl extends ServiceImpl<UserMemberMapper, UserMem
             return false;
         }
         
-        BigDecimal currentAmount = userMember.getTotalAmount() != null ? userMember.getTotalAmount() : BigDecimal.ZERO;
-        userMember.setTotalAmount(currentAmount.add(amount));
+        userMember.setTotalConsumption(userMember.getTotalConsumption().add(amount));
         
-        Long newLevelId = calculateLevelByConsumption(currentAmount.add(amount));
-        if (newLevelId != null && !newLevelId.equals(userMember.getLevelId())) {
+        int newLevelId = calculateLevelByConsumption(userMember.getTotalConsumption());
+        if (newLevelId != userMember.getLevelId()) {
             userMember.setLevelId(newLevelId);
         }
         
@@ -163,14 +162,14 @@ public class UserMemberServiceImpl extends ServiceImpl<UserMemberMapper, UserMem
     }
     
     @Override
-    public Long calculateLevelByPoints(Integer points) {
+    public int calculateLevelByPoints(Integer points) {
         MemberLevel level = memberLevelService.findByPoints(points);
-        return level != null ? level.getId() : null;
+        return level != null ? level.getId() : 0;
     }
     
     @Override
-    public Long calculateLevelByConsumption(BigDecimal consumption) {
+    public int calculateLevelByConsumption(BigDecimal consumption) {
         MemberLevel level = memberLevelService.findByConsumption(consumption);
-        return level != null ? level.getId() : null;
+        return level != null ? level.getId() : 0;
     }
 }

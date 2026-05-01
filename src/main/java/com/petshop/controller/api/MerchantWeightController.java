@@ -55,7 +55,7 @@ public class MerchantWeightController {
             return ApiResponse.error(404, "店铺权重信息不存在");
         }
         MerchantWeightDTO dto = convertToDTO(updated);
-        return ApiResponse.success("店铺权重调整成功", dto);
+        return ApiResponse.success(dto, "店铺权重调整成功");
     }
 
     @Operation(summary = "获取店铺权重列表", description = "获取所有店铺的权重信息列表")
@@ -86,7 +86,7 @@ public class MerchantWeightController {
             @Parameter(description = "降权天数") 
             @RequestParam(required = false) Integer days) {
         merchantWeightService.demoteMerchant(id, rate, reason, days);
-        return ApiResponse.success("店铺降权成功", null);
+        return ApiResponse.success(null, "店铺降权成功");
     }
 
     @Operation(summary = "恢复店铺权重", description = "恢复被降权的店铺权重")
@@ -95,7 +95,7 @@ public class MerchantWeightController {
     public ApiResponse<Void> restoreMerchant(
             @Parameter(description = "商家 ID", required = true) @PathVariable Long id) {
         merchantWeightService.restoreMerchant(id);
-        return ApiResponse.success("店铺权重已恢复", null);
+        return ApiResponse.success(null, "店铺权重已恢复");
     }
 
     @Operation(summary = "获取权重统计", description = "获取店铺权重统计数据")
@@ -145,7 +145,7 @@ public class MerchantWeightController {
                 merchantWeightService.updateMerchantWeight(merchantId, newScore, reason);
             }
         }
-        return ApiResponse.success("批量调整成功", null);
+        return ApiResponse.success(null, "批量调整成功");
     }
 
     /**

@@ -86,7 +86,7 @@ public class PmsPriceGuideController {
     ) {
         log.info("删除定价指导，id: {}", id);
         try {
-            return ApiResponse.success(null);
+            return ApiResponse.success("删除定价成功");
         } catch (Exception e) {
             log.error("删除定价指导失败，id: {}", id, e);
             return ApiResponse.error("删除定价失败：" + e.getMessage());

@@ -1,6 +1,5 @@
 package com.petshop.service;
 
-import com.petshop.dto.CategoryDTO;
 import com.petshop.dto.PetServiceDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,8 +23,4 @@ public interface ServiceService {
     void deleteService(Long id);
 
     void updateServiceStatus(Long id, String status);
-
-    List<CategoryDTO> getServiceCategories();
-
-    List<PetServiceDTO> getRecommendServices();
 }

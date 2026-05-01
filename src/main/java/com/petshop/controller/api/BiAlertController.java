@@ -45,7 +45,7 @@ public class BiAlertController {
     public ApiResponse<BiAlertRule> createAlertRule(
             @Parameter(description = "告警规则 DTO", required = true) @RequestBody BiAlertRuleDTO ruleDTO) {
         BiAlertRule rule = biAlertService.createAlertRule(ruleDTO);
-        return ApiResponse.success("告警规则创建成功", rule);
+        return ApiResponse.success(rule, "告警规则创建成功");
     }
 
     @Operation(summary = "更新告警规则", description = "更新现有告警规则")
@@ -55,7 +55,7 @@ public class BiAlertController {
             @Parameter(description = "告警规则 ID", required = true) @PathVariable Long id,
             @Parameter(description = "告警规则 DTO", required = true) @RequestBody BiAlertRuleDTO ruleDTO) {
         BiAlertRule rule = biAlertService.updateAlertRule(id, ruleDTO);
-        return ApiResponse.success("告警规则更新成功", rule);
+        return ApiResponse.success(rule, "告警规则更新成功");
     }
 
     @Operation(summary = "删除告警规则", description = "删除指定的告警规则")

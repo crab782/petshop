@@ -10,10 +10,6 @@ import java.util.Map;
 
 public interface PmsAppointmentService {
     
-    PmsAppointment getById(Integer id);
-    
-    void updateById(PmsAppointment appointment);
-    
     List<PmsAppointment> getAppointmentList(Integer merchantId, AppointmentListQuery query);
     
     PmsAppointment getAppointmentById(Integer merchantId, Integer id);
@@ -28,7 +24,7 @@ public interface PmsAppointmentService {
     
     PmsAppointment allocateTechnician(Integer merchantId, Integer id, AppointmentAllocateRequest request);
     
-    boolean checkConflict(Integer merchantId, Integer technicianId, LocalDate date, java.time.LocalTime time, Integer excludeId);
+    boolean checkConflict(Integer merchantId, Integer technicianId, LocalDate date, LocalDate time, Integer excludeId);
     
     List<PmsAppointment> getCalendarData(Integer merchantId, AppointmentCalendarQuery query);
     

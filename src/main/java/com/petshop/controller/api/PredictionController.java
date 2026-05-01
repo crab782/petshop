@@ -100,7 +100,7 @@ public class PredictionController {
 
         predictionService.refreshPredictions(merchantId);
 
-        return ApiResponse.success("预测数据刷新成功", null);
+        return ApiResponse.success(null, "预测数据刷新成功");
     }
 
     @GetMapping("/prediction/{id}")
@@ -132,7 +132,7 @@ public class PredictionController {
 
         predictionService.updatePredictionAccuracy(id, predictionType, actualValue);
 
-        return ApiResponse.success("预测准确率更新成功", null);
+        return ApiResponse.success(null, "预测准确率更新成功");
     }
 
     private PredictionResult convertToPredictionResult(ReplenishmentSuggestion suggestion) {

@@ -20,14 +20,8 @@ public class DistributionWithdrawal implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
 
-    @TableField("user_id")
-    private Integer userId;
-
     @TableField("distributor_id")
     private Integer distributorId;
-
-    @TableField("amount")
-    private BigDecimal amount;
 
     @TableField("withdrawal_amount")
     private BigDecimal withdrawalAmount;
@@ -67,12 +61,6 @@ public class DistributionWithdrawal implements Serializable {
 
     @TableField("auditor_id")
     private Integer auditorId;
-
-    @TableField("processed_by")
-    private Integer processedBy;
-
-    @TableField("processed_at")
-    private LocalDateTime processedAt;
 
     @TableField("audit_remark")
     private String auditRemark;

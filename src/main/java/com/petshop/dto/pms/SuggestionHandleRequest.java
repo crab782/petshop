@@ -21,19 +21,12 @@ public class SuggestionHandleRequest {
     @NotNull(message = "建议 ID 不能为空")
     private Long suggestionId;
 
-    @Schema(description = "处理类型")
-    @NotBlank(message = "处理类型不能为空")
-    private String handleType;
-
     @Schema(description = "处理结果：accepted-已采纳，rejected-已拒绝，pending-待处理")
     @NotBlank(message = "处理结果不能为空")
     private String handleResult;
 
     @Schema(description = "处理说明")
     private String handleDescription;
-
-    @Schema(description = "处理原因")
-    private String reason;
 
     @Schema(description = "处理人 ID")
     @NotNull(message = "处理人 ID 不能为空")

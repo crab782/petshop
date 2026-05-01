@@ -10,8 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,9 +40,7 @@ public class BiRealtimeController {
             @RequestParam(required = false) String startDate,
             @Parameter(description = "结束日期 (yyyy-MM-dd HH:mm:ss)") 
             @RequestParam(required = false) String endDate) {
-        BigDecimal gmv = biRealtimeService.getRealtimeGmv(startDate, endDate);
-        Map<String, Object> gmvData = new HashMap<>();
-        gmvData.put("gmv", gmv);
+        Map<String, Object> gmvData = biRealtimeService.getRealtimeGmv(startDate, endDate);
         return ApiResponse.success(gmvData);
     }
 
@@ -87,6 +83,6 @@ public class BiRealtimeController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> refreshCache() {
         biRealtimeService.refreshCache();
-        return ApiResponse.success("缓存刷新成功", null);
+        return ApiResponse.success(null, "缓存刷新成功");
     }
 }

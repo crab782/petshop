@@ -1,18 +1,15 @@
 package com.petshop.service.impl.pms;
 
 import com.petshop.dto.ServiceRecordDTO;
-import com.petshop.dto.pms.ServiceProcessCreateRequest;
 import com.petshop.entity.pms.PmsServiceException;
 import com.petshop.entity.pms.PmsServiceFeedback;
 import com.petshop.entity.pms.PmsServiceImprovement;
-import com.petshop.entity.pms.PmsServiceProcess;
 import com.petshop.entity.pms.PmsServiceQualityCheck;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.NotFoundException;
 import com.petshop.mapper.pms.PmsServiceExceptionMapper;
 import com.petshop.mapper.pms.PmsServiceFeedbackMapper;
 import com.petshop.mapper.pms.PmsServiceImprovementMapper;
-import com.petshop.mapper.pms.PmsServiceProcessMapper;
 import com.petshop.mapper.pms.PmsServiceQualityCheckMapper;
 import com.petshop.mapper.pms.PmsServiceRecordMapper;
 import com.petshop.service.pms.PmsServiceProcessService;
@@ -23,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,9 +42,6 @@ public class PmsServiceProcessServiceImpl implements PmsServiceProcessService {
     
     @Resource
     private PmsServiceImprovementMapper improvementMapper;
-
-    @Resource
-    private PmsServiceProcessMapper serviceProcessMapper;
 
     @Override
     @Transactional
@@ -113,44 +106,5 @@ public class PmsServiceProcessServiceImpl implements PmsServiceProcessService {
     @Override
     public List<PmsServiceImprovement> getPendingImprovements(Integer merchantId) {
         return null;
-    }
-
-    @Override
-    public List<PmsServiceProcess> findByMerchantId(Integer merchantId) {
-        log.info("查询商家服务流程列表：merchantId={}", merchantId);
-        return serviceProcessMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PmsServiceProcess>()
-                .eq(PmsServiceProcess::getMerchantId, merchantId)
-                .orderByDesc(PmsServiceProcess::getCreatedAt)
-        );
-    }
-
-    @Override
-    public List<PmsServiceProcess> findByServiceItemId(Integer serviceItemId) {
-        log.info("查询服务项目流程列表：serviceItemId={}", serviceItemId);
-        return serviceProcessMapper.selectList(
-            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PmsServiceProcess>()
-                .eq(PmsServiceProcess::getServiceItemId, serviceItemId)
-                .orderByDesc(PmsServiceProcess::getCreatedAt)
-        );
-    }
-
-    @Override
-    @Transactional
-    public PmsServiceProcess create(Integer serviceItemId, ServiceProcessCreateRequest request, Integer merchantId) {
-        log.info("创建服务流程：serviceItemId={}, merchantId={}", serviceItemId, merchantId);
-        PmsServiceProcess process = new PmsServiceProcess();
-        process.setServiceItemId(serviceItemId);
-        process.setMerchantId(merchantId);
-        process.setName(request.getName());
-        process.setDescription(request.getDescription());
-        process.setEstimatedDuration(request.getEstimatedDuration());
-        process.setStatus(request.getStatus() != null ? request.getStatus() : 1);
-        process.setVersion(request.getVersion() != null ? request.getVersion() : "1.0");
-        process.setIsDefault(request.getIsDefault() != null ? request.getIsDefault() : 0);
-        process.setCreatedAt(LocalDateTime.now());
-        process.setUpdatedAt(LocalDateTime.now());
-        serviceProcessMapper.insert(process);
-        return process;
     }
 }

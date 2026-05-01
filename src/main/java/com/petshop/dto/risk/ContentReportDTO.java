@@ -22,12 +22,6 @@ public class ContentReportDTO {
     @Schema(description = "举报 ID")
     private Long id;
 
-    @Schema(description = "内容类型：review-评价，comment-评论，product-商品，service-服务")
-    private String contentType;
-
-    @Schema(description = "内容 ID")
-    private Long contentId;
-
     @Schema(description = "举报类型：review-评价，question-问答，comment-评论，user-用户，merchant-商家")
     private String reportType;
 
