@@ -28,7 +28,7 @@ public class PurchasePlanServiceImpl extends ServiceImpl<PurchasePlanMapper, Pur
             return ApiResponse.error(400, "采购计划信息不能为空");
         }
 
-        purchasePlan.setPlanNo("PLAN" + System.currentTimeMillis());
+        purchasePlan.setPlanNumber("PLAN" + System.currentTimeMillis());
         purchasePlan.setStatus("pending");
         purchasePlan.setCreatedAt(LocalDateTime.now());
 

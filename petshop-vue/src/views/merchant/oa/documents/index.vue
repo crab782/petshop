@@ -1,21 +1,39 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, Edit, Trash2, Refresh, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import type { Document, DocumentQuery, DocumentListResponse } from '@/api/oa'
 import { getDocuments, deleteDocument, publishDocument } from '@/api/oa'
+import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 const router = useRouter()
 
-// 加载状态
 const loading = ref(false)
-
-// 公文列表数据
 const documentList = ref<Document[]>([])
 const total = ref(0)
+const confirmDialog = ref(false)
+const pendingAction = ref<{ type: 'delete' | 'publish', row: Document } | null>(null)
 
-// 查询参数
 const queryParams = reactive<DocumentQuery>({
   page: 1,
   pageSize: 10,
@@ -24,7 +42,6 @@ const queryParams = reactive<DocumentQuery>({
   keyword: undefined
 })
 
-// 公文类型选项
 const typeOptions = [
   { value: 'notice', label: '通知' },
   { value: 'announcement', label: '公告' },
@@ -33,14 +50,14 @@ const typeOptions = [
   { value: 'other', label: '其他' }
 ]
 
-// 状态选项
 const statusOptions = [
-  { value: 'draft', label: '草稿', type: 'info' },
-  { value: 'published', label: '已发布', type: 'success' },
-  { value: 'archived', label: '已归档', type: 'warning' }
+  { value: 'draft', label: '草稿', class: 'bg-gray-100 text-gray-800' },
+  { value: 'published', label: '已发布', class: 'bg-green-100 text-green-800' },
+  { value: 'archived', label: '已归档', class: 'bg-yellow-100 text-yellow-800' }
 ]
 
-// 获取公文列表
+const totalPages = computed(() => Math.ceil(total.value / queryParams.pageSize))
+
 const getDocumentList = async () => {
   loading.value = true
   try {
@@ -49,82 +66,70 @@ const getDocumentList = async () => {
     total.value = res.total
   } catch (error) {
     console.error('获取公文列表失败:', error)
+    toast.error('获取公文列表失败')
   } finally {
     loading.value = false
   }
 }
 
-// 重置查询
 const resetQuery = () => {
   queryParams.page = 1
+  queryParams.pageSize = 10
   queryParams.type = undefined
   queryParams.status = undefined
   queryParams.keyword = undefined
   getDocumentList()
 }
 
-// 分页变化
 const handlePageChange = (page: number) => {
   queryParams.page = page
   getDocumentList()
 }
 
-// 每页条数变化
 const handlePageSizeChange = (pageSize: number) => {
   queryParams.page = 1
   queryParams.pageSize = pageSize
   getDocumentList()
 }
 
-// 查看详情
 const viewDetail = (row: Document) => {
   router.push(`/merchant/oa/documents/detail?id=${row.id}`)
 }
 
-// 编辑公文
 const handleEdit = (row: Document) => {
   router.push(`/merchant/oa/documents/create?id=${row.id}`)
 }
 
-// 删除公文
-const handleDelete = async (row: Document) => {
+const handleDelete = (row: Document) => {
+  pendingAction.value = { type: 'delete', row }
+  confirmDialog.value = true
+}
+
+const handlePublish = (row: Document) => {
+  pendingAction.value = { type: 'publish', row }
+  confirmDialog.value = true
+}
+
+const confirmAction = async () => {
+  if (!pendingAction.value) return
+
   try {
-    await ElMessageBox.confirm('确定要删除该公文吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await deleteDocument(row.id)
-    ElMessage.success('删除成功')
+    if (pendingAction.value.type === 'delete') {
+      await deleteDocument(pendingAction.value.row.id)
+      toast.success('删除成功')
+    } else if (pendingAction.value.type === 'publish') {
+      await publishDocument(pendingAction.value.row.id)
+      toast.success('发布成功')
+    }
+    confirmDialog.value = false
+    pendingAction.value = null
     getDocumentList()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('删除公文失败:', error)
-    }
+    console.error('操作失败:', error)
+    toast.error('操作失败')
   }
 }
 
-// 发布公文
-const handlePublish = async (row: Document) => {
-  try {
-    await ElMessageBox.confirm('确定要发布该公文吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await publishDocument(row.id)
-    ElMessage.success('发布成功')
-    getDocumentList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('发布公文失败:', error)
-    }
-  }
-}
-
-// 格式化日期
 const formatDate = (date: string) => {
   return new Date(date).toLocaleString('zh-CN')
 }
@@ -135,144 +140,197 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="oa-documents">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <h2>公文管理</h2>
-          <el-button type="primary" :icon="Plus" @click="$router.push('/merchant/oa/documents/create')">
+  <div class="oa-documents p-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-5">
+          <h2 class="text-xl font-semibold text-gray-900">公文管理</h2>
+          <Button class="bg-primary" @click="$router.push('/merchant/oa/documents/create')">
+            <Plus class="h-4 w-4 mr-1" />
             发布公文
-          </el-button>
+          </Button>
         </div>
-      </template>
 
-      <!-- 筛选条件 -->
-      <el-form :model="queryParams" inline>
-        <el-form-item label="公文类型">
-          <el-select v-model="queryParams.type" placeholder="请选择" clearable style="width: 150px">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">公文类型</label>
+            <Select v-model="queryParams.type">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in typeOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in statusOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">搜索</label>
+            <Input
+              v-model="queryParams.keyword"
+              placeholder="搜索公文标题"
+              class="w-[200px]"
+              @keyup.enter="getDocumentList"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="搜索公文标题"
-            style="width: 200px"
-            clearable
-            @keyup.enter="getDocumentList"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="getDocumentList">
-            查询
-          </el-button>
-          <el-button :icon="Refresh" @click="resetQuery">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="getDocumentList">
+              <Search class="h-4 w-4 mr-1" />
+              查询
+            </Button>
+            <Button variant="outline" @click="resetQuery">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
 
-      <!-- 公文列表表格 -->
-      <el-table :data="documentList" v-loading="loading" border stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="type" label="类型" width="120">
-          <template #default="{ row }">
-            <span>{{ typeOptions.find(opt => opt.value === row.type)?.label || row.type }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusOptions.find(opt => opt.value === row.status)?.type">
-              {{ statusOptions.find(opt => opt.value === row.status)?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="publisherName" label="发布人" width="120" />
-        <el-table-column prop="readCount" label="阅读数" width="80" />
-        <el-table-column prop="publishedAt" label="发布时间" width="160">
-          <template #default="{ row }">
-            {{ row.publishedAt ? formatDate(row.publishedAt) : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" :icon="View" @click="viewDetail(row)">
-              查看
-            </el-button>
-            <el-button 
-              link 
-              type="primary" 
-              :icon="Edit" 
-              @click="handleEdit(row)"
-              v-if="row.status === 'draft'"
-            >
-              编辑
-            </el-button>
-            <el-button 
-              link 
-              type="success" 
-              @click="handlePublish(row)"
-              v-if="row.status === 'draft'"
-            >
-              发布
-            </el-button>
-            <el-button link type="danger" :icon="Delete" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="queryParams.page"
-        v-model:page-size="queryParams.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
+        <div v-else-if="documentList.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无公文数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">标题</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">发布人</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600">阅读数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">发布时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in documentList" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-gray-900 max-w-[200px] truncate">{{ row.title }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ typeOptions.find(opt => opt.value === row.type)?.label || row.type }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="statusOptions.find(opt => opt.value === row.status)?.class">
+                    {{ statusOptions.find(opt => opt.value === row.status)?.label || row.status }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.publisherName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700 text-center">{{ row.readCount }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.publishedAt ? formatDate(row.publishedAt) : '-' }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.createdAt) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="viewDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      查看
+                    </Button>
+                    <Button
+                      v-if="row.status === 'draft'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="handleEdit(row)"
+                    >
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button
+                      v-if="row.status === 'draft'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-green-600"
+                      @click="handlePublish(row)"
+                    >
+                      发布
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(row)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="queryParams.pageSize.toString()" @update:model-value="(v) => handlePageSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === 1" @click="handlePageChange(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === 1" @click="handlePageChange(queryParams.page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ queryParams.page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === totalPages" @click="handlePageChange(queryParams.page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === totalPages" @click="handlePageChange(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="confirmDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>确认操作</DialogTitle>
+        </DialogHeader>
+        <p class="py-4 text-gray-600">
+          确定要{{ pendingAction?.type === 'delete' ? '删除' : '发布' }}该公文吗？
+        </p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog = false">取消</Button>
+          <Button class="bg-primary" @click="confirmAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.oa-documents {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-</style>

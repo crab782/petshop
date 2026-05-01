@@ -1,21 +1,39 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, Edit, X, Refresh, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import type { Approval, ApprovalQuery, ApprovalListResponse } from '@/api/oa'
 import { getApprovals, withdrawApproval } from '@/api/oa'
+import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 const router = useRouter()
 
-// 加载状态
 const loading = ref(false)
-
-// 审批列表数据
 const approvalList = ref<Approval[]>([])
 const total = ref(0)
+const confirmDialog = ref(false)
+const pendingAction = ref<{ type: 'withdraw' | 'delete' | 'publish', row: Approval } | null>(null)
 
-// 查询参数
 const queryParams = reactive<ApprovalQuery>({
   page: 1,
   pageSize: 10,
@@ -26,7 +44,6 @@ const queryParams = reactive<ApprovalQuery>({
   keyword: undefined
 })
 
-// 审批类型选项
 const typeOptions = [
   { value: 'leave', label: '请假审批' },
   { value: 'expense', label: '费用报销' },
@@ -35,16 +52,16 @@ const typeOptions = [
   { value: 'other', label: '其他' }
 ]
 
-// 状态选项
 const statusOptions = [
-  { value: 'pending', label: '待审批', type: 'warning' },
-  { value: 'processing', label: '审批中', type: 'primary' },
-  { value: 'approved', label: '已通过', type: 'success' },
-  { value: 'rejected', label: '已拒绝', type: 'danger' },
-  { value: 'withdrawn', label: '已撤回', type: 'info' }
+  { value: 'pending', label: '待审批', class: 'bg-yellow-100 text-yellow-800' },
+  { value: 'processing', label: '审批中', class: 'bg-blue-100 text-blue-800' },
+  { value: 'approved', label: '已通过', class: 'bg-green-100 text-green-800' },
+  { value: 'rejected', label: '已拒绝', class: 'bg-red-100 text-red-800' },
+  { value: 'withdrawn', label: '已撤回', class: 'bg-gray-100 text-gray-800' }
 ]
 
-// 获取审批列表
+const totalPages = computed(() => Math.ceil(total.value / queryParams.pageSize))
+
 const getApprovalList = async () => {
   loading.value = true
   try {
@@ -53,14 +70,15 @@ const getApprovalList = async () => {
     total.value = res.total
   } catch (error) {
     console.error('获取审批列表失败:', error)
+    toast.error('获取审批列表失败')
   } finally {
     loading.value = false
   }
 }
 
-// 重置查询
 const resetQuery = () => {
   queryParams.page = 1
+  queryParams.pageSize = 10
   queryParams.type = undefined
   queryParams.status = undefined
   queryParams.startDate = undefined
@@ -69,58 +87,55 @@ const resetQuery = () => {
   getApprovalList()
 }
 
-// 分页变化
 const handlePageChange = (page: number) => {
   queryParams.page = page
   getApprovalList()
 }
 
-// 每页条数变化
 const handlePageSizeChange = (pageSize: number) => {
   queryParams.page = 1
   queryParams.pageSize = pageSize
   getApprovalList()
 }
 
-// 查看详情
 const viewDetail = (row: Approval) => {
   router.push(`/merchant/oa/approvals/detail?id=${row.id}`)
 }
 
-// 审批操作
 const handleApprove = (row: Approval) => {
   if (row.status !== 'pending' && row.status !== 'processing') {
-    ElMessage.warning('当前状态无法审批')
+    toast.warning('当前状态无法审批')
     return
   }
   router.push(`/merchant/oa/approvals/detail?id=${row.id}`)
 }
 
-// 撤回审批
-const handleWithdraw = async (row: Approval) => {
+const handleWithdraw = (row: Approval) => {
   if (row.status !== 'pending' && row.status !== 'processing') {
-    ElMessage.warning('当前状态无法撤回')
+    toast.warning('当前状态无法撤回')
     return
   }
-  
+  pendingAction.value = { type: 'withdraw', row }
+  confirmDialog.value = true
+}
+
+const confirmAction = async () => {
+  if (!pendingAction.value) return
+
   try {
-    await ElMessageBox.confirm('确定要撤回该审批吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await withdrawApproval(row.id)
-    ElMessage.success('撤回成功')
+    if (pendingAction.value.type === 'withdraw') {
+      await withdrawApproval(pendingAction.value.row.id)
+      toast.success('撤回成功')
+    }
+    confirmDialog.value = false
+    pendingAction.value = null
     getApprovalList()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('撤回审批失败:', error)
-    }
+    console.error('操作失败:', error)
+    toast.error('操作失败')
   }
 }
 
-// 格式化日期
 const formatDate = (date: string) => {
   return new Date(date).toLocaleString('zh-CN')
 }
@@ -131,146 +146,187 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="oa-approvals">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <h2>流程审批</h2>
-          <el-button type="primary" :icon="Plus" @click="$router.push('/merchant/oa/approvals/create')">
+  <div class="oa-approvals p-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-5">
+          <h2 class="text-xl font-semibold text-gray-900">流程审批</h2>
+          <Button class="bg-primary" @click="$router.push('/merchant/oa/approvals/create')">
+            <Plus class="h-4 w-4 mr-1" />
             创建审批
-          </el-button>
+          </Button>
         </div>
-      </template>
 
-      <!-- 筛选条件 -->
-      <el-form :model="queryParams" inline>
-        <el-form-item label="审批类型">
-          <el-select v-model="queryParams.type" placeholder="请选择" clearable style="width: 150px">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">审批类型</label>
+            <Select v-model="queryParams.type">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in typeOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in statusOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">搜索</label>
+            <Input
+              v-model="queryParams.keyword"
+              placeholder="搜索审批名称"
+              class="w-[200px]"
+              @keyup.enter="getApprovalList"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="queryParams.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 150px"
-            value-format="YYYY-MM-DD"
-          />
-          <span style="margin: 0 10px">-</span>
-          <el-date-picker
-            v-model="queryParams.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 150px"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="搜索审批名称"
-            style="width: 200px"
-            clearable
-            @keyup.enter="getApprovalList"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="getApprovalList">
-            查询
-          </el-button>
-          <el-button :icon="Refresh" @click="resetQuery">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="getApprovalList">
+              <Search class="h-4 w-4 mr-1" />
+              查询
+            </Button>
+            <Button variant="outline" @click="resetQuery">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
 
-      <!-- 审批列表表格 -->
-      <el-table :data="approvalList" v-loading="loading" border stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="审批名称" min-width="150" />
-        <el-table-column prop="type" label="类型" width="120">
-          <template #default="{ row }">
-            <span>{{ typeOptions.find(opt => opt.value === row.type)?.label || row.type }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusOptions.find(opt => opt.value === row.status)?.type">
-              {{ statusOptions.find(opt => opt.value === row.status)?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="applicantName" label="申请人" width="120" />
-        <el-table-column prop="createdAt" label="创建时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" :icon="View" @click="viewDetail(row)">
-              详情
-            </el-button>
-            <el-button link type="primary" :icon="Edit" @click="handleApprove(row)" v-if="row.status === 'pending' || row.status === 'processing'">
-              审批
-            </el-button>
-            <el-button 
-              link 
-              type="warning" 
-              @click="handleWithdraw(row)"
-              v-if="(row.status === 'pending' || row.status === 'processing') && row.applicantId === 1"
-            >
-              撤回
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="queryParams.page"
-        v-model:page-size="queryParams.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
+        <div v-else-if="approvalList.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无审批数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">审批名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">申请人</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in approvalList" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-gray-900">{{ row.name }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ typeOptions.find(opt => opt.value === row.type)?.label || row.type }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="statusOptions.find(opt => opt.value === row.status)?.class">
+                    {{ statusOptions.find(opt => opt.value === row.status)?.label || row.status }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.applicantName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.createdAt) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="viewDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      v-if="row.status === 'pending' || row.status === 'processing'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="handleApprove(row)"
+                    >
+                      <Edit class="h-4 w-4 mr-1" />
+                      审批
+                    </Button>
+                    <Button
+                      v-if="(row.status === 'pending' || row.status === 'processing') && row.applicantId === 1"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-yellow-600"
+                      @click="handleWithdraw(row)"
+                    >
+                      撤回
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="queryParams.pageSize.toString()" @update:model-value="(v) => handlePageSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === 1" @click="handlePageChange(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === 1" @click="handlePageChange(queryParams.page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ queryParams.page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === totalPages" @click="handlePageChange(queryParams.page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="queryParams.page === totalPages" @click="handlePageChange(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="confirmDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>确认操作</DialogTitle>
+        </DialogHeader>
+        <p class="py-4 text-gray-600">确定要{{ pendingAction?.type === 'withdraw' ? '撤回' : '删除' }}该审批吗？</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog = false">取消</Button>
+          <Button class="bg-primary" @click="confirmAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.oa-approvals {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-</style>

@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElCard,
-  ElButton,
-  ElCalendar,
-  ElTag,
-  ElDialog,
-  ElTable,
-  ElTableColumn,
-  ElMessage,
-  ElMessageBox,
-  ElEmpty,
-  ElSkeleton
-} from 'element-plus'
+import { toast } from 'sonner'
 import { Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
 import { scheduleApi, type Schedule, type TimeSlot } from '@/api/schedule'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 
 const router = useRouter()
 
@@ -42,7 +41,6 @@ const fetchSchedules = async () => {
     const endDate = new Date(year, month + 1, 0).toISOString().split('T')[0]
 
     const res = await scheduleApi.getSchedulesByDateRange(startDate, endDate)
-    // request.ts拦截器已解包，res直接是数据数组
     schedules.value = res || []
   } catch (error) {
     console.error('获取排班数据失败:', error)
@@ -92,33 +90,23 @@ const handleViewSchedule = async (schedule: Schedule) => {
     detailDialogVisible.value = true
   } catch (error) {
     console.error('获取排班详情失败:', error)
-    ElMessage.error('获取排班详情失败')
+    toast.error('获取排班详情失败')
   }
 }
 
 const handleDeleteSchedule = async (schedule: Schedule) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要删除 ${schedule.scheduleDate} 的排班吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+    if (!confirm(`确定要删除 ${schedule.scheduleDate} 的排班吗？此操作不可恢复！`)) return
     await scheduleApi.deleteSchedule(schedule.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchSchedules()
     if (selectedSchedule.value?.id === schedule.id) {
       selectedSchedule.value = null
       detailDialogVisible.value = false
     }
   } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败')
-    }
+    console.error('删除失败:', error)
+    toast.error('删除失败')
   }
 }
 
@@ -132,6 +120,42 @@ const getAvailableSlots = (schedule: Schedule): number => {
   return schedule.timeSlots.reduce((sum, slot) => sum + slot.availableSlots, 0)
 }
 
+const calendarDays = computed(() => {
+  const year = currentDate.value.getFullYear()
+  const month = currentDate.value.getMonth()
+  const firstDay = new Date(year, month, 1)
+  const lastDay = new Date(year, month + 1, 0)
+  
+  const startOffset = firstDay.getDay()
+  const days = []
+  
+  for (let i = 0; i < startOffset; i++) {
+    days.push({ date: null, day: '' })
+  }
+  
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const date = new Date(year, month, d)
+    days.push({
+      date,
+      day: d.toString(),
+      dateStr: formatDate(date),
+      schedules: getSchedulesByDate(formatDate(date))
+    })
+  }
+  
+  return days
+})
+
+const calendarWeekdays = ['日', '一', '二', '三', '四', '五', '六']
+
+const prevMonth = () => {
+  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() - 1, 1)
+}
+
+const nextMonth = () => {
+  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 1)
+}
+
 watch(currentDate, () => {
   fetchSchedules()
 }, { immediate: false })
@@ -142,248 +166,174 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="schedule-page">
-    <div class="page-header">
-      <h2 class="page-title">排班管理</h2>
-      <el-button type="primary" @click="handleAddSchedule()">
-        <el-icon><Plus /></el-icon>
-        创建排班
-      </el-button>
+  <div class="schedule-page p-6 space-y-6">
+    <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-semibold">排班管理</h2>
+      <Button @click="handleAddSchedule()">
+        <Plus class="mr-1 h-4 w-4" /> 创建排班
+      </Button>
     </div>
 
-    <el-card class="calendar-card" v-loading="loading">
-      <el-calendar v-model="calendarDate">
-        <template #date-cell="{ data }">
-          <div class="calendar-cell" @click="handleDateClick(data.date)">
-            <div class="date-number">{{ data.day.split('-')[2] }}</div>
-            <div class="schedule-info" v-if="getSchedulesByDate(data.day).length > 0">
-              <div
-                v-for="(schedule, index) in getSchedulesByDate(data.day).slice(0, 2)"
-                :key="schedule.id"
-                class="schedule-item"
-              >
-                <el-tag
-                  :type="schedule.status === 'active' ? 'success' : 'info'"
-                  size="small"
-                  class="schedule-tag"
-                >
-                  {{ schedule.serviceName || `服务${schedule.serviceId}` }}
-                </el-tag>
-                <div class="slot-info">
-                  可预约: {{ getAvailableSlots(schedule) }}/{{ getTotalSlots(schedule) }}
+    <Card>
+      <CardContent class="p-4">
+        <div v-if="loading" class="flex items-center justify-center py-12">
+          <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+        </div>
+
+        <div v-else>
+          <div class="flex items-center justify-between mb-4">
+            <Button variant="outline" size="sm" @click="prevMonth">&lt; 上一月</Button>
+            <span class="text-lg font-semibold">
+              {{ currentDate.getFullYear() }} 年 {{ currentDate.getMonth() + 1 }} 月
+            </span>
+            <Button variant="outline" size="sm" @click="nextMonth">下一月 &gt;</Button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-px bg-muted border rounded-lg overflow-hidden">
+            <div v-for="day in calendarWeekdays" :key="day" class="bg-muted text-center py-2 text-sm font-medium">
+              周{{ day }}
+            </div>
+            <div
+              v-for="(day, index) in calendarDays"
+              :key="index"
+              class="bg-card min-h-[80px] p-1 cursor-pointer hover:bg-muted/50 transition-colors"
+              @click="day.date && handleDateClick(day.date)"
+            >
+              <div v-if="day.date" class="space-y-1">
+                <div class="text-sm font-medium px-1">{{ day.day }}</div>
+                <div v-if="day.schedules?.length > 0" class="space-y-0.5">
+                  <div
+                    v-for="schedule in day.schedules.slice(0, 2)"
+                    :key="schedule.id"
+                    class="px-1 py-0.5 rounded text-[10px] truncate"
+                    :class="schedule.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
+                  >
+                    {{ schedule.serviceName || `服务${schedule.serviceId}` }}
+                  </div>
+                  <div class="text-[10px] text-gray-500 px-1">
+                    可预约: {{ getAvailableSlots(day.schedules[0]) }}/{{ getTotalSlots(day.schedules[0]) }}
+                  </div>
                 </div>
-              </div>
-              <div v-if="getSchedulesByDate(data.day).length > 2" class="more-info">
-                +{{ getSchedulesByDate(data.day).length - 2 }} 更多
+                <div v-if="day.schedules?.length > 2" class="text-[10px] text-blue-500 px-1">
+                  +{{ day.schedules.length - 2 }} 更多
+                </div>
               </div>
             </div>
           </div>
-        </template>
-      </el-calendar>
-    </el-card>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      :title="selectedDate ? `${selectedDate} 排班详情` : '排班详情'"
-      width="800px"
-      destroy-on-close
-    >
-      <div v-if="selectedSchedule" class="schedule-detail">
-        <div class="detail-header">
-          <div class="detail-info">
-            <p><strong>服务:</strong> {{ selectedSchedule.serviceName || `服务${selectedSchedule.serviceId}` }}</p>
-            <p><strong>日期:</strong> {{ selectedSchedule.scheduleDate }}</p>
-            <p>
-              <strong>状态:</strong>
-              <el-tag :type="selectedSchedule.status === 'active' ? 'success' : 'info'" size="small">
-                {{ selectedSchedule.status === 'active' ? '启用' : '禁用' }}
-              </el-tag>
-            </p>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>{{ selectedDate ? `${selectedDate} 排班详情` : '排班详情' }}</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="selectedSchedule" class="space-y-4 py-4">
+          <div class="flex justify-between items-start border-b pb-4">
+            <div class="space-y-2">
+              <p class="text-sm"><span class="font-medium">服务:</span> {{ selectedSchedule.serviceName || `服务${selectedSchedule.serviceId}` }}</p>
+              <p class="text-sm"><span class="font-medium">日期:</span> {{ selectedSchedule.scheduleDate }}</p>
+              <p class="text-sm">
+                <span class="font-medium">状态:</span>
+                <Badge :variant="selectedSchedule.status === 'active' ? 'default' : 'secondary'" class="ml-1">
+                  {{ selectedSchedule.status === 'active' ? '启用' : '禁用' }}
+                </Badge>
+              </p>
+            </div>
+            <div class="flex gap-2">
+              <Button size="sm" @click="handleEditSchedule(selectedSchedule)">
+                <Edit class="mr-1 h-3 w-3" /> 编辑
+              </Button>
+              <Button variant="destructive" size="sm" @click="handleDeleteSchedule(selectedSchedule)">
+                <Trash2 class="mr-1 h-3 w-3" /> 删除
+              </Button>
+            </div>
           </div>
-          <div class="detail-actions">
-            <el-button type="primary" @click="handleEditSchedule(selectedSchedule)">
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-button type="danger" @click="handleDeleteSchedule(selectedSchedule)">
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
+
+          <div>
+            <h4 class="text-base font-semibold mb-3">时间段列表</h4>
+            <div v-if="selectedSchedule.timeSlots && selectedSchedule.timeSlots.length > 0" class="border rounded-lg overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-muted">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-medium">开始时间</th>
+                    <th class="px-3 py-2 text-left font-medium">结束时间</th>
+                    <th class="px-3 py-2 text-left font-medium">总名额</th>
+                    <th class="px-3 py-2 text-left font-medium">可预约名额</th>
+                    <th class="px-3 py-2 text-left font-medium">已预约</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="slot in selectedSchedule.timeSlots" :key="slot.startTime" class="border-t hover:bg-muted/50">
+                    <td class="px-3 py-2">{{ slot.startTime }}</td>
+                    <td class="px-3 py-2">{{ slot.endTime }}</td>
+                    <td class="px-3 py-2">{{ slot.totalSlots }}</td>
+                    <td class="px-3 py-2">
+                      <Badge :variant="slot.availableSlots > 0 ? 'default' : 'destructive'" class="text-xs">
+                        {{ slot.availableSlots }}
+                      </Badge>
+                    </td>
+                    <td class="px-3 py-2">{{ slot.bookedSlots }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="py-8 text-center text-muted-foreground">暂无时间段数据</div>
           </div>
         </div>
 
-        <div class="time-slots-section">
-          <h4>时间段列表</h4>
-          <el-table :data="selectedSchedule.timeSlots || []" border style="width: 100%">
-            <el-table-column prop="startTime" label="开始时间" width="120" />
-            <el-table-column prop="endTime" label="结束时间" width="120" />
-            <el-table-column prop="totalSlots" label="总名额" width="100" />
-            <el-table-column prop="availableSlots" label="可预约名额" width="120">
-              <template #default="{ row }">
-                <el-tag :type="row.availableSlots > 0 ? 'success' : 'danger'" size="small">
-                  {{ row.availableSlots }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="bookedSlots" label="已预约" width="100" />
-          </el-table>
-          <el-empty v-if="!selectedSchedule.timeSlots || selectedSchedule.timeSlots.length === 0" description="暂无时间段数据" />
+        <div v-else-if="selectedDate && getSchedulesByDate(selectedDate).length > 0" class="py-4">
+          <div class="border rounded-lg overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-muted">
+                <tr>
+                  <th class="px-3 py-2 text-left font-medium">服务名称</th>
+                  <th class="px-3 py-2 text-left font-medium">总名额</th>
+                  <th class="px-3 py-2 text-left font-medium">可预约</th>
+                  <th class="px-3 py-2 text-left font-medium">状态</th>
+                  <th class="px-3 py-2 text-right font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in getSchedulesByDate(selectedDate)" :key="row.id" class="border-t hover:bg-muted/50">
+                  <td class="px-3 py-2">{{ row.serviceName || `服务${row.serviceId}` }}</td>
+                  <td class="px-3 py-2">{{ getTotalSlots(row) }}</td>
+                  <td class="px-3 py-2">
+                    <Badge :variant="getAvailableSlots(row) > 0 ? 'default' : 'destructive'" class="text-xs">
+                      {{ getAvailableSlots(row) }}
+                    </Badge>
+                  </td>
+                  <td class="px-3 py-2">
+                    <Badge :variant="row.status === 'active' ? 'default' : 'secondary'" class="text-xs">
+                      {{ row.status === 'active' ? '启用' : '禁用' }}
+                    </Badge>
+                  </td>
+                  <td class="px-3 py-2 text-right">
+                    <div class="flex justify-end gap-1">
+                      <Button variant="ghost" size="sm" class="h-7 px-2 text-xs" @click="handleViewSchedule(row)">
+                        <Eye class="mr-1 h-3 w-3" /> 查看
+                      </Button>
+                      <Button variant="ghost" size="sm" class="h-7 px-2 text-xs" @click="handleEditSchedule(row)">
+                        <Edit class="mr-1 h-3 w-3" /> 编辑
+                      </Button>
+                      <Button variant="ghost" size="sm" class="h-7 px-2 text-xs text-red-600" @click="handleDeleteSchedule(row)">
+                        <Trash2 class="mr-1 h-3 w-3" /> 删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
-      <div v-else-if="selectedDate && getSchedulesByDate(selectedDate).length > 0" class="schedule-list">
-        <el-table :data="getSchedulesByDate(selectedDate)" border style="width: 100%">
-          <el-table-column prop="serviceName" label="服务名称" min-width="150">
-            <template #default="{ row }">
-              {{ row.serviceName || `服务${row.serviceId}` }}
-            </template>
-          </el-table-column>
-          <el-table-column label="总名额" width="100">
-            <template #default="{ row }">
-              {{ getTotalSlots(row) }}
-            </template>
-          </el-table-column>
-          <el-table-column label="可预约" width="100">
-            <template #default="{ row }">
-              <el-tag :type="getAvailableSlots(row) > 0 ? 'success' : 'danger'" size="small">
-                {{ getAvailableSlots(row) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="status" label="状态" width="80">
-            <template #default="{ row }">
-              <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-                {{ row.status === 'active' ? '启用' : '禁用' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="180" fixed="right">
-            <template #default="{ row }">
-              <el-button type="primary" link @click="handleViewSchedule(row)">
-                <el-icon><View /></el-icon>
-                查看
-              </el-button>
-              <el-button type="primary" link @click="handleEditSchedule(row)">
-                <el-icon><Edit /></el-icon>
-                编辑
-              </el-button>
-              <el-button type="danger" link @click="handleDeleteSchedule(row)">
-                <el-icon><Delete /></el-icon>
-                删除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-      <el-empty v-else description="暂无排班数据" />
-    </el-dialog>
+        <div v-else class="py-8 text-center text-muted-foreground">暂无排班数据</div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.schedule-page {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.calendar-card {
-  margin-bottom: 20px;
-}
-
-.calendar-cell {
-  min-height: 80px;
-  padding: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.calendar-cell:hover {
-  background-color: #f5f7fa;
-}
-
-.date-number {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.schedule-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.schedule-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.schedule-tag {
-  font-size: 10px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.slot-info {
-  font-size: 10px;
-  color: #909399;
-}
-
-.more-info {
-  font-size: 10px;
-  color: #409eff;
-  margin-top: 2px;
-}
-
-.schedule-detail {
-  padding: 0;
-}
-
-.detail-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.detail-info p {
-  margin: 8px 0;
-  font-size: 14px;
-  color: #606266;
-}
-
-.detail-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.time-slots-section h4 {
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.schedule-list {
-  padding: 0;
-}
-</style>

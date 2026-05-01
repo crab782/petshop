@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
-import {
-  ElCard, ElRow, ElCol, ElTable, ElTableColumn, ElTag, ElProgress,
-  ElMessage, Breadcrumb, BreadcrumbItem, ElSelect, ElOption
-} from 'element-plus'
-import {
-  User, Money, ShoppingBag, TrendCharts, Star, ArrowUp, ArrowDown,
-  Goods, Calendar, Clock
-} from '@element-plus/icons-vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { toast } from 'sonner'
+import { User, ShoppingBag, TrendingUp, Package, ArrowUpRight, ArrowDownRight, Calendar, Clock } from 'lucide-vue-next'
 import {
   getCustomerStats, getMemberLevels, getMarketingStats,
   getRepurchaseStats, getSurveyStats,
@@ -17,6 +11,16 @@ import {
 import { useAsync } from '@/composables/useAsync'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const customerStats = ref<CustomerStats | null>(null)
 const memberLevels = ref<MemberLevel[]>([])
@@ -40,7 +44,6 @@ const { loading: levelLoading, execute: fetchLevels } = useAsync(getMemberLevels
 const { loading: marketingLoading, execute: fetchMarketingStats } = useAsync(getMarketingStats)
 const { loading: repurchaseLoading, execute: fetchRepurchaseStats } = useAsync(getRepurchaseStats)
 
-// 模拟客户增长数据
 const customerGrowthData = ref([
   { date: '2024-01-01', newCustomers: 120, activeCustomers: 850 },
   { date: '2024-01-08', newCustomers: 135, activeCustomers: 890 },
@@ -51,7 +54,6 @@ const customerGrowthData = ref([
   { date: '2024-02-12', newCustomers: 165, activeCustomers: 1150 }
 ])
 
-// 模拟满意度数据
 const satisfactionData = ref([
   { month: '1 月', satisfaction: 4.5 },
   { month: '2 月', satisfaction: 4.6 },
@@ -59,6 +61,13 @@ const satisfactionData = ref([
   { month: '4 月', satisfaction: 4.7 },
   { month: '5 月', satisfaction: 4.8 },
   { month: '6 月', satisfaction: 4.9 }
+])
+
+const marketingCampaigns = ref([
+  { id: 1, name: '新年大促', type: 'discount', participants: 1250, revenue: 45800, roi: 3.2 },
+  { id: 2, name: '会员日', type: 'points', participants: 890, revenue: 32500, roi: 2.8 },
+  { id: 3, name: '满减活动', type: 'coupon', participants: 2100, revenue: 68900, roi: 4.1 },
+  { id: 4, name: '拼团活动', type: 'groupbuy', participants: 1580, revenue: 52300, roi: 3.5 }
 ])
 
 const initGrowthChart = () => {
@@ -96,7 +105,7 @@ const initGrowthChart = () => {
         type: 'line',
         smooth: true,
         data: customerGrowthData.value.map(item => item.newCustomers),
-        itemStyle: { color: '#409EFF' },
+        itemStyle: { color: '#3b82f6' },
         areaStyle: { opacity: 0.3 }
       },
       {
@@ -104,7 +113,7 @@ const initGrowthChart = () => {
         type: 'line',
         smooth: true,
         data: customerGrowthData.value.map(item => item.activeCustomers),
-        itemStyle: { color: '#67C23A' },
+        itemStyle: { color: '#22c55e' },
         areaStyle: { opacity: 0.3 }
       }
     ]
@@ -142,7 +151,7 @@ const initLevelChart = () => {
           value: Math.floor(Math.random() * 500) + 100,
           name: level.name,
           itemStyle: {
-            color: ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C'][index % 4]
+            color: ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444'][index % 4]
           }
         })),
         emphasis: {
@@ -191,7 +200,7 @@ const initSatisfactionChart = () => {
         type: 'line',
         smooth: true,
         data: satisfactionData.value.map(item => item.satisfaction),
-        itemStyle: { color: '#F56C6C' },
+        itemStyle: { color: '#ef4444' },
         areaStyle: { opacity: 0.3 }
       }
     ]
@@ -287,19 +296,26 @@ const fetchAllData = async () => {
   })
 
   if (customerLoading.error.value) {
-    ElMessage.error('获取 CRM 数据失败')
+    toast.error('获取 CRM 数据失败')
   }
 }
 
-const marketingCampaigns = ref([
-  { id: 1, name: '新年大促', type: 'discount', participants: 1250, revenue: 45800, roi: 3.2 },
-  { id: 2, name: '会员日', type: 'points', participants: 890, revenue: 32500, roi: 2.8 },
-  { id: 3, name: '满减活动', type: 'coupon', participants: 2100, revenue: 68900, roi: 4.1 },
-  { id: 4, name: '拼团活动', type: 'groupbuy', participants: 1580, revenue: 52300, roi: 3.5 }
-])
-
 const handleTimeRangeChange = () => {
   fetchAllData()
+}
+
+const getMarketingTypeLabel = (type: string): string => {
+  const typeMap: Record<string, string> = {
+    'discount': '折扣',
+    'points': '积分',
+    'coupon': '优惠券',
+    'groupbuy': '拼团'
+  }
+  return typeMap[type] || type
+}
+
+const getRoiBadgeClass = (roi: number): string => {
+  return roi >= 3 ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
 }
 
 onMounted(() => {
@@ -317,289 +333,198 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="crm-dashboard">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/merchant/home' }">商家首页</el-breadcrumb-item>
-      <el-breadcrumb-item>CRM 数据看板</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="crm-dashboard p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-semibold text-gray-900">CRM 数据看板</h2>
+      <Select v-model="timeRange" @update:model-value="handleTimeRangeChange">
+        <SelectTrigger class="w-[150px]">
+          <SelectValue placeholder="选择时间范围" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="week">最近 7 天</SelectItem>
+          <SelectItem value="month">最近 30 天</SelectItem>
+          <SelectItem value="quarter">最近 90 天</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">CRM 数据看板</span>
-          <el-select v-model="timeRange" size="default" @change="handleTimeRangeChange">
-            <el-option label="最近 7 天" value="week" />
-            <el-option label="最近 30 天" value="month" />
-            <el-option label="最近 90 天" value="quarter" />
-          </el-select>
-        </div>
-      </template>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-cards" v-loading="customerLoading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper customer-icon">
-            <el-icon class="stat-icon"><User /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">客户总数</div>
-            <div class="stat-value">{{ customerStats?.totalCustomers || 0 }}</div>
-            <div class="stat-subtitle">
-              <el-tag size="small" type="success">
-                <el-icon><ArrowUp /></el-icon>
-                {{ customerStats?.newCustomersThisMonth || 0 }} 本月新增
-              </el-tag>
+    <div class="grid grid-cols-4 gap-5 mb-6">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="relative">
+            <div class="absolute top-0 right-0 w-16 h-16 rounded-full bg-blue-500 opacity-20 flex items-center justify-center">
+              <User class="w-8 h-8 text-blue-500" />
+            </div>
+            <div class="pr-20">
+              <div class="text-sm text-gray-500 mb-1">客户总数</div>
+              <div class="text-3xl font-bold text-gray-900">{{ customerStats?.totalCustomers || 0 }}</div>
+              <div class="mt-2">
+                <Badge class="bg-green-100 text-green-800 border-0">
+                  <ArrowUpRight class="w-3 h-3 mr-1" />
+                  {{ customerStats?.newCustomersThisMonth || 0 }} 本月新增
+                </Badge>
+              </div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper member-icon">
-            <el-icon class="stat-icon"><ShoppingBag /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">会员总数</div>
-            <div class="stat-value">{{ customerStats?.activeCustomers || 0 }}</div>
-            <div class="stat-subtitle">活跃会员</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper marketing-icon">
-            <el-icon class="stat-icon"><TrendCharts /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">本月营收</div>
-            <div class="stat-value">¥{{ (marketingStats?.totalRevenue || 0).toLocaleString() }}</div>
-            <div class="stat-subtitle">
-              ROI: {{ (marketingStats?.roi || 0).toFixed(2) }}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="relative">
+            <div class="absolute top-0 right-0 w-16 h-16 rounded-full bg-green-500 opacity-20 flex items-center justify-center">
+              <ShoppingBag class="w-8 h-8 text-green-500" />
+            </div>
+            <div class="pr-20">
+              <div class="text-sm text-gray-500 mb-1">会员总数</div>
+              <div class="text-3xl font-bold text-gray-900">{{ customerStats?.activeCustomers || 0 }}</div>
+              <div class="text-xs text-gray-500 mt-2">活跃会员</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper repurchase-icon">
-            <el-icon class="stat-icon"><Goods /></el-icon>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="relative">
+            <div class="absolute top-0 right-0 w-16 h-16 rounded-full bg-yellow-500 opacity-20 flex items-center justify-center">
+              <TrendingUp class="w-8 h-8 text-yellow-500" />
+            </div>
+            <div class="pr-20">
+              <div class="text-sm text-gray-500 mb-1">本月营收</div>
+              <div class="text-3xl font-bold text-gray-900">¥{{ (marketingStats?.totalRevenue || 0).toLocaleString() }}</div>
+              <div class="text-xs text-gray-500 mt-2">ROI: {{ (marketingStats?.roi || 0).toFixed(2) }}</div>
+            </div>
           </div>
-          <div class="stat-content">
-            <div class="stat-label">复购率</div>
-            <div class="stat-value">{{ ((repurchaseStats?.totalRepurchaseRate || 0) * 100).toFixed(1) }}%</div>
-            <div class="stat-subtitle">平均复购周期：{{ repurchaseStats?.avgRepurchaseCycle || 0 }}天</div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="relative">
+            <div class="absolute top-0 right-0 w-16 h-16 rounded-full bg-red-500 opacity-20 flex items-center justify-center">
+              <Package class="w-8 h-8 text-red-500" />
+            </div>
+            <div class="pr-20">
+              <div class="text-sm text-gray-500 mb-1">复购率</div>
+              <div class="text-3xl font-bold text-gray-900">{{ ((repurchaseStats?.totalRepurchaseRate || 0) * 100).toFixed(1) }}%</div>
+              <div class="text-xs text-gray-500 mt-2">平均复购周期：{{ repurchaseStats?.avgRepurchaseCycle || 0 }}天</div>
+            </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="charts-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">客户增长趋势</span>
-          </template>
-          <div ref="growthChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">会员等级分布</span>
-          </template>
-          <div ref="levelChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-2 gap-5 mb-6">
+      <Card>
+        <CardContent class="pt-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">客户增长趋势</h3>
+          <div ref="growthChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
 
-    <el-row :gutter="16" class="charts-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">客户满意度趋势</span>
-          </template>
-          <div ref="satisfactionChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">周复购率</span>
-          </template>
-          <div ref="repurchaseChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+      <Card>
+        <CardContent class="pt-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">会员等级分布</h3>
+          <div ref="levelChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16">
-      <el-col :span="16">
-        <el-card shadow="hover" class="table-card">
-          <template #header>
-            <span class="card-title">营销活动效果排行</span>
-          </template>
-          <el-table :data="marketingCampaigns" stripe>
-            <el-table-column prop="name" label="活动名称" min-width="150" />
-            <el-table-column prop="type" label="活动类型" width="100">
-              <template #default="{ row }">
-                <el-tag size="small">
-                  {{ row.type === 'discount' ? '折扣' : row.type === 'points' ? '积分' : row.type === 'coupon' ? '优惠券' : '拼团' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="participants" label="参与人数" width="100" align="center" />
-            <el-table-column prop="revenue" label="营收" width="100" align="center">
-              <template #default="{ row }">
-                ¥{{ (row.revenue / 10000).toFixed(1) }}万
-              </template>
-            </el-table-column>
-            <el-table-column prop="roi" label="ROI" width="80" align="center">
-              <template #default="{ row }">
-                <el-tag :type="row.roi >= 3 ? 'success' : 'primary'" size="small">
-                  {{ row.roi.toFixed(1) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover" class="info-card">
-          <template #header>
-            <span class="card-title">客户统计</span>
-          </template>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="今日新增">
-              {{ customerStats?.newCustomersToday || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="本周新增">
-              {{ customerStats?.newCustomersThisWeek || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="本月新增">
-              {{ customerStats?.newCustomersThisMonth || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="活跃客户">
-              {{ customerStats?.activeCustomers || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="沉睡客户">
-              {{ customerStats?.inactiveCustomers || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="高价值客户">
-              {{ customerStats?.highValueCustomers || 0 }}
-            </el-descriptions-item>
-            <el-descriptions-item label="流失风险">
-              <el-tag type="danger" size="small">
-                {{ customerStats?.churnRiskCustomers || 0 }}
-              </el-tag>
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-2 gap-5 mb-6">
+      <Card>
+        <CardContent class="pt-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">客户满意度趋势</h3>
+          <div ref="satisfactionChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">周复购率</h3>
+          <div ref="repurchaseChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid grid-cols-3 gap-5">
+      <div class="col-span-2">
+        <Card>
+          <CardContent class="pt-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">营销活动效果排行</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">活动名称</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">活动类型</th>
+                    <th class="py-3 px-4 text-center text-sm font-medium text-gray-600">参与人数</th>
+                    <th class="py-3 px-4 text-right text-sm font-medium text-gray-600">营收</th>
+                    <th class="py-3 px-4 text-center text-sm font-medium text-gray-600">ROI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in marketingCampaigns" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                    <td class="py-3 px-4 text-sm font-medium text-gray-900">{{ row.name }}</td>
+                    <td class="py-3 px-4">
+                      <Badge class="bg-gray-100 text-gray-800 border-0">
+                        {{ getMarketingTypeLabel(row.type) }}
+                      </Badge>
+                    </td>
+                    <td class="py-3 px-4 text-sm text-gray-700 text-center">{{ row.participants }}</td>
+                    <td class="py-3 px-4 text-sm text-red-600 font-medium text-right">¥{{ (row.revenue / 10000).toFixed(1) }}万</td>
+                    <td class="py-3 px-4 text-center">
+                      <Badge :class="getRoiBadgeClass(row.roi)" class="border-0">
+                        {{ row.roi.toFixed(1) }}
+                      </Badge>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div>
+        <Card>
+          <CardContent class="pt-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">客户统计</h3>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">今日新增</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.newCustomersToday || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">本周新增</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.newCustomersThisWeek || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">本月新增</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.newCustomersThisMonth || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">活跃客户</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.activeCustomers || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">沉睡客户</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.inactiveCustomers || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                <span class="text-sm text-gray-600">高价值客户</span>
+                <span class="text-sm font-medium text-gray-900">{{ customerStats?.highValueCustomers || 0 }}</span>
+              </div>
+              <div class="flex justify-between items-center py-2">
+                <span class="text-sm text-gray-600">流失风险</span>
+                <Badge class="bg-red-100 text-red-800 border-0">
+                  {{ customerStats?.churnRiskCustomers || 0 }}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.crm-dashboard {
-  padding: 20px;
-}
-
-.title-card {
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.stats-cards {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  position: relative;
-  padding: 20px;
-}
-
-.stat-icon-wrapper {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.2;
-}
-
-.stat-icon-wrapper.customer-icon {
-  background-color: #409eff;
-}
-
-.stat-icon-wrapper.member-icon {
-  background-color: #67c23a;
-}
-
-.stat-icon-wrapper.marketing-icon {
-  background-color: #e6a23c;
-}
-
-.stat-icon-wrapper.repurchase-icon {
-  background-color: #f56c6c;
-}
-
-.stat-icon {
-  font-size: 32px;
-}
-
-.stat-content {
-  padding-right: 60px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 8px;
-}
-
-.stat-subtitle {
-  font-size: 12px;
-  color: #909399;
-}
-
-.charts-row {
-  margin-bottom: 16px;
-}
-
-.chart-card,
-.table-card,
-.info-card {
-  margin-bottom: 16px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.chart {
-  height: 300px;
-  width: 100%;
-}
-</style>

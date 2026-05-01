@@ -39,10 +39,10 @@ public class MobileOrderController {
     public ResponseEntity<ApiResponse<PageResponse<OrderDTO>>> getOrderList(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false) String status) {
         try {
             Pageable pageable = PageRequest.of(page - 1, pageSize);
-            Page<OrderDTO> orderPage = orderService.getOrderList(pageable, status);
+            Page<OrderDTO> orderPage = orderService.getOrderList(pageable, null, status);
             
             PageResponse<OrderDTO> response = new PageResponse<>();
             response.setList(orderPage.getContent());
@@ -90,7 +90,12 @@ public class MobileOrderController {
         try {
             String orderNo = request.get("orderNo");
             String reason = request.get("reason");
-            orderService.cancelOrder(orderNo, reason);
+            OrderDTO order = orderService.getOrderByOrderNo(orderNo);
+            if (order == null) {
+                return ResponseEntity.status(404)
+                        .body(ApiResponse.error(404, "订单不存在"));
+            }
+            orderService.cancelOrder(order.getId(), reason);
             return ResponseEntity.ok(ApiResponse.success("取消成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -104,6 +109,11 @@ public class MobileOrderController {
         try {
             String orderNo = request.get("orderNo");
             String reason = request.get("reason");
+            OrderDTO order = orderService.getOrderByOrderNo(orderNo);
+            if (order == null) {
+                return ResponseEntity.status(404)
+                        .body(ApiResponse.error(404, "订单不存在"));
+            }
             orderService.refundOrder(orderNo, reason);
             return ResponseEntity.ok(ApiResponse.success("申请成功", null));
         } catch (Exception e) {
@@ -130,8 +140,8 @@ public class MobileOrderController {
     public ResponseEntity<ApiResponse<Void>> reviewOrder(@RequestBody Map<String, Object> request) {
         try {
             String orderNo = request.get("orderNo").toString();
-            Integer rating = Integer.valueOf(request.get("rating").toString());
-            String content = request.get("content").toString();
+            Integer rating = (Integer) request.get("rating");
+            String content = (String) request.get("content");
             orderService.reviewOrder(orderNo, rating, content);
             return ResponseEntity.ok(ApiResponse.success("评价成功", null));
         } catch (Exception e) {
