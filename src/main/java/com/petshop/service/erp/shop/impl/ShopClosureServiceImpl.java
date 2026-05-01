@@ -71,10 +71,10 @@ public class ShopClosureServiceImpl extends ServiceImpl<ShopClosureMapper, ShopC
         ShopClosure shopClosure = new ShopClosure();
         shopClosure.setShopId(shopId);
         shopClosure.setClosureType(type);
-        shopClosure.setClosureReason(Integer.parseInt(reason));
-        shopClosure.setClosureDescription(reason);
-        shopClosure.setApplyTime(LocalDateTime.now());
-        shopClosure.setClosureStatus(0);
+        shopClosure.setReason(reason);
+        shopClosure.setExpectedDays(days);
+        shopClosure.setExpectedReopenDate(LocalDate.now().plusDays(days));
+        shopClosure.setStatus(0);
         shopClosure.setCreatedAt(LocalDateTime.now());
         shopClosure.setUpdatedAt(LocalDateTime.now());
         
@@ -90,10 +90,9 @@ public class ShopClosureServiceImpl extends ServiceImpl<ShopClosureMapper, ShopC
             return ApiResponse.error("店铺关闭记录不存在");
         }
         
-        shopClosure.setClosureStatus(approved ? 2 : 3);
-        shopClosure.setAuditorId(1L);
-        shopClosure.setAuditTime(LocalDateTime.now());
-        shopClosure.setAuditRemark(opinion);
+        shopClosure.setStatus(approved ? 1 : 2);
+        shopClosure.setApprovalOpinion(opinion);
+        shopClosure.setApprovalTime(LocalDateTime.now());
         shopClosure.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(shopClosure);
@@ -105,7 +104,7 @@ public class ShopClosureServiceImpl extends ServiceImpl<ShopClosureMapper, ShopC
     public ApiResponse<String> reopenShop(Long shopId, String reason) {
         LambdaQueryWrapper<ShopClosure> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ShopClosure::getShopId, shopId)
-                .eq(ShopClosure::getClosureStatus, 2)
+                .eq(ShopClosure::getStatus, 1)
                 .orderByDesc(ShopClosure::getCreatedAt);
         
         ShopClosure shopClosure = this.getOne(wrapper);
@@ -113,9 +112,9 @@ public class ShopClosureServiceImpl extends ServiceImpl<ShopClosureMapper, ShopC
             return ApiResponse.error("未找到有效的关闭记录");
         }
         
-        shopClosure.setClosureTime(LocalDateTime.now());
-        shopClosure.setClosureStatus(4);
-        shopClosure.setAuditRemark(reason);
+        shopClosure.setActualReopenDate(LocalDate.now());
+        shopClosure.setReopenReason(reason);
+        shopClosure.setStatus(3);
         shopClosure.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(shopClosure);
@@ -135,8 +134,8 @@ public class ShopClosureServiceImpl extends ServiceImpl<ShopClosureMapper, ShopC
     @Override
     public ApiResponse<List<ShopClosure>> getClosingShops() {
         LambdaQueryWrapper<ShopClosure> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(ShopClosure::getClosureStatus, 0, 1, 2)
-                .orderByAsc(ShopClosure::getCreatedAt);
+        wrapper.eq(ShopClosure::getStatus, 1)
+                .orderByAsc(ShopClosure::getExpectedReopenDate);
         List<ShopClosure> list = this.list(wrapper);
         return ApiResponse.success(list);
     }
