@@ -50,7 +50,7 @@ public class RoleController {
         List<Integer> permissionIds = (List<Integer>) request.get("permissionIds");
         
         Role role = roleService.createRole(name, description, permissionIds);
-        return ResponseEntity.ok(ApiResponse.success(role.getId(), "角色创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色创建成功", role.getId()));
     }
 
     /**
@@ -174,7 +174,7 @@ public class RoleController {
         com.petshop.mapper.PermissionMapper permissionMapper = 
             new com.petshop.mapper.PermissionMapper() {};
         permissionMapper.insert(permission);
-        return ResponseEntity.ok(ApiResponse.success(permission.getId(), "权限创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限创建成功", permission.getId()));
     }
 
     /**
@@ -197,7 +197,7 @@ public class RoleController {
         }
         permission.setId(id);
         int result = permissionMapper.updateById(permission);
-        return ResponseEntity.ok(ApiResponse.success(result > 0, "权限更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限更新成功", result > 0));
     }
 
     /**
@@ -213,7 +213,7 @@ public class RoleController {
         com.petshop.mapper.PermissionMapper permissionMapper = 
             new com.petshop.mapper.PermissionMapper() {};
         int result = permissionMapper.deleteById(id);
-        return ResponseEntity.ok(ApiResponse.success(result > 0, "权限删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限删除成功", result > 0));
     }
 
     // ==================== 角色统计接口 ====================

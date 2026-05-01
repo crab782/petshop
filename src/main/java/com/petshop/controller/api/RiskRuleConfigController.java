@@ -30,7 +30,7 @@ public class RiskRuleConfigController {
             return ResponseEntity.status(404)
                     .body(ApiResponse.error(404, "规则不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(dto));
+        return ResponseEntity.ok(ApiResponse.success("规则不存在", dto));
     }
 
     @GetMapping("/code/{ruleCode}")
@@ -38,7 +38,7 @@ public class RiskRuleConfigController {
         RiskRuleConfigDTO dto = riskRuleConfigService.getRuleByCode(ruleCode);
         if (dto == null) {
             return ResponseEntity.status(404)
-                    .body(ApiResponse.error(404, "规则不存在"));
+                    .body(ApiResponse.error(404));
         }
         return ResponseEntity.ok(ApiResponse.success(dto));
     }

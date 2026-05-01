@@ -255,7 +255,7 @@ public class PlatformRevenueController {
             @RequestParam(defaultValue = "30") Integer days) {
         try {
             List<Map<String, Object>> trend = platformRevenueService.getRevenueTrend(days);
-            return ResponseEntity.ok(ApiResponse.success(trend));
+            return ResponseEntity.ok(ApiResponse.success("税务申报记录不存在", trend));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error("获取营收趋势失败：" + e.getMessage()));
@@ -274,7 +274,7 @@ public class PlatformRevenueController {
             TaxFiling taxFiling = platformRevenueService.getTaxFiling(period);
             if (taxFiling == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "税务申报记录不存在"));
+                        .body(ApiResponse.error(404));
             }
             return ResponseEntity.ok(ApiResponse.success(taxFiling));
         } catch (Exception e) {

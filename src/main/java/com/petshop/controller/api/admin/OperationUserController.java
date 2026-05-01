@@ -87,7 +87,7 @@ public class OperationUserController {
             @Valid @RequestBody @Parameter(description = "运营人员创建请求") OperationUserCreateRequest request) {
         Integer currentAdminId = getCurrentAdminId();
         OperationUser user = operationUserService.createUser(request, currentAdminId);
-        return ResponseEntity.ok(ApiResponse.success(user.getId(), "运营人员创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员创建成功", user.getId()));
     }
 
     @Operation(summary = "更新运营人员", description = "更新运营人员信息")

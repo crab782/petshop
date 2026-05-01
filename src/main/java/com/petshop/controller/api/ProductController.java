@@ -43,7 +43,7 @@ public class ProductController {
         List<Product> products = productService.searchProductsWithFilters(
                 name, minPrice, maxPrice, minStock, status, categoryId, subCategoryId, 
                 petTypeId, petType, tradeMode, deliveryMethod, page, pageSize);
-        return ResponseEntity.ok(ApiResponse.success(products));
+        return ResponseEntity.ok(ApiResponse.success("Product not found", products));
     }
 
     @GetMapping("/{id}")
@@ -51,7 +51,7 @@ public class ProductController {
         Product product = productService.findById(id);
         if (product == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error(404, "Product not found"));
+                    .body(ApiResponse.error(404));
         }
         return ResponseEntity.ok(ApiResponse.success(product));
     }

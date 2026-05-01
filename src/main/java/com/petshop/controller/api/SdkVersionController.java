@@ -51,14 +51,14 @@ public class SdkVersionController {
             return ResponseEntity.status(404)
                     .body(ApiResponse.error(404, "SDK版本不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(dto));
+        return ResponseEntity.ok(ApiResponse.success("语言参数不能为空", dto));
     }
 
     @GetMapping("/latest")
     public ResponseEntity<ApiResponse<SdkVersionDTO>> getLatestVersion(@RequestParam String language) {
         if (language == null || language.isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, "语言参数不能为空"));
+                    .body(ApiResponse.error(400));
         }
         
         SdkVersionDTO dto = sdkVersionService.getLatestVersion(language);
@@ -66,14 +66,14 @@ public class SdkVersionController {
             return ResponseEntity.status(404)
                     .body(ApiResponse.error(404, "未找到该语言的SDK版本"));
         }
-        return ResponseEntity.ok(ApiResponse.success(dto));
+        return ResponseEntity.ok(ApiResponse.success("语言参数不能为空", dto));
     }
 
     @GetMapping("/language/{language}")
     public ResponseEntity<ApiResponse<List<SdkVersionDTO>>> getVersionsByLanguage(@PathVariable String language) {
         if (language == null || language.isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, "语言参数不能为空"));
+                    .body(ApiResponse.error(400));
         }
         
         List<SdkVersionDTO> versions = sdkVersionService.getVersionsByLanguage(language);

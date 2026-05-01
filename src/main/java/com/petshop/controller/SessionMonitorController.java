@@ -49,7 +49,7 @@ public class SessionMonitorController {
     public ResponseEntity<ApiResponse<Long>> getSessionDuration(@PathVariable String sessionId) {
         try {
             Long duration = sessionMonitorService.getSessionDuration(sessionId);
-            return ResponseEntity.ok(ApiResponse.success(duration));
+            return ResponseEntity.ok(ApiResponse.success("会话不存在", duration));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error("获取会话时长失败：" + e.getMessage()));
@@ -73,7 +73,7 @@ public class SessionMonitorController {
             UserSession session = sessionMonitorService.getSessionBySessionId(sessionId);
             if (session == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.error(404, "会话不存在"));
+                        .body(ApiResponse.error(404));
             }
             return ResponseEntity.ok(ApiResponse.success(session));
         } catch (Exception e) {

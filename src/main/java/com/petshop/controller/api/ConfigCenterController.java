@@ -56,7 +56,7 @@ public class ConfigCenterController {
             return ResponseEntity.status(404)
                     .body(ApiResponse.error(404, "配置项不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(dto));
+        return ResponseEntity.ok(ApiResponse.success("配置项不存在或已禁用", dto));
     }
 
     @GetMapping("/{key}/value")
@@ -64,7 +64,7 @@ public class ConfigCenterController {
         String value = configCenterService.getConfig(key);
         if (value == null) {
             return ResponseEntity.status(404)
-                    .body(ApiResponse.error(404, "配置项不存在或已禁用"));
+                    .body(ApiResponse.error(404));
         }
         return ResponseEntity.ok(ApiResponse.success(value));
     }
@@ -95,7 +95,7 @@ public class ConfigCenterController {
     @GetMapping("/module/{module}")
     public ResponseEntity<ApiResponse<List<ConfigCenterDTO>>> getConfigsByModule(@PathVariable String module) {
         List<ConfigCenterDTO> configs = configCenterService.getConfigsByModule(module);
-        return ResponseEntity.ok(ApiResponse.success(configs));
+        return ResponseEntity.ok(ApiResponse.success("配置项不存在", configs));
     }
 
     @PostMapping("/query")
@@ -109,7 +109,7 @@ public class ConfigCenterController {
         ConfigCenterDTO dto = configCenterService.getConfigById(id);
         if (dto == null) {
             return ResponseEntity.status(404)
-                    .body(ApiResponse.error(404, "配置项不存在"));
+                    .body(ApiResponse.error(404));
         }
         return ResponseEntity.ok(ApiResponse.success(dto));
     }

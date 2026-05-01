@@ -61,9 +61,9 @@ public class AdoptionController {
             @RequestParam Integer auditorId) {
         boolean success = adoptionAuditService.auditApplication(applicationId, approved, notes, auditorId);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("审核成功"));
+            return ResponseEntity.ok(ApiResponse.success("审核失败", "审核成功"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "审核失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 
@@ -73,9 +73,9 @@ public class AdoptionController {
             @RequestParam Integer userId) {
         boolean success = adoptionAuditService.cancelApplication(applicationId, userId);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("申请已取消"));
+            return ResponseEntity.ok(ApiResponse.success("取消失败", "申请已取消"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "取消失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 
@@ -86,9 +86,9 @@ public class AdoptionController {
             @RequestParam String status) {
         boolean success = adoptionAuditService.updateFollowUpStatus(applicationId, followUpType, status);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("回访状态已更新"));
+            return ResponseEntity.ok(ApiResponse.success("更新失败", "回访状态已更新"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "更新失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 

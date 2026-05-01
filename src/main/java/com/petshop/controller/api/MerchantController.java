@@ -54,7 +54,7 @@ public class MerchantController {
             @RequestParam(defaultValue = "10") int pageSize) {
         List<Merchant> merchants = merchantService.searchMerchants(
                 keyword, sortBy, sortOrder, page, pageSize);
-        return ResponseEntity.ok(ApiResponse.success(merchants));
+        return ResponseEntity.ok(ApiResponse.success("Merchant not found", merchants));
     }
 
     @GetMapping("/merchant/{id}")
@@ -62,7 +62,7 @@ public class MerchantController {
         Merchant merchant = merchantService.findById(id);
         if (merchant == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error(404, "Merchant not found"));
+                    .body(ApiResponse.error(404));
         }
         return ResponseEntity.ok(ApiResponse.success(merchant));
     }

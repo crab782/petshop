@@ -79,7 +79,7 @@ public class AuctionController {
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", orderId);
         result.put("message", "拍卖成交确认成功");
-        return ResponseEntity.ok(ApiResponse.success(result));
+        return ResponseEntity.ok(ApiResponse.success("取消拍卖失败", result));
     }
 
     @PostMapping("/{productId}/cancel")
@@ -89,7 +89,7 @@ public class AuctionController {
         if (success) {
             return ResponseEntity.ok(ApiResponse.success("拍卖已取消"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "取消拍卖失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 

@@ -132,7 +132,7 @@ public class WebhookController {
             return ResponseEntity.status(404)
                     .body(ApiResponse.error(404, "Webhook事件不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(event));
+        return ResponseEntity.ok(ApiResponse.success("Webhook事件不存在", event));
     }
 
     @PostMapping("/events/{id}/retry")
@@ -141,7 +141,7 @@ public class WebhookController {
             WebhookEvent event = webhookEventService.getById(id);
             if (event == null) {
                 return ResponseEntity.status(404)
-                        .body(ApiResponse.error(404, "Webhook事件不存在"));
+                        .body(ApiResponse.error(404));
             }
 
             boolean success = webhookSubscriptionService.sendWebhook(event);

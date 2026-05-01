@@ -28,14 +28,14 @@ public class AdminPetTypeController {
         List<PetTypeDTO> dtos = petTypes.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(ApiResponse.success(dtos));
+        return ResponseEntity.ok(ApiResponse.success("宠物类型名称不能为空", dtos));
     }
     
     @PostMapping
     public ResponseEntity<ApiResponse<PetTypeDTO>> createPetType(@RequestBody PetType petType) {
         if (petType.getName() == null || petType.getName().trim().isEmpty()) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, "宠物类型名称不能为空"));
+                    .body(ApiResponse.error(400));
         }
         
         PetType created = petTypeService.create(petType);

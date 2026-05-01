@@ -174,7 +174,7 @@ public class UserApiController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "预约不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(appointmentDetail));
+        return ResponseEntity.ok(ApiResponse.success("服务不存在", appointmentDetail));
     }
 
     @PostMapping("/appointments")
@@ -185,7 +185,7 @@ public class UserApiController {
         com.petshop.entity.PetService service = serviceService.findById(request.getServiceId());
         if (service == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(ApiResponse.error(400, "服务不存在"));
+                    .body(ApiResponse.error(400));
         }
 
         Pet pet = petService.findById(request.getPetId());
@@ -226,12 +226,12 @@ public class UserApiController {
                     .message("预约创建成功，请在 30 分钟内完成支付")
                     .build();
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(result));
+            return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("请选择预约时间或时间段", result));
         }
 
         if (request.getAppointmentTime() == null || request.getAppointmentTime().isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(ApiResponse.error(400, "请选择预约时间或时间段"));
+                    .body(ApiResponse.error(400));
         }
 
         LocalDateTime appointmentTime;
@@ -699,11 +699,11 @@ public class UserApiController {
         try {
             com.petshop.dto.FavoriteDTO favorite = favoriteService.addMerchantFavorite(user.getId(), merchantId);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success(favorite));
+                    .body(ApiResponse.success("已经收藏过该商家", favorite));
         } catch (RuntimeException e) {
             if (e.getMessage().contains("Already favorited")) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(ApiResponse.error(409, "已经收藏过该商家"));
+                        .body(ApiResponse.error(409));
             } else if (e.getMessage().contains("Merchant not found")) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "商家不存在"));
@@ -754,11 +754,11 @@ public class UserApiController {
         try {
             com.petshop.dto.FavoriteServiceDTO favorite = favoriteService.addServiceFavorite(user.getId(), serviceId);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success(favorite));
+                    .body(ApiResponse.success("已经收藏过该服务", favorite));
         } catch (RuntimeException e) {
             if (e.getMessage().contains("Already favorited")) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(ApiResponse.error(409, "已经收藏过该服务"));
+                        .body(ApiResponse.error(409));
             } else if (e.getMessage().contains("Service not found")) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "服务不存在"));
@@ -797,11 +797,11 @@ public class UserApiController {
         try {
             com.petshop.dto.FavoriteProductDTO favorite = favoriteService.addProductFavorite(user.getId(), productId);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success(favorite));
+                    .body(ApiResponse.success("已经收藏过该商品", favorite));
         } catch (RuntimeException e) {
             if (e.getMessage().contains("Already favorited")) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(ApiResponse.error(409, "已经收藏过该商品"));
+                        .body(ApiResponse.error(409));
             } else if (e.getMessage().contains("Product not found")) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "商品不存在"));

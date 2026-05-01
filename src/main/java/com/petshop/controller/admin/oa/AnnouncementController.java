@@ -46,7 +46,7 @@ public class AnnouncementController {
     public ResponseEntity<ApiResponse<Integer>> createAnnouncement(
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
         announcementService.save(announcement);
-        return ResponseEntity.ok(ApiResponse.success(announcement.getId(), "公告创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告创建成功", announcement.getId()));
     }
 
     /**

@@ -28,7 +28,7 @@ public class PrescriptionController {
         Map<String, Object> result = new HashMap<>();
         result.put("imageUrls", imageUrls);
         result.put("count", imageUrls.size());
-        return ResponseEntity.ok(ApiResponse.success(result));
+        return ResponseEntity.ok(ApiResponse.success("提交失败", result));
     }
 
     @PostMapping("/{prescriptionId}/submit")
@@ -38,7 +38,7 @@ public class PrescriptionController {
         if (success) {
             return ResponseEntity.ok(ApiResponse.success("已提交审核"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "提交失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 
@@ -50,9 +50,9 @@ public class PrescriptionController {
             @RequestParam Integer auditorId) {
         boolean success = prescriptionAuditService.auditPrescription(prescriptionId, approved, reason, auditorId);
         if (success) {
-            return ResponseEntity.ok(ApiResponse.success("审核成功"));
+            return ResponseEntity.ok(ApiResponse.success("审核失败", "审核成功"));
         } else {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, "审核失败"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400));
         }
     }
 

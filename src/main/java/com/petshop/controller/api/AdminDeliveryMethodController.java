@@ -28,14 +28,14 @@ public class AdminDeliveryMethodController {
         List<DeliveryMethodDTO> dtos = deliveryMethods.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(ApiResponse.success(dtos));
+        return ResponseEntity.ok(ApiResponse.success("配送方式名称不能为空", dtos));
     }
     
     @PostMapping
     public ResponseEntity<ApiResponse<DeliveryMethodDTO>> createDeliveryMethod(@RequestBody DeliveryMethod deliveryMethod) {
         if (deliveryMethod.getName() == null || deliveryMethod.getName().trim().isEmpty()) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, "配送方式名称不能为空"));
+                    .body(ApiResponse.error(400));
         }
         
         DeliveryMethod created = deliveryMethodService.create(deliveryMethod);

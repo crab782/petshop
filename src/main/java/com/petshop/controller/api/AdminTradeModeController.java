@@ -28,14 +28,14 @@ public class AdminTradeModeController {
         List<TradeModeDTO> dtos = tradeModes.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(ApiResponse.success(dtos));
+        return ResponseEntity.ok(ApiResponse.success("交易模式名称不能为空", dtos));
     }
     
     @PostMapping
     public ResponseEntity<ApiResponse<TradeModeDTO>> createTradeMode(@RequestBody TradeMode tradeMode) {
         if (tradeMode.getName() == null || tradeMode.getName().trim().isEmpty()) {
             return ResponseEntity.badRequest()
-                    .body(ApiResponse.error(400, "交易模式名称不能为空"));
+                    .body(ApiResponse.error(400));
         }
         
         TradeMode created = tradeModeService.create(tradeMode);

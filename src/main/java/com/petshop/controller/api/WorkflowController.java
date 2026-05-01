@@ -29,7 +29,7 @@ public class WorkflowController {
     @PostMapping("/definitions")
     public ApiResponse<ProcessDefinitionDTO> deployProcess(@Valid @RequestBody ProcessDefinitionCreateRequest request) {
         ProcessDefinitionDTO result = workflowService.deployProcess(request);
-        return ApiResponse.success(result);
+        return ApiResponse.success("attachment; filename=process.bpmn20.xml", result);
     }
 
     @Operation(summary = "获取流程定义详情")
@@ -73,7 +73,7 @@ public class WorkflowController {
     public ResponseEntity<String> exportProcessDefinition(@PathVariable String id) {
         String bpmnXml = workflowService.exportProcessDefinition(id);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=process.bpmn20.xml")
+                .header(HttpHeaders.CONTENT_DISPOSITION)
                 .contentType(MediaType.APPLICATION_XML)
                 .body(bpmnXml);
     }
