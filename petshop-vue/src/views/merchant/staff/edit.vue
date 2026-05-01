@@ -1,219 +1,147 @@
-<template>
-  <div class="staff-edit-container">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>{{ isEdit ? '编辑员工' : '创建员工' }}</span>
-          <el-button @click="handleBack">返回</el-button>
-        </div>
-      </template>
-
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="100px"
-        style="max-width: 600px"
-      >
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="form.name" placeholder="请输入姓名" maxlength="50" show-word-limit />
-        </el-form-item>
-
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="form.phone" placeholder="请输入手机号" maxlength="20" />
-        </el-form-item>
-
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="请输入邮箱" maxlength="100" />
-        </el-form-item>
-
-        <el-form-item v-if="!isEdit" label="密码" prop="password">
-          <el-input
-            v-model="form.password"
-            type="password"
-            placeholder="请输入密码（至少 6 位）"
-            show-password
-            maxlength="50"
-          />
-        </el-form-item>
-
-        <el-form-item label="角色" prop="roleId">
-          <el-select v-model="form.roleId" placeholder="请选择角色" style="width: 100%">
-            <el-option
-              v-for="role in roleList"
-              :key="role.id"
-              :label="role.name"
-              :value="role.id"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="状态" prop="status">
-          <el-switch
-            v-model="form.status"
-            active-value="enabled"
-            inactive-value="disabled"
-            active-text="启用"
-            inactive-text="禁用"
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            保存
-          </el-button>
-          <el-button @click="handleBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { getStaffDetail, createStaff, updateStaff } from '@/api/merchantStaff'
-import { getRoleList } from '@/api/merchantRole'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { useAsync, useForm } from '@/composables'
+import { getStaffById, addStaff, updateStaff, type Staff, type StaffFormData } from '@/api/merchant'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Label from '@/components/ui/label/Label.vue'
 
-interface Role {
-  id: number
-  name: string
-  description: string
-}
-
-const router = useRouter()
 const route = useRoute()
-const formRef = ref<FormInstance>()
-const submitLoading = ref(false)
-const roleList = ref<Role[]>([])
+const router = useRouter()
 
-const form = reactive({
+const staffId = computed(() => {
+  const id = route.params.id || route.query.id
+  return id ? Number(id) : null
+})
+const isEdit = computed(() => !!staffId.value)
+
+const initialFormData: StaffFormData = {
   name: '',
   phone: '',
-  email: '',
-  password: '',
-  roleId: null as number | null,
-  status: 'enabled' as 'enabled' | 'disabled'
+  position: '',
+  skills: [],
+  status: 'active',
+  experience: '',
+  description: ''
+}
+
+const skillOptions = ['dog_grooming', 'cat_grooming', 'medical_care', 'nail_trim', 'ear_clean', 'teeth_clean']
+const skillLabels: Record<string, string> = {
+  dog_grooming: '狗狗美容',
+  cat_grooming: '猫咪美容',
+  medical_care: '医疗护理',
+  nail_trim: '修剪指甲',
+  ear_clean: '清洁耳朵',
+  teeth_clean: '清洁牙齿'
+}
+
+const formErrors = ref<Record<string, string>>({})
+
+const validate = (data: StaffFormData) => {
+  const errors: Record<string, string> = {}
+  if (!data.name || !data.name.trim()) errors.name = '请输入员工姓名'
+  if (!data.phone || !data.phone.trim()) {
+    errors.phone = '请输入手机号'
+  } else if (!/^1[3-9]\d{9}$/.test(data.phone)) {
+    errors.phone = '请输入正确的手机号格式'
+  }
+  if (!data.position || !data.position.trim()) errors.position = '请输入职位'
+  if (!data.skills || data.skills.length === 0) errors.skills = '请至少选择一个技能'
+  formErrors.value = errors
+  return Object.keys(errors).length === 0
+}
+
+const { formData, reset: resetForm } = useForm<StaffFormData>(initialFormData)
+
+const {
+  loading: fetchLoading,
+  error: fetchError,
+  execute: executeFetch
+} = useAsync<Staff | null>(async () => {
+  if (!staffId.value) return null
+  try {
+    return await getStaffById(staffId.value)
+  } catch {
+    toast.error('获取员工信息失败')
+    return null
+  }
 })
 
-const isEdit = computed(() => !!route.query.id)
-
-const validatePhone = (rule: any, value: string, callback: any) => {
-  if (!value) {
-    callback()
-    return
+const {
+  loading: submitLoading,
+  error: submitError,
+  execute: executeSubmit
+} = useAsync<Staff>(async (data: Partial<Staff>) => {
+  if (isEdit.value && staffId.value) {
+    return await updateStaff(staffId.value, data)
   }
-  const phoneReg = /^1[3-9]\d{9}$/
-  if (!phoneReg.test(value)) {
-    callback(new Error('请输入正确的手机号'))
-  } else {
-    callback()
-  }
-}
-
-const validateEmail = (rule: any, value: string, callback: any) => {
-  if (!value) {
-    callback()
-    return
-  }
-  const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailReg.test(value)) {
-    callback(new Error('请输入正确的邮箱格式'))
-  } else {
-    callback()
-  }
-}
-
-const rules = reactive<FormRules>({
-  name: [
-    { required: true, message: '请输入姓名', trigger: 'blur' },
-    { max: 50, message: '姓名不能超过 50 个字符', trigger: 'blur' }
-  ],
-  phone: [
-    { required: true, message: '请输入手机号', trigger: 'blur' },
-    { validator: validatePhone, trigger: 'blur' }
-  ],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' },
-    { validator: validateEmail, trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少 6 位', trigger: 'blur' },
-    { max: 50, message: '密码不能超过 50 个字符', trigger: 'blur' }
-  ],
-  roleId: [
-    { required: true, message: '请选择角色', trigger: 'change' }
-  ],
-  status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
-  ]
+  return await addStaff(data as StaffFormData)
 })
 
-const fetchRoleList = async () => {
-  try {
-    const res = await getRoleList({ pageSize: 100 })
-    roleList.value = res.data.records || []
-    if (roleList.value.length > 0 && !form.roleId) {
-      form.roleId = roleList.value[0].id
-    }
-  } catch (error) {
-    ElMessage.error('获取角色列表失败')
+const loading = computed(() => fetchLoading.value || submitLoading.value)
+
+const skillText = ref('')
+
+const addSkill = () => {
+  const skill = skillText.value.trim()
+  if (skill && !formData.skills.includes(skill)) {
+    formData.skills.push(skill)
+    skillText.value = ''
+    formErrors.value.skills = ''
   }
 }
 
-const fetchStaffDetail = async (id: number) => {
-  try {
-    const res = await getStaffDetail(id)
-    const data = res.data
-    form.name = data.name
-    form.phone = data.phone
-    form.email = data.email
-    form.roleId = data.roleId
-    form.status = data.status
-  } catch (error) {
-    ElMessage.error('获取员工详情失败')
+const removeSkill = (index: number) => {
+  formData.skills.splice(index, 1)
+}
+
+const fetchStaffData = async () => {
+  if (!staffId.value) return
+  const result = await executeFetch()
+  if (result) {
+    resetForm({
+      name: result.name || '',
+      phone: result.phone || '',
+      position: result.position || '',
+      skills: result.skills || [],
+      status: result.status || 'active',
+      experience: result.experience || '',
+      description: result.description || ''
+    })
+  } else if (fetchError.value) {
+    router.push('/merchant/staff')
   }
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validate(formData)) {
+    toast.error('请检查表单填写是否正确')
+    return
+  }
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
+  const data: Partial<Staff> = {
+    name: formData.name,
+    phone: formData.phone,
+    position: formData.position,
+    skills: formData.skills,
+    status: formData.status,
+    experience: formData.experience,
+    description: formData.description
+  }
 
-    submitLoading.value = true
-    try {
-      if (isEdit.value) {
-        const staffId = route.query.id as string
-        await updateStaff(Number(staffId), {
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          roleId: form.roleId,
-          status: form.status
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await createStaff({
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          password: form.password,
-          roleId: form.roleId,
-          status: form.status
-        })
-        ElMessage.success('创建成功')
-      }
-      handleBack()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
-    } finally {
-      submitLoading.value = false
-    }
-  })
+  const result = await executeSubmit(data)
+  if (result) {
+    toast.success(isEdit.value ? '更新成功' : '添加成功')
+    router.push('/merchant/staff')
+  } else if (submitError.value) {
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
+  }
 }
 
 const handleBack = () => {
@@ -221,21 +149,132 @@ const handleBack = () => {
 }
 
 onMounted(() => {
-  fetchRoleList()
-  if (route.query.id) {
-    fetchStaffDetail(Number(route.query.id))
+  if (isEdit.value) {
+    fetchStaffData()
   }
 })
 </script>
 
-<style scoped lang="scss">
-.staff-edit-container {
-  padding: 20px;
+<template>
+  <div class="staff-edit">
+    <h1 class="page-title">{{ isEdit ? '编辑员工' : '添加员工' }}</h1>
 
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+    <Card>
+      <CardContent>
+        <div v-if="fetchLoading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <form v-else @submit.prevent="handleSubmit" class="space-y-6 max-w-[600px]">
+          <div class="space-y-2">
+            <Label for="name">员工姓名 <span class="text-red-500">*</span></Label>
+            <Input
+              id="name"
+              v-model="formData.name"
+              placeholder="请输入员工姓名"
+              :disabled="loading"
+              :class="{ 'border-red-500': formErrors.name }"
+            />
+            <p v-if="formErrors.name" class="text-sm text-red-500">{{ formErrors.name }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="phone">手机号 <span class="text-red-500">*</span></Label>
+            <Input
+              id="phone"
+              v-model="formData.phone"
+              placeholder="请输入手机号"
+              :disabled="loading"
+              :class="{ 'border-red-500': formErrors.phone }"
+            />
+            <p v-if="formErrors.phone" class="text-sm text-red-500">{{ formErrors.phone }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="position">职位 <span class="text-red-500">*</span></Label>
+            <Input
+              id="position"
+              v-model="formData.position"
+              placeholder="请输入职位"
+              :disabled="loading"
+              :class="{ 'border-red-500': formErrors.position }"
+            />
+            <p v-if="formErrors.position" class="text-sm text-red-500">{{ formErrors.position }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label>技能 <span class="text-red-500">*</span></Label>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button
+                v-for="skill in skillOptions"
+                :key="skill"
+                type="button"
+                class="px-3 py-1.5 rounded-md text-xs border transition-colors"
+                :class="formData.skills.includes(skill) ? 'bg-primary text-primary-foreground border-primary' : 'border-gray-200 hover:border-gray-300'"
+                @click="formData.skills.includes(skill) ? removeSkill(formData.skills.indexOf(skill)) : formData.skills.push(skill)"
+              >
+                {{ skillLabels[skill] }}
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <Input
+                v-model="skillText"
+                placeholder="输入自定义技能并按回车添加"
+                @keyup.enter.prevent="addSkill"
+              />
+              <Button type="button" variant="outline" @click="addSkill">添加</Button>
+            </div>
+            <p v-if="formErrors.skills" class="text-sm text-red-500">{{ formErrors.skills }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="experience">工作经验</Label>
+            <textarea
+              id="experience"
+              v-model="formData.experience"
+              placeholder="请输入工作经验"
+              rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="loading"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label for="description">描述</Label>
+            <textarea
+              id="description"
+              v-model="formData.description"
+              placeholder="请输入员工描述"
+              rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="loading"
+            />
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <Button type="button" variant="outline" :disabled="loading" @click="handleBack">
+              取消
+            </Button>
+            <Button type="submit" variant="default" :loading="submitLoading" :disabled="loading">
+              {{ isEdit ? '更新' : '保存' }}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  </div>
+</template>
+
+<style scoped>
+.staff-edit {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0 0 24px 0;
 }
 </style>

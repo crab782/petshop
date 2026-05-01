@@ -1,32 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
-import {
-  ElCard,
-  ElForm,
-  ElFormItem,
-  ElCheckboxGroup,
-  ElCheckbox,
-  ElTimeSelect,
-  ElSwitch,
-  ElDatePicker,
-  ElInputNumber,
-  ElButton,
-  ElMessage,
-  ElTag,
-  ElInput,
-  ElDivider,
-  ElTabs,
-  ElTabPane,
-  ElRow,
-  ElCol,
-  ElAvatar,
-  ElEmpty,
-  ElIcon,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElDialog
-} from 'element-plus'
-import { User, Shop } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { User, Shop, Lock, Clock, Bell, Eye, EyeOff } from 'lucide-vue-next'
 import {
   getMerchantSettings,
   updateMerchantSettings,
@@ -39,6 +14,25 @@ import {
   type MerchantInfo
 } from '@/api/merchant'
 import { useAsync, useForm } from '@/composables'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+
+const activeTab = ref('info')
 
 const weekDays = [
   { label: '周一', value: 1 },
@@ -73,7 +67,7 @@ const settingsAsync = useAsync(async () => {
     const result = await getMerchantSettings()
     return result
   } catch (error) {
-    ElMessage.error('获取店铺设置失败')
+    toast.error('获取店铺设置失败')
     return defaultSettings
   }
 }, defaultSettings)
@@ -83,7 +77,7 @@ const merchantInfoAsync = useAsync(async () => {
     const result = await getMerchantInfo()
     return result
   } catch (error) {
-    ElMessage.error('获取商家信息失败')
+    toast.error('获取商家信息失败')
     return null
   }
 })
@@ -96,6 +90,9 @@ const saving = ref(false)
 const passwordDialogVisible = ref(false)
 const phoneDialogVisible = ref(false)
 const emailDialogVisible = ref(false)
+const showPassword = ref(false)
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
 
 const passwordForm = useForm({
   oldPassword: '',
@@ -126,49 +123,57 @@ const verifyCodeText = computed(() => {
   return '发送验证码'
 })
 
-const passwordRules = {
-  oldPassword: (value: string) => {
-    if (!value) return '请输入原密码'
-    return null
-  },
-  newPassword: (value: string) => {
-    if (!value) return '请输入新密码'
-    if (value.length < 6) return '新密码长度不能少于6位'
-    return null
-  },
-  confirmPassword: (value: string) => {
-    if (!value) return '请再次输入新密码'
-    if (value !== passwordForm.formData.newPassword) return '两次输入的密码不一致'
-    return null
+const passwordErrors = ref<Record<string, string>>({})
+const phoneErrors = ref<Record<string, string>>({})
+const emailErrors = ref<Record<string, string>>({})
+
+const validatePasswordForm = () => {
+  const errors: Record<string, string> = {}
+  if (!passwordForm.formData.oldPassword) errors.oldPassword = '请输入原密码'
+  if (!passwordForm.formData.newPassword) {
+    errors.newPassword = '请输入新密码'
+  } else if (passwordForm.formData.newPassword.length < 6) {
+    errors.newPassword = '新密码长度不能少于6位'
   }
+  if (!passwordForm.formData.confirmPassword) {
+    errors.confirmPassword = '请再次输入新密码'
+  } else if (passwordForm.formData.confirmPassword !== passwordForm.formData.newPassword) {
+    errors.confirmPassword = '两次输入的密码不一致'
+  }
+  passwordErrors.value = errors
+  return Object.keys(errors).length === 0
 }
 
-const phoneRules = {
-  phone: (value: string) => {
-    if (!value) return '请输入手机号'
-    const phoneRegex = /^1[3-9]\d{9}$/
-    if (!phoneRegex.test(value)) return '请输入正确的手机号格式'
-    return null
-  },
-  verifyCode: (value: string) => {
-    if (!value) return '请输入验证码'
-    if (!/^\d{6}$/.test(value)) return '验证码为6位数字'
-    return null
+const validatePhoneForm = () => {
+  const errors: Record<string, string> = {}
+  if (!phoneForm.formData.phone) {
+    errors.phone = '请输入手机号'
+  } else if (!/^1[3-9]\d{9}$/.test(phoneForm.formData.phone)) {
+    errors.phone = '请输入正确的手机号格式'
   }
+  if (!phoneForm.formData.verifyCode) {
+    errors.verifyCode = '请输入验证码'
+  } else if (!/^\d{6}$/.test(phoneForm.formData.verifyCode)) {
+    errors.verifyCode = '验证码为6位数字'
+  }
+  phoneErrors.value = errors
+  return Object.keys(errors).length === 0
 }
 
-const emailRules = {
-  email: (value: string) => {
-    if (!value) return '请输入邮箱'
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(value)) return '请输入正确的邮箱格式'
-    return null
-  },
-  verifyCode: (value: string) => {
-    if (!value) return '请输入验证码'
-    if (!/^\d{6}$/.test(value)) return '验证码为6位数字'
-    return null
+const validateEmailForm = () => {
+  const errors: Record<string, string> = {}
+  if (!emailForm.formData.email) {
+    errors.email = '请输入邮箱'
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailForm.formData.email)) {
+    errors.email = '请输入正确的邮箱格式'
   }
+  if (!emailForm.formData.verifyCode) {
+    errors.verifyCode = '请输入验证码'
+  } else if (!/^\d{6}$/.test(emailForm.formData.verifyCode)) {
+    errors.verifyCode = '验证码为6位数字'
+  }
+  emailErrors.value = errors
+  return Object.keys(errors).length === 0
 }
 
 const fetchSettings = async () => {
@@ -183,9 +188,9 @@ const handleSave = async () => {
   saving.value = true
   try {
     await updateMerchantSettings(settingsForm.value)
-    ElMessage.success('保存成功')
+    toast.success('保存成功')
   } catch (error) {
-    ElMessage.error('保存失败，请稍后重试')
+    toast.error('保存失败，请稍后重试')
   } finally {
     saving.value = false
   }
@@ -193,34 +198,32 @@ const handleSave = async () => {
 
 const openPasswordDialog = () => {
   passwordForm.reset()
+  passwordErrors.value = {}
   passwordDialogVisible.value = true
 }
 
 const handleChangePassword = async () => {
-  if (!passwordForm.validate(passwordRules)) {
-    return
-  }
+  if (!validatePasswordForm()) return
 
-  await passwordForm.handleSubmit(async (data) => {
-    passwordLoading.value = true
-    try {
-      await changePassword({
-        oldPassword: data.oldPassword,
-        newPassword: data.newPassword
-      })
-      ElMessage.success('密码修改成功')
-      passwordDialogVisible.value = false
-      passwordForm.reset()
-    } catch (error) {
-      ElMessage.error('密码修改失败')
-    } finally {
-      passwordLoading.value = false
-    }
-  })
+  passwordLoading.value = true
+  try {
+    await changePassword({
+      oldPassword: passwordForm.formData.oldPassword,
+      newPassword: passwordForm.formData.newPassword
+    })
+    toast.success('密码修改成功')
+    passwordDialogVisible.value = false
+    passwordForm.reset()
+  } catch (error) {
+    toast.error('密码修改失败')
+  } finally {
+    passwordLoading.value = false
+  }
 }
 
 const openPhoneDialog = () => {
   phoneForm.reset()
+  phoneErrors.value = {}
   phoneDialogVisible.value = true
 }
 
@@ -230,22 +233,20 @@ const handleSendVerifyCode = async (type: 'phone' | 'email') => {
   const value = form.formData[fieldName]
 
   if (!value) {
-    ElMessage.warning(`请输入${type === 'phone' ? '手机号' : '邮箱'}`)
+    toast.warning(`请输入${type === 'phone' ? '手机号' : '邮箱'}`)
     return
   }
 
   if (type === 'email') {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(value)) {
-      ElMessage.warning('请输入正确的邮箱格式')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      toast.warning('请输入正确的邮箱格式')
       return
     }
   }
 
   if (type === 'phone') {
-    const phoneRegex = /^1[3-9]\d{9}$/
-    if (!phoneRegex.test(value)) {
-      ElMessage.warning('请输入正确的手机号格式')
+    if (!/^1[3-9]\d{9}$/.test(value)) {
+      toast.warning('请输入正确的手机号格式')
       return
     }
   }
@@ -253,7 +254,7 @@ const handleSendVerifyCode = async (type: 'phone' | 'email') => {
   verifyCodeSending.value = true
   try {
     await sendVerifyCode(type, value)
-    ElMessage.success('验证码发送成功')
+    toast.success('验证码发送成功')
 
     verifyCodeCountdown.value = 60
     if (verifyCodeTimer) clearInterval(verifyCodeTimer)
@@ -266,72 +267,65 @@ const handleSendVerifyCode = async (type: 'phone' | 'email') => {
       }
     }, 1000)
   } catch (error) {
-    ElMessage.error('验证码发送失败')
+    toast.error('验证码发送失败')
   } finally {
     verifyCodeSending.value = false
   }
 }
 
 const handleBindPhone = async () => {
-  if (!phoneForm.validate(phoneRules)) {
-    return
-  }
+  if (!validatePhoneForm()) return
 
-  await phoneForm.handleSubmit(async (data) => {
-    bindLoading.value = true
-    try {
-      await bindPhone({
-        phone: data.phone,
-        verifyCode: data.verifyCode
-      })
-      ElMessage.success('手机号绑定成功')
-      phoneDialogVisible.value = false
-      phoneForm.reset()
-      fetchMerchantInfo()
-    } catch (error) {
-      ElMessage.error('手机号绑定失败')
-    } finally {
-      bindLoading.value = false
-    }
-  })
+  bindLoading.value = true
+  try {
+    await bindPhone({
+      phone: phoneForm.formData.phone,
+      verifyCode: phoneForm.formData.verifyCode
+    })
+    toast.success('手机号绑定成功')
+    phoneDialogVisible.value = false
+    phoneForm.reset()
+    fetchMerchantInfo()
+  } catch (error) {
+    toast.error('手机号绑定失败')
+  } finally {
+    bindLoading.value = false
+  }
 }
 
 const openEmailDialog = () => {
   emailForm.reset()
+  emailErrors.value = {}
   emailDialogVisible.value = true
 }
 
 const handleBindEmail = async () => {
-  if (!emailForm.validate(emailRules)) {
-    return
-  }
+  if (!validateEmailForm()) return
 
-  await emailForm.handleSubmit(async (data) => {
-    bindLoading.value = true
-    try {
-      await bindEmail({
-        email: data.email,
-        verifyCode: data.verifyCode
-      })
-      ElMessage.success('邮箱绑定成功')
-      emailDialogVisible.value = false
-      emailForm.reset()
-      fetchMerchantInfo()
-    } catch (error) {
-      ElMessage.error('邮箱绑定失败')
-    } finally {
-      bindLoading.value = false
-    }
-  })
+  bindLoading.value = true
+  try {
+    await bindEmail({
+      email: emailForm.formData.email,
+      verifyCode: emailForm.formData.verifyCode
+    })
+    toast.success('邮箱绑定成功')
+    emailDialogVisible.value = false
+    emailForm.reset()
+    fetchMerchantInfo()
+  } catch (error) {
+    toast.error('邮箱绑定失败')
+  } finally {
+    bindLoading.value = false
+  }
 }
 
 const getStatusType = (status: string) => {
-  const statusMap: Record<string, string> = {
+  const statusMap: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
     pending: 'warning',
     approved: 'success',
-    rejected: 'danger'
+    rejected: 'destructive'
   }
-  return statusMap[status] || 'info'
+  return statusMap[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -355,6 +349,17 @@ const formatDate = (dateStr: string) => {
   })
 }
 
+const toggleDay = (dayValue: number) => {
+  const days = [...(settingsForm.value.businessDays || [])]
+  const index = days.indexOf(dayValue)
+  if (index === -1) {
+    days.push(dayValue)
+  } else {
+    days.splice(index, 1)
+  }
+  settingsForm.value.businessDays = days
+}
+
 onMounted(() => {
   fetchMerchantInfo()
   fetchSettings()
@@ -374,349 +379,542 @@ onUnmounted(() => {
       <h2 class="page-title">店铺设置</h2>
     </div>
 
-    <el-tabs>
-      <el-tab-pane label="店铺信息">
-        <el-card v-loading="merchantInfoAsync.loading.value" class="info-card">
-          <template #header>
-            <div class="card-header">
-              <span>基本信息</span>
-            </div>
-          </template>
-          <el-row :gutter="20" v-if="merchantInfo">
-            <el-col :span="6">
-              <div class="logo-section">
-                <el-avatar :size="100" :src="merchantInfo.logo" v-if="merchantInfo.logo">
-                  <el-icon :size="50"><User /></el-icon>
-                </el-avatar>
-                <el-avatar :size="100" v-else>
-                  <el-icon :size="50"><Shop /></el-icon>
-                </el-avatar>
+    <div class="mb-4 border-b border-gray-200">
+      <div class="flex gap-4">
+        <button
+          v-for="tab in [
+            { value: 'info', label: '店铺信息', icon: Shop },
+            { value: 'business', label: '营业设置', icon: Clock },
+            { value: 'notification', label: '通知设置', icon: Bell },
+            { value: 'security', label: '账户安全', icon: Lock }
+          ]"
+          :key="tab.value"
+          class="px-4 py-3 text-sm font-medium transition-colors relative border-b-2"
+          :class="activeTab === tab.value ? 'text-primary border-primary' : 'text-gray-500 hover:text-gray-700 border-transparent'"
+          @click="activeTab = tab.value"
+        >
+          <component :is="tab.icon" class="inline-block w-4 h-4 mr-1" />
+          {{ tab.label }}
+        </button>
+      </div>
+    </div>
+
+    <div v-if="activeTab === 'info'">
+      <Card class="info-card">
+        <CardHeader>
+          <CardTitle>基本信息</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="merchantInfoAsync.loading.value" class="flex justify-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
+
+          <div v-else-if="merchantInfo" class="flex gap-6">
+            <div class="flex flex-col items-center">
+              <div class="w-[100px] h-[100px] rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+                <img v-if="merchantInfo.logo" :src="merchantInfo.logo" class="w-full h-full object-cover" />
+                <User v-else class="w-12 h-12 text-gray-400" />
               </div>
-            </el-col>
-            <el-col :span="18">
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="商家名称">
-                  {{ merchantInfo.name }}
-                </el-descriptions-item>
-                <el-descriptions-item label="联系人">
-                  {{ merchantInfo.contactPerson || '-' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="联系电话">
-                  {{ merchantInfo.phone || '-' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="邮箱">
-                  {{ merchantInfo.email || '-' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="地址">
-                  {{ merchantInfo.address || '-' }}
-                </el-descriptions-item>
-                <el-descriptions-item label="审核状态">
-                  <el-tag :type="getStatusType(merchantInfo.status || '')">
+            </div>
+
+            <div class="flex-1">
+              <div class="rounded-md border divide-y">
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">商家名称</span>
+                  <span class="text-sm">{{ merchantInfo.name }}</span>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">联系人</span>
+                  <span class="text-sm">{{ merchantInfo.contactPerson || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">联系电话</span>
+                  <span class="text-sm">{{ merchantInfo.phone || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">邮箱</span>
+                  <span class="text-sm">{{ merchantInfo.email || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">地址</span>
+                  <span class="text-sm">{{ merchantInfo.address || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">审核状态</span>
+                  <Badge :variant="getStatusType(merchantInfo.status || '')">
                     {{ getStatusText(merchantInfo.status || '') }}
-                  </el-tag>
-                </el-descriptions-item>
-                <el-descriptions-item label="注册时间">
-                  {{ formatDate(merchantInfo.createdAt || '') }}
-                </el-descriptions-item>
-              </el-descriptions>
-            </el-col>
-          </el-row>
-          <el-empty v-else description="暂无店铺信息" />
-        </el-card>
-      </el-tab-pane>
+                  </Badge>
+                </div>
+                <div class="grid grid-cols-[120px_1fr] gap-2 p-3">
+                  <span class="text-sm font-medium text-gray-500">注册时间</span>
+                  <span class="text-sm">{{ formatDate(merchantInfo.createdAt || '') }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-      <el-tab-pane label="营业设置">
-        <el-card v-loading="settingsAsync.loading.value" class="settings-card">
-          <el-form label-width="140px" label-position="left">
-            <el-form-item label="店铺状态">
-              <el-switch
-                v-model="settingsForm.isOpen"
-                active-text="营业中"
-                inactive-text="休息中"
-                :width="60"
-              />
-              <span class="status-tip" v-if="settingsForm.isOpen">店铺正在营业中</span>
-              <span class="status-tip closed" v-else>店铺已关闭，暂时不接受预约</span>
-            </el-form-item>
+          <div v-else class="text-center py-8 text-gray-500">
+            暂无店铺信息
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-            <el-divider />
+    <div v-else-if="activeTab === 'business'">
+      <Card class="settings-card">
+        <CardHeader>
+          <CardTitle>营业设置</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="settingsAsync.loading.value" class="flex justify-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
 
-            <el-form-item label="营业日设置">
-              <el-checkbox-group v-model="settingsForm.businessDays">
-                <el-checkbox v-for="day in weekDays" :key="day.value" :value="day.value">
+          <form v-else @submit.prevent="handleSave" class="space-y-6 max-w-[600px]">
+            <div class="space-y-3">
+              <Label>店铺状态</Label>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  :class="settingsForm.isOpen ? 'bg-primary' : 'bg-gray-200'"
+                  @click="settingsForm.isOpen = !settingsForm.isOpen"
+                >
+                  <span
+                    class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out"
+                    :class="settingsForm.isOpen ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </button>
+                <span class="text-sm" :class="settingsForm.isOpen ? 'text-green-600' : 'text-gray-500'">
+                  {{ settingsForm.isOpen ? '店铺正在营业中' : '店铺已关闭，暂时不接受预约' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="border-t pt-6 space-y-3">
+              <Label>营业日设置</Label>
+              <div class="flex flex-wrap gap-3">
+                <button
+                  v-for="day in weekDays"
+                  :key="day.value"
+                  type="button"
+                  class="px-3 py-1.5 rounded-md text-sm border transition-colors"
+                  :class="(settingsForm.businessDays || []).includes(day.value) ? 'bg-primary text-primary-foreground border-primary' : 'border-gray-200 hover:border-gray-300'"
+                  @click="toggleDay(day.value)"
+                >
                   {{ day.label }}
-                </el-checkbox>
-              </el-checkbox-group>
-            </el-form-item>
+                </button>
+              </div>
+            </div>
 
-            <el-form-item label="每日营业时间">
-              <el-time-select
-                v-model="settingsForm.startTime"
-                placeholder="开始时间"
-                start="00:00"
-                step="00:30"
-                end="23:30"
-                style="margin-right: 12px;"
+            <div class="space-y-3">
+              <Label>每日营业时间</Label>
+              <div class="flex items-center gap-3">
+                <Input
+                  v-model="settingsForm.startTime"
+                  type="time"
+                  class="w-[150px]"
+                />
+                <span class="text-gray-500">至</span>
+                <Input
+                  v-model="settingsForm.endTime"
+                  type="time"
+                  class="w-[150px]"
+                />
+              </div>
+            </div>
+
+            <div class="border-t pt-6 space-y-3">
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  :class="settingsForm.legalHolidayRest ? 'bg-primary' : 'bg-gray-200'"
+                  @click="settingsForm.legalHolidayRest = !settingsForm.legalHolidayRest"
+                >
+                  <span
+                    class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out"
+                    :class="settingsForm.legalHolidayRest ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </button>
+                <Label class="cursor-pointer">法定节假日休息</Label>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <Label>自定义休息日</Label>
+              <p class="text-sm text-gray-500">请在日历中选择休息日期（多选）</p>
+              <Input
+                type="date"
+                multiple
+                class="w-full"
               />
-              <span style="margin: 0 8px; color: #909399;">至</span>
-              <el-time-select
-                v-model="settingsForm.endTime"
-                placeholder="结束时间"
-                start="00:00"
-                step="00:30"
-                end="23:30"
-              />
-            </el-form-item>
+            </div>
 
-            <el-divider />
-
-            <el-form-item label="法定节假日休息">
-              <el-switch v-model="settingsForm.legalHolidayRest" />
-            </el-form-item>
-
-            <el-form-item label="自定义休息日">
-              <el-date-picker
-                v-model="settingsForm.customRestDays"
-                type="dates"
-                placeholder="选择日期"
-                style="width: 100%;"
-                :clearable="true"
-              />
-            </el-form-item>
-
-            <el-divider />
-
-            <el-form-item label="最大预约人数">
-              <el-input-number
-                v-model="settingsForm.maxAppointments"
+            <div class="border-t pt-6 space-y-3">
+              <Label>最大预约人数</Label>
+              <Input
+                v-model.number="settingsForm.maxAppointments"
+                type="number"
                 :min="1"
                 :max="100"
-                style="width: 200px;"
+                class="w-[200px]"
               />
-            </el-form-item>
+            </div>
 
-            <el-form-item label="预约提前时间">
-              <el-input-number
-                v-model="settingsForm.advanceBookingHours"
-                :min="1"
-                :max="168"
-                style="width: 200px;"
-              />
-              <span style="margin-left: 8px; color: #909399;">小时</span>
-            </el-form-item>
-
-            <el-form-item>
-              <el-button type="primary" :loading="saving" @click="handleSave">
-                保存设置
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-tab-pane>
-
-      <el-tab-pane label="通知设置">
-        <el-card v-loading="settingsAsync.loading.value" class="settings-card">
-          <el-form label-width="140px" label-position="left">
-            <el-form-item label="预约提醒">
-              <el-switch v-model="settingsForm.notificationSettings.appointmentReminder" />
-              <span class="setting-tip">收到新预约时通知</span>
-            </el-form-item>
-
-            <el-form-item label="订单提醒">
-              <el-switch v-model="settingsForm.notificationSettings.orderReminder" />
-              <span class="setting-tip">收到新订单时通知</span>
-            </el-form-item>
-
-            <el-form-item label="评价提醒">
-              <el-switch v-model="settingsForm.notificationSettings.reviewReminder" />
-              <span class="setting-tip">收到新评价时通知</span>
-            </el-form-item>
-
-            <el-divider />
-
-            <el-form-item label="通知方式">
-              <div class="notify-channels">
-                <el-checkbox v-model="settingsForm.notificationSettings.notifyViaSms">
-                  短信通知
-                </el-checkbox>
-                <el-checkbox v-model="settingsForm.notificationSettings.notifyViaEmail">
-                  邮件通知
-                </el-checkbox>
+            <div class="space-y-3">
+              <Label>预约提前时间</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  v-model.number="settingsForm.advanceBookingHours"
+                  type="number"
+                  :min="1"
+                  :max="168"
+                  class="w-[200px]"
+                />
+                <span class="text-sm text-gray-500">小时</span>
               </div>
-            </el-form-item>
+            </div>
 
-            <el-form-item>
-              <el-button type="primary" :loading="saving" @click="handleSave">
+            <div class="flex gap-2 pt-4">
+              <Button type="submit" variant="default" :loading="saving">
                 保存设置
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-tab-pane>
-
-      <el-tab-pane label="账户安全">
-        <el-card class="settings-card">
-          <el-divider content-position="left">修改密码</el-divider>
-          <div class="security-item">
-            <div class="security-info">
-              <span class="security-label">登录密码</span>
-              <span class="security-desc">定期修改密码可以提高账户安全性</span>
+              </Button>
             </div>
-            <el-button type="primary" plain @click="openPasswordDialog">
-              修改密码
-            </el-button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div v-else-if="activeTab === 'notification'">
+      <Card class="settings-card">
+        <CardHeader>
+          <CardTitle>通知设置</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="settingsAsync.loading.value" class="flex justify-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
 
-          <el-divider content-position="left">绑定手机号</el-divider>
-          <div class="security-item">
-            <div class="security-info">
-              <span class="security-label">当前手机</span>
-              <span class="security-desc">{{ merchantInfo?.phone || '未绑定' }}</span>
+          <form v-else @submit.prevent="handleSave" class="space-y-6 max-w-[600px]">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <Label>预约提醒</Label>
+                  <p class="text-sm text-gray-500">收到新预约时通知</p>
+                </div>
+                <button
+                  type="button"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out"
+                  :class="settingsForm.notificationSettings.appointmentReminder ? 'bg-primary' : 'bg-gray-200'"
+                  @click="settingsForm.notificationSettings.appointmentReminder = !settingsForm.notificationSettings.appointmentReminder"
+                >
+                  <span
+                    class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out"
+                    :class="settingsForm.notificationSettings.appointmentReminder ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <Label>订单提醒</Label>
+                  <p class="text-sm text-gray-500">收到新订单时通知</p>
+                </div>
+                <button
+                  type="button"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out"
+                  :class="settingsForm.notificationSettings.orderReminder ? 'bg-primary' : 'bg-gray-200'"
+                  @click="settingsForm.notificationSettings.orderReminder = !settingsForm.notificationSettings.orderReminder"
+                >
+                  <span
+                    class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out"
+                    :class="settingsForm.notificationSettings.orderReminder ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <Label>评价提醒</Label>
+                  <p class="text-sm text-gray-500">收到新评价时通知</p>
+                </div>
+                <button
+                  type="button"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out"
+                  :class="settingsForm.notificationSettings.reviewReminder ? 'bg-primary' : 'bg-gray-200'"
+                  @click="settingsForm.notificationSettings.reviewReminder = !settingsForm.notificationSettings.reviewReminder"
+                >
+                  <span
+                    class="pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out"
+                    :class="settingsForm.notificationSettings.reviewReminder ? 'translate-x-5' : 'translate-x-0'"
+                  />
+                </button>
+              </div>
             </div>
-            <el-button type="primary" plain @click="openPhoneDialog">
-              {{ merchantInfo?.phone ? '更换手机号' : '绑定手机号' }}
-            </el-button>
+
+            <div class="border-t pt-6 space-y-3">
+              <Label>通知方式</Label>
+              <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <Checkbox
+                    :checked="settingsForm.notificationSettings.notifyViaSms"
+                    @update:checked="(val) => settingsForm.notificationSettings.notifyViaSms = val"
+                  />
+                  <span class="text-sm">短信通知</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <Checkbox
+                    :checked="settingsForm.notificationSettings.notifyViaEmail"
+                    @update:checked="(val) => settingsForm.notificationSettings.notifyViaEmail = val"
+                  />
+                  <span class="text-sm">邮件通知</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-4">
+              <Button type="submit" variant="default" :loading="saving">
+                保存设置
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div v-else-if="activeTab === 'security'">
+      <Card class="settings-card">
+        <CardHeader>
+          <CardTitle>账户安全</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-sm font-semibold mb-3">修改密码</h3>
+              <div class="flex items-center justify-between p-4 rounded-lg border">
+                <div>
+                  <p class="font-medium">登录密码</p>
+                  <p class="text-sm text-gray-500">定期修改密码可以提高账户安全性</p>
+                </div>
+                <Button variant="outline" @click="openPasswordDialog">
+                  修改密码
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-semibold mb-3">绑定手机号</h3>
+              <div class="flex items-center justify-between p-4 rounded-lg border">
+                <div>
+                  <p class="font-medium">当前手机</p>
+                  <p class="text-sm text-gray-500">{{ merchantInfo?.phone || '未绑定' }}</p>
+                </div>
+                <Button variant="outline" @click="openPhoneDialog">
+                  {{ merchantInfo?.phone ? '更换手机号' : '绑定手机号' }}
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-semibold mb-3">绑定邮箱</h3>
+              <div class="flex items-center justify-between p-4 rounded-lg border">
+                <div>
+                  <p class="font-medium">当前邮箱</p>
+                  <p class="text-sm text-gray-500">{{ merchantInfo?.email || '未绑定' }}</p>
+                </div>
+                <Button variant="outline" @click="openEmailDialog">
+                  {{ merchantInfo?.email ? '更换邮箱' : '绑定邮箱' }}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Dialog v-model:open="passwordDialogVisible">
+      <DialogContent class="sm:max-w-[450px]">
+        <DialogHeader>
+          <DialogTitle>修改密码</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label for="oldPassword">原密码</Label>
+            <div class="relative">
+              <Input
+                id="oldPassword"
+                v-model="passwordForm.formData.oldPassword"
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="请输入原密码"
+                :class="{ 'border-red-500': passwordErrors.oldPassword }"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                @click="showPassword = !showPassword"
+              >
+                <Eye v-if="!showPassword" class="h-4 w-4" />
+                <EyeOff v-else class="h-4 w-4" />
+              </button>
+            </div>
+            <p v-if="passwordErrors.oldPassword" class="text-sm text-red-500">{{ passwordErrors.oldPassword }}</p>
           </div>
 
-          <el-divider content-position="left">绑定邮箱</el-divider>
-          <div class="security-item">
-            <div class="security-info">
-              <span class="security-label">当前邮箱</span>
-              <span class="security-desc">{{ merchantInfo?.email || '未绑定' }}</span>
+          <div class="space-y-2">
+            <Label for="newPassword">新密码</Label>
+            <div class="relative">
+              <Input
+                id="newPassword"
+                v-model="passwordForm.formData.newPassword"
+                :type="showNewPassword ? 'text' : 'password'"
+                placeholder="请输入新密码（至少6位）"
+                :class="{ 'border-red-500': passwordErrors.newPassword }"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                @click="showNewPassword = !showNewPassword"
+              >
+                <Eye v-if="!showNewPassword" class="h-4 w-4" />
+                <EyeOff v-else class="h-4 w-4" />
+              </button>
             </div>
-            <el-button type="primary" plain @click="openEmailDialog">
-              {{ merchantInfo?.email ? '更换邮箱' : '绑定邮箱' }}
-            </el-button>
+            <p v-if="passwordErrors.newPassword" class="text-sm text-red-500">{{ passwordErrors.newPassword }}</p>
           </div>
-        </el-card>
-      </el-tab-pane>
-    </el-tabs>
 
-    <el-dialog
-      v-model="passwordDialogVisible"
-      title="修改密码"
-      width="450px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        label-width="100px"
-        label-position="left"
-        @submit.prevent="handleChangePassword"
-      >
-        <el-form-item label="原密码" :error="passwordForm.errors.oldPassword">
-          <el-input
-            v-model="passwordForm.formData.oldPassword"
-            type="password"
-            placeholder="请输入原密码"
-            show-password
-          />
-        </el-form-item>
-        <el-form-item label="新密码" :error="passwordForm.errors.newPassword">
-          <el-input
-            v-model="passwordForm.formData.newPassword"
-            type="password"
-            placeholder="请输入新密码（至少6位）"
-            show-password
-          />
-        </el-form-item>
-        <el-form-item label="确认密码" :error="passwordForm.errors.confirmPassword">
-          <el-input
-            v-model="passwordForm.formData.confirmPassword"
-            type="password"
-            placeholder="请再次输入新密码"
-            show-password
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="passwordDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="passwordLoading" @click="handleChangePassword">
-          确认修改
-        </el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <Label for="confirmPassword">确认密码</Label>
+            <div class="relative">
+              <Input
+                id="confirmPassword"
+                v-model="passwordForm.formData.confirmPassword"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                placeholder="请再次输入新密码"
+                :class="{ 'border-red-500': passwordErrors.confirmPassword }"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                @click="showConfirmPassword = !showConfirmPassword"
+              >
+                <Eye v-if="!showConfirmPassword" class="h-4 w-4" />
+                <EyeOff v-else class="h-4 w-4" />
+              </button>
+            </div>
+            <p v-if="passwordErrors.confirmPassword" class="text-sm text-red-500">{{ passwordErrors.confirmPassword }}</p>
+          </div>
+        </div>
 
-    <el-dialog
-      v-model="phoneDialogVisible"
-      title="绑定手机号"
-      width="450px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        label-width="100px"
-        label-position="left"
-        @submit.prevent="handleBindPhone"
-      >
-        <el-form-item label="新手机号" :error="phoneForm.errors.phone">
-          <el-input
-            v-model="phoneForm.formData.phone"
-            placeholder="请输入手机号"
-          />
-        </el-form-item>
-        <el-form-item label="验证码" :error="phoneForm.errors.verifyCode">
-          <div class="verify-code-input">
-            <el-input
-              v-model="phoneForm.formData.verifyCode"
-              placeholder="请输入验证码"
-              maxlength="6"
+        <DialogFooter>
+          <Button variant="outline" @click="passwordDialogVisible = false">取消</Button>
+          <Button variant="default" :loading="passwordLoading" @click="handleChangePassword">
+            确认修改
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="phoneDialogVisible">
+      <DialogContent class="sm:max-w-[450px]">
+        <DialogHeader>
+          <DialogTitle>绑定手机号</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label for="phone">新手机号</Label>
+            <Input
+              id="phone"
+              v-model="phoneForm.formData.phone"
+              placeholder="请输入手机号"
+              :class="{ 'border-red-500': phoneErrors.phone }"
             />
-            <el-button
-              @click="handleSendVerifyCode('phone')"
-              :disabled="verifyCodeSending || verifyCodeCountdown > 0"
-            >
-              {{ verifyCodeText }}
-            </el-button>
+            <p v-if="phoneErrors.phone" class="text-sm text-red-500">{{ phoneErrors.phone }}</p>
           </div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="phoneDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="bindLoading" @click="handleBindPhone">
-          确认绑定
-        </el-button>
-      </template>
-    </el-dialog>
 
-    <el-dialog
-      v-model="emailDialogVisible"
-      title="绑定邮箱"
-      width="450px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        label-width="100px"
-        label-position="left"
-        @submit.prevent="handleBindEmail"
-      >
-        <el-form-item label="新邮箱" :error="emailForm.errors.email">
-          <el-input
-            v-model="emailForm.formData.email"
-            placeholder="请输入邮箱"
-          />
-        </el-form-item>
-        <el-form-item label="验证码" :error="emailForm.errors.verifyCode">
-          <div class="verify-code-input">
-            <el-input
-              v-model="emailForm.formData.verifyCode"
-              placeholder="请输入验证码"
-              maxlength="6"
-            />
-            <el-button
-              @click="handleSendVerifyCode('email')"
-              :disabled="verifyCodeSending || verifyCodeCountdown > 0"
-            >
-              {{ verifyCodeText }}
-            </el-button>
+          <div class="space-y-2">
+            <Label for="phoneCode">验证码</Label>
+            <div class="flex gap-2">
+              <Input
+                id="phoneCode"
+                v-model="phoneForm.formData.verifyCode"
+                placeholder="请输入验证码"
+                maxlength="6"
+                class="flex-1"
+                :class="{ 'border-red-500': phoneErrors.verifyCode }"
+              />
+              <Button
+                variant="outline"
+                :disabled="verifyCodeSending || verifyCodeCountdown > 0"
+                @click="handleSendVerifyCode('phone')"
+              >
+                {{ verifyCodeText }}
+              </Button>
+            </div>
+            <p v-if="phoneErrors.verifyCode" class="text-sm text-red-500">{{ phoneErrors.verifyCode }}</p>
           </div>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="emailDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="bindLoading" @click="handleBindEmail">
-          确认绑定
-        </el-button>
-      </template>
-    </el-dialog>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="phoneDialogVisible = false">取消</Button>
+          <Button variant="default" :loading="bindLoading" @click="handleBindPhone">
+            确认绑定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="emailDialogVisible">
+      <DialogContent class="sm:max-w-[450px]">
+        <DialogHeader>
+          <DialogTitle>绑定邮箱</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label for="email">新邮箱</Label>
+            <Input
+              id="email"
+              v-model="emailForm.formData.email"
+              placeholder="请输入邮箱"
+              :class="{ 'border-red-500': emailErrors.email }"
+            />
+            <p v-if="emailErrors.email" class="text-sm text-red-500">{{ emailErrors.email }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="emailCode">验证码</Label>
+            <div class="flex gap-2">
+              <Input
+                id="emailCode"
+                v-model="emailForm.formData.verifyCode"
+                placeholder="请输入验证码"
+                maxlength="6"
+                class="flex-1"
+                :class="{ 'border-red-500': emailErrors.verifyCode }"
+              />
+              <Button
+                variant="outline"
+                :disabled="verifyCodeSending || verifyCodeCountdown > 0"
+                @click="handleSendVerifyCode('email')"
+              >
+                {{ verifyCodeText }}
+              </Button>
+            </div>
+            <p v-if="emailErrors.verifyCode" class="text-sm text-red-500">{{ emailErrors.verifyCode }}</p>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="emailDialogVisible = false">取消</Button>
+          <Button variant="default" :loading="bindLoading" @click="handleBindEmail">
+            确认绑定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
@@ -742,94 +940,5 @@ onUnmounted(() => {
 
 .info-card {
   max-width: 900px;
-}
-
-.card-header {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.logo-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.status-tip {
-  margin-left: 12px;
-  color: #67c23a;
-  font-size: 13px;
-}
-
-.status-tip.closed {
-  color: #909399;
-}
-
-.setting-tip {
-  margin-left: 12px;
-  color: #909399;
-  font-size: 13px;
-}
-
-.notify-channels {
-  display: flex;
-  gap: 20px;
-}
-
-.security-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-}
-
-.security-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.security-label {
-  font-size: 14px;
-  color: #303133;
-  font-weight: 500;
-}
-
-.security-desc {
-  font-size: 13px;
-  color: #909399;
-}
-
-.verify-code-input {
-  display: flex;
-  gap: 10px;
-}
-
-.verify-code-input .el-input {
-  flex: 1;
-}
-
-:deep(.el-tabs__nav-wrap) {
-  background: #fff;
-  padding: 0 20px;
-  border-radius: 8px 8px 0 0;
-}
-
-:deep(.el-tabs__content) {
-  background: #f5f7fa;
-  padding: 20px;
-}
-
-:deep(.el-tabs__active-bar) {
-  height: 3px;
-}
-
-:deep(.el-card) {
-  border-radius: 8px;
-}
-
-:deep(.el-divider--horizontal) {
-  margin: 24px 0;
 }
 </style>

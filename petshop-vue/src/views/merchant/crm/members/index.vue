@@ -1,38 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElCard,
-  ElRow,
-  ElCol,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElInput,
-  ElMessage,
-  ElPagination,
-  ElSelect,
-  ElOption,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElAvatar,
-  ElIcon,
-  ElEmpty,
-  ElDrawer
-} from 'element-plus'
-import {
-  Search,
-  Refresh,
-  User,
-  Edit,
-  View,
-  TrendCharts,
-  Calendar,
-  ShoppingBag,
-  Star
-} from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, User, Edit, Eye, TrendingUp, Calendar, ShoppingBag, Star, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getMembers,
   updateMember,
@@ -43,6 +13,26 @@ import {
 } from '@/api/crm'
 import { usePagination } from '@/composables/usePagination'
 import dayjs from 'dayjs'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import Label from '@/components/ui/label/Label.vue'
 
 const router = useRouter()
 
@@ -50,7 +40,6 @@ const members = ref<Member[]>([])
 const loading = ref(false)
 const levels = ref<MemberLevel[]>([])
 const dialogVisible = ref(false)
-const drawerVisible = ref(false)
 const currentMember = ref<Member | null>(null)
 const submitting = ref(false)
 
@@ -64,12 +53,13 @@ const queryParams = ref<MemberListParams>({
   status: ''
 })
 
-const formRef = ref()
 const formData = ref<Partial<Member>>({
   levelId: undefined,
   remark: '',
   status: 'active'
 })
+
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
 
 const levelMap = computed(() => {
   const map: Record<number, MemberLevel> = {}
@@ -79,10 +69,10 @@ const levelMap = computed(() => {
   return map
 })
 
-const statusMap: Record<string, { text: string; type: 'success' | 'warning' | 'danger' }> = {
-  active: { text: '活跃', type: 'success' },
-  inactive: { text: '不活跃', type: 'warning' },
-  frozen: { text: '冻结', type: 'danger' }
+const statusMap: Record<string, { text: string; class: string }> = {
+  active: { text: '活跃', class: 'bg-green-100 text-green-800' },
+  inactive: { text: '不活跃', class: 'bg-yellow-100 text-yellow-800' },
+  frozen: { text: '冻结', class: 'bg-red-100 text-red-800' }
 }
 
 const fetchLevels = async () => {
@@ -102,7 +92,7 @@ const fetchMembers = async () => {
     setTotal(res.total || 0)
   } catch (error) {
     console.error('获取会员列表失败:', error)
-    ElMessage.error('获取会员列表失败，请稍后重试')
+    toast.error('获取会员列表失败，请稍后重试')
     members.value = []
   } finally {
     loading.value = false
@@ -152,20 +142,17 @@ const handleEdit = (member: Member) => {
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value || !currentMember.value) return
+  if (!currentMember.value) return
   
   try {
-    await formRef.value.validate()
     submitting.value = true
     await updateMember(currentMember.value.id, formData.value)
-    ElMessage.success('更新成功')
+    toast.success('更新成功')
     dialogVisible.value = false
     fetchMembers()
   } catch (error: any) {
-    if (error !== false) {
-      console.error('更新失败:', error)
-      ElMessage.error('更新失败，请稍后重试')
-    }
+    console.error('更新失败:', error)
+    toast.error('更新失败，请稍后重试')
   } finally {
     submitting.value = false
   }
@@ -184,15 +171,15 @@ const formatDate = (date: string) => {
 }
 
 const getLevelColor = (levelName?: string): string => {
-  if (!levelName) return '#909399'
+  if (!levelName) return 'bg-gray-100 text-gray-800'
   const colors: Record<string, string> = {
-    '普通会员': '#909399',
-    '白银会员': '#C0C4CC',
-    '黄金会员': '#E6A23C',
-    '铂金会员': '#409EFF',
-    '钻石会员': '#67C23A'
+    '普通会员': 'bg-gray-100 text-gray-800',
+    '白银会员': 'bg-gray-200 text-gray-800',
+    '黄金会员': 'bg-yellow-100 text-yellow-800',
+    '铂金会员': 'bg-blue-100 text-blue-800',
+    '钻石会员': 'bg-green-100 text-green-800'
   }
-  return colors[levelName] || '#909399'
+  return colors[levelName] || 'bg-gray-100 text-gray-800'
 }
 
 onMounted(() => {
@@ -202,248 +189,278 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="crm-members">
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">会员管理</span>
-          <div class="header-actions">
-            <el-button type="primary" :icon="Refresh" @click="fetchMembers">刷新</el-button>
-          </div>
+  <div class="crm-members p-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold text-gray-900">会员管理</h2>
+          <Button variant="outline" @click="fetchMembers">
+            <Refresh class="h-4 w-4 mr-1" />
+            刷新
+          </Button>
         </div>
-      </template>
 
-      <div class="search-form">
-        <el-row :gutter="16" align="middle">
-          <el-col :span="6">
-            <el-input
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">搜索会员</label>
+            <Input
               v-model="queryParams.keyword"
               placeholder="搜索会员名称/手机号"
-              clearable
+              class="w-[240px]"
               @keyup.enter="handleSearch"
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-          </el-col>
-          <el-col :span="5">
-            <el-select v-model="queryParams.levelId" placeholder="选择会员等级" clearable>
-              <el-option
-                v-for="level in levels"
-                :key="level.id"
-                :label="level.name"
-                :value="level.id"
-              />
-            </el-select>
-          </el-col>
-          <el-col :span="5">
-            <el-select v-model="queryParams.status" placeholder="选择状态" clearable>
-              <el-option label="活跃" value="active" />
-              <el-option label="不活跃" value="inactive" />
-              <el-option label="冻结" value="frozen" />
-            </el-select>
-          </el-col>
-          <el-col :span="8">
-            <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-            <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-          </el-col>
-        </el-row>
-      </div>
-
-      <el-table :data="members" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="会员 ID" width="90" />
-        <el-table-column label="会员信息" width="200">
-          <template #default="{ row }">
-            <div class="user-cell">
-              <el-avatar :src="row.avatar" :size="40">
-                <el-icon><User /></el-icon>
-              </el-avatar>
-              <div class="user-info">
-                <div class="username">{{ row.username }}</div>
-                <div class="phone">{{ row.phone }}</div>
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="levelName" label="会员等级" width="120">
-          <template #default="{ row }">
-            <el-tag :color="getLevelColor(row.levelName)" size="small">
-              {{ row.levelName || '普通会员' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="points" label="积分" width="100" align="right">
-          <template #default="{ row }">
-            <span class="points-text">{{ row.points }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalPoints" label="总积分" width="100" align="right">
-          <template #default="{ row }">
-            <span class="points-text">{{ row.totalPoints }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="consumedAmount" label="消费金额" width="100" align="right">
-          <template #default="{ row }">
-            <span class="amount-text">¥{{ row.consumedAmount?.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="orderCount" label="订单数" width="80" align="center" />
-        <el-table-column prop="lastOrderTime" label="最后消费" width="120">
-          <template #default="{ row }">
-            {{ row.lastOrderTime ? formatDate(row.lastOrderTime) : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type" size="small">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" link @click="handleViewDetail(row)">
-              <el-icon><View /></el-icon>
-              详情
-            </el-button>
-            <el-button type="primary" size="small" link @click="handleEdit(row)">
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-button type="success" size="small" link @click="handleViewPoints(row)">
-              <el-icon><TrendCharts /></el-icon>
-              积分
-            </el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无会员数据" />
-        </template>
-      </el-table>
-
-      <div class="pagination-container" v-if="total > 0">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog v-model="dialogVisible" title="编辑会员" width="600px" destroy-on-close>
-      <el-form ref="formRef" :model="formData" label-width="100px">
-        <el-form-item label="会员等级">
-          <el-select v-model="formData.levelId" placeholder="请选择会员等级" style="width: 100%">
-            <el-option
-              v-for="level in levels"
-              :key="level.id"
-              :label="level.name"
-              :value="level.id"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="会员状态">
-          <el-select v-model="formData.status" placeholder="请选择状态" style="width: 100%">
-            <el-option label="活跃" value="active" />
-            <el-option label="不活跃" value="inactive" />
-            <el-option label="冻结" value="frozen" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">
-          保存
-        </el-button>
-      </template>
-    </el-dialog>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">会员等级</label>
+            <Select v-model="queryParams.levelId">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="选择会员等级" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="level in levels"
+                  :key="level.id"
+                  :value="level.id"
+                >
+                  {{ level.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">活跃</SelectItem>
+                <SelectItem value="inactive">不活跃</SelectItem>
+                <SelectItem value="frozen">冻结</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="handleSearch">
+              <Search class="h-4 w-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="members.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无会员数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">会员 ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">会员信息</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">会员等级</th>
+                <th class="py-3 px-4 text-right text-sm font-medium text-gray-600">积分</th>
+                <th class="py-3 px-4 text-right text-sm font-medium text-gray-600">总积分</th>
+                <th class="py-3 px-4 text-right text-sm font-medium text-gray-600">消费金额</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600">订单数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">最后消费</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in members" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.id }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                      <User class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">{{ row.username }}</div>
+                      <div class="text-xs text-gray-500">{{ row.phone }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="getLevelColor(row.levelName)">
+                    {{ row.levelName || '普通会员' }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <span class="font-medium text-yellow-600">{{ row.points }}</span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <span class="font-medium text-yellow-600">{{ row.totalPoints }}</span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <span class="text-red-600 font-medium">¥{{ row.consumedAmount?.toFixed(2) }}</span>
+                </td>
+                <td class="py-3 px-4 text-center text-sm text-gray-700">{{ row.orderCount }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">
+                  {{ row.lastOrderTime ? formatDate(row.lastOrderTime) : '-' }}
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="statusMap[row.status]?.class">
+                    {{ statusMap[row.status]?.text }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleViewDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(row)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-green-600" @click="handleViewPoints(row)">
+                      <TrendingUp class="h-4 w-4 mr-1" />
+                      积分
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>编辑会员</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>会员等级</Label>
+            <Select v-model="formData.levelId">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择会员等级" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="level in levels"
+                  :key="level.id"
+                  :value="level.id"
+                >
+                  {{ level.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>会员状态</Label>
+            <Select v-model="formData.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">活跃</SelectItem>
+                <SelectItem value="inactive">不活跃</SelectItem>
+                <SelectItem value="frozen">冻结</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>备注</Label>
+            <textarea
+              v-model="formData.remark"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入备注"
+              maxlength="500"
+              rows="3"
+            />
+            <p class="text-xs text-gray-500 text-right">{{ (formData.remark || '').length }}/500</p>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button class="bg-primary" @click="handleSubmit" :disabled="submitting">
+            保存
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .crm-members {
   padding: 0;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.search-form {
-  margin-bottom: 16px;
-  padding: 16px;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.user-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.username {
-  font-size: 14px;
-  color: #303133;
-  font-weight: 500;
-}
-
-.phone {
-  font-size: 12px;
-  color: #909399;
-}
-
-.points-text {
-  font-weight: 600;
-  color: #e6a23c;
-}
-
-.amount-text {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
 }
 </style>

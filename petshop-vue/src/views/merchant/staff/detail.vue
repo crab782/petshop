@@ -1,133 +1,191 @@
 <template>
-  <div class="staff-detail-container">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>员工详情</span>
-          <el-button @click="handleBack">返回</el-button>
-        </div>
-      </template>
-
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <div class="staff-avatar">
-            <el-avatar :size="120" :src="staffInfo.avatar || ''">
-              {{ staffInfo.name?.charAt(0) }}
-            </el-avatar>
-            <div class="staff-name">{{ staffInfo.name }}</div>
-            <div class="staff-role">{{ staffInfo.roleName }}</div>
-            <el-tag :type="staffInfo.status === 'enabled' ? 'success' : 'danger'" size="large">
+  <div class="staff-detail-container p-6">
+    <Card>
+      <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-6">
+        <CardTitle class="text-2xl font-bold">员工详情</CardTitle>
+        <Button variant="outline" @click="handleBack">返回</Button>
+      </CardHeader>
+      <CardContent>
+        <div class="grid gap-6 md:grid-cols-[300px_1fr]">
+          <div class="staff-avatar text-center p-6 border rounded-lg">
+            <Avatar class="w-[120px] h-[120px] mx-auto text-4xl">
+              {{ staffInfo.name?.charAt(0) || '?' }}
+            </Avatar>
+            <div class="staff-name text-xl font-bold mt-4 mb-2 text-gray-900">{{ staffInfo.name }}</div>
+            <div class="staff-role text-sm text-gray-500 mb-4">{{ staffInfo.roleName }}</div>
+            <Badge :variant="staffInfo.status === 'enabled' ? 'default' : 'destructive'" class="text-sm px-3 py-1">
               {{ staffInfo.status === 'enabled' ? '在职' : '离职' }}
-            </el-tag>
+            </Badge>
           </div>
-        </el-col>
 
-        <el-col :span="16">
-          <el-descriptions title="基本信息" :column="2" border>
-            <el-descriptions-item label="员工编号">{{ staffInfo.employeeNo }}</el-descriptions-item>
-            <el-descriptions-item label="姓名">{{ staffInfo.name }}</el-descriptions-item>
-            <el-descriptions-item label="手机号">{{ staffInfo.phone }}</el-descriptions-item>
-            <el-descriptions-item label="邮箱">{{ staffInfo.email }}</el-descriptions-item>
-            <el-descriptions-item label="角色">{{ staffInfo.roleName }}</el-descriptions-item>
-            <el-descriptions-item label="职位">{{ staffInfo.position || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="部门">{{ staffInfo.department || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="入职日期">{{ staffInfo.hireDate }}</el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="staffInfo.status === 'enabled' ? 'success' : 'danger'">
-                {{ staffInfo.status === 'enabled' ? '启用' : '禁用' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ staffInfo.createdAt }}</el-descriptions-item>
-          </el-descriptions>
-        </el-col>
-      </el-row>
-
-      <el-divider />
-
-      <el-descriptions title="详细信息" :column="2" border>
-        <el-descriptions-item label="身份证号" :span="2">{{ staffInfo.idCard || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="联系地址" :span="2">{{ staffInfo.address || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="紧急联系人">{{ staffInfo.emergencyContact || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="紧急联系电话">{{ staffInfo.emergencyPhone || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="银行卡号" :span="2">{{ staffInfo.bankCard || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="开户行">{{ staffInfo.bankName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ staffInfo.remarks || '-' }}</el-descriptions-item>
-      </el-descriptions>
-
-      <el-divider />
-
-      <div class="stats-section">
-        <h3>工作统计</h3>
-        <el-row :gutter="20" class="stats-cards">
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <div class="stat-card">
-                <div class="stat-icon" style="background-color: #409EFF">
-                  <el-icon><Service /></el-icon>
-                </div>
-                <div class="stat-info">
-                  <div class="stat-value">{{ stats.totalServices }}</div>
-                  <div class="stat-label">服务次数</div>
+          <div class="space-y-6">
+            <div>
+              <h3 class="text-lg font-semibold mb-4">基本信息</h3>
+              <div class="border rounded-lg overflow-hidden">
+                <div class="grid grid-cols-2 divide-x divide-y border-b">
+                  <div class="flex border-r border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">员工编号</span>
+                    <span class="text-sm">{{ staffInfo.employeeNo }}</span>
+                  </div>
+                  <div class="flex border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">姓名</span>
+                    <span class="text-sm">{{ staffInfo.name }}</span>
+                  </div>
+                  <div class="flex border-r border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">手机号</span>
+                    <span class="text-sm">{{ staffInfo.phone }}</span>
+                  </div>
+                  <div class="flex border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">邮箱</span>
+                    <span class="text-sm">{{ staffInfo.email }}</span>
+                  </div>
+                  <div class="flex border-r border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">角色</span>
+                    <span class="text-sm">{{ staffInfo.roleName }}</span>
+                  </div>
+                  <div class="flex border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">职位</span>
+                    <span class="text-sm">{{ staffInfo.position || '-' }}</span>
+                  </div>
+                  <div class="flex border-r border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">部门</span>
+                    <span class="text-sm">{{ staffInfo.department || '-' }}</span>
+                  </div>
+                  <div class="flex border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">入职日期</span>
+                    <span class="text-sm">{{ staffInfo.hireDate }}</span>
+                  </div>
+                  <div class="flex border-r bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">状态</span>
+                    <Badge :variant="staffInfo.status === 'enabled' ? 'default' : 'destructive'">
+                      {{ staffInfo.status === 'enabled' ? '启用' : '禁用' }}
+                    </Badge>
+                  </div>
+                  <div class="flex px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-20 flex-shrink-0">创建时间</span>
+                    <span class="text-sm">{{ staffInfo.createdAt }}</span>
+                  </div>
                 </div>
               </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <div class="stat-card">
-                <div class="stat-icon" style="background-color: #67C23A">
-                  <el-icon><Goods /></el-icon>
-                </div>
-                <div class="stat-info">
-                  <div class="stat-value">¥{{ stats.totalRevenue }}</div>
-                  <div class="stat-label">总收入</div>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <div class="stat-card">
-                <div class="stat-icon" style="background-color: #E6A23C">
-                  <el-icon><Star /></el-icon>
-                </div>
-                <div class="stat-info">
-                  <div class="stat-value">{{ stats.avgRating }}</div>
-                  <div class="stat-label">平均评分</div>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <div class="stat-card">
-                <div class="stat-icon" style="background-color: #F56C6C">
-                  <el-icon><DocumentChecked /></el-icon>
-                </div>
-                <div class="stat-info">
-                  <div class="stat-value">{{ stats.completedOrders }}</div>
-                  <div class="stat-label">完成订单</div>
-                </div>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </div>
+            </div>
 
-      <div class="action-buttons">
-        <el-button type="primary" @click="handleEdit">编辑员工</el-button>
-        <el-button type="warning" @click="handleResetPassword">重置密码</el-button>
-        <el-button type="danger" @click="handleDelete">删除员工</el-button>
-      </div>
-    </el-card>
+            <hr class="border-gray-200" />
+
+            <div>
+              <h3 class="text-lg font-semibold mb-4">详细信息</h3>
+              <div class="border rounded-lg overflow-hidden">
+                <div class="divide-y">
+                  <div class="flex border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-28 flex-shrink-0">身份证号</span>
+                    <span class="text-sm">{{ staffInfo.idCard || '-' }}</span>
+                  </div>
+                  <div class="flex border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-28 flex-shrink-0">联系地址</span>
+                    <span class="text-sm">{{ staffInfo.address || '-' }}</span>
+                  </div>
+                  <div class="grid grid-cols-2 divide-x border-b bg-muted/50">
+                    <div class="flex px-4 py-2">
+                      <span class="text-sm text-muted-foreground w-28 flex-shrink-0">紧急联系人</span>
+                      <span class="text-sm">{{ staffInfo.emergencyContact || '-' }}</span>
+                    </div>
+                    <div class="flex px-4 py-2">
+                      <span class="text-sm text-muted-foreground w-32 flex-shrink-0">紧急联系电话</span>
+                      <span class="text-sm">{{ staffInfo.emergencyPhone || '-' }}</span>
+                    </div>
+                  </div>
+                  <div class="flex border-b px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-28 flex-shrink-0">银行卡号</span>
+                    <span class="text-sm">{{ staffInfo.bankCard || '-' }}</span>
+                  </div>
+                  <div class="flex border-b bg-muted/50 px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-28 flex-shrink-0">开户行</span>
+                    <span class="text-sm">{{ staffInfo.bankName || '-' }}</span>
+                  </div>
+                  <div class="flex px-4 py-2">
+                    <span class="text-sm text-muted-foreground w-28 flex-shrink-0">备注</span>
+                    <span class="text-sm">{{ staffInfo.remarks || '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-gray-200" />
+
+            <div class="stats-section">
+              <h3 class="text-lg font-semibold mb-4">工作统计</h3>
+              <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card class="hover:shadow-md transition-shadow">
+                  <CardContent class="p-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-lg bg-blue-500 flex items-center justify-center text-white">
+                        <Wrench class="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div class="text-xl font-bold text-gray-900">{{ stats.totalServices }}</div>
+                        <div class="text-xs text-gray-500">服务次数</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card class="hover:shadow-md transition-shadow">
+                  <CardContent class="p-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-lg bg-green-500 flex items-center justify-center text-white">
+                        <Package class="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div class="text-xl font-bold text-gray-900">¥{{ stats.totalRevenue }}</div>
+                        <div class="text-xs text-gray-500">总收入</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card class="hover:shadow-md transition-shadow">
+                  <CardContent class="p-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-lg bg-yellow-500 flex items-center justify-center text-white">
+                        <Star class="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div class="text-xl font-bold text-gray-900">{{ stats.avgRating }}</div>
+                        <div class="text-xs text-gray-500">平均评分</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card class="hover:shadow-md transition-shadow">
+                  <CardContent class="p-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-lg bg-red-500 flex items-center justify-center text-white">
+                        <FileCheck class="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div class="text-xl font-bold text-gray-900">{{ stats.completedOrders }}</div>
+                        <div class="text-xs text-gray-500">完成订单</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            <div class="action-buttons flex justify-center gap-3 pt-4">
+              <Button @click="handleEdit">编辑员工</Button>
+              <Button variant="secondary" @click="handleResetPassword">重置密码</Button>
+              <Button variant="destructive" @click="handleDelete">删除员工</Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Service, Goods, Star, DocumentChecked } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Wrench, Package, Star, FileCheck } from 'lucide-vue-next'
 import { getStaffDetail, deleteStaff, resetStaffPassword, getStaffStats } from '@/api/merchantStaff'
 import type { StaffDetail } from '@/api/merchantStaff'
 
@@ -148,7 +206,7 @@ const fetchStaffDetail = async (id: number) => {
     const res = await getStaffDetail(id)
     staffInfo.value = res.data
   } catch (error) {
-    ElMessage.error('获取员工详情失败')
+    toast.error('获取员工详情失败')
   }
 }
 
@@ -161,7 +219,7 @@ const fetchStaffStats = async (id: number) => {
     stats.totalOrders = res.data.totalOrders || 0
     stats.completedOrders = res.data.completedOrders || 0
   } catch (error) {
-    ElMessage.error('获取员工统计失败')
+    toast.error('获取员工统计失败')
   }
 }
 
@@ -175,36 +233,24 @@ const handleEdit = () => {
 
 const handleResetPassword = async () => {
   try {
-    await ElMessageBox.confirm('确定要重置该员工的密码吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    if (!confirm('确定要重置该员工的密码吗？')) return
 
     await resetStaffPassword(staffInfo.value.id, { newPassword: '123456' })
-    ElMessage.success('密码已重置为 123456')
+    toast.success('密码已重置为 123456')
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('重置密码失败')
-    }
+    toast.error('重置密码失败')
   }
 }
 
 const handleDelete = async () => {
   try {
-    await ElMessageBox.confirm('确定要删除该员工吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    if (!confirm('确定要删除该员工吗？')) return
 
     await deleteStaff(staffInfo.value.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     handleBack()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+    toast.error('删除失败')
   }
 }
 
@@ -214,87 +260,8 @@ onMounted(() => {
     fetchStaffDetail(Number(staffId))
     fetchStaffStats(Number(staffId))
   } else {
-    ElMessage.error('员工 ID 不能为空')
+    toast.error('员工 ID 不能为空')
     handleBack()
   }
 })
 </script>
-
-<style scoped lang="scss">
-.staff-detail-container {
-  padding: 20px;
-
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .staff-avatar {
-    text-align: center;
-    padding: 20px;
-
-    .staff-name {
-      font-size: 20px;
-      font-weight: bold;
-      margin: 15px 0 10px;
-      color: #303133;
-    }
-
-    .staff-role {
-      font-size: 14px;
-      color: #909399;
-      margin-bottom: 15px;
-    }
-  }
-
-  .stats-section {
-    margin: 20px 0;
-
-    h3 {
-      margin-bottom: 20px;
-      color: #303133;
-    }
-
-    .stats-cards {
-      .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-
-        .stat-icon {
-          width: 50px;
-          height: 50px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-size: 24px;
-        }
-
-        .stat-info {
-          flex: 1;
-
-          .stat-value {
-            font-size: 20px;
-            font-weight: bold;
-            color: #303133;
-            margin-bottom: 5px;
-          }
-
-          .stat-label {
-            font-size: 13px;
-            color: #909399;
-          }
-        }
-      }
-    }
-  }
-
-  .action-buttons {
-    margin-top: 30px;
-    text-align: center;
-  }
-}
-</style>

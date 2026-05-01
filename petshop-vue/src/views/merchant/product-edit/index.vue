@@ -93,13 +93,6 @@ const {
 
 const categoryOptions = ref<any[]>([])
 const petTypeOptions = ref<any[]>([])
-const categoryCascaderProps = {
-  value: 'id',
-  label: 'name',
-  children: 'children',
-  checkStrictly: false,
-  emitPath: false
-}
 
 const tradeModeOptions = [
   { label: '零售', value: 'retail' },
@@ -186,13 +179,11 @@ const validationRules = {
 
 const loadCategories = async () => {
   const res = await getCategories()
-  // request.ts拦截器已解包，res直接是数据数组
   categoryOptions.value = res || []
 }
 
 const loadPetTypes = async () => {
   const res = await getPetTypes()
-  // request.ts拦截器已解包，res直接是数据数组
   petTypeOptions.value = res || []
 }
 
@@ -264,13 +255,13 @@ const loadProductData = async () => {
       }
     })
   } else {
-    ElMessage.error('获取商品信息失败')
+    toast.error('获取商品信息失败')
     router.push('/merchant/products')
   }
 }
 
-const handleCategoryChange = (value: any) => {
-  const category = findCategoryById(categoryOptions.value, value)
+const handleCategoryChange = (categoryId: number) => {
+  const category = findCategoryById(categoryOptions.value, categoryId)
   if (category) {
     formData.categoryName = category.name
   }
@@ -313,6 +304,22 @@ const removeCustomField = (index: number) => {
 
 const applySizePreset = (preset: keyof typeof sizeOptionPresets) => {
   formData.sizeOptions = [...sizeOptionPresets[preset]]
+}
+
+const handleDeliveryMethodChange = (value: string, event: Event) => {
+  const target = event.target as HTMLInputElement
+  const methods = formData.deliveryMethods
+  if (target.checked) {
+    if (!methods.includes(value)) {
+      methods.push(value)
+    }
+  } else {
+    const index = methods.indexOf(value)
+    if (index > -1) {
+      methods.splice(index, 1)
+    }
+  }
+  formData.deliveryMethods = [...methods]
 }
 
 const onSubmit = async (data: typeof formData) => {
@@ -378,15 +385,15 @@ const onSubmit = async (data: typeof formData) => {
 
     if (isEdit.value && productId.value) {
       await updateProduct(productId.value, submitData)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await addProduct(submitData as Omit<Product, 'id'>)
-      ElMessage.success('添加成功')
+      toast.success('添加成功')
     }
 
     router.push('/merchant/products')
   } catch (error) {
-    ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
   }
 }
 
@@ -403,520 +410,506 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="product-edit">
-    <el-card v-loading="fetchLoading">
-      <template #header>
-        <div class="header">
-          <h2>{{ pageTitle }}</h2>
+  <div class="product-edit max-w-[1000px] mx-auto p-6">
+    <Card v-if="fetchLoading">
+      <CardContent class="py-12 flex items-center justify-center">
+        <div class="flex flex-col items-center gap-2">
+          <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          <span class="text-sm text-muted-foreground">加载中...</span>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-form
-        :model="formData"
-        label-width="140px"
-        class="product-form"
-      >
-        <el-divider content-position="left">基本信息</el-divider>
-
-        <el-form-item label="商品类型" required>
-          <el-radio-group v-model="formData.type">
-            <el-radio-button value="live_pet">活体宠物商品</el-radio-button>
-            <el-radio-button value="pet_supplies">宠物周边商品</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item label="商品名称" required>
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入商品名称"
-            maxlength="100"
-            show-word-limit
-            :class="{ 'is-error': errors.name }"
-          />
-          <div v-if="errors.name" class="error-message">{{ errors.name }}</div>
-        </el-form-item>
-
-        <el-form-item label="商品分类" required>
-          <el-cascader
-            v-model="formData.categoryId"
-            :options="categoryOptions"
-            :props="categoryCascaderProps"
-            placeholder="请选择分类"
-            style="width: 100%"
-            clearable
-            @change="handleCategoryChange"
-            :class="{ 'is-error': errors.categoryId }"
-          />
-          <div v-if="errors.categoryId" class="error-message">{{ errors.categoryId }}</div>
-        </el-form-item>
-
-        <el-form-item label="宠物类型" v-if="isLivePet">
-          <el-select v-model="formData.petTypeId" placeholder="请选择宠物类型" style="width: 100%" clearable>
-            <el-option
-              v-for="item in petTypeOptions"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="交易模式" required>
-          <el-select v-model="formData.tradeMode" placeholder="请选择交易模式" style="width: 100%">
-            <el-option
-              v-for="item in tradeModeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="交付方式" required>
-          <el-checkbox-group v-model="formData.deliveryMethods">
-            <el-checkbox
-              v-for="item in deliveryMethodOptions"
-              :key="item.value"
-              :label="item.value"
-            >
-              {{ item.label }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-
-        <el-form-item label="价格（元）" required>
-          <el-input-number
-            v-model="formData.price"
-            :min="0"
-            :precision="2"
-            placeholder="请输入价格"
-            style="width: 100%"
-          />
-          <div v-if="errors.price" class="error-message">{{ errors.price }}</div>
-        </el-form-item>
-
-        <el-form-item label="库存" required>
-          <el-input-number
-            v-model="formData.stock"
-            :min="0"
-            :precision="0"
-            placeholder="请输入库存"
-            style="width: 100%"
-          />
-          <div v-if="errors.stock" class="error-message">{{ errors.stock }}</div>
-        </el-form-item>
-
-        <el-form-item label="库存预警">
-          <el-input-number
-            v-model="formData.lowStockThreshold"
-            :min="0"
-            :precision="0"
-            placeholder="库存低于此值时提醒"
-            style="width: 100%"
-          />
-          <div class="form-tip">当库存低于此值时，系统将提醒您及时补货</div>
-        </el-form-item>
-
-        <el-form-item label="商品图片">
-          <el-input v-model="formData.image" placeholder="请输入图片 URL" />
-          <div v-if="formData.image" class="image-preview">
-            <el-image
-              :src="formData.image"
-              fit="cover"
-              style="width: 120px; height: 120px; border-radius: 8px;"
-            />
-          </div>
-        </el-form-item>
-
-        <el-form-item label="商品描述">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入商品描述"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-divider content-position="left">特殊属性配置</el-divider>
-
-        <el-form-item label="保质期截止">
-          <el-date-picker
-            v-model="formData.expiryDate"
-            type="date"
-            placeholder="请选择保质期截止日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-
-        <el-form-item label="临期商品">
-          <el-switch v-model="formData.isNearExpiry" />
-          <div class="form-tip">开启后商品将显示临期警告</div>
-        </el-form-item>
-
-        <el-form-item label="处方商品">
-          <el-switch v-model="formData.prescriptionRequired" />
-          <div class="form-tip">开启后需要用户上传处方才能购买</div>
-        </el-form-item>
-
-        <el-form-item label="限购数量">
-          <el-input-number
-            v-model="formData.purchaseLimit"
-            :min="1"
-            :precision="0"
-            placeholder="不限制则留空"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="区域限售">
-          <el-select
-            v-model="formData.restrictedRegions"
-            multiple
-            collapse-tags
-            collapse-tags-tooltip
-            placeholder="请选择限售省份"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="province in provinceOptions"
-              :key="province.value"
-              :label="province.label"
-              :value="province.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="二手商品成色" v-if="!isLivePet">
-          <el-input
-            v-model="formData.secondHandCondition"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入二手商品成色描述（如：99 新、95 新等）"
-          />
-        </el-form-item>
-
-        <el-form-item label="尺码选项" v-if="needsSizeOptions">
-          <div class="size-options-editor">
-            <div class="preset-buttons">
-              <el-button size="small" @click="applySizePreset('clothing')">服装尺码</el-button>
-              <el-button size="small" @click="applySizePreset('shoes')">鞋子尺码</el-button>
-              <el-button size="small" @click="applySizePreset('collar')">项圈尺码</el-button>
-            </div>
-            <div class="size-list">
-              <div v-for="(size, index) in formData.sizeOptions" :key="index" class="size-item">
-                <el-input v-model="formData.sizeOptions[index]" placeholder="尺码名称" style="width: 150px" />
-                <el-button type="danger" :icon="Delete" circle @click="removeSizeOption(index)" />
+    <Card v-else>
+      <CardHeader>
+        <CardTitle>{{ pageTitle }}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form @submit.prevent="handleSubmit(onSubmit)" class="space-y-6">
+          <div>
+            <h3 class="text-lg font-semibold mb-4 pb-2 border-b">基本信息</h3>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  商品类型 <span class="text-red-500">*</span>
+                </label>
+                <div class="flex gap-2">
+                  <Button
+                    type="button"
+                    :variant="formData.type === 'live_pet' ? 'default' : 'outline'"
+                    size="sm"
+                    @click="formData.type = 'live_pet'"
+                  >
+                    活体宠物商品
+                  </Button>
+                  <Button
+                    type="button"
+                    :variant="formData.type === 'pet_supplies' ? 'default' : 'outline'"
+                    size="sm"
+                    @click="formData.type = 'pet_supplies'"
+                  >
+                    宠物周边商品
+                  </Button>
+                </div>
               </div>
-              <el-button type="primary" :icon="Plus" @click="addSizeOption">添加尺码</el-button>
-            </div>
-          </div>
-        </el-form-item>
 
-        <el-form-item label="定制字段" v-if="!isLivePet">
-          <div class="custom-fields-editor">
-            <div class="custom-field-list">
-              <div v-for="(field, index) in formData.customFields" :key="index" class="custom-field-item">
-                <el-input v-model="field.label" placeholder="字段标签（如：刻字内容）" style="width: 200px" />
-                <el-input v-model="field.value" placeholder="字段值" style="width: 200px" />
-                <el-button type="danger" :icon="Delete" circle @click="removeCustomField(index)" />
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">
+                  商品名称 <span class="text-red-500">*</span>
+                </label>
+                <Input
+                  v-model="formData.name"
+                  placeholder="请输入商品名称"
+                  maxlength="100"
+                  :class="errors.name ? 'border-red-500' : ''"
+                />
+                <div v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</div>
+                <div class="text-xs text-muted-foreground">{{ formData.name?.length || 0 }}/100</div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">
+                  商品分类 <span class="text-red-500">*</span>
+                </label>
+                <select
+                  v-model="formData.categoryId"
+                  @change="handleCategoryChange(Number(formData.categoryId))"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <option value="" disabled>请选择分类</option>
+                  <option v-for="cat in categoryOptions" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+                </select>
+                <div v-if="errors.categoryId" class="text-xs text-red-500">{{ errors.categoryId }}</div>
+              </div>
+
+              <div v-if="isLivePet" class="space-y-2">
+                <label class="text-sm font-medium leading-none">宠物类型</label>
+                <select
+                  v-model="formData.petTypeId"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option value="" disabled>请选择宠物类型</option>
+                  <option v-for="item in petTypeOptions" :key="item.id" :value="item.id">{{ item.name }}</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">交易模式 <span class="text-red-500">*</span></label>
+                <select
+                  v-model="formData.tradeMode"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option v-for="item in tradeModeOptions" :key="item.value" :value="item.value">{{ item.label }}</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">交付方式 <span class="text-red-500">*</span></label>
+                <div class="flex flex-wrap gap-4">
+                  <label v-for="item in deliveryMethodOptions" :key="item.value" class="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      :checked="formData.deliveryMethods.includes(item.value)"
+                      @change="handleDeliveryMethodChange(item.value, $event)"
+                      class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    <span class="text-sm">{{ item.label }}</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">价格（元）<span class="text-red-500">*</span></label>
+                <Input
+                  v-model.number="formData.price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="请输入价格"
+                  :class="errors.price ? 'border-red-500' : ''"
+                />
+                <div v-if="errors.price" class="text-xs text-red-500">{{ errors.price }}</div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">库存 <span class="text-red-500">*</span></label>
+                <Input
+                  v-model.number="formData.stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="请输入库存"
+                  :class="errors.stock ? 'border-red-500' : ''"
+                />
+                <div v-if="errors.stock" class="text-xs text-red-500">{{ errors.stock }}</div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">库存预警</label>
+                <Input
+                  v-model.number="formData.lowStockThreshold"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="库存低于此值时提醒"
+                />
+                <div class="text-xs text-muted-foreground">当库存低于此值时，系统将提醒您及时补货</div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">商品图片</label>
+                <Input v-model="formData.image" placeholder="请输入图片 URL" />
+                <div v-if="formData.image" class="mt-2">
+                  <img :src="formData.image" alt="预览" class="w-[120px] h-[120px] rounded-lg object-cover" />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">商品描述</label>
+                <textarea
+                  v-model="formData.description"
+                  rows="4"
+                  maxlength="500"
+                  placeholder="请输入商品描述"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                ></textarea>
+                <div class="text-xs text-muted-foreground">{{ formData.description?.length || 0 }}/500</div>
               </div>
             </div>
-            <el-button type="primary" :icon="Plus" @click="addCustomField">添加定制字段</el-button>
           </div>
-        </el-form-item>
 
-        <template v-if="isAuction">
-          <el-divider content-position="left">拍卖配置</el-divider>
-
-          <el-form-item label="起拍价（元）">
-            <el-input-number
-              v-model="formData.auctionConfig.startingPrice"
-              :min="0"
-              :precision="2"
-              placeholder="请输入起拍价"
-              style="width: 100%"
-            />
-          </el-form-item>
-
-          <el-form-item label="加价幅度（元）">
-            <el-input-number
-              v-model="formData.auctionConfig.bidIncrement"
-              :min="0"
-              :precision="2"
-              placeholder="请输入加价幅度"
-              style="width: 100%"
-            />
-          </el-form-item>
-
-          <el-form-item label="截止时间">
-            <el-date-picker
-              v-model="formData.auctionConfig.endTime"
-              type="datetime"
-              placeholder="请选择拍卖截止时间"
-              style="width: 100%"
-              value-format="YYYY-MM-DD HH:mm:ss"
-            />
-          </el-form-item>
-        </template>
-
-        <template v-if="isCrowdfunding">
-          <el-divider content-position="left">众筹配置</el-divider>
-
-          <el-form-item label="目标金额（元）">
-            <el-input-number
-              v-model="formData.crowdfundingConfig.targetAmount"
-              :min="0"
-              :precision="2"
-              placeholder="请输入目标金额"
-              style="width: 100%"
-            />
-          </el-form-item>
-
-          <el-form-item label="众筹截止时间">
-            <el-date-picker
-              v-model="formData.crowdfundingConfig.endTime"
-              type="datetime"
-              placeholder="请选择众筹截止时间"
-              style="width: 100%"
-              value-format="YYYY-MM-DD HH:mm:ss"
-            />
-          </el-form-item>
-
-          <el-form-item label="承诺发货时间">
-            <el-date-picker
-              v-model="formData.crowdfundingConfig.deliveryTime"
-              type="date"
-              placeholder="请选择承诺发货时间"
-              style="width: 100%"
-              value-format="YYYY-MM-DD"
-            />
-          </el-form-item>
-        </template>
-
-        <template v-if="isLivePet">
-          <el-divider content-position="left">活体宠物信息</el-divider>
-
-          <el-form-item label="宠物品种">
-            <el-input v-model="formData.petBreed" placeholder="请输入宠物品种" />
-          </el-form-item>
-
-          <el-form-item label="性别">
-            <el-select v-model="formData.petGender" placeholder="请选择性别" style="width: 100%" clearable>
-              <el-option label="公" value="male" />
-              <el-option label="母" value="female" />
-            </el-select>
-          </el-form-item>
-
-          <el-form-item label="出生日期">
-            <el-date-picker
-              v-model="formData.birthDate"
-              type="date"
-              placeholder="请选择出生日期"
-              style="width: 100%"
-              value-format="YYYY-MM-DD"
-            />
-          </el-form-item>
-
-          <el-form-item label="体重 (kg)">
-            <el-input-number
-              v-model="formData.weight"
-              :min="0"
-              :precision="2"
-              placeholder="请输入体重"
-              style="width: 100%"
-            />
-          </el-form-item>
-
-          <el-form-item label="毛色">
-            <el-input v-model="formData.coatColor" placeholder="请输入毛色" />
-          </el-form-item>
-
-          <el-form-item label="花纹">
-            <el-input v-model="formData.coatPattern" placeholder="请输入花纹" />
-          </el-form-item>
-
-          <el-form-item label="品相描述">
-            <el-input
-              v-model="formData.appearanceDescription"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入品相描述"
-            />
-          </el-form-item>
-
-          <el-form-item label="血统等级">
-            <el-input v-model="formData.bloodlineGrade" placeholder="请输入血统等级" />
-          </el-form-item>
-
-          <el-form-item label="父母信息">
-            <el-input
-              v-model="formData.parentInfo"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入父母信息"
-            />
-          </el-form-item>
-
-          <el-form-item label="是否绝育">
-            <el-switch v-model="formData.neutered" />
-          </el-form-item>
-
-          <el-form-item label="疫苗记录">
-            <el-input
-              v-model="formData.vaccinationRecords"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入疫苗记录"
-            />
-          </el-form-item>
-
-          <el-form-item label="驱虫记录">
-            <el-input
-              v-model="formData.dewormingRecords"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入驱虫记录"
-            />
-          </el-form-item>
-
-          <el-form-item label="检疫证明">
-            <el-input v-model="formData.quarantineCertificate" placeholder="请输入检疫证明编号或 URL" />
-          </el-form-item>
-
-          <el-form-item label="芯片编号">
-            <el-input v-model="formData.chipNumber" placeholder="请输入芯片编号" />
-          </el-form-item>
-
-          <el-form-item label="实拍图">
-            <div class="photo-list">
-              <div v-for="(photo, index) in formData.actualPhotos" :key="index" class="photo-item">
-                <el-input v-model="formData.actualPhotos[index]" placeholder="请输入图片 URL" />
-                <el-button type="danger" :icon="Delete" circle @click="removeActualPhoto(index)" />
+          <div>
+            <h3 class="text-lg font-semibold mb-4 pb-2 border-b">特殊属性配置</h3>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">保质期截止</label>
+                <Input v-model="formData.expiryDate" type="date" />
               </div>
-              <el-button type="primary" :icon="Plus" @click="addActualPhoto">添加图片</el-button>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <label class="text-sm font-medium leading-none">临期商品</label>
+                  <div class="text-xs text-muted-foreground">开启后商品将显示临期警告</div>
+                </div>
+                <input
+                  type="checkbox"
+                  v-model="formData.isNearExpiry"
+                  class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <label class="text-sm font-medium leading-none">处方商品</label>
+                  <div class="text-xs text-muted-foreground">开启后需要用户上传处方才能购买</div>
+                </div>
+                <input
+                  type="checkbox"
+                  v-model="formData.prescriptionRequired"
+                  class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">限购数量</label>
+                <Input
+                  v-model.number="formData.purchaseLimit"
+                  type="number"
+                  min="1"
+                  placeholder="不限制则留空"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">区域限售</label>
+                <select
+                  v-model="formData.restrictedRegions"
+                  multiple
+                  class="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option v-for="province in provinceOptions" :key="province.value" :value="province.value">
+                    {{ province.label }}
+                  </option>
+                </select>
+              </div>
+
+              <div v-if="!isLivePet" class="space-y-2">
+                <label class="text-sm font-medium leading-none">二手商品成色</label>
+                <textarea
+                  v-model="formData.secondHandCondition"
+                  rows="3"
+                  placeholder="请输入二手商品成色描述（如：99 新、95 新等）"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div v-if="needsSizeOptions" class="space-y-2">
+                <label class="text-sm font-medium leading-none">尺码选项</label>
+                <div class="space-y-3">
+                  <div class="flex gap-2 flex-wrap">
+                    <Button type="button" size="sm" variant="outline" @click="applySizePreset('clothing')">服装尺码</Button>
+                    <Button type="button" size="sm" variant="outline" @click="applySizePreset('shoes')">鞋子尺码</Button>
+                    <Button type="button" size="sm" variant="outline" @click="applySizePreset('collar')">项圈尺码</Button>
+                  </div>
+                  <div class="space-y-2">
+                    <div v-for="(size, index) in formData.sizeOptions" :key="index" class="flex items-center gap-2">
+                      <Input v-model="formData.sizeOptions[index]" placeholder="尺码名称" class="w-[150px]" />
+                      <Button type="button" variant="destructive" size="icon" @click="removeSizeOption(index)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" @click="addSizeOption">
+                    <Plus class="mr-1 h-4 w-4" /> 添加尺码
+                  </Button>
+                </div>
+              </div>
+
+              <div v-if="!isLivePet" class="space-y-2">
+                <label class="text-sm font-medium leading-none">定制字段</label>
+                <div class="space-y-3">
+                  <div class="space-y-2">
+                    <div v-for="(field, index) in formData.customFields" :key="index" class="flex items-center gap-2">
+                      <Input v-model="field.label" placeholder="字段标签（如：刻字内容）" class="w-[200px]" />
+                      <Input v-model="field.value" placeholder="字段值" class="w-[200px]" />
+                      <Button type="button" variant="destructive" size="icon" @click="removeCustomField(index)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" @click="addCustomField">
+                    <Plus class="mr-1 h-4 w-4" /> 添加定制字段
+                  </Button>
+                </div>
+              </div>
             </div>
-          </el-form-item>
+          </div>
 
-          <el-form-item label="短视频 URL">
-            <el-input v-model="formData.shortVideoUrl" placeholder="请输入短视频 URL" />
-          </el-form-item>
+          <div v-if="isAuction">
+            <h3 class="text-lg font-semibold mb-4 pb-2 border-b">拍卖配置</h3>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">起拍价（元）</label>
+                <Input
+                  v-model.number="formData.auctionConfig.startingPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="请输入起拍价"
+                />
+              </div>
 
-          <el-form-item label="详细介绍文本">
-            <el-input
-              v-model="formData.detailedDescription"
-              type="textarea"
-              :rows="6"
-              placeholder="请输入详细介绍文本"
-            />
-          </el-form-item>
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">加价幅度（元）</label>
+                <Input
+                  v-model.number="formData.auctionConfig.bidIncrement"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="请输入加价幅度"
+                />
+              </div>
 
-          <el-form-item label="交付方式">
-            <el-select v-model="formData.deliveryMethod" placeholder="请选择交付方式" style="width: 100%" clearable>
-              <el-option label="物流配送" value="logistics" />
-              <el-option label="到店自提" value="pickup" />
-            </el-select>
-          </el-form-item>
-        </template>
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">截止时间</label>
+                <Input v-model="formData.auctionConfig.endTime" type="datetime-local" />
+              </div>
+            </div>
+          </div>
 
-        <el-form-item>
-          <el-button
-            type="primary"
-            :loading="isSubmitting"
-            @click="handleSubmit(onSubmit)"
-          >
-            {{ isEdit ? '保存' : '添加' }}
-          </el-button>
-          <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div v-if="isCrowdfunding">
+            <h3 class="text-lg font-semibold mb-4 pb-2 border-b">众筹配置</h3>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">目标金额（元）</label>
+                <Input
+                  v-model.number="formData.crowdfundingConfig.targetAmount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="请输入目标金额"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">众筹截止时间</label>
+                <Input v-model="formData.crowdfundingConfig.endTime" type="datetime-local" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">承诺发货时间</label>
+                <Input v-model="formData.crowdfundingConfig.deliveryTime" type="date" />
+              </div>
+            </div>
+          </div>
+
+          <div v-if="isLivePet">
+            <h3 class="text-lg font-semibold mb-4 pb-2 border-b">活体宠物信息</h3>
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">宠物品种</label>
+                <Input v-model="formData.petBreed" placeholder="请输入宠物品种" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">性别</label>
+                <select
+                  v-model="formData.petGender"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option value="" disabled>请选择性别</option>
+                  <option value="male">公</option>
+                  <option value="female">母</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">出生日期</label>
+                <Input v-model="formData.birthDate" type="date" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">体重 (kg)</label>
+                <Input
+                  v-model.number="formData.weight"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="请输入体重"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">毛色</label>
+                <Input v-model="formData.coatColor" placeholder="请输入毛色" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">花纹</label>
+                <Input v-model="formData.coatPattern" placeholder="请输入花纹" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">品相描述</label>
+                <textarea
+                  v-model="formData.appearanceDescription"
+                  rows="3"
+                  placeholder="请输入品相描述"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">血统等级</label>
+                <Input v-model="formData.bloodlineGrade" placeholder="请输入血统等级" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">父母信息</label>
+                <textarea
+                  v-model="formData.parentInfo"
+                  rows="3"
+                  placeholder="请输入父母信息"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-medium leading-none">是否绝育</label>
+                <input
+                  type="checkbox"
+                  v-model="formData.neutered"
+                  class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">疫苗记录</label>
+                <textarea
+                  v-model="formData.vaccinationRecords"
+                  rows="3"
+                  placeholder="请输入疫苗记录"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">驱虫记录</label>
+                <textarea
+                  v-model="formData.dewormingRecords"
+                  rows="3"
+                  placeholder="请输入驱虫记录"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">检疫证明</label>
+                <Input v-model="formData.quarantineCertificate" placeholder="请输入检疫证明编号或 URL" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">芯片编号</label>
+                <Input v-model="formData.chipNumber" placeholder="请输入芯片编号" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">实拍图</label>
+                <div class="space-y-2">
+                  <div v-for="(photo, index) in formData.actualPhotos" :key="index" class="flex items-center gap-2">
+                    <Input v-model="formData.actualPhotos[index]" placeholder="请输入图片 URL" class="flex-1" />
+                    <Button type="button" variant="destructive" size="icon" @click="removeActualPhoto(index)">
+                      <Trash2 class="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <Button type="button" size="sm" @click="addActualPhoto">
+                    <Plus class="mr-1 h-4 w-4" /> 添加图片
+                  </Button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">短视频 URL</label>
+                <Input v-model="formData.shortVideoUrl" placeholder="请输入短视频 URL" />
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">详细介绍文本</label>
+                <textarea
+                  v-model="formData.detailedDescription"
+                  rows="6"
+                  placeholder="请输入详细介绍文本"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                ></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium leading-none">交付方式</label>
+                <select
+                  v-model="formData.deliveryMethod"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option value="" disabled>请选择交付方式</option>
+                  <option value="logistics">物流配送</option>
+                  <option value="pickup">到店自提</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <Button type="submit" :loading="isSubmitting">
+              {{ isEdit ? '保存' : '添加' }}
+            </Button>
+            <Button type="button" variant="outline" @click="handleCancel">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
-<style scoped>
-.product-edit {
-  max-width: 1000px;
-  margin: 0 auto;
-}
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.product-form {
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-.image-preview {
-  margin-top: 12px;
-}
-
-.form-tip {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.error-message {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #f56c6c;
-  line-height: 1;
-}
-
-.is-error :deep(.el-input__wrapper) {
-  box-shadow: 0 0 0 1px #f56c6c inset;
-}
-
-.photo-list {
-  width: 100%;
-}
-
-.photo-item {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: center;
-}
-
-.photo-item .el-input {
-  flex: 1;
-}
-
-.size-options-editor,
-.custom-fields-editor {
-  width: 100%;
-}
-
-.preset-buttons {
-  margin-bottom: 12px;
-  display: flex;
-  gap: 8px;
-}
-
-.size-list,
-.custom-field-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.size-item,
-.custom-field-item {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-</style>

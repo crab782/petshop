@@ -1,15 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElButton, ElTable, ElTableColumn, ElImage, ElForm, ElFormItem, ElInput,
-  ElMessage, ElMessageBox, ElPagination, ElSelect, ElOption, ElTag,
-  ElDialog, ElDrawer, ElDescriptions, ElDescriptionsItem, ElAvatar, ElSpace,
-  ElInputNumber, ElDatePicker, ElRadio, ElRadioGroup, ElEmpty
-} from 'element-plus'
-import {
-  Plus, Edit, Delete, Search, Refresh, View, Customer
-} from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Edit, Trash2, Search, Refresh, Eye, Users, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getCustomers, deleteCustomer, type Customer, type CustomerListParams,
   getCustomerStats, type CustomerStats, addCustomerTag, removeCustomerTag
@@ -17,22 +10,39 @@ import {
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 const router = useRouter()
 
 const customers = ref<Customer[]>([])
 const selectedRows = ref<Customer[]>([])
 const customerStats = ref<CustomerStats | null>(null)
-const dialogVisible = ref(false)
-const drawerVisible = ref(false)
-const selectedCustomer = ref<Customer | null>(null)
 const tagDialogVisible = ref(false)
+const selectedCustomer = ref<Customer | null>(null)
 const availableTags = ref([
-  { id: 1, name: 'VIP 客户', color: '#E6A23C' },
-  { id: 2, name: '普通客户', color: '#409EFF' },
-  { id: 3, name: '新客户', color: '#67C23A' },
-  { id: 4, name: '沉睡客户', color: '#909399' },
-  { id: 5, name: '投诉客户', color: '#F56C6C' }
+  { id: 1, name: 'VIP 客户', color: 'bg-yellow-500' },
+  { id: 2, name: '普通客户', color: 'bg-blue-500' },
+  { id: 3, name: '新客户', color: 'bg-green-500' },
+  { id: 4, name: '沉睡客户', color: 'bg-gray-500' },
+  { id: 5, name: '投诉客户', color: 'bg-red-500' }
 ])
 
 const { loading, error, execute } = useAsync(getCustomers)
@@ -53,6 +63,8 @@ const queryParams = ref<CustomerListParams>({
   endDate: undefined,
   status: undefined
 })
+
+const totalPages = computed(() => Math.ceil(pagination.total.value / pagination.pageSize.value))
 
 const loadCustomerStats = async () => {
   try {
@@ -86,7 +98,7 @@ const fetchCustomers = async () => {
   }
 
   if (error.value) {
-    ElMessage.error('获取客户列表失败')
+    toast.error('获取客户列表失败')
   }
 }
 
@@ -124,24 +136,22 @@ const handleSizeChange = (size: number) => {
   fetchCustomers()
 }
 
-const handleSelectionChange = (rows: Customer[]) => {
-  selectedRows.value = rows
+const handleSelectionChange = (row: Customer, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleDelete = async (row: Customer) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除客户「${row.name}」吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm(`确定要删除客户「${row.name}」吗？`)) return
 
+  try {
     await deleteCustomer(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
 
     if (customers.value.length === 1 && pagination.page.value > 1) {
       pagination.prevPage()
@@ -149,9 +159,7 @@ const handleDelete = async (row: Customer) => {
     fetchCustomers()
     loadCustomerStats()
   } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error(err.message || '删除失败')
-    }
+    toast.error(err.message || '删除失败')
   }
 }
 
@@ -170,20 +178,20 @@ const handleAdd = () => {
 const handleAddTag = async (customerId: number, tagId: number) => {
   try {
     await addCustomerTag(customerId, tagId)
-    ElMessage.success('添加标签成功')
+    toast.success('添加标签成功')
     fetchCustomers()
   } catch (err: any) {
-    ElMessage.error(err.message || '添加标签失败')
+    toast.error(err.message || '添加标签失败')
   }
 }
 
 const handleRemoveTag = async (customerId: number, tagId: number) => {
   try {
     await removeCustomerTag(customerId, tagId)
-    ElMessage.success('删除标签成功')
+    toast.success('删除标签成功')
     fetchCustomers()
   } catch (err: any) {
-    ElMessage.error(err.message || '删除标签失败')
+    toast.error(err.message || '删除标签失败')
   }
 }
 
@@ -207,15 +215,26 @@ const getGenderLabel = (gender: string | undefined) => {
   return gender === 'male' ? '男' : '女'
 }
 
-const getLevelTagType = (level: string | undefined): 'success' | 'warning' | 'danger' | 'info' => {
-  if (!level) return 'info'
-  const levelMap: Record<string, 'success' | 'warning' | 'danger' | 'info'> = {
-    'VIP': 'danger',
-    '黄金': 'warning',
-    '白银': 'success',
-    '普通': 'info'
+const getLevelTagClass = (level: string | undefined): string => {
+  if (!level) return 'bg-gray-100 text-gray-800'
+  const levelMap: Record<string, string> = {
+    'VIP': 'bg-red-100 text-red-800',
+    '黄金': 'bg-yellow-100 text-yellow-800',
+    '白银': 'bg-green-100 text-green-800',
+    '普通': 'bg-gray-100 text-gray-800'
   }
-  return levelMap[level] || 'info'
+  return levelMap[level] || 'bg-gray-100 text-gray-800'
+}
+
+const getTagColorClass = (color: string): string => {
+  const colorMap: Record<string, string> = {
+    '#E6A23C': 'bg-yellow-500',
+    '#409EFF': 'bg-blue-500',
+    '#67C23A': 'bg-green-500',
+    '#909399': 'bg-gray-500',
+    '#F56C6C': 'bg-red-500'
+  }
+  return colorMap[color] || 'bg-gray-500'
 }
 
 watch(
@@ -231,396 +250,322 @@ onMounted(async () => {
   await loadCustomerStats()
   fetchCustomers()
 })
+
+import { computed } from 'vue'
 </script>
 
 <template>
-  <div class="crm-customers">
-    <div class="stats-cards">
-      <el-card shadow="hover" class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon" style="background: #409EFF">
-            <el-icon :size="24"><Customer /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ customerStats?.totalCustomers || 0 }}</div>
-            <div class="stat-label">总客户数</div>
-          </div>
-        </div>
-      </el-card>
-
-      <el-card shadow="hover" class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon" style="background: #67C23A">
-            <el-icon :size="24"><Plus /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ customerStats?.newCustomersThisMonth || 0 }}</div>
-            <div class="stat-label">本月新增</div>
-          </div>
-        </div>
-      </el-card>
-
-      <el-card shadow="hover" class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon" style="background: #E6A23C">
-            <el-icon :size="24"><View /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ customerStats?.activeCustomers || 0 }}</div>
-            <div class="stat-label">活跃客户</div>
-          </div>
-        </div>
-      </el-card>
-
-      <el-card shadow="hover" class="stat-card">
-        <div class="stat-content">
-          <div class="stat-icon" style="background: #F56C6C">
-            <el-icon :size="24"><Customer /></el-icon>
-          </div>
-          <div class="stat-info">
-            <div class="stat-value">{{ customerStats?.highValueCustomers || 0 }}</div>
-            <div class="stat-label">高价值客户</div>
-          </div>
-        </div>
-      </el-card>
-    </div>
-
-    <div class="page-header">
-      <h2 class="page-title">客户管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">添加客户</el-button>
-      </div>
-    </div>
-
-    <div class="search-form">
-      <el-form :inline="true" :model="queryParams">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="客户姓名/电话"
-            clearable
-            style="width: 180px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-
-        <el-form-item label="客户等级">
-          <el-select v-model="queryParams.levelId" style="width: 140px" clearable placeholder="全部">
-            <el-option label="VIP" :value="1" />
-            <el-option label="黄金" :value="2" />
-            <el-option label="白银" :value="3" />
-            <el-option label="普通" :value="4" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="性别">
-          <el-select v-model="queryParams.gender" style="width: 100px" clearable placeholder="全部">
-            <el-option label="男" value="male" />
-            <el-option label="女" value="female" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="消费区间">
-          <el-input-number
-            v-model="queryParams.minConsumption"
-            :min="0"
-            :precision="2"
-            placeholder="最低消费"
-            style="width: 120px"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-input-number
-            v-model="queryParams.maxConsumption"
-            :min="0"
-            :precision="2"
-            placeholder="最高消费"
-            style="width: 120px"
-          />
-        </el-form-item>
-
-        <el-form-item label="注册日期">
-          <el-date-picker
-            v-model="queryParams.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 140px"
-            value-format="YYYY-MM-DD"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-date-picker
-            v-model="queryParams.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 140px"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </div>
-
-    <el-table
-      :data="customers"
-      v-loading="loading"
-      style="width: 100%"
-      @selection-change="handleSelectionChange"
-      :empty-text="error ? '加载失败，请重试' : '暂无数据'"
-    >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="客户信息" min-width="180">
-        <template #default="{ row }">
-          <div class="customer-info">
-            <el-avatar :src="row.avatar" :size="40" :icon="!row.avatar ? Customer : undefined" />
-            <div class="customer-details">
-              <div class="customer-name">{{ row.name }}</div>
-              <div class="customer-phone">{{ row.phone }}</div>
+  <div class="crm-customers p-6">
+    <div class="grid grid-cols-4 gap-5 mb-6">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-blue-500 flex items-center justify-center">
+              <Users class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ customerStats?.totalCustomers || 0 }}</div>
+              <div class="text-sm text-gray-500">总客户数</div>
             </div>
           </div>
-        </template>
-      </el-table-column>
+        </CardContent>
+      </Card>
 
-      <el-table-column label="等级" width="100">
-        <template #default="{ row }">
-          <el-tag v-if="row.level" :type="getLevelTagType(row.level)" size="small">
-            {{ row.level }}
-          </el-tag>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-
-      <el-table-column label="积分" width="80" prop="points" />
-
-      <el-table-column label="消费统计" width="120">
-        <template #default="{ row }">
-          <div class="consumption-info">
-            <div class="consumption-amount">{{ formatCurrency(row.totalConsumption) }}</div>
-            <div class="consumption-count">{{ row.orderCount || 0 }}单</div>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-green-500 flex items-center justify-center">
+              <Plus class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ customerStats?.newCustomersThisMonth || 0 }}</div>
+              <div class="text-sm text-gray-500">本月新增</div>
+            </div>
           </div>
-        </template>
-      </el-table-column>
+        </CardContent>
+      </Card>
 
-      <el-table-column label="标签" min-width="150">
-        <template #default="{ row }">
-          <div class="tags-container">
-            <el-tag
-              v-for="tag in row.tags"
-              :key="tag.id"
-              size="small"
-              :style="{ backgroundColor: tag.color, borderColor: tag.color, color: '#fff' }"
-              closable
-              @close="handleRemoveTag(row.id, tag.id)"
-            >
-              {{ tag.name }}
-            </el-tag>
-            <el-button
-              v-if="!row.tags || row.tags.length < 3"
-              type="primary"
-              link
-              size="small"
-              @click="selectedCustomer = row; tagDialogVisible = true"
-            >
-              + 添加
-            </el-button>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-yellow-500 flex items-center justify-center">
+              <Eye class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ customerStats?.activeCustomers || 0 }}</div>
+              <div class="text-sm text-gray-500">活跃客户</div>
+            </div>
           </div>
-        </template>
-      </el-table-column>
+        </CardContent>
+      </Card>
 
-      <el-table-column label="最后到店" width="110">
-        <template #default="{ row }">
-          {{ formatDate(row.lastVisitTime) }}
-        </template>
-      </el-table-column>
-
-      <el-table-column label="注册时间" width="110">
-        <template #default="{ row }">
-          {{ formatDate(row.createTime) }}
-        </template>
-      </el-table-column>
-
-      <el-table-column label="操作" width="200" fixed="right">
-        <template #default="{ row }">
-          <el-space wrap>
-            <el-button type="primary" link :icon="View" @click="handleView(row)">
-              详情
-            </el-button>
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </el-space>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <div class="pagination-wrapper">
-      <el-pagination
-        v-model:current-page="pagination.page.value"
-        v-model:page-size="pagination.pageSize.value"
-        :page-sizes="[10, 20, 50]"
-        :total="pagination.total.value"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-        @size-change="handleSizeChange"
-      />
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-red-500 flex items-center justify-center">
+              <Users class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ customerStats?.highValueCustomers || 0 }}</div>
+              <div class="text-sm text-gray-500">高价值客户</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
 
-    <el-dialog
-      v-model="tagDialogVisible"
-      title="选择标签"
-      width="400px"
-    >
-      <div class="tag-selection">
-        <el-tag
-          v-for="tag in availableTags"
-          :key="tag.id"
-          size="default"
-          :style="{ backgroundColor: tag.color, borderColor: tag.color, color: '#fff', margin: '4px', cursor: 'pointer' }"
-          @click="handleAddTag(selectedCustomer!.id, tag.id)"
-        >
-          {{ tag.name }}
-        </el-tag>
-      </div>
-    </el-dialog>
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-semibold text-gray-900">客户管理</h2>
+      <Button class="bg-primary" @click="handleAdd">
+        <Plus class="h-4 w-4 mr-1" />
+        添加客户
+      </Button>
+    </div>
+
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="queryParams.keyword"
+              placeholder="客户姓名/电话"
+              class="w-[180px]"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">客户等级</label>
+            <Select v-model="queryParams.levelId">
+              <SelectTrigger class="w-[140px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">VIP</SelectItem>
+                <SelectItem value="2">黄金</SelectItem>
+                <SelectItem value="3">白银</SelectItem>
+                <SelectItem value="4">普通</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">性别</label>
+            <Select v-model="queryParams.gender">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="male">男</SelectItem>
+                <SelectItem value="female">女</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="handleSearch">
+              <Search class="h-4 w-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="error" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">加载失败，请重试</p>
+        </div>
+
+        <div v-else-if="customers.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">客户信息</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">等级</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">积分</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">消费统计</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">标签</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">最后到店</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">注册时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in customers" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
+                      <Users class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">{{ row.name }}</div>
+                      <div class="text-xs text-gray-500">{{ row.phone }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge v-if="row.level" :class="getLevelTagClass(row.level)">
+                    {{ row.level }}
+                  </Badge>
+                  <span v-else class="text-gray-400">-</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.points }}</td>
+                <td class="py-3 px-4">
+                  <div>
+                    <div class="text-red-600 font-medium">{{ formatCurrency(row.totalConsumption) }}</div>
+                    <div class="text-xs text-gray-500">{{ row.orderCount || 0 }}单</div>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex flex-wrap gap-1">
+                    <Badge
+                      v-for="tag in row.tags"
+                      :key="tag.id"
+                      :class="getTagColorClass(tag.color)"
+                      class="text-white border-0"
+                    >
+                      {{ tag.name }}
+                    </Badge>
+                    <Button
+                      v-if="!row.tags || row.tags.length < 3"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="selectedCustomer = row; tagDialogVisible = true"
+                    >
+                      + 添加
+                    </Button>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.lastVisitTime) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.createTime) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleView(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(row)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(row)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="pagination.total.value > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ pagination.total.value }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pagination.pageSize.value.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === 1"
+              @click="handlePageChange(pagination.page.value - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ pagination.page.value }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === totalPages"
+              @click="handlePageChange(pagination.page.value + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page.value === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="tagDialogVisible">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>选择标签</DialogTitle>
+        </DialogHeader>
+
+        <div class="flex flex-wrap gap-2 py-4">
+          <Badge
+            v-for="tag in availableTags"
+            :key="tag.id"
+            :class="[tag.color, 'text-white border-0 cursor-pointer hover:opacity-80']"
+            @click="selectedCustomer && handleAddTag(selectedCustomer.id, tag.id)"
+          >
+            {{ tag.name }}
+          </Badge>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="tagDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .crm-customers {
   padding: 0;
-}
-
-.stats-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.search-form :deep(.el-form-item) {
-  margin-bottom: 16px;
-}
-
-.customer-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.customer-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.customer-name {
-  font-weight: 600;
-  color: #303133;
-}
-
-.customer-phone {
-  font-size: 12px;
-  color: #909399;
-}
-
-.consumption-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.consumption-amount {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.consumption-count {
-  font-size: 12px;
-  color: #909399;
-}
-
-.tags-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.tag-selection {
-  padding: 10px 0;
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { Eye, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import {
   getMyOrders,
@@ -71,7 +71,7 @@ const loadOrders = async () => {
     orders.value = res || []
     total.value = res.length || 0
   } catch (error) {
-    ElMessage.error('加载订单列表失败')
+    toast.error('加载订单列表失败')
   } finally {
     loading.value = false
   }

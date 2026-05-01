@@ -2,6 +2,7 @@ package com.petshop.service.bi;
 
 import com.petshop.entity.bi.MerchantWeight;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface MerchantWeightService {

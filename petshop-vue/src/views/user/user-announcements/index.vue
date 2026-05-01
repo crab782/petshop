@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { Search, Clock, Check, Loader2 } from 'lucide-vue-next'
 import { getAnnouncements, getAnnouncementById } from '@/api/announcement'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -83,7 +83,7 @@ const fetchAnnouncements = async () => {
     loadReadStatus()
   } catch (error: unknown) {
     const err = error as Error
-    ElMessage.error(err.message || '获取公告列表失败')
+    toast.error(err.message || '获取公告列表失败')
   } finally {
     loading.value = false
   }

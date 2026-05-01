@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Printer, Download, Back } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Printer, Download, ArrowLeft, Edit } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import { getMerchantMedicalRecordById } from '@/api/merchant-medical'
 import { useAsync } from '@/composables'
 
@@ -10,31 +14,32 @@ const route = useRoute()
 const router = useRouter()
 const recordId = computed(() => Number(route.params.id))
 
-// 获取病历详情
 const {
   data: record,
   loading: detailLoading,
   execute: fetchDetail
 } = useAsync<any>(() => getMerchantMedicalRecordById(recordId.value))
 
-// 状态映射
-const statusMap: Record<string, { text: string; type: string }> = {
-  initial: { text: '初诊', type: 'info' },
-  treatment: { text: '治疗中', type: 'warning' },
-  completed: { text: '已完成', type: 'success' },
-  archived: { text: '已归档', type: 'info' }
+const statusMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  initial: { text: '初诊', variant: 'outline' },
+  treatment: { text: '治疗中', variant: 'secondary' },
+  completed: { text: '已完成', variant: 'default' },
+  archived: { text: '已归档', variant: 'outline' }
 }
 
-// 打印病历
+const getStatus = (status: string) => {
+  return statusMap[status] || { text: status, variant: 'outline' as const }
+}
+
 const handlePrint = () => {
   if (!record.value) return
-  
+
   const printWindow = window.open('', '_blank')
   if (!printWindow) {
-    ElMessage.error('无法打开打印窗口，请检查浏览器设置')
+    toast.error('无法打开打印窗口，请检查浏览器设置')
     return
   }
-  
+
   const printContent = `
     <!DOCTYPE html>
     <html>
@@ -119,22 +124,19 @@ const handlePrint = () => {
     </body>
     </html>
   `
-  
+
   printWindow.document.write(printContent)
   printWindow.document.close()
 }
 
-// 导出为 PDF
 const handleExport = () => {
-  ElMessage.info('PDF 导出功能开发中...')
+  toast.info('PDF 导出功能开发中...')
 }
 
-// 编辑病历
 const handleEdit = () => {
   router.push(`/merchant/his/medical-record/edit/${recordId.value}`)
 }
 
-// 返回列表
 const handleBack = () => {
   router.back()
 }
@@ -147,136 +149,188 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="medical-record-detail">
-    <div class="page-header">
-      <h2 class="page-title">病历详情</h2>
-      <div class="header-actions">
-        <el-button @click="handleBack">
-          <el-icon><Back /></el-icon>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">病历详情</h2>
+      <div class="flex gap-2">
+        <Button variant="outline" @click="handleBack">
+          <ArrowLeft class="h-4 w-4 mr-2" />
           返回
-        </el-button>
-        <el-button type="success" @click="handlePrint">
-          <el-icon><Printer /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handlePrint">
+          <Printer class="h-4 w-4 mr-2" />
           打印
-        </el-button>
-        <el-button type="primary" @click="handleEdit">编辑</el-button>
+        </Button>
+        <Button variant="outline" @click="handleExport">
+          <Download class="h-4 w-4 mr-2" />
+          导出
+        </Button>
+        <Button @click="handleEdit">
+          <Edit class="h-4 w-4 mr-2" />
+          编辑
+        </Button>
       </div>
     </div>
-    
-    <el-card v-loading="detailLoading">
-      <template v-if="record">
-        <!-- 基本信息 -->
-        <el-descriptions title="基本信息" :column="2" border>
-          <el-descriptions-item label="病历编号">{{ record.id }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ record.createTime }}</el-descriptions-item>
-          <el-descriptions-item label="宠物名称">{{ record.petName }}</el-descriptions-item>
-          <el-descriptions-item label="宠物类型">{{ record.petType }}</el-descriptions-item>
-          <el-descriptions-item label="宠物品种">{{ record.petBreed || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="宠物年龄">{{ record.petAge || '-' }}岁</el-descriptions-item>
-          <el-descriptions-item label="宠物性别">{{ record.petGender || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="宠物体重">{{ record.weight || '-' }}kg</el-descriptions-item>
-          <el-descriptions-item label="主人姓名">{{ record.ownerName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ record.ownerPhone || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="statusMap[record.status]?.type">
-              {{ statusMap[record.status]?.text }}
-            </el-tag>
-          </el-descriptions-item>
-        </el-descriptions>
-        
-        <!-- 病情信息 -->
-        <el-divider content-position="left">病情信息</el-divider>
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="主诉">{{ record.chiefComplaint || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="现病史">{{ record.presentIllnessHistory || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="既往病史">{{ record.pastMedicalHistory || '-' }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <!-- 体格检查 -->
-        <el-divider content-position="left">体格检查</el-divider>
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="体温">{{ record.temperature || '-' }}℃</el-descriptions-item>
-          <el-descriptions-item label="心率">{{ record.heartRate || '-' }}次/分</el-descriptions-item>
-          <el-descriptions-item label="呼吸">{{ record.respiratoryRate || '-' }}次/分</el-descriptions-item>
-          <el-descriptions-item label="检查描述" :span="2">{{ record.physicalExamination || '-' }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <!-- 诊断信息 -->
-        <el-divider content-position="left">诊断信息</el-divider>
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="初步诊断">{{ record.initialDiagnosis || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="确诊诊断">{{ record.finalDiagnosis || '-' }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <!-- 治疗方案 -->
-        <el-divider content-position="left">治疗方案</el-divider>
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="治疗方案">{{ record.treatmentPlan || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="医嘱建议">{{ record.advice || '-' }}</el-descriptions-item>
-        </el-descriptions>
-        
-        <!-- 影像资料 -->
-        <el-divider v-if="record.images && record.images.length > 0" content-position="left">影像资料</el-divider>
-        <div v-if="record.images && record.images.length > 0" class="image-gallery">
-          <el-image
-            v-for="(img, index) in record.images"
-            :key="index"
-            :src="img"
-            :preview-src-list="record.images"
-            :initial-index="index"
-            fit="cover"
-            style="width: 150px; height: 150px; margin: 5px;"
-          />
+
+    <Card v-if="detailLoading">
+      <CardContent class="p-12 text-center text-gray-500">
+        加载中...
+      </CardContent>
+    </Card>
+
+    <Card v-else-if="!record">
+      <CardContent class="p-12 text-center text-gray-500">
+        暂无病历数据
+      </CardContent>
+    </Card>
+
+    <Card v-else>
+      <CardContent class="p-6">
+        <div class="space-y-6">
+          <div class="border-b pb-3">
+            <h3 class="text-lg font-semibold text-gray-800">基本信息</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">病历编号</span>
+              <span class="text-sm text-gray-900">{{ record.id }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">创建时间</span>
+              <span class="text-sm text-gray-900">{{ record.createTime }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物名称</span>
+              <span class="text-sm text-gray-900">{{ record.petName }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物类型</span>
+              <span class="text-sm text-gray-900">{{ record.petType }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物品种</span>
+              <span class="text-sm text-gray-900">{{ record.petBreed || '-' }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物年龄</span>
+              <span class="text-sm text-gray-900">{{ record.petAge || '-' }}岁</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物性别</span>
+              <span class="text-sm text-gray-900">{{ record.petGender || '-' }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物体重</span>
+              <span class="text-sm text-gray-900">{{ record.weight || '-' }}kg</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">主人姓名</span>
+              <span class="text-sm text-gray-900">{{ record.ownerName }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">联系电话</span>
+              <span class="text-sm text-gray-900">{{ record.ownerPhone || '-' }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">状态</span>
+              <Badge :variant="getStatus(record.status).variant">
+                {{ getStatus(record.status).text }}
+              </Badge>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">更新时间</span>
+              <span class="text-sm text-gray-900">{{ record.updateTime || '-' }}</span>
+            </div>
+          </div>
+
+          <div class="border-b pb-3 mt-6">
+            <h3 class="text-lg font-semibold text-gray-800">病情信息</h3>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <span class="text-sm font-medium text-gray-600">主诉:</span>
+              <span class="text-sm text-gray-900 ml-2">{{ record.chiefComplaint || '-' }}</span>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-gray-600">现病史:</span>
+              <span class="text-sm text-gray-900 ml-2">{{ record.presentIllnessHistory || '-' }}</span>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-gray-600">既往病史:</span>
+              <span class="text-sm text-gray-900 ml-2">{{ record.pastMedicalHistory || '-' }}</span>
+            </div>
+          </div>
+
+          <div class="border-b pb-3 mt-6">
+            <h3 class="text-lg font-semibold text-gray-800">体格检查</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">体温</span>
+              <span class="text-sm text-gray-900">{{ record.temperature || '-' }}℃</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">心率</span>
+              <span class="text-sm text-gray-900">{{ record.heartRate || '-' }}次/分</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">呼吸</span>
+              <span class="text-sm text-gray-900">{{ record.respiratoryRate || '-' }}次/分</span>
+            </div>
+          </div>
+          <div class="py-2">
+            <span class="text-sm font-medium text-gray-600">检查描述:</span>
+            <p class="text-sm text-gray-900 mt-1">{{ record.physicalExamination || '-' }}</p>
+          </div>
+
+          <div class="border-b pb-3 mt-6">
+            <h3 class="text-lg font-semibold text-gray-800">诊断信息</h3>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <span class="text-sm font-medium text-gray-600">初步诊断:</span>
+              <p class="text-sm text-gray-900 mt-1">{{ record.initialDiagnosis || '-' }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-gray-600">确诊诊断:</span>
+              <p class="text-sm text-gray-900 mt-1">{{ record.finalDiagnosis || '-' }}</p>
+            </div>
+          </div>
+
+          <div class="border-b pb-3 mt-6">
+            <h3 class="text-lg font-semibold text-gray-800">治疗方案</h3>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <span class="text-sm font-medium text-gray-600">治疗方案:</span>
+              <p class="text-sm text-gray-900 mt-1">{{ record.treatmentPlan || '-' }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-gray-600">医嘱建议:</span>
+              <p class="text-sm text-gray-900 mt-1">{{ record.advice || '-' }}</p>
+            </div>
+          </div>
+
+          <div v-if="record.images && record.images.length > 0">
+            <div class="border-b pb-3 mt-6">
+              <h3 class="text-lg font-semibold text-gray-800">影像资料</h3>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-3">
+              <img
+                v-for="(img, index) in record.images"
+                :key="index"
+                :src="img"
+                class="w-36 h-36 object-cover rounded-lg border"
+              />
+            </div>
+          </div>
         </div>
-      </template>
-      
-      <el-empty v-else description="暂无病历数据" />
-    </el-card>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.medical-record-detail {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.image-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 10px 0;
-}
-
-:deep(.el-descriptions__label) {
-  font-weight: 600;
-  width: 120px;
-}
-
-:deep(.el-divider) {
-  margin: 20px 0;
-  background: #e5e7eb;
-}
-
-:deep(.el-divider__text) {
-  font-weight: 600;
-  color: #303133;
-}
-</style>

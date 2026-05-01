@@ -6,6 +6,18 @@ import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { getProductAnalysis } from '@/api/bi/analysis'
 import type { ProductAnalysis } from '@/api/bi/analysis'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
 
 const loading = ref(false)
 const chartLoading = ref(false)
@@ -33,8 +45,8 @@ const timeOptions = [
 const searchForm = reactive({
   productName: '',
   categoryId: '',
-  minPrice: null,
-  maxPrice: null,
+  minPrice: null as number | null,
+  maxPrice: null as number | null,
   stockStatus: ''
 })
 
@@ -410,17 +422,17 @@ const loadProductAnalysis = async () => {
       chartLoading.value = false
     }, 100)
     
-    ElMessage.success('商品销售数据加载成功')
+    toast.success('商品销售数据加载成功')
   } catch (error) {
     console.error('加载商品销售数据失败:', error)
-    ElMessage.error('加载商品销售数据失败')
+    toast.error('加载商品销售数据失败')
   } finally {
     loading.value = false
   }
 }
 
 const handleSearch = () => {
-  ElMessage.info('搜索功能开发中...')
+  toast.info('搜索功能开发中...')
   loadProductAnalysis()
 }
 
@@ -434,9 +446,9 @@ const handleReset = () => {
 }
 
 const handleExport = () => {
-  ElMessage.success('正在导出数据，请稍候...')
+  toast.success('正在导出数据，请稍候...')
   setTimeout(() => {
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   }, 1500)
 }
 
@@ -470,221 +482,248 @@ onUnmounted(() => {
     <div class="page-header">
       <h2 class="page-title">商品销售分析</h2>
       <div class="header-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="loadProductAnalysis"
-          style="width: 240px; margin-right: 12px;"
-        />
-        <el-select v-model="timeDimension" @change="handleTimeDimensionChange" style="width: 120px; margin-right: 12px;">
-          <el-option
-            v-for="item in timeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
-        <el-button type="primary" :icon="Refresh" @click="loadProductAnalysis" :loading="loading">
+        <div class="flex items-center gap-2">
+          <Input v-model="dateRange[0]" type="date" class="w-[140px]" />
+          <span class="text-muted-foreground text-sm">至</span>
+          <Input v-model="dateRange[1]" type="date" class="w-[140px]" />
+        </div>
+        <Select v-model="timeDimension">
+          <SelectTrigger class="w-[100px]">
+            <SelectValue placeholder="时间维度" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="item in timeOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="loadProductAnalysis" :disabled="loading">
+          <Refresh class="h-4 w-4 mr-2" />
           刷新
-        </el-button>
-        <el-button type="success" :icon="Download" @click="handleExport">
+        </Button>
+        <Button variant="outline" @click="handleExport">
+          <Download class="h-4 w-4 mr-2" />
           导出
-        </el-button>
+        </Button>
       </div>
     </div>
     
-    <el-card shadow="hover" class="filter-card" style="margin-bottom: 24px;">
-      <el-form :inline="true" :model="searchForm" class="filter-form">
-        <el-form-item label="商品名称">
-          <el-input
-            v-model="searchForm.productName"
-            placeholder="请输入商品名称"
-            clearable
-            style="width: 200px;"
-          />
-        </el-form-item>
-        <el-form-item label="分类">
-          <el-select v-model="searchForm.categoryId" placeholder="请选择分类" clearable style="width: 120px;">
-            <el-option
-              v-for="item in categoryOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="价格区间">
-          <el-input-number v-model="searchForm.minPrice" placeholder="最低价" :min="0" controls-position="right" style="width: 100px;" />
-          <span style="margin: 0 8px;">-</span>
-          <el-input-number v-model="searchForm.maxPrice" placeholder="最高价" :min="0" controls-position="right" style="width: 100px;" />
-        </el-form-item>
-        <el-form-item label="库存状态">
-          <el-select v-model="searchForm.stockStatus" placeholder="请选择" clearable style="width: 100px;">
-            <el-option
-              v-for="item in stockStatusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-    
-    <el-row :gutter="20" class="statistics-row">
-      <el-col :span="4" v-for="(stat, index) in statisticsCards" :key="index">
-        <el-card shadow="hover" class="statistic-card">
-          <div class="statistic-content">
-            <div class="statistic-label">{{ stat.title }}</div>
-            <div class="statistic-value">
-              {{ typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value }}
-              <span class="statistic-unit">{{ stat.unit }}</span>
-            </div>
-            <div class="statistic-growth" :class="{ 'positive': stat.growth > 0, 'negative': stat.growth < 0 }">
-              <span>{{ stat.growth > 0 ? '↑' : '↓' }} {{ Math.abs(stat.growth) }}%</span>
+    <Card class="filter-card">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>商品名称</Label>
+            <Input v-model="searchForm.productName" placeholder="请输入商品名称" class="w-[200px]" />
+          </div>
+          <div class="space-y-2">
+            <Label>分类</Label>
+            <Select v-model="searchForm.categoryId">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择分类" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in categoryOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>价格区间</Label>
+            <div class="flex items-center gap-2">
+              <Input v-model.number="searchForm.minPrice" type="number" placeholder="最低价" class="w-[100px]" />
+              <span>-</span>
+              <Input v-model.number="searchForm.maxPrice" type="number" placeholder="最高价" class="w-[100px]" />
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="space-y-2">
+            <Label>库存状态</Label>
+            <Select v-model="searchForm.stockStatus">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in stockStatusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
     
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="16">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>销售趋势分析</span>
-              <el-tag type="info">{{ timeDimension === 'day' ? '按天' : timeDimension === 'week' ? '按周' : '按月' }}</el-tag>
+    <div class="statistics-row">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <Card v-for="(stat, index) in statisticsCards" :key="index" class="statistic-card hover:shadow-lg transition-shadow">
+          <CardContent class="pt-6">
+            <div class="statistic-content text-center">
+              <div class="statistic-label">{{ stat.title }}</div>
+              <div class="statistic-value">
+                {{ typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value }}
+                <span class="statistic-unit">{{ stat.unit }}</span>
+              </div>
+              <div class="statistic-growth" :class="{ 'positive': stat.growth > 0, 'negative': stat.growth < 0 }">
+                <span>{{ stat.growth > 0 ? '↑' : '↓' }} {{ Math.abs(stat.growth) }}%</span>
+              </div>
             </div>
-          </template>
-          <div id="sales-trend" class="chart-container" style="height: 400px;"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>商品 ABC 分类</span>
-              <el-tag type="warning">帕累托分析</el-tag>
-            </div>
-          </template>
-          <div id="abc-classification" class="chart-container" style="height: 400px;"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
     
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>库存周转率热力图</span>
-              <el-tag type="info">品类×月份</el-tag>
-            </div>
-          </template>
+    <div class="chart-row">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <div class="flex items-center justify-between">
+                <CardTitle>销售趋势分析</CardTitle>
+                <Badge variant="secondary">{{ timeDimension === 'day' ? '按天' : timeDimension === 'week' ? '按周' : '按月' }}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div id="sales-trend" class="chart-container" style="height: 400px;"></div>
+            </CardContent>
+          </Card>
+        </div>
+        <div>
+          <Card>
+            <CardHeader>
+              <div class="flex items-center justify-between">
+                <CardTitle>商品 ABC 分类</CardTitle>
+                <Badge variant="warning">帕累托分析</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div id="abc-classification" class="chart-container" style="height: 400px;"></div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chart-row">
+      <Card>
+        <CardHeader>
+          <div class="flex items-center justify-between">
+            <CardTitle>库存周转率热力图</CardTitle>
+            <Badge variant="secondary">品类×月份</Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
           <div id="inventory-heatmap" class="chart-container" style="height: 350px;"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
     
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="16">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>利润分析</span>
-              <el-tag type="success">品类对比</el-tag>
-            </div>
-          </template>
-          <div id="profit-chart" class="chart-container" style="height: 350px;"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>热销商品 TOP5</span>
-              <el-tag type="danger">销量排行</el-tag>
-            </div>
-          </template>
-          <el-table :data="hotSellingProducts" style="width: 100%" :show-header="true" height="350">
-            <el-table-column type="index" label="排名" width="60" align="center">
-              <template #default="{ $index }">
-                <el-tag
-                  :type="$index === 0 ? 'warning' : $index === 1 ? '' : $index === 2 ? '' : 'info'"
-                  size="small"
-                  effect="dark"
-                >
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="商品名称" show-overflow-tooltip />
-            <el-table-column prop="sales" label="销量" align="right" />
-            <el-table-column prop="revenue" label="销售额 (元)" align="right">
-              <template #default="{ row }">
-                {{ row.revenue.toLocaleString() }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="growth" label="增长率" align="right">
-              <template #default="{ row }">
-                <span :class="{ 'text-success': row.growth > 0, 'text-danger': row.growth < 0 }">
-                  {{ row.growth > 0 ? '+' : '' }}{{ row.growth }}%
-                </span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="chart-row">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <div class="flex items-center justify-between">
+                <CardTitle>利润分析</CardTitle>
+                <Badge variant="default">品类对比</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div id="profit-chart" class="chart-container" style="height: 350px;"></div>
+            </CardContent>
+          </Card>
+        </div>
+        <div>
+          <Card>
+            <CardHeader>
+              <div class="flex items-center justify-between">
+                <CardTitle>热销商品 TOP5</CardTitle>
+                <Badge variant="destructive">销量排行</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div class="border rounded-lg overflow-hidden">
+                <table class="w-full">
+                  <thead class="bg-muted/50">
+                    <tr>
+                      <th class="px-3 py-2 text-center text-sm font-medium text-muted-foreground w-[50px]">排名</th>
+                      <th class="px-3 py-2 text-left text-sm font-medium text-muted-foreground">商品名称</th>
+                      <th class="px-3 py-2 text-right text-sm font-medium text-muted-foreground">销量</th>
+                      <th class="px-3 py-2 text-right text-sm font-medium text-muted-foreground">销售额</th>
+                      <th class="px-3 py-2 text-right text-sm font-medium text-muted-foreground">增长率</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    <tr v-for="(row, idx) in hotSellingProducts" :key="idx" class="hover:bg-muted/50">
+                      <td class="px-3 py-2 text-center">
+                        <Badge :variant="idx === 0 ? 'default' : 'secondary'">
+                          {{ idx + 1 }}
+                        </Badge>
+                      </td>
+                      <td class="px-3 py-2 text-sm truncate max-w-[150px]">{{ row.name }}</td>
+                      <td class="px-3 py-2 text-right text-sm">{{ row.sales }}</td>
+                      <td class="px-3 py-2 text-right text-sm">{{ row.revenue.toLocaleString() }}</td>
+                      <td class="px-3 py-2 text-right text-sm" :class="row.growth > 0 ? 'text-green-600' : 'text-red-600'">
+                        {{ row.growth > 0 ? '+' : '' }}{{ row.growth }}%
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
     
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>滞销商品 TOP5</span>
-              <el-tag type="warning">库存预警</el-tag>
-            </div>
-          </template>
-          <el-table :data="slowSellingProducts" style="width: 100%">
-            <el-table-column type="index" label="排名" width="60" align="center">
-              <template #default="{ $index }">
-                <el-tag type="info" size="small" effect="dark">
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="商品名称" show-overflow-tooltip />
-            <el-table-column prop="sales" label="销量" align="right" />
-            <el-table-column prop="revenue" label="销售额 (元)" align="right">
-              <template #default="{ row }">
-                {{ row.revenue.toLocaleString() }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="stock" label="当前库存" align="right">
-              <template #default="{ row }">
-                <el-tag :type="row.stock > 500 ? 'danger' : row.stock > 200 ? 'warning' : 'info'" size="small">
-                  {{ row.stock }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="days" label="滞销天数" align="right">
-              <template #default="{ row }">
-                <span class="text-danger">{{ row.days }}天</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="chart-row">
+      <Card>
+        <CardHeader>
+          <div class="flex items-center justify-between">
+            <CardTitle>滞销商品 TOP5</CardTitle>
+            <Badge variant="warning">库存预警</Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="border rounded-lg overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-muted/50">
+                <tr>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-muted-foreground w-[60px]">排名</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-muted-foreground">商品名称</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-muted-foreground">销量</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-muted-foreground">销售额 (元)</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-muted-foreground">当前库存</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-muted-foreground">滞销天数</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr v-for="(row, idx) in slowSellingProducts" :key="idx" class="hover:bg-muted/50">
+                  <td class="px-4 py-3 text-center">
+                    <Badge variant="secondary">{{ idx + 1 }}</Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm truncate max-w-[200px]">{{ row.name }}</td>
+                  <td class="px-4 py-3 text-right text-sm">{{ row.sales }}</td>
+                  <td class="px-4 py-3 text-right text-sm">{{ row.revenue.toLocaleString() }}</td>
+                  <td class="px-4 py-3 text-right text-sm">
+                    <Badge :variant="row.stock > 500 ? 'destructive' : row.stock > 200 ? 'warning' : 'secondary'">
+                      {{ row.stock }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-right text-sm text-red-600">{{ row.days }}天</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
@@ -710,15 +749,11 @@ onUnmounted(() => {
 .header-actions {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
 .filter-card {
   margin-bottom: 24px;
-}
-
-.filter-form {
-  display: flex;
-  flex-wrap: wrap;
 }
 
 .statistics-row {
@@ -777,13 +812,5 @@ onUnmounted(() => {
 
 .chart-container {
   width: 100%;
-}
-
-.text-success {
-  color: #67c23a;
-}
-
-.text-danger {
-  color: #f56c6c;
 }
 </style>

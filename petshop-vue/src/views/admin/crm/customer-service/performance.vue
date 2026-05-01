@@ -56,7 +56,7 @@ const fetchAgentPerformances = async () => {
     initAgentBarChart()
     initSatisfactionRadarChart()
   } catch (error) {
-    ElMessage.error('获取客服绩效数据失败')
+    toast.error('获取客服绩效数据失败')
     console.error('Error fetching agent performances:', error)
   }
 }
@@ -368,9 +368,9 @@ const handleExport = async () => {
     link.download = `客服绩效报表_${new Date().toISOString().split('T')[0]}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
     console.error('Error exporting performance:', error)
   } finally {
     exportLoading.value = false

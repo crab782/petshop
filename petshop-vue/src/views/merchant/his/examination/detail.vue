@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+
+const router = useRouter()
+
 const examination = ref({
   id: 1,
   petName: '小白',
@@ -8,40 +18,70 @@ const examination = ref({
   status: 'completed',
   createTime: '2024-01-15 10:30'
 })
+
+const statusMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  pending: { text: '待检查', variant: 'outline' },
+  in_progress: { text: '检查中', variant: 'secondary' },
+  completed: { text: '已完成', variant: 'default' },
+  cancelled: { text: '已取消', variant: 'destructive' }
+}
+
+const getStatus = (status: string) => {
+  return statusMap[status] || { text: status, variant: 'outline' as const }
+}
 </script>
 
 <template>
-  <div class="examination-detail">
-    <h2 class="text-2xl font-bold text-gray-800 mb-6">检查检验详情</h2>
-    
-    <el-card>
-      <el-descriptions title="基本信息" :column="2" border>
-        <el-descriptions-item label="宠物名称">{{ examination.petName }}</el-descriptions-item>
-        <el-descriptions-item label="检查类型">{{ examination.examinationType }}</el-descriptions-item>
-        <el-descriptions-item label="检查项目">{{ examination.examinationItem }}</el-descriptions-item>
-        <el-descriptions-item label="状态">{{ examination.status }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ examination.createTime }}</el-descriptions-item>
-      </el-descriptions>
-      
-      <el-divider>检查结果</el-divider>
-      
-      <el-descriptions :column="1" border>
-        <el-descriptions-item label="检查结果">{{ examination.result }}</el-descriptions-item>
-      </el-descriptions>
-      
-      <div class="mt-6">
-        <el-button @click="$router.back()">返回</el-button>
-      </div>
-    </el-card>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">检查检验详情</h2>
+      <Button variant="outline" @click="router.back()">
+        <ArrowLeft class="h-4 w-4 mr-2" />
+        返回
+      </Button>
+    </div>
+
+    <Card>
+      <CardContent class="p-6">
+        <div class="space-y-6">
+          <div class="border-b pb-3">
+            <h3 class="text-lg font-semibold text-gray-800">基本信息</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">宠物名称</span>
+              <span class="text-sm text-gray-900">{{ examination.petName }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">检查类型</span>
+              <span class="text-sm text-gray-900">{{ examination.examinationType }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">检查项目</span>
+              <span class="text-sm text-gray-900">{{ examination.examinationItem }}</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">状态</span>
+              <Badge :variant="getStatus(examination.status).variant">
+                {{ getStatus(examination.status).text }}
+              </Badge>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-100">
+              <span class="text-sm font-medium text-gray-600">创建时间</span>
+              <span class="text-sm text-gray-900">{{ examination.createTime }}</span>
+            </div>
+          </div>
+
+          <div class="border-b pb-3 mt-6">
+            <h3 class="text-lg font-semibold text-gray-800">检查结果</h3>
+          </div>
+
+          <div>
+            <p class="text-sm text-gray-900">{{ examination.result }}</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.examination-detail {
-  padding: 20px;
-}
-
-.mt-6 {
-  margin-top: 1.5rem;
-}
-</style>

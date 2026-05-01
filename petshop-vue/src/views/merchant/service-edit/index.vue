@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, reactive } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import { useAsync, useForm } from '@/composables'
-import { addService, updateService, getServiceById } from '@/api/merchant'
-import type { MerchantService } from '@/api/merchant'
-import { Image } from 'lucide-vue-next'
+import { addService, updateService, getServiceById, type MerchantService } from '@/api/merchant'
+import { Image as ImageIcon } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Label from '@/components/ui/label/Label.vue'
 
 const route = useRoute()
 const router = useRouter()
 
-// 服务类型选项
 const serviceTypes = [
   { value: 'grooming', label: '美容洗护' },
   { value: 'medical', label: '医疗服务' },
@@ -28,8 +33,6 @@ const serviceId = computed(() => {
 const isEdit = computed(() => !!serviceId.value)
 const pageTitle = computed(() => isEdit.value ? '编辑服务' : '添加服务')
 
-const formRef = ref<FormInstance>()
-
 const initialFormData = {
   name: '',
   description: '',
@@ -44,33 +47,42 @@ const initialFormData = {
   equipment: ''
 }
 
-const rules = reactive<FormRules>({
-  name: [
-    { required: true, message: '请输入服务名称', trigger: 'blur' },
-    { max: 100, message: '服务名称最多 100 个字符', trigger: 'blur' }
-  ],
-  price: [
-    { required: true, message: '请输入价格', trigger: 'blur' },
-    { type: 'number', min: 0, message: '价格最小为 0', trigger: 'blur' }
-  ],
-  duration: [
-    { required: true, message: '请输入时长', trigger: 'blur' },
-    { type: 'number', min: 1, message: '时长最少 1 分钟', trigger: 'blur' }
-  ],
-  serviceType: [
-    { required: true, message: '请选择服务类型', trigger: 'change' }
-  ]
-})
+const formErrors = ref<Record<string, string>>({})
 
-const { formData, isSubmitting, reset: resetForm } = useForm(initialFormData)
+const validate = () => {
+  const errors: Record<string, string> = {}
+  if (!formData.name || !formData.name.trim()) {
+    errors.name = '请输入服务名称'
+  } else if (formData.name.length > 100) {
+    errors.name = '服务名称最多 100 个字符'
+  }
+  if (formData.price < 0) {
+    errors.price = '价格最小为 0'
+  }
+  if (!formData.duration || formData.duration < 1) {
+    errors.duration = '时长最少 1 分钟'
+  }
+  if (!formData.serviceType) {
+    errors.serviceType = '请选择服务类型'
+  }
+  formErrors.value = errors
+  return Object.keys(errors).length === 0
+}
+
+const { formData, reset: resetForm } = useForm(initialFormData)
 
 const {
   loading: fetchLoading,
   error: fetchError,
   execute: executeFetch
-} = useAsync<MerchantService>(async () => {
+} = useAsync<MerchantService | null>(async () => {
   if (!serviceId.value) return null
-  return await getServiceById(serviceId.value)
+  try {
+    return await getServiceById(serviceId.value)
+  } catch {
+    toast.error('获取服务信息失败')
+    return null
+  }
 })
 
 const {
@@ -86,30 +98,22 @@ const {
 
 const loading = computed(() => fetchLoading.value || submitLoading.value)
 
-// 字段可见性逻辑
 const isBoardingService = computed(() => formData.serviceType === 'boarding')
 const isTransportationService = computed(() => formData.serviceType === 'transportation')
 const isTrainingService = computed(() => formData.serviceType === 'training')
 const isFuneralService = computed(() => formData.serviceType === 'funeral')
 
-// 显示容量字段（寄养服务）
 const showCapacityFields = computed(() => isBoardingService.value)
-
-// 显示距离字段（出行服务）
 const showDistanceField = computed(() => isTransportationService.value)
-
-// 显示要求字段（寄养、出行、训练、殡葬服务）
-const showRequirementsField = computed(() => 
-  isBoardingService.value || 
-  isTransportationService.value || 
-  isTrainingService.value || 
+const showRequirementsField = computed(() =>
+  isBoardingService.value ||
+  isTransportationService.value ||
+  isTrainingService.value ||
   isFuneralService.value
 )
-
-// 显示设备字段（出行、训练、殡葬服务）
-const showEquipmentField = computed(() => 
-  isTransportationService.value || 
-  isTrainingService.value || 
+const showEquipmentField = computed(() =>
+  isTransportationService.value ||
+  isTrainingService.value ||
   isFuneralService.value
 )
 
@@ -132,18 +136,13 @@ const fetchServiceData = async () => {
       equipment: result.equipment || ''
     })
   } else if (fetchError.value) {
-    ElMessage.error('获取服务信息失败')
     router.push('/merchant/services')
   }
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
+  if (!validate()) {
+    toast.error('请检查表单填写是否正确')
     return
   }
 
@@ -164,10 +163,10 @@ const handleSubmit = async () => {
   const result = await executeSubmit(data)
 
   if (result) {
-    ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
+    toast.success(isEdit.value ? '更新成功' : '添加成功')
     router.push('/merchant/services')
   } else if (submitError.value) {
-    ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
   }
 }
 
@@ -192,279 +191,222 @@ onMounted(() => {
 
 <template>
   <div class="service-edit">
-    <div class="bg-white rounded-lg shadow-md p-6">
-      <h1 class="text-2xl font-bold text-dark mb-6">{{ pageTitle }}</h1>
+    <h1 class="page-title">{{ pageTitle }}</h1>
 
-      <div v-if="fetchLoading" class="loading-container">
-        <el-skeleton :rows="6" animated />
-      </div>
+    <Card>
+      <CardContent>
+        <div v-if="fetchLoading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <el-form
-        v-else
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-        class="service-form"
-      >
-        <el-form-item label="服务名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入服务名称"
-            maxlength="100"
-            show-word-limit
-            :disabled="loading"
-          />
-        </el-form-item>
-
-        <el-form-item label="服务类型" prop="serviceType">
-          <el-select
-            v-model="formData.serviceType"
-            placeholder="请选择服务类型"
-            style="width: 100%"
-            :disabled="loading"
-          >
-            <el-option
-              v-for="type in serviceTypes"
-              :key="type.value"
-              :label="type.label"
-              :value="type.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="服务描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入服务描述（选填）"
-            :disabled="loading"
-          />
-        </el-form-item>
-
-        <el-form-item label="价格" prop="price">
-          <el-input-number
-            v-model="formData.price"
-            :precision="2"
-            :min="0"
-            :step="0.01"
-            placeholder="请输入价格"
-            class="price-input"
-            :disabled="loading"
-          />
-          <span class="input-suffix">元</span>
-        </el-form-item>
-
-        <el-form-item label="时长" prop="duration">
-          <el-input-number
-            v-model="formData.duration"
-            :min="1"
-            :step="1"
-            placeholder="请输入时长"
-            class="duration-input"
-            :disabled="loading"
-          />
-          <span class="input-suffix">分钟</span>
-        </el-form-item>
-
-        <!-- 容量字段（仅寄养服务显示） -->
-        <template v-if="showCapacityFields">
-          <el-form-item label="最大容量" prop="maxCapacity">
-            <el-input-number
-              v-model="formData.maxCapacity"
-              :min="0"
-              :step="1"
-              placeholder="请输入最大容量"
-              class="capacity-input"
+        <form v-else @submit.prevent="handleSubmit" class="service-form space-y-6 max-w-[600px]">
+          <div class="space-y-2">
+            <Label for="name">服务名称 <span class="text-red-500">*</span></Label>
+            <Input
+              id="name"
+              v-model="formData.name"
+              placeholder="请输入服务名称"
+              maxlength="100"
               :disabled="loading"
+              :class="{ 'border-red-500': formErrors.name }"
             />
-            <span class="input-suffix">个</span>
-          </el-form-item>
-
-          <el-form-item label="可用容量" prop="availableCapacity">
-            <el-input-number
-              v-model="formData.availableCapacity"
-              :min="0"
-              :step="1"
-              placeholder="请输入可用容量"
-              class="capacity-input"
-              :disabled="loading"
-              :max="formData.maxCapacity"
-            />
-            <span class="input-suffix">个</span>
-          </el-form-item>
-        </template>
-
-        <!-- 距离字段（仅出行服务显示） -->
-        <template v-if="showDistanceField">
-          <el-form-item label="服务距离" prop="distance">
-            <el-input-number
-              v-model="formData.distance"
-              :min="0"
-              :precision="1"
-              :step="0.1"
-              placeholder="请输入服务距离"
-              class="distance-input"
-              :disabled="loading"
-            />
-            <span class="input-suffix">公里</span>
-          </el-form-item>
-        </template>
-
-        <!-- 要求字段（寄养、出行、训练、殡葬服务显示） -->
-        <template v-if="showRequirementsField">
-          <el-form-item label="服务要求" prop="requirements">
-            <el-input
-              v-model="formData.requirements"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入服务要求（选填）"
-              :disabled="loading"
-            />
-          </el-form-item>
-        </template>
-
-        <!-- 设备字段（出行、训练、殡葬服务显示） -->
-        <template v-if="showEquipmentField">
-          <el-form-item label="服务设备" prop="equipment">
-            <el-input
-              v-model="formData.equipment"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入服务设备（选填）"
-              :disabled="loading"
-            />
-          </el-form-item>
-        </template>
-
-        <el-form-item label="服务图片" prop="image">
-          <el-input
-            v-model="formData.image"
-            placeholder="请输入图片 URL"
-            :disabled="loading"
-          />
-          <div v-if="formData.image" class="image-preview">
-            <el-image
-              :src="formData.image"
-              fit="cover"
-              class="preview-image"
-              :preview-src-list="[formData.image]"
-            >
-              <template #error>
-                <div class="image-error">
-                  <el-icon><Picture /></el-icon>
-                  <span>图片加载失败</span>
-                </div>
-              </template>
-            </el-image>
+            <p v-if="formErrors.name" class="text-sm text-red-500">{{ formErrors.name }}</p>
           </div>
-        </el-form-item>
 
-        <el-form-item class="form-actions">
-          <el-button @click="handleCancel" :disabled="loading">
-            取消
-          </el-button>
-          <el-button
-            type="primary"
-            :loading="submitLoading"
-            :disabled="loading"
-            @click="handleSubmit"
-          >
-            {{ isEdit ? '更新' : '保存' }}
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
+          <div class="space-y-2">
+            <Label for="serviceType">服务类型 <span class="text-red-500">*</span></Label>
+            <select
+              id="serviceType"
+              v-model="formData.serviceType"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="loading"
+              :class="{ 'border-red-500': formErrors.serviceType }"
+            >
+              <option v-for="type in serviceTypes" :key="type.value" :value="type.value">
+                {{ type.label }}
+              </option>
+            </select>
+            <p v-if="formErrors.serviceType" class="text-sm text-red-500">{{ formErrors.serviceType }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="description">服务描述</Label>
+            <textarea
+              id="description"
+              v-model="formData.description"
+              placeholder="请输入服务描述（选填）"
+              rows="4"
+              class="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="loading"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label for="price">价格 <span class="text-red-500">*</span></Label>
+            <div class="flex items-center gap-2">
+              <Input
+                id="price"
+                v-model.number="formData.price"
+                type="number"
+                :min="0"
+                :step="0.01"
+                placeholder="请输入价格"
+                class="w-[200px]"
+                :disabled="loading"
+                :class="{ 'border-red-500': formErrors.price }"
+              />
+              <span class="text-sm text-gray-500">元</span>
+            </div>
+            <p v-if="formErrors.price" class="text-sm text-red-500">{{ formErrors.price }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label for="duration">时长 <span class="text-red-500">*</span></Label>
+            <div class="flex items-center gap-2">
+              <Input
+                id="duration"
+                v-model.number="formData.duration"
+                type="number"
+                :min="1"
+                :step="1"
+                placeholder="请输入时长"
+                class="w-[200px]"
+                :disabled="loading"
+                :class="{ 'border-red-500': formErrors.duration }"
+              />
+              <span class="text-sm text-gray-500">分钟</span>
+            </div>
+            <p v-if="formErrors.duration" class="text-sm text-red-500">{{ formErrors.duration }}</p>
+          </div>
+
+          <template v-if="showCapacityFields">
+            <div class="space-y-2">
+              <Label for="maxCapacity">最大容量</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  id="maxCapacity"
+                  v-model.number="formData.maxCapacity"
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  placeholder="请输入最大容量"
+                  class="w-[200px]"
+                  :disabled="loading"
+                />
+                <span class="text-sm text-gray-500">个</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <Label for="availableCapacity">可用容量</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  id="availableCapacity"
+                  v-model.number="formData.availableCapacity"
+                  type="number"
+                  :min="0"
+                  :step="1"
+                  :max="formData.maxCapacity"
+                  placeholder="请输入可用容量"
+                  class="w-[200px]"
+                  :disabled="loading"
+                />
+                <span class="text-sm text-gray-500">个</span>
+              </div>
+            </div>
+          </template>
+
+          <template v-if="showDistanceField">
+            <div class="space-y-2">
+              <Label for="distance">服务距离</Label>
+              <div class="flex items-center gap-2">
+                <Input
+                  id="distance"
+                  v-model.number="formData.distance"
+                  type="number"
+                  :min="0"
+                  :precision="1"
+                  :step="0.1"
+                  placeholder="请输入服务距离"
+                  class="w-[200px]"
+                  :disabled="loading"
+                />
+                <span class="text-sm text-gray-500">公里</span>
+              </div>
+            </div>
+          </template>
+
+          <template v-if="showRequirementsField">
+            <div class="space-y-2">
+              <Label for="requirements">服务要求</Label>
+              <textarea
+                id="requirements"
+                v-model="formData.requirements"
+                placeholder="请输入服务要求（选填）"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="loading"
+              />
+            </div>
+          </template>
+
+          <template v-if="showEquipmentField">
+            <div class="space-y-2">
+              <Label for="equipment">服务设备</Label>
+              <textarea
+                id="equipment"
+                v-model="formData.equipment"
+                placeholder="请输入服务设备（选填）"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="loading"
+              />
+            </div>
+          </template>
+
+          <div class="space-y-2">
+            <Label for="image">服务图片</Label>
+            <Input
+              id="image"
+              v-model="formData.image"
+              placeholder="请输入图片 URL"
+              :disabled="loading"
+            />
+            <div v-if="formData.image" class="mt-3">
+              <div class="w-[200px] h-[150px] rounded-lg border overflow-hidden bg-gray-100 flex items-center justify-center">
+                <img :src="formData.image" class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <Button type="button" variant="outline" :disabled="loading" @click="handleCancel">
+              取消
+            </Button>
+            <Button type="submit" variant="default" :loading="submitLoading" :disabled="loading">
+              {{ isEdit ? '更新' : '保存' }}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
 .service-edit {
-  font-family: Arial, sans-serif;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin: 0 0 24px 0;
 }
 
 .service-form {
-  max-width: 600px;
-}
-
-.input-suffix {
-  margin-left: 8px;
-  color: #909399;
-}
-
-.price-input,
-.duration-input,
-.capacity-input,
-.distance-input {
-  width: 200px;
-}
-
-.image-preview {
-  margin-top: 12px;
-}
-
-.preview-image {
-  width: 200px;
-  height: 150px;
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.image-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background: #f5f7fa;
-  color: #909399;
-  font-size: 12px;
-}
-
-.image-error .el-icon {
-  font-size: 24px;
-  margin-bottom: 4px;
-}
-
-.form-actions {
-  margin-top: 32px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.loading-container {
   padding: 20px 0;
-}
-
-.text-2xl {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.text-dark {
-  color: #333333;
-}
-
-.mb-6 {
-  margin-bottom: 1.5rem;
-}
-
-.bg-white {
-  background-color: #ffffff;
-}
-
-.rounded-lg {
-  border-radius: 0.5rem;
-}
-
-.shadow-md {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
-.p-6 {
-  padding: 1.5rem;
 }
 </style>

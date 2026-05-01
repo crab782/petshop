@@ -1,4 +1,20 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+
+const router = useRouter()
+
 const formData = ref({
   name: '',
   type: '',
@@ -14,44 +30,63 @@ const handleSubmit = () => {
 </script>
 
 <template>
-  <div class="medicine-edit">
-    <h2 class="text-2xl font-bold text-gray-800 mb-6">药品编辑</h2>
-    
-    <el-card>
-      <el-form :model="formData" label-width="120px">
-        <el-form-item label="药品名称">
-          <el-input v-model="formData.name" />
-        </el-form-item>
-        <el-form-item label="药品类型">
-          <el-select v-model="formData.type" placeholder="请选择药品类型">
-            <el-option label="抗生素" value="antibiotic" />
-            <el-option label="止痛药" value="painkiller" />
-            <el-option label="消炎药" value="antiinflammatory" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="规格">
-          <el-input v-model="formData.specification" />
-        </el-form-item>
-        <el-form-item label="价格">
-          <el-input-number v-model="formData.price" :precision="2" :min="0" />
-        </el-form-item>
-        <el-form-item label="库存">
-          <el-input-number v-model="formData.stock" :min="0" />
-        </el-form-item>
-        <el-form-item label="生产厂家">
-          <el-input v-model="formData.manufacturer" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSubmit">保存</el-button>
-          <el-button @click="$router.back()">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">药品编辑</h2>
+      <Button variant="outline" @click="router.back()">
+        <ArrowLeft class="h-4 w-4 mr-2" />
+        返回
+      </Button>
+    </div>
+
+    <Card>
+      <CardContent class="p-6">
+        <div class="space-y-4 max-w-2xl">
+          <div class="space-y-2">
+            <Label>药品名称</Label>
+            <Input v-model="formData.name" placeholder="请输入药品名称" />
+          </div>
+
+          <div class="space-y-2">
+            <Label>药品类型</Label>
+            <Select v-model="formData.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择药品类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="antibiotic">抗生素</SelectItem>
+                <SelectItem value="painkiller">止痛药</SelectItem>
+                <SelectItem value="antiinflammatory">消炎药</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2">
+            <Label>规格</Label>
+            <Input v-model="formData.specification" placeholder="请输入规格" />
+          </div>
+
+          <div class="space-y-2">
+            <Label>价格</Label>
+            <Input v-model="formData.price" type="number" min="0" step="0.01" placeholder="请输入价格" />
+          </div>
+
+          <div class="space-y-2">
+            <Label>库存</Label>
+            <Input v-model="formData.stock" type="number" min="0" placeholder="请输入库存" />
+          </div>
+
+          <div class="space-y-2">
+            <Label>生产厂家</Label>
+            <Input v-model="formData.manufacturer" placeholder="请输入生产厂家" />
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4">
+            <Button variant="outline" @click="router.back()">取消</Button>
+            <Button @click="handleSubmit">保存</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.medicine-edit {
-  padding: 20px;
-}
-</style>

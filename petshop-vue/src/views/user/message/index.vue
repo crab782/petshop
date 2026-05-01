@@ -164,63 +164,70 @@ const handleMarkRead = async (message: Message) => {
     await messageApi.markAsRead(message.id, userId.value)
     message.isRead = true
     loadStats()
-    ElMessage.success('已标记为已读')
+    toast.success('已标记为已读')
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleMarkAllRead = async () => {
-  try {
-    await ElMessageBox.confirm('确定将所有消息标记为已读吗？', '提示', {
-      type: 'warning'
-    })
-    await messageApi.markAllAsRead(userId.value)
-    loadMessages()
-    loadStats()
-    ElMessage.success('全部标记成功')
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+  showConfirmDialog(
+    '提示',
+    '确定将所有消息标记为已读吗？',
+    async () => {
+      try {
+        await messageApi.markAllAsRead(userId.value)
+        loadMessages()
+        loadStats()
+        toast.success('全部标记成功')
+      } catch (error) {
+        toast.error('操作失败')
+      }
     }
-  }
+  )
 }
 
 const handleDelete = async (message: Message) => {
-  try {
-    await ElMessageBox.confirm('确定删除该消息吗？', '提示', {
-      type: 'warning'
-    })
-    await messageApi.deleteMessage(message.id, userId.value)
-    loadMessages()
-    loadStats()
-    ElMessage.success('删除成功')
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+  showConfirmDialog(
+    '提示',
+    '确定删除该消息吗？',
+    async () => {
+      try {
+        await messageApi.deleteMessage(message.id, userId.value)
+        loadMessages()
+        loadStats()
+        toast.success('删除成功')
+      } catch (error) {
+        toast.error('删除失败')
+      }
     }
-  }
+  )
 }
 
 const handleBatchDelete = async () => {
-  try {
-    await ElMessageBox.confirm(`确定删除选中的 ${selectedIds.value.length} 条消息吗？`, '提示', {
-      type: 'warning'
-    })
-    await messageApi.deleteBatch(selectedIds.value, userId.value)
-    loadMessages()
-    loadStats()
-    ElMessage.success('批量删除成功')
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  if (selectedIds.value.length === 0) {
+    toast.warning('请选择要删除的消息')
+    return
   }
+  showConfirmDialog(
+    '提示',
+    `确定删除选中的 ${selectedIds.value.length} 条消息吗？`,
+    async () => {
+      try {
+        await messageApi.deleteBatch(selectedIds.value, userId.value)
+        loadMessages()
+        loadStats()
+        toast.success('批量删除成功')
+      } catch (error) {
+        toast.error('删除失败')
+      }
+    }
+  )
 }
 
 const handleExport = () => {
   if (messages.value.length === 0) {
-    ElMessage.warning('暂无数据可导出')
+    toast.warning('暂无数据可导出')
     return
   }
   
@@ -245,7 +252,7 @@ const handleExport = () => {
   link.download = `消息记录_${new Date().toLocaleDateString()}.csv`
   link.click()
   URL.revokeObjectURL(url)
-  ElMessage.success('导出成功')
+  toast.success('导出成功')
 }
 
 const handleSizeChange = (size: number) => {
@@ -581,6 +588,19 @@ onMounted(() => {
           <Button v-if="currentMessage && !currentMessage.isRead" @click="handleMarkRead(currentMessage)">
             标记已读
           </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">{{ confirmDialogMessage }}</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAction">确定</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

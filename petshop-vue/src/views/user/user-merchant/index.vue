@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { Search, Star, MapPin, Phone, Wrench, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import {
   getMerchantList,
@@ -88,7 +88,7 @@ const fetchMerchantList = async () => {
     }
   } catch (error: unknown) {
     const err = error as Error
-    ElMessage.error(err.message || '获取商家列表失败')
+    toast.error(err.message || '获取商家列表失败')
   } finally {
     loading.value = false
   }
@@ -128,15 +128,15 @@ const handleToggleFavorite = async (merchant: MerchantListItem, event: Event) =>
     if (merchant.isFavorited) {
       await removeFavorite(merchant.id)
       merchant.isFavorited = false
-      ElMessage.success('已取消收藏')
+      toast.success('已取消收藏')
     } else {
       await addFavorite(merchant.id)
       merchant.isFavorited = true
-      ElMessage.success('收藏成功')
+      toast.success('收藏成功')
     }
   } catch (error: unknown) {
     const err = error as Error
-    ElMessage.error(err.message || '操作失败')
+    toast.error(err.message || '操作失败')
   }
 }
 

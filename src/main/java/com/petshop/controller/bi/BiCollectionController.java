@@ -6,7 +6,7 @@ import com.petshop.dto.bi.BiCollectionTaskDTO;
 import com.petshop.entity.bi.BiCollectionLog;
 import com.petshop.entity.bi.BiCollectionTask;
 import com.petshop.exception.BusinessException;
-import com.petshop.response.ApiResponse;
+import com.petshop.dto.ApiResponse;
 import com.petshop.service.bi.BiCollectionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

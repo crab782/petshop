@@ -409,3 +409,23 @@ onMounted(async () => {
           </div>
 
           <div class="space-y-2">
+            <Label>状态</Label>
+            <div class="flex flex-wrap gap-4 pt-2">
+              <label v-for="option in statusOptions" :key="option.value" class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" :value="option.value" v-model="formData.status" class="h-4 w-4" />
+                <span>{{ option.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-6">
+            <Button variant="outline" @click="handleCancel">取消</Button>
+            <Button @click="handleSubmit" :loading="detailLoading">
+              {{ isEdit ? '保存' : '创建' }}
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

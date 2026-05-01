@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getAllPlans,
   calculateInstallment,
@@ -55,7 +55,7 @@ const onPlanChange = () => {
 
 const calculate = async () => {
   if (!form.value.planId) {
-    ElMessage.warning('请选择分期方案')
+    toast.warning('请选择分期方案')
     return
   }
 
@@ -67,14 +67,14 @@ const calculate = async () => {
       form.value.periods
     )
   } catch (error) {
-    ElMessage.error('计算失败')
+    toast.error('计算失败')
   } finally {
     loading.value = false
   }
 }
 
 const applyInstallment = () => {
-  ElMessage.info('请在订单结算时选择分期支付')
+  toast.info('请在订单结算时选择分期支付')
 }
 
 const loadPlans = async () => {
@@ -85,7 +85,7 @@ const loadPlans = async () => {
       onPlanChange()
     }
   } catch (error) {
-    ElMessage.error('加载分期方案失败')
+    toast.error('加载分期方案失败')
   }
 }
 

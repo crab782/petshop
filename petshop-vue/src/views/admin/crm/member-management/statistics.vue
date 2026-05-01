@@ -413,7 +413,7 @@ const loadAllStats = async () => {
     initPointsChart()
     initActivityChart()
   } catch (error) {
-    ElMessage.error('加载统计数据失败')
+    toast.error('加载统计数据失败')
     console.error('Error loading stats:', error)
   } finally {
     loading.value = false

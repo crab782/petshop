@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { Calculator, Loader2 } from 'lucide-vue-next'
 import {
   getAllPlans,
@@ -32,7 +32,7 @@ const loadPlans = async () => {
   try {
     plans.value = await getAllPlans()
   } catch (error) {
-    ElMessage.error('加载分期方案失败')
+    toast.error('加载分期方案失败')
   } finally {
     loading.value = false
   }

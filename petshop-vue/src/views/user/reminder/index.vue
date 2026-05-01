@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getUserReminders, createReminder, updateReminder, deleteReminder, getUserPets, type Reminder, type Pet } from '@/api/medical'
 import { Bell, Clock, Calendar, Pencil, Trash2, Check, Plus, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { Card, CardContent } from '@/components/ui/card'
@@ -23,20 +23,25 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 
+const dialogVisible = ref(false)
+const dialogTitle = ref('添加提醒')
+const isEdit = ref(false)
+const currentReminderId = ref<number | null>(null)
+const confirmDialogVisible = ref(false)
+const confirmDialogTitle = ref('')
+const confirmDialogMessage = ref('')
+const confirmDialogAction = ref<(() => Promise<void>) | null>(null)
+
 const loading = ref(false)
 const reminders = ref<Reminder[]>([])
 const allReminders = ref<Reminder[]>([])
 const pets = ref<Pet[]>([])
 
-const dialogVisible = ref(false)
-const dialogTitle = ref('添加提醒')
-const isEdit = ref(false)
-const currentReminderId = ref<number | null>(null)
-
 const searchKeyword = ref('')
 const selectedPetId = ref<string | undefined>()
 const selectedType = ref('')
 const selectedStatus = ref('')
+const isEdit = ref(false)
 
 const currentPage = ref(1)
 const pageSize = ref(10)
@@ -113,7 +118,7 @@ const fetchReminders = async () => {
     allReminders.value = data?.data || data || []
     reminders.value = data?.data || data || []
   } catch {
-    ElMessage.error('获取提醒列表失败')
+    toast.error('获取提醒列表失败')
   } finally {
     loading.value = false
   }
@@ -124,7 +129,7 @@ const fetchPets = async () => {
     const res = await getUserPets()
     pets.value = res || []
   } catch {
-    ElMessage.error('获取宠物列表失败')
+    toast.error('获取宠物列表失败')
   }
 }
 
@@ -161,34 +166,47 @@ const handleEdit = (row: Reminder) => {
   dialogVisible.value = true
 }
 
-const handleDelete = async (row: Reminder) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该提醒吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteReminder(row.id)
-    ElMessage.success('删除成功')
-    fetchReminders()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+const showConfirmDialog = (title: string, message: string, action: () => Promise<void>) => {
+  confirmDialogTitle.value = title
+  confirmDialogMessage.value = message
+  confirmDialogAction.value = action
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmAction = async () => {
+  if (confirmDialogAction.value) {
+    await confirmDialogAction.value()
   }
+  confirmDialogVisible.value = false
+}
+
+const handleDelete = async (row: Reminder) => {
+  showConfirmDialog(
+    '删除确认',
+    '确定要删除该提醒吗？',
+    async () => {
+      try {
+        await deleteReminder(row.id)
+        toast.success('删除成功')
+        fetchReminders()
+      } catch {
+        toast.error('删除失败')
+      }
+    }
+  )
 }
 
 const handleSubmit = async () => {
   if (!reminderForm.value.petId) {
-    ElMessage.warning('请选择宠物')
+    toast.warning('请选择宠物')
     return
   }
   if (!reminderForm.value.reminderTitle) {
-    ElMessage.warning('请输入提醒标题')
+    toast.warning('请输入提醒标题')
     return
   }
   if (!reminderForm.value.reminderTime) {
-    ElMessage.warning('请选择提醒时间')
+    toast.warning('请选择提醒时间')
     return
   }
 
@@ -205,35 +223,35 @@ const handleSubmit = async () => {
 
     if (isEdit.value && currentReminderId.value) {
       await updateReminder(currentReminderId.value, data)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createReminder(data)
-      ElMessage.success('添加成功')
+      toast.success('添加成功')
     }
     dialogVisible.value = false
     fetchReminders()
   } catch {
-    ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
   }
 }
 
 const handleMarkCompleted = async (row: Reminder) => {
   try {
     await updateReminderStatus(row.id, 'completed')
-    ElMessage.success('标记为已完成')
+    toast.success('标记为已完成')
     fetchReminders()
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleMarkSent = async (row: Reminder) => {
   try {
     await updateReminderStatus(row.id, 'reminded')
-    ElMessage.success('标记为已提醒')
+    toast.success('标记为已提醒')
     fetchReminders()
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
@@ -637,6 +655,19 @@ onMounted(() => {
         <DialogFooter>
           <Button variant="outline" @click="dialogVisible = false">取消</Button>
           <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">{{ confirmDialogMessage }}</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAction">确定</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

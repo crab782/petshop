@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { Search, Calendar, Clock, Eye, X, Loader2 } from 'lucide-vue-next'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
 import { Card, CardContent } from '@/components/ui/card'
@@ -95,7 +95,7 @@ const fetchAppointments = async () => {
       appointments.value = []
     }
   } catch {
-    ElMessage.error('获取预约列表失败')
+    toast.error('获取预约列表失败')
   } finally {
     loading.value = false
   }
@@ -118,11 +118,11 @@ const confirmCancel = async () => {
   if (!currentCancelId.value) return
   try {
     await cancelAppointment(currentCancelId.value)
-    ElMessage.success('取消预约成功')
+    toast.success('取消预约成功')
     cancelDialogVisible.value = false
     fetchAppointments()
   } catch {
-    ElMessage.error('取消预约失败')
+    toast.error('取消预约失败')
   }
 }
 
