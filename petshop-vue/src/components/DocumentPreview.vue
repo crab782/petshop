@@ -1,152 +1,128 @@
 <template>
-  <div class="flex flex-col h-full bg-gray-100" ref="containerRef">
-    <div class="flex justify-between items-center px-5 py-3 bg-white border-b border-gray-200">
-      <div class="flex items-center gap-3">
-        <span class="text-base font-medium text-gray-800">{{ previewData?.originalFileName || '文档预览' }}</span>
-        <span class="text-xs text-gray-500" v-if="previewData">
+  <div class="document-preview-container" ref="containerRef">
+    <div class="preview-header">
+      <div class="header-left">
+        <span class="file-name">{{ previewData?.originalFileName || '文档预览' }}</span>
+        <span class="file-info" v-if="previewData">
           {{ previewData.fileFormat?.toUpperCase() }} · {{ formatFileSize(previewData.fileSize) }}
         </span>
       </div>
-      <div class="flex gap-2">
-        <div class="flex gap-1" v-if="previewData?.allowDownload">
-          <Button variant="outline" size="sm" @click="handleDownload">
-            <Download class="w-4 h-4 mr-1" />
-            下载
-          </Button>
-        </div>
-        <div class="flex gap-1" v-if="previewData?.allowPrint">
-          <Button variant="outline" size="sm" @click="handlePrint">
-            <Printer class="w-4 h-4 mr-1" />
-            打印
-          </Button>
-        </div>
-        <Button variant="outline" size="sm" @click="handleClose">
-          <X class="w-4 h-4 mr-1" />
-          关闭
-        </Button>
+      <div class="header-right">
+        <el-button-group v-if="previewData?.allowDownload">
+          <el-button :icon="Download" @click="handleDownload">下载</el-button>
+        </el-button-group>
+        <el-button-group v-if="previewData?.allowPrint">
+          <el-button :icon="Printer" @click="handlePrint">打印</el-button>
+        </el-button-group>
+        <el-button :icon="Close" @click="handleClose">关闭</el-button>
       </div>
     </div>
 
-    <div class="flex justify-between items-center px-5 py-2 bg-white border-b border-gray-200">
-      <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1">
-          <Button variant="outline" size="sm" @click="prevPage" :disabled="currentPage <= 1">
-            <ChevronLeft class="w-4 h-4 mr-1" />
-            上一页
-          </Button>
-          <Input
+    <div class="preview-toolbar">
+      <div class="toolbar-left">
+        <el-button-group>
+          <el-button :icon="ArrowLeft" @click="prevPage" :disabled="currentPage <= 1">上一页</el-button>
+          <el-input-number
             v-model="currentPage"
-            type="number"
             :min="1"
             :max="totalPages"
-            class="w-16 h-9 text-center mx-2"
+            size="small"
+            style="width: 100px; margin: 0 8px"
             @change="handlePageChange"
           />
-          <span class="text-sm text-gray-600">/ {{ totalPages }}</span>
-          <Button variant="outline" size="sm" @click="nextPage" :disabled="currentPage >= totalPages">
-            下一页
-            <ChevronRight class="w-4 h-4 ml-1" />
-          </Button>
-        </div>
+          <span class="page-info">/ {{ totalPages }}</span>
+          <el-button :icon="ArrowRight" @click="nextPage" :disabled="currentPage >= totalPages">下一页</el-button>
+        </el-button-group>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1">
-          <Button variant="outline" size="sm" @click="zoomOut" :disabled="scale <= 0.5">
-            <ZoomOut class="w-4 h-4 mr-1" />
-            缩小
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button variant="outline" size="sm">
-                {{ Math.round(scale * 100) }}%
-                <ChevronDown class="w-4 h-4 ml-1" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem @select="handleScaleChange(0.5)">50%</DropdownMenuItem>
-              <DropdownMenuItem @select="handleScaleChange(0.75)">75%</DropdownMenuItem>
-              <DropdownMenuItem @select="handleScaleChange(1)">100%</DropdownMenuItem>
-              <DropdownMenuItem @select="handleScaleChange(1.25)">125%</DropdownMenuItem>
-              <DropdownMenuItem @select="handleScaleChange(1.5)">150%</DropdownMenuItem>
-              <DropdownMenuItem @select="handleScaleChange(2)">200%</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button variant="outline" size="sm" @click="zoomIn" :disabled="scale >= 3">
-            放大
-            <ZoomIn class="w-4 h-4 ml-1" />
-          </Button>
-        </div>
-        <Button variant="outline" size="sm" @click="toggleFullscreen">
-          <Maximize class="w-4 h-4 mr-1" />
-          全屏
-        </Button>
+      <div class="toolbar-center">
+        <el-button-group>
+          <el-button :icon="ZoomOut" @click="zoomOut" :disabled="scale <= 0.5">缩小</el-button>
+          <el-dropdown @command="handleScaleChange">
+            <el-button>
+              {{ Math.round(scale * 100) }}%
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item :command="0.5">50%</el-dropdown-item>
+                <el-dropdown-item :command="0.75">75%</el-dropdown-item>
+                <el-dropdown-item :command="1">100%</el-dropdown-item>
+                <el-dropdown-item :command="1.25">125%</el-dropdown-item>
+                <el-dropdown-item :command="1.5">150%</el-dropdown-item>
+                <el-dropdown-item :command="2">200%</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <el-button :icon="ZoomIn" @click="zoomIn" :disabled="scale >= 3">放大</el-button>
+        </el-button-group>
+        <el-button :icon="FullScreen" @click="toggleFullscreen">全屏</el-button>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div class="relative">
-          <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <Input
-            v-model="searchKeyword"
-            placeholder="搜索文档内容..."
-            class="w-52 h-9 pl-9"
-            @keyup.enter="handleSearch"
-          />
-        </div>
-        <span v-if="searchResult" class="text-xs text-gray-500">
+      <div class="toolbar-right">
+        <el-input
+          v-model="searchKeyword"
+          placeholder="搜索文档内容..."
+          :prefix-icon="Search"
+          clearable
+          style="width: 200px"
+          @keyup.enter="handleSearch"
+        >
+          <template #append>
+            <el-button :icon="Search" @click="handleSearch" />
+          </template>
+        </el-input>
+        <span v-if="searchResult" class="search-result">
           找到 {{ searchResult.totalMatches }} 个结果
         </span>
       </div>
     </div>
 
-    <div class="flex flex-1 overflow-hidden">
-      <div class="w-44 bg-white border-r border-gray-200 flex flex-col" v-show="showThumbnails">
-        <div class="flex justify-between items-center px-3 py-3 border-b border-gray-200 text-sm font-medium">
+    <div class="preview-body">
+      <div class="thumbnail-sidebar" v-show="showThumbnails">
+        <div class="sidebar-header">
           <span>缩略图</span>
-          <Button variant="ghost" size="icon" class="h-8 w-8" @click="showThumbnails = !showThumbnails">
-            <ChevronsLeft v-if="showThumbnails" class="w-4 h-4" />
-            <ChevronsRight v-else class="w-4 h-4" />
-          </Button>
+          <el-button text :icon="showThumbnails ? DArrowLeft : DArrowRight" @click="showThumbnails = !showThumbnails" />
         </div>
-        <div class="flex-1 overflow-y-auto p-2">
+        <div class="thumbnail-list">
           <div
             v-for="thumb in thumbnails"
             :key="thumb.pageNumber"
-            class="flex flex-col items-center p-2 mb-2 border-2 border-transparent rounded cursor-pointer transition-all hover:bg-gray-50"
-            :class="{ 'border-blue-500 bg-blue-50': currentPage === thumb.pageNumber }"
+            class="thumbnail-item"
+            :class="{ active: currentPage === thumb.pageNumber }"
             @click="goToPage(thumb.pageNumber)"
           >
-            <img :src="thumb.thumbnailUrl" :alt="`第${thumb.pageNumber}页`" class="max-w-full h-auto border border-gray-200" />
-            <span class="mt-1 text-xs text-gray-600">{{ thumb.pageNumber }}</span>
+            <img :src="thumb.thumbnailUrl" :alt="`第${thumb.pageNumber}页`" />
+            <span class="page-number">{{ thumb.pageNumber }}</span>
           </div>
         </div>
       </div>
 
-      <div class="flex-1 relative overflow-hidden" ref="contentRef">
-        <div v-if="loading" class="flex flex-col justify-center items-center h-full text-gray-500 gap-3">
-          <Loader2 class="w-12 h-12 animate-spin" />
+      <div class="preview-content" ref="contentRef">
+        <div v-if="loading" class="loading-container">
+          <el-icon class="is-loading" :size="48"><Loading /></el-icon>
           <span>文档加载中...</span>
         </div>
         <iframe
           v-else-if="previewUrl"
           ref="iframeRef"
           :src="previewUrl"
-          class="w-full h-full border-none"
+          class="preview-iframe"
           @load="handleIframeLoad"
           @contextmenu.prevent
         />
-        <div v-else class="flex flex-col justify-center items-center h-full text-gray-500 gap-3">
-          <AlertTriangle class="w-12 h-12" />
+        <div v-else class="error-container">
+          <el-icon :size="48"><Warning /></el-icon>
           <span>文档预览不可用</span>
         </div>
       </div>
     </div>
 
-    <div class="flex justify-between px-5 py-2 bg-white border-t border-gray-200 text-xs text-gray-500" v-if="previewData">
-      <span class="flex items-center gap-1" v-if="previewData.expiredAt">
+    <div class="preview-footer" v-if="previewData">
+      <span class="expire-info" v-if="previewData.expiredAt">
         预览有效期至: {{ formatDateTime(previewData.expiredAt) }}
       </span>
-      <span class="flex items-center gap-1" v-if="previewData.watermarkText">
+      <span class="watermark-info" v-if="previewData.watermarkText">
         已添加水印保护
       </span>
     </div>
@@ -155,31 +131,33 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { toast } from 'sonner'
 import {
+  ElMessage,
+  ElButton,
+  ElButtonGroup,
+  ElInput,
+  ElInputNumber,
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElIcon
+} from 'element-plus'
+import {
+  Close,
   Download,
   Printer,
-  X,
-  ChevronLeft,
-  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
   ZoomIn,
   ZoomOut,
-  Maximize,
+  FullScreen,
   Search,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronDown,
-  Loader2,
-  AlertTriangle
-} from 'lucide-vue-next'
-import Button from '@/components/ui/button/Button.vue'
-import Input from '@/components/ui/input/Input.vue'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+  DArrowLeft,
+  DArrowRight,
+  ArrowDown,
+  Loading,
+  Warning
+} from '@element-plus/icons-vue'
 import type {
   DocumentPreviewResponse,
   DocumentThumbnail,
@@ -237,7 +215,7 @@ const loadPreview = async () => {
     await loadThumbnails()
     await createRecord()
   } catch (error: any) {
-    toast.error(error.message || '加载预览失败')
+    ElMessage.error(error.message || '加载预览失败')
   } finally {
     loading.value = false
   }
@@ -361,7 +339,7 @@ const handleSearch = async () => {
       }, '*')
     }
   } catch (error: any) {
-    toast.error(error.message || '搜索失败')
+    ElMessage.error(error.message || '搜索失败')
   }
 }
 
@@ -431,3 +409,174 @@ watch(() => props.previewId, () => {
   loadPreview()
 })
 </script>
+
+<style scoped>
+.document-preview-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f5f7fa;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background-color: #fff;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.file-info {
+  font-size: 12px;
+  color: #909399;
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  background-color: #fff;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.toolbar-left,
+.toolbar-center,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-info {
+  font-size: 14px;
+  color: #606266;
+}
+
+.search-result {
+  font-size: 12px;
+  color: #909399;
+  margin-left: 8px;
+}
+
+.preview-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.thumbnail-sidebar {
+  width: 180px;
+  background-color: #fff;
+  border-right: 1px solid #e4e7ed;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #e4e7ed;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.thumbnail-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.thumbnail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.thumbnail-item:hover {
+  background-color: #f5f7fa;
+}
+
+.thumbnail-item.active {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+}
+
+.thumbnail-item img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #e4e7ed;
+}
+
+.thumbnail-item .page-number {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.preview-content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  color: #909399;
+  gap: 12px;
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.preview-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 20px;
+  background-color: #fff;
+  border-top: 1px solid #e4e7ed;
+  font-size: 12px;
+  color: #909399;
+}
+
+.expire-info,
+.watermark-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+</style>

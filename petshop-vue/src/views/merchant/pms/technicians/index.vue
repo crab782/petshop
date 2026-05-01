@@ -193,8 +193,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { toast } from 'sonner'
-import { Search, Refresh, Plus, User, CircleCheck, Star } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Refresh, Plus, User, CircleCheck, Star } from '@element-plus/icons-vue'
 import {
   getTechnicianList,
   deleteTechnician

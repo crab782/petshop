@@ -115,10 +115,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { workflowApi, type ProcessInstanceDTO } from '@/api/workflow'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { workflowApi, type ProcessInstanceDTO, type ProcessMonitorDTO } from '@/api/workflow'
 
 const router = useRouter()
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { toast } from 'sonner'
-import { Search } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { getAnnouncements, getAnnouncementById } from '@/api/announcement'
 
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { MapPin, Calendar, Package, ArrowRight, Star, MessageSquare, List, Loader2, ShoppingCart, Info } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { Location, Calendar, Goods, ArrowRight, StarFilled, Message, List, Loading, ShoppingCart, InfoFilled } from '@element-plus/icons-vue'
 import { getHomeStats, getRecentActivities, getRecommendedServices, getMerchantList, getProducts, type HomeStats, type Activity, type Service, type MerchantListItem, type Product } from '@/api/user'
 import RecommendProductsDialog from '../components/RecommendProductsDialog.vue'
 

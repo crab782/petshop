@@ -145,7 +145,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Refresh } from 'lucide-vue-next'
+import { Refresh } from '@element-plus/icons-vue'
 import BaseChart from '@/components/charts/BaseChart.vue'
 import StatCard from '@/components/charts/StatCard.vue'
 import {

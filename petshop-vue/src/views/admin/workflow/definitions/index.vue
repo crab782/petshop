@@ -99,8 +99,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { Plus } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import { workflowApi, type ProcessDefinitionDTO, type ProcessDefinitionCreateRequest } from '@/api/workflow'
 
 const router = useRouter()

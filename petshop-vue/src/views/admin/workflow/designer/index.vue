@@ -118,20 +118,20 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
 import {
   ArrowLeft,
   VideoPlay,
   VideoPause,
   User,
-  Settings,
-  Share2,
-  Grid3X3,
+  Setting,
+  Share,
+  Grid,
   ZoomIn,
   ZoomOut,
   Refresh,
   Rank
-} from 'lucide-vue-next'
+} from '@element-plus/icons-vue'
 import { workflowApi } from '@/api/workflow'
 
 const router = useRouter()

@@ -185,8 +185,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { toast } from 'sonner'
-import { Plus } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import templateApi, { type MessageTemplate, type CreateTemplateRequest } from '@/api/admin/message-template'
 
 const loading = ref(false)

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { Search, Calendar, Clock, Eye, X } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Calendar, Clock, View, Close } from '@element-plus/icons-vue'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
 
 const router = useRouter()

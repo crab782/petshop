@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { Plus, Edit, Trash2, Search, Refresh, Settings, Operation, FileText, Package } from 'lucide-vue-next'
+import {
+  ElButton, ElTable, ElTableColumn, ElImage, ElDialog, ElForm, ElFormItem,
+  ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption,
+  ElInputNumber, ElTag, ElUpload, ElCard
+} from 'element-plus'
+import { Plus, Edit, Delete, Search, Refresh, Setting, Operation, Document, Goods } from '@element-plus/icons-vue'
 import {
   getServiceItems,
   deleteServiceItem,

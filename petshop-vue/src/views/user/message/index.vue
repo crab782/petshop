@@ -170,8 +170,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { toast } from 'sonner'
-import { Search, Download } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search, Download } from '@element-plus/icons-vue'
 import messageApi, { type Message, type MessageStats } from '@/api/message'
 import { useUserStore } from '@/stores/user'
 

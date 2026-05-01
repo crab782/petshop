@@ -78,7 +78,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { toast } from 'sonner'
+import { ElMessage } from 'element-plus'
 import messageApi, { type MessagePreference } from '@/api/message'
 import { useUserStore } from '@/stores/user'
 

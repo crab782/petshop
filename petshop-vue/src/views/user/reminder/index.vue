@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { toast } from 'sonner'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { getUserReminders, createReminder, updateReminder, deleteReminder, getUserPets, type Reminder, type Pet } from '@/api/medical'
-import { Bell, Clock, Calendar, Edit, Trash2, Check, Plus } from 'lucide-vue-next'
+import { Bell, Clock, Calendar, Edit, Delete, Check, Plus } from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const reminders = ref<Reminder[]>([])

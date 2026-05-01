@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'sonner'
-import { Search, Star, MapPin, Phone, Wrench } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
+import { Search, Star, Location, Phone, Service } from '@element-plus/icons-vue'
 import {
   getMerchantList,
   addFavorite,

@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import { ref, watch } from 'vue'
-import { toast } from 'sonner'
-import { Edit, Trash2, Plus, MoreHorizontal } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Edit, Delete, Plus, MoreFilled } from '@element-plus/icons-vue'
 
 interface ServiceCategory {
   id: number

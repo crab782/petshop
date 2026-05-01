@@ -172,8 +172,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Trash2 } from 'lucide-vue-next'
-import { toast } from 'sonner'
+import { Delete } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import {
   getReportConfigs,
   createReportConfig,
