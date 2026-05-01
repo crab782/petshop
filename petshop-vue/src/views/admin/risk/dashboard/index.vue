@@ -1,10 +1,23 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
-import { ElMessage, ElCard, ElRow, ElCol, ElTable, ElTableColumn, ElTag, ElButton, ElSelect, ElOption } from 'element-plus'
-import { Warning, DataLine, DocumentChecked, Shield, Lock } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { AlertTriangle, TrendingUp, FileCheck, Shield, Lock, ArrowUp, ArrowDown, Minus } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import { getRiskDashboardData, getPendingRisks, type RiskDashboardData, type PendingRiskItem } from '@/api/risk/dashboard'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface RiskCard {
   title: string
@@ -31,36 +44,36 @@ const riskCards = ref<RiskCard[]>([
     title: '交易风险',
     value: 0,
     subtitle: '待处理风险',
-    icon: DataLine,
-    iconColor: 'blue-500'
+    icon: TrendingUp,
+    iconColor: 'text-blue-500'
   },
   {
     title: '内容风险',
     value: 0,
     subtitle: '待处理风险',
-    icon: DocumentChecked,
-    iconColor: 'green-500'
+    icon: FileCheck,
+    iconColor: 'text-green-500'
   },
   {
     title: '资质风险',
     value: 0,
     subtitle: '待处理风险',
     icon: Shield,
-    iconColor: 'orange-500'
+    iconColor: 'text-orange-500'
   },
   {
     title: '数据风险',
     value: 0,
     subtitle: '待处理风险',
-    icon: Warning,
-    iconColor: 'red-500'
+    icon: AlertTriangle,
+    iconColor: 'text-red-500'
   },
   {
     title: '安全风险',
     value: 0,
     subtitle: '待处理风险',
     icon: Lock,
-    iconColor: 'purple-500'
+    iconColor: 'text-purple-500'
   }
 ])
 
@@ -68,48 +81,48 @@ const quickActions = [
   {
     title: '交易风控',
     icon: 'fa fa-line-chart',
-    iconColor: 'blue-500',
+    iconColor: 'text-blue-500',
     path: '/admin/risk/transaction/false-trade',
     description: '虚假交易检测'
   },
   {
     title: '恶意订单',
     icon: 'fa fa-exclamation-triangle',
-    iconColor: 'red-500',
+    iconColor: 'text-red-500',
     path: '/admin/risk/transaction/malicious-order',
     description: '恶意下单识别'
   },
   {
     title: '刷单检测',
     icon: 'fa fa-shopping-cart',
-    iconColor: 'orange-500',
+    iconColor: 'text-orange-500',
     path: '/admin/risk/transaction/brush-order',
     description: '刷单行为分析'
   },
   {
     title: '异常预警',
     icon: 'fa fa-bell',
-    iconColor: 'yellow-500',
+    iconColor: 'text-yellow-500',
     path: '/admin/risk/transaction/abnormal-warning',
     description: '交易异常预警'
   },
   {
     title: '规则管理',
     icon: 'fa fa-cog',
-    iconColor: 'gray-500',
+    iconColor: 'text-gray-500',
     path: '/admin/risk/rules',
     description: '风控规则配置'
   }
 ]
 
-const getRiskLevelColor = (level: string) => {
-  const colors: Record<string, string> = {
-    low: 'success',
-    medium: 'warning',
-    high: 'danger',
-    critical: 'danger'
+const getRiskLevelColor = (level: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const colors: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    low: 'default',
+    medium: 'secondary',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return colors[level] || 'info'
+  return colors[level] || 'outline'
 }
 
 const getRiskLevelText = (level: string) => {
@@ -133,8 +146,8 @@ const fetchDashboardData = async () => {
         title: '交易风险',
         value: response.data.overview.todayRisks || 0,
         subtitle: '今日新增',
-        icon: DataLine,
-        iconColor: 'blue-500',
+        icon: TrendingUp,
+        iconColor: 'text-blue-500',
         trend: response.data.overview.环比增长率 > 0 ? 'up' : 'down',
         trendValue: Math.abs(response.data.overview.环比增长率 || 0)
       },
@@ -142,8 +155,8 @@ const fetchDashboardData = async () => {
         title: '内容风险',
         value: Math.floor((response.data.overview.todayRisks || 0) * 0.3),
         subtitle: '今日新增',
-        icon: DocumentChecked,
-        iconColor: 'green-500',
+        icon: FileCheck,
+        iconColor: 'text-green-500',
         trend: 'stable',
         trendValue: 0
       },
@@ -152,7 +165,7 @@ const fetchDashboardData = async () => {
         value: Math.floor((response.data.overview.todayRisks || 0) * 0.2),
         subtitle: '今日新增',
         icon: Shield,
-        iconColor: 'orange-500',
+        iconColor: 'text-orange-500',
         trend: 'down',
         trendValue: 5
       },
@@ -160,8 +173,8 @@ const fetchDashboardData = async () => {
         title: '数据风险',
         value: Math.floor((response.data.overview.todayRisks || 0) * 0.25),
         subtitle: '今日新增',
-        icon: Warning,
-        iconColor: 'red-500',
+        icon: AlertTriangle,
+        iconColor: 'text-red-500',
         trend: 'up',
         trendValue: 8
       },
@@ -170,7 +183,7 @@ const fetchDashboardData = async () => {
         value: Math.floor((response.data.overview.todayRisks || 0) * 0.25),
         subtitle: '今日新增',
         icon: Lock,
-        iconColor: 'purple-500',
+        iconColor: 'text-purple-500',
         trend: 'stable',
         trendValue: 0
       }
@@ -179,7 +192,7 @@ const fetchDashboardData = async () => {
     initTrendChart()
     initPieChart()
   } catch (error) {
-    ElMessage.error('获取风控数据失败')
+    toast.error('获取风控数据失败')
     console.error('Error fetching dashboard data:', error)
   } finally {
     loading.value = false
@@ -306,7 +319,7 @@ const handleTimeRangeChange = (value: string) => {
 
 const handlePendingRiskClick = (risk: PendingRiskItem) => {
   console.log('处理风险:', risk)
-  ElMessage.info('跳转到风险处理页面')
+  toast.info('跳转到风险处理页面')
 }
 
 const handleQuickAction = (action: any) => {
@@ -349,49 +362,60 @@ onUnmounted(() => {
 <template>
   <div class="risk-dashboard">
     <div class="header-section">
-      <el-card shadow="hover" class="header-card">
-        <div class="header-content">
-          <h1 class="page-title">风控系统首页</h1>
-          <div class="header-actions">
-            <el-select v-model="timeRange" @change="handleTimeRangeChange" size="default">
-              <el-option label="今日" value="today" />
-              <el-option label="近 7 天" value="week" />
-              <el-option label="近 30 天" value="month" />
-              <el-option label="近 90 天" value="quarter" />
-            </el-select>
-            <el-button type="primary" @click="fetchDashboardData" :loading="loading">
-              刷新数据
-            </el-button>
+      <Card class="header-card">
+        <CardContent class="p-6">
+          <div class="header-content">
+            <h1 class="page-title">风控系统首页</h1>
+            <div class="header-actions">
+              <Select v-model="timeRange" @update:model-value="handleTimeRangeChange">
+                <SelectTrigger class="w-[150px]">
+                  <SelectValue placeholder="选择时间范围" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">今日</SelectItem>
+                  <SelectItem value="week">近 7 天</SelectItem>
+                  <SelectItem value="month">近 30 天</SelectItem>
+                  <SelectItem value="quarter">近 90 天</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button @click="fetchDashboardData" :disabled="loading">
+                {{ loading ? '刷新中...' : '刷新数据' }}
+              </Button>
+            </div>
           </div>
-        </div>
-      </el-card>
+        </CardContent>
+      </Card>
     </div>
 
     <div class="stats-section" v-loading="loading">
       <div class="stats-grid">
         <div v-for="(card, index) in riskCards" :key="index" class="stat-card">
-          <el-card shadow="hover" class="risk-card">
-            <div class="card-header">
-              <div class="icon-wrapper" :class="`bg-${card.iconColor}/20`">
-                <component :is="card.icon" :size="24" :class="`text-${card.iconColor}`" />
+          <Card class="risk-card">
+            <CardContent class="p-6">
+              <div class="card-header">
+                <div class="icon-wrapper" :class="`bg-${card.iconColor.replace('text-', '')}/20`">
+                  <component :is="card.icon" :size="24" :class="card.iconColor" />
+                </div>
+                <div class="card-info">
+                  <h3 class="card-title">{{ card.title }}</h3>
+                  <p class="card-value">{{ card.value }}</p>
+                  <p class="card-subtitle">{{ card.subtitle }}</p>
+                </div>
               </div>
-              <div class="card-info">
-                <h3 class="card-title">{{ card.title }}</h3>
-                <p class="card-value">{{ card.value }}</p>
-                <p class="card-subtitle">{{ card.subtitle }}</p>
+              <div v-if="card.trend" class="card-footer">
+                <span class="trend-text" :class="{
+                  'trend-up': card.trend === 'up',
+                  'trend-down': card.trend === 'down'
+                }">
+                  <ArrowUp v-if="card.trend === 'up'" :size="16" />
+                  <ArrowDown v-else-if="card.trend === 'down'" :size="16" />
+                  <Minus v-else :size="16" />
+                  {{ card.trendValue }}%
+                </span>
+                <span class="trend-label">较昨日</span>
               </div>
-            </div>
-            <div v-if="card.trend" class="card-footer">
-              <span class="trend-text" :class="{
-                'trend-up': card.trend === 'up',
-                'trend-down': card.trend === 'down'
-              }">
-                <i :class="card.trend === 'up' ? 'fa fa-arrow-up' : card.trend === 'down' ? 'fa fa-arrow-down' : 'fa fa-minus'"></i>
-                {{ card.trendValue }}%
-              </span>
-              <span class="trend-label">较昨日</span>
-            </div>
-          </el-card>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
@@ -399,86 +423,105 @@ onUnmounted(() => {
     <div class="main-content">
       <div class="left-content">
         <div class="chart-section">
-          <el-card shadow="hover" class="chart-card">
-            <template #header>
-              <h2 class="section-title">风险趋势分析</h2>
-            </template>
-            <div ref="trendChartRef" class="chart-container" style="height: 350px;"></div>
-          </el-card>
+          <Card class="chart-card">
+            <CardHeader>
+              <CardTitle>风险趋势分析</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div ref="trendChartRef" class="chart-container" style="height: 350px;"></div>
+            </CardContent>
+          </Card>
         </div>
 
         <div class="pending-risks-section">
-          <el-card shadow="hover" class="risks-card">
-            <template #header>
+          <Card class="risks-card">
+            <CardHeader>
               <div class="section-header">
-                <h2 class="section-title">待处理风险</h2>
-                <el-button type="primary" link @click="handleQuickAction({ path: '/admin/risk/pending' })">
+                <CardTitle>待处理风险</CardTitle>
+                <Button variant="link" @click="handleQuickAction({ path: '/admin/risk/pending' })">
                   查看全部
-                </el-button>
+                </Button>
               </div>
-            </template>
-            <div class="risks-table" v-loading="loading">
-              <el-table :data="pendingRisks" style="width: 100%" :height="300">
-                <el-table-column prop="riskTitle" label="风险标题" min-width="180" show-overflow-tooltip />
-                <el-table-column prop="riskTypeName" label="风险类型" width="100">
-                  <template #default="{ row }">
-                    <el-tag size="small">{{ row.riskTypeName }}</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="riskLevel" label="风险级别" width="80">
-                  <template #default="{ row }">
-                    <el-tag :type="getRiskLevelColor(row.riskLevel)" size="small">
-                      {{ getRiskLevelText(row.riskLevel) }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="createTime" label="发现时间" width="160" />
-                <el-table-column label="操作" width="80" fixed="right">
-                  <template #default="{ row }">
-                    <el-button type="primary" link size="small" @click="handlePendingRiskClick(row)">
-                      处理
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-              <el-empty v-if="!loading && pendingRisks.length === 0" description="暂无待处理风险" />
-            </div>
-          </el-card>
+            </CardHeader>
+            <CardContent>
+              <div class="risks-table">
+                <div class="table-wrapper">
+                  <table class="w-full">
+                    <thead>
+                      <tr class="border-b bg-muted/50">
+                        <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">风险标题</th>
+                        <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">风险类型</th>
+                        <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">风险级别</th>
+                        <th class="h-12 px-4 text-left align-middle font-medium text-muted-foreground">发现时间</th>
+                        <th class="h-12 px-4 text-right align-middle font-medium text-muted-foreground">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="risk in pendingRisks" :key="risk.id" class="border-b transition-colors hover:bg-muted/50">
+                        <td class="p-4 align-middle">{{ risk.riskTitle }}</td>
+                        <td class="p-4 align-middle">
+                          <Badge variant="outline">{{ risk.riskTypeName }}</Badge>
+                        </td>
+                        <td class="p-4 align-middle">
+                          <Badge :variant="getRiskLevelColor(risk.riskLevel)">
+                            {{ getRiskLevelText(risk.riskLevel) }}
+                          </Badge>
+                        </td>
+                        <td class="p-4 align-middle">{{ new Date(risk.createTime).toLocaleString('zh-CN') }}</td>
+                        <td class="p-4 align-middle text-right">
+                          <Button variant="link" size="sm" @click="handlePendingRiskClick(risk)">
+                            处理
+                          </Button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div v-if="!loading && pendingRisks.length === 0" class="flex items-center justify-center py-8">
+                  <p class="text-muted-foreground">暂无待处理风险</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
       <div class="right-content">
         <div class="pie-chart-section">
-          <el-card shadow="hover" class="chart-card">
-            <template #header>
-              <h2 class="section-title">风险类型分布</h2>
-            </template>
-            <div ref="pieChartRef" class="chart-container" style="height: 300px;"></div>
-          </el-card>
+          <Card class="chart-card">
+            <CardHeader>
+              <CardTitle>风险类型分布</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div ref="pieChartRef" class="chart-container" style="height: 300px;"></div>
+            </CardContent>
+          </Card>
         </div>
 
         <div class="quick-actions-section">
-          <el-card shadow="hover" class="quick-card">
-            <template #header>
-              <h2 class="section-title">快捷操作</h2>
-            </template>
-            <div class="quick-actions">
-              <div
-                v-for="(action, index) in quickActions"
-                :key="index"
-                class="quick-action-item"
-                @click="handleQuickAction(action)"
-              >
-                <div class="action-icon" :class="`bg-${action.iconColor}/20`">
-                  <i :class="`${action.icon} text-${action.iconColor} text-xl`"></i>
-                </div>
-                <div class="action-info">
-                  <h3 class="action-title">{{ action.title }}</h3>
-                  <p class="action-desc">{{ action.description }}</p>
+          <Card class="quick-card">
+            <CardHeader>
+              <CardTitle>快捷操作</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div class="quick-actions">
+                <div
+                  v-for="(action, index) in quickActions"
+                  :key="index"
+                  class="quick-action-item"
+                  @click="handleQuickAction(action)"
+                >
+                  <div class="action-icon" :class="`bg-${action.iconColor.replace('text-', '')}/20`">
+                    <i :class="`${action.icon} ${action.iconColor} text-xl`"></i>
+                  </div>
+                  <div class="action-info">
+                    <h3 class="action-title">{{ action.title }}</h3>
+                    <p class="action-desc">{{ action.description }}</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </el-card>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
@@ -511,7 +554,7 @@ onUnmounted(() => {
 .page-title {
   font-size: 24px;
   font-weight: bold;
-  color: #333333;
+  color: hsl(var(--foreground));
   margin: 0;
 }
 
@@ -564,21 +607,21 @@ onUnmounted(() => {
 .card-title {
   font-size: 14px;
   font-weight: 500;
-  color: #666666;
+  color: hsl(var(--muted-foreground));
   margin: 0 0 8px 0;
 }
 
 .card-value {
   font-size: 28px;
   font-weight: bold;
-  color: #333333;
+  color: hsl(var(--foreground));
   margin: 0;
   line-height: 1;
 }
 
 .card-subtitle {
   font-size: 12px;
-  color: #999999;
+  color: hsl(var(--muted-foreground));
   margin: 4px 0 0 0;
 }
 
@@ -588,7 +631,7 @@ onUnmounted(() => {
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid hsl(var(--border));
 }
 
 .trend-text {
@@ -600,16 +643,16 @@ onUnmounted(() => {
 }
 
 .trend-up {
-  color: #f56c6c;
+  color: hsl(var(--destructive));
 }
 
 .trend-down {
-  color: #67c23a;
+  color: hsl(var(--success));
 }
 
 .trend-label {
   font-size: 12px;
-  color: #999999;
+  color: hsl(var(--muted-foreground));
 }
 
 .main-content {
@@ -643,19 +686,17 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.section-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
 .chart-container {
   width: 100%;
 }
 
 .risks-table {
   margin-top: 16px;
+}
+
+.table-wrapper {
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .quick-actions {
@@ -669,7 +710,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid hsl(var(--border));
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -678,7 +719,7 @@ onUnmounted(() => {
 .quick-action-item:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
-  border-color: var(--el-color-primary);
+  border-color: hsl(var(--primary));
 }
 
 .action-icon {
@@ -698,13 +739,13 @@ onUnmounted(() => {
 .action-title {
   font-size: 14px;
   font-weight: 600;
-  color: #333333;
+  color: hsl(var(--foreground));
   margin: 0 0 4px 0;
 }
 
 .action-desc {
   font-size: 12px;
-  color: #999999;
+  color: hsl(var(--muted-foreground));
   margin: 0;
 }
 
