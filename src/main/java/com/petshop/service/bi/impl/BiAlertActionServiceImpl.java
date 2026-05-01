@@ -46,11 +46,11 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
         action.setActionType(actionType);
         action.setTargetType(target);
         action.setTargetId(targetId);
-        action.setExecutedBy(0L);
-        action.setExecutedAt(LocalDateTime.now());
-        action.setStatus("EXECUTED");
-        action.setCreatedAt(LocalDateTime.now());
-        action.setUpdatedAt(LocalDateTime.now());
+        action.setExecutorId(0L);
+        action.setExecuteTime(LocalDateTime.now());
+        action.setRemark("EXECUTED");
+        action.setCreateTime(LocalDateTime.now());
+        action.setUpdateTime(LocalDateTime.now());
 
         try {
             switch (actionType) {
@@ -67,14 +67,13 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
                     throw new IllegalArgumentException("不支持的操作类型：" + actionType);
             }
 
-            action.setActionResult("SUCCESS");
+            action.setIsConfirmed(true);
             biAlertActionMapper.insert(action);
 
             log.info("执行预警处置成功：alertId={}, actionType={}, target={}, targetId={}",
                 alertId, actionType, target, targetId);
 
         } catch (Exception e) {
-            action.setActionResult("FAILED");
             action.setRemark(e.getMessage());
             biAlertActionMapper.insert(action);
 
@@ -193,10 +192,10 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
             throw new IllegalArgumentException("处置记录不存在");
         }
 
-        action.setConfirmedBy(Long.valueOf(confirmedBy));
-        action.setConfirmedAt(LocalDateTime.now());
-        action.setConfirmRemark("已确认");
-        action.setUpdatedAt(LocalDateTime.now());
+        action.setConfirmerId(Long.valueOf(confirmedBy));
+        action.setConfirmTime(LocalDateTime.now());
+        action.setRemark("已确认");
+        action.setUpdateTime(LocalDateTime.now());
 
         biAlertActionMapper.updateById(action);
 
@@ -213,9 +212,9 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
 
         action.setIsUndone(true);
         action.setUndoReason(reason);
-        action.setUndoneBy(0L);
-        action.setUndoneAt(LocalDateTime.now());
-        action.setUpdatedAt(LocalDateTime.now());
+        action.setUndoerId(0L);
+        action.setUndoTime(LocalDateTime.now());
+        action.setUpdateTime(LocalDateTime.now());
 
         biAlertActionMapper.updateById(action);
 
@@ -229,14 +228,13 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
     }
 
     private void executeDemoteAction(BiAlertAction action, Long merchantId) {
-        BigDecimal demoteRate = action.getDemoteRate() != null ?
-            action.getDemoteRate() : BigDecimal.valueOf(10);
+        BigDecimal demoteRate = BigDecimal.valueOf(10);
         demoteMerchant(merchantId, demoteRate);
 
         Map<String, Object> actionData = new HashMap<>();
         actionData.put("merchantId", merchantId);
         actionData.put("demoteRate", demoteRate);
-        action.setActionData(actionData.toString());
+        action.setActionParams(actionData.toString());
     }
 
     private void executeFreezeAction(BiAlertAction action, Long merchantId) {
@@ -245,7 +243,7 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
         Map<String, Object> actionData = new HashMap<>();
         actionData.put("merchantId", merchantId);
         actionData.put("reason", "预警自动处置");
-        action.setActionData(actionData.toString());
+        action.setActionParams(actionData.toString());
     }
 
     private void executeRemoveProductAction(BiAlertAction action, Long productId) {
@@ -253,7 +251,7 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
 
         Map<String, Object> actionData = new HashMap<>();
         actionData.put("productId", productId);
-        action.setActionData(actionData.toString());
+        action.setActionParams(actionData.toString());
     }
 
     private void restoreMerchantWeight(Long merchantId) {

@@ -1,417 +1,476 @@
 <template>
-  <div class="fake-detection">
-    <el-card class="filter-card">
-      <el-form :model="filterForm" :inline="true">
-        <el-form-item label="店铺名称">
-          <el-input 
-            v-model="filterForm.shopName" 
-            placeholder="搜索店铺名称" 
-            style="width: 200px" 
-            clearable 
-          />
-        </el-form-item>
-        <el-form-item label="资质类型">
-          <el-select v-model="filterForm.qualificationType" placeholder="全部" clearable style="width: 150px">
-            <el-option label="营业执照" value="business_license" />
-            <el-option label="食品经营许可证" value="food_license" />
-            <el-option label="动物防疫合格证" value="animal_epidemic" />
-            <el-option label="宠物诊疗许可证" value="pet_clinic" />
-            <el-option label="其他资质" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="嫌疑类型">
-          <el-select v-model="filterForm.suspectType" placeholder="全部" clearable style="width: 150px">
-            <el-option label="OCR 识别失败" value="ocr_failed" />
-            <el-option label="信息不一致" value="info_mismatch" />
-            <el-option label="工商系统无记录" value="no_record" />
-            <el-option label="图片疑似 PS" value="photoshopped" />
-            <el-option label="已被举报" value="reported" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处理状态">
-          <el-select v-model="filterForm.processStatus" placeholder="全部" clearable style="width: 120px">
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已处理" value="processed" />
-            <el-option label="已排除" value="excluded" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="overview-card">
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-alert
-            title="待处理嫌疑"
-            type="error"
-            :closable="false"
-            show-icon
-          >
-            <div class="overview-item">
-              <el-statistic :value="overview.pending" />
-              <span class="unit">个资质</span>
-            </div>
-          </el-alert>
-        </el-col>
-        <el-col :span="6">
-          <el-alert
-            title="处理中"
-            type="warning"
-            :closable="false"
-            show-icon
-          >
-            <div class="overview-item">
-              <el-statistic :value="overview.processing" />
-              <span class="unit">个资质</span>
-            </div>
-          </el-alert>
-        </el-col>
-        <el-col :span="6">
-          <el-alert
-            title="确认虚假"
-            type="error"
-            :closable="false"
-            show-icon
-          >
-            <div class="overview-item">
-              <el-statistic :value="overview.confirmed" />
-              <span class="unit">个资质</span>
-            </div>
-          </el-alert>
-        </el-col>
-        <el-col :span="6">
-          <el-alert
-            title="已排除嫌疑"
-            type="success"
-            :closable="false"
-            show-icon
-          >
-            <div class="overview-item">
-              <el-statistic :value="overview.excluded" />
-              <span class="unit">个资质</span>
-            </div>
-          </el-alert>
-        </el-col>
-      </el-row>
-    </el-card>
-
-    <el-card class="table-card">
-      <div class="toolbar">
-        <div class="statistics">
-          <el-tag type="danger">高风险：{{ overview.highRisk }}</el-tag>
-          <el-tag type="warning" style="margin-left: 8px">中风险：{{ overview.mediumRisk }}</el-tag>
-          <el-tag type="info" style="margin-left: 8px">低风险：{{ overview.lowRisk }}</el-tag>
+  <div class="fake-detection p-6">
+    <Card class="filter-card mb-4">
+      <CardHeader>
+        <CardTitle>筛选条件</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4">
+          <div class="flex items-center gap-2">
+            <Label>店铺名称</Label>
+            <Input 
+              v-model="filterForm.shopName" 
+              placeholder="搜索店铺名称" 
+              class="w-[200px]" 
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>资质类型</Label>
+            <Select v-model="filterForm.qualificationType">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="business_license">营业执照</SelectItem>
+                <SelectItem value="food_license">食品经营许可证</SelectItem>
+                <SelectItem value="animal_epidemic">动物防疫合格证</SelectItem>
+                <SelectItem value="pet_clinic">宠物诊疗许可证</SelectItem>
+                <SelectItem value="other">其他资质</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>嫌疑类型</Label>
+            <Select v-model="filterForm.suspectType">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ocr_failed">OCR 识别失败</SelectItem>
+                <SelectItem value="info_mismatch">信息不一致</SelectItem>
+                <SelectItem value="no_record">工商系统无记录</SelectItem>
+                <SelectItem value="photoshopped">图片疑似 PS</SelectItem>
+                <SelectItem value="reported">已被举报</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>处理状态</Label>
+            <Select v-model="filterForm.processStatus">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">待处理</SelectItem>
+                <SelectItem value="processing">处理中</SelectItem>
+                <SelectItem value="processed">已处理</SelectItem>
+                <SelectItem value="excluded">已排除</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <Button @click="handleSearch">查询</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
         </div>
-        <div class="actions">
-          <el-button type="danger" @click="handleBatchPunish">
-            <el-icon><Warning /></el-icon>
-            批量处罚
-          </el-button>
+      </CardContent>
+    </Card>
+
+    <Card class="overview-card mb-4">
+      <CardContent class="pt-6">
+        <div class="grid grid-cols-4 gap-4">
+          <div class="p-4 rounded-lg bg-red-50 border border-red-200">
+            <div class="text-sm text-red-600 font-medium mb-2">待处理嫌疑</div>
+            <div class="text-3xl font-bold text-red-700">{{ overview.pending }}</div>
+            <div class="text-xs text-red-500 mt-1">个资质</div>
+          </div>
+          <div class="p-4 rounded-lg bg-amber-50 border border-amber-200">
+            <div class="text-sm text-amber-600 font-medium mb-2">处理中</div>
+            <div class="text-3xl font-bold text-amber-700">{{ overview.processing }}</div>
+            <div class="text-xs text-amber-500 mt-1">个资质</div>
+          </div>
+          <div class="p-4 rounded-lg bg-red-50 border border-red-200">
+            <div class="text-sm text-red-600 font-medium mb-2">确认虚假</div>
+            <div class="text-3xl font-bold text-red-700">{{ overview.confirmed }}</div>
+            <div class="text-xs text-red-500 mt-1">个资质</div>
+          </div>
+          <div class="p-4 rounded-lg bg-green-50 border border-green-200">
+            <div class="text-sm text-green-600 font-medium mb-2">已排除嫌疑</div>
+            <div class="text-3xl font-bold text-green-700">{{ overview.excluded }}</div>
+            <div class="text-xs text-green-500 mt-1">个资质</div>
+          </div>
         </div>
-      </div>
+      </CardContent>
+    </Card>
 
-      <el-table
-        v-loading="loading"
-        :data="tableData"
-        style="width: 100%"
-      >
-        <el-table-column label="店铺信息" min-width="200">
-          <template #default="{ row }">
-            <div class="shop-info">
-              <el-avatar :src="row.shopLogo" shape="square" size="default" />
-              <div class="shop-detail">
-                <div class="shop-name">{{ row.shopName }}</div>
-                <div class="risk-level">
-                  <el-tag :type="getRiskTag(row.riskLevel)" size="small">
-                    {{ getRiskLabel(row.riskLevel) }}
-                  </el-tag>
-                </div>
-              </div>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="资质信息" min-width="180">
-          <template #default="{ row }">
-            <div class="qualification-info">
-              <div class="type">{{ getQualificationTypeLabel(row.qualificationType) }}</div>
-              <div class="code">信用代码：{{ row.creditCode || '-' }}</div>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="嫌疑原因" min-width="220">
-          <template #default="{ row }">
-            <div class="suspect-reasons">
-              <el-tag
-                v-for="(reason, index) in row.suspectReasons"
-                :key="index"
-                :type="getReasonTag(reason.type)"
-                size="small"
-                style="margin-right: 4px; margin-bottom: 4px"
-              >
-                {{ getReasonLabel(reason.type) }}
-              </el-tag>
-              <div class="detail-text" v-if="row.suspectDetail">{{ row.suspectDetail }}</div>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="证据材料" width="150">
-          <template #default="{ row }">
-            <div class="evidence-list">
-              <el-image
-                v-for="(img, index) in row.evidenceImages?.slice(0, 2)"
-                :key="index"
-                :src="img"
-                :preview-src-list="row.evidenceImages"
-                :initial-index="index"
-                fit="cover"
-                style="width: 60px; height: 60px; margin-right: 4px; border-radius: 4px; cursor: pointer"
-              />
-              <el-tag v-if="row.evidenceImages && row.evidenceImages.length > 2" size="small">
-                +{{ row.evidenceImages.length - 2 }}
-              </el-tag>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="处理状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTag(row.processStatus)">
-              {{ getStatusLabel(row.processStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="举报次数" width="80">
-          <template #default="{ row }">
-            <el-badge :value="row.reportCount" :hidden="row.reportCount === 0" type="danger">
-              <span style="color: #606266">{{ row.reportCount }}</span>
-            </el-badge>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewDetail(row)">详情</el-button>
-            <el-button 
-              v-if="row.processStatus === 'pending'" 
-              link 
-              type="success" 
-              @click="handleExclude(row)"
-            >
-              排除
-            </el-button>
-            <el-button 
-              v-if="row.processStatus === 'pending'" 
-              link 
-              type="warning" 
-              @click="handleWarn(row)"
-            >
-              警告
-            </el-button>
-            <el-button 
-              v-if="row.processStatus === 'pending'" 
-              link 
-              type="danger" 
-              @click="handlePunish(row)"
-            >
-              处罚
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card class="table-card">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <Badge variant="destructive">高风险：{{ overview.highRisk }}</Badge>
+            <Badge variant="warning">中风险：{{ overview.mediumRisk }}</Badge>
+            <Badge variant="outline">低风险：{{ overview.lowRisk }}</Badge>
+          </div>
+          <div class="flex items-center gap-2">
+            <Button variant="destructive" @click="handleBatchPunish">
+              <AlertTriangle class="w-4 h-4 mr-2" />
+              批量处罚
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-loading="loading" class="table-wrapper">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>店铺信息</TableHead>
+                <TableHead>资质信息</TableHead>
+                <TableHead>嫌疑原因</TableHead>
+                <TableHead>证据材料</TableHead>
+                <TableHead>处理状态</TableHead>
+                <TableHead>举报次数</TableHead>
+                <TableHead class="text-right">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in tableData" :key="row.id">
+                <TableCell>
+                  <div class="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarImage :src="row.shopLogo" />
+                      <AvatarFallback>{{ row.shopName.charAt(0) }}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div class="font-medium">{{ row.shopName }}</div>
+                      <Badge :variant="getRiskBadgeVariant(row.riskLevel)" size="sm">
+                        {{ getRiskLabel(row.riskLevel) }}
+                      </Badge>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div>
+                    <div class="font-medium">{{ getQualificationTypeLabel(row.qualificationType) }}</div>
+                    <div class="text-xs text-gray-500">信用代码：{{ row.creditCode || '-' }}</div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-wrap gap-1">
+                    <Badge
+                      v-for="(reason, index) in row.suspectReasons"
+                      :key="index"
+                      :variant="getReasonBadgeVariant(reason.type)"
+                      size="sm"
+                      class="mr-1 mb-1"
+                    >
+                      {{ getReasonLabel(reason.type) }}
+                    </Badge>
+                  </div>
+                  <div v-if="row.suspectDetail" class="text-xs text-gray-500 mt-1">{{ row.suspectDetail }}</div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <div
+                      v-for="(img, index) in row.evidenceImages?.slice(0, 2)"
+                      :key="index"
+                      class="w-[60px] h-[60px] rounded cursor-pointer overflow-hidden border"
+                      @click="previewImage(img, row.evidenceImages)"
+                    >
+                      <img :src="img" class="w-full h-full object-cover" />
+                    </div>
+                    <Badge v-if="row.evidenceImages && row.evidenceImages.length > 2" variant="outline" size="sm">
+                      +{{ row.evidenceImages.length - 2 }}
+                    </Badge>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusBadgeVariant(row.processStatus)">
+                    {{ getStatusLabel(row.processStatus) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div v-if="row.reportCount > 0" class="flex items-center gap-1">
+                    <Badge variant="destructive">{{ row.reportCount }}</Badge>
+                  </div>
+                  <span v-else class="text-gray-400">{{ row.reportCount }}</span>
+                </TableCell>
+                <TableCell class="text-right">
+                  <Button variant="link" size="sm" @click="handleViewDetail(row)">详情</Button>
+                  <Button 
+                    v-if="row.processStatus === 'pending'" 
+                    variant="link" 
+                    size="sm"
+                    @click="handleExclude(row)"
+                  >
+                    排除
+                  </Button>
+                  <Button 
+                    v-if="row.processStatus === 'pending'" 
+                    variant="link" 
+                    size="sm"
+                    @click="handleWarn(row)"
+                  >
+                    警告
+                  </Button>
+                  <Button 
+                    v-if="row.processStatus === 'pending'" 
+                    variant="link" 
+                    size="sm"
+                    @click="handlePunish(row)"
+                  >
+                    处罚
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
 
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
-          :total="pagination.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchData"
-          @current-change="fetchData"
-        />
-      </div>
-    </el-card>
+        <div class="flex justify-end items-center gap-4 mt-4">
+          <div class="text-sm text-gray-600">
+            共 {{ pagination.total }} 条
+          </div>
+          <div class="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">{{ pagination.page }}</span>
+            <Button 
+              variant="outline" 
+              size="sm"
+              :disabled="pagination.page * pagination.size >= pagination.total"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 详情弹窗 -->
-    <el-dialog
-      v-model="detailVisible"
-      :title="detailTitle"
-      width="1100px"
-      destroy-on-close
-    >
-      <div v-loading="detailLoading" class="detail-content">
-        <el-row :gutter="20">
-          <el-col :span="16">
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="店铺名称">{{ currentDetail.shopName }}</el-descriptions-item>
-              <el-descriptions-item label="风险等级">
-                <el-tag :type="getRiskTag(currentDetail.riskLevel)">
-                  {{ getRiskLabel(currentDetail.riskLevel) }}
-                </el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="资质类型">
-                {{ getQualificationTypeLabel(currentDetail.qualificationType) }}
-              </el-descriptions-item>
-              <el-descriptions-item label="处理状态">
-                <el-tag :type="getStatusTag(currentDetail.processStatus)">
-                  {{ getStatusLabel(currentDetail.processStatus) }}
-                </el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="信用代码">
-                {{ currentDetail.creditCode || '-' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="举报次数">
-                <el-badge :value="currentDetail.reportCount" type="danger">
-                  <span>{{ currentDetail.reportCount }} 次</span>
-                </el-badge>
-              </el-descriptions-item>
-            </el-descriptions>
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-[1100px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{{ detailTitle }}</DialogTitle>
+          <DialogDescription>查看虚假资质详细信息</DialogDescription>
+        </DialogHeader>
+        <div v-loading="detailLoading" class="detail-content">
+          <div class="grid grid-cols-3 gap-6">
+            <div class="col-span-2">
+              <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="space-y-1">
+                  <Label class="text-gray-500">店铺名称</Label>
+                  <div class="font-medium">{{ currentDetail.shopName }}</div>
+                </div>
+                <div class="space-y-1">
+                  <Label class="text-gray-500">风险等级</Label>
+                  <div>
+                    <Badge :variant="getRiskBadgeVariant(currentDetail.riskLevel)">
+                      {{ getRiskLabel(currentDetail.riskLevel) }}
+                    </Badge>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <Label class="text-gray-500">资质类型</Label>
+                  <div class="font-medium">{{ getQualificationTypeLabel(currentDetail.qualificationType) }}</div>
+                </div>
+                <div class="space-y-1">
+                  <Label class="text-gray-500">处理状态</Label>
+                  <div>
+                    <Badge :variant="getStatusBadgeVariant(currentDetail.processStatus)">
+                      {{ getStatusLabel(currentDetail.processStatus) }}
+                    </Badge>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <Label class="text-gray-500">信用代码</Label>
+                  <div class="font-medium">{{ currentDetail.creditCode || '-' }}</div>
+                </div>
+                <div class="space-y-1">
+                  <Label class="text-gray-500">举报次数</Label>
+                  <div>
+                    <Badge variant="destructive">{{ currentDetail.reportCount }} 次</Badge>
+                  </div>
+                </div>
+              </div>
 
-            <el-divider>嫌疑原因</el-divider>
-            <div class="suspect-detail">
-              <el-alert
-                v-for="(reason, index) in currentDetail.suspectReasons"
-                :key="index"
-                :title="getReasonLabel(reason.type)"
-                :type="getReasonAlertType(reason.type)"
-                :closable="false"
-                show-icon
-                style="margin-bottom: 12px"
-              >
-                <template #default>
-                  <div class="reason-detail">{{ reason.detail }}</div>
-                </template>
-              </el-alert>
-              <div v-if="currentDetail.suspectDetail" class="suspect-text">
-                {{ currentDetail.suspectDetail }}
+              <div class="border-t pt-4 mb-4">
+                <h4 class="font-semibold mb-3">嫌疑原因</h4>
+                <div class="space-y-2">
+                  <div
+                    v-for="(reason, index) in currentDetail.suspectReasons"
+                    :key="index"
+                    :class="['p-3 rounded-lg border', getReasonAlertClass(reason.type)]"
+                  >
+                    <div class="flex items-center gap-2 mb-1">
+                      <AlertCircle class="w-4 h-4" />
+                      <span class="font-medium">{{ getReasonLabel(reason.type) }}</span>
+                    </div>
+                    <div class="text-sm text-gray-600">{{ reason.detail }}</div>
+                  </div>
+                  <div v-if="currentDetail.suspectDetail" class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                    {{ currentDetail.suspectDetail }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t pt-4 mb-4">
+                <h4 class="font-semibold mb-3">证据材料</h4>
+                <div class="grid grid-cols-3 gap-3">
+                  <div
+                    v-for="(img, index) in currentDetail.evidenceImages"
+                    :key="index"
+                    class="w-full h-[200px] rounded-lg overflow-hidden cursor-pointer border"
+                    @click="previewImage(img, currentDetail.evidenceImages)"
+                  >
+                    <img :src="img" class="w-full h-full object-contain bg-gray-100" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t pt-4">
+                <h4 class="font-semibold mb-3">处理流程记录</h4>
+                <div v-if="currentDetail.processRecords && currentDetail.processRecords.length > 0" class="space-y-3">
+                  <div
+                    v-for="(record, index) in currentDetail.processRecords"
+                    :key="index"
+                    class="p-3 bg-gray-50 rounded-lg"
+                  >
+                    <div class="flex justify-between items-center mb-2">
+                      <div class="font-medium">{{ record.actionName }}</div>
+                      <Badge size="sm">{{ record.operator }}</Badge>
+                    </div>
+                    <div class="text-sm text-gray-600 mb-1">{{ record.remark }}</div>
+                    <div class="text-xs text-gray-400">{{ formatTime(record.time) }}</div>
+                  </div>
+                </div>
+                <div v-else class="text-sm text-gray-400 py-4 text-center">暂无处理记录</div>
               </div>
             </div>
 
-            <el-divider>证据材料</el-divider>
-            <div class="evidence-gallery">
-              <el-image
-                v-for="(img, index) in currentDetail.evidenceImages"
-                :key="index"
-                :src="img"
-                :preview-src-list="currentDetail.evidenceImages"
-                :initial-index="index"
-                fit="contain"
-                style="width: 200px; height: 200px; margin-right: 12px; margin-bottom: 12px; border-radius: 8px; cursor: pointer"
-              />
-            </div>
-
-            <el-divider>处理流程记录</el-divider>
-            <el-timeline>
-              <el-timeline-item
-                v-for="(record, index) in currentDetail.processRecords"
-                :key="index"
-                :timestamp="formatTime(record.time)"
-                placement="top"
-                :type="getProcessRecordType(record.action)"
-              >
-                <el-card>
-                  <div class="process-record">
-                    <div class="record-header">
-                      <strong>{{ record.actionName }}</strong>
-                      <el-tag size="small">{{ record.operator }}</el-tag>
+            <div class="col-span-1">
+              <Card>
+                <CardHeader>
+                  <CardTitle>处罚管理</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div class="space-y-4">
+                    <div>
+                      <Label class="mb-2 block">处罚类型</Label>
+                      <Select v-model="punishForm.type">
+                        <SelectTrigger>
+                          <SelectValue placeholder="请选择" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="warning">警告</SelectItem>
+                          <SelectItem value="rectification">限期整改</SelectItem>
+                          <SelectItem value="fine">罚款</SelectItem>
+                          <SelectItem value="remove_products">下架商品</SelectItem>
+                          <SelectItem value="closure">关店整顿</SelectItem>
+                          <SelectItem value="permanent_ban">永久封店</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
-                    <div class="record-content">{{ record.remark }}</div>
+                    <div v-if="punishForm.type === 'fine'">
+                      <Label class="mb-2 block">罚款金额</Label>
+                      <Input 
+                        type="number" 
+                        v-model="punishForm.fineAmount" 
+                        :min="0" 
+                        step="100"
+                      />
+                    </div>
+                    <div v-if="['rectification', 'closure'].includes(punishForm.type)">
+                      <Label class="mb-2 block">期限 (天)</Label>
+                      <Input 
+                        type="number" 
+                        v-model="punishForm.deadline" 
+                        :min="1" 
+                        :max="365"
+                      />
+                    </div>
+                    <div>
+                      <Label class="mb-2 block">处罚说明</Label>
+                      <textarea
+                        v-model="punishForm.reason"
+                        class="w-full min-h-[100px] p-2 border rounded-md resize-none"
+                        placeholder="详细说明处罚原因和依据"
+                      />
+                    </div>
+                    <div>
+                      <Label class="mb-2 block">上传证据</Label>
+                      <div class="border-2 border-dashed rounded-lg p-4 text-center text-gray-400">
+                        <Plus class="w-8 h-8 mx-auto mb-2" />
+                        <div class="text-sm">点击或拖拽上传证据图片</div>
+                        <div class="text-xs">最多上传 5 张图片</div>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="destructive" 
+                      class="w-full" 
+                      :loading="punishing"
+                      @click="handleSubmitPunish"
+                    >
+                      提交处罚决定
+                    </Button>
                   </div>
-                </el-card>
-              </el-timeline-item>
-            </el-timeline>
-            <el-empty v-if="!currentDetail.processRecords || currentDetail.processRecords.length === 0" description="暂无处理记录" />
-          </el-col>
-          <el-col :span="8">
-            <el-card class="punishment-card">
-              <template #header>
-                <div class="card-header">
-                  <span>处罚管理</span>
-                </div>
-              </template>
-              <el-form :model="punishForm" label-width="80px">
-                <el-form-item label="处罚类型" required>
-                  <el-select v-model="punishForm.type" placeholder="请选择" style="width: 100%">
-                    <el-option label="警告" value="warning" />
-                    <el-option label="限期整改" value="rectification" />
-                    <el-option label="罚款" value="fine" />
-                    <el-option label="下架商品" value="remove_products" />
-                    <el-option label="关店整顿" value="closure" />
-                    <el-option label="永久封店" value="permanent_ban" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item 
-                  v-if="punishForm.type === 'fine'" 
-                  label="罚款金额"
-                  required
-                >
-                  <el-input-number 
-                    v-model="punishForm.fineAmount" 
-                    :min="0" 
-                    :precision="2"
-                    :step="100"
-                    style="width: 100%"
-                  />
-                </el-form-item>
-                <el-form-item 
-                  v-if="['rectification', 'closure'].includes(punishForm.type)" 
-                  label="期限 (天)"
-                  required
-                >
-                  <el-input-number 
-                    v-model="punishForm.deadline" 
-                    :min="1" 
-                    :max="365"
-                    style="width: 100%"
-                  />
-                </el-form-item>
-                <el-form-item label="处罚说明" required>
-                  <el-input
-                    v-model="punishForm.reason"
-                    type="textarea"
-                    :rows="4"
-                    placeholder="详细说明处罚原因和依据"
-                  />
-                </el-form-item>
-                <el-form-item label="上传证据">
-                  <el-upload
-                    action="#"
-                    list-type="picture-card"
-                    :auto-upload="false"
-                    :limit="5"
-                  >
-                    <el-icon><Plus /></el-icon>
-                  </el-upload>
-                </el-form-item>
-              </el-form>
-              <el-button 
-                type="danger" 
-                style="width: 100%" 
-                @click="handleSubmitPunish"
-                :loading="punishing"
-              >
-                提交处罚决定
-              </el-button>
-            </el-card>
-          </el-col>
-        </el-row>
-      </div>
-      <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-        <el-button type="success" @click="handleExclude(currentDetail)">排除嫌疑</el-button>
-      </template>
-    </el-dialog>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+          <Button variant="success" @click="handleExclude(currentDetail)">排除嫌疑</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <!-- 图片预览弹窗 -->
+    <Dialog v-model:open="previewVisible">
+      <DialogContent class="max-w-[800px]">
+        <img :src="currentPreviewImage" class="w-full h-auto" />
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Warning, Plus } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
 import { qualificationControlApi } from '@/api/risk/qualification-control'
+import { AlertTriangle, AlertCircle, Plus } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import Label from '@/components/ui/label/Label.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import AvatarImage from '@/components/ui/avatar/AvatarImage.vue'
+import AvatarFallback from '@/components/ui/avatar/AvatarFallback.vue'
 
 interface SuspectItem {
   id: number
@@ -453,6 +512,8 @@ const detailVisible = ref(false)
 const detailLoading = ref(false)
 const detailTitle = ref('虚假资质详情')
 const punishing = ref(false)
+const previewVisible = ref(false)
+const currentPreviewImage = ref('')
 
 const filterForm = reactive({
   shopName: '',
@@ -513,8 +574,8 @@ const fetchData = async () => {
     
     const stats = await qualificationControlApi.getFakeDetectionStatistics()
     overview.value = stats
-  } catch (error) {
-    ElMessage.error('获取数据失败')
+  } catch {
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -547,8 +608,8 @@ const handleViewDetail = async (row: SuspectItem) => {
     punishForm.deadline = 7
     punishForm.reason = ''
     punishForm.evidence = []
-  } catch (error) {
-    ElMessage.error('获取详情失败')
+  } catch {
+    toast.error('获取详情失败')
   } finally {
     detailLoading.value = false
   }
@@ -556,37 +617,31 @@ const handleViewDetail = async (row: SuspectItem) => {
 
 const handleExclude = async (row: SuspectItem) => {
   try {
-    const { value } = await ElMessageBox.prompt('请填写排除嫌疑的原因', '排除嫌疑', {
-      inputPlaceholder: '排除原因',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写原因',
-      type: 'info'
-    })
-    await qualificationControlApi.excludeSuspect(row.id, { reason: value })
-    ElMessage.success('已排除嫌疑')
+    const reason = prompt('请填写排除嫌疑的原因')
+    if (!reason) {
+      toast.warning('请填写原因')
+      return
+    }
+    await qualificationControlApi.excludeSuspect(row.id, { reason })
+    toast.success('已排除嫌疑')
     fetchData()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
-    }
+    toast.error(error.message || '操作失败')
   }
 }
 
 const handleWarn = async (row: SuspectItem) => {
   try {
-    const { value } = await ElMessageBox.prompt('请填写警告原因', '警告处理', {
-      inputPlaceholder: '警告原因',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写原因',
-      type: 'warning'
-    })
-    await qualificationControlApi.warnShop(row.id, { reason: value })
-    ElMessage.success('已发出警告')
+    const reason = prompt('请填写警告原因')
+    if (!reason) {
+      toast.warning('请填写原因')
+      return
+    }
+    await qualificationControlApi.warnShop(row.id, { reason })
+    toast.success('已发出警告')
     fetchData()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
-    }
+    toast.error(error.message || '操作失败')
   }
 }
 
@@ -594,13 +649,13 @@ const handlePunish = async (row: SuspectItem) => {
   await handleViewDetail(row)
 }
 
-const handleBatchPunish = async () => {
-  ElMessage.warning('批量处罚功能开发中')
+const handleBatchPunish = () => {
+  toast.warning('批量处罚功能开发中')
 }
 
 const handleSubmitPunish = async () => {
   if (!punishForm.reason) {
-    ElMessage.warning('请填写处罚说明')
+    toast.warning('请填写处罚说明')
     return
   }
   
@@ -613,14 +668,19 @@ const handleSubmitPunish = async () => {
       reason: punishForm.reason,
       evidence: punishForm.evidence
     })
-    ElMessage.success('处罚决定已提交')
+    toast.success('处罚决定已提交')
     detailVisible.value = false
     fetchData()
   } catch (error: any) {
-    ElMessage.error(error.message || '操作失败')
+    toast.error(error.message || '操作失败')
   } finally {
     punishing.value = false
   }
+}
+
+const previewImage = (img: string, images?: string[]) => {
+  currentPreviewImage.value = img
+  previewVisible.value = true
 }
 
 const getQualificationTypeLabel = (type: string) => {
@@ -643,13 +703,13 @@ const getRiskLabel = (level: string) => {
   return map[level] || level
 }
 
-const getRiskTag = (level: string) => {
+const getRiskBadgeVariant = (level: string) => {
   const map: Record<string, any> = {
-    high: 'danger',
+    high: 'destructive',
     medium: 'warning',
-    low: 'info'
+    low: 'outline'
   }
-  return map[level] || ''
+  return map[level] || 'outline'
 }
 
 const getStatusLabel = (status: string) => {
@@ -662,14 +722,14 @@ const getStatusLabel = (status: string) => {
   return map[status] || status
 }
 
-const getStatusTag = (status: string) => {
+const getStatusBadgeVariant = (status: string) => {
   const map: Record<string, any> = {
     pending: 'warning',
-    processing: '',
+    processing: 'default',
     processed: 'success',
-    excluded: 'info'
+    excluded: 'outline'
   }
-  return map[status] || ''
+  return map[status] || 'outline'
 }
 
 const getReasonLabel = (type: string) => {
@@ -683,36 +743,26 @@ const getReasonLabel = (type: string) => {
   return map[type] || type
 }
 
-const getReasonTag = (type: string) => {
+const getReasonBadgeVariant = (type: string) => {
   const map: Record<string, any> = {
-    ocr_failed: 'info',
+    ocr_failed: 'outline',
     info_mismatch: 'warning',
-    no_record: 'danger',
-    photoshopped: 'danger',
+    no_record: 'destructive',
+    photoshopped: 'destructive',
     reported: 'warning'
   }
-  return map[type] || ''
+  return map[type] || 'outline'
 }
 
-const getReasonAlertType = (type: string) => {
-  const map: Record<string, any> = {
-    ocr_failed: 'info',
-    info_mismatch: 'warning',
-    no_record: 'error',
-    photoshopped: 'error',
-    reported: 'warning'
+const getReasonAlertClass = (type: string) => {
+  const map: Record<string, string> = {
+    ocr_failed: 'border-blue-200 bg-blue-50',
+    info_mismatch: 'border-amber-200 bg-amber-50',
+    no_record: 'border-red-200 bg-red-50',
+    photoshopped: 'border-red-200 bg-red-50',
+    reported: 'border-amber-200 bg-amber-50'
   }
-  return map[type] || ''
-}
-
-const getProcessRecordType = (action: string) => {
-  const map: Record<string, any> = {
-    created: '',
-    warned: 'warning',
-    punished: 'danger',
-    excluded: 'success'
-  }
-  return map[action] || ''
+  return map[type] || 'border-gray-200 bg-gray-50'
 }
 
 const formatTime = (time: string) => {
@@ -726,140 +776,18 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .fake-detection {
-  padding: 20px;
-
   .filter-card {
-    margin-bottom: 16px;
-  }
-
-  .overview-card {
-    margin-bottom: 16px;
-
-    .overview-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-
-      .unit {
-        font-size: 14px;
-        color: #909399;
-        margin-top: 4px;
-      }
+    :deep(.card-header) {
+      padding-bottom: 16px;
     }
   }
 
-  .table-card {
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-
-      .statistics {
-        display: flex;
-        align-items: center;
-      }
-
-      .actions {
-        display: flex;
-        gap: 8px;
-      }
-    }
-
-    .shop-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-
-      .shop-detail {
-        .shop-name {
-          font-weight: 600;
-          color: #303133;
-          margin-bottom: 4px;
-        }
-
-        .risk-level {
-          margin-top: 4px;
-        }
-      }
-    }
-
-    .qualification-info {
-      .type {
-        font-weight: 500;
-        color: #303133;
-        margin-bottom: 4px;
-      }
-
-      .code {
-        font-size: 12px;
-        color: #909399;
-      }
-    }
-
-    .suspect-reasons {
-      .detail-text {
-        font-size: 12px;
-        color: #909399;
-        margin-top: 4px;
-      }
-    }
-
-    .evidence-list {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .pagination {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
+  .table-wrapper {
+    overflow-x: auto;
   }
 
   .detail-content {
-    .suspect-detail {
-      .reason-detail {
-        font-size: 14px;
-        line-height: 1.6;
-      }
-
-      .suspect-text {
-        background: #fef0f0;
-        padding: 12px;
-        border-radius: 4px;
-        color: #f56c6c;
-        margin-top: 12px;
-      }
-    }
-
-    .evidence-gallery {
-      display: flex;
-      flex-wrap: wrap;
-    }
-
-    .process-record {
-      .record-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-      }
-
-      .record-content {
-        font-size: 14px;
-        color: #606266;
-        line-height: 1.6;
-      }
-    }
-
-    .punishment-card {
-      .card-header {
-        font-weight: 600;
-        color: #303133;
-      }
-    }
+    max-height: 70vh;
   }
 }
 </style>

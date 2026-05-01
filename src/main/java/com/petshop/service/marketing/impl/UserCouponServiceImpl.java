@@ -54,9 +54,9 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         return lambdaQuery()
                 .eq(UserCoupon::getUserId, userId)
                 .eq(UserCoupon::getStatus, "unused")
-                .le(UserCoupon::getValidStart, now)
-                .ge(UserCoupon::getValidEnd, now)
-                .orderByAsc(UserCoupon::getValidEnd)
+                .le(UserCoupon::getValidStartTime, now)
+                .ge(UserCoupon::getValidEndTime, now)
+                .orderByAsc(UserCoupon::getValidEndTime)
                 .list();
     }
     
@@ -68,8 +68,8 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         }
         
         UserCoupon userCoupon = new UserCoupon();
-        userCoupon.setUserId(userId);
-        userCoupon.setCouponId(couponId);
+        userCoupon.setUserId(Long.valueOf(userId));
+        userCoupon.setCouponId(Long.valueOf(couponId));
         userCoupon.setStatus("unused");
         userCoupon.setReceiveTime(LocalDateTime.now());
         
@@ -85,8 +85,8 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         }
         
         userCoupon.setStatus("used");
-        userCoupon.setUsedTime(LocalDateTime.now());
-        userCoupon.setUsedOrderId(orderId);
+        userCoupon.setUseTime(LocalDateTime.now());
+        userCoupon.setOrderId(Long.valueOf(orderId));
         
         return updateById(userCoupon);
     }

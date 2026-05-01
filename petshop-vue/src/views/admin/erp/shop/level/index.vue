@@ -4,9 +4,41 @@ defineOptions({
 })
 
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getShopLevelList, getShopLevelStatistics, updateShopLevel, type ShopLevel } from '@/api/erp/shop-level'
-import { TrendCharts, Medal, Search } from '@element-plus/icons-vue'
+import { Medal, Search, RotateCcw, RefreshCw, Star, Gem, Trophy, Layers, Store } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import Label from '@/components/ui/label/Label.vue'
+import { cn } from '@/lib/utils'
 
 const loading = ref(false)
 const levels = ref<ShopLevel[]>([])
@@ -26,11 +58,11 @@ const statusFilter = ref('')
 
 // 统计数据
 const statsCards = ref([
-  { title: '总等级数', value: 0, icon: 'fa fa-layer-group', iconColor: 'primary' },
-  { title: '普通店铺', value: 0, icon: 'fa fa-store', iconColor: 'info' },
-  { title: '优质店铺', value: 0, icon: 'fa fa-star', iconColor: 'warning' },
-  { title: '金牌店铺', value: 0, icon: 'fa fa-medal', iconColor: 'yellow-600' },
-  { title: '钻石店铺', value: 0, icon: 'fa fa-gem', iconColor: 'cyan-600' }
+  { title: '总等级数', value: 0, icon: Layers, iconColor: 'text-blue-500', bgColor: 'bg-blue-50' },
+  { title: '普通店铺', value: 0, icon: Store, iconColor: 'text-gray-500', bgColor: 'bg-gray-50' },
+  { title: '优质店铺', value: 0, icon: Star, iconColor: 'text-amber-500', bgColor: 'bg-amber-50' },
+  { title: '金牌店铺', value: 0, icon: Trophy, iconColor: 'text-yellow-600', bgColor: 'bg-yellow-50' },
+  { title: '钻石店铺', value: 0, icon: Gem, iconColor: 'text-cyan-600', bgColor: 'bg-cyan-50' }
 ])
 
 const fetchLevelList = async () => {
@@ -50,7 +82,7 @@ const fetchLevelList = async () => {
     levels.value = res.data || []
     total.value = res.total || 0
   } catch {
-    ElMessage.error('获取店铺等级列表失败')
+    toast.error('获取店铺等级列表失败')
   } finally {
     loading.value = false
   }
@@ -98,8 +130,17 @@ const handleSizeChange = (size: number) => {
   fetchLevelList()
 }
 
-const handleSelectionChange = (rows: ShopLevel[]) => {
-  selectedRows.value = rows
+const handleSelectionChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const rowId = target.value
+  const row = levels.value.find(l => l.id.toString() === rowId)
+  if (row && target.checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else if (row) {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleViewDetail = (row: ShopLevel) => {
@@ -120,33 +161,25 @@ const handleViewBenefits = (row: ShopLevel) => {
 const handleSaveAdjustment = async () => {
   if (!selectedLevel.value) return
   try {
-    await ElMessageBox.confirm('确认保存等级调整？', '确认提示', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await updateShopLevel(selectedLevel.value.id, selectedLevel.value)
-    ElMessage.success('等级调整成功')
+    toast.success('等级调整成功')
     adjustDialogVisible.value = false
     fetchLevelList()
     fetchStatistics()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+  } catch {
+    toast.error('操作失败')
   }
 }
 
 // 状态标签颜色
-const getStatusTagType = (status: string) => {
+const getStatusVariant = (status: string): Badge['variant'] => {
   switch (status) {
     case 'enabled':
       return 'success'
     case 'disabled':
-      return 'info'
+      return 'secondary'
     default:
-      return 'info'
+      return 'secondary'
   }
 }
 
@@ -166,15 +199,15 @@ const getStatusText = (status: string) => {
 const getLevelBadgeClass = (levelCode: string) => {
   switch (levelCode) {
     case 'normal':
-      return 'level-normal'
+      return 'bg-gray-100 text-gray-700'
     case 'quality':
-      return 'level-quality'
+      return 'bg-amber-100 text-amber-700'
     case 'gold':
-      return 'level-gold'
+      return 'bg-yellow-100 text-yellow-700'
     case 'diamond':
-      return 'level-diamond'
+      return 'bg-cyan-100 text-cyan-700'
     default:
-      return 'level-normal'
+      return 'bg-gray-100 text-gray-700'
   }
 }
 
@@ -201,400 +234,376 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="level-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺管理</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺等级</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="level-page p-6 space-y-6">
+    <!-- 面包屑导航 -->
+    <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>店铺管理</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">店铺等级</span>
+    </div>
 
     <!-- 统计卡片 -->
-    <div class="stats-section">
-      <el-row :gutter="16">
-        <el-col :xs="24" :sm="12" :md="8" :lg="4" v-for="(stat, index) in statsCards" :key="index">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon" :class="`bg-${stat.iconColor}/20`">
-                <i :class="`${stat.icon} text-${stat.iconColor} text-2xl`"></i>
-              </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ stat.value }}</div>
-                <div class="stat-title">{{ stat.title }}</div>
-              </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <Card v-for="(stat, index) in statsCards" :key="index">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div :class="cn('w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0', stat.bgColor)">
+              <component :is="stat.icon" :class="cn('h-7 w-7', stat.iconColor)" />
             </div>
-          </el-card>
-        </el-col>
-      </el-row>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stat.value }}</div>
+              <div class="text-sm text-muted-foreground">{{ stat.title }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
 
     <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索等级名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        
-        <el-select
-          v-model="statusFilter"
-          placeholder="状态"
-          clearable
-          style="max-width: 120px"
-        >
-          <el-option label="启用" value="enabled" />
-          <el-option label="禁用" value="disabled" />
-        </el-select>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <Input
+            v-model="searchKeyword"
+            placeholder="搜索等级名称"
+            class="max-w-[300px]"
+            @keyup.enter="handleSearch"
+          />
+          
+          <Select v-model="statusFilter">
+            <SelectTrigger class="max-w-[120px]">
+              <SelectValue placeholder="状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="enabled">启用</SelectItem>
+              <SelectItem value="disabled">禁用</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Search" @click="handleReset">重置</el-button>
-      </div>
-    </el-card>
+          <div class="flex items-center gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RotateCcw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">店铺等级列表</span>
-          <el-button type="primary" @click="fetchLevelList" :loading="loading">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>店铺等级列表</CardTitle>
+          <Button @click="fetchLevelList" :loading="loading">
+            <RefreshCw class="h-4 w-4 mr-2" />
             刷新列表
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[50px]">选择</TableHead>
+              <TableHead class="w-[80px]">等级 ID</TableHead>
+              <TableHead>等级名称</TableHead>
+              <TableHead class="w-[120px]">等级代码</TableHead>
+              <TableHead class="w-[100px]">最低评分</TableHead>
+              <TableHead class="w-[120px]">最低交易额</TableHead>
+              <TableHead class="w-[100px]">最低订单数</TableHead>
+              <TableHead class="w-[80px]">排序</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[220px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="level in levels" :key="level.id">
+              <TableCell>
+                <input
+                  type="checkbox"
+                  :value="level.id"
+                  @change="handleSelectionChange"
+                  class="h-4 w-4 rounded border-gray-300"
+                />
+              </TableCell>
+              <TableCell class="font-mono text-sm">{{ level.id }}</TableCell>
+              <TableCell>{{ level.levelName }}</TableCell>
+              <TableCell>
+                <span :class="['inline-block px-3 py-1 rounded-full text-xs font-medium', getLevelBadgeClass(level.levelCode)]">
+                  {{ getLevelText(level.levelCode) }}
+                </span>
+              </TableCell>
+              <TableCell>{{ level.minScore }}</TableCell>
+              <TableCell>¥{{ level.minTransactionAmount }}</TableCell>
+              <TableCell>{{ level.minOrderCount }}</TableCell>
+              <TableCell>{{ level.sortOrder }}</TableCell>
+              <TableCell>
+                <Badge :variant="getStatusVariant(level.status)">
+                  {{ getStatusText(level.status) }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <Button variant="ghost" size="sm" @click="handleAdjustLevel(level)">
+                    <Medal class="h-4 w-4 mr-1" />
+                    调整等级
+                  </Button>
+                  <Button variant="ghost" size="sm" @click="handleViewBenefits(level)">
+                    查看权益
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
-      <el-table
-        :data="levels"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="等级 ID" width="80" />
-        <el-table-column prop="levelName" label="等级名称" min-width="120" />
-        <el-table-column prop="levelCode" label="等级代码" width="120">
-          <template #default="{ row }">
-            <span :class="['level-badge', getLevelBadgeClass(row.levelCode)]">
-              {{ getLevelText(row.levelCode) }}
+        <div v-if="!loading && levels.length === 0" class="flex items-center justify-center py-10">
+          <p class="text-muted-foreground">暂无店铺等级记录</p>
+        </div>
+
+        <!-- 分页 -->
+        <div v-if="total > 0" class="flex items-center justify-end gap-2 mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条
+          </div>
+          <Select v-model="pageSize" @update:model-value="handleSizeChange">
+            <SelectTrigger class="w-[80px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="handlePageChange(currentPage - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm px-2">
+              {{ currentPage }} / {{ Math.ceil(total / pageSize) }}
             </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="minScore" label="最低评分" width="100" />
-        <el-table-column prop="minTransactionAmount" label="最低交易额" width="120">
-          <template #default="{ row }">
-            ¥{{ row.minTransactionAmount }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="minOrderCount" label="最低订单数" width="100" />
-        <el-table-column prop="sortOrder" label="排序" width="80" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Medal"
-              @click="handleAdjustLevel(row)"
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage >= Math.ceil(total / pageSize)"
+              @click="handlePageChange(currentPage + 1)"
             >
-              调整等级
-            </el-button>
-            <el-button
-              type="success"
-              size="small"
-              @click="handleViewBenefits(row)"
-            >
-              查看权益
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && levels.length === 0" description="暂无店铺等级记录" />
-    </el-card>
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="等级详情" width="600px">
-      <div v-if="selectedLevel" class="level-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="等级 ID">{{ selectedLevel.id }}</el-descriptions-item>
-          <el-descriptions-item label="等级名称">{{ selectedLevel.levelName }}</el-descriptions-item>
-          <el-descriptions-item label="等级代码">{{ selectedLevel.levelCode }}</el-descriptions-item>
-          <el-descriptions-item label="最低评分">{{ selectedLevel.minScore }}</el-descriptions-item>
-          <el-descriptions-item label="最低交易额">¥{{ selectedLevel.minTransactionAmount }}</el-descriptions-item>
-          <el-descriptions-item label="最低订单数">{{ selectedLevel.minOrderCount }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(selectedLevel.status)">
-              {{ getStatusText(selectedLevel.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="排序">{{ selectedLevel.sortOrder }}</el-descriptions-item>
-          <el-descriptions-item label="描述" :span="2">{{ selectedLevel.description || '-' }}</el-descriptions-item>
-        </el-descriptions>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>等级详情</DialogTitle>
+          <DialogDescription>查看店铺等级的详细信息</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedLevel" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>等级 ID</Label>
+              <div class="text-sm font-mono">{{ selectedLevel.id }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>等级名称</Label>
+              <div class="text-sm">{{ selectedLevel.levelName }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>等级代码</Label>
+              <div class="text-sm">{{ selectedLevel.levelCode }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>最低评分</Label>
+              <div class="text-sm">{{ selectedLevel.minScore }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>最低交易额</Label>
+              <div class="text-sm">¥{{ selectedLevel.minTransactionAmount }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>最低订单数</Label>
+              <div class="text-sm">{{ selectedLevel.minOrderCount }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>状态</Label>
+              <Badge :variant="getStatusVariant(selectedLevel.status)">
+                {{ getStatusText(selectedLevel.status) }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <Label>排序</Label>
+              <div class="text-sm">{{ selectedLevel.sortOrder }}</div>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>描述</Label>
+              <div class="text-sm">{{ selectedLevel.description || '-' }}</div>
+            </div>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <!-- 调整等级对话框 -->
-    <el-dialog v-model="adjustDialogVisible" title="调整等级" width="600px">
-      <div v-if="selectedLevel" class="adjust-content">
-        <el-form label-width="120px">
-          <el-form-item label="等级名称">
-            <el-input v-model="selectedLevel.levelName" />
-          </el-form-item>
-          <el-form-item label="最低评分">
-            <el-input-number
-              v-model="selectedLevel.minScore"
-              :min="0"
-              :max="100"
-              style="width: 100%"
+    <Dialog v-model:open="adjustDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>调整等级</DialogTitle>
+          <DialogDescription>修改店铺等级的参数配置</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedLevel" class="space-y-4">
+          <div class="space-y-2">
+            <Label for="levelName">等级名称</Label>
+            <Input id="levelName" v-model="selectedLevel.levelName" />
+          </div>
+          <div class="space-y-2">
+            <Label for="minScore">最低评分</Label>
+            <Input
+              id="minScore"
+              v-model.number="selectedLevel.minScore"
+              type="number"
+              min="0"
+              max="100"
             />
-          </el-form-item>
-          <el-form-item label="最低交易额">
-            <el-input-number
-              v-model="selectedLevel.minTransactionAmount"
-              :min="0"
-              style="width: 100%"
+          </div>
+          <div class="space-y-2">
+            <Label for="minTransactionAmount">最低交易额</Label>
+            <Input
+              id="minTransactionAmount"
+              v-model.number="selectedLevel.minTransactionAmount"
+              type="number"
+              min="0"
             />
-          </el-form-item>
-          <el-form-item label="最低订单数">
-            <el-input-number
-              v-model="selectedLevel.minOrderCount"
-              :min="0"
-              style="width: 100%"
+          </div>
+          <div class="space-y-2">
+            <Label for="minOrderCount">最低订单数</Label>
+            <Input
+              id="minOrderCount"
+              v-model.number="selectedLevel.minOrderCount"
+              type="number"
+              min="0"
             />
-          </el-form-item>
-          <el-form-item label="排序">
-            <el-input-number
-              v-model="selectedLevel.sortOrder"
-              :min="0"
-              style="width: 100%"
+          </div>
+          <div class="space-y-2">
+            <Label for="sortOrder">排序</Label>
+            <Input
+              id="sortOrder"
+              v-model.number="selectedLevel.sortOrder"
+              type="number"
+              min="0"
             />
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-switch
-              v-model="selectedLevel.status"
-              active-value="enabled"
-              inactive-value="disabled"
-              active-text="启用"
-              inactive-text="禁用"
-            />
-          </el-form-item>
-          <el-form-item label="描述">
-            <el-input
+          </div>
+          <div class="space-y-2">
+            <Label for="status">状态</Label>
+            <Select v-model="selectedLevel.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="enabled">启用</SelectItem>
+                <SelectItem value="disabled">禁用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label for="description">描述</Label>
+            <textarea
+              id="description"
               v-model="selectedLevel.description"
-              type="textarea"
-              :rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="adjustDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="loading" @click="handleSaveAdjustment">
-            保存
-          </el-button>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="adjustDialogVisible = false">取消</Button>
+          <Button :loading="loading" @click="handleSaveAdjustment">
+            保存
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <!-- 查看权益对话框 -->
-    <el-dialog v-model="benefitsDialogVisible" title="等级权益" width="700px">
-      <div v-if="selectedLevel" class="benefits-content">
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="等级名称">{{ selectedLevel.levelName }}</el-descriptions-item>
-          <el-descriptions-item label="等级描述">{{ selectedLevel.description || '-' }}</el-descriptions-item>
-        </el-descriptions>
+    <Dialog v-model:open="benefitsDialogVisible">
+      <DialogContent class="max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>等级权益</DialogTitle>
+          <DialogDescription>查看该等级享有的权益和特权</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedLevel" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>等级名称</Label>
+              <div class="text-sm">{{ selectedLevel.levelName }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>等级描述</Label>
+              <div class="text-sm">{{ selectedLevel.description || '-' }}</div>
+            </div>
+          </div>
 
-        <div class="benefits-section">
-          <h4>平台权益</h4>
-          <el-tag
-            v-for="(benefit, index) in selectedLevel.benefits"
-            :key="index"
-            type="success"
-            style="margin-right: 8px; margin-bottom: 8px;"
-          >
-            {{ benefit }}
-          </el-tag>
-          <el-empty v-if="!selectedLevel.benefits || selectedLevel.benefits.length === 0" description="暂无权益" />
-        </div>
+          <div class="space-y-2">
+            <Label>平台权益</Label>
+            <div class="flex flex-wrap gap-2">
+              <Badge
+                v-for="(benefit, index) in selectedLevel.benefits"
+                :key="index"
+                variant="success"
+              >
+                {{ benefit }}
+              </Badge>
+              <span v-if="!selectedLevel.benefits || selectedLevel.benefits.length === 0" class="text-sm text-muted-foreground">
+                暂无权益
+              </span>
+            </div>
+          </div>
 
-        <div class="privileges-section">
-          <h4>特权说明</h4>
-          <el-tag
-            v-for="(privilege, index) in selectedLevel.privileges"
-            :key="index"
-            type="warning"
-            style="margin-right: 8px; margin-bottom: 8px;"
-          >
-            {{ privilege }}
-          </el-tag>
-          <el-empty v-if="!selectedLevel.privileges || selectedLevel.privileges.length === 0" description="暂无特权" />
+          <div class="space-y-2">
+            <Label>特权说明</Label>
+            <div class="flex flex-wrap gap-2">
+              <Badge
+                v-for="(privilege, index) in selectedLevel.privileges"
+                :key="index"
+                variant="warning"
+              >
+                {{ privilege }}
+              </Badge>
+              <span v-if="!selectedLevel.privileges || selectedLevel.privileges.length === 0" class="text-sm text-muted-foreground">
+                暂无特权
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="benefitsDialogVisible = false">关闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="benefitsDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .level-page {
-  padding: 0;
-}
-
-.stats-section {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  margin-bottom: 16px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  line-height: 1;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #666;
-  margin-top: 4px;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.level-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.level-normal {
-  background-color: #f5f5f5;
-  color: #666;
-}
-
-.level-quality {
-  background-color: #ffecb3;
-  color: #ff8f00;
-}
-
-.level-gold {
-  background-color: #ffe082;
-  color: #ffa000;
-}
-
-.level-diamond {
-  background-color: #b2ebf2;
-  color: #0097a7;
-}
-
-.level-detail {
-  padding: 10px 0;
-}
-
-.adjust-content {
-  padding: 10px 0;
-}
-
-.benefits-content {
-  padding: 10px 0;
-}
-
-.benefits-section,
-.privileges-section {
-  margin-top: 20px;
-}
-
-.benefits-section h4,
-.privileges-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  background-color: hsl(var(--background));
 }
 </style>

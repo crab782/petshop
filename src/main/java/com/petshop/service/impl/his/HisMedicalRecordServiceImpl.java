@@ -76,9 +76,8 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
         record.setPetType(pet.getType());
         record.setPetBreed(pet.getBreed());
         record.setPetAge(pet.getAge());
-        record.setPetWeight(pet.getWeight());
         record.setPetGender(pet.getGender());
-        record.setOwnerId(pet.getUserId());
+        record.setOwnerId(pet.getUserId() != null ? pet.getUserId().longValue() : null);
         record.setOwnerName(owner.getUsername());
         record.setOwnerPhone(owner.getPhone());
         record.setDoctorId(request.getDoctorId());
@@ -121,7 +120,7 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
         }
 
         BeanUtils.copyProperties(request, record, "id", "recordNumber", "merchantId", "petId", 
-            "petName", "petType", "petBreed", "petAge", "petWeight", "petGender",
+            "petName", "petType", "petBreed", "petAge", "petGender",
             "ownerId", "ownerName", "ownerPhone", "doctorId", "doctorName", 
             "department", "recordType", "urgencyLevel", "createdAt", "createdBy");
 

@@ -16,13 +16,14 @@ public interface ProductQualityService extends IService<ProductQuality> {
     /**
      * 分页查询商品质检记录
      *
-     * @param productId  商品 ID
-     * @param status     质检状态
-     * @param pageNum    页码
-     * @param pageSize   每页大小
+     * @param productId    商品 ID
+     * @param qualityType  质检类型
+     * @param status       质检状态
+     * @param pageNum      页码
+     * @param pageSize     每页大小
      * @return 商品质检记录分页数据
      */
-    ApiResponse<Map<String, Object>> getProductQualityPage(Long productId, Integer status, Integer pageNum, Integer pageSize);
+    ApiResponse<Map<String, Object>> getProductQualityPage(Long productId, Integer qualityType, Integer status, Integer pageNum, Integer pageSize);
 
     /**
      * 查询商品质检详情

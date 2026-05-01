@@ -4,9 +4,41 @@ defineOptions({
 })
 
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getShopClosureList, approveShopClosure, rejectShopClosure, type ShopClosure } from '@/api/erp/shop-closure'
-import { CircleCheck, CircleClose, View, Search } from '@element-plus/icons-vue'
+import { CircleCheck, CircleX, Eye, Search, RotateCcw, RefreshCw } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import Label from '@/components/ui/label/Label.vue'
+import { cn } from '@/lib/utils'
 
 const loading = ref(false)
 const closures = ref<ShopClosure[]>([])
@@ -66,7 +98,7 @@ const fetchClosureList = async () => {
     closures.value = res.data || []
     total.value = res.total || 0
   } catch {
-    ElMessage.error('获取店铺关闭列表失败')
+    toast.error('获取店铺关闭列表失败')
   } finally {
     loading.value = false
   }
@@ -97,8 +129,17 @@ const handleSizeChange = (size: number) => {
   fetchClosureList()
 }
 
-const handleSelectionChange = (rows: ShopClosure[]) => {
-  selectedRows.value = rows
+const handleSelectionChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const rowId = target.value
+  const row = closures.value.find(c => c.id.toString() === rowId)
+  if (row && target.checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else if (row) {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleViewDetail = (row: ShopClosure) => {
@@ -122,20 +163,12 @@ const handleSaveApprove = async () => {
   if (!selectedClosure.value) return
   
   try {
-    await ElMessageBox.confirm('确认批准该店铺关闭申请？', '审批确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await approveShopClosure(selectedClosure.value.id, approveRemark.value)
-    ElMessage.success('审批通过')
+    toast.success('审批通过')
     approveDialogVisible.value = false
     fetchClosureList()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+  } catch {
+    toast.error('操作失败')
   }
 }
 
@@ -143,39 +176,31 @@ const handleSaveReject = async () => {
   if (!selectedClosure.value) return
   
   if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   
   try {
-    await ElMessageBox.confirm('确认拒绝该店铺关闭申请？', '审批确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await rejectShopClosure(selectedClosure.value.id, rejectReason.value)
-    ElMessage.success('已拒绝申请')
+    toast.success('已拒绝申请')
     rejectDialogVisible.value = false
     fetchClosureList()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+  } catch {
+    toast.error('操作失败')
   }
 }
 
 // 关闭类型标签颜色
-const getClosureTypeTagType = (type: string) => {
+const getClosureTypeVariant = (type: string): Badge['variant'] => {
   switch (type) {
     case 'temporary':
-      return 'info'
+      return 'secondary'
     case 'permanent':
-      return 'warning'
+      return 'destructive'
     case 'forced':
-      return 'danger'
+      return 'destructive'
     default:
-      return 'info'
+      return 'secondary'
   }
 }
 
@@ -194,20 +219,20 @@ const getClosureTypeText = (type: string) => {
 }
 
 // 状态标签颜色
-const getStatusTagType = (status: string) => {
+const getStatusVariant = (status: string): Badge['variant'] => {
   switch (status) {
     case 'pending':
       return 'warning'
     case 'approved':
       return 'success'
     case 'rejected':
-      return 'danger'
+      return 'destructive'
     case 'closed':
-      return 'info'
+      return 'secondary'
     case 'reopened':
       return 'success'
     default:
-      return 'info'
+      return 'secondary'
   }
 }
 
@@ -253,367 +278,382 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="closure-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺管理</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺关闭</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="closure-page p-6 space-y-6">
+    <!-- 面包屑导航 -->
+    <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>店铺管理</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">店铺关闭</span>
+    </div>
 
     <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索店铺名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        
-        <el-select
-          v-model="closureTypeFilter"
-          placeholder="关闭类型"
-          clearable
-          style="max-width: 150px"
-        >
-          <el-option label="临时关闭" value="temporary" />
-          <el-option label="永久关闭" value="permanent" />
-          <el-option label="强制关闭" value="forced" />
-        </el-select>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <Input
+            v-model="searchKeyword"
+            placeholder="搜索店铺名称"
+            class="max-w-[300px]"
+            @keyup.enter="handleSearch"
+          />
+          
+          <Select v-model="closureTypeFilter">
+            <SelectTrigger class="max-w-[150px]">
+              <SelectValue placeholder="关闭类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="temporary">临时关闭</SelectItem>
+              <SelectItem value="permanent">永久关闭</SelectItem>
+              <SelectItem value="forced">强制关闭</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <el-select
-          v-model="statusFilter"
-          placeholder="状态"
-          clearable
-          style="max-width: 120px"
-        >
-          <el-option label="待审批" value="pending" />
-          <el-option label="已通过" value="approved" />
-          <el-option label="已拒绝" value="rejected" />
-          <el-option label="已关闭" value="closed" />
-          <el-option label="已重开" value="reopened" />
-        </el-select>
+          <Select v-model="statusFilter">
+            <SelectTrigger class="max-w-[120px]">
+              <SelectValue placeholder="状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">待审批</SelectItem>
+              <SelectItem value="approved">已通过</SelectItem>
+              <SelectItem value="rejected">已拒绝</SelectItem>
+              <SelectItem value="closed">已关闭</SelectItem>
+              <SelectItem value="reopened">已重开</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <el-select
-          v-model="applicantTypeFilter"
-          placeholder="申请人类型"
-          clearable
-          style="max-width: 120px"
-        >
-          <el-option label="商家申请" value="merchant" />
-          <el-option label="平台强制" value="platform" />
-        </el-select>
+          <Select v-model="applicantTypeFilter">
+            <SelectTrigger class="max-w-[120px]">
+              <SelectValue placeholder="申请人类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="merchant">商家申请</SelectItem>
+              <SelectItem value="platform">平台强制</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          style="max-width: 240px"
-        />
-
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Search" @click="handleReset">重置</el-button>
-      </div>
-    </el-card>
-
-    <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">店铺关闭列表</span>
-          <el-button type="primary" @click="fetchClosureList" :loading="loading">
-            刷新列表
-          </el-button>
-        </div>
-      </template>
-
-      <el-table
-        :data="closures"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="关闭 ID" width="80" />
-        <el-table-column prop="shopName" label="店铺名称" min-width="150" />
-        <el-table-column prop="closureType" label="关闭类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getClosureTypeTagType(row.closureType)" size="small">
-              {{ getClosureTypeText(row.closureType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="applicantType" label="申请类型" width="100">
-          <template #default="{ row }">
-            <el-tag size="small" :type="row.applicantType === 'platform' ? 'danger' : 'info'">
-              {{ getApplicantTypeText(row.applicantType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="closureReason" label="关闭原因" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="createTime" label="申请时间" width="180" />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              查看详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="CircleCheck"
-              @click="handleApprove(row)"
-            >
-              审批
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="danger"
-              size="small"
-              :icon="CircleClose"
-              @click="handleReject(row)"
-            >
-              拒绝
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && closures.length === 0" description="暂无店铺关闭记录" />
-    </el-card>
-
-    <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="店铺关闭详情" width="700px">
-      <div v-if="selectedClosure" class="closure-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="关闭 ID">{{ selectedClosure.id }}</el-descriptions-item>
-          <el-descriptions-item label="店铺名称">{{ selectedClosure.shopName }}</el-descriptions-item>
-          <el-descriptions-item label="关闭类型">
-            <el-tag :type="getClosureTypeTagType(selectedClosure.closureType)">
-              {{ getClosureTypeText(selectedClosure.closureType) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="申请类型">
-            <el-tag :type="selectedClosure.applicantType === 'platform' ? 'danger' : 'info'">
-              {{ getApplicantTypeText(selectedClosure.applicantType) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="申请人">{{ selectedClosure.applicantName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(selectedClosure.status)">
-              {{ getStatusText(selectedClosure.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="关闭原因" :span="2">{{ selectedClosure.closureReason }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedClosure.expectedReopenTime" label="预计重开时间" :span="2">{{ formatDate(selectedClosure.expectedReopenTime) }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedClosure.actualReopenTime" label="实际重开时间" :span="2">{{ formatDate(selectedClosure.actualReopenTime) }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedClosure.approveTime" label="审批时间" :span="2">{{ formatDate(selectedClosure.approveTime) }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedClosure.approverName" label="审批人" :span="2">{{ selectedClosure.approverName }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedClosure.approveRemark" label="审批备注" :span="2">{{ selectedClosure.approveRemark }}</el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedClosure.evidence && selectedClosure.evidence.length > 0" class="evidence-section">
-          <h4>证据材料</h4>
-          <div class="evidence-images">
-            <el-image
-              v-for="(img, index) in selectedClosure.evidence"
-              :key="index"
-              :src="img"
-              :preview-src-list="selectedClosure.evidence"
-              fit="contain"
-              style="width: 150px; height: 150px; margin-right: 10px; margin-bottom: 10px;"
-            />
+          <div class="flex items-center gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RotateCcw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-          <el-button
+      </CardContent>
+    </Card>
+
+    <!-- 表格 -->
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>店铺关闭列表</CardTitle>
+          <Button @click="fetchClosureList" :loading="loading">
+            <RefreshCw class="h-4 w-4 mr-2" />
+            刷新列表
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[50px]">选择</TableHead>
+              <TableHead class="w-[80px]">关闭 ID</TableHead>
+              <TableHead>店铺名称</TableHead>
+              <TableHead class="w-[120px]">关闭类型</TableHead>
+              <TableHead class="w-[100px]">申请类型</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead>关闭原因</TableHead>
+              <TableHead class="w-[180px]">申请时间</TableHead>
+              <TableHead class="w-[220px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="closure in closures" :key="closure.id">
+              <TableCell>
+                <input
+                  type="checkbox"
+                  :value="closure.id"
+                  @change="handleSelectionChange"
+                  class="h-4 w-4 rounded border-gray-300"
+                />
+              </TableCell>
+              <TableCell class="font-mono text-sm">{{ closure.id }}</TableCell>
+              <TableCell>{{ closure.shopName }}</TableCell>
+              <TableCell>
+                <Badge :variant="getClosureTypeVariant(closure.closureType)">
+                  {{ getClosureTypeText(closure.closureType) }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Badge :variant="closure.applicantType === 'platform' ? 'destructive' : 'secondary'">
+                  {{ getApplicantTypeText(closure.applicantType) }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Badge :variant="getStatusVariant(closure.status)">
+                  {{ getStatusText(closure.status) }}
+                </Badge>
+              </TableCell>
+              <TableCell class="max-w-[200px] truncate">{{ closure.closureReason }}</TableCell>
+              <TableCell>{{ formatDate(closure.createTime) }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(closure)">
+                    <Eye class="h-4 w-4 mr-1" />
+                    查看详情
+                  </Button>
+                  <Button
+                    v-if="closure.status === 'pending'"
+                    variant="success"
+                    size="sm"
+                    @click="handleApprove(closure)"
+                  >
+                    <CircleCheck class="h-4 w-4 mr-1" />
+                    审批
+                  </Button>
+                  <Button
+                    v-if="closure.status === 'pending'"
+                    variant="destructive"
+                    size="sm"
+                    @click="handleReject(closure)"
+                  >
+                    <CircleX class="h-4 w-4 mr-1" />
+                    拒绝
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <div v-if="!loading && closures.length === 0" class="flex items-center justify-center py-10">
+          <p class="text-muted-foreground">暂无店铺关闭记录</p>
+        </div>
+
+        <!-- 分页 -->
+        <div v-if="total > 0" class="flex items-center justify-end gap-2 mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条
+          </div>
+          <Select v-model="pageSize" @update:model-value="handleSizeChange">
+            <SelectTrigger class="w-[80px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="handlePageChange(currentPage - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm px-2">
+              {{ currentPage }} / {{ Math.ceil(total / pageSize) }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage >= Math.ceil(total / pageSize)"
+              @click="handlePageChange(currentPage + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- 详情对话框 -->
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>店铺关闭详情</DialogTitle>
+          <DialogDescription>查看店铺关闭申请的详细信息</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedClosure" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>关闭 ID</Label>
+              <div class="text-sm font-mono">{{ selectedClosure.id }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>店铺名称</Label>
+              <div class="text-sm">{{ selectedClosure.shopName }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>关闭类型</Label>
+              <Badge :variant="getClosureTypeVariant(selectedClosure.closureType)">
+                {{ getClosureTypeText(selectedClosure.closureType) }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <Label>申请类型</Label>
+              <Badge :variant="selectedClosure.applicantType === 'platform' ? 'destructive' : 'secondary'">
+                {{ getApplicantTypeText(selectedClosure.applicantType) }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <Label>申请人</Label>
+              <div class="text-sm">{{ selectedClosure.applicantName || '-' }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>状态</Label>
+              <Badge :variant="getStatusVariant(selectedClosure.status)">
+                {{ getStatusText(selectedClosure.status) }}
+              </Badge>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>关闭原因</Label>
+              <div class="text-sm">{{ selectedClosure.closureReason }}</div>
+            </div>
+            <div v-if="selectedClosure.expectedReopenTime" class="space-y-1">
+              <Label>预计重开时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.expectedReopenTime) }}</div>
+            </div>
+            <div v-if="selectedClosure.actualReopenTime" class="space-y-1">
+              <Label>实际重开时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.actualReopenTime) }}</div>
+            </div>
+            <div v-if="selectedClosure.approveTime" class="space-y-1">
+              <Label>审批时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.approveTime) }}</div>
+            </div>
+            <div v-if="selectedClosure.approverName" class="space-y-1">
+              <Label>审批人</Label>
+              <div class="text-sm">{{ selectedClosure.approverName }}</div>
+            </div>
+            <div v-if="selectedClosure.approveRemark" class="col-span-2 space-y-1">
+              <Label>审批备注</Label>
+              <div class="text-sm">{{ selectedClosure.approveRemark }}</div>
+            </div>
+          </div>
+
+          <div v-if="selectedClosure.evidence && selectedClosure.evidence.length > 0" class="space-y-2">
+            <Label>证据材料</Label>
+            <div class="flex flex-wrap gap-2">
+              <img
+                v-for="(img, index) in selectedClosure.evidence"
+                :key="index"
+                :src="img"
+                class="w-[150px] h-[150px] object-cover rounded-md cursor-pointer hover:opacity-80"
+              />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+          <Button
             v-if="selectedClosure?.status === 'pending'"
-            type="success"
+            variant="success"
             @click="handleApprove(selectedClosure!)"
           >
             审批通过
-          </el-button>
-          <el-button
+          </Button>
+          <Button
             v-if="selectedClosure?.status === 'pending'"
-            type="danger"
+            variant="destructive"
             @click="handleReject(selectedClosure!)"
           >
             拒绝申请
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <!-- 审批通过对话框 -->
-    <el-dialog v-model="approveDialogVisible" title="审批通过" width="600px">
-      <div v-if="selectedClosure" class="approve-content">
-        <el-alert
-          title="店铺关闭信息"
-          type="warning"
-          show-icon
-          style="margin-bottom: 20px"
-        >
-          <p><strong>店铺：</strong>{{ selectedClosure.shopName }}</p>
-          <p><strong>关闭类型：</strong>
-            <el-tag :type="getClosureTypeTagType(selectedClosure.closureType)" size="small">
-              {{ getClosureTypeText(selectedClosure.closureType) }}
-            </el-tag>
-          </p>
-          <p><strong>关闭原因：</strong>{{ selectedClosure.closureReason }}</p>
-        </el-alert>
+    <Dialog v-model:open="approveDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>审批通过</DialogTitle>
+          <DialogDescription>确认批准该店铺关闭申请</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedClosure" class="space-y-4">
+          <div class="rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2">
+            <p class="text-sm"><strong>店铺：</strong>{{ selectedClosure.shopName }}</p>
+            <p class="text-sm">
+              <strong>关闭类型：</strong>
+              <Badge :variant="getClosureTypeVariant(selectedClosure.closureType)" size="sm">
+                {{ getClosureTypeText(selectedClosure.closureType) }}
+              </Badge>
+            </p>
+            <p class="text-sm"><strong>关闭原因：</strong>{{ selectedClosure.closureReason }}</p>
+          </div>
 
-        <el-form label-width="120px">
-          <el-form-item label="审批备注">
-            <el-input
+          <div class="space-y-2">
+            <Label for="approveRemark">审批备注</Label>
+            <textarea
+              id="approveRemark"
               v-model="approveRemark"
-              type="textarea"
-              :rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               placeholder="请输入审批备注（选填）"
             />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="approveDialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="loading" @click="handleSaveApprove">
-            确认通过
-          </el-button>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="approveDialogVisible = false">取消</Button>
+          <Button :loading="loading" @click="handleSaveApprove">
+            确认通过
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <!-- 拒绝申请对话框 -->
-    <el-dialog v-model="rejectDialogVisible" title="拒绝申请" width="600px">
-      <div v-if="selectedClosure" class="reject-content">
-        <el-alert
-          title="店铺关闭信息"
-          type="warning"
-          show-icon
-          style="margin-bottom: 20px"
-        >
-          <p><strong>店铺：</strong>{{ selectedClosure.shopName }}</p>
-          <p><strong>关闭类型：</strong>
-            <el-tag :type="getClosureTypeTagType(selectedClosure.closureType)" size="small">
-              {{ getClosureTypeText(selectedClosure.closureType) }}
-            </el-tag>
-          </p>
-          <p><strong>关闭原因：</strong>{{ selectedClosure.closureReason }}</p>
-        </el-alert>
+    <Dialog v-model:open="rejectDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>拒绝申请</DialogTitle>
+          <DialogDescription>确认拒绝该店铺关闭申请</DialogDescription>
+        </DialogHeader>
+        <div v-if="selectedClosure" class="space-y-4">
+          <div class="rounded-md bg-amber-50 border border-amber-200 p-4 space-y-2">
+            <p class="text-sm"><strong>店铺：</strong>{{ selectedClosure.shopName }}</p>
+            <p class="text-sm">
+              <strong>关闭类型：</strong>
+              <Badge :variant="getClosureTypeVariant(selectedClosure.closureType)" size="sm">
+                {{ getClosureTypeText(selectedClosure.closureType) }}
+              </Badge>
+            </p>
+            <p class="text-sm"><strong>关闭原因：</strong>{{ selectedClosure.closureReason }}</p>
+          </div>
 
-        <el-form label-width="120px">
-          <el-form-item label="拒绝原因" required>
-            <el-input
+          <div class="space-y-2">
+            <Label for="rejectReason">拒绝原因 <span class="text-destructive">*</span></Label>
+            <textarea
+              id="rejectReason"
               v-model="rejectReason"
-              type="textarea"
-              :rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               placeholder="请输入拒绝原因（必填）"
             />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="rejectDialogVisible = false">取消</el-button>
-          <el-button type="danger" :loading="loading" @click="handleSaveReject">
-            确认拒绝
-          </el-button>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="rejectDialogVisible = false">取消</Button>
+          <Button variant="destructive" :loading="loading" @click="handleSaveReject">
+            确认拒绝
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .closure-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.closure-detail {
-  padding: 10px 0;
-}
-
-.evidence-section {
-  margin-top: 20px;
-}
-
-.evidence-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.evidence-images {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.approve-content,
-.reject-content {
-  padding: 10px 0;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  background-color: hsl(var(--background));
 }
 </style>

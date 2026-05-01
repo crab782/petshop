@@ -1,366 +1,372 @@
 <template>
-  <div class="exception-container">
+  <div class="exception-container p-6">
     <!-- 统计概览 -->
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon total">
-              <el-icon><Document /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalExceptions }}</div>
-              <div class="stat-label">异常总数</div>
-            </div>
+    <div class="stats-cards grid grid-cols-4 gap-5 mb-5">
+      <div class="stat-card bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-5">
+        <div class="stat-content flex items-center justify-between">
+          <div class="stat-icon w-15 h-15 rounded-full flex items-center justify-center text-2xl text-white bg-gradient-to-br from-indigo-500 to-purple-600">
+            <FileText class="w-7 h-7" />
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon pending">
-              <el-icon><Bell /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.pendingExceptions }}</div>
-              <div class="stat-label">待处理</div>
-            </div>
+          <div class="stat-info text-right">
+            <div class="stat-value text-2xl font-bold text-gray-800 leading-none">{{ stats.totalExceptions }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">异常总数</div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon processing">
-              <el-icon><Clock /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.processingExceptions }}</div>
-              <div class="stat-label">处理中</div>
-            </div>
+        </div>
+      </div>
+      <div class="stat-card bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-5">
+        <div class="stat-content flex items-center justify-between">
+          <div class="stat-icon w-15 h-15 rounded-full flex items-center justify-center text-2xl text-white bg-gradient-to-br from-pink-400 to-red-500">
+            <Bell class="w-7 h-7" />
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon resolved">
-              <el-icon><CircleCheck /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.resolvedExceptions }}</div>
-              <div class="stat-label">已解决</div>
-            </div>
+          <div class="stat-info text-right">
+            <div class="stat-value text-2xl font-bold text-gray-800 leading-none">{{ stats.pendingExceptions }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">待处理</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+      </div>
+      <div class="stat-card bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-5">
+        <div class="stat-content flex items-center justify-between">
+          <div class="stat-icon w-15 h-15 rounded-full flex items-center justify-center text-2xl text-white bg-gradient-to-br from-cyan-400 to-cyan-500">
+            <Clock class="w-7 h-7" />
+          </div>
+          <div class="stat-info text-right">
+            <div class="stat-value text-2xl font-bold text-gray-800 leading-none">{{ stats.processingExceptions }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">处理中</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-card bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-5">
+        <div class="stat-content flex items-center justify-between">
+          <div class="stat-icon w-15 h-15 rounded-full flex items-center justify-center text-2xl text-white bg-gradient-to-br from-green-400 to-emerald-500">
+            <CircleCheck class="w-7 h-7" />
+          </div>
+          <div class="stat-info text-right">
+            <div class="stat-value text-2xl font-bold text-gray-800 leading-none">{{ stats.resolvedExceptions }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">已解决</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 异常统计图表 -->
-    <el-row :gutter="20" class="charts-section">
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span>异常类型分布</span>
-            </div>
-          </template>
-          <div ref="typeChart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span>异常状态统计</span>
-            </div>
-          </template>
-          <div ref="statusChart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="charts-section grid grid-cols-2 gap-5 mb-5">
+      <div class="bg-white rounded-lg shadow-md p-5">
+        <div class="card-header flex justify-between items-center font-bold mb-4">
+          <span>异常类型分布</span>
+        </div>
+        <div ref="typeChart" class="chart-container h-75 w-full"></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-5">
+        <div class="card-header flex justify-between items-center font-bold mb-4">
+          <span>异常状态统计</span>
+        </div>
+        <div ref="statusChart" class="chart-container h-75 w-full"></div>
+      </div>
+    </div>
 
     <!-- 筛选区域 -->
-    <el-card shadow="always" class="filter-section">
-      <el-form :inline="true" :model="filterForm" class="filter-form">
-        <el-form-item label="异常类型">
-          <el-select
-            v-model="filterForm.exceptionType"
-            placeholder="全部类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="服务质量" value="service_quality" />
-            <el-option label="客户投诉" value="complaint" />
-            <el-option label="安全问题" value="safety" />
-            <el-option label="卫生问题" value="hygiene" />
-            <el-option label="价格纠纷" value="price" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="商家">
-          <el-select
-            v-model="filterForm.merchantId"
-            placeholder="选择商家"
-            clearable
-            filterable
-            style="width: 200px"
-          >
-            <el-option
+    <div class="filter-section bg-white rounded-lg shadow-md p-5 mb-5">
+      <div class="filter-form flex flex-wrap items-center gap-4">
+        <div class="form-item flex items-center gap-2">
+          <label class="text-sm text-gray-600">异常类型</label>
+          <Select v-model="filterForm.exceptionType" placeholder="全部类型" clearable class="w-38">
+            <SelectOption value="service_quality">服务质量</SelectOption>
+            <SelectOption value="complaint">客户投诉</SelectOption>
+            <SelectOption value="safety">安全问题</SelectOption>
+            <SelectOption value="hygiene">卫生问题</SelectOption>
+            <SelectOption value="price">价格纠纷</SelectOption>
+            <SelectOption value="other">其他</SelectOption>
+          </Select>
+        </div>
+        <div class="form-item flex items-center gap-2">
+          <label class="text-sm text-gray-600">商家</label>
+          <Select v-model="filterForm.merchantId" placeholder="选择商家" clearable filterable class="w-50">
+            <SelectOption
               v-for="merchant in merchants"
               :key="merchant.id"
               :label="merchant.name"
               :value="merchant.id"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="filterForm.status"
-            placeholder="全部状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="时间范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
+          </Select>
+        </div>
+        <div class="form-item flex items-center gap-2">
+          <label class="text-sm text-gray-600">状态</label>
+          <Select v-model="filterForm.status" placeholder="全部状态" clearable class="w-30">
+            <SelectOption value="pending">待处理</SelectOption>
+            <SelectOption value="processing">处理中</SelectOption>
+            <SelectOption value="resolved">已解决</SelectOption>
+          </Select>
+        </div>
+        <div class="form-item flex items-center gap-2">
+          <label class="text-sm text-gray-600">时间范围</label>
+          <DatePicker v-model="filterForm.dateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" class="w-60" />
+        </div>
+        <div class="form-item flex gap-2">
+          <Button variant="primary" @click="handleSearch">
+            <Search class="w-4 h-4 mr-1" />
             搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <Refresh class="w-4 h-4 mr-1" />
             重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          </Button>
+        </div>
+      </div>
+    </div>
 
     <!-- 异常列表 -->
-    <el-card shadow="always" class="table-section">
-      <template #header>
-        <div class="card-header">
-          <span>质量异常列表</span>
-          <el-button type="warning" @click="handleBatchNotify">
-            <el-icon><Bell /></el-icon>
-            批量预警
-          </el-button>
-        </div>
-      </template>
-      <el-table
-        v-loading="loading"
-        :data="exceptionList"
-        border
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="异常 ID" width="90" sortable />
-        <el-table-column prop="exceptionType" label="异常类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getExceptionTypeTag(row.exceptionType)">
-              {{ getExceptionTypeLabel(row.exceptionType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="merchantName" label="商家" width="180" />
-        <el-table-column prop="description" label="异常描述" min-width="250" show-overflow-tooltip />
-        <el-table-column prop="level" label="严重程度" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getLevelType(row.level)" size="small">
-              {{ getLevelLabel(row.level) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="handler" label="处理人" width="120" />
-        <el-table-column prop="createdAt" label="发生时间" width="160" sortable>
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewDetail(row)">详情</el-button>
-            <el-button
-              link
-              type="success"
-              @click="handleProcess(row)"
-              v-if="row.status === 'pending' || row.status === 'processing'"
-            >
-              处理
-            </el-button>
-            <el-button link type="warning" @click="handleNotify(row)">
-              预警
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <div class="table-section bg-white rounded-lg shadow-md p-5 mb-5">
+      <div class="card-header flex justify-between items-center font-bold mb-4">
+        <span>质量异常列表</span>
+        <Button variant="warning" @click="handleBatchNotify">
+          <Bell class="w-4 h-4 mr-1" />
+          批量预警
+        </Button>
+      </div>
+      <div class="table-wrapper" v-if="!loading">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-gray-50 border-b">
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-14">
+                <input type="checkbox" @change="handleSelectAll" :checked="isAllSelected" class="rounded" />
+              </th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-24 cursor-pointer" @click="handleSort('id')">
+                异常 ID <ArrowUpDown class="w-3 h-3 inline" />
+              </th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-32">异常类型</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-48">商家</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600">异常描述</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-28">严重程度</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-32">处理人</th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-40 cursor-pointer" @click="handleSort('createdAt')">
+                发生时间 <ArrowUpDown class="w-3 h-3 inline" />
+              </th>
+              <th class="p-3 text-left text-sm font-medium text-gray-600 w-52">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in exceptionList" :key="item.id" class="border-b hover:bg-gray-50">
+              <td class="p-3">
+                <input type="checkbox" :value="item.id" v-model="selectedExceptions" class="rounded" />
+              </td>
+              <td class="p-3 text-sm">{{ item.id }}</td>
+              <td class="p-3">
+                <Badge :variant="getExceptionTypeBadgeVariant(item.exceptionType)">
+                  {{ getExceptionTypeLabel(item.exceptionType) }}
+                </Badge>
+              </td>
+              <td class="p-3 text-sm">{{ item.merchantName }}</td>
+              <td class="p-3 text-sm truncate max-w-xs" :title="item.description">{{ item.description }}</td>
+              <td class="p-3">
+                <Badge :variant="getLevelBadgeVariant(item.level)" size="sm">
+                  {{ getLevelLabel(item.level) }}
+                </Badge>
+              </td>
+              <td class="p-3">
+                <Badge :variant="getStatusBadgeVariant(item.status)">
+                  {{ getStatusLabel(item.status) }}
+                </Badge>
+              </td>
+              <td class="p-3 text-sm">{{ item.handler || '-' }}</td>
+              <td class="p-3 text-sm">{{ formatDate(item.createdAt) }}</td>
+              <td class="p-3">
+                <div class="flex gap-2">
+                  <Button variant="link" size="sm" @click="handleViewDetail(item)">详情</Button>
+                  <Button
+                    v-if="item.status === 'pending' || item.status === 'processing'"
+                    variant="link"
+                    size="sm"
+                    class="text-green-600 hover:text-green-700"
+                    @click="handleProcess(item)"
+                  >
+                    处理
+                  </Button>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    class="text-yellow-600 hover:text-yellow-700"
+                    @click="handleNotify(item)"
+                  >
+                    预警
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else class="flex justify-center items-center py-10">
+        <Loader2 class="w-8 h-8 animate-spin text-blue-500" />
+      </div>
 
       <!-- 分页 -->
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
+      <div class="pagination-container flex justify-end items-center gap-2 mt-5">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="pagination.currentPage === 1"
+          @click="handleCurrentChange(pagination.currentPage - 1)"
+        >
+          上一页
+        </Button>
+        <span class="text-sm text-gray-600">
+          第 {{ pagination.currentPage }} 页 / 共 {{ Math.ceil(pagination.total / pagination.pageSize) }} 页
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="pagination.currentPage >= Math.ceil(pagination.total / pagination.pageSize)"
+          @click="handleCurrentChange(pagination.currentPage + 1)"
+        >
+          下一页
+        </Button>
+        <Select v-model="pagination.pageSize" @change="handleSizeChange" class="w-20">
+          <SelectOption :value="10">10 条</SelectOption>
+          <SelectOption :value="20">20 条</SelectOption>
+          <SelectOption :value="50">50 条</SelectOption>
+          <SelectOption :value="100">100 条</SelectOption>
+        </Select>
       </div>
-    </el-card>
+    </div>
 
     <!-- 异常详情弹窗 -->
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="异常详情"
-      width="800px"
-      :close-on-click-modal="false"
-    >
-      <el-tabs v-if="currentException">
-        <el-tab-pane label="基本信息">
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="异常 ID">
-              {{ currentException.id }}
-            </el-descriptions-item>
-            <el-descriptions-item label="异常类型">
-              <el-tag :type="getExceptionTypeTag(currentException.exceptionType)">
+    <Dialog v-model:open="detailDialogVisible" title="异常详情" class="max-w-3xl">
+      <Tabs v-if="currentException" :default-value="'basic'">
+        <TabsList>
+          <TabsTrigger value="basic">基本信息</TabsTrigger>
+          <TabsTrigger value="records">处理记录</TabsTrigger>
+        </TabsList>
+        <TabsContent value="basic" class="p-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">异常 ID</span>
+              <span class="font-medium">{{ currentException.id }}</span>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">异常类型</span>
+              <Badge :variant="getExceptionTypeBadgeVariant(currentException.exceptionType)">
                 {{ getExceptionTypeLabel(currentException.exceptionType) }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="商家">
-              {{ currentException.merchantName }}
-            </el-descriptions-item>
-            <el-descriptions-item label="严重程度">
-              <el-tag :type="getLevelType(currentException.level)">
+              </Badge>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">商家</span>
+              <span class="font-medium">{{ currentException.merchantName }}</span>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">严重程度</span>
+              <Badge :variant="getLevelBadgeVariant(currentException.level)">
                 {{ getLevelLabel(currentException.level) }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="getStatusType(currentException.status)">
+              </Badge>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">状态</span>
+              <Badge :variant="getStatusBadgeVariant(currentException.status)">
                 {{ getStatusLabel(currentException.status) }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="发生时间">
-              {{ formatDate(currentException.createdAt) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="处理人">
-              {{ currentException.handler || '未分配' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="影响范围">
-              {{ currentException.impactScope }}
-            </el-descriptions-item>
-            <el-descriptions-item label="异常描述" :span="2">
-              {{ currentException.description }}
-            </el-descriptions-item>
-            <el-descriptions-item label="证据材料" :span="2" v-if="currentException.evidence && currentException.evidence.length > 0">
-              <el-image
-                v-for="(image, index) in currentException.evidence"
-                :key="index"
-                :src="image"
-                :preview-src-list="currentException.evidence"
-                :initial-index="index"
-                fit="cover"
-                style="width: 100px; height: 100px; margin-right: 10px"
-              />
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-tab-pane>
-        <el-tab-pane label="处理记录">
-          <el-timeline>
-            <el-timeline-item
+              </Badge>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">发生时间</span>
+              <span class="font-medium">{{ formatDate(currentException.createdAt) }}</span>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">处理人</span>
+              <span class="font-medium">{{ currentException.handler || '未分配' }}</span>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded">
+              <span class="text-sm text-gray-500">影响范围</span>
+              <span class="font-medium">{{ currentException.impactScope }}</span>
+            </div>
+            <div class="flex flex-col gap-1 p-3 border rounded col-span-2">
+              <span class="text-sm text-gray-500">异常描述</span>
+              <span class="font-medium">{{ currentException.description }}</span>
+            </div>
+            <div v-if="currentException.evidence && currentException.evidence.length > 0" class="flex flex-col gap-1 p-3 border rounded col-span-2">
+              <span class="text-sm text-gray-500">证据材料</span>
+              <div class="flex gap-2 mt-2">
+                <img
+                  v-for="(image, index) in currentException.evidence"
+                  :key="index"
+                  :src="image"
+                  class="w-25 h-25 object-cover rounded cursor-pointer hover:opacity-80"
+                  @click="viewImage(image)"
+                />
+              </div>
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="records" class="p-4">
+          <div class="space-y-3">
+            <div
               v-for="(record, index) in currentException.processRecords"
               :key="index"
-              :timestamp="formatDate(record.createdAt)"
-              placement="top"
+              class="border-l-4 border-blue-500 pl-4 py-2"
             >
-              <el-card>
-                <h4>{{ record.action }}</h4>
-                <p>处理人：{{ record.handler }}</p>
-                <p>处理说明：{{ record.description }}</p>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-        </el-tab-pane>
-      </el-tabs>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+              <div class="font-medium">{{ record.action }}</div>
+              <div class="text-sm text-gray-600 mt-1">处理人：{{ record.handler }}</div>
+              <div class="text-sm text-gray-600">处理说明：{{ record.description }}</div>
+              <div class="text-xs text-gray-400 mt-1">{{ formatDate(record.createdAt) }}</div>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+      <DialogFooter>
+        <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+      </DialogFooter>
+    </Dialog>
 
     <!-- 处理弹窗 -->
-    <el-dialog
-      v-model="processDialogVisible"
-      title="处理异常"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="processForm" label-width="100px">
-        <el-form-item label="处理状态">
-          <el-select v-model="processForm.status" style="width: 100%">
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处理说明">
-          <el-input
+    <Dialog v-model:open="processDialogVisible" title="处理异常" class="max-w-xl">
+      <div class="space-y-4 p-4">
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium">处理状态</label>
+          <Select v-model="processForm.status" class="w-full">
+            <SelectOption value="processing">处理中</SelectOption>
+            <SelectOption value="resolved">已解决</SelectOption>
+          </Select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium">处理说明</label>
+          <Textarea
             v-model="processForm.description"
-            type="textarea"
-            :rows="4"
             placeholder="请输入处理说明"
+            :rows="4"
+            class="w-full"
           />
-        </el-form-item>
-        <el-form-item label="处理结果">
-          <el-input
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-medium">处理结果</label>
+          <Textarea
             v-model="processForm.result"
-            type="textarea"
-            :rows="3"
             placeholder="请输入处理结果"
+            :rows="3"
+            class="w-full"
           />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="processDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitProcess" :loading="submitting">
-          提交
-        </el-button>
-      </template>
-    </el-dialog>
+        </div>
+      </div>
+      <DialogFooter>
+        <Button variant="outline" @click="processDialogVisible = false">取消</Button>
+        <Button variant="primary" @click="handleSubmitProcess" :disabled="submitting">
+          {{ submitting ? '提交中...' : '提交' }}
+        </Button>
+      </DialogFooter>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
 import {
-  Document,
+  FileText,
   Bell,
   Clock,
   CircleCheck,
   Search,
-  Refresh
-} from '@element-plus/icons-vue'
+  Refresh,
+  ArrowUpDown,
+  Loader2
+} from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import {
@@ -370,6 +376,13 @@ import {
   processException,
   notifyException
 } from '@/api/pms/quality-control'
+import Button from '@/components/ui/button'
+import Badge from '@/components/ui/badge'
+import Dialog from '@/components/ui/dialog'
+import Tabs from '@/components/ui/tabs'
+import Select from '@/components/ui/select'
+import Textarea from '@/components/ui/textarea'
+import DatePicker from '@/components/ui/date-picker'
 
 // 类型定义
 interface ExceptionStats {
@@ -460,6 +473,11 @@ let statusChartRef: ECharts | null = null
 const typeChart = ref<HTMLElement | null>(null)
 const statusChart = ref<HTMLElement | null>(null)
 
+// 计算是否全选
+const isAllSelected = computed(() => {
+  return exceptionList.value.length > 0 && exceptionList.value.every(item => selectedExceptions.value.includes(item.id))
+})
+
 // 格式化日期
 const formatDate = (date: string) => {
   return new Date(date).toLocaleString('zh-CN')
@@ -479,16 +497,16 @@ const getExceptionTypeLabel = (type: string) => {
 }
 
 // 获取异常类型标签颜色
-const getExceptionTypeTag = (type: string) => {
-  const typeMap: Record<string, any> = {
+const getExceptionTypeBadgeVariant = (type: string) => {
+  const variantMap: Record<string, any> = {
     service_quality: 'warning',
-    complaint: 'danger',
-    safety: 'danger',
+    complaint: 'destructive',
+    safety: 'destructive',
     hygiene: 'warning',
-    price: 'info',
-    other: 'info'
+    price: 'secondary',
+    other: 'secondary'
   }
-  return typeMap[type] || 'info'
+  return variantMap[type] || 'secondary'
 }
 
 // 获取严重程度标签
@@ -503,14 +521,14 @@ const getLevelLabel = (level: string) => {
 }
 
 // 获取严重程度标签颜色
-const getLevelType = (level: string) => {
-  const typeMap: Record<string, any> = {
-    low: 'info',
+const getLevelBadgeVariant = (level: string) => {
+  const variantMap: Record<string, any> = {
+    low: 'secondary',
     medium: 'warning',
-    high: 'danger',
-    critical: 'danger'
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return typeMap[level] || 'info'
+  return variantMap[level] || 'secondary'
 }
 
 // 获取状态标签
@@ -524,13 +542,34 @@ const getStatusLabel = (status: string) => {
 }
 
 // 获取状态标签颜色
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, any> = {
+const getStatusBadgeVariant = (status: string) => {
+  const variantMap: Record<string, any> = {
     pending: 'warning',
-    processing: 'primary',
+    processing: 'default',
     resolved: 'success'
   }
-  return typeMap[status] || 'info'
+  return variantMap[status] || 'secondary'
+}
+
+// 处理全选
+const handleSelectAll = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  if (target.checked) {
+    selectedExceptions.value = exceptionList.value.map(item => item.id)
+  } else {
+    selectedExceptions.value = []
+  }
+}
+
+// 处理排序
+const handleSort = (field: string) => {
+  console.log('Sort by:', field)
+  // TODO: 实现排序逻辑
+}
+
+// 查看图片
+const viewImage = (url: string) => {
+  window.open(url, '_blank')
 }
 
 // 加载统计数据
@@ -539,15 +578,15 @@ const loadStats = async () => {
     const data = await getExceptionStats({
       exceptionType: filterForm.exceptionType || undefined,
       merchantId: filterForm.merchantId || undefined,
-      startDate: filterForm.dateRange?.[0].toISOString().split('T')[0],
-      endDate: filterForm.dateRange?.[1].toISOString().split('T')[0]
+      startDate: filterForm.dateRange?.[0]?.toISOString().split('T')[0],
+      endDate: filterForm.dateRange?.[1]?.toISOString().split('T')[0]
     })
     stats.totalExceptions = data.totalExceptions
     stats.pendingExceptions = data.pendingExceptions
     stats.processingExceptions = data.processingExceptions
     stats.resolvedExceptions = data.resolvedExceptions
   } catch (error) {
-    ElMessage.error('加载统计数据失败')
+    toast.error('加载统计数据失败')
   }
 }
 
@@ -561,14 +600,14 @@ const loadExceptionList = async () => {
       exceptionType: filterForm.exceptionType || undefined,
       merchantId: filterForm.merchantId || undefined,
       status: filterForm.status || undefined,
-      startDate: filterForm.dateRange?.[0].toISOString().split('T')[0],
-      endDate: filterForm.dateRange?.[1].toISOString().split('T')[0]
+      startDate: filterForm.dateRange?.[0]?.toISOString().split('T')[0],
+      endDate: filterForm.dateRange?.[1]?.toISOString().split('T')[0]
     }
     const data = await getExceptionList(params)
     exceptionList.value = data.list
     pagination.total = data.total
   } catch (error) {
-    ElMessage.error('加载异常列表失败')
+    toast.error('加载异常列表失败')
   } finally {
     loading.value = false
   }
@@ -579,7 +618,7 @@ const loadMerchants = async () => {
   try {
     merchants.value = await getMerchants()
   } catch (error) {
-    ElMessage.error('加载商家列表失败')
+    toast.error('加载商家列表失败')
   }
 }
 
@@ -604,12 +643,12 @@ const initTypeChart = () => {
         type: 'pie',
         radius: '60%',
         data: [
-          { value: 30, name: '服务质量', itemStyle: { color: '#e6a23c' } },
-          { value: 25, name: '客户投诉', itemStyle: { color: '#f56c6c' } },
-          { value: 15, name: '安全问题', itemStyle: { color: '#f56c6c' } },
-          { value: 20, name: '卫生问题', itemStyle: { color: '#e6a23c' } },
-          { value: 10, name: '价格纠纷', itemStyle: { color: '#909399' } },
-          { value: 5, name: '其他', itemStyle: { color: '#409eff' } }
+          { value: 30, name: '服务质量', itemStyle: { color: '#eab308' } },
+          { value: 25, name: '客户投诉', itemStyle: { color: '#ef4444' } },
+          { value: 15, name: '安全问题', itemStyle: { color: '#dc2626' } },
+          { value: 20, name: '卫生问题', itemStyle: { color: '#ca8a04' } },
+          { value: 10, name: '价格纠纷', itemStyle: { color: '#6b7280' } },
+          { value: 5, name: '其他', itemStyle: { color: '#3b82f6' } }
         ],
         emphasis: {
           itemStyle: {
@@ -660,21 +699,21 @@ const initStatusChart = () => {
         type: 'bar',
         stack: 'total',
         data: [12, 15, 10],
-        itemStyle: { color: '#e6a23c' }
+        itemStyle: { color: '#eab308' }
       },
       {
         name: '处理中',
         type: 'bar',
         stack: 'total',
         data: [8, 10, 12],
-        itemStyle: { color: '#409eff' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已解决',
         type: 'bar',
         stack: 'total',
         data: [25, 30, 28],
-        itemStyle: { color: '#67c23a' }
+        itemStyle: { color: '#22c55e' }
       }
     ]
   }
@@ -700,11 +739,6 @@ const handleReset = () => {
   loadStats()
 }
 
-// 处理选择变化
-const handleSelectionChange = (selection: any[]) => {
-  selectedExceptions.value = selection.map(item => item.id)
-}
-
 // 处理查看详情
 const handleViewDetail = (exception: ExceptionItem) => {
   currentException.value = exception
@@ -723,7 +757,7 @@ const handleProcess = (exception: ExceptionItem) => {
 // 提交处理
 const handleSubmitProcess = async () => {
   if (!processForm.description) {
-    ElMessage.warning('请输入处理说明')
+    toast.warning('请输入处理说明')
     return
   }
   
@@ -736,12 +770,12 @@ const handleSubmitProcess = async () => {
       result: processForm.result
     })
     
-    ElMessage.success('处理成功')
+    toast.success('处理成功')
     processDialogVisible.value = false
     loadExceptionList()
     loadStats()
   } catch (error) {
-    ElMessage.error('处理失败')
+    toast.error('处理失败')
   } finally {
     submitting.value = false
   }
@@ -749,54 +783,45 @@ const handleSubmitProcess = async () => {
 
 // 处理预警
 const handleNotify = async (exception: ExceptionItem) => {
+  if (!confirm(`确定要向商家 "${exception.merchantName}" 发送预警通知吗？`)) {
+    return
+  }
+  
   try {
-    await ElMessageBox.confirm(`确定要向商家 "${exception.merchantName}" 发送预警通知吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await notifyException({
       exceptionId: exception.id
     })
     
-    ElMessage.success('预警通知已发送')
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('发送预警失败')
-    }
+    toast.success('预警通知已发送')
+  } catch (error) {
+    toast.error('发送预警失败')
   }
 }
 
 // 处理批量预警
 const handleBatchNotify = async () => {
   if (selectedExceptions.value.length === 0) {
-    ElMessage.warning('请先选择要预警的异常')
+    toast.warning('请先选择要预警的异常')
+    return
+  }
+  
+  if (!confirm(`确定要向 ${selectedExceptions.value.length} 个异常涉及的商家发送预警通知吗？`)) {
     return
   }
   
   try {
-    await ElMessageBox.confirm(`确定要向 ${selectedExceptions.value.length} 个异常涉及的商家发送预警通知吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await notifyException({
       exceptionIds: selectedExceptions.value
     })
     
-    ElMessage.success('批量预警通知已发送')
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('发送预警失败')
-    }
+    toast.success('批量预警通知已发送')
+  } catch (error) {
+    toast.error('发送预警失败')
   }
 }
 
 // 处理每页条数变化
-const handleSizeChange = (size: number) => {
-  pagination.pageSize = size
+const handleSizeChange = () => {
   pagination.currentPage = 1
   loadExceptionList()
 }
@@ -831,99 +856,7 @@ onMounted(() => {
 
 <style scoped>
 .exception-container {
-  padding: 20px;
-}
-
-.stats-cards {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: white;
-}
-
-.stat-icon.total {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.stat-icon.pending {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.stat-icon.processing {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
-
-.stat-icon.resolved {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
-
-.stat-info {
-  text-align: right;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  line-height: 1;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 8px;
-}
-
-.charts-section {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: bold;
-}
-
-.chart-container {
-  height: 300px;
-  width: 100%;
-}
-
-.filter-section {
-  margin-bottom: 20px;
-}
-
-.filter-form {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.table-section {
-  margin-bottom: 20px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
+  min-height: 100vh;
+  background-color: #f9fafb;
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Download, Refresh, Calendar, TrendCharts, PieChart, BarChart } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Download, Refresh, Calendar, TrendingUp, PieChart, BarChart3 } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import VChart from 'vue-echarts'
 import {
@@ -9,6 +9,16 @@ import {
   getAppointmentTrend,
   getAppointmentMonitors
 } from '@/api/pms/appointment-control'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 // 统计数据
 const overviewData = reactive({
@@ -237,7 +247,7 @@ const loadOverviewData = async () => {
       overviewData.revenue = res.data.revenueMonth
     }
   } catch (error) {
-    ElMessage.error('加载概览数据失败')
+    toast.error('加载概览数据失败')
     console.error('加载概览数据失败:', error)
   } finally {
     loading.value = false
@@ -268,7 +278,7 @@ const loadTrendData = async () => {
       trendChartData.value.series![3].data = pending
     }
   } catch (error) {
-    ElMessage.error('加载趋势数据失败')
+    toast.error('加载趋势数据失败')
     console.error('加载趋势数据失败:', error)
   } finally {
     chartLoading.value = false
@@ -291,7 +301,7 @@ const loadMerchantRankData = async () => {
       merchantRankChartData.value.series![0].data = merchants.map(m => m.totalAppointments)
     }
   } catch (error) {
-    ElMessage.error('加载商家排名数据失败')
+    toast.error('加载商家排名数据失败')
     console.error('加载商家排名数据失败:', error)
   }
 }
@@ -318,33 +328,31 @@ const refreshAllData = () => {
   loadTrendData()
   loadMerchantRankData()
   loadTypeDistributionData()
-  ElMessage.success('数据已刷新')
+  toast.success('数据已刷新')
 }
 
 // 导出 Excel
 const exportToExcel = () => {
-  ElMessageBox.confirm('确定要导出当前数据为 Excel 吗？', '导出确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'info'
-  }).then(() => {
+  if (confirm('确定要导出当前数据为 Excel 吗？')) {
     // 模拟导出，实际应调用后端导出接口
     setTimeout(() => {
-      ElMessage.success('导出成功')
+      toast.success('导出成功')
     }, 1000)
-  }).catch(() => {
-    // 取消导出
-  })
+  }
 }
 
 // 时间范围变化处理
-const onDateRangeChange = () => {
-  loadOverviewData()
-  loadTrendData()
+const onDateRangeChange = (value: any) => {
+  if (value && value.length === 2) {
+    dateRange.value = [new Date(value[0]), new Date(value[1])]
+    loadOverviewData()
+    loadTrendData()
+  }
 }
 
 // 时间单位变化处理
-const onTimeUnitChange = () => {
+const onTimeUnitChange = (value: string) => {
+  timeUnit.value = value as 'day' | 'week' | 'month'
   loadTrendData()
 }
 
@@ -357,290 +365,186 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="appointment-overview">
+  <div class="appointment-overview p-6">
     <!-- 页面头部 -->
-    <div class="page-header">
+    <div class="page-header flex justify-between items-center mb-6">
       <div class="header-left">
-        <h2>预约数据汇总</h2>
-        <p>PMS 系统 - 预约全局数据概览与分析</p>
+        <h2 class="text-2xl font-bold text-gray-900 mb-1">预约数据汇总</h2>
+        <p class="text-sm text-gray-500">PMS 系统 - 预约全局数据概览与分析</p>
       </div>
-      <div class="header-right">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
+      <div class="header-right flex items-center gap-2">
+        <input
+          type="date"
+          v-model="dateRange[0]"
           @change="onDateRangeChange"
           :disabled="loading"
+          class="px-3 py-2 border border-gray-300 rounded-md text-sm"
         />
-        <el-select
-          v-model="timeUnit"
-          placeholder="时间单位"
-          style="width: 100px; margin-left: 10px"
-          @change="onTimeUnitChange"
+        <span class="text-gray-500">至</span>
+        <input
+          type="date"
+          v-model="dateRange[1]"
+          @change="onDateRangeChange"
           :disabled="loading"
-        >
-          <el-option label="按日" value="day" />
-          <el-option label="按周" value="week" />
-          <el-option label="按月" value="month" />
-        </el-select>
-        <el-button
-          type="primary"
-          :icon="Refresh"
-          :loading="loading"
+          class="px-3 py-2 border border-gray-300 rounded-md text-sm"
+        />
+        <Select v-model="timeUnit" @update:model-value="onTimeUnitChange">
+          <SelectTrigger class="w-[100px]">
+            <SelectValue placeholder="时间单位" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="day">按日</SelectItem>
+            <SelectItem value="week">按周</SelectItem>
+            <SelectItem value="month">按月</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button
+          variant="default"
+          :disabled="loading"
           @click="refreshAllData"
-          style="margin-left: 10px"
+          class="gap-2"
         >
+          <Refresh class="w-4 h-4" />
           刷新
-        </el-button>
-        <el-button
-          type="success"
-          :icon="Download"
+        </Button>
+        <Button
+          variant="outline"
           @click="exportToExcel"
-          style="margin-left: 10px"
+          class="gap-2"
         >
+          <Download class="w-4 h-4" />
           导出
-        </el-button>
+        </Button>
       </div>
     </div>
 
     <!-- 数据概览卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card total-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><Calendar /></el-icon>
+    <div class="stats-row grid grid-cols-4 gap-5 mb-5">
+      <Card class="stat-card total-card hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+        <CardContent class="p-5 flex items-center">
+          <div class="stat-icon w-20 h-20 rounded-full flex items-center justify-center mr-5 bg-gradient-to-br from-purple-500 to-purple-700 text-white">
+            <Calendar class="w-10 h-10" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">总预约数</div>
-            <div class="stat-value">{{ formatNumber(overviewData.totalAppointments) }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">总预约数</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ formatNumber(overviewData.totalAppointments) }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>待确认：{{ formatNumber(overviewData.pendingConfirm) }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card completed-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><TrendCharts /></el-icon>
+      <Card class="stat-card completed-card hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+        <CardContent class="p-5 flex items-center">
+          <div class="stat-icon w-20 h-20 rounded-full flex items-center justify-center mr-5 bg-gradient-to-br from-green-400 to-cyan-500 text-white">
+            <TrendingUp class="w-10 h-10" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">已完成</div>
-            <div class="stat-value">{{ formatNumber(overviewData.completed) }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">已完成</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ formatNumber(overviewData.completed) }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>完成率：{{ overviewData.completionRate.toFixed(2) }}%</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card cancelled-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><PieChart /></el-icon>
+      <Card class="stat-card cancelled-card hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+        <CardContent class="p-5 flex items-center">
+          <div class="stat-icon w-20 h-20 rounded-full flex items-center justify-center mr-5 bg-gradient-to-br from-pink-400 to-red-500 text-white">
+            <PieChart class="w-10 h-10" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">已取消</div>
-            <div class="stat-value">{{ formatNumber(overviewData.cancelled) }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">已取消</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ formatNumber(overviewData.cancelled) }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>取消率：{{ overviewData.cancellationRate.toFixed(2) }}%</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card revenue-card">
-          <div class="stat-icon">
-            <el-icon :size="40"><BarChart /></el-icon>
+      <Card class="stat-card revenue-card hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+        <CardContent class="p-5 flex items-center">
+          <div class="stat-icon w-20 h-20 rounded-full flex items-center justify-center mr-5 bg-gradient-to-br from-blue-400 to-cyan-300 text-white">
+            <BarChart3 class="w-10 h-10" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">营收总额</div>
-            <div class="stat-value">{{ formatCurrency(overviewData.revenue) }}</div>
-            <div class="stat-detail">
+          <div class="stat-content flex-1">
+            <div class="stat-title text-sm text-gray-500 mb-2">营收总额</div>
+            <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ formatCurrency(overviewData.revenue) }}</div>
+            <div class="stat-detail flex gap-4 text-xs text-gray-500">
               <span>统计周期内</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- 图表区域 -->
-    <el-row :gutter="20" class="charts-row">
+    <div class="charts-row grid grid-cols-1 gap-5 mb-5">
       <!-- 预约趋势图 -->
-      <el-col :span="24">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><TrendCharts /></el-icon>
-              <span>预约趋势分析</span>
-            </div>
-          </template>
+      <Card class="shadow-md">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+            <TrendingUp class="w-5 h-5" />
+            预约趋势分析
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <v-chart
             :option="trendChartData"
             :loading="chartLoading"
             autoresize
             style="height: 400px"
           />
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="charts-row">
+    <div class="charts-row grid grid-cols-2 gap-5 mb-5">
       <!-- 预约类型分布 -->
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><PieChart /></el-icon>
-              <span>预约类型分布</span>
-            </div>
-          </template>
+      <Card class="shadow-md">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+            <PieChart class="w-5 h-5" />
+            预约类型分布
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <v-chart
             :option="typePieChartData"
             :loading="chartLoading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
       <!-- 商家预约排名 -->
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><BarChart /></el-icon>
-              <span>商家预约排名</span>
-            </div>
-          </template>
+      <Card class="shadow-md">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+            <BarChart3 class="w-5 h-5" />
+            商家预约排名
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <v-chart
             :option="merchantRankChartData"
             :loading="chartLoading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .appointment-overview {
-  padding: 20px;
-
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-
-    .header-left {
-      h2 {
-        margin: 0 0 5px 0;
-        font-size: 24px;
-        color: #303133;
-      }
-
-      p {
-        margin: 0;
-        color: #909399;
-        font-size: 14px;
-      }
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-    }
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      border-radius: 8px;
-      transition: all 0.3s;
-
-      &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      }
-
-      .stat-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        margin-right: 20px;
-      }
-
-      .stat-content {
-        flex: 1;
-
-        .stat-title {
-          font-size: 14px;
-          color: #909399;
-          margin-bottom: 8px;
-        }
-
-        .stat-value {
-          font-size: 32px;
-          font-weight: bold;
-          color: #303133;
-          margin-bottom: 8px;
-        }
-
-        .stat-detail {
-          display: flex;
-          gap: 15px;
-          font-size: 12px;
-          color: #909399;
-        }
-      }
-    }
-
-    .total-card .stat-icon {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-
-    .completed-card .stat-icon {
-      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-      color: white;
-    }
-
-    .cancelled-card .stat-icon {
-      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      color: white;
-    }
-
-    .revenue-card .stat-icon {
-      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      color: white;
-    }
-  }
-
-  .charts-row {
-    margin-bottom: 20px;
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: bold;
-      font-size: 16px;
-    }
-  }
+  background-color: #f5f7fa;
+  min-height: 100vh;
 }
 </style>

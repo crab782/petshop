@@ -130,11 +130,14 @@ public class SensitiveWordController {
                 .keyword(keyword)
                 .wordType(wordType)
                 .sensitivityLevel(sensitivityLevel)
-                .enabled(enabled)
+                .status(enabled != null ? (enabled ? "enabled" : "disabled") : null)
                 .build();
         
-        Page<RiskSensitiveWord> page = sensitiveWordService.getPage(request);
-        Page<SensitiveWordDTO> dtoPage = page.convert(this::convertToDTO);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<RiskSensitiveWord> page = sensitiveWordService.getPage(request);
+        Page<SensitiveWordDTO> dtoPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        dtoPage.setRecords(page.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList()));
         
         return ApiResponse.success(dtoPage);
     }
@@ -148,12 +151,16 @@ public class SensitiveWordController {
     public ApiResponse<Map<String, Object>> detect(
             @Parameter(description = "待检测文本") @RequestParam String text) {
         boolean contains = sensitiveWordService.containsSensitiveWord(text);
-        List<String> detectedWords = sensitiveWordService.detectSensitiveWords(text);
+        List<RiskSensitiveWord> detectedWords = sensitiveWordService.detectSensitiveWords(text);
+        
+        List<String> wordList = detectedWords.stream()
+                .map(RiskSensitiveWord::getWord)
+                .collect(java.util.stream.Collectors.toList());
         
         Map<String, Object> result = Map.of(
                 "contains", contains,
-                "detectedWords", detectedWords,
-                "count", detectedWords.size()
+                "detectedWords", wordList,
+                "count", wordList.size()
         );
         
         return ApiResponse.success(result);

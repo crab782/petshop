@@ -22,4 +22,10 @@ public interface SecurityEventService {
     List<Map<String, Object>> countByType();
     List<Map<String, Object>> countByLevel();
     Long countTotal();
+    
+    PageResult<SecurityEvent> getList(Integer page, Integer size, String eventType, String eventLevel, String handleStatus, String startTime, String endTime);
+    SecurityEvent getDetail(Long id);
+    void handleSecurityEvent(Long id, String handleType, String handleRemark);
+    Map<String, Object> getStatistics(String startTime, String endTime);
+    void batchHandleSecurityEvent(List<Long> ids, String handleType, String handleRemark);
 }

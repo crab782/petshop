@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisDiagnosisResultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisDiagnosisResult">
+        <id column="id" property="id"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="diagnosis_code" property="diagnosisCode"/>
+        <result column="diagnosis_name" property="diagnosisName"/>
+        <result column="diagnosis_type" property="diagnosisType"/>
+        <result column="is_main_diagnosis" property="isMainDiagnosis"/>
+        <result column="diagnosis_description" property="diagnosisDescription"/>
+        <result column="diagnosis_time" property="diagnosisTime"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, medical_record_id, diagnosis_code, diagnosis_name, diagnosis_type, 
+        is_main_diagnosis, diagnosis_description, diagnosis_time, doctor_id, 
+        doctor_name, created_at
+    </sql>
+
+    <!-- 根据病历 ID 查询诊断结果列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_diagnosis_result
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY is_main_diagnosis DESC, created_at DESC
+    </select>
+
+</mapper>

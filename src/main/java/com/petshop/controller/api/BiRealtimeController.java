@@ -83,6 +83,6 @@ public class BiRealtimeController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> refreshCache() {
         biRealtimeService.refreshCache();
-        return ApiResponse.success(null, "缓存刷新成功");
+        return ApiResponse.success("缓存刷新成功", null);
     }
 }

@@ -7,6 +7,7 @@ import com.petshop.entity.risk.DataAccessLog;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 数据访问日志服务接口
@@ -47,4 +48,19 @@ public interface DataAccessLogService {
      * 获取异常访问列表
      */
     List<DataAccessLog> getAbnormalAccessList(Integer limit);
+    
+    /**
+     * 获取数据访问日志列表（分页）
+     */
+    PageResult<DataAccessLog> getList(Integer page, Integer size, Long userId, String accessType, String tableName, String startTime, String endTime, String ipAddress);
+    
+    /**
+     * 获取数据访问日志详情
+     */
+    DataAccessLog getDetail(Long id);
+    
+    /**
+     * 获取数据访问统计
+     */
+    Map<String, Object> getStatistics(String startTime, String endTime);
 }

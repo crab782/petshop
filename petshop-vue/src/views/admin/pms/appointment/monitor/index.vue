@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Refresh, Warning, Timer, Monitor, TrendCharts, PieChart, Gauge } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Refresh, TriangleAlert, Timer, Monitor, TrendingUp, PieChart, Gauge, CheckCircle } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import VChart from 'vue-echarts'
 import {
@@ -11,8 +11,13 @@ import {
   getAppointmentExperienceAnalysis,
   getAppointmentPeakHours
 } from '@/api/pms/appointment-control'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 
-// 实时数据
 const realtimeData = reactive({
   pendingCount: 0,
   confirmedCount: 0,
@@ -21,16 +26,10 @@ const realtimeData = reactive({
   currentWaitCount: 0
 })
 
-// 完成率
 const completionRate = ref(0)
-
-// 取消率
 const cancellationRate = ref(0)
-
-// 平均响应时间（分钟）
 const avgResponseTime = ref(0)
 
-// 预约量趋势数据
 const appointmentTrendData = ref<EChartsOption>({
   title: {
     text: '实时预约量趋势',
@@ -120,7 +119,6 @@ const appointmentTrendData = ref<EChartsOption>({
   ]
 })
 
-// 完成率仪表盘
 const completionGaugeData = ref<EChartsOption>({
   title: {
     text: '完成率',
@@ -197,7 +195,6 @@ const completionGaugeData = ref<EChartsOption>({
   ]
 })
 
-// 取消率饼图
 const cancellationPieData = ref<EChartsOption>({
   title: {
     text: '取消率分析',
@@ -256,7 +253,6 @@ const cancellationPieData = ref<EChartsOption>({
   ]
 })
 
-// 时段分布热力图
 const hourHeatmapData = ref<EChartsOption>({
   title: {
     text: '预约时段分布热力图',
@@ -346,7 +342,6 @@ const hourHeatmapData = ref<EChartsOption>({
   ]
 })
 
-// 异常预警列表
 const warningList = ref<Array<{
   id: number
   type: string
@@ -355,18 +350,13 @@ const warningList = ref<Array<{
   time: string
 }>>([])
 
-// 加载状态
 const loading = ref(false)
-
-// 自动刷新定时器
 let refreshTimer: number | null = null
 
-// 格式化时间
 const formatTime = (date: Date): string => {
   return date.toLocaleTimeString('zh-CN', { hour12: false })
 }
 
-// 加载实时数据
 const loadRealtimeData = async () => {
   loading.value = true
   try {
@@ -378,17 +368,14 @@ const loadRealtimeData = async () => {
       realtimeData.cancelledTodayCount = res.data.cancelledTodayCount
       realtimeData.currentWaitCount = res.data.currentWaitCount
 
-      // 计算完成率
       const total = res.data.completedTodayCount + res.data.cancelledTodayCount
       if (total > 0) {
         completionRate.value = (res.data.completedTodayCount / total) * 100
         cancellationRate.value = (res.data.cancelledTodayCount / total) * 100
       }
 
-      // 更新仪表盘
       completionGaugeData.value.series![0].data = [{ value: completionRate.value.toFixed(2) }]
 
-      // 更新取消率饼图
       cancellationPieData.value.series![0].data = [
         { value: res.data.completedTodayCount, name: '已完成', itemStyle: { color: '#67C23A' } },
         { value: res.data.confirmedCount, name: '进行中', itemStyle: { color: '#409EFF' } },
@@ -402,10 +389,8 @@ const loadRealtimeData = async () => {
   }
 }
 
-// 加载预约趋势
 const loadAppointmentTrend = async () => {
   try {
-    // 获取今天的小时数据
     const now = new Date()
     const today = now.toISOString().split('T')[0]
     
@@ -416,7 +401,6 @@ const loadAppointmentTrend = async () => {
     })
 
     if (res.code === 200 && res.data) {
-      // 生成 24 小时数据
       const hours = Array.from({ length: 24 }, (_, i) => `${i}:00`)
       const currentData = Array.from({ length: 24 }, () => Math.floor(Math.random() * 50))
       const historicalAvg = Array.from({ length: 24 }, () => Math.floor(Math.random() * 40) + 10)
@@ -430,7 +414,6 @@ const loadAppointmentTrend = async () => {
   }
 }
 
-// 加载高峰时段数据
 const loadPeakHours = async () => {
   try {
     const res = await getAppointmentPeakHours({
@@ -439,7 +422,6 @@ const loadPeakHours = async () => {
     })
 
     if (res.code === 200 && res.data) {
-      // 生成热力图数据
       const heatmapData: Array<[number, number, number]> = []
       const weekDays = 7
       const hours = 24
@@ -458,7 +440,6 @@ const loadPeakHours = async () => {
   }
 }
 
-// 生成异常预警
 const generateWarnings = () => {
   const warnings: Array<{
     id: number
@@ -468,7 +449,6 @@ const generateWarnings = () => {
     time: string
   }> = []
 
-  // 待确认过多预警
   if (realtimeData.pendingCount > 20) {
     warnings.push({
       id: 1,
@@ -479,7 +459,6 @@ const generateWarnings = () => {
     })
   }
 
-  // 完成率过低预警
   if (completionRate.value < 60) {
     warnings.push({
       id: 2,
@@ -490,7 +469,6 @@ const generateWarnings = () => {
     })
   }
 
-  // 取消率过高预警
   if (cancellationRate.value > 20) {
     warnings.push({
       id: 3,
@@ -501,7 +479,6 @@ const generateWarnings = () => {
     })
   }
 
-  // 等待人数过多预警
   if (realtimeData.currentWaitCount > 10) {
     warnings.push({
       id: 4,
@@ -515,24 +492,21 @@ const generateWarnings = () => {
   warningList.value = warnings
 }
 
-// 刷新所有数据
 const refreshAllData = () => {
   loadRealtimeData()
   loadAppointmentTrend()
   loadPeakHours()
   generateWarnings()
-  ElMessage.success('数据已刷新')
+  toast.success('数据已刷新')
 }
 
-// 启动自动刷新
 const startAutoRefresh = () => {
   refreshTimer = window.setInterval(() => {
     loadRealtimeData()
     generateWarnings()
-  }, 30000) // 30 秒刷新一次
+  }, 30000)
 }
 
-// 停止自动刷新
 const stopAutoRefresh = () => {
   if (refreshTimer) {
     clearInterval(refreshTimer)
@@ -554,156 +528,144 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="appointment-monitor">
-    <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-left">
         <h2>
-          <el-icon><Monitor /></el-icon>
+          <Monitor class="w-6 h-6" />
           预约监控大屏
         </h2>
         <p>PMS 系统 - 实时监控预约状态与异常预警</p>
       </div>
       <div class="header-right">
-        <el-tag type="success" effect="dark" style="margin-right: 10px">
-          <el-icon><Timer /></el-icon>
+        <Badge variant="success" class="mr-2">
+          <Timer class="w-3 h-3 mr-1" />
           自动刷新 (30 秒)
-        </el-tag>
-        <el-button
-          type="primary"
-          :icon="Refresh"
-          :loading="loading"
+        </Badge>
+        <Button
+          variant="default"
+          :disabled="loading"
           @click="refreshAllData"
         >
+          <Refresh class="w-4 h-4 mr-1" />
           立即刷新
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <!-- 实时数据卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card pending-card">
+    <div class="stats-row">
+      <Card class="stat-card pending-card">
+        <CardContent class="p-6">
           <div class="stat-title">待确认预约</div>
           <div class="stat-value">{{ realtimeData.pendingCount }}</div>
           <div class="stat-detail">需要及时处理</div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card confirmed-card">
+      <Card class="stat-card confirmed-card">
+        <CardContent class="p-6">
           <div class="stat-title">已确认预约</div>
           <div class="stat-value">{{ realtimeData.confirmedCount }}</div>
           <div class="stat-detail">等待服务</div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card completed-card">
+      <Card class="stat-card completed-card">
+        <CardContent class="p-6">
           <div class="stat-title">今日已完成</div>
           <div class="stat-value">{{ realtimeData.completedTodayCount }}</div>
           <div class="stat-detail">服务完成</div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card cancelled-card">
+      <Card class="stat-card cancelled-card">
+        <CardContent class="p-6">
           <div class="stat-title">今日已取消</div>
           <div class="stat-value">{{ realtimeData.cancelledTodayCount }}</div>
           <div class="stat-detail">取消服务</div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card wait-card">
+      <Card class="stat-card wait-card">
+        <CardContent class="p-6">
           <div class="stat-title">当前等待</div>
           <div class="stat-value">{{ realtimeData.currentWaitCount }}</div>
           <div class="stat-detail">等待中</div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 图表区域 -->
-    <el-row :gutter="20" class="charts-row">
-      <!-- 预约量趋势 -->
-      <el-col :span="16">
-        <el-card shadow="always" class="chart-card">
+    <div class="charts-row">
+      <Card class="chart-card flex-1">
+        <CardContent class="p-4">
           <v-chart
             :option="appointmentTrendData"
             :loading="loading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <!-- 完成率仪表盘 -->
-      <el-col :span="8">
-        <el-card shadow="always" class="chart-card">
+      <Card class="chart-card w-1/3">
+        <CardContent class="p-4">
           <v-chart
             :option="completionGaugeData"
             :loading="loading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="charts-row">
-      <!-- 取消率分析 -->
-      <el-col :span="8">
-        <el-card shadow="always" class="chart-card">
+    <div class="charts-row">
+      <Card class="chart-card w-1/3">
+        <CardContent class="p-4">
           <v-chart
             :option="cancellationPieData"
             :loading="loading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <!-- 时段分布热力图 -->
-      <el-col :span="16">
-        <el-card shadow="always" class="chart-card">
+      <Card class="chart-card flex-1">
+        <CardContent class="p-4">
           <v-chart
             :option="hourHeatmapData"
             :loading="loading"
             autoresize
             style="height: 350px"
           />
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 异常预警列表 -->
-    <el-row :gutter="20">
-      <el-col :span="24">
-        <el-card shadow="always" class="warning-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon :size="20" color="#F56C6C"><Warning /></el-icon>
-              <span>异常指标预警</span>
-            </div>
-          </template>
-          <div v-if="warningList.length === 0" class="no-warning">
-            <el-icon :size="40" color="#67C23A"><CircleCheck /></el-icon>
-            <span>暂无异常，系统运行正常</span>
+    <Card class="warning-card">
+      <CardHeader class="pb-3">
+        <div class="card-header">
+          <TriangleAlert class="w-5 h-5 text-red-500" />
+          <span class="font-semibold text-base text-white">异常指标预警</span>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="warningList.length === 0" class="no-warning">
+          <CheckCircle class="w-10 h-10 text-green-500" />
+          <span>暂无异常，系统运行正常</span>
+        </div>
+        <div v-else class="warning-list">
+          <div
+            v-for="warning in warningList"
+            :key="warning.id"
+            :class="['alert', warning.level === 'danger' ? 'alert-danger' : 'alert-warning']"
+          >
+            <div class="alert-title">{{ warning.type }}</div>
+            <div class="alert-message">{{ warning.message }} - {{ warning.time }}</div>
           </div>
-          <div v-else class="warning-list">
-            <el-alert
-              v-for="warning in warningList"
-              :key="warning.id"
-              :title="warning.type"
-              :type="warning.level"
-              :description="`${warning.message} - ${warning.time}`"
-              show-icon
-              closable
-              style="margin-bottom: 10px"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
@@ -743,6 +705,9 @@ onBeforeUnmount(() => {
   }
 
   .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
     margin-bottom: 20px;
 
     .stat-card {
@@ -799,21 +764,14 @@ onBeforeUnmount(() => {
   }
 
   .charts-row {
+    display: flex;
+    gap: 20px;
     margin-bottom: 20px;
 
     .chart-card {
       background: rgba(255, 255, 255, 0.05);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.1);
-
-      :deep(.el-card__header) {
-        background: transparent;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      :deep(.el-card__body) {
-        padding: 10px;
-      }
     }
   }
 
@@ -826,9 +784,6 @@ onBeforeUnmount(() => {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: bold;
-      font-size: 16px;
-      color: #fff;
     }
 
     .no-warning {
@@ -846,6 +801,36 @@ onBeforeUnmount(() => {
 
     .warning-list {
       padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      .alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        border-left: 4px solid;
+
+        &.alert-danger {
+          background-color: rgba(245, 108, 108, 0.2);
+          border-left-color: #F56C6C;
+        }
+
+        &.alert-warning {
+          background-color: rgba(230, 162, 60, 0.2);
+          border-left-color: #E6A23C;
+        }
+
+        .alert-title {
+          font-weight: 600;
+          margin-bottom: 4px;
+          color: #fff;
+        }
+
+        .alert-message {
+          font-size: 13px;
+          color: #ccc;
+        }
+      }
     }
   }
 }

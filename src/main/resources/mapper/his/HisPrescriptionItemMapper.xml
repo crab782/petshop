@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petshop.mapper.his.HisPrescriptionItemMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.petshop.entity.his.HisPrescriptionItem">
+        <id column="id" property="id"/>
+        <result column="prescription_id" property="prescriptionId"/>
+        <result column="medical_record_id" property="medicalRecordId"/>
+        <result column="drug_id" property="drugId"/>
+        <result column="drug_name" property="drugName"/>
+        <result column="drug_specification" property="drugSpecification"/>
+        <result column="unit" property="unit"/>
+        <result column="quantity" property="quantity"/>
+        <result column="usage" property="usage"/>
+        <result column="dosage" property="dosage"/>
+        <result column="frequency" property="frequency"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_id, medical_record_id, drug_id, drug_name, drug_specification, 
+        unit, quantity, usage, dosage, frequency, unit_price, total_price, created_at
+    </sql>
+
+    <!-- 根据处方 ID 查询明细列表 -->
+    <select id="selectByPrescriptionId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_prescription_item
+        WHERE prescription_id = #{prescriptionId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据病历 ID 查询处方明细列表 -->
+    <select id="selectByMedicalRecordId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM his_prescription_item
+        WHERE medical_record_id = #{medicalRecordId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 批量插入处方明细 -->
+    <insert id="batchInsert">
+        INSERT INTO his_prescription_item (
+            prescription_id, medical_record_id, drug_id, drug_name, drug_specification,
+            unit, quantity, usage, dosage, frequency, unit_price, total_price
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.prescriptionId}, #{item.medicalRecordId}, #{item.drugId}, 
+                #{item.drugName}, #{item.drugSpecification}, #{item.unit}, 
+                #{item.quantity}, #{item.usage}, #{item.dosage}, #{item.frequency}, 
+                #{item.unitPrice}, #{item.totalPrice}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

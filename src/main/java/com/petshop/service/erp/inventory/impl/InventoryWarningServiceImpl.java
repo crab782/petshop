@@ -32,7 +32,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
             wrapper.eq(InventoryWarning::getWarningType, type);
         }
         if (status != null && !status.isEmpty()) {
-            wrapper.eq(InventoryWarning::getStatus, status);
+            wrapper.eq(InventoryWarning::getHandleStatus, status);
         }
         
         wrapper.orderByDesc(InventoryWarning::getCreatedAt);
@@ -65,10 +65,10 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
             return ApiResponse.error(404, "预警记录不存在");
         }
 
-        warning.setStatus(status);
+        warning.setHandleStatus(status);
         warning.setRemark(remark);
-        warning.setProcessedTime(LocalDateTime.now());
-        warning.setProcessorId(1);
+        warning.setHandleTime(LocalDateTime.now());
+        warning.setHandlerId(1);
 
         this.updateById(warning);
         return ApiResponse.success("预警处理成功");
@@ -84,8 +84,8 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
         for (Integer id : ids) {
             InventoryWarning warning = this.getById(id);
             if (warning != null) {
-                warning.setStatus(status);
-                warning.setProcessedTime(LocalDateTime.now());
+                warning.setHandleStatus(status);
+                warning.setHandleTime(LocalDateTime.now());
                 this.updateById(warning);
             }
         }
@@ -111,16 +111,16 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
             InventoryWarning warning = new InventoryWarning();
             warning.setMerchantId(merchantId);
             warning.setItemId(itemId);
-            warning.setMinStock(minStock);
-            warning.setMaxStock(maxStock);
+            warning.setWarningThreshold(minStock);
+            warning.setWarningValue(new BigDecimal(maxStock));
             warning.setWarningType("stock");
-            warning.setStatus("active");
+            warning.setHandleStatus("active");
             warning.setCreatedAt(LocalDateTime.now());
             this.save(warning);
         } else {
             for (InventoryWarning warning : existing) {
-                warning.setMinStock(minStock);
-                warning.setMaxStock(maxStock);
+                warning.setWarningThreshold(minStock);
+                warning.setWarningValue(new BigDecimal(maxStock));
                 this.updateById(warning);
             }
         }

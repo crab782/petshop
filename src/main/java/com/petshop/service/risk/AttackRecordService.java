@@ -22,4 +22,8 @@ public interface AttackRecordService {
     void unblockIp(String ip);
     List<Map<String, Object>> countByType();
     Long countTotal();
+    
+    PageResult<AttackRecord> getList(Integer page, Integer size, String attackType, String interceptStatus, String riskLevel, String startTime, String endTime);
+    AttackRecord getDetail(Long id);
+    void blockIp(String ip, Integer blockDuration, String reason);
 }

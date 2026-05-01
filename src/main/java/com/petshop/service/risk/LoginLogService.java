@@ -19,4 +19,7 @@ public interface LoginLogService {
     List<Map<String, Object>> countByStatus();
     Long countTotal();
     Long countFailed();
+    
+    PageResult<LoginLog> getList(Integer page, Integer size, Long userId, String username, String loginStatus, String startTime, String endTime, String ipAddress);
+    PageResult<LoginLog> getAbnormalList(Integer page, Integer size, String abnormalType, String startTime, String endTime);
 }

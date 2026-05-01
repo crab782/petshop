@@ -70,7 +70,7 @@ public class BiPredictionController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> trainMachineLearningModel() {
         biPredictionService.trainMachineLearningModel();
-        return ApiResponse.success(null, "模型训练已启动");
+        return ApiResponse.success("模型训练已启动", null);
     }
 
     @Operation(summary = "获取模型状态", description = "获取当前机器学习模型的状态")

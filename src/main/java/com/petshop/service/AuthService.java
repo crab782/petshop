@@ -715,4 +715,138 @@ public class AuthService {
                                    "order.read", "order.write", "review.read");
         }
     }
+    
+    @Transactional
+    public LoginResponse loginByPhone(String phone, String code) {
+        log.info("手机号验证码登录：phone={}", phone);
+        
+        String storedCode = verifyCodeStore.get(phone);
+        Long expiryTime = verifyCodeExpiry.get(phone);
+        
+        if (storedCode == null || !storedCode.equals(code)) {
+            throw new BadRequestException("验证码错误");
+        }
+        
+        if (expiryTime == null || System.currentTimeMillis() > expiryTime) {
+            verifyCodeStore.remove(phone);
+            verifyCodeExpiry.remove(phone);
+            throw new BadRequestException("验证码已过期");
+        }
+        
+        User user = userRepository.selectByPhone(phone);
+        if (user == null) {
+            user = new User();
+            user.setUsername(phone);
+            user.setPhone(phone);
+            user.setPassword("");
+            user.setCreatedAt(LocalDateTime.now());
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.insert(user);
+        }
+        
+        String jwt = jwtUtils.generateJwtTokenFromUser(user);
+        
+        UserDTO userDTO = convertToDTO(user);
+        return LoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .build();
+    }
+    
+    @Transactional
+    public LoginResponse loginByWechat(String code) {
+        log.info("微信登录：code={}", code);
+        
+        String openId = "wechat_openid_" + code;
+        
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getWechatOpenId, openId);
+        User user = userRepository.selectOne(wrapper);
+        
+        if (user == null) {
+            user = new User();
+            user.setUsername("wx_" + System.currentTimeMillis());
+            user.setWechatOpenId(openId);
+            user.setPassword("");
+            user.setCreatedAt(LocalDateTime.now());
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.insert(user);
+        }
+        
+        String jwt = jwtUtils.generateJwtTokenFromUser(user);
+        
+        UserDTO userDTO = convertToDTO(user);
+        return LoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .build();
+    }
+    
+    public void sendSmsCode(String phone) {
+        log.info("发送短信验证码：phone={}", phone);
+        
+        String verifyCode = generateVerifyCode();
+        verifyCodeStore.put(phone, verifyCode);
+        verifyCodeExpiry.put(phone, System.currentTimeMillis() + VERIFY_CODE_EXPIRY_MS);
+        
+        System.out.println("SMS verification code for " + phone + ": " + verifyCode);
+    }
+    
+    @Transactional
+    public void bindPhone(String phone, String code) {
+        log.info("绑定手机号：phone={}", phone);
+        
+        String storedCode = verifyCodeStore.get(phone);
+        Long expiryTime = verifyCodeExpiry.get(phone);
+        
+        if (storedCode == null || !storedCode.equals(code)) {
+            throw new BadRequestException("验证码错误");
+        }
+        
+        if (expiryTime == null || System.currentTimeMillis() > expiryTime) {
+            verifyCodeStore.remove(phone);
+            verifyCodeExpiry.remove(phone);
+            throw new BadRequestException("验证码已过期");
+        }
+        
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new BadRequestException("未登录");
+        }
+        
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String username = userDetails.getUsername();
+        
+        User existingUser = userRepository.selectByPhone(phone);
+        if (existingUser != null && !existingUser.getUsername().equals(username)) {
+            throw new BadRequestException("手机号已被其他账号绑定");
+        }
+        
+        User user = userRepository.selectByPhone(username);
+        if (user == null) {
+            user = userRepository.selectByEmail(username);
+        }
+        
+        if (user == null) {
+            throw new ResourceNotFoundException("用户不存在");
+        }
+        
+        user.setPhone(phone);
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.updateById(user);
+        
+        verifyCodeStore.remove(phone);
+        verifyCodeExpiry.remove(phone);
+    }
+    
+    public Map<String, Object> refreshToken(String refreshToken) {
+        log.info("刷新 Token");
+        
+        Map<String, Object> result = new HashMap<>();
+        String newToken = jwtUtils.refreshJwtToken(refreshToken);
+        result.put("token", newToken);
+        result.put("refreshToken", refreshToken);
+        
+        return result;
+    }
 }

@@ -4,9 +4,34 @@ defineOptions({
 })
 
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getShopAuditList, approveShopAudit, rejectShopAudit, type ShopAudit } from '@/api/erp/shop-audit'
-import { Check, Close, View, Search } from '@element-plus/icons-vue'
+import { Check, X, Eye, Search, RefreshCw } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination'
 
 const loading = ref(false)
 const shops = ref<ShopAudit[]>([])
@@ -21,10 +46,7 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 
-// 审核状态筛选
 const auditStatusFilter = ref('')
-
-// 时间范围筛选
 const dateRange = ref<string[]>([])
 
 const fetchShopAuditList = async () => {
@@ -49,7 +71,7 @@ const fetchShopAuditList = async () => {
     shops.value = res.data || []
     total.value = res.total || 0
   } catch {
-    ElMessage.error('获取店铺审核列表失败')
+    toast.error('获取店铺审核列表失败')
   } finally {
     loading.value = false
   }
@@ -84,24 +106,22 @@ const handleSelectionChange = (rows: ShopAudit[]) => {
 
 const handleBatchApprove = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的店铺')
+    toast.warning('请先选择要操作的店铺')
     return
   }
   try {
-    await ElMessageBox.confirm(`确认通过选中的 ${selectedRows.value.length} 家店铺审核？`, '批量审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'success'
-    })
+    if (!confirm(`确认通过选中的 ${selectedRows.value.length} 家店铺审核？`)) {
+      return
+    }
     auditLoading.value = true
     for (const row of selectedRows.value) {
       await approveShopAudit(row.id)
     }
-    ElMessage.success('批量审核已通过')
+    toast.success('批量审核已通过')
     fetchShopAuditList()
   } catch (err: unknown) {
     if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
     }
   } finally {
     auditLoading.value = false
@@ -110,24 +130,22 @@ const handleBatchApprove = async () => {
 
 const handleBatchReject = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的店铺')
+    toast.warning('请先选择要操作的店铺')
     return
   }
   try {
-    await ElMessageBox.confirm(`确认拒绝选中的 ${selectedRows.value.length} 家店铺？`, '批量审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    if (!confirm(`确认拒绝选中的 ${selectedRows.value.length} 家店铺？`)) {
+      return
+    }
     auditLoading.value = true
     for (const row of selectedRows.value) {
       await rejectShopAudit(row.id, '批量审核拒绝')
     }
-    ElMessage.success('批量已拒绝')
+    toast.success('批量已拒绝')
     fetchShopAuditList()
   } catch (err: unknown) {
     if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
     }
   } finally {
     auditLoading.value = false
@@ -148,20 +166,18 @@ const handleAudit = (row: ShopAudit) => {
 const handleApprove = async () => {
   if (!selectedShop.value) return
   try {
-    await ElMessageBox.confirm('确认通过该店铺审核？', '审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'success'
-    })
+    if (!confirm('确认通过该店铺审核？')) {
+      return
+    }
     auditLoading.value = true
     await approveShopAudit(selectedShop.value.id)
-    ElMessage.success('店铺审核已通过')
+    toast.success('店铺审核已通过')
     fetchShopAuditList()
     auditDialogVisible.value = false
     detailDialogVisible.value = false
   } catch (err: unknown) {
     if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
     }
   } finally {
     auditLoading.value = false
@@ -170,39 +186,37 @@ const handleApprove = async () => {
 
 const handleReject = async () => {
   if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   if (!selectedShop.value) return
   try {
     auditLoading.value = true
     await rejectShopAudit(selectedShop.value.id, rejectReason.value)
-    ElMessage.success('已拒绝该店铺')
+    toast.success('已拒绝该店铺')
     fetchShopAuditList()
     auditDialogVisible.value = false
     detailDialogVisible.value = false
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   } finally {
     auditLoading.value = false
   }
 }
 
-// 状态标签颜色
-const getStatusTagType = (status: string) => {
+const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
   switch (status) {
     case 'pending':
-      return 'warning'
+      return 'secondary'
     case 'approved':
-      return 'success'
+      return 'default'
     case 'rejected':
-      return 'danger'
+      return 'destructive'
     default:
-      return 'info'
+      return 'outline'
   }
 }
 
-// 状态文本转换
 const getStatusText = (status: string) => {
   switch (status) {
     case 'pending':
@@ -222,340 +236,392 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="audit-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺管理</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺审核</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="audit-page p-6 space-y-6">
+    <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin" class="hover:underline">首页</router-link>
+      <span>/</span>
+      <span>店铺管理</span>
+      <span>/</span>
+      <span class="font-medium text-foreground">店铺审核</span>
+    </div>
 
-    <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索店铺名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        
-        <el-select
-          v-model="auditStatusFilter"
-          placeholder="审核状态"
-          clearable
-          style="max-width: 150px"
-        >
-          <el-option label="待审核" value="pending" />
-          <el-option label="已通过" value="approved" />
-          <el-option label="已拒绝" value="rejected" />
-        </el-select>
-
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          style="max-width: 240px"
-        />
-
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Search" @click="handleReset">重置</el-button>
-        
-        <div class="batch-actions">
-          <el-button
-            type="success"
-            :disabled="selectedRows.length === 0"
-            :loading="auditLoading"
-            @click="handleBatchApprove"
-          >
-            批量通过
-          </el-button>
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            :loading="auditLoading"
-            @click="handleBatchReject"
-          >
-            批量拒绝
-          </el-button>
-        </div>
-      </div>
-    </el-card>
-
-    <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">店铺审核列表</span>
-          <el-button type="primary" @click="fetchShopAuditList" :loading="loading">
-            刷新列表
-          </el-button>
-        </div>
-      </template>
-
-      <el-table
-        :data="shops"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="审核 ID" width="80" />
-        <el-table-column prop="shopName" label="店铺名称" min-width="150" />
-        <el-table-column prop="applicantName" label="申请人" width="120" />
-        <el-table-column prop="applicantPhone" label="联系电话" width="130" />
-        <el-table-column prop="auditStatus" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.auditStatus)">
-              {{ getStatusText(row.auditStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="申请时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.auditStatus === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleAudit(row)"
-            >
-              审核通过
-            </el-button>
-            <el-button
-              v-if="row.auditStatus === 'pending'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleAudit(row)"
-            >
-              审核拒绝
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              查看详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && shops.length === 0" description="暂无店铺审核记录" />
-    </el-card>
-
-    <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="店铺详情" width="600px">
-      <div v-if="selectedShop" class="shop-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="审核 ID">{{ selectedShop.id }}</el-descriptions-item>
-          <el-descriptions-item label="店铺名称">{{ selectedShop.shopName }}</el-descriptions-item>
-          <el-descriptions-item label="申请人">{{ selectedShop.applicantName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ selectedShop.applicantPhone || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="店铺地址" :span="2">{{ selectedShop.shopAddress || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="营业执照号">{{ selectedShop.businessLicense || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(selectedShop.auditStatus)">
-              {{ getStatusText(selectedShop.auditStatus) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="申请时间" :span="2">{{ selectedShop.createTime }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedShop.auditTime" label="审核时间" :span="2">{{ selectedShop.auditTime }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedShop.auditorName" label="审核人" :span="2">{{ selectedShop.auditorName }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedShop.auditReason" label="拒绝原因" :span="2">{{ selectedShop.auditReason }}</el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedShop.licenseImage" class="license-section">
-          <h4>营业执照</h4>
-          <el-image
-            :src="selectedShop.licenseImage"
-            :preview-src-list="[selectedShop.licenseImage]"
-            fit="contain"
-            style="max-width: 100%; max-height: 300px;"
+    <Card>
+      <CardHeader class="py-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <Input
+            v-model="searchKeyword"
+            placeholder="搜索店铺名称"
+            class="max-w-[300px]"
+            @keyup.enter="handleSearch"
           />
-        </div>
+          
+          <Select v-model="auditStatusFilter">
+            <SelectTrigger class="max-w-[150px]">
+              <SelectValue placeholder="审核状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">待审核</SelectItem>
+              <SelectItem value="approved">已通过</SelectItem>
+              <SelectItem value="rejected">已拒绝</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <div v-if="selectedShop.otherQualifications && selectedShop.otherQualifications.length > 0" class="qualification-section">
-          <h4>其他资质</h4>
-          <div class="qualification-images">
-            <el-image
-              v-for="(img, index) in selectedShop.otherQualifications"
-              :key="index"
-              :src="img"
-              :preview-src-list="selectedShop.otherQualifications"
-              fit="contain"
-              style="width: 150px; height: 150px; margin-right: 10px;"
-            />
+          <Input
+            type="date"
+            v-model="dateRange[0]"
+            placeholder="开始日期"
+            class="max-w-[120px]"
+          />
+          <span class="text-muted-foreground">至</span>
+          <Input
+            type="date"
+            v-model="dateRange[1]"
+            placeholder="结束日期"
+            class="max-w-[120px]"
+          />
+
+          <Button @click="handleSearch">
+            <Search class="h-4 w-4 mr-2" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RefreshCw class="h-4 w-4 mr-2" />
+            重置
+          </Button>
+          
+          <div class="flex items-center gap-2 ml-auto">
+            <Button
+              variant="success"
+              :disabled="selectedRows.length === 0"
+              :loading="auditLoading"
+              @click="handleBatchApprove"
+            >
+              批量通过
+            </Button>
+            <Button
+              variant="destructive"
+              :disabled="selectedRows.length === 0"
+              :loading="auditLoading"
+              @click="handleBatchReject"
+            >
+              批量拒绝
+            </Button>
           </div>
         </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-          <el-button
+      </CardHeader>
+    </Card>
+
+    <Card>
+      <CardHeader class="py-4">
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">店铺审核列表</CardTitle>
+          <Button @click="fetchShopAuditList" :loading="loading">
+            刷新列表
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[50px]">
+                  <Checkbox
+                    :checked="selectedRows.length === shops.length && shops.length > 0"
+                    @update:checked="(checked) => {
+                      if (checked) {
+                        selectedRows = [...shops]
+                      } else {
+                        selectedRows = []
+                      }
+                    }"
+                  />
+                </TableHead>
+                <TableHead class="w-[80px]">审核 ID</TableHead>
+                <TableHead>店铺名称</TableHead>
+                <TableHead class="w-[120px]">申请人</TableHead>
+                <TableHead class="w-[130px]">联系电话</TableHead>
+                <TableHead class="w-[100px]">状态</TableHead>
+                <TableHead class="w-[180px]">申请时间</TableHead>
+                <TableHead class="w-[280px]">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="shop in shops" :key="shop.id" class="group">
+                <TableCell>
+                  <Checkbox
+                    :checked="selectedRows.some(row => row.id === shop.id)"
+                    @update:checked="(checked) => {
+                      if (checked) {
+                        selectedRows.push(shop)
+                      } else {
+                        selectedRows = selectedRows.filter(row => row.id !== shop.id)
+                      }
+                    }"
+                  />
+                </TableCell>
+                <TableCell class="font-medium">{{ shop.id }}</TableCell>
+                <TableCell>{{ shop.shopName }}</TableCell>
+                <TableCell>{{ shop.applicantName }}</TableCell>
+                <TableCell>{{ shop.applicantPhone || '-' }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusBadgeVariant(shop.auditStatus)">
+                    {{ getStatusText(shop.auditStatus) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ shop.createTime }}</TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <Button
+                      v-if="shop.auditStatus === 'pending'"
+                      variant="success"
+                      size="sm"
+                      @click="handleAudit(shop)"
+                    >
+                      <Check class="h-4 w-4 mr-1" />
+                      通过
+                    </Button>
+                    <Button
+                      v-if="shop.auditStatus === 'pending'"
+                      variant="destructive"
+                      size="sm"
+                      @click="handleAudit(shop)"
+                    >
+                      <X class="h-4 w-4 mr-1" />
+                      拒绝
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      @click="handleViewDetail(shop)"
+                    >
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+
+        <div v-if="!loading && shops.length === 0" class="flex items-center justify-center py-10">
+          <p class="text-muted-foreground">暂无店铺审核记录</p>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-end gap-2 mt-4">
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  href="#"
+                  @click.prevent="handlePageChange(currentPage - 1)"
+                  :class="{ 'pointer-events-none opacity-50': currentPage === 1 }"
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationLink href="#">
+                  {{ currentPage }} / {{ Math.ceil(total / pageSize) }}
+                </PaginationLink>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  href="#"
+                  @click.prevent="handlePageChange(currentPage + 1)"
+                  :class="{ 'pointer-events-none opacity-50': currentPage >= Math.ceil(total / pageSize) }"
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+          <Select v-model="pageSize" @update:model-value="handleSizeChange">
+            <SelectTrigger class="w-[100px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10/页</SelectItem>
+              <SelectItem value="20">20/页</SelectItem>
+              <SelectItem value="50">50/页</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>店铺详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedShop" class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>审核 ID</Label>
+              <p class="text-sm">{{ selectedShop.id }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>店铺名称</Label>
+              <p class="text-sm">{{ selectedShop.shopName }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>申请人</Label>
+              <p class="text-sm">{{ selectedShop.applicantName }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>联系电话</Label>
+              <p class="text-sm">{{ selectedShop.applicantPhone || '-' }}</p>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <Label>店铺地址</Label>
+              <p class="text-sm">{{ selectedShop.shopAddress || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>营业执照号</Label>
+              <p class="text-sm">{{ selectedShop.businessLicense || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>状态</Label>
+              <Badge :variant="getStatusBadgeVariant(selectedShop.auditStatus)">
+                {{ getStatusText(selectedShop.auditStatus) }}
+              </Badge>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <Label>申请时间</Label>
+              <p class="text-sm">{{ selectedShop.createTime }}</p>
+            </div>
+            <div v-if="selectedShop.auditTime" class="space-y-1 col-span-2">
+              <Label>审核时间</Label>
+              <p class="text-sm">{{ selectedShop.auditTime }}</p>
+            </div>
+            <div v-if="selectedShop.auditorName" class="space-y-1 col-span-2">
+              <Label>审核人</Label>
+              <p class="text-sm">{{ selectedShop.auditorName }}</p>
+            </div>
+            <div v-if="selectedShop.auditReason" class="space-y-1 col-span-2">
+              <Label>拒绝原因</Label>
+              <p class="text-sm">{{ selectedShop.auditReason }}</p>
+            </div>
+          </div>
+
+          <div v-if="selectedShop.licenseImage" class="space-y-2">
+            <Label>营业执照</Label>
+            <img
+              :src="selectedShop.licenseImage"
+              alt="营业执照"
+              class="max-w-full max-h-[300px] object-contain rounded-md border"
+            />
+          </div>
+
+          <div v-if="selectedShop.otherQualifications && selectedShop.otherQualifications.length > 0" class="space-y-2">
+            <Label>其他资质</Label>
+            <div class="flex flex-wrap gap-2">
+              <img
+                v-for="(img, index) in selectedShop.otherQualifications"
+                :key="index"
+                :src="img"
+                :alt="`资质${index + 1}`"
+                class="w-[150px] h-[150px] object-contain rounded-md border"
+              />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button @click="detailDialogVisible = false">关闭</Button>
+          <Button
             v-if="selectedShop?.auditStatus === 'pending'"
-            type="success"
+            variant="success"
             :loading="auditLoading"
             @click="handleApprove"
           >
             审核通过
-          </el-button>
-          <el-button
+          </Button>
+          <Button
             v-if="selectedShop?.auditStatus === 'pending'"
-            type="danger"
+            variant="destructive"
             :loading="auditLoading"
             @click="handleAudit(selectedShop!)"
           >
             审核拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <!-- 审核对话框 -->
-    <el-dialog v-model="auditDialogVisible" title="店铺审核" width="600px">
-      <div v-if="selectedShop" class="audit-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="审核 ID">{{ selectedShop.id }}</el-descriptions-item>
-          <el-descriptions-item label="店铺名称">{{ selectedShop.shopName }}</el-descriptions-item>
-          <el-descriptions-item label="申请人">{{ selectedShop.applicantName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ selectedShop.applicantPhone || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="店铺地址" :span="2">{{ selectedShop.shopAddress || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="营业执照号">{{ selectedShop.businessLicense || '-' }}</el-descriptions-item>
-        </el-descriptions>
+    <Dialog v-model:open="auditDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>店铺审核</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedShop" class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>审核 ID</Label>
+              <p class="text-sm">{{ selectedShop.id }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>店铺名称</Label>
+              <p class="text-sm">{{ selectedShop.shopName }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>申请人</Label>
+              <p class="text-sm">{{ selectedShop.applicantName }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>联系电话</Label>
+              <p class="text-sm">{{ selectedShop.applicantPhone || '-' }}</p>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <Label>店铺地址</Label>
+              <p class="text-sm">{{ selectedShop.shopAddress || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label>营业执照号</Label>
+              <p class="text-sm">{{ selectedShop.businessLicense || '-' }}</p>
+            </div>
+          </div>
 
-        <div v-if="selectedShop.licenseImage" class="license-section">
-          <h4>营业执照</h4>
-          <el-image
-            :src="selectedShop.licenseImage"
-            :preview-src-list="[selectedShop.licenseImage]"
-            fit="contain"
-            style="max-width: 100%; max-height: 300px;"
-          />
-        </div>
-
-        <el-form label-position="top" class="reject-form">
-          <el-form-item label="拒绝原因">
-            <el-input
-              v-model="rejectReason"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入拒绝原因（审核拒绝时必填）"
+          <div v-if="selectedShop.licenseImage" class="space-y-2">
+            <Label>营业执照</Label>
+            <img
+              :src="selectedShop.licenseImage"
+              alt="营业执照"
+              class="max-w-full max-h-[300px] object-contain rounded-md border"
             />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="auditDialogVisible = false">取消</el-button>
-          <el-button
-            type="success"
+          </div>
+
+          <div class="space-y-2">
+            <Label for="reject-reason">拒绝原因</Label>
+            <Textarea
+              id="reject-reason"
+              v-model="rejectReason"
+              placeholder="请输入拒绝原因（审核拒绝时必填）"
+              :rows="3"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button @click="auditDialogVisible = false">取消</Button>
+          <Button
+            variant="success"
             :loading="auditLoading"
             @click="handleApprove"
           >
             通过
-          </el-button>
-          <el-button
-            type="danger"
+          </Button>
+          <Button
+            variant="destructive"
             :loading="auditLoading"
             @click="handleReject"
           >
             拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .audit-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.batch-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.shop-detail {
-  padding: 10px 0;
-}
-
-.license-section,
-.qualification-section {
-  margin-top: 20px;
-}
-
-.license-section h4,
-.qualification-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.qualification-images {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.audit-content {
-  padding: 10px 0;
-}
-
-.reject-form {
-  margin-top: 20px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  background-color: hsl(var(--background));
 }
 </style>

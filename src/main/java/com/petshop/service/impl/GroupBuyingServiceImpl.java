@@ -103,9 +103,9 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
         groupBuying.setServiceId(groupBuyingDTO.getServiceId());
         groupBuying.setGroupPrice(groupBuyingDTO.getGroupPrice());
         groupBuying.setOriginalPrice(groupBuyingDTO.getOriginalPrice());
-        groupBuying.setMinParticipants(groupBuyingDTO.getMinParticipants());
-        groupBuying.setMaxParticipants(groupBuyingDTO.getMaxParticipants());
-        groupBuying.setCurrentParticipants(0);
+        groupBuying.setGroupSize(groupBuyingDTO.getMinParticipants());
+        groupBuying.setMaxGroups(groupBuyingDTO.getMaxParticipants());
+        groupBuying.setTotalParticipants(0);
         groupBuying.setStartTime(groupBuyingDTO.getStartTime());
         groupBuying.setEndTime(groupBuyingDTO.getEndTime());
         groupBuying.setStatus(groupBuyingDTO.getStatus() != null ? groupBuyingDTO.getStatus() : "active");
@@ -122,8 +122,8 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
         
         groupBuying.setGroupPrice(groupBuyingDTO.getGroupPrice());
         groupBuying.setOriginalPrice(groupBuyingDTO.getOriginalPrice());
-        groupBuying.setMinParticipants(groupBuyingDTO.getMinParticipants());
-        groupBuying.setMaxParticipants(groupBuyingDTO.getMaxParticipants());
+        groupBuying.setGroupSize(groupBuyingDTO.getMinParticipants());
+        groupBuying.setMaxGroups(groupBuyingDTO.getMaxParticipants());
         groupBuying.setStartTime(groupBuyingDTO.getStartTime());
         groupBuying.setEndTime(groupBuyingDTO.getEndTime());
         groupBuying.setStatus(groupBuyingDTO.getStatus());
@@ -172,23 +172,23 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
         GroupBuying groupBuying = groupBuyingMapper.selectById(groupId);
         if (groupBuying == null) throw new BadRequestException("拼团活动不存在");
         if (!"active".equals(groupBuying.getStatus())) throw new BadRequestException("拼团活动已结束");
-        if (groupBuying.getCurrentParticipants() >= groupBuying.getMaxParticipants()) {
+        if (groupBuying.getTotalParticipants() >= groupBuying.getMaxGroups()) {
             throw new BadRequestException("拼团人数已满");
         }
 
         GroupOrder groupOrder = new GroupOrder();
-        groupOrder.setGroupId(groupId);
+        groupOrder.setGroupBuyingId(groupId);
         groupOrder.setUserId(userId);
-        groupOrder.setMerchantId(groupBuying.getMerchantId());
-        groupOrder.setOrderNo("GO" + System.currentTimeMillis());
+        groupOrder.setOrderType("group");
         groupOrder.setQuantity(1);
-        groupOrder.setTotalPrice(groupBuying.getGroupPrice());
-        groupOrder.setStatus("pending");
+        groupOrder.setGroupPrice(groupBuying.getGroupPrice());
+        groupOrder.setTotalAmount(groupBuying.getGroupPrice());
+        groupOrder.setGroupStatus("pending");
         groupOrder.setIsLeader(false);
         groupOrder.setCreatedAt(LocalDateTime.now());
         groupOrderMapper.insert(groupOrder);
 
-        groupBuying.setCurrentParticipants(groupBuying.getCurrentParticipants() + 1);
+        groupBuying.setTotalParticipants(groupBuying.getTotalParticipants() + 1);
         groupBuying.setUpdatedAt(LocalDateTime.now());
         groupBuyingMapper.updateById(groupBuying);
 
@@ -212,12 +212,12 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
 
         Map<String, Object> statistics = new HashMap<>();
         statistics.put("groupBuying", getGroupBuyingById(groupId));
-        statistics.put("currentParticipants", groupBuying.getCurrentParticipants());
-        statistics.put("maxParticipants", groupBuying.getMaxParticipants());
-        statistics.put("minParticipants", groupBuying.getMinParticipants());
+        statistics.put("totalParticipants", groupBuying.getTotalParticipants());
+        statistics.put("maxGroups", groupBuying.getMaxGroups());
+        statistics.put("groupSize", groupBuying.getGroupSize());
         
         long totalOrders = groupOrderMapper.selectCount(
-            new LambdaQueryWrapper<GroupOrder>().eq(GroupOrder::getGroupId, groupId)
+            new LambdaQueryWrapper<GroupOrder>().eq(GroupOrder::getGroupBuyingId, groupId)
         );
         statistics.put("totalOrders", totalOrders);
         
@@ -250,9 +250,9 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
         dto.setServiceId(groupBuying.getServiceId());
         dto.setGroupPrice(groupBuying.getGroupPrice());
         dto.setOriginalPrice(groupBuying.getOriginalPrice());
-        dto.setMinParticipants(groupBuying.getMinParticipants());
-        dto.setMaxParticipants(groupBuying.getMaxParticipants());
-        dto.setCurrentParticipants(groupBuying.getCurrentParticipants());
+        dto.setMinParticipants(groupBuying.getGroupSize());
+        dto.setMaxParticipants(groupBuying.getMaxGroups());
+        dto.setCurrentParticipants(groupBuying.getTotalParticipants());
         dto.setStartTime(groupBuying.getStartTime());
         dto.setEndTime(groupBuying.getEndTime());
         dto.setStatus(groupBuying.getStatus());
@@ -277,13 +277,13 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
     private GroupOrderDTO convertOrderToDTO(GroupOrder order) {
         GroupOrderDTO dto = new GroupOrderDTO();
         dto.setId(order.getId());
-        dto.setGroupId(order.getGroupId());
+        dto.setGroupId(order.getGroupBuyingId());
         dto.setUserId(order.getUserId());
-        dto.setMerchantId(order.getMerchantId());
-        dto.setOrderNo(order.getOrderNo());
+        dto.setMerchantId(order.getId());
+        dto.setOrderNo("GO" + order.getId());
         dto.setQuantity(order.getQuantity());
-        dto.setTotalPrice(order.getTotalPrice());
-        dto.setStatus(order.getStatus());
+        dto.setTotalPrice(order.getTotalAmount());
+        dto.setStatus(order.getGroupStatus());
         dto.setIsLeader(order.getIsLeader());
         dto.setCreatedAt(order.getCreatedAt());
         dto.setUpdatedAt(order.getUpdatedAt());

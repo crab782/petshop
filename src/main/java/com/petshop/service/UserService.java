@@ -2,9 +2,13 @@ package com.petshop.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.UserDTO;
 import com.petshop.entity.User;
 import com.petshop.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -64,5 +68,86 @@ public class UserService {
 
     public void delete(Integer id) {
         userMapper.deleteById(id);
+    }
+    
+    public UserDTO getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new com.petshop.exception.BadRequestException("未登录");
+        }
+
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String phone = userDetails.getUsername();
+
+        User user = userMapper.selectByPhone(phone);
+        if (user == null) {
+            user = userMapper.selectByEmail(phone);
+        }
+        
+        if (user == null) {
+            throw new com.petshop.exception.ResourceNotFoundException("用户不存在");
+        }
+
+        return UserDTO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .avatar(user.getAvatar())
+                .role("user")
+                .build();
+    }
+    
+    public UserDTO updateCurrentUser(UserDTO userDTO) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new com.petshop.exception.BadRequestException("未登录");
+        }
+
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String phone = userDetails.getUsername();
+
+        User user = userMapper.selectByPhone(phone);
+        if (user == null) {
+            user = userMapper.selectByEmail(phone);
+        }
+        
+        if (user == null) {
+            throw new com.petshop.exception.ResourceNotFoundException("用户不存在");
+        }
+
+        if (userDTO.getUsername() != null && !userDTO.getUsername().isEmpty()) {
+            user.setUsername(userDTO.getUsername());
+        }
+
+        if (userDTO.getEmail() != null && !userDTO.getEmail().isEmpty()) {
+            user.setEmail(userDTO.getEmail());
+        }
+
+        if (userDTO.getPhone() != null && !userDTO.getPhone().isEmpty()) {
+            LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(User::getPhone, userDTO.getPhone())
+                   .ne(User::getId, user.getId());
+            if (userMapper.selectCount(wrapper) > 0) {
+                throw new com.petshop.exception.BadRequestException("手机号已被使用");
+            }
+            user.setPhone(userDTO.getPhone());
+        }
+
+        if (userDTO.getAvatar() != null) {
+            user.setAvatar(userDTO.getAvatar());
+        }
+
+        user.setUpdatedAt(java.time.LocalDateTime.now());
+        userMapper.updateById(user);
+
+        return UserDTO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .avatar(user.getAvatar())
+                .role("user")
+                .build();
     }
 }

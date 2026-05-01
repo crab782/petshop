@@ -3,7 +3,7 @@ package com.petshop.service.erp.finance.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.erp.finance.FinanceRevenue;
+import com.petshop.entity.PlatformRevenue;
 import com.petshop.mapper.erp.finance.PlatformRevenueMapper;
 import com.petshop.service.erp.finance.PlatformRevenueService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -20,28 +20,28 @@ import java.util.stream.Collectors;
  * 平台营收管理 Service 实现类
  */
 @Service
-public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMapper, FinanceRevenue> implements PlatformRevenueService {
+public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMapper, PlatformRevenue> implements PlatformRevenueService {
 
     @Autowired
     private PlatformRevenueMapper platformRevenueMapper;
 
     @Override
     public ApiResponse<Map<String, Object>> getPlatformRevenuePage(LocalDate startDate, LocalDate endDate, Integer revenueType, Integer pageNum, Integer pageSize) {
-        Page<FinanceRevenue> page = new Page<>(pageNum, pageSize);
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
+        Page<PlatformRevenue> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
         
         if (startDate != null) {
-            wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay());
+            wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+            wrapper.le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         }
         if (revenueType != null) {
-            wrapper.eq(FinanceRevenue::getRevenueType, revenueType);
+            wrapper.eq(PlatformRevenue::getRevenueType, revenueType);
         }
-        wrapper.orderByDesc(FinanceRevenue::getRevenueDate);
+        wrapper.orderByDesc(PlatformRevenue::getRevenueDate);
         
-        Page<FinanceRevenue> resultPage = this.page(page, wrapper);
+        Page<PlatformRevenue> resultPage = this.page(page, wrapper);
         
         Map<String, Object> response = new HashMap<>();
         response.put("list", resultPage.getRecords());
@@ -53,35 +53,34 @@ public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMappe
     }
 
     @Override
-    public ApiResponse<FinanceRevenue> getPlatformRevenueDetail(Long id) {
-        FinanceRevenue financeRevenue = this.getById(id);
-        if (financeRevenue == null) {
+    public ApiResponse<PlatformRevenue> getPlatformRevenueDetail(Long id) {
+        PlatformRevenue platformRevenue = this.getById(id);
+        if (platformRevenue == null) {
             return ApiResponse.error("平台营收记录不存在");
         }
-        return ApiResponse.success(financeRevenue);
+        return ApiResponse.success(platformRevenue);
     }
 
     @Override
-    public ApiResponse<FinanceRevenue> createPlatformRevenue(FinanceRevenue financeRevenue) {
-        financeRevenue.setCreatedAt(LocalDateTime.now());
-        financeRevenue.setUpdatedAt(LocalDateTime.now());
-        this.save(financeRevenue);
-        return ApiResponse.success(financeRevenue);
+    public ApiResponse<PlatformRevenue> createPlatformRevenue(PlatformRevenue platformRevenue) {
+        platformRevenue.setCreatedAt(LocalDateTime.now());
+        this.save(platformRevenue);
+        return ApiResponse.success(platformRevenue);
     }
 
     @Override
     public ApiResponse<Double> getTotalRevenue(LocalDate startDate, LocalDate endDate) {
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
         if (startDate != null) {
-            wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay());
+            wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+            wrapper.le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         }
         
-        List<FinanceRevenue> list = this.list(wrapper);
+        List<PlatformRevenue> list = this.list(wrapper);
         double total = list.stream()
-                .mapToDouble(FinanceRevenue::getAmount)
+                .mapToDouble(r -> r.getCommissionAmount() != null ? r.getCommissionAmount().doubleValue() : 0.0)
                 .sum();
         
         return ApiResponse.success(Math.round(total * 100.0) / 100.0);
@@ -89,19 +88,21 @@ public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMappe
 
     @Override
     public ApiResponse<Map<String, Double>> getRevenueByType(LocalDate startDate, LocalDate endDate) {
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
         if (startDate != null) {
-            wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay());
+            wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+            wrapper.le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         }
         
-        List<FinanceRevenue> list = this.list(wrapper);
+        List<PlatformRevenue> list = this.list(wrapper);
         Map<Integer, Double> typeMap = new HashMap<>();
         
-        for (FinanceRevenue revenue : list) {
-            typeMap.merge(revenue.getRevenueType(), revenue.getAmount(), Double::sum);
+        for (PlatformRevenue revenue : list) {
+            typeMap.merge(revenue.getRevenueType(), 
+                revenue.getCommissionAmount() != null ? revenue.getCommissionAmount().doubleValue() : 0.0, 
+                Double::sum);
         }
         
         Map<String, Double> result = new HashMap<>();
@@ -114,21 +115,21 @@ public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMappe
 
     @Override
     public ApiResponse<List<Map<String, Object>>> getDailyRevenue(LocalDate startDate, LocalDate endDate) {
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
         if (startDate != null) {
-            wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay());
+            wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+            wrapper.le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         }
         
-        List<FinanceRevenue> list = this.list(wrapper);
+        List<PlatformRevenue> list = this.list(wrapper);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         
         Map<String, Double> dailyMap = list.stream()
                 .collect(Collectors.groupingBy(
-                        r -> r.getRevenueDate().format(formatter),
-                        Collectors.summingDouble(FinanceRevenue::getAmount)
+                        r -> r.getRevenueDate().toLocalDate().format(formatter),
+                        Collectors.summingDouble(r -> r.getCommissionAmount() != null ? r.getCommissionAmount().doubleValue() : 0.0)
                 ));
         
         List<Map<String, Object>> result = new ArrayList<>();
@@ -149,20 +150,21 @@ public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMappe
         LocalDate startDate = LocalDate.of(year, 1, 1);
         LocalDate endDate = LocalDate.of(year, 12, 31);
         
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay())
-                .le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
+        wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay())
+                .le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         
-        List<FinanceRevenue> list = this.list(wrapper);
+        List<PlatformRevenue> list = this.list(wrapper);
         
         Map<Integer, Double> monthlyMap = new HashMap<>();
         for (int i = 1; i <= 12; i++) {
             monthlyMap.put(i, 0.0);
         }
         
-        for (FinanceRevenue revenue : list) {
+        for (PlatformRevenue revenue : list) {
             int month = revenue.getRevenueDate().getMonthValue();
-            monthlyMap.merge(month, revenue.getAmount(), Double::sum);
+            double amount = revenue.getCommissionAmount() != null ? revenue.getCommissionAmount().doubleValue() : 0.0;
+            monthlyMap.merge(month, amount, Double::sum);
         }
         
         List<Map<String, Object>> result = new ArrayList<>();
@@ -186,18 +188,18 @@ public class PlatformRevenueServiceImpl extends ServiceImpl<PlatformRevenueMappe
 
     @Override
     public ApiResponse<Double> getCommissionRevenue(LocalDate startDate, LocalDate endDate) {
-        LambdaQueryWrapper<FinanceRevenue> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<PlatformRevenue> wrapper = new LambdaQueryWrapper<>();
         if (startDate != null) {
-            wrapper.ge(FinanceRevenue::getRevenueDate, startDate.atStartOfDay());
+            wrapper.ge(PlatformRevenue::getRevenueDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
+            wrapper.le(PlatformRevenue::getRevenueDate, endDate.atTime(23, 59, 59));
         }
-        wrapper.eq(FinanceRevenue::getRevenueType, 1);
+        wrapper.eq(PlatformRevenue::getRevenueType, 1);
         
-        List<FinanceRevenue> list = this.list(wrapper);
+        List<PlatformRevenue> list = this.list(wrapper);
         double total = list.stream()
-                .mapToDouble(FinanceRevenue::getAmount)
+                .mapToDouble(r -> r.getCommissionAmount() != null ? r.getCommissionAmount().doubleValue() : 0.0)
                 .sum();
         
         return ApiResponse.success(Math.round(total * 100.0) / 100.0);

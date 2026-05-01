@@ -137,4 +137,42 @@ public class JwtUtils {
         }
         return false;
     }
+    
+    public String generateJwtTokenFromUser(com.petshop.entity.User user) {
+        Claims claims = Jwts.claims().subject(user.getPhone()).build();
+        claims.put("userId", user.getId());
+        claims.put("userType", "user");
+        claims.put("role", "user");
+        return Jwts.builder()
+                .claims(claims)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
+                .signWith(getSigningKey())
+                .compact();
+    }
+    
+    public String refreshJwtToken(String refreshToken) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(getSigningKey())
+                    .build()
+                    .parseSignedClaims(refreshToken)
+                    .getPayload();
+            
+            String username = claims.getSubject();
+            if (username == null) {
+                throw new RuntimeException("Invalid refresh token");
+            }
+            
+            return Jwts.builder()
+                    .subject(username)
+                    .issuedAt(new Date())
+                    .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
+                    .signWith(getSigningKey())
+                    .compact();
+        } catch (Exception e) {
+            log.error("Refresh JWT token failed: {}", e.getMessage());
+            throw new RuntimeException("Refresh token failed", e);
+        }
+    }
 }

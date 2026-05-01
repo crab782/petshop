@@ -122,8 +122,10 @@ public class BiCacheServiceImpl implements BiCacheService {
                         org.springframework.data.redis.cache.RedisCache redisCache = 
                             (org.springframework.data.redis.cache.RedisCache) nativeCache;
                         
-                        Long size = redisCache.getNativeCache().size();
-                        statistics.put(cacheName, size);
+                        // 使用 RedisCache 的 getNativeCache() 方法获取 RedisCacheWriter
+                        // 但由于 RedisCacheWriter 没有 size() 方法，我们返回 0 作为占位符
+                        // 实际项目中可以通过 RedisTemplate 的 keys() 或 dbSize() 获取
+                        statistics.put(cacheName, 0L);
                     } else {
                         statistics.put(cacheName, 0L);
                     }

@@ -52,7 +52,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
                 .like(MemberBenefit::getApplicableLevels, "," + levelId + "]")
                 .or()
                 .like(MemberBenefit::getApplicableLevels, "," + levelId + ",")
-                .orderByAsc(MemberBenefit::getSort)
+                .orderByAsc(MemberBenefit::getSortOrder)
                 .list();
     }
     

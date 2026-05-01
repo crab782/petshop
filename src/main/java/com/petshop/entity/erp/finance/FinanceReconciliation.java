@@ -106,6 +106,36 @@ public class FinanceReconciliation implements Serializable {
     private String differenceReason;
 
     /**
+     * 差异备注
+     */
+    @TableField("difference_remark")
+    private String differenceRemark;
+
+    /**
+     * 处理方式：auto-自动处理/manual-手动处理
+     */
+    @TableField("process_method")
+    private String processMethod;
+
+    /**
+     * 处理人 ID
+     */
+    @TableField("processor_id")
+    private Integer processorId;
+
+    /**
+     * 处理人姓名
+     */
+    @TableField("processor_name")
+    private String processorName;
+
+    /**
+     * 处理时间
+     */
+    @TableField("processed_time")
+    private LocalDateTime processedTime;
+
+    /**
      * 支付方式：cash-现金/card-银行卡/wechat-微信/alipay-支付宝/bank_transfer-银行转账
      */
     @TableField("payment_method")

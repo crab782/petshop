@@ -34,6 +34,9 @@ public class User implements Serializable {
     @TableField("avatar")
     private String avatar;
 
+    @TableField("wechat_open_id")
+    private String wechatOpenId;
+
     @TableField("status")
     private String status = "active";
 

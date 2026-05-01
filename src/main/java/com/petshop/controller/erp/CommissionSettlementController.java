@@ -1,7 +1,7 @@
 package com.petshop.controller.erp;
 
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.CommissionSettlement;
+import com.petshop.entity.erp.finance.CommissionSettlement;
 import com.petshop.service.erp.finance.CommissionSettlementService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
