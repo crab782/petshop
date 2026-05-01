@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart } from 'lucide-vue-next'
+import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart, ChevronRight, Search, Clock } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import {
   getMerchantInfo,
@@ -18,6 +18,12 @@ import {
   type MerchantInfo,
   type Product
 } from '@/api/user'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Avatar from '@/components/ui/avatar/Avatar.vue'
+import { cn } from '@/lib/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -30,7 +36,7 @@ const products = ref<Product[]>([])
 const reviews = ref<MerchantReview[]>([])
 const isFavorited = ref(false)
 
-const activeTab = ref('services')
+const activeTab = ref<'services' | 'products' | 'reviews'>('services')
 const productTypeTab = ref<'all' | 'live_pet' | 'pet_supplies'>('all')
 
 const merchantId = computed(() => {
@@ -134,237 +140,296 @@ const filteredProducts = computed(() => {
   return products.value.filter(p => p.type === productTypeTab.value)
 })
 
+const renderStars = (rating: number, size: 'sm' | 'md' = 'md') => {
+  const stars = []
+  const fullStars = Math.round(rating)
+  const sizeClass = size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'
+  for (let i = 0; i < 5; i++) {
+    stars.push(
+      <Star key={i} class={cn(sizeClass, i < fullStars ? 'text-amber-400 fill-amber-400' : 'text-gray-300')} />
+    )
+  }
+  return stars
+}
+
 onMounted(() => {
   fetchMerchantInfo()
 })
 </script>
 
 <template>
-  <div class="user-shop">
-    <div v-loading="loading">
-      <el-empty v-if="!loading && error" description="获取店铺信息失败">
-        <el-button type="primary" @click="handleRetry">重新加载</el-button>
-      </el-empty>
+  <div class="user-shop max-w-[1200px] mx-auto px-5 py-5">
+    <div v-if="loading" class="flex items-center justify-center py-20">
+      <div class="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full"></div>
+    </div>
 
-      <el-empty v-else-if="!loading && !merchantInfo" description="店铺不存在" />
+    <div v-else-if="error || !merchantInfo" class="flex flex-col items-center justify-center py-20 text-gray-400 gap-4">
+      <Package class="h-16 w-16 text-gray-300" />
+      <span>{{ error ? '获取店铺信息失败' : '店铺不存在' }}</span>
+      <Button v-if="error" @click="handleRetry">重新加载</Button>
+    </div>
 
-      <template v-else-if="merchantInfo">
-        <el-card class="shop-header-card">
-          <div class="shop-header">
-            <div class="shop-avatar">
-              <el-avatar
-                :size="100"
-                :src="merchantInfo.logo || 'https://via.placeholder.com/100'"
-              >
+    <template v-else>
+      <Card class="shop-header-card mb-5">
+        <CardContent class="p-6">
+          <div class="shop-header flex items-start gap-6 flex-wrap">
+            <div class="shop-avatar flex-shrink-0">
+              <img
+                v-if="merchantInfo.logo"
+                :src="merchantInfo.logo"
+                :alt="merchantInfo.name"
+                class="w-[100px] h-[100px] rounded-full object-cover border-2 border-gray-200"
+              />
+              <Avatar v-else class="w-[100px] h-[100px] bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-3xl">
                 {{ merchantInfo.name?.charAt(0) }}
-              </el-avatar>
+              </Avatar>
             </div>
-            <div class="shop-info">
-              <h1 class="shop-name">{{ merchantInfo.name }}</h1>
-              <div class="shop-meta">
-                <div class="meta-item">
-                  <el-icon><Location /></el-icon>
+            <div class="shop-info flex-1 min-w-[200px]">
+              <h1 class="shop-name text-2xl font-bold text-gray-800 m-0 mb-3">{{ merchantInfo.name }}</h1>
+              <div class="shop-meta flex flex-col gap-2 mb-3">
+                <div class="meta-item flex items-center gap-2 text-gray-600 text-sm">
+                  <MapPin class="h-4 w-4 text-gray-400" />
                   <span>{{ merchantInfo.address || '暂无地址' }}</span>
                 </div>
-                <div class="meta-item">
-                  <el-icon><Phone /></el-icon>
+                <div class="meta-item flex items-center gap-2 text-gray-600 text-sm">
+                  <Phone class="h-4 w-4 text-gray-400" />
                   <span>{{ merchantInfo.phone || '暂无电话' }}</span>
                 </div>
               </div>
-              <div class="shop-rating">
-                <el-rate
-                  :model-value="Number(avgRating) || 5"
-                  disabled
-                  show-score
-                  score-template="{value} 分"
-                />
-                <span class="review-count">({{ reviews.length }} 条评价)</span>
+              <div class="shop-rating flex items-center gap-2 mb-3">
+                <div class="flex items-center gap-0.5">
+                  <component
+                    v-for="(_, i) in 5"
+                    :key="i"
+                    :is="Star"
+                    :class="['h-4 w-4', i < Number(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
+                  />
+                </div>
+                <span class="text-sm font-medium text-gray-700">{{ avgRating }} 分</span>
+                <span class="review-count text-sm text-gray-400">({{ reviews.length }} 条评价)</span>
               </div>
-              <div v-if="merchantInfo.description" class="shop-desc">
+              <p v-if="merchantInfo.description" class="shop-desc text-sm text-gray-600 leading-relaxed m-0">
                 {{ merchantInfo.description }}
-              </div>
+              </p>
             </div>
-            <div class="shop-actions">
-              <el-button
-                :type="isFavorited ? 'warning' : 'primary'"
-                :icon="Star"
+            <div class="shop-actions flex flex-col gap-3 flex-shrink-0">
+              <Button
+                :variant="isFavorited ? 'default' : 'outline'"
+                :class="isFavorited ? 'bg-amber-500 hover:bg-amber-600' : ''"
+                class="flex items-center gap-2"
                 @click="handleToggleFavorite"
               >
+                <Star :class="['h-4 w-4', { 'fill-amber-400 text-amber-400': isFavorited }]" />
                 {{ isFavorited ? '已收藏' : '收藏店铺' }}
-              </el-button>
-              <el-button
-                type="success"
-                :icon="Phone"
+              </Button>
+              <Button
+                variant="outline"
+                class="flex items-center gap-2"
                 @click="handleContact"
               >
+                <Phone class="h-4 w-4" />
                 联系商家
-              </el-button>
+              </Button>
             </div>
           </div>
-        </el-card>
+        </CardContent>
+      </Card>
 
-        <el-card class="shop-content-card">
-          <el-tabs v-model="activeTab">
-            <el-tab-pane name="services">
-              <template #label>
-                <span class="tab-label">
-                  <el-icon><Service /></el-icon>
-                  服务列表
-                </span>
-              </template>
+      <Card class="shop-content-card">
+        <CardContent class="p-0">
+          <div class="border-b">
+            <div class="flex">
+              <button
+                :class="[
+                  'px-6 py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
+                  activeTab === 'services' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700'
+                ]"
+                @click="activeTab = 'services'"
+              >
+                <Wrench class="h-4 w-4" />
+                服务列表
+              </button>
+              <button
+                :class="[
+                  'px-6 py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
+                  activeTab === 'products' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700'
+                ]"
+                @click="activeTab = 'products'"
+              >
+                <Package class="h-4 w-4" />
+                商品列表
+              </button>
+              <button
+                :class="[
+                  'px-6 py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
+                  activeTab === 'reviews' ? 'text-primary border-primary' : 'text-gray-500 border-transparent hover:text-gray-700'
+                ]"
+                @click="activeTab = 'reviews'"
+              >
+                <MessageSquare class="h-4 w-4" />
+                用户评价 ({{ reviews.length }})
+              </button>
+            </div>
+          </div>
 
-              <div class="content-section">
-                <el-empty v-if="services.length === 0" description="暂无服务" />
-                <el-row v-else :gutter="20">
-                  <el-col
-                    v-for="service in services"
-                    :key="service.id"
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="6"
-                  >
-                    <el-card class="service-card" shadow="hover">
-                      <div class="service-image">
-                        <el-icon :size="48"><Service /></el-icon>
-                      </div>
-                      <div class="service-info">
-                        <h3 class="service-name">{{ service.name }}</h3>
-                        <p class="service-desc">{{ service.description || '暂无描述' }}</p>
-                        <div class="service-meta">
-                          <span class="service-price">{{ formatPrice(service.price) }}</span>
-                          <span class="service-duration">{{ service.duration || 60 }}分钟</span>
-                        </div>
-                        <el-button
-                          type="primary"
-                          size="small"
-                          class="book-btn"
-                          @click="handleBookService(service)"
-                        >
-                          立即预约
-                        </el-button>
-                      </div>
-                    </el-card>
-                  </el-col>
-                </el-row>
+          <div class="content-section p-5 min-h-[300px]">
+            <template v-if="activeTab === 'services'">
+              <div v-if="services.length === 0" class="flex flex-col items-center justify-center py-16 text-gray-400">
+                <Wrench class="h-12 w-12 mb-3 text-gray-300" />
+                <p>暂无服务</p>
               </div>
-            </el-tab-pane>
-
-            <el-tab-pane name="products">
-              <template #label>
-                <span class="tab-label">
-                  <el-icon><Goods /></el-icon>
-                  商品列表
-                </span>
-              </template>
-
-              <div class="content-section">
-                <div class="product-type-tabs">
-                  <el-radio-group v-model="productTypeTab">
-                    <el-radio-button value="all">全部</el-radio-button>
-                    <el-radio-button value="live_pet">活体宠物</el-radio-button>
-                    <el-radio-button value="pet_supplies">宠物用品</el-radio-button>
-                  </el-radio-group>
-                </div>
-                <el-empty v-if="filteredProducts.length === 0" description="暂无商品" />
-                <el-row v-else :gutter="20">
-                  <el-col
-                    v-for="product in filteredProducts"
-                    :key="product.id"
-                    :xs="24"
-                    :sm="12"
-                    :md="8"
-                    :lg="6"
-                  >
-                    <el-card class="product-card" shadow="hover">
-                      <div class="product-image-wrapper">
-                        <el-image
-                          :src="product.image || 'https://via.placeholder.com/200x200'"
-                          fit="cover"
-                          class="product-image"
-                        />
-                        <ProductTypeTag v-if="product.type" :type="product.type" class="product-type-tag" />
-                      </div>
-                      <div class="product-info">
-                        <h3 class="product-name">{{ product.name }}</h3>
-                        <p class="product-desc">{{ product.description || '暂无描述' }}</p>
-                        <div class="product-meta">
-                          <span class="product-price">{{ formatPrice(product.price) }}</span>
-                          <span class="product-stock">库存: {{ product.stock }}</span>
-                        </div>
-                        <div class="product-actions">
-                          <el-button
-                            type="warning"
-                            size="small"
-                            :icon="ShoppingCart"
-                            :disabled="product.stock === 0"
-                            @click="handleAddToCart(product)"
-                          >
-                            加入购物车
-                          </el-button>
-                          <el-button
-                            type="primary"
-                            size="small"
-                            :disabled="product.stock === 0"
-                            @click="handleBuyNow(product)"
-                          >
-                            {{ product.stock === 0 ? '缺货' : '立即购买' }}
-                          </el-button>
-                        </div>
-                      </div>
-                    </el-card>
-                  </el-col>
-                </el-row>
-              </div>
-            </el-tab-pane>
-
-            <el-tab-pane name="reviews">
-              <template #label>
-                <span class="tab-label">
-                  <el-icon><ChatLineSquare /></el-icon>
-                  用户评价
-                </span>
-              </template>
-
-              <div class="content-section">
-                <div class="rating-summary">
-                  <div class="rating-score">{{ avgRating }}</div>
-                  <div class="rating-info">
-                    <el-rate :model-value="Number(avgRating)" disabled />
-                    <span class="total-reviews">{{ reviews.length }} 条评价</span>
-                  </div>
-                </div>
-
-                <el-empty v-if="reviews.length === 0" description="暂无评价" />
-                <div v-else class="review-list">
-                  <div
-                    v-for="review in reviews"
-                    :key="review.id"
-                    class="review-item"
-                  >
-                    <div class="review-header">
-                      <el-avatar :size="40" class="review-avatar">
-                        {{ review.userName?.charAt(0) }}
-                      </el-avatar>
-                      <div class="review-user-info">
-                        <span class="review-username">{{ review.userName }}</span>
-                        <el-rate
-                          :model-value="review.rating"
-                          disabled
-                          size="small"
-                        />
-                      </div>
-                      <span class="review-time">{{ formatDate(review.createTime) }}</span>
+              <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <Card
+                  v-for="service in services"
+                  :key="service.id"
+                  class="service-card overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+                  @click="handleBookService(service)"
+                >
+                  <CardContent class="p-0">
+                    <div class="service-image h-[120px] bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                      <Wrench class="h-12 w-12" />
                     </div>
-                    <div class="review-content">{{ review.content }}</div>
+                    <div class="service-info p-4">
+                      <h3 class="service-name text-base font-medium text-gray-800 m-0 mb-2 truncate">{{ service.name }}</h3>
+                      <p class="service-desc text-xs text-gray-400 m-0 mb-3 truncate">{{ service.description || '暂无描述' }}</p>
+                      <div class="service-meta flex justify-between items-center mb-3">
+                        <span class="service-price text-lg font-bold text-red-500">{{ formatPrice(service.price) }}</span>
+                        <span class="service-duration text-xs text-gray-400 flex items-center gap-1">
+                          <Clock class="h-3 w-3" />
+                          {{ service.duration || 60 }}分钟
+                        </span>
+                      </div>
+                      <Button size="sm" class="w-full">立即预约</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </template>
+
+            <template v-else-if="activeTab === 'products'">
+              <div class="product-type-tabs mb-4 flex gap-2">
+                <button
+                  v-for="tab in [
+                    { value: 'all', label: '全部' },
+                    { value: 'live_pet', label: '活体宠物' },
+                    { value: 'pet_supplies', label: '宠物用品' }
+                  ]"
+                  :key="tab.value"
+                  :class="[
+                    'px-4 py-2 text-sm rounded-full border transition-all',
+                    productTypeTab === tab.value
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white text-gray-600 border-gray-200 hover:border-primary'
+                  ]"
+                  @click="productTypeTab = tab.value as any"
+                >
+                  {{ tab.label }}
+                </button>
+              </div>
+
+              <div v-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center py-16 text-gray-400">
+                <Package class="h-12 w-12 mb-3 text-gray-300" />
+                <p>暂无商品</p>
+              </div>
+              <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                <Card
+                  v-for="product in filteredProducts"
+                  :key="product.id"
+                  class="product-card overflow-hidden hover:shadow-md transition-shadow"
+                >
+                  <CardContent class="p-0">
+                    <div class="product-image-wrapper relative overflow-hidden rounded-t-lg">
+                      <img
+                        :src="product.image || 'https://via.placeholder.com/200x200'"
+                        :alt="product.name"
+                        class="product-image w-full h-[140px] object-cover"
+                      />
+                      <ProductTypeTag v-if="product.type" :type="product.type" class="absolute top-2 right-2" />
+                    </div>
+                    <div class="product-info p-4">
+                      <h3 class="product-name text-base font-medium text-gray-800 m-0 mb-2 truncate">{{ product.name }}</h3>
+                      <p class="product-desc text-xs text-gray-400 m-0 mb-3 truncate">{{ product.description || '暂无描述' }}</p>
+                      <div class="product-meta flex justify-between items-center mb-3">
+                        <span class="product-price text-lg font-bold text-red-500">{{ formatPrice(product.price) }}</span>
+                        <span class="product-stock text-xs text-gray-400">库存: {{ product.stock }}</span>
+                      </div>
+                      <div class="product-actions flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          :disabled="product.stock === 0"
+                          class="flex items-center gap-1 flex-1"
+                          @click="handleAddToCart(product)"
+                        >
+                          <ShoppingCart class="h-3 w-3" />
+                          加入购物车
+                        </Button>
+                        <Button
+                          size="sm"
+                          :disabled="product.stock === 0"
+                          class="flex-1"
+                          @click="handleBuyNow(product)"
+                        >
+                          {{ product.stock === 0 ? '缺货' : '立即购买' }}
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="rating-summary flex items-center gap-4 p-5 bg-gray-50 rounded-lg mb-5">
+                <div class="rating-score text-5xl font-bold text-amber-500">{{ avgRating }}</div>
+                <div class="rating-info flex flex-col gap-1">
+                  <div class="flex items-center gap-0.5">
+                    <component
+                      v-for="(_, i) in 5"
+                      :key="i"
+                      :is="Star"
+                      :class="['h-4 w-4', i < Number(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-gray-300']"
+                    />
                   </div>
+                  <span class="total-reviews text-sm text-gray-400">{{ reviews.length }} 条评价</span>
                 </div>
               </div>
-            </el-tab-pane>
-          </el-tabs>
-        </el-card>
-      </template>
-    </div>
+
+              <div v-if="reviews.length === 0" class="flex flex-col items-center justify-center py-16 text-gray-400">
+                <MessageSquare class="h-12 w-12 mb-3 text-gray-300" />
+                <p>暂无评价</p>
+              </div>
+              <div v-else class="review-list flex flex-col gap-4">
+                <div
+                  v-for="review in reviews"
+                  :key="review.id"
+                  class="review-item p-4 border border-gray-200 rounded-lg"
+                >
+                  <div class="review-header flex items-center gap-3 mb-3">
+                    <Avatar class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white w-10 h-10">
+                      {{ review.userName?.charAt(0) || 'U' }}
+                    </Avatar>
+                    <div class="review-user-info flex flex-col gap-1 flex-1">
+                      <span class="review-username font-medium text-gray-800">{{ review.userName }}</span>
+                      <div class="flex items-center gap-0.5">
+                        <component
+                          v-for="(_, i) in 5"
+                          :key="i"
+                          :is="Star"
+                          :class="['h-3 w-3', i < review.rating ? 'text-red-400 fill-red-400' : 'text-gray-300']"
+                        />
+                      </div>
+                    </div>
+                    <span class="review-time text-xs text-gray-400">{{ formatDate(review.createTime) }}</span>
+                  </div>
+                  <div class="review-content text-sm text-gray-600 leading-relaxed pl-[52px]">{{ review.content }}</div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </CardContent>
+      </Card>
+    </template>
   </div>
 </template>
 
@@ -372,265 +437,6 @@ onMounted(() => {
 .user-shop {
   max-width: 1200px;
   margin: 0 auto;
-}
-
-.shop-header-card {
-  margin-bottom: 20px;
-}
-
-.shop-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.shop-avatar {
-  flex-shrink: 0;
-}
-
-.shop-info {
-  flex: 1;
-  min-width: 200px;
-}
-
-.shop-name {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 12px 0;
-}
-
-.shop-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.shop-rating {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.review-count {
-  color: #909399;
-  font-size: 14px;
-}
-
-.shop-desc {
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.shop-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.shop-content-card {
-  margin-bottom: 20px;
-}
-
-.tab-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.content-section {
-  padding: 20px 0;
-  min-height: 300px;
-}
-
-.service-card,
-.product-card {
-  margin-bottom: 20px;
-  transition: transform 0.2s;
-}
-
-.service-card:hover,
-.product-card:hover {
-  transform: translateY(-4px);
-}
-
-.service-image {
-  height: 120px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  margin-bottom: 12px;
-}
-
-.service-info,
-.product-info {
-  padding: 0 4px;
-}
-
-.service-name,
-.product-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 8px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.service-desc,
-.product-desc {
-  font-size: 13px;
-  color: #909399;
-  margin: 0 0 12px 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.service-meta,
-.product-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.service-price,
-.product-price {
-  font-size: 18px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.service-duration,
-.product-stock {
-  font-size: 13px;
-  color: #909399;
-}
-
-.book-btn {
-  width: 100%;
-}
-
-.product-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.product-actions .el-button {
-  flex: 1;
-}
-
-.product-type-tabs {
-  margin-bottom: 16px;
-}
-
-.product-image-wrapper {
-  position: relative;
-  overflow: hidden;
-  border-radius: 8px 8px 0 0;
-}
-
-.product-type-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-
-.product-image {
-  width: 100%;
-  height: 140px;
-}
-
-.rating-summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background: #f5f7fa;
-  border-radius: 8px;
-  margin-bottom: 20px;
-}
-
-.rating-score {
-  font-size: 48px;
-  font-weight: bold;
-  color: #ff9900;
-}
-
-.rating-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.total-reviews {
-  color: #909399;
-  font-size: 14px;
-}
-
-.review-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.review-item {
-  padding: 16px;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
-}
-
-.review-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.review-avatar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.review-user-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-}
-
-.review-username {
-  font-weight: 500;
-  color: #303133;
-}
-
-.review-time {
-  color: #909399;
-  font-size: 13px;
-}
-
-.review-content {
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.6;
 }
 
 @media (max-width: 768px) {
