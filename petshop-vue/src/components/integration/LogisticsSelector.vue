@@ -1,69 +1,16 @@
-<template>
-  <div class="logistics-selector">
-    <el-form-item label="物流公司" :required="required">
-      <el-select
-        v-model="selectedProvider"
-        placeholder="请选择物流公司"
-        :disabled="disabled"
-        @change="handleProviderChange"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="provider in availableProviders"
-          :key="provider.code"
-          :label="provider.name"
-          :value="provider.code"
-        >
-          <div class="provider-option">
-            <span class="provider-name">{{ provider.name }}</span>
-            <el-tag
-              v-if="provider.status === 'healthy'"
-              type="success"
-              size="small"
-            >
-              正常
-            </el-tag>
-            <el-tag
-              v-else-if="provider.status === 'unhealthy'"
-              type="danger"
-              size="small"
-            >
-              异常
-            </el-tag>
-          </div>
-        </el-option>
-      </el-select>
-    </el-form-item>
-
-    <el-form-item v-if="showServiceType" label="服务类型">
-      <el-select
-        v-model="selectedServiceType"
-        placeholder="请选择服务类型"
-        :disabled="disabled || !selectedProvider"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="service in serviceTypes"
-          :key="service.code"
-          :label="service.name"
-          :value="service.code"
-        />
-      </el-select>
-    </el-form-item>
-
-    <el-form-item v-if="showPayMethod" label="付款方式">
-      <el-radio-group v-model="selectedPayMethod" :disabled="disabled">
-        <el-radio :label="1">寄付</el-radio>
-        <el-radio :label="2">到付</el-radio>
-        <el-radio :label="3">月结</el-radio>
-      </el-radio-group>
-    </el-form-item>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import { logisticsApi } from '@/api/logistics'
 
 interface Provider {
@@ -132,9 +79,20 @@ const serviceTypes = computed<ServiceType[]>(() => {
 })
 
 const handleProviderChange = (value: string) => {
+  selectedProvider.value = value
   emit('update:modelValue', value)
   emit('provider-change', value)
   selectedServiceType.value = ''
+}
+
+const handleServiceTypeChange = (value: string) => {
+  selectedServiceType.value = value
+  emit('service-type-change', value)
+}
+
+const handlePayMethodChange = (value: number) => {
+  selectedPayMethod.value = value
+  emit('pay-method-change', value)
 }
 
 const loadProviders = async () => {
@@ -143,7 +101,7 @@ const loadProviders = async () => {
     const response = await logisticsApi.getAvailableProviders()
     availableProviders.value = response.data || []
   } catch (error: any) {
-    ElMessage.error('获取物流公司列表失败: ' + error.message)
+    toast.error('获取物流公司列表失败: ' + error.message)
   } finally {
     loading.value = false
   }
@@ -160,18 +118,85 @@ defineExpose({
 })
 </script>
 
-<style scoped>
-.logistics-selector {
-  width: 100%;
-}
+<template>
+  <div class="w-full space-y-4">
+    <div class="space-y-2">
+      <Label class="flex items-center gap-1">
+        物流公司
+        <span v-if="required" class="text-destructive">*</span>
+      </Label>
+      <Select
+        :model-value="selectedProvider"
+        :disabled="disabled"
+        @update:model-value="handleProviderChange"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue placeholder="请选择物流公司" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            v-for="provider in availableProviders"
+            :key="provider.code"
+            :value="provider.code"
+          >
+            <div class="flex items-center justify-between w-full gap-4">
+              <span>{{ provider.name }}</span>
+              <Badge 
+                :variant="provider.status === 'healthy' ? 'default' : 'destructive'"
+                class="text-xs"
+              >
+                {{ provider.status === 'healthy' ? '正常' : '异常' }}
+              </Badge>
+            </div>
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
-.provider-option {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+    <div v-if="showServiceType" class="space-y-2">
+      <Label>服务类型</Label>
+      <Select
+        :model-value="selectedServiceType"
+        :disabled="disabled || !selectedProvider"
+        @update:model-value="handleServiceTypeChange"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue placeholder="请选择服务类型" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            v-for="service in serviceTypes"
+            :key="service.code"
+            :value="service.code"
+          >
+            {{ service.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
-.provider-name {
-  flex: 1;
-}
-</style>
+    <div v-if="showPayMethod" class="space-y-2">
+      <Label>付款方式</Label>
+      <div class="flex gap-4">
+        <label 
+          v-for="method in [{ value: 1, label: '寄付' }, { value: 2, label: '到付' }, { value: 3, label: '月结' }]" 
+          :key="method.value"
+          :class="cn(
+            'flex items-center gap-2 cursor-pointer',
+            disabled && 'cursor-not-allowed opacity-50'
+          )"
+        >
+          <input
+            type="radio"
+            :value="method.value"
+            :checked="selectedPayMethod === method.value"
+            :disabled="disabled"
+            class="h-4 w-4 text-primary"
+            @change="handlePayMethodChange(method.value)"
+          />
+          <span class="text-sm">{{ method.label }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</template>

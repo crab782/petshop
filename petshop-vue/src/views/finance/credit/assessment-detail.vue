@@ -1,117 +1,165 @@
 <template>
-  <div class="assessment-detail">
-    <el-card v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <span>信用评估详情</span>
-          <el-button @click="goBack">
-            <el-icon><ArrowLeft /></el-icon>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>信用评估详情</CardTitle>
+          <Button variant="outline" @click="goBack">
+            <ArrowLeft class="w-4 h-4 mr-2" />
             返回
-          </el-button>
+          </Button>
         </div>
-      </template>
-
-      <div v-if="assessment" class="detail-content">
-        <div class="score-section">
-          <div class="score-circle">
-            <el-progress
-              type="circle"
-              :percentage="scorePercentage"
-              :color="getCreditLevelColor(assessment.creditLevel)"
-              :width="200"
-            >
-              <template #default>
-                <div class="score-inner">
-                  <div class="score-value" :style="{ color: getCreditLevelColor(assessment.creditLevel) }">
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center items-center py-10">
+          <svg class="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+        <div v-else-if="assessment" class="py-5">
+          <div class="flex justify-center items-center gap-16 py-8">
+            <div class="flex-shrink-0">
+              <div class="relative w-[200px] h-[200px]">
+                <svg class="w-[200px] h-[200px] transform -rotate-90">
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="90"
+                    stroke="currentColor"
+                    stroke-width="10"
+                    fill="transparent"
+                    class="text-muted"
+                  />
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="90"
+                    :stroke="getCreditLevelColor(assessment.creditLevel)"
+                    stroke-width="10"
+                    fill="transparent"
+                    :stroke-dasharray="2 * Math.PI * 90"
+                    :stroke-dashoffset="2 * Math.PI * 90 * (1 - scorePercentage / 100)"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <div class="text-5xl font-bold" :style="{ color: getCreditLevelColor(assessment.creditLevel) }">
                     {{ assessment.creditScore }}
                   </div>
-                  <div class="score-label">信用评分</div>
+                  <div class="text-sm text-muted-foreground mt-1">信用评分</div>
                 </div>
-              </template>
-            </el-progress>
-          </div>
-
-          <div class="level-info">
-            <div class="level-item">
-              <span class="label">信用等级：</span>
-              <el-tag :color="getCreditLevelColor(assessment.creditLevel)" effect="dark" size="large">
-                {{ assessment.creditLevel }}
-              </el-tag>
+              </div>
             </div>
-            <div class="level-item">
-              <span class="label">风险等级：</span>
-              <el-tag :color="getRiskLevelColor(assessment.riskLevel)" effect="dark" size="large">
-                {{ getRiskLevelText(assessment.riskLevel) }}
-              </el-tag>
+
+            <div class="flex flex-col gap-5">
+              <div class="flex items-center gap-3">
+                <span class="text-base font-medium text-muted-foreground">信用等级：</span>
+                <Badge :style="{ backgroundColor: getCreditLevelColor(assessment.creditLevel), color: '#fff' }" class="text-base px-3 py-1">
+                  {{ assessment.creditLevel }}
+                </Badge>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-base font-medium text-muted-foreground">风险等级：</span>
+                <Badge :style="{ backgroundColor: getRiskLevelColor(assessment.riskLevel), color: '#fff' }" class="text-base px-3 py-1">
+                  {{ getRiskLevelText(assessment.riskLevel) }}
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4 border-border" />
+
+          <div class="mb-6">
+            <h3 class="mb-4 text-base font-medium text-foreground">基本信息</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">评估ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ assessment.id }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">用户ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ assessment.userId || '-' }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">商家ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ assessment.merchantId || '-' }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">评估状态</div>
+                <div class="px-4 py-3 text-sm flex-1">
+                  <Badge :variant="isValid ? 'default' : 'destructive'">
+                    {{ isValid ? '有效' : '已过期' }}
+                  </Badge>
+                </div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">评估时间</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ formatDateTime(assessment.assessedAt) }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">有效期至</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ formatDate(assessment.validUntil) }}</div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4 border-border" />
+
+          <div class="mb-6">
+            <h3 class="mb-4 text-base font-medium text-foreground">评估数据</h3>
+            <div class="bg-muted p-4 rounded-md overflow-x-auto">
+              <pre class="text-xs leading-relaxed m-0">{{ formatAssessmentData(assessment.assessmentData) }}</pre>
+            </div>
+          </div>
+
+          <hr class="my-4 border-border" />
+
+          <div>
+            <h3 class="mb-4 text-base font-medium text-foreground">信用等级参考</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="border-b bg-muted/50">
+                    <th class="p-3 text-center text-sm font-medium w-20">等级</th>
+                    <th class="p-3 text-left text-sm font-medium">描述</th>
+                    <th class="p-3 text-center text-sm font-medium w-28">分数范围</th>
+                    <th class="p-3 text-center text-sm font-medium w-20">当前</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="level in creditLevels" :key="level.level" class="border-b hover:bg-muted/50">
+                    <td class="p-3 text-center">
+                      <Badge :style="{ backgroundColor: getCreditLevelColor(level.level), color: '#fff' }">
+                        {{ level.level }}
+                      </Badge>
+                    </td>
+                    <td class="p-3 text-sm">{{ level.description }}</td>
+                    <td class="p-3 text-sm text-center">{{ level.min }} - {{ level.max }}</td>
+                    <td class="p-3 text-center">
+                      <Check v-if="isCurrentLevel(level)" class="w-5 h-5 text-green-500 mx-auto" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
-
-        <el-divider />
-
-        <div class="info-section">
-          <h3>基本信息</h3>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="评估ID">{{ assessment.id }}</el-descriptions-item>
-            <el-descriptions-item label="用户ID">{{ assessment.userId || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="商家ID">{{ assessment.merchantId || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="评估状态">
-              <el-tag :type="isValid ? 'success' : 'danger'">
-                {{ isValid ? '有效' : '已过期' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="评估时间">{{ formatDateTime(assessment.assessedAt) }}</el-descriptions-item>
-            <el-descriptions-item label="有效期至">{{ formatDate(assessment.validUntil) }}</el-descriptions-item>
-          </el-descriptions>
+        <div v-else class="text-center py-10 text-muted-foreground">
+          评估记录不存在
         </div>
-
-        <el-divider />
-
-        <div class="data-section">
-          <h3>评估数据</h3>
-          <div class="assessment-data">
-            <pre>{{ formatAssessmentData(assessment.assessmentData) }}</pre>
-          </div>
-        </div>
-
-        <el-divider />
-
-        <div class="level-guide-section">
-          <h3>信用等级参考</h3>
-          <el-table :data="creditLevels" border stripe size="small">
-            <el-table-column prop="level" label="等级" width="80" align="center">
-              <template #default="{ row }">
-                <el-tag :color="getCreditLevelColor(row.level)" effect="dark" size="small">
-                  {{ row.level }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="description" label="描述" />
-            <el-table-column label="分数范围" width="120" align="center">
-              <template #default="{ row }">
-                {{ row.min }} - {{ row.max }}
-              </template>
-            </el-table-column>
-            <el-table-column label="当前" width="80" align="center">
-              <template #default="{ row }">
-                <el-icon v-if="isCurrentLevel(row)" color="#67C23A" :size="20">
-                  <CircleCheckFilled />
-                </el-icon>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
-      </div>
-
-      <el-empty v-else description="评估记录不存在" />
-    </el-card>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, CircleCheckFilled } from '@element-plus/icons-vue'
+import { ArrowLeft, Check } from 'lucide-vue-next'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import {
   getAssessmentById,
   getCreditLevelColor,
@@ -188,87 +236,3 @@ onMounted(() => {
   loadAssessment()
 })
 </script>
-
-<style scoped>
-.assessment-detail {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.detail-content {
-  padding: 20px 0;
-}
-
-.score-section {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 60px;
-  padding: 30px 0;
-}
-
-.score-circle {
-  flex-shrink: 0;
-}
-
-.score-inner {
-  text-align: center;
-}
-
-.score-value {
-  font-size: 48px;
-  font-weight: bold;
-  line-height: 1;
-}
-
-.score-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 5px;
-}
-
-.level-info {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.level-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.level-item .label {
-  font-size: 16px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.info-section h3,
-.data-section h3,
-.level-guide-section h3 {
-  margin-bottom: 15px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.assessment-data {
-  background-color: #f5f7fa;
-  padding: 15px;
-  border-radius: 4px;
-  overflow-x: auto;
-}
-
-.assessment-data pre {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-}
-</style>

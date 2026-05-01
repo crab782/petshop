@@ -134,15 +134,24 @@ public class ServiceTemplateService {
                         .orderByAsc(ServiceTemplateItem::getSortOrder)
         );
 
-        List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-            ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-            BeanUtils.copyProperties(item, itemDTO);
+        List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+            ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+            itemDTO.setId(item.getId());
+            itemDTO.setTemplateId(item.getTemplateId());
+            itemDTO.setItemName(item.getItemName());
+            itemDTO.setDescription(item.getItemDescription());
+            itemDTO.setPrice(item.getPriceAdjustment());
+            itemDTO.setDuration(item.getDurationAdjustment());
+            itemDTO.setSortOrder(item.getSortOrder());
+            itemDTO.setStatus(item.getStatus());
+            itemDTO.setCreatedAt(item.getCreatedAt());
+            itemDTO.setUpdatedAt(item.getUpdatedAt());
             return itemDTO;
         }).collect(Collectors.toList());
 
         dto.setItems(itemDTOs);
 
-        Integer usageCount = countUsage(id);
+        Integer usageCount = countUsage(id).intValue();
         dto.setUsageCount(usageCount);
 
         return dto;
@@ -200,14 +209,23 @@ public class ServiceTemplateService {
                             .orderByAsc(ServiceTemplateItem::getSortOrder)
             );
 
-            List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-                ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-                BeanUtils.copyProperties(item, itemDTO);
+            List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+                ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+                itemDTO.setId(item.getId());
+                itemDTO.setTemplateId(item.getTemplateId());
+                itemDTO.setItemName(item.getItemName());
+                itemDTO.setDescription(item.getItemDescription());
+                itemDTO.setPrice(item.getPriceAdjustment());
+                itemDTO.setDuration(item.getDurationAdjustment());
+                itemDTO.setSortOrder(item.getSortOrder());
+                itemDTO.setStatus(item.getStatus());
+                itemDTO.setCreatedAt(item.getCreatedAt());
+                itemDTO.setUpdatedAt(item.getUpdatedAt());
                 return itemDTO;
             }).collect(Collectors.toList());
 
             dto.setItems(itemDTOs);
-            Integer usageCount = countUsage(template.getId());
+            Integer usageCount = countUsage(template.getId()).intValue();
             dto.setUsageCount(usageCount);
 
             return dto;
@@ -234,14 +252,23 @@ public class ServiceTemplateService {
                             .orderByAsc(ServiceTemplateItem::getSortOrder)
             );
 
-            List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-                ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-                BeanUtils.copyProperties(item, itemDTO);
+            List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+                ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+                itemDTO.setId(item.getId());
+                itemDTO.setTemplateId(item.getTemplateId());
+                itemDTO.setItemName(item.getItemName());
+                itemDTO.setDescription(item.getItemDescription());
+                itemDTO.setPrice(item.getPriceAdjustment());
+                itemDTO.setDuration(item.getDurationAdjustment());
+                itemDTO.setSortOrder(item.getSortOrder());
+                itemDTO.setStatus(item.getStatus());
+                itemDTO.setCreatedAt(item.getCreatedAt());
+                itemDTO.setUpdatedAt(item.getUpdatedAt());
                 return itemDTO;
             }).collect(Collectors.toList());
 
             dto.setItems(itemDTOs);
-            Integer usageCount = countUsage(template.getId());
+            Integer usageCount = countUsage(template.getId()).intValue();
             dto.setUsageCount(usageCount);
 
             return dto;
@@ -328,7 +355,7 @@ public class ServiceTemplateService {
         stats.setTemplateId(id);
         stats.setTemplateName(template.getTemplateName());
 
-        Integer totalUsageCount = countUsage(id);
+        Integer totalUsageCount = countUsage(id).intValue();
         stats.setTotalUsageCount(totalUsageCount);
 
         stats.setActiveServiceCount(countActiveServices(id));
@@ -340,7 +367,7 @@ public class ServiceTemplateService {
         return stats;
     }
 
-    private Integer countUsage(Integer templateId) {
+    private Long countUsage(Integer templateId) {
         Map<String, Object> params = new HashMap<>();
         params.put("templateId", templateId);
         return serviceTemplateMapper.selectCount(new LambdaQueryWrapper<ServiceTemplate>()

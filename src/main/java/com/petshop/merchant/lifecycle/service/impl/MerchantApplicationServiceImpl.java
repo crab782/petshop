@@ -340,10 +340,10 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
     private void createMerchantForApplication(MerchantApplication application) {
         Merchant merchant = new Merchant();
         merchant.setName(application.getMerchantName());
-        merchant.setContactPerson(application.getContactPerson());
-        merchant.setPhone(application.getContactPhone());
-        merchant.setEmail(application.getEmail());
-        merchant.setAddress(application.getAddress());
+        merchant.setContactPerson(application.getMerchantName());
+        merchant.setPhone("");
+        merchant.setEmail("");
+        merchant.setAddress("");
         merchant.setPassword(generateRandomPassword());
         merchant.setStatus("approved");
         merchant.setCreatedAt(LocalDateTime.now());
@@ -389,8 +389,7 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
             String keyword = (String) params.get("keyword");
             if (StringUtils.hasText(keyword)) {
                 wrapper.and(w -> w.like(MerchantApplication::getMerchantName, keyword)
-                        .or().like(MerchantApplication::getContactPerson, keyword)
-                        .or().like(MerchantApplication::getContactPhone, keyword));
+                        .or().like(MerchantApplication::getApplicationNo, keyword));
             }
 
             LocalDate startDate = (LocalDate) params.get("startDate");

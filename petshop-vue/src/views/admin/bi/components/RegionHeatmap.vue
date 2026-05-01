@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
-import { ElCard, ElLoading, ElMessage } from 'element-plus'
+import { Map, ArrowLeft, Loader2 } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import 'echarts/maps/china'
@@ -160,11 +163,10 @@ const initChart = () => {
 
 const drillDown = (region: RegionDataPoint) => {
   if (!region.children || region.children.length === 0) {
-    ElMessage.warning('该区域暂无下级数据')
     return
   }
   
-  regionStack.push(currentRegionCode.value)
+  regionStack.value.push(currentRegionCode.value)
   currentRegionCode.value = region.code || region.name
   currentLevel.value = region.level || 'city'
   
@@ -179,7 +181,6 @@ const drillDown = (region: RegionDataPoint) => {
 
 const drillUp = () => {
   if (regionStack.value.length === 0) {
-    ElMessage.info('已经是最顶层级')
     return
   }
   
@@ -238,81 +239,37 @@ defineExpose({
 </script>
 
 <template>
-  <ElCard class="region-heatmap-card" shadow="hover">
-    <template v-if="title" #header>
-      <div class="chart-header">
-        <span class="chart-title">{{ title }}</span>
-        <div class="header-actions">
-          <el-tag v-if="currentLevel !== 'province'" type="info" size="small" class="mr-2">
+  <Card class="region-heatmap-card transition-all hover:shadow-lg">
+    <CardHeader v-if="title">
+      <div class="flex justify-between items-center">
+        <CardTitle class="text-base font-semibold text-gray-900">{{ title }}</CardTitle>
+        <div class="flex items-center gap-2">
+          <Badge v-if="currentLevel !== 'province'" variant="secondary">
             当前层级：{{ currentLevel === 'city' ? '城市' : currentLevel === 'district' ? '区县' : '省份' }}
-          </el-tag>
-          <el-button
+          </Badge>
+          <Button
             v-if="regionStack.length > 0"
-            type="primary"
-            size="small"
+            size="sm"
             @click="drillUp"
           >
+            <ArrowLeft class="w-4 h-4 mr-1" />
             返回上一级
-          </el-button>
+          </Button>
         </div>
       </div>
-    </template>
+    </CardHeader>
     
-    <div class="chart-container" :style="{ height }">
-      <div ref="chartRef" class="chart-wrapper"></div>
-      <ElLoading v-if="loading" :visible="loading" />
-    </div>
-    
-    <div v-if="!loading && data.length === 0" class="empty-data">
-      <el-empty description="暂无区域数据" />
-    </div>
-  </ElCard>
+    <CardContent>
+      <div class="relative" :style="{ height }">
+        <div ref="chartRef" class="w-full h-full"></div>
+        <div v-if="loading" class="absolute inset-0 flex items-center justify-center bg-white/80">
+          <Loader2 class="w-6 h-6 animate-spin text-gray-400" />
+        </div>
+      </div>
+      
+      <div v-if="!loading && data.length === 0" class="text-center py-10 text-gray-500">
+        暂无区域数据
+      </div>
+    </CardContent>
+  </Card>
 </template>
-
-<style scoped>
-.region-heatmap-card {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.region-heatmap-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chart-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.mr-2 {
-  margin-right: 8px;
-}
-
-.chart-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.chart-wrapper {
-  width: 100%;
-  height: 100%;
-}
-
-.empty-data {
-  padding: 40px 0;
-}
-</style>

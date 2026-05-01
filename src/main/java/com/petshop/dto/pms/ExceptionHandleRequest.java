@@ -10,6 +10,7 @@ public class ExceptionHandleRequest {
     private Long exceptionId;
     private String handleType;
     private String handleResult;
+    private String reason;
     private String remark;
     private Long handlerId;
 }

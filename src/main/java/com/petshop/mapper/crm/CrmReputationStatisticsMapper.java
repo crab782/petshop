@@ -49,4 +49,7 @@ public interface CrmReputationStatisticsMapper extends BaseMapper<CrmReputationS
                                                 @Param("startDate") LocalDate startDate,
                                                 @Param("endDate") LocalDate endDate,
                                                 @Param("dimension") String dimension);
+
+    @Select("SELECT rating, COUNT(*) as count FROM product_review GROUP BY rating ORDER BY rating")
+    List<Map<String, Object>> getRatingDistribution();
 }

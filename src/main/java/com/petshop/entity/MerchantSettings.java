@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -25,6 +26,33 @@ public class MerchantSettings implements Serializable {
     @TableField("is_open")
     private Boolean isOpen = true;
 
+    @TableField("discount_rate")
+    private Integer discountRate;
+
+    @TableField("min_price")
+    private BigDecimal minPrice;
+
+    @TableField("max_price")
+    private BigDecimal maxPrice;
+
+    @TableField("price_range")
+    private String priceRange;
+
+    @TableField("appointment_advance_time")
+    private Integer appointmentAdvanceTime;
+
+    @TableField("appointment_cancel_time")
+    private Integer appointmentCancelTime;
+
+    @TableField("max_appointments_per_day")
+    private Integer maxAppointmentsPerDay;
+
+    @TableField("auto_confirm")
+    private Boolean autoConfirm = false;
+
+    @TableField("refund_policy")
+    private String refundPolicy;
+
     @TableField("appointment_notification")
     private Boolean appointmentNotification = true;
 
@@ -42,23 +70,4 @@ public class MerchantSettings implements Serializable {
 
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
-    
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-    public Integer getMerchantId() { return merchantId; }
-    public void setMerchantId(Integer merchantId) { this.merchantId = merchantId; }
-    public Boolean getIsOpen() { return isOpen; }
-    public void setIsOpen(Boolean isOpen) { this.isOpen = isOpen; }
-    public Boolean getAppointmentNotification() { return appointmentNotification; }
-    public void setAppointmentNotification(Boolean appointmentNotification) { this.appointmentNotification = appointmentNotification; }
-    public Boolean getOrderNotification() { return orderNotification; }
-    public void setOrderNotification(Boolean orderNotification) { this.orderNotification = orderNotification; }
-    public Boolean getReviewNotification() { return reviewNotification; }
-    public void setReviewNotification(Boolean reviewNotification) { this.reviewNotification = reviewNotification; }
-    public String getNotificationType() { return notificationType; }
-    public void setNotificationType(String notificationType) { this.notificationType = notificationType; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

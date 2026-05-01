@@ -2,48 +2,54 @@ package com.petshop.service.impl.pms;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.pms.PriceGuideRequest;
 import com.petshop.entity.pms.PmsPriceGuide;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsPriceGuideMapper;
 import com.petshop.service.pms.PmsPriceGuideService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * 定价指导服务实现类
- */
 @Slf4j
 @Service
-public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
-
-    @Resource
-    private PmsPriceGuideMapper priceGuideMapper;
+public class PmsPriceGuideServiceImpl extends ServiceImpl<PmsPriceGuideMapper, PmsPriceGuide> implements PmsPriceGuideService {
 
     @Override
-    public Page<PmsPriceGuide> listPriceGuides(Integer serviceCategoryId, Integer status, Pageable pageable) {
+    public Page<PmsPriceGuide> listPriceGuides(Integer serviceItemId, Integer merchantId, String priceType, String region, Integer status, Pageable pageable) {
         Page<PmsPriceGuide> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         
         LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
-        if (serviceCategoryId != null) {
-            wrapper.eq(PmsPriceGuide::getServiceCategoryId, serviceCategoryId);
+        if (serviceItemId != null) {
+            wrapper.eq(PmsPriceGuide::getServiceItemId, serviceItemId);
+        }
+        if (merchantId != null) {
+            wrapper.eq(PmsPriceGuide::getMerchantId, merchantId);
+        }
+        if (priceType != null) {
+            wrapper.eq(PmsPriceGuide::getPriceType, priceType);
+        }
+        if (region != null) {
+            wrapper.eq(PmsPriceGuide::getRegion, region);
         }
         if (status != null) {
             wrapper.eq(PmsPriceGuide::getStatus, status);
         }
         wrapper.orderByDesc(PmsPriceGuide::getCreatedAt);
         
-        return priceGuideMapper.selectPage(page, wrapper);
+        return baseMapper.selectPage(page, wrapper);
     }
 
     @Override
     public PmsPriceGuide getById(Integer id) {
-        PmsPriceGuide priceGuide = priceGuideMapper.selectById(id);
+        PmsPriceGuide priceGuide = baseMapper.selectById(id);
         if (priceGuide == null) {
             throw new ResourceNotFoundException("定价指导不存在");
         }
@@ -52,40 +58,42 @@ public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsPriceGuide create(PmsPriceGuide priceGuide) {
+    public PmsPriceGuide create(PriceGuideRequest request) {
+        PmsPriceGuide priceGuide = new PmsPriceGuide();
+        BeanUtils.copyProperties(request, priceGuide);
         priceGuide.setCreatedAt(LocalDateTime.now());
-        priceGuide.setStatus(priceGuide.getStatus() != null ? priceGuide.getStatus() : 1);
+        priceGuide.setStatus(request.getStatus() != null ? request.getStatus() : 1);
         
-        priceGuideMapper.insert(priceGuide);
-        log.info("创建定价指导，serviceCategoryId: {}, minPrice: {}, maxPrice: {}", 
-                 priceGuide.getServiceCategoryId(), priceGuide.getMinPrice(), priceGuide.getMaxPrice());
+        baseMapper.insert(priceGuide);
+        log.info("创建定价指导，serviceId: {}, minPrice: {}, maxPrice: {}", 
+                 request.getServiceId(), request.getMinPrice(), request.getMaxPrice());
         return priceGuide;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsPriceGuide update(PmsPriceGuide priceGuide) {
-        PmsPriceGuide existPriceGuide = getById(priceGuide.getId());
+    public PmsPriceGuide update(Integer id, PriceGuideRequest request) {
+        PmsPriceGuide existPriceGuide = getById(id);
         
-        if (priceGuide.getMinPrice() != null) {
-            existPriceGuide.setMinPrice(priceGuide.getMinPrice());
+        if (request.getMinPrice() != null) {
+            existPriceGuide.setMinPrice(request.getMinPrice());
         }
-        if (priceGuide.getMaxPrice() != null) {
-            existPriceGuide.setMaxPrice(priceGuide.getMaxPrice());
+        if (request.getMaxPrice() != null) {
+            existPriceGuide.setMaxPrice(request.getMaxPrice());
         }
-        if (priceGuide.getGuidePrice() != null) {
-            existPriceGuide.setGuidePrice(priceGuide.getGuidePrice());
+        if (request.getGuidePrice() != null) {
+            existPriceGuide.setRecommendedPrice(request.getGuidePrice());
         }
-        if (priceGuide.getDescription() != null) {
-            existPriceGuide.setDescription(priceGuide.getDescription());
+        if (request.getDescription() != null) {
+            existPriceGuide.setRegion(request.getDescription());
         }
-        if (priceGuide.getStatus() != null) {
-            existPriceGuide.setStatus(priceGuide.getStatus());
+        if (request.getStatus() != null) {
+            existPriceGuide.setStatus(request.getStatus());
         }
         
         existPriceGuide.setUpdatedAt(LocalDateTime.now());
-        priceGuideMapper.updateById(existPriceGuide);
-        log.info("更新定价指导，priceGuideId: {}", priceGuide.getId());
+        baseMapper.updateById(existPriceGuide);
+        log.info("更新定价指导，priceGuideId: {}", id);
         return existPriceGuide;
     }
 
@@ -93,78 +101,110 @@ public class PmsPriceGuideServiceImpl implements PmsPriceGuideService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Integer id) {
         PmsPriceGuide priceGuide = getById(id);
-        priceGuideMapper.deleteById(id);
+        baseMapper.deleteById(id);
         log.info("删除定价指导，priceGuideId: {}", id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void batchUpdateStatus(List<Integer> ids, Integer status) {
+    public void batchDelete(List<Integer> ids) {
         for (Integer id : ids) {
             try {
-                PmsPriceGuide priceGuide = getById(id);
-                priceGuide.setStatus(status);
-                priceGuide.setUpdatedAt(LocalDateTime.now());
-                priceGuideMapper.updateById(priceGuide);
+                baseMapper.deleteById(id);
             } catch (Exception e) {
-                log.error("批量更新状态失败，priceGuideId: {}, error: {}", id, e.getMessage());
+                log.error("批量删除失败，priceGuideId: {}, error: {}", id, e.getMessage());
             }
         }
-        log.info("批量更新定价指导状态，count: {}, status: {}", ids.size(), status);
-    }
-
-    @Override
-    public Map<String, Object> getPriceRangeStats(Integer serviceCategoryId) {
-        LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsPriceGuide::getServiceCategoryId, serviceCategoryId)
-               .eq(PmsPriceGuide::getStatus, 1);
-        
-        List<PmsPriceGuide> priceGuides = priceGuideMapper.selectList(wrapper);
-        
-        if (priceGuides.isEmpty()) {
-            return new HashMap<>();
-        }
-        
-        Double minPrice = priceGuides.stream()
-            .mapToDouble(PmsPriceGuide::getMinPrice)
-            .min()
-            .orElse(0.0);
-        
-        Double maxPrice = priceGuides.stream()
-            .mapToDouble(PmsPriceGuide::getMaxPrice)
-            .max()
-            .orElse(0.0);
-        
-        Double avgPrice = priceGuides.stream()
-            .mapToDouble(pg -> (pg.getMinPrice() + pg.getMaxPrice()) / 2)
-            .average()
-            .orElse(0.0);
-        
-        Map<String, Object> stats = new HashMap<>();
-        stats.put("minPrice", minPrice);
-        stats.put("maxPrice", maxPrice);
-        stats.put("avgPrice", avgPrice);
-        stats.put("count", priceGuides.size());
-        
-        return stats;
+        log.info("批量删除定价指导，count: {}", ids.size());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void setGuidePrice(Integer id, Double guidePrice) {
+    public void updateStatus(Integer id, Integer status) {
         PmsPriceGuide priceGuide = getById(id);
-        priceGuide.setGuidePrice(guidePrice);
+        priceGuide.setStatus(status);
         priceGuide.setUpdatedAt(LocalDateTime.now());
-        priceGuideMapper.updateById(priceGuide);
-        log.info("设置指导价，priceGuideId: {}, guidePrice: {}", id, guidePrice);
+        baseMapper.updateById(priceGuide);
+        log.info("更新定价指导状态，priceGuideId: {}, status: {}", id, status);
     }
 
     @Override
-    public List<PmsPriceGuide> listByServiceCategoryId(Integer serviceCategoryId) {
+    public List<PmsPriceGuide> listByServiceItemId(Integer serviceItemId) {
         LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PmsPriceGuide::getServiceCategoryId, serviceCategoryId)
-               .eq(PmsPriceGuide::getStatus, 1)
-               .orderByAsc(PmsPriceGuide::getSort);
-        return priceGuideMapper.selectList(wrapper);
+        wrapper.eq(PmsPriceGuide::getServiceItemId, serviceItemId)
+               .eq(PmsPriceGuide::getStatus, 1);
+        return baseMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<PmsPriceGuide> listByMerchantId(Integer merchantId) {
+        LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsPriceGuide::getMerchantId, merchantId)
+               .eq(PmsPriceGuide::getStatus, 1);
+        return baseMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<PmsPriceGuide> listValidPriceGuides(Integer serviceItemId, Integer merchantId) {
+        LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsPriceGuide::getServiceItemId, serviceItemId)
+               .eq(PmsPriceGuide::getStatus, 1);
+        if (merchantId != null) {
+            wrapper.eq(PmsPriceGuide::getMerchantId, merchantId);
+        }
+        return baseMapper.selectList(wrapper);
+    }
+
+    @Override
+    public BigDecimal[] getPriceRangeStats(Integer serviceItemId) {
+        LambdaQueryWrapper<PmsPriceGuide> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsPriceGuide::getServiceItemId, serviceItemId)
+               .eq(PmsPriceGuide::getStatus, 1);
+        
+        List<PmsPriceGuide> priceGuides = baseMapper.selectList(wrapper);
+        
+        if (priceGuides.isEmpty()) {
+            return new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO};
+        }
+        
+        BigDecimal minPrice = priceGuides.stream()
+            .map(PmsPriceGuide::getMinPrice)
+            .filter(Objects::nonNull)
+            .min(BigDecimal::compareTo)
+            .orElse(BigDecimal.ZERO);
+        
+        BigDecimal maxPrice = priceGuides.stream()
+            .map(PmsPriceGuide::getMaxPrice)
+            .filter(Objects::nonNull)
+            .max(BigDecimal::compareTo)
+            .orElse(BigDecimal.ZERO);
+        
+        BigDecimal avgPrice = priceGuides.stream()
+            .filter(pg -> pg.getMinPrice() != null && pg.getMaxPrice() != null)
+            .map(pg -> pg.getMinPrice().add(pg.getMaxPrice()).divide(new BigDecimal("2")))
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .divide(new BigDecimal(Math.max(1, priceGuides.size())), 2, BigDecimal.ROUND_HALF_UP);
+        
+        return new BigDecimal[]{minPrice, maxPrice, avgPrice};
+    }
+
+    @Override
+    public boolean isPriceReasonable(Integer serviceItemId, BigDecimal price) {
+        if (price == null || serviceItemId == null) {
+            return false;
+        }
+        
+        BigDecimal[] priceRange = getPriceRangeStats(serviceItemId);
+        if (priceRange == null || priceRange.length < 2) {
+            return true;
+        }
+        
+        BigDecimal minPrice = priceRange[0];
+        BigDecimal maxPrice = priceRange[1];
+        
+        BigDecimal lowerBound = minPrice.multiply(new BigDecimal("0.8"));
+        BigDecimal upperBound = maxPrice.multiply(new BigDecimal("1.2"));
+        
+        return price.compareTo(lowerBound) >= 0 && price.compareTo(upperBound) <= 0;
     }
 }

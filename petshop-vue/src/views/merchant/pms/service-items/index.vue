@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElButton, ElTable, ElTableColumn, ElImage, ElDialog, ElForm, ElFormItem,
-  ElInput, ElMessage, ElMessageBox, ElSwitch, ElPagination, ElSelect, ElOption,
-  ElInputNumber, ElTag, ElUpload, ElCard
-} from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh, Setting, Operation, Document, Goods } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Edit, Trash2, Search, Refresh, Settings, Operation, FileText, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getServiceItems,
   deleteServiceItem,
@@ -16,10 +12,22 @@ import {
 } from '@/api/pms/serviceItem'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const router = useRouter()
 
-// 服务类型选项
 const serviceTypes = [
   { value: 'grooming', label: '美容洗护' },
   { value: 'medical', label: '医疗服务' },
@@ -30,69 +38,33 @@ const serviceTypes = [
   { value: 'other', label: '其他服务' }
 ]
 
-// 服务类型标签颜色映射
 const serviceTypeColors: Record<string, string> = {
-  grooming: '#1890ff',
-  medical: '#f5222d',
-  boarding: '#faad14',
-  training: '#722ed1',
-  transportation: '#13c2c2',
-  funeral: '#8c8c8c',
-  other: '#52c41a'
+  grooming: 'bg-blue-100 text-blue-800',
+  medical: 'bg-red-100 text-red-800',
+  boarding: 'bg-yellow-100 text-yellow-800',
+  training: 'bg-purple-100 text-purple-800',
+  transportation: 'bg-cyan-100 text-cyan-800',
+  funeral: 'bg-gray-100 text-gray-800',
+  other: 'bg-green-100 text-green-800'
 }
 
-// 服务列表数据
 const serviceItems = ref<PmsServiceItem[]>([])
 const loading = ref(false)
 const selectedRows = ref<PmsServiceItem[]>([])
+const selectAll = ref(false)
 
-// 编辑弹窗
-const dialogVisible = ref(false)
-const dialogTitle = ref('编辑服务项目')
-const formData = ref({
-  id: 0,
-  name: '',
-  code: '',
-  description: '',
-  type: 'other',
-  duration: 0,
-  price: 0,
-  costPrice: 0,
-  unit: '次',
-  status: 1 as 0 | 1,
-  categoryId: undefined as number | undefined,
-  icon: '',
-  images: '',
-  isPopular: 0,
-  sortOrder: 0
-})
-const formRef = ref()
-
-// 表单验证规则
-const rules = {
-  name: [{ required: true, message: '请输入服务名称', trigger: 'blur' }],
-  price: [{ required: true, message: '请输入价格', trigger: 'blur' }],
-  duration: [{ required: true, message: '请输入时长', trigger: 'blur' }]
-}
-
-// 搜索和筛选参数
 const { keyword, debouncedKeyword, filters, setKeyword, setFilter, clearFilters } = useSearch(300)
 
-// 价格筛选
 const minPrice = ref<number | undefined>(undefined)
 const maxPrice = ref<number | undefined>(undefined)
 
-// 服务类型筛选
 const serviceTypeFilter = ref<string>('all')
 
-// 分页
 const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
 
-// 筛选后的服务列表
 const filteredServiceItems = computed(() => {
   let result = [...serviceItems.value]
 
-  // 关键字搜索
   if (debouncedKeyword.value) {
     const searchLower = debouncedKeyword.value.toLowerCase()
     result = result.filter(s =>
@@ -102,7 +74,6 @@ const filteredServiceItems = computed(() => {
     )
   }
 
-  // 价格区间筛选
   if (minPrice.value !== undefined) {
     result = result.filter(s => s.price >= minPrice.value!)
   }
@@ -110,12 +81,10 @@ const filteredServiceItems = computed(() => {
     result = result.filter(s => s.price <= maxPrice.value!)
   }
 
-  // 状态筛选
   if (filters.value.status && filters.value.status !== 'all') {
     result = result.filter(s => s.status.toString() === filters.value.status)
   }
 
-  // 服务类型筛选
   if (serviceTypeFilter.value && serviceTypeFilter.value !== 'all') {
     result = result.filter(s => s.type === serviceTypeFilter.value)
   }
@@ -123,19 +92,18 @@ const filteredServiceItems = computed(() => {
   return result
 })
 
-// 分页后的服务列表
 const paginatedServiceItems = computed(() => {
   const start = (page.value - 1) * pageSize.value
   const end = start + pageSize.value
   return filteredServiceItems.value.slice(start, end)
 })
 
-// 监听筛选结果变化，更新总数
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
 watch(filteredServiceItems, (newVal) => {
   setTotal(newVal.length)
 })
 
-// 获取服务项目列表
 const fetchServiceItems = async () => {
   loading.value = true
   try {
@@ -143,123 +111,122 @@ const fetchServiceItems = async () => {
     serviceItems.value = res || []
     setTotal(serviceItems.value.length)
   } catch (error) {
-    ElMessage.error('获取服务项目列表失败')
+    toast.error('获取服务项目列表失败')
     console.error('获取服务项目列表失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 跳转到添加服务项目页面
 const handleAdd = () => {
   router.push('/merchant/pms/service-items/edit')
 }
 
-// 跳转到编辑服务项目页面
 const handleEdit = (row: PmsServiceItem) => {
   router.push(`/merchant/pms/service-items/edit?id=${row.id}`)
 }
 
-// 删除服务项目
 const handleDelete = async (row: PmsServiceItem) => {
+  if (!confirm(`确定要删除服务项目"${row.name}"吗？`)) return
+  
   try {
-    await ElMessageBox.confirm(`确定要删除服务项目"${row.name}"吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await deleteServiceItem(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchServiceItems()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('删除失败:', error)
-    }
+    toast.error('删除失败')
+    console.error('删除失败:', error)
   }
 }
 
-// 切换服务项目状态
 const handleStatusChange = async (row: PmsServiceItem) => {
   try {
     await batchUpdateServiceItemsStatus([row.id], row.status)
-    ElMessage.success(`${row.status === 1 ? '启用' : '禁用'}成功`)
+    toast.success(`${row.status === 1 ? '启用' : '禁用'}成功`)
   } catch (error) {
-    ElMessage.error('状态更新失败')
-    // 恢复原状态
+    toast.error('状态更新失败')
     row.status = row.status === 1 ? 0 : 1
     console.error('状态更新失败:', error)
   }
 }
 
-// 批量操作
-const handleSelectionChange = (rows: PmsServiceItem[]) => {
-  selectedRows.value = rows
+const handleSelectAll = (checked: boolean) => {
+  selectAll.value = checked
+  if (checked) {
+    selectedRows.value = [...paginatedServiceItems.value]
+  } else {
+    selectedRows.value = []
+  }
 }
 
-// 批量启用
+const handleSelectRow = (row: PmsServiceItem, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
+}
+
+const isRowSelected = (row: PmsServiceItem) => {
+  return selectedRows.value.some(r => r.id === row.id)
+}
+
 const handleBatchEnable = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择服务项目')
+    toast.warning('请先选择服务项目')
     return
   }
   try {
     const ids = selectedRows.value.map(row => row.id)
     await batchUpdateServiceItemsStatus(ids, 1)
-    ElMessage.success('批量启用成功')
+    toast.success('批量启用成功')
     fetchServiceItems()
   } catch (error) {
-    ElMessage.error('批量启用失败')
+    toast.error('批量启用失败')
     console.error('批量启用失败:', error)
   }
 }
 
-// 批量禁用
 const handleBatchDisable = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择服务项目')
+    toast.warning('请先选择服务项目')
     return
   }
   try {
     const ids = selectedRows.value.map(row => row.id)
     await batchUpdateServiceItemsStatus(ids, 0)
-    ElMessage.success('批量禁用成功')
+    toast.success('批量禁用成功')
     fetchServiceItems()
   } catch (error) {
-    ElMessage.error('批量禁用失败')
+    toast.error('批量禁用失败')
     console.error('批量禁用失败:', error)
   }
 }
 
-// 批量删除
 const handleBatchDelete = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择服务项目')
+    toast.warning('请先选择服务项目')
     return
   }
+  if (!confirm(`确定要删除选中的 ${selectedRows.value.length} 个服务项目吗？`)) return
+  
   try {
-    await ElMessageBox.confirm(`确定要删除选中的 ${selectedRows.value.length} 个服务项目吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await batchDeleteServiceItems(selectedRows.value.map(row => row.id))
-    ElMessage.success('批量删除成功')
+    toast.success('批量删除成功')
+    selectedRows.value = []
     fetchServiceItems()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量删除失败')
-      console.error('批量删除失败:', error)
-    }
+    toast.error('批量删除失败')
+    console.error('批量删除失败:', error)
   }
 }
 
-// 搜索
 const handleSearch = () => {
   setPage(1)
 }
 
-// 重置筛选
 const handleReset = () => {
   setKeyword('')
   minPrice.value = undefined
@@ -268,7 +235,6 @@ const handleReset = () => {
   setPage(1)
 }
 
-// 分页变化
 const handlePageChange = (newPage: number) => {
   setPage(newPage)
 }
@@ -277,12 +243,10 @@ const handleSizeChange = (newSize: number) => {
   setPageSize(newSize)
 }
 
-// 格式化价格
 const formatPrice = (price: number) => {
   return `¥${price.toFixed(2)}`
 }
 
-// 格式化时长
 const formatDuration = (duration: number | undefined) => {
   if (!duration) return '-'
   if (duration >= 60) {
@@ -293,30 +257,25 @@ const formatDuration = (duration: number | undefined) => {
   return `${duration}分钟`
 }
 
-// 格式化日期
 const formatDate = (date: string | undefined) => {
   if (!date) return '-'
   return new Date(date).toLocaleDateString('zh-CN')
 }
 
-// 获取服务类型标签
 const getServiceTypeLabel = (type: string | undefined) => {
   if (!type) return '其他服务'
   const found = serviceTypes.find(s => s.value === type)
   return found ? found.label : '其他服务'
 }
 
-// 管理流程
 const handleManageProcess = (row: PmsServiceItem) => {
   router.push(`/merchant/pms/service-process?serviceItemId=${row.id}`)
 }
 
-// 管理标准
 const handleManageStandard = (row: PmsServiceItem) => {
   router.push(`/merchant/pms/service-standard?serviceItemId=${row.id}`)
 }
 
-// 初始化
 onMounted(() => {
   fetchServiceItems()
 })
@@ -324,227 +283,270 @@ onMounted(() => {
 
 <template>
   <div class="pms-service-items">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h2 class="page-title">PMS 服务项目管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">添加服务项目</el-button>
-      </div>
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-semibold text-gray-900">PMS 服务项目管理</h2>
+      <Button class="bg-primary" @click="handleAdd">
+        <Plus class="h-4 w-4 mr-1" />
+        添加服务项目
+      </Button>
     </div>
 
-    <!-- 搜索和筛选 -->
-    <div class="search-form">
-      <el-form :inline="true">
-        <el-form-item label="服务名称">
-          <el-input
-            v-model="keyword"
-            placeholder="请输入服务名称、编码或描述"
-            clearable
-            style="width: 200px"
-          />
-        </el-form-item>
-        <el-form-item label="价格区间">
-          <el-input-number
-            v-model="minPrice"
-            placeholder="最低价"
-            :min="0"
-            :precision="2"
-            style="width: 120px"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-input-number
-            v-model="maxPrice"
-            placeholder="最高价"
-            :min="0"
-            :precision="2"
-            style="width: 120px"
-          />
-        </el-form-item>
-        <el-form-item label="服务类型">
-          <el-select
-            :model-value="serviceTypeFilter"
-            style="width: 150px"
-            @change="(val: string) => serviceTypeFilter = val"
-          >
-            <el-option label="全部" value="all" />
-            <el-option v-for="type in serviceTypes" :key="type.value" :label="type.label" :value="type.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            :model-value="filters.status || 'all'"
-            style="width: 120px"
-            @change="(val: string) => setFilter('status', val)"
-          >
-            <el-option label="全部" value="all" />
-            <el-option label="启用" value="1" />
-            <el-option label="禁用" value="0" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">服务名称</label>
+            <Input
+              v-model="keyword"
+              placeholder="请输入服务名称、编码或描述"
+              class="w-[200px]"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">价格区间</label>
+            <div class="flex items-center gap-2">
+              <Input
+                v-model.number="minPrice"
+                type="number"
+                placeholder="最低价"
+                class="w-[120px]"
+              />
+              <span class="text-gray-500">-</span>
+              <Input
+                v-model.number="maxPrice"
+                type="number"
+                placeholder="最高价"
+                class="w-[120px]"
+              />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">服务类型</label>
+            <Select v-model="serviceTypeFilter">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem v-for="type in serviceTypes" :key="type.value" :value="type.value">
+                  {{ type.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select :model-value="filters.status || 'all'" @update:model-value="(v: string) => setFilter('status', v)">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem value="1">启用</SelectItem>
+                <SelectItem value="0">禁用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="handleSearch">
+              <Search class="h-4 w-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="flex gap-3 mb-4 items-center">
+      <Button variant="outline" :disabled="selectedRows.length === 0" @click="handleBatchEnable">
+        批量启用
+      </Button>
+      <Button variant="outline" :disabled="selectedRows.length === 0" @click="handleBatchDisable">
+        批量禁用
+      </Button>
+      <Button variant="destructive" :disabled="selectedRows.length === 0" @click="handleBatchDelete">
+        批量删除
+      </Button>
+      <span v-if="selectedRows.length > 0" class="text-sm text-gray-500 ml-4">
+        已选择 {{ selectedRows.length }} 项
+      </span>
     </div>
 
-    <!-- 批量操作 -->
-    <div class="batch-actions">
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchEnable">批量启用</el-button>
-      <el-button :disabled="selectedRows.length === 0" @click="handleBatchDisable">批量禁用</el-button>
-      <el-button type="danger" :disabled="selectedRows.length === 0" @click="handleBatchDelete">批量删除</el-button>
-      <span v-if="selectedRows.length > 0" class="selected-count">已选择 {{ selectedRows.length }} 项</span>
-    </div>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-    <!-- 服务项目列表表格 -->
-    <el-table
-      :data="paginatedServiceItems"
-      v-loading="loading"
-      style="width: 100%"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column type="selection" width="55" />
-      <el-table-column label="服务图片" width="120">
-        <template #default="{ row }">
-          <el-image
-            v-if="row.images"
-            :src="row.images.split(',')[0]"
-            fit="cover"
-            style="width: 80px; height: 80px; border-radius: 8px;"
-          />
-          <div v-else class="image-placeholder">暂无图片</div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="name" label="服务名称" min-width="150" show-overflow-tooltip />
-      <el-table-column prop="code" label="服务编码" width="120" show-overflow-tooltip />
-      <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-      <el-table-column label="服务类型" width="120">
-        <template #default="{ row }">
-          <el-tag :color="serviceTypeColors[row.type || 'other']" size="small">
-            {{ getServiceTypeLabel(row.type) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="价格" width="120">
-        <template #default="{ row }">
-          <span class="price-text">{{ formatPrice(row.price) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="时长" width="120">
-        <template #default="{ row }">
-          {{ formatDuration(row.duration) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" width="100">
-        <template #default="{ row }">
-          <el-switch
-            v-model="row.status"
-            :active-value="1"
-            :inactive-value="0"
-            @change="handleStatusChange(row)"
-          />
-        </template>
-      </el-table-column>
-      <el-table-column label="是否热门" width="100">
-        <template #default="{ row }">
-          <el-tag v-if="row.isPopular === 1" type="danger" size="small">热门</el-tag>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" width="120">
-        <template #default="{ row }">
-          {{ formatDate(row.createdAt) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="280" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">编辑</el-button>
-          <el-button type="warning" link :icon="Operation" @click="handleManageProcess(row)">流程</el-button>
-          <el-button type="success" link :icon="Document" @click="handleManageStandard(row)">标准</el-button>
-          <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        <div v-else-if="paginatedServiceItems.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无服务项目数据</p>
+        </div>
 
-    <!-- 分页 -->
-    <div class="pagination-wrapper">
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-        @size-change="handleSizeChange"
-      />
-    </div>
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left w-12">
+                  <Checkbox
+                    :checked="selectAll"
+                    @update:checked="handleSelectAll"
+                  />
+                </th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务图片</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务编码</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">描述</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">价格</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">时长</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">是否热门</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in paginatedServiceItems" :key="item.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4">
+                  <Checkbox
+                    :checked="isRowSelected(item)"
+                    @update:checked="(v) => handleSelectRow(item, v)"
+                  />
+                </td>
+                <td class="py-3 px-4">
+                  <img
+                    v-if="item.images"
+                    :src="item.images.split(',')[0]"
+                    class="w-20 h-20 rounded-lg object-cover"
+                  />
+                  <div v-else class="w-20 h-20 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
+                    暂无图片
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.name }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.code || '-' }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700 max-w-[200px] truncate">{{ item.description || '-' }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="serviceTypeColors[item.type || 'other']">
+                    {{ getServiceTypeLabel(item.type) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatPrice(item.price) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDuration(item.duration) }}</td>
+                <td class="py-3 px-4">
+                  <button
+                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                    :class="item.status === 1 ? 'bg-primary' : 'bg-gray-200'"
+                    @click="item.status = item.status === 1 ? 0 : 1; handleStatusChange(item)"
+                  >
+                    <span
+                      class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                      :class="item.status === 1 ? 'translate-x-6' : 'translate-x-1'"
+                    />
+                  </button>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge v-if="item.isPopular === 1" variant="destructive">热门</Badge>
+                  <span v-else class="text-gray-400">-</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(item.createdAt) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(item)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-yellow-600" @click="handleManageProcess(item)">
+                      <Operation class="h-4 w-4 mr-1" />
+                      流程
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-green-600" @click="handleManageStandard(item)">
+                      <FileText class="h-4 w-4 mr-1" />
+                      标准
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(item)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
 .pms-service-items {
   padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.batch-actions {
-  margin-bottom: 16px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.selected-count {
-  margin-left: 16px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.image-placeholder {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  background: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #909399;
-  font-size: 12px;
-}
-
-.price-text {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Eye, AlertTriangle, CircleCheck, XCircle } from 'lucide-vue-next'
+import { Search, Refresh, Eye, AlertTriangle, CircleCheck, XCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import {
@@ -14,11 +14,38 @@ import {
   adjustRiskLevel
 } from '@/api/admin/crm'
 import type { CRMUser, RiskStats, ViolationRecord, UserListParams } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const loading = ref(false)
 const riskUsers = ref<CRMUser[]>([])
 const riskStats = ref<RiskStats | null>(null)
 const selectedUsers = ref<CRMUser[]>([])
+const selectedIds = ref<number[]>([])
 
 const searchForm = reactive({
   keyword: '',
@@ -91,8 +118,25 @@ const handlePageSizeChange = (size: number) => {
   loadRiskUsers()
 }
 
-const handleSelectionChange = (selection: CRMUser[]) => {
-  selectedUsers.value = selection
+const toggleSelectAll = () => {
+  if (selectedIds.value.length === riskUsers.value.length) {
+    selectedIds.value = []
+    selectedUsers.value = []
+  } else {
+    selectedIds.value = riskUsers.value.map(u => u.id)
+    selectedUsers.value = [...riskUsers.value]
+  }
+}
+
+const toggleSelect = (user: CRMUser) => {
+  const index = selectedIds.value.indexOf(user.id)
+  if (index > -1) {
+    selectedIds.value.splice(index, 1)
+    selectedUsers.value = selectedUsers.value.filter(u => u.id !== user.id)
+  } else {
+    selectedIds.value.push(user.id)
+    selectedUsers.value.push(user)
+  }
 }
 
 const loadRiskUsers = async () => {
@@ -109,7 +153,7 @@ const loadRiskUsers = async () => {
     riskUsers.value = response.data
     pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载风险用户列表失败')
+    toast.error('加载风险用户列表失败')
     console.error('Error loading risk users:', error)
   } finally {
     loading.value = false
@@ -222,100 +266,77 @@ const loadUserViolations = async (userId: number) => {
   }
 }
 
-const handleRecordViolation = () => {
+const handleRecordViolation = async () => {
   if (!currentUserId.value) return
   
-  violationForm.userId = currentUserId.value
-  violationForm.type = 'other'
-  violationForm.description = ''
-  violationForm.level = 'warning'
-  violationForm.penalty = ''
+  const description = prompt('请输入违规描述')
+  if (!description) {
+    toast.warning('请输入违规描述')
+    return
+  }
   
-  ElMessageBox.prompt('请输入违规描述', '记录违规', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputType: 'textarea',
-    inputPlaceholder: '请详细描述违规行为'
-  }).then(async ({ value }) => {
-    if (!value) {
-      ElMessage.warning('请输入违规描述')
-      return
-    }
-    
-    try {
-      await recordViolation({
-        userId: violationForm.userId,
-        type: violationForm.type,
-        description: value,
-        level: violationForm.level
-      })
-      ElMessage.success('违规记录成功')
-      loadUserViolations(currentUserId.value!)
-      loadRiskStats()
-    } catch (error) {
-      ElMessage.error('记录违规失败')
-      console.error('Error recording violation:', error)
-    }
-  }).catch(() => {})
+  try {
+    await recordViolation({
+      userId: currentUserId.value,
+      type: violationForm.type,
+      description,
+      level: violationForm.level
+    })
+    toast.success('违规记录成功')
+    loadUserViolations(currentUserId.value)
+    loadRiskStats()
+  } catch (error) {
+    toast.error('记录违规失败')
+    console.error('Error recording violation:', error)
+  }
 }
 
 const handleAdjustRiskLevel = async (user: CRMUser, newLevel: 'low' | 'medium' | 'high') => {
   try {
-    await ElMessageBox.confirm(
-      `确定要将用户 "${user.username}" 的风险等级调整为${newLevel === 'high' ? '高' : newLevel === 'medium' ? '中' : '低'}风险吗？`,
-      '调整风险等级',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     await adjustRiskLevel(user.id, newLevel)
-    ElMessage.success('调整成功')
+    toast.success('调整成功')
     await loadRiskUsers()
     await loadRiskStats()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('调整失败')
-      console.error('Error adjusting risk level:', error)
-    }
+    toast.error('调整失败')
+    console.error('Error adjusting risk level:', error)
   }
 }
 
 const handleProcessViolation = async (violation: ViolationRecord) => {
-  const penalty = prompt('请输入处罚措施:', '')
+  const penalty = prompt('请输入处罚措施:')
   if (penalty === null) return
   
   try {
     await updateViolationStatus(violation.id, 'processed', penalty || undefined)
-    ElMessage.success('处理成功')
+    toast.success('处理成功')
     if (currentUserId.value) {
       loadUserViolations(currentUserId.value)
     }
   } catch (error) {
-    ElMessage.error('处理失败')
+    toast.error('处理失败')
     console.error('Error processing violation:', error)
   }
 }
 
-const getRiskLevelType = (level: string) => {
-  const typeMap: Record<string, string> = {
-    high: 'danger',
-    medium: 'warning',
-    low: 'success'
+const getRiskLevelBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    high: { variant: 'destructive', label: '高' },
+    medium: { variant: 'secondary', label: '中' },
+    low: { variant: 'default', label: '低' }
   }
-  return typeMap[level] || 'info'
+  return map[level] || { variant: 'outline', label: level }
 }
 
-const getRiskLevelLabel = (level: string) => {
-  const levelMap: Record<string, string> = {
-    high: '高',
-    medium: '中',
-    low: '低'
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    active: { variant: 'default', label: '正常' },
+    frozen: { variant: 'destructive', label: '冻结' }
   }
-  return levelMap[level] || level
+  return map[status] || { variant: 'secondary', label: status }
 }
+
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
   loadRiskUsers()
@@ -328,307 +349,332 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="risk-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>CRM 管理</el-breadcrumb-item>
-      <el-breadcrumb-item>风险管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="risk-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">风险管理</span>
+    </nav>
 
-    <!-- 风险统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="风险用户总数" :value="riskStats?.totalRiskUsers || 0">
-            <template #prefix>
-              <el-icon color="#409EFF"><Warning /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="高风险用户" :value="riskStats?.highRiskUsers || 0">
-            <template #prefix>
-              <el-icon color="#F56C6C"><CircleClose /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="中风险用户" :value="riskStats?.mediumRiskUsers || 0">
-            <template #prefix>
-              <el-icon color="#E6A23C"><Warning /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="低风险用户" :value="riskStats?.lowRiskUsers || 0">
-            <template #prefix>
-              <el-icon color="#67C23A"><CircleCheck /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-blue-100">
+              <AlertTriangle class="h-6 w-6 text-blue-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ riskStats?.totalRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">风险用户总数</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-red-100">
+              <XCircle class="h-6 w-6 text-red-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ riskStats?.highRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">高风险用户</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-yellow-100">
+              <AlertTriangle class="h-6 w-6 text-yellow-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ riskStats?.mediumRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">中风险用户</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-green-100">
+              <CircleCheck class="h-6 w-6 text-green-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ riskStats?.lowRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">低风险用户</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 风险趋势图 -->
-    <el-card shadow="hover" class="chart-card">
-      <div ref="riskChartRef" style="height: 300px;"></div>
-    </el-card>
+    <Card>
+      <CardContent class="pt-6">
+        <div ref="riskChartRef" class="h-[300px]"></div>
+      </CardContent>
+    </Card>
 
-    <!-- 搜索区域 -->
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="用户名/手机号"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        
-        <el-form-item label="风险等级">
-          <el-select
-            v-model="searchForm.riskLevel"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="opt in riskLevelOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <!-- 风险用户列表 -->
-    <el-card shadow="hover" class="table-card">
-      <div class="selected-info">已选择 {{ selectedUsers.length }} 项</div>
-
-      <el-table
-        :data="riskUsers"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="用户 ID" width="80" />
-        <el-table-column prop="username" label="用户名" min-width="120" />
-        <el-table-column prop="phone" label="手机号" width="130">
-          <template #default="{ row }">
-            {{ row.phone || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="email" label="邮箱" min-width="180">
-          <template #default="{ row }">
-            {{ row.email || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="风险等级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getRiskLevelType(row.riskLevel || 'low')" size="small">
-              {{ getRiskLevelLabel(row.riskLevel || 'low') }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'active' ? 'success' : 'danger'" size="small">
-              {{ row.status === 'active' ? '正常' : '冻结' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="消费统计" width="120">
-          <template #default="{ row }">
-            <div>订单：{{ row.orderCount || 0 }}</div>
-            <div>金额：¥{{ (row.totalConsumption || 0).toFixed(2) }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="注册时间" width="180" />
-        
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            
-            <el-dropdown trigger="click">
-              <el-button size="small" type="warning">
-                调整等级
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="handleAdjustRiskLevel(row, 'low')">
-                    调至低风险
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleAdjustRiskLevel(row, 'medium')">
-                    调至中风险
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleAdjustRiskLevel(row, 'high')">
-                    调至高风险
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            
-            <el-button
-              v-if="row.status === 'active'"
-              type="danger"
-              size="small"
-              @click="$emit('freeze', row)"
-            >
-              冻结
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <!-- 违规详情弹窗 -->
-    <el-dialog
-      v-model="violationDialogVisible"
-      :title="`${currentUsername} - 违规管理`"
-      width="800px"
-    >
-      <div class="violation-section">
-        <div class="section-header">
-          <h4>违规记录</h4>
-          <el-button type="primary" size="small" @click="handleRecordViolation">
-            记录违规
-          </el-button>
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="用户名/手机号"
+                class="pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>风险等级</Label>
+            <Select v-model="searchForm.riskLevel">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in riskLevelOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex items-end gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" /> 重置
+            </Button>
+          </div>
         </div>
-        
-        <el-table :data="userViolations" stripe style="margin-top: 16px;">
-          <el-table-column prop="type" label="类型" width="100" />
-          <el-table-column prop="description" label="描述" min-width="200" />
-          <el-table-column prop="level" label="等级" width="80">
-            <template #default="{ row }">
-              <el-tag :type="getRiskLevelType(row.level)" size="small">
-                {{ getRiskLevelLabel(row.level) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="status" label="状态" width="80">
-            <template #default="{ row }">
-              <el-tag :type="row.status === 'processed' ? 'success' : 'warning'" size="small">
-                {{ row.status === 'pending' ? '待处理' : '已处理' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="penalty" label="处罚" min-width="120" />
-          <el-table-column prop="createTime" label="时间" width="160" />
-          <el-table-column label="操作" width="80" v-if="userViolations.some(v => v.status === 'pending')">
-            <template #default="{ row }">
-              <el-button
-                v-if="row.status === 'pending'"
-                type="success"
-                size="small"
-                @click="handleProcessViolation(row)"
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="text-sm text-muted-foreground mb-4">已选择 {{ selectedUsers.length }} 项</div>
+
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="w-12 px-4 py-3 text-left">
+                  <input
+                    type="checkbox"
+                    :checked="selectedIds.length === riskUsers.length && riskUsers.length > 0"
+                    @change="toggleSelectAll"
+                    class="h-4 w-4"
+                  />
+                </th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">手机号</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">邮箱</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">风险等级</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">消费统计</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">注册时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="riskUsers.length === 0">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="user in riskUsers" :key="user.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    :checked="selectedIds.includes(user.id)"
+                    @change="toggleSelect(user)"
+                    class="h-4 w-4"
+                  />
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.username }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.phone || '-' }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.email || '-' }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getRiskLevelBadge(user.riskLevel || 'low').variant">
+                    {{ getRiskLevelBadge(user.riskLevel || 'low').label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadge(user.status).variant">
+                    {{ getStatusBadge(user.status).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <div>订单：{{ user.orderCount || 0 }}</div>
+                  <div>金额：¥{{ (user.totalConsumption || 0).toFixed(2) }}</div>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.createTime }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline" @click="handleViewDetail(user)">
+                      <Eye class="h-4 w-4 mr-1" /> 详情
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger as-child>
+                        <Button size="sm" variant="outline">
+                          调整等级
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem @click="handleAdjustRiskLevel(user, 'low')">
+                          调至低风险
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @click="handleAdjustRiskLevel(user, 'medium')">
+                          调至中风险
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @click="handleAdjustRiskLevel(user, 'high')">
+                          调至高风险
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
               >
-                处理
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-dialog>
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="violationDialogVisible">
+      <DialogContent class="sm:max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>{{ currentUsername }} - 违规管理</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-medium">违规记录</h4>
+            <Button size="sm" @click="handleRecordViolation">
+              记录违规
+            </Button>
+          </div>
+          
+          <div class="border rounded-lg overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-muted/50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium">类型</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">描述</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">等级</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">处罚</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">时间</th>
+                  <th v-if="userViolations.some(v => v.status === 'pending')" class="px-4 py-3 text-left text-sm font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr v-for="violation in userViolations" :key="violation.id" class="hover:bg-muted/50">
+                  <td class="px-4 py-3 text-sm">{{ violation.type }}</td>
+                  <td class="px-4 py-3 text-sm">{{ violation.description }}</td>
+                  <td class="px-4 py-3">
+                    <Badge :variant="getRiskLevelBadge(violation.level).variant">
+                      {{ getRiskLevelBadge(violation.level).label }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge :variant="violation.status === 'processed' ? 'default' : 'secondary'">
+                      {{ violation.status === 'pending' ? '待处理' : '已处理' }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ violation.penalty }}</td>
+                  <td class="px-4 py-3 text-sm">{{ violation.createTime }}</td>
+                  <td v-if="userViolations.some(v => v.status === 'pending')" class="px-4 py-3">
+                    <Button
+                      v-if="violation.status === 'pending'"
+                      size="sm"
+                      @click="handleProcessViolation(violation)"
+                    >
+                      处理
+                    </Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.risk-management {
-  padding: 0;
-}
-
-.stats-row {
-  margin-top: 20px;
-}
-
-.stat-card {
-  text-align: center;
-}
-
-.chart-card {
-  margin-top: 20px;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.selected-info {
-  margin-bottom: 16px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.violation-section {
-  margin-top: 16px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.section-header h4 {
-  margin: 0;
-}
-</style>

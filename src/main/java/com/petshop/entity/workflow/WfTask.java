@@ -19,17 +19,16 @@ public class WfTask {
     private String status;
     private String priority;
     private LocalDateTime dueDate;
-    private LocalDateTime createTime;
     private LocalDateTime claimTime;
     private LocalDateTime endTime;
     private String parentTaskId;
     private String description;
     
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdTime;
+    private LocalDateTime createTime;
     
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedTime;
+    private LocalDateTime updateTime;
     
     @TableField(fill = FieldFill.INSERT)
     private Long createBy;

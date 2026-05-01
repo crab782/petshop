@@ -25,9 +25,9 @@ public class CurrencyConfig {
 
     private String currencyNameEn;
 
-    private Boolean isBase;
+    private Boolean base;
 
-    private Boolean isActive;
+    private Boolean active;
 
     private Integer decimalPlaces;
 
@@ -46,4 +46,12 @@ public class CurrencyConfig {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public Boolean getBase() {
+        return base;
+    }
 }

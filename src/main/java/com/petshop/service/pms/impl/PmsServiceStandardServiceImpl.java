@@ -102,6 +102,12 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public PmsServiceStandard create(ServiceStandardUpdateRequest request, Integer merchantId) {
+        return create(null, request, merchantId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request, Integer merchantId) {
         log.info("更新服务标准：id={}, merchantId={}", id, merchantId);
 
@@ -143,6 +149,61 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
         existingStandard.setVersion(request.getVersion());
         existingStandard.setStatus(request.getStatus());
         existingStandard.setIsMandatory(request.getIsMandatory());
+        existingStandard.setUpdatedAt(LocalDateTime.now());
+
+        pmsServiceStandardMapper.updateById(existingStandard);
+        log.info("服务标准更新成功：id={}", id);
+
+        return existingStandard;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request) {
+        log.info("更新服务标准（无商家校验）：id={}", id);
+
+        PmsServiceStandard existingStandard = pmsServiceStandardMapper.selectById(id);
+        if (existingStandard == null) {
+            throw new BadRequestException("服务标准不存在");
+        }
+
+        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+            existingStandard.setName(request.getName());
+        }
+        if (request.getCode() != null) {
+            existingStandard.setCode(request.getCode());
+        }
+        if (request.getStandardType() != null) {
+            existingStandard.setStandardType(request.getStandardType());
+        }
+        
+        if (request.getContent() != null) {
+            try {
+                String contentJson = objectMapper.writeValueAsString(request.getContent());
+                existingStandard.setContent(contentJson);
+            } catch (JsonProcessingException e) {
+                throw new BadRequestException("标准内容格式错误");
+            }
+        }
+        
+        if (request.getCheckItems() != null) {
+            try {
+                String checkItemsJson = objectMapper.writeValueAsString(request.getCheckItems());
+                existingStandard.setCheckItems(checkItemsJson);
+            } catch (JsonProcessingException e) {
+                throw new BadRequestException("检查项格式错误");
+            }
+        }
+        
+        if (request.getVersion() != null) {
+            existingStandard.setVersion(request.getVersion());
+        }
+        if (request.getStatus() != null) {
+            existingStandard.setStatus(request.getStatus());
+        }
+        if (request.getIsMandatory() != null) {
+            existingStandard.setIsMandatory(request.getIsMandatory());
+        }
         existingStandard.setUpdatedAt(LocalDateTime.now());
 
         pmsServiceStandardMapper.updateById(existingStandard);

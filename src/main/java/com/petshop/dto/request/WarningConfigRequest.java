@@ -33,4 +33,13 @@ public class WarningConfigRequest {
 
     @Schema(description = "是否启用")
     private Boolean enabled;
+
+    @Schema(description = "状态")
+    private String status;
+
+    @Schema(description = "页码")
+    private Integer pageNum;
+
+    @Schema(description = "每页数量")
+    private Integer pageSize;
 }

@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, reactive, computed } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Download, Refresh, Search, Plus, Delete, Save } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
+import { Download, RefreshCw, Search, Plus, Trash2, Save, TrendingUp, ArrowUp, ArrowDown, BarChart3 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 
@@ -179,11 +190,8 @@ const loadMultiDimensionAnalysis = async () => {
       initDynamicChart()
       chartLoading.value = false
     }, 100)
-    
-    ElMessage.success('多维度分析数据加载成功')
   } catch (error) {
     console.error('加载多维度分析数据失败:', error)
-    ElMessage.error('加载多维度分析数据失败')
   } finally {
     loading.value = false
   }
@@ -191,7 +199,6 @@ const loadMultiDimensionAnalysis = async () => {
 
 const handleAddDimension = () => {
   if (searchForm.dimensions.length >= 3) {
-    ElMessage.warning('最多只能添加 3 个维度')
     return
   }
   searchForm.dimensions.push('time')
@@ -200,7 +207,6 @@ const handleAddDimension = () => {
 
 const handleAddMetric = () => {
   if (searchForm.metrics.length >= 5) {
-    ElMessage.warning('最多只能添加 5 个指标')
     return
   }
   searchForm.metrics.push('revenue')
@@ -242,7 +248,6 @@ const handleSaveAnalysis = () => {
     chartType: searchForm.chartType,
     createdAt: new Date().toISOString()
   })
-  ElMessage.success('分析方案已保存')
 }
 
 const handleLoadAnalysis = (id: number) => {
@@ -253,7 +258,6 @@ const handleLoadAnalysis = (id: number) => {
     searchForm.chartType = analysis.chartType
     selectedSavedAnalysis.value = id
     initDynamicChart()
-    ElMessage.success('分析方案已加载')
   }
 }
 
@@ -264,14 +268,12 @@ const handleDeleteAnalysis = (id: number) => {
     if (selectedSavedAnalysis.value === id) {
       selectedSavedAnalysis.value = null
     }
-    ElMessage.success('分析方案已删除')
   }
 }
 
 const handleExport = () => {
-  ElMessage.success('正在导出数据，请稍候...')
   setTimeout(() => {
-    ElMessage.success('导出成功')
+    console.log('导出成功')
   }, 1500)
 }
 
@@ -299,332 +301,225 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="multi-dimension-analysis-page">
-    <div class="page-header">
-      <h2 class="page-title">多维度分析</h2>
-      <div class="header-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="loadMultiDimensionAnalysis"
-          style="width: 240px; margin-right: 12px;"
+  <div class="multi-dimension-analysis-page p-5 space-y-6">
+    <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold text-gray-900">多维度分析</h2>
+      <div class="flex items-center gap-3">
+        <input
+          type="date"
+          v-model="dateRange[0]"
+          class="border rounded px-3 py-2"
         />
-        <el-button type="primary" :icon="Refresh" @click="loadMultiDimensionAnalysis" :loading="loading">
+        <span class="text-gray-500">至</span>
+        <input
+          type="date"
+          v-model="dateRange[1]"
+          class="border rounded px-3 py-2"
+        />
+        <Button @click="loadMultiDimensionAnalysis" :disabled="loading">
+          <RefreshCw class="w-4 h-4 mr-2" :class="{ 'animate-spin': loading }" />
           刷新
-        </el-button>
-        <el-button type="success" :icon="Download" @click="handleExport">
+        </Button>
+        <Button variant="secondary" @click="handleExport">
+          <Download class="w-4 h-4 mr-2" />
           导出
-        </el-button>
+        </Button>
       </div>
     </div>
     
-    <el-row :gutter="20" class="statistics-row">
-      <el-col :span="6" v-for="(stat, index) in statisticsCards" :key="index">
-        <el-card shadow="hover" class="statistic-card">
-          <div class="statistic-content">
-            <div class="statistic-label">{{ stat.title }}</div>
-            <div class="statistic-value">
-              {{ typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value }}
-              <span class="statistic-unit">{{ stat.unit }}</span>
-            </div>
-            <div class="statistic-growth" :class="{ 'positive': stat.growth > 0, 'negative': stat.growth < 0 }">
-              <span>{{ stat.growth > 0 ? '↑' : '↓' }} {{ Math.abs(stat.growth) }}%</span>
-            </div>
+    <div class="grid grid-cols-4 gap-5">
+      <Card v-for="(stat, index) in statisticsCards" :key="index">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-gray-500 mb-3">{{ stat.title }}</div>
+          <div class="text-2xl font-bold text-gray-900 mb-2">
+            {{ typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value }}
+            <span class="text-sm text-gray-400 ml-1">{{ stat.unit }}</span>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div
+            class="text-sm font-medium flex items-center justify-center gap-1"
+            :class="stat.growth > 0 ? 'text-green-600' : 'text-red-600'"
+          >
+            <ArrowUp v-if="stat.growth > 0" class="w-4 h-4" />
+            <ArrowDown v-else class="w-4 h-4" />
+            {{ Math.abs(stat.growth) }}%
+          </div>
+        </CardContent>
+      </Card>
+    </div>
     
-    <el-row :gutter="20" class="config-row">
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>维度配置</span>
-              <el-button type="primary" :icon="Plus" size="small" @click="handleAddDimension" :disabled="searchForm.dimensions.length >= 3">
-                添加维度
-              </el-button>
-            </div>
-          </template>
-          <div class="config-list">
+    <div class="grid grid-cols-3 gap-5">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle>维度配置</CardTitle>
+            <Button size="sm" @click="handleAddDimension" :disabled="searchForm.dimensions.length >= 3">
+              <Plus class="w-4 h-4 mr-1" />
+              添加维度
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-3 min-h-[200px]">
             <div
               v-for="(dimension, index) in searchForm.dimensions"
               :key="`dim-${index}`"
-              class="config-item"
+              class="flex items-center gap-2"
             >
-              <el-select
-                v-model="searchForm.dimensions[index]"
-                @change="handleDimensionChange(index, $event)"
-                style="width: 100%;"
-              >
-                <el-option
-                  v-for="opt in dimensionOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-              <el-button
-                type="danger"
-                :icon="Delete"
-                size="small"
-                circle
-                @click="handleRemoveDimension(index)"
-                style="margin-left: 8px;"
-              />
+              <Select :model-value="dimension" @update:model-value="handleDimensionChange(index, $event)">
+                <SelectTrigger class="flex-1">
+                  <SelectValue placeholder="选择维度" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="opt in dimensionOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="sm" variant="ghost" @click="handleRemoveDimension(index)">
+                <Trash2 class="w-4 h-4 text-red-500" />
+              </Button>
             </div>
-            <el-empty v-if="searchForm.dimensions.length === 0" description="暂无维度" :image-size="60" />
+            <div v-if="searchForm.dimensions.length === 0" class="text-center py-8 text-gray-500">
+              暂无维度
+            </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>指标配置</span>
-              <el-button type="primary" :icon="Plus" size="small" @click="handleAddMetric" :disabled="searchForm.metrics.length >= 5">
-                添加指标
-              </el-button>
-            </div>
-          </template>
-          <div class="config-list">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle>指标配置</CardTitle>
+            <Button size="sm" @click="handleAddMetric" :disabled="searchForm.metrics.length >= 5">
+              <Plus class="w-4 h-4 mr-1" />
+              添加指标
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-3 min-h-[200px]">
             <div
               v-for="(metric, index) in searchForm.metrics"
               :key="`metric-${index}`"
-              class="config-item"
+              class="flex items-center gap-2"
             >
-              <el-select
-                v-model="searchForm.metrics[index]"
-                @change="handleMetricChange(index, $event)"
-                style="width: 100%;"
-              >
-                <el-option
-                  v-for="opt in metricOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-              <el-button
-                type="danger"
-                :icon="Delete"
-                size="small"
-                circle
-                @click="handleRemoveMetric(index)"
-                style="margin-left: 8px;"
-              />
+              <Select :model-value="metric" @update:model-value="handleMetricChange(index, $event)">
+                <SelectTrigger class="flex-1">
+                  <SelectValue placeholder="选择指标" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="opt in metricOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="sm" variant="ghost" @click="handleRemoveMetric(index)">
+                <Trash2 class="w-4 h-4 text-red-500" />
+              </Button>
             </div>
-            <el-empty v-if="searchForm.metrics.length === 0" description="暂无指标" :image-size="60" />
+            <div v-if="searchForm.metrics.length === 0" class="text-center py-8 text-gray-500">
+              暂无指标
+            </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>图表类型</span>
-              <el-button type="warning" :icon="Save" size="small" @click="handleSaveAnalysis">
-                保存方案
-              </el-button>
-            </div>
-          </template>
-          <div class="chart-type-selector">
-            <el-radio-group v-model="searchForm.chartType" @change="handleChartTypeChange">
-              <el-radio-button
-                v-for="item in chartTypeOptions"
-                :key="item.value"
-                :label="item.value"
-              >
-                {{ item.label }}
-              </el-radio-button>
-            </el-radio-group>
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle>图表类型</CardTitle>
+            <Button size="sm" variant="outline" @click="handleSaveAnalysis">
+              <Save class="w-4 h-4 mr-1" />
+              保存方案
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="flex border rounded-lg overflow-hidden">
+            <button
+              v-for="item in chartTypeOptions"
+              :key="item.value"
+              @click="handleChartTypeChange(item.value)"
+              :class="[
+                'flex-1 px-4 py-2 text-sm transition-colors',
+                searchForm.chartType === item.value
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-white hover:bg-gray-50'
+              ]"
+            >
+              {{ item.label }}
+            </button>
           </div>
           
-          <div class="saved-analysis" style="margin-top: 20px;">
-            <h4 style="margin-bottom: 12px;">已保存方案</h4>
-            <el-empty v-if="savedAnalysis.length === 0" description="暂无保存的方案" :image-size="60" />
-            <div v-else>
-              <el-button
+          <div class="mt-5 pt-4 border-t">
+            <h4 class="font-medium mb-3">已保存方案</h4>
+            <div v-if="savedAnalysis.length === 0" class="text-center py-4 text-gray-500 text-sm">
+              暂无保存的方案
+            </div>
+            <div v-else class="flex flex-wrap gap-2">
+              <Button
                 v-for="item in savedAnalysis"
                 :key="item.id"
-                :type="selectedSavedAnalysis === item.id ? 'primary' : 'info'"
-                size="small"
+                :variant="selectedSavedAnalysis === item.id ? 'default' : 'outline'"
+                size="sm"
                 @click="handleLoadAnalysis(item.id)"
-                style="margin-right: 8px; margin-bottom: 8px;"
               >
                 {{ item.name }}
-              </el-button>
+              </Button>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
     
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>动态分析图表</span>
-              <el-tag type="info">自定义维度组合</el-tag>
-            </div>
-          </template>
-          <div id="dynamic-chart" class="chart-container" style="height: 500px;" v-loading="chartLoading"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>动态分析图表</CardTitle>
+          <Badge variant="secondary">自定义维度组合</Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="chartLoading" class="flex justify-center items-center py-12">
+          <RefreshCw class="w-6 h-6 animate-spin text-gray-400" />
+        </div>
+        <div v-else id="dynamic-chart" class="w-full" style="height: 500px;"></div>
+      </CardContent>
+    </Card>
     
-    <el-row :gutter="20" class="action-row">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>分析结果</span>
-              <el-button type="primary" size="small" @click="loadMultiDimensionAnalysis">
-                重新分析
-              </el-button>
-            </div>
-          </template>
-          <div class="analysis-result">
-            <el-descriptions title="分析概要" :column="3" border>
-              <el-descriptions-item label="维度数量">
-                <el-tag>{{ searchForm.dimensions.length }}</el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="指标数量">
-                <el-tag type="success">{{ searchForm.metrics.length }}</el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="图表类型">
-                <el-tag type="warning">{{ chartTypeOptions.find(t => t.value === searchForm.chartType)?.label || '-' }}</el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="数据维度" :span="3">
-                {{ searchForm.dimensions.map(d => dimensionOptions.find(opt => opt.value === d)?.label).join(' + ') || '无' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="分析指标" :span="3">
-                {{ searchForm.metrics.map(m => metricOptions.find(opt => opt.value === m)?.label).join(' + ') || '无' }}
-              </el-descriptions-item>
-            </el-descriptions>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>分析结果</CardTitle>
+          <Button size="sm" @click="loadMultiDimensionAnalysis">
+            重新分析
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-3 gap-4 text-sm">
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">维度数量</span>
+            <Badge>{{ searchForm.dimensions.length }}</Badge>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">指标数量</span>
+            <Badge variant="secondary">{{ searchForm.metrics.length }}</Badge>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">图表类型</span>
+            <Badge variant="outline">{{ chartTypeOptions.find(t => t.value === searchForm.chartType)?.label || '-' }}</Badge>
+          </div>
+          <div class="col-span-3 flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">数据维度</span>
+            <span>{{ searchForm.dimensions.map(d => dimensionOptions.find(opt => opt.value === d)?.label).join(' + ') || '无' }}</span>
+          </div>
+          <div class="col-span-3 flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">分析指标</span>
+            <span>{{ searchForm.metrics.map(m => metricOptions.find(opt => opt.value === m)?.label).join(' + ') || '无' }}</span>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.multi-dimension-analysis-page {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-}
-
-.statistics-row {
-  margin-bottom: 24px;
-}
-
-.statistic-card {
-  margin-bottom: 20px;
-}
-
-.statistic-content {
-  text-align: center;
-}
-
-.statistic-label {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 12px;
-}
-
-.statistic-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 8px;
-}
-
-.statistic-unit {
-  font-size: 14px;
-  color: #999;
-  margin-left: 4px;
-}
-
-.statistic-growth {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.statistic-growth.positive {
-  color: #67c23a;
-}
-
-.statistic-growth.negative {
-  color: #f56c6c;
-}
-
-.config-row {
-  margin-bottom: 24px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.config-list {
-  min-height: 200px;
-}
-
-.config-item {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.chart-type-selector {
-  padding: 10px 0;
-}
-
-.saved-analysis {
-  border-top: 1px solid #ebeef5;
-  padding-top: 16px;
-}
-
-.chart-row {
-  margin-bottom: 24px;
-}
-
-.chart-container {
-  width: 100%;
-}
-
-.action-row {
-  margin-bottom: 24px;
-}
-
-.analysis-result {
-  padding: 10px 0;
-}
-</style>

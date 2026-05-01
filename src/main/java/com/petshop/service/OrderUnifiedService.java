@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.petshop.dto.CreateOrderRequest;
 import com.petshop.dto.CreateOrderResponse;
 import com.petshop.dto.OrderDTO;
-import com.petshop.entity.OrderUnified;
+import com.petshop.orderhub.entity.OrderUnified;
 
 import java.time.LocalDateTime;
 import java.util.List;

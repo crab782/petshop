@@ -1,192 +1,121 @@
-<template>
-  <div class="sales-analysis">
-    <el-card class="mb-4">
-      <el-form :inline="true" :model="filterForm">
-        <el-form-item label="时间范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            :shortcuts="dateShortcuts"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="20" class="mb-4">
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <span>销售趋势分析</span>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="mb-4">
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <span>品类占比分析</span>
-          </template>
-          <div ref="categoryChartRef" class="chart-container-small"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <span>渠道分析</span>
-          </template>
-          <div ref="channelChartRef" class="chart-container-small"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row>
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <span>详细数据</span>
-          </template>
-          <el-table :data="analysisData" style="width: 100%" border>
-            <el-table-column prop="category" label="品类" />
-            <el-table-column prop="sales" label="销售额" sortable>
-              <template #default="{ row }">
-                ¥{{ row.sales }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="orders" label="订单数" sortable />
-            <el-table-column prop="percentage" label="占比" sortable>
-              <template #default="{ row }">
-                {{ row.percentage }}%
-              </template>
-            </el-table-column>
-            <el-table-column prop="growth" label="同比增长" sortable>
-              <template #default="{ row }">
-                <span :class="row.growth >= 0 ? 'up' : 'down'">
-                  {{ row.growth >= 0 ? '+' : '' }}{{ row.growth }}%
-                </span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import { Search, Refresh } from 'lucide-vue-next'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { TrendingUp, BarChart, PieChart, LineChart, Users, ShoppingCart } from 'lucide-vue-next'
+import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
-import type { ECharts } from 'echarts'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-interface FilterForm {
-  dateRange: string[]
+interface AnalysisData {
+  salesTrend: TrendData[]
+  categoryComparison: CategoryData[]
+  customerAnalysis: CustomerData[]
+  productAnalysis: ProductData[]
 }
 
-interface AnalysisItem {
-  category: string
+interface TrendData {
+  date: string
   sales: number
   orders: number
-  percentage: number
-  growth: number
+  customers: number
 }
 
-const filterForm = reactive<FilterForm>({
-  dateRange: ['2026-03-27', '2026-04-26']
-})
+interface CategoryData {
+  name: string
+  current: number
+  previous: number
+}
 
-const dateShortcuts = [
-  {
-    text: '最近 7 天',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-      return [start, end]
-    }
-  },
-  {
-    text: '最近 30 天',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-      return [start, end]
-    }
-  },
-  {
-    text: '本月',
-    value: () => {
-      const end = new Date()
-      const start = new Date(end.getFullYear(), end.getMonth(), 1)
-      return [start, end]
-    }
-  }
-]
+interface CustomerData {
+  type: string
+  value: number
+}
 
+interface ProductData {
+  name: string
+  sales: number
+  inventory: number
+  turnover: number
+}
+
+const analysisData = ref<AnalysisData | null>(null)
 const trendChartRef = ref<HTMLElement | null>(null)
 const categoryChartRef = ref<HTMLElement | null>(null)
-const channelChartRef = ref<HTMLElement | null>(null)
+const customerChartRef = ref<HTMLElement | null>(null)
+const productChartRef = ref<HTMLElement | null>(null)
 
-let trendChart: ECharts | null = null
-let categoryChart: ECharts | null = null
-let channelChart: ECharts | null = null
+let trendChartInstance: echarts.ECharts | null = null
+let categoryChartInstance: echarts.ECharts | null = null
+let customerChartInstance: echarts.ECharts | null = null
+let productChartInstance: echarts.ECharts | null = null
 
-const analysisData = ref<AnalysisItem[]>([])
+const timeRange = ref<'week' | 'month' | 'quarter'>('month')
+
+const loadAnalysisData = async () => {
+  analysisData.value = {
+    salesTrend: [
+      { date: '2024-01-01', sales: 12500, orders: 68, customers: 45 },
+      { date: '2024-01-05', sales: 15800, orders: 82, customers: 56 },
+      { date: '2024-01-10', sales: 18200, orders: 95, customers: 68 },
+      { date: '2024-01-15', sales: 22100, orders: 112, customers: 78 },
+      { date: '2024-01-20', sales: 25600, orders: 128, customers: 89 },
+      { date: '2024-01-25', sales: 28560, orders: 156, customers: 102 }
+    ],
+    categoryComparison: [
+      { name: '宠物食品', current: 125600, previous: 108000 },
+      { name: '宠物用品', current: 56300, previous: 48500 },
+      { name: '宠物医疗', current: 45800, previous: 52000 },
+      { name: '宠物玩具', current: 32500, previous: 28900 },
+      { name: '宠物服装', current: 24100, previous: 19600 }
+    ],
+    customerAnalysis: [
+      { type: '新客户', value: 35 },
+      { type: '回头客', value: 45 },
+      { type: '忠诚客户', value: 20 }
+    ],
+    productAnalysis: [
+      { name: '猫粮 - 皇家成猫粮 2kg', sales: 458, inventory: 120, turnover: 3.8 },
+      { name: '狗粮 - 渴望鸡肉味 1kg', sales: 389, inventory: 85, turnover: 4.6 },
+      { name: '猫砂 - 豆腐猫砂 6L', sales: 520, inventory: 200, turnover: 2.6 },
+      { name: '宠物沐浴露 - 除臭杀菌', sales: 286, inventory: 65, turnover: 4.4 },
+      { name: '猫抓板 - 瓦楞纸', sales: 358, inventory: 150, turnover: 2.4 }
+    ]
+  }
+}
 
 const initTrendChart = () => {
-  if (!trendChartRef.value) return
+  if (!trendChartRef.value || !analysisData.value?.salesTrend) return
   
-  trendChart = echarts.init(trendChartRef.value)
+  trendChartInstance = echarts.init(trendChartRef.value)
   
-  const days = Array.from({ length: 30 }, (_, i) => {
-    const date = new Date()
-    date.setDate(date.getDate() - (29 - i))
-    return date.toISOString().split('T')[0]
-  })
-  
-  const salesData = days.map(() => Math.floor(Math.random() * 8000) + 4000)
-  const ordersData = days.map(() => Math.floor(Math.random() * 60) + 40)
-  
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'cross'
-      }
+      trigger: 'axis'
     },
     legend: {
-      data: ['销售额', '订单数', '客单价']
+      data: ['销售额', '订单数', '客户数'],
+      bottom: 0
     },
     grid: {
       left: '3%',
       right: '4%',
-      bottom: '3%',
+      bottom: '15%',
+      top: '3%',
       containLabel: true
     },
     xAxis: {
       type: 'category',
-      data: days,
-      axisLabel: {
-        rotate: 45,
-        interval: Math.floor(days.length / 15)
-      }
+      boundaryGap: false,
+      data: analysisData.value.salesTrend.map(item => item.date)
     },
     yAxis: [
       {
@@ -194,31 +123,27 @@ const initTrendChart = () => {
         name: '销售额',
         position: 'left',
         axisLabel: {
-          formatter: '¥{value}'
+          formatter: (value) => `¥${(value / 1000).toFixed(0)}k`
         }
       },
       {
         type: 'value',
-        name: '订单数/客单价',
-        position: 'right',
-        axisLabel: {
-          formatter: '{value}'
-        }
+        name: '数量',
+        position: 'right'
       }
     ],
     series: [
       {
         name: '销售额',
         type: 'line',
-        data: salesData,
+        data: analysisData.value.salesTrend.map(item => item.sales),
+        itemStyle: { color: '#3b82f6' },
+        lineStyle: { width: 3 },
         smooth: true,
-        itemStyle: {
-          color: '#409EFF'
-        },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.5)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
+            { offset: 0, color: 'rgba(59, 130, 246, 0.3)' },
+            { offset: 1, color: 'rgba(59, 130, 246, 0)' }
           ])
         }
       },
@@ -226,203 +151,351 @@ const initTrendChart = () => {
         name: '订单数',
         type: 'line',
         yAxisIndex: 1,
-        data: ordersData,
-        smooth: true,
-        itemStyle: {
-          color: '#67C23A'
-        }
+        data: analysisData.value.salesTrend.map(item => item.orders),
+        itemStyle: { color: '#22c55e' },
+        lineStyle: { width: 2 },
+        smooth: true
       },
       {
-        name: '客单价',
+        name: '客户数',
         type: 'line',
         yAxisIndex: 1,
-        data: salesData.map((s, i) => (s / ordersData[i]).toFixed(2)),
-        smooth: true,
-        itemStyle: {
-          color: '#E6A23C'
-        },
-        lineStyle: {
-          type: 'dashed'
-        }
+        data: analysisData.value.salesTrend.map(item => item.customers),
+        itemStyle: { color: '#f59e0b' },
+        lineStyle: { width: 2 },
+        smooth: true
       }
     ]
   }
   
-  trendChart.setOption(option)
+  trendChartInstance.setOption(option)
 }
 
 const initCategoryChart = () => {
-  if (!categoryChartRef.value) return
+  if (!categoryChartRef.value || !analysisData.value?.categoryComparison) return
   
-  categoryChart = echarts.init(categoryChartRef.value)
+  categoryChartInstance = echarts.init(categoryChartRef.value)
   
-  const option = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: ¥{c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '品类',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          { value: 58600, name: '宠物食品' },
-          { value: 42300, name: '宠物用品' },
-          { value: 35800, name: '宠物服务' },
-          { value: 28900, name: '宠物医疗' },
-          { value: 22400, name: '宠物玩具' },
-          { value: 18600, name: '宠物服饰' }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  categoryChart.setOption(option)
-}
-
-const initChannelChart = () => {
-  if (!channelChartRef.value) return
-  
-  channelChart = echarts.init(channelChartRef.value)
-  
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
         type: 'shadow'
       }
     },
+    legend: {
+      data: ['本期', '上期'],
+      bottom: 0
+    },
     grid: {
       left: '3%',
       right: '4%',
-      bottom: '3%',
+      bottom: '15%',
+      top: '3%',
       containLabel: true
     },
     xAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: '¥{value}'
-      }
+      type: 'category',
+      data: analysisData.value.categoryComparison.map(item => item.name)
     },
     yAxis: {
-      type: 'category',
-      data: ['线上商城', '线下门店', '微信小程序', '第三方平台', '电话订购']
+      type: 'value',
+      axisLabel: {
+        formatter: (value) => `¥${(value / 1000).toFixed(0)}k`
+      }
     },
     series: [
       {
-        name: '销售额',
+        name: '本期',
         type: 'bar',
-        data: [
-          85600,
-          62300,
-          48900,
-          35200,
-          24800
-        ],
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: '#83bff6' },
-            { offset: 0.5, color: '#188df0' },
-            { offset: 1, color: '#188df0' }
-          ])
-        },
-        label: {
-          show: true,
-          position: 'right',
-          formatter: '¥{c}'
-        }
+        data: analysisData.value.categoryComparison.map(item => item.current),
+        itemStyle: { color: '#3b82f6' },
+        barWidth: '30%'
+      },
+      {
+        name: '上期',
+        type: 'bar',
+        data: analysisData.value.categoryComparison.map(item => item.previous),
+        itemStyle: { color: '#94a3b8' },
+        barWidth: '30%'
       }
     ]
   }
   
-  channelChart.setOption(option)
+  categoryChartInstance.setOption(option)
 }
 
-const loadAnalysisData = () => {
-  analysisData.value = [
-    { category: '宠物食品', sales: 58600, orders: 356, percentage: 28.5, growth: 15.2 },
-    { category: '宠物用品', sales: 42300, orders: 289, percentage: 20.6, growth: 12.8 },
-    { category: '宠物服务', sales: 35800, orders: 198, percentage: 17.4, growth: 22.5 },
-    { category: '宠物医疗', sales: 28900, orders: 156, percentage: 14.1, growth: 18.3 },
-    { category: '宠物玩具', sales: 22400, orders: 245, percentage: 10.9, growth: 8.6 },
-    { category: '宠物服饰', sales: 18600, orders: 178, percentage: 9.1, growth: 5.4 }
-  ]
+const initCustomerChart = () => {
+  if (!customerChartRef.value || !analysisData.value?.customerAnalysis) return
+  
+  customerChartInstance = echarts.init(customerChartRef.value)
+  
+  const option: EChartsOption = {
+    tooltip: {
+      trigger: 'item',
+      formatter: '{b}: {c}%'
+    },
+    legend: {
+      orient: 'vertical',
+      left: 'left',
+      top: 'middle'
+    },
+    series: [
+      {
+        type: 'pie',
+        radius: ['40%', '70%'],
+        center: ['60%', '50%'],
+        avoidLabelOverlap: false,
+        itemStyle: {
+          borderRadius: 10,
+          borderColor: '#fff',
+          borderWidth: 2
+        },
+        label: {
+          show: true,
+          formatter: '{b}\n{c}%'
+        },
+        data: analysisData.value.customerAnalysis.map((item, index) => ({
+          name: item.type,
+          value: item.value,
+          itemStyle: {
+            color: ['#3b82f6', '#22c55e', '#f59e0b'][index]
+          }
+        }))
+      }
+    ]
+  }
+  
+  customerChartInstance.setOption(option)
 }
 
-const handleSearch = () => {
-  initTrendChart()
-  initCategoryChart()
-  initChannelChart()
-  loadAnalysisData()
+const initProductChart = () => {
+  if (!productChartRef.value || !analysisData.value?.productAnalysis) return
+  
+  productChartInstance = echarts.init(productChartRef.value)
+  
+  const option: EChartsOption = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow'
+      }
+    },
+    legend: {
+      data: ['销量', '库存', '周转率'],
+      bottom: 0
+    },
+    grid: {
+      left: '3%',
+      right: '8%',
+      bottom: '15%',
+      top: '3%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'value'
+    },
+    yAxis: {
+      type: 'category',
+      data: analysisData.value.productAnalysis.map(item => item.name.substring(0, 10) + '...')
+    },
+    series: [
+      {
+        name: '销量',
+        type: 'bar',
+        data: analysisData.value.productAnalysis.map(item => item.sales),
+        itemStyle: { color: '#3b82f6' }
+      },
+      {
+        name: '库存',
+        type: 'bar',
+        data: analysisData.value.productAnalysis.map(item => item.inventory),
+        itemStyle: { color: '#22c55e' }
+      },
+      {
+        name: '周转率',
+        type: 'bar',
+        data: analysisData.value.productAnalysis.map(item => item.turnover),
+        itemStyle: { color: '#f59e0b' }
+      }
+    ]
+  }
+  
+  productChartInstance.setOption(option)
 }
 
-const handleReset = () => {
-  filterForm.dateRange = ['2026-03-27', '2026-04-26']
-  handleSearch()
+const handleResize = () => {
+  trendChartInstance?.resize()
+  categoryChartInstance?.resize()
+  customerChartInstance?.resize()
+  productChartInstance?.resize()
 }
 
-const resizeCharts = () => {
-  trendChart?.resize()
-  categoryChart?.resize()
-  channelChart?.resize()
+const handleTimeRangeChange = () => {
+  loadAnalysisData().then(() => {
+    setTimeout(() => {
+      initTrendChart()
+      initCategoryChart()
+      initCustomerChart()
+      initProductChart()
+    }, 100)
+  })
 }
 
-onMounted(() => {
+const formatCurrency = (value: number) => {
+  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+const getGrowthRate = (current: number, previous: number) => {
+  if (previous === 0) return 0
+  return ((current - previous) / previous * 100).toFixed(1)
+}
+
+onMounted(async () => {
+  await loadAnalysisData()
   setTimeout(() => {
     initTrendChart()
     initCategoryChart()
-    initChannelChart()
+    initCustomerChart()
+    initProductChart()
   }, 100)
-  loadAnalysisData()
-  window.addEventListener('resize', resizeCharts)
+  
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
-  trendChart?.dispose()
-  categoryChart?.dispose()
-  channelChart?.dispose()
-  window.removeEventListener('resize', resizeCharts)
+  window.removeEventListener('resize', handleResize)
+  trendChartInstance?.dispose()
+  categoryChartInstance?.dispose()
+  customerChartInstance?.dispose()
+  productChartInstance?.dispose()
 })
 </script>
 
+<template>
+  <div class="sales-analysis">
+    <Card class="mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="flex items-center gap-2">
+            <BarChart class="w-5 h-5 text-blue-500" />
+            销售分析
+          </CardTitle>
+          <Select :model-value="timeRange" @update:model-value="(v) => { timeRange = v as any; handleTimeRangeChange() }">
+            <SelectTrigger class="w-[140px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="week">本周</SelectItem>
+              <SelectItem value="month">本月</SelectItem>
+              <SelectItem value="quarter">本季度</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardHeader>
+    </Card>
+
+    <Card class="mb-4">
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <LineChart class="w-5 h-5 text-blue-500" />
+          销售趋势分析
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div ref="trendChartRef" class="h-80 w-full"></div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <BarChart class="w-5 h-5 text-green-500" />
+            分类销售对比
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="categoryChartRef" class="h-72 w-full"></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <Users class="w-5 h-5 text-yellow-500" />
+            客户结构分析
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="customerChartRef" class="h-72 w-full"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="mb-4">
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <ShoppingCart class="w-5 h-5 text-purple-500" />
+          商品销售分析
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div ref="productChartRef" class="h-72 w-full"></div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <TrendingUp class="w-5 h-5 text-blue-500" />
+          分类增长分析
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">分类名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">本期销售额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">上期销售额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">增长率</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-44">增长趋势</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="category in analysisData?.categoryComparison || []" :key="category.name" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm font-medium text-gray-900">{{ category.name }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatCurrency(category.current) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatCurrency(category.previous) }}</td>
+                <td class="py-3 px-4">
+                  <span class="text-sm font-medium" :class="category.current >= category.previous ? 'text-green-600' : 'text-red-600'">
+                    {{ category.current >= category.previous ? '+' : '' }}{{ getGrowthRate(category.current, category.previous) }}%
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        class="h-full rounded-full transition-all" 
+                        :class="category.current >= category.previous ? 'bg-green-500' : 'bg-red-500'"
+                        :style="{ width: `${Math.min(Math.abs(Number(getGrowthRate(category.current, category.previous))), 100)}%` }"
+                      ></div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>
+
 <style scoped>
 .sales-analysis {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 20px;
-}
-
-.chart-container {
-  height: 400px;
-  width: 100%;
-}
-
-.chart-container-small {
-  height: 300px;
-  width: 100%;
-}
-
-.up {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.down {
-  color: #67c23a;
-  font-weight: 500;
+  padding: 0;
 }
 </style>

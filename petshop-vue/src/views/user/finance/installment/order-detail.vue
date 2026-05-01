@@ -1,201 +1,62 @@
-<template>
-  <div class="installment-order-detail">
-    <el-card v-if="detail" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <span>分期订单详情</span>
-          <el-button @click="goBack">返回</el-button>
-        </div>
-      </template>
-
-      <el-descriptions title="订单信息" :column="2" border>
-        <el-descriptions-item label="订单编号">
-          {{ detail.order.orderNo }}
-        </el-descriptions-item>
-        <el-descriptions-item label="订单状态">
-          <el-tag :type="getStatusType(detail.order.status)">
-            {{ getStatusText(detail.order.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="订单总额">
-          {{ formatMoney(detail.order.totalAmount) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="首付款">
-          {{ formatMoney(detail.order.downPayment) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="贷款金额">
-          {{ formatMoney(detail.order.loanAmount) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="分期期数">
-          {{ detail.order.periods }}期
-        </el-descriptions-item>
-        <el-descriptions-item label="月利率">
-          {{ (detail.order.interestRate * 100).toFixed(2) }}%
-        </el-descriptions-item>
-        <el-descriptions-item label="总利息">
-          {{ formatMoney(detail.order.totalInterest) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="还款总额">
-          <span style="color: #f56c6c; font-weight: bold">
-            {{ formatMoney(detail.order.totalRepayment) }}
-          </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="每期还款">
-          <span style="color: #409eff; font-weight: bold">
-            {{ formatMoney(detail.order.monthlyPayment) }}
-          </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="首期还款日">
-          {{ formatDate(detail.order.firstPaymentDate) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
-          {{ formatDateTime(detail.order.createdAt) }}
-        </el-descriptions-item>
-      </el-descriptions>
-
-      <el-divider />
-
-      <el-descriptions title="还款进度" :column="4" border>
-        <el-descriptions-item label="已还期数">
-          {{ detail.paidPeriods }}期
-        </el-descriptions-item>
-        <el-descriptions-item label="剩余期数">
-          {{ detail.remainingPeriods }}期
-        </el-descriptions-item>
-        <el-descriptions-item label="已还金额">
-          {{ formatMoney(detail.paidAmount) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="剩余金额">
-          {{ formatMoney(detail.remainingAmount) }}
-        </el-descriptions-item>
-      </el-descriptions>
-
-      <el-divider />
-
-      <h3 style="margin-bottom: 20px">还款计划</h3>
-      <el-table :data="detail.repayments" style="width: 100%">
-        <el-table-column prop="repaymentNo" label="期数" width="80">
-          <template #default="{ row }">
-            第{{ row.repaymentNo }}期
-          </template>
-        </el-table-column>
-        <el-table-column label="还款金额" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.repaymentAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="本金" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.principal) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="利息" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.interest) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="到期日" width="120">
-          <template #default="{ row }">
-            {{ formatDate(row.dueDate) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getRepaymentStatusType(row.status)">
-              {{ getRepaymentStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="逾期天数" width="100">
-          <template #default="{ row }">
-            <span v-if="row.overdueDays > 0" style="color: #f56c6c">
-              {{ row.overdueDays }}天
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="逾期费用" width="120">
-          <template #default="{ row }">
-            <span v-if="row.overdueFee > 0" style="color: #f56c6c">
-              {{ formatMoney(row.overdueFee) }}
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="还款日期" width="120">
-          <template #default="{ row }">
-            {{ row.paidDate ? formatDate(row.paidDate) : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'pending' || row.status === 'overdue'"
-              type="primary"
-              size="small"
-              @click="handleRepay(row)"
-            >
-              还款
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <el-dialog v-model="repayDialogVisible" title="还款" width="400px">
-      <el-form :model="repayForm" label-width="100px">
-        <el-form-item label="还款金额">
-          <el-input-number
-            v-model="repayForm.amount"
-            :min="minRepayAmount"
-            :precision="2"
-            style="width: 100%"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="repayDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmRepay" :loading="repayLoading">
-          确认还款
-        </el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { ArrowLeft, Loader2 } from 'lucide-vue-next'
 import {
   getOrderDetail,
   repay,
-  type InstallmentOrderDetail,
-  type InstallmentRepayment
+  type InstallmentOrderDetail
 } from '@/api/finance/installment'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 
 const route = useRoute()
 const router = useRouter()
 
-const detail = ref<InstallmentOrderDetail | null>(null)
+const orderId = ref<number>(0)
+const order = ref<InstallmentOrderDetail | null>(null)
 const loading = ref(false)
-const repayDialogVisible = ref(false)
-const repayLoading = ref(false)
-const currentRepayment = ref<InstallmentRepayment | null>(null)
-const repayForm = ref({
-  amount: 0
-})
+const repaying = ref(false)
 
-const orderId = computed(() => parseInt(route.params.id as string))
+const statusMap: Record<string, string> = {
+  pending: '待审核',
+  approved: '已批准',
+  active: '还款中',
+  completed: '已完成',
+  rejected: '已拒绝',
+  overdue: '已逾期',
+  cancelled: '已取消'
+}
 
-const minRepayAmount = computed(() => {
-  if (!currentRepayment.value) return 0
-  let amount = currentRepayment.value.repaymentAmount
-  if (currentRepayment.value.status === 'overdue') {
-    amount += currentRepayment.value.overdueFee
+const statusTagType = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800',
+    approved: 'bg-blue-100 text-blue-800',
+    active: 'bg-green-100 text-green-800',
+    completed: 'bg-gray-100 text-gray-800',
+    rejected: 'bg-red-100 text-red-800',
+    overdue: 'bg-red-100 text-red-800',
+    cancelled: 'bg-gray-100 text-gray-800'
   }
-  return amount
-})
+  return map[status] || 'bg-gray-100 text-gray-800'
+}
+
+const repaymentStatusMap: Record<string, string> = {
+  pending: '待还款',
+  paid: '已还款',
+  overdue: '已逾期'
+}
+
+const repaymentStatusType = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800',
+    paid: 'bg-green-100 text-green-800',
+    overdue: 'bg-red-100 text-red-800'
+  }
+  return map[status] || 'bg-gray-100 text-gray-800'
+}
 
 const formatMoney = (amount: number) => {
   return new Intl.NumberFormat('zh-CN', {
@@ -205,90 +66,14 @@ const formatMoney = (amount: number) => {
 }
 
 const formatDate = (dateStr: string) => {
-  if (!dateStr) return '-'
+  if (!dateStr) return ''
   return new Date(dateStr).toLocaleDateString('zh-CN')
 }
 
-const formatDateTime = (dateStr: string) => {
-  if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleString('zh-CN')
-}
-
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'warning',
-    active: 'primary',
-    completed: 'success',
-    cancelled: 'info'
-  }
-  return types[status] || 'info'
-}
-
-const getStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    pending: '待审核',
-    active: '进行中',
-    completed: '已完成',
-    cancelled: '已取消'
-  }
-  return texts[status] || status
-}
-
-const getRepaymentStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'info',
-    paid: 'success',
-    overdue: 'danger'
-  }
-  return types[status] || 'info'
-}
-
-const getRepaymentStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    pending: '待还款',
-    paid: '已还款',
-    overdue: '已逾期'
-  }
-  return texts[status] || status
-}
-
-const goBack = () => {
-  router.back()
-}
-
-const handleRepay = (repayment: InstallmentRepayment) => {
-  currentRepayment.value = repayment
-  let amount = repayment.repaymentAmount
-  if (repayment.status === 'overdue') {
-    amount += repayment.overdueFee
-  }
-  repayForm.value.amount = amount
-  repayDialogVisible.value = true
-}
-
-const confirmRepay = async () => {
-  if (!currentRepayment.value) return
-
-  repayLoading.value = true
-  try {
-    await repay(orderId.value, {
-      amount: repayForm.value.amount,
-      repaymentNo: currentRepayment.value.repaymentNo
-    })
-    ElMessage.success('还款成功')
-    repayDialogVisible.value = false
-    loadDetail()
-  } catch (error) {
-    ElMessage.error('还款失败')
-  } finally {
-    repayLoading.value = false
-  }
-}
-
-const loadDetail = async () => {
+const loadOrderDetail = async () => {
   loading.value = true
   try {
-    detail.value = await getOrderDetail(orderId.value)
+    order.value = await getOrderDetail(orderId.value)
   } catch (error) {
     ElMessage.error('加载订单详情失败')
   } finally {
@@ -296,19 +81,173 @@ const loadDetail = async () => {
   }
 }
 
+const handleRepay = async (scheduleId: number) => {
+  repaying.value = true
+  try {
+    await repay(orderId.value, { amount: 0, repaymentNo: scheduleId })
+    ElMessage.success('还款成功')
+    loadOrderDetail()
+  } catch (error) {
+    ElMessage.error('还款失败')
+  } finally {
+    repaying.value = false
+  }
+}
+
+const goBack = () => {
+  router.back()
+}
+
 onMounted(() => {
-  loadDetail()
+  orderId.value = parseInt(route.params.id as string)
+  if (orderId.value) {
+    loadOrderDetail()
+  }
 })
 </script>
 
-<style scoped>
-.installment-order-detail {
-  padding: 20px;
-}
+<template>
+  <div class="installment-order-detail p-5">
+    <div class="flex items-center gap-3 mb-5">
+      <Button variant="ghost" size="icon" @click="goBack">
+        <ArrowLeft class="w-5 h-5" />
+      </Button>
+      <h1 class="text-xl font-bold text-gray-800 m-0">分期订单详情</h1>
+    </div>
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>
+    <div v-if="loading" class="flex justify-center py-8">
+      <Loader2 class="w-8 h-8 animate-spin text-green-500" />
+    </div>
+
+    <template v-else-if="order">
+      <Card class="mb-5">
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <span class="font-medium">基本信息</span>
+            <Badge :class="statusTagType(order.order.status)" class="text-xs">
+              {{ statusMap[order.order.status] || order.order.status }}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent class="p-6">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">订单编号</span>
+              <span class="flex-1 text-sm text-gray-800 font-medium">#{{ order.order.id }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">商品名称</span>
+              <span class="flex-1 text-sm text-gray-800">商品订单</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">订单金额</span>
+              <span class="flex-1 text-sm text-gray-800 font-medium">{{ formatMoney(order.order.totalAmount) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">首付款</span>
+              <span class="flex-1 text-sm text-gray-800">{{ formatMoney(order.order.downPayment) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">贷款金额</span>
+              <span class="flex-1 text-sm text-gray-800">{{ formatMoney(order.order.loanAmount) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">分期期数</span>
+              <span class="flex-1 text-sm text-gray-800">{{ order.order.periods }}期</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">月利率</span>
+              <span class="flex-1 text-sm text-gray-800">{{ (order.order.interestRate * 100).toFixed(2) }}%</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">每期还款</span>
+              <span class="flex-1 text-sm text-blue-500 font-bold">{{ formatMoney(order.order.monthlyPayment) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">总利息</span>
+              <span class="flex-1 text-sm text-gray-800">{{ formatMoney(order.order.totalInterest) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">还款总额</span>
+              <span class="flex-1 text-sm text-red-500 font-bold">{{ formatMoney(order.order.totalRepayment) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">已还金额</span>
+              <span class="flex-1 text-sm text-green-500 font-medium">{{ formatMoney(order.paidAmount || 0) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">剩余金额</span>
+              <span class="flex-1 text-sm text-orange-500 font-medium">{{ formatMoney(order.remainingAmount || 0) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-3">
+              <span class="w-[120px] text-sm text-gray-500">申请时间</span>
+              <span class="flex-1 text-sm text-gray-800">{{ formatDate(order.order.createdAt) }}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <span class="font-medium">还款计划</span>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50">
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">期数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">还款日期</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">还款金额</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">本金</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">利息</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">状态</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr 
+                  v-for="schedule in order.repayments" 
+                  :key="schedule.id"
+                  class="border-b border-gray-100 hover:bg-gray-50"
+                >
+                  <td class="px-4 py-3">
+                    <span class="text-sm text-gray-800">第 {{ schedule.repaymentNo }} 期</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="text-sm text-gray-600">{{ formatDate(schedule.dueDate) }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="text-sm font-medium text-gray-800">{{ formatMoney(schedule.repaymentAmount) }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="text-sm text-gray-600">{{ formatMoney(schedule.principal) }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="text-sm text-gray-600">{{ formatMoney(schedule.interest) }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge :class="repaymentStatusType(schedule.status)" class="text-xs">
+                      {{ repaymentStatusMap[schedule.status] || schedule.status }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Button 
+                      v-if="schedule.status === 'pending'" 
+                      size="sm" 
+                      :loading="repaying"
+                      @click="handleRepay(schedule.repaymentNo)"
+                    >
+                      还款
+                    </Button>
+                    <span v-else class="text-sm text-gray-400">-</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </template>
+  </div>
+</template>

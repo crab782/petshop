@@ -1,183 +1,315 @@
 <template>
-  <div class="workflow-tasks">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>我的任务</span>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>我的任务</CardTitle>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="border-b border-gray-200 mb-4">
+          <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+            <button
+              v-for="tab in tabs"
+              :key="tab.name"
+              @click="handleTabChange(tab.name)"
+              :class="[
+                activeTab === tab.name
+                  ? 'border-indigo-500 text-indigo-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+                'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors'
+              ]"
+            >
+              {{ tab.label }}
+            </button>
+          </nav>
+        </div>
 
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <el-tab-pane label="待办任务" name="pending">
-          <el-table :data="pendingTasks" v-loading="pendingLoading" stripe>
-            <el-table-column prop="taskName" label="任务名称" />
-            <el-table-column prop="processName" label="流程名称" />
-            <el-table-column prop="businessKey" label="业务主键" width="150" />
-            <el-table-column prop="priority" label="优先级" width="80">
-              <template #default="{ row }">
-                <el-tag v-if="row.priority === 'high'" type="danger">高</el-tag>
-                <el-tag v-else-if="row.priority === 'medium'" type="warning">中</el-tag>
-                <el-tag v-else type="info">低</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="createTime" label="创建时间" width="180" />
-            <el-table-column prop="dueDate" label="到期时间" width="180">
-              <template #default="{ row }">
-                <span :class="{ 'overdue': isOverdue(row.dueDate) }">
-                  {{ row.dueDate || '-' }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="280" fixed="right">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="viewTask(row)">查看</el-button>
-                <el-button link type="primary" @click="claimTask(row)" v-if="!row.assignee">
-                  认领
-                </el-button>
-                <el-button link type="success" @click="completeTask(row)" v-if="row.assignee">
-                  办理
-                </el-button>
-                <el-button link type="warning" @click="transferTask(row)" v-if="row.assignee">
-                  转办
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-
-        <el-tab-pane label="已办任务" name="completed">
-          <el-table :data="completedTasks" v-loading="completedLoading" stripe>
-            <el-table-column prop="taskName" label="任务名称" />
-            <el-table-column prop="processName" label="流程名称" />
-            <el-table-column prop="businessKey" label="业务主键" width="150" />
-            <el-table-column prop="createTime" label="创建时间" width="180" />
-            <el-table-column prop="endTime" label="完成时间" width="180" />
-            <el-table-column label="操作" width="120" fixed="right">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="viewTask(row)">查看</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.size"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="loadData"
-        @current-change="loadData"
-        class="pagination"
-      />
-    </el-card>
-
-    <el-dialog v-model="taskDialogVisible" :title="currentTask?.taskName" width="800px">
-      <div v-if="currentTask" class="task-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="任务名称">{{ currentTask.taskName }}</el-descriptions-item>
-          <el-descriptions-item label="流程名称">{{ currentTask.processName }}</el-descriptions-item>
-          <el-descriptions-item label="业务主键">{{ currentTask.businessKey }}</el-descriptions-item>
-          <el-descriptions-item label="任务状态">
-            <el-tag :type="currentTask.status === 'PENDING' ? 'warning' : 'success'">
-              {{ currentTask.status === 'PENDING' ? '待处理' : '已完成' }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ currentTask.createTime }}</el-descriptions-item>
-          <el-descriptions-item label="到期时间">{{ currentTask.dueDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="任务描述" :span="2">
-            {{ currentTask.description || '-' }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <el-divider content-position="left">任务评论</el-divider>
-        
-        <div class="comments-section">
-          <div v-for="comment in comments" :key="comment.id" class="comment-item">
-            <div class="comment-header">
-              <span class="comment-user">{{ comment.userName }}</span>
-              <span class="comment-time">{{ comment.createTime }}</span>
-            </div>
-            <div class="comment-message">{{ comment.message }}</div>
+        <div v-if="activeTab === 'pending'">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">任务名称</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">流程名称</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">业务主键</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">优先级</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">创建时间</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">到期时间</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr v-if="pendingLoading">
+                  <td colspan="7" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+                </tr>
+                <tr v-else-if="pendingTasks.length === 0">
+                  <td colspan="7" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+                </tr>
+                <tr v-for="row in pendingTasks" :key="row.taskId" class="hover:bg-gray-50">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.taskName }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.processName }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.businessKey }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <Badge v-if="row.priority === 'high'" variant="destructive">高</Badge>
+                    <Badge v-else-if="row.priority === 'medium'" variant="secondary">中</Badge>
+                    <Badge v-else variant="outline">低</Badge>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.createTime }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm" :class="{ 'text-red-500 font-medium': isOverdue(row.dueDate) }">
+                    {{ row.dueDate || '-' }}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                    <Button variant="link" size="sm" @click="viewTask(row)">查看</Button>
+                    <Button v-if="!row.assignee" variant="link" size="sm" @click="claimTask(row)">认领</Button>
+                    <Button v-if="row.assignee" variant="link" size="sm" class="text-green-600" @click="completeTask(row)">办理</Button>
+                    <Button v-if="row.assignee" variant="link" size="sm" class="text-yellow-600" @click="transferTask(row)">转办</Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <el-empty v-if="comments.length === 0" description="暂无评论" />
         </div>
 
-        <el-divider content-position="left">添加评论</el-divider>
-        
-        <el-input
-          v-model="newComment"
-          type="textarea"
-          :rows="3"
-          placeholder="请输入评论内容"
-        />
-      </div>
-      <template #footer>
-        <el-button @click="taskDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="addComment" :disabled="!newComment.trim()">
-          添加评论
-        </el-button>
-      </template>
-    </el-dialog>
+        <div v-else>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">任务名称</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">流程名称</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">业务主键</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">创建时间</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">完成时间</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr v-if="completedLoading">
+                  <td colspan="6" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+                </tr>
+                <tr v-else-if="completedTasks.length === 0">
+                  <td colspan="6" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+                </tr>
+                <tr v-for="row in completedTasks" :key="row.taskId" class="hover:bg-gray-50">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.taskName }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.processName }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.businessKey }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.createTime }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.endTime }}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <Button variant="link" size="sm" @click="viewTask(row)">查看</Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-    <el-dialog v-model="completeDialogVisible" title="办理任务" width="600px">
-      <el-form :model="completeForm" label-width="80px">
-        <el-form-item label="审批意见">
-          <el-radio-group v-model="completeForm.approved">
-            <el-radio :label="true">同意</el-radio>
-            <el-radio :label="false">拒绝</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="审批备注">
-          <el-input
-            v-model="completeForm.comment"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入审批备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="completeDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitComplete" :loading="submitting">
-          提交
-        </el-button>
-      </template>
-    </el-dialog>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pagination.size"
+              @change="loadData"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; loadData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page * pagination.size >= pagination.total"
+              @click="pagination.page++; loadData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog v-model="transferDialogVisible" title="转办任务" width="500px">
-      <el-form :model="transferForm" label-width="80px">
-        <el-form-item label="目标用户">
-          <el-select v-model="transferForm.targetUserId" placeholder="请选择用户" filterable>
-            <el-option label="张三" value="user1" />
-            <el-option label="李四" value="user2" />
-            <el-option label="王五" value="user3" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="转办原因">
-          <el-input
-            v-model="transferForm.reason"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入转办原因"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="transferDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitTransfer" :loading="submitting">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
+    <Dialog :open="taskDialogVisible" @update:open="taskDialogVisible = $event">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{{ currentTask?.taskName }}</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentTask" class="p-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">任务名称</div>
+              <div class="font-medium">{{ currentTask.taskName }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">流程名称</div>
+              <div class="font-medium">{{ currentTask.processName }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">业务主键</div>
+              <div class="font-medium">{{ currentTask.businessKey }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">任务状态</div>
+              <Badge :variant="currentTask.status === 'PENDING' ? 'secondary' : 'default'">
+                {{ currentTask.status === 'PENDING' ? '待处理' : '已完成' }}
+              </Badge>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">创建时间</div>
+              <div class="font-medium">{{ currentTask.createTime }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">到期时间</div>
+              <div class="font-medium">{{ currentTask.dueDate || '-' }}</div>
+            </div>
+            <div class="border rounded-lg p-3 col-span-2">
+              <div class="text-sm text-gray-500">任务描述</div>
+              <div class="font-medium">{{ currentTask.description || '-' }}</div>
+            </div>
+          </div>
+
+          <div class="border-t my-4 pt-4">
+            <h4 class="font-medium mb-3">任务评论</h4>
+            <div class="max-h-72 overflow-y-auto">
+              <div v-for="comment in comments" :key="comment.id" class="p-2.5 border-b">
+                <div class="flex justify-between mb-1">
+                  <span class="font-medium">{{ comment.userName }}</span>
+                  <span class="text-gray-400 text-xs">{{ comment.createTime }}</span>
+                </div>
+                <div class="text-gray-600">{{ comment.message }}</div>
+              </div>
+              <div v-if="comments.length === 0" class="text-center text-gray-400 py-8">
+                暂无评论
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">添加评论</h4>
+            <textarea
+              v-model="newComment"
+              rows="3"
+              placeholder="请输入评论内容"
+              class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="taskDialogVisible = false">取消</Button>
+          <Button :disabled="!newComment.trim()" @click="addComment">添加评论</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="completeDialogVisible" @update:open="completeDialogVisible = $event">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>办理任务</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="flex items-center space-x-4">
+            <Label>审批意见</Label>
+            <div class="flex space-x-4">
+              <label class="flex items-center">
+                <input type="radio" v-model="completeForm.approved" :value="true" class="mr-2" />
+                同意
+              </label>
+              <label class="flex items-center">
+                <input type="radio" v-model="completeForm.approved" :value="false" class="mr-2" />
+                拒绝
+              </label>
+            </div>
+          </div>
+          <div>
+            <Label>审批备注</Label>
+            <textarea
+              v-model="completeForm.comment"
+              rows="3"
+              placeholder="请输入审批备注"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="completeDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="submitComplete">
+            {{ submitting ? '提交中...' : '提交' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="transferDialogVisible" @update:open="transferDialogVisible = $event">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>转办任务</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div>
+            <Label>目标用户</Label>
+            <Select v-model="transferForm.targetUserId">
+              <SelectTrigger class="mt-1">
+                <SelectValue placeholder="请选择用户" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="user1">张三</SelectItem>
+                <SelectItem value="user2">李四</SelectItem>
+                <SelectItem value="user3">王五</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>转办原因</Label>
+            <textarea
+              v-model="transferForm.reason"
+              rows="3"
+              placeholder="请输入转办原因"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="transferDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="submitTransfer">
+            {{ submitting ? '提交中...' : '确定' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
 import { workflowApi, type TaskDTO, type TaskCommentDTO } from '@/api/workflow'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
+
+const tabs = [
+  { name: 'pending', label: '待办任务' },
+  { name: 'completed', label: '已办任务' }
+]
 
 const activeTab = ref('pending')
 const pendingLoading = ref(false)
@@ -224,7 +356,7 @@ const loadPendingTasks = async () => {
     pendingTasks.value = response.data.data
     pagination.total = response.data.total
   } catch (error: any) {
-    ElMessage.error(error.message || '加载数据失败')
+    toast.error(error.message || '加载数据失败')
   } finally {
     pendingLoading.value = false
   }
@@ -237,13 +369,14 @@ const loadCompletedTasks = async () => {
     completedTasks.value = response.data.data
     pagination.total = response.data.total
   } catch (error: any) {
-    ElMessage.error(error.message || '加载数据失败')
+    toast.error(error.message || '加载数据失败')
   } finally {
     completedLoading.value = false
   }
 }
 
-const handleTabChange = () => {
+const handleTabChange = (tabName: string) => {
+  activeTab.value = tabName
   pagination.page = 1
   loadData()
 }
@@ -256,17 +389,17 @@ const viewTask = async (row: TaskDTO) => {
     const response = await workflowApi.getTaskComments(row.taskId)
     comments.value = response.data
   } catch (error: any) {
-    ElMessage.error(error.message || '加载评论失败')
+    toast.error(error.message || '加载评论失败')
   }
 }
 
 const claimTask = async (row: TaskDTO) => {
   try {
     await workflowApi.claimTask(row.taskId)
-    ElMessage.success('认领成功')
+    toast.success('认领成功')
     loadData()
   } catch (error: any) {
-    ElMessage.error(error.message || '认领失败')
+    toast.error(error.message || '认领失败')
   }
 }
 
@@ -289,11 +422,11 @@ const submitComplete = async () => {
       approved: completeForm.value.approved,
       comment: completeForm.value.comment
     })
-    ElMessage.success('办理成功')
+    toast.success('办理成功')
     completeDialogVisible.value = false
     loadData()
   } catch (error: any) {
-    ElMessage.error(error.message || '办理失败')
+    toast.error(error.message || '办理失败')
   } finally {
     submitting.value = false
   }
@@ -310,7 +443,7 @@ const transferTask = (row: TaskDTO) => {
 
 const submitTransfer = async () => {
   if (!currentTask.value || !transferForm.value.targetUserId) {
-    ElMessage.warning('请选择目标用户')
+    toast.warning('请选择目标用户')
     return
   }
   
@@ -321,11 +454,11 @@ const submitTransfer = async () => {
       targetUserId: transferForm.value.targetUserId,
       reason: transferForm.value.reason
     })
-    ElMessage.success('转办成功')
+    toast.success('转办成功')
     transferDialogVisible.value = false
     loadData()
   } catch (error: any) {
-    ElMessage.error(error.message || '转办失败')
+    toast.error(error.message || '转办失败')
   } finally {
     submitting.value = false
   }
@@ -336,13 +469,13 @@ const addComment = async () => {
   
   try {
     await workflowApi.addTaskComment(currentTask.value.taskId, newComment.value.trim())
-    ElMessage.success('评论成功')
+    toast.success('评论成功')
     newComment.value = ''
     
     const response = await workflowApi.getTaskComments(currentTask.value.taskId)
     comments.value = response.data
   } catch (error: any) {
-    ElMessage.error(error.message || '评论失败')
+    toast.error(error.message || '评论失败')
   }
 }
 
@@ -355,59 +488,3 @@ onMounted(() => {
   loadData()
 })
 </script>
-
-<style scoped>
-.workflow-tasks {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pagination {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.task-detail {
-  padding: 20px;
-}
-
-.comments-section {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.comment-item {
-  padding: 10px;
-  border-bottom: 1px solid #eee;
-}
-
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 5px;
-}
-
-.comment-user {
-  font-weight: 500;
-}
-
-.comment-time {
-  color: #999;
-  font-size: 12px;
-}
-
-.comment-message {
-  color: #666;
-}
-
-.overdue {
-  color: #f56c6c;
-  font-weight: 500;
-}
-</style>

@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -58,6 +59,18 @@ public class BiAlertAction implements Serializable {
     @Schema(description = "执行时间")
     private LocalDateTime executeTime;
 
+    @Schema(description = "执行人 ID (服务层使用)")
+    private Long executedBy;
+
+    @Schema(description = "执行时间 (服务层使用)")
+    private LocalDateTime executedAt;
+
+    @Schema(description = "状态 (EXECUTED/PENDING/FAILED)")
+    private String status;
+
+    @Schema(description = "行动结果 (SUCCESS/FAILED)")
+    private String actionResult;
+
     @Schema(description = "是否已确认")
     private Boolean isConfirmed;
 
@@ -66,6 +79,15 @@ public class BiAlertAction implements Serializable {
 
     @Schema(description = "确认时间")
     private LocalDateTime confirmTime;
+
+    @Schema(description = "确认人 ID (服务层使用)")
+    private Long confirmedBy;
+
+    @Schema(description = "确认时间 (服务层使用)")
+    private LocalDateTime confirmedAt;
+
+    @Schema(description = "确认备注")
+    private String confirmRemark;
 
     @Schema(description = "是否已撤销")
     private Boolean isUndone;
@@ -79,8 +101,26 @@ public class BiAlertAction implements Serializable {
     @Schema(description = "撤销原因")
     private String undoReason;
 
+    @Schema(description = "撤销人 ID (服务层使用)")
+    private Long undoneBy;
+
+    @Schema(description = "撤销时间 (服务层使用)")
+    private LocalDateTime undoneAt;
+
+    @Schema(description = "降级比例")
+    private BigDecimal demoteRate;
+
+    @Schema(description = "操作数据 (JSON 格式)")
+    private String actionData;
+
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "创建时间 (服务层使用)")
+    private LocalDateTime createdAt;
+
+    @Schema(description = "更新时间 (服务层使用)")
+    private LocalDateTime updatedAt;
 
     @TableField(fill = FieldFill.INSERT)
     @Schema(description = "创建时间")

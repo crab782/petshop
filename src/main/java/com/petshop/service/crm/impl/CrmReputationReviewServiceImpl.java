@@ -29,8 +29,10 @@ public class CrmReputationReviewServiceImpl implements CrmReputationReviewServic
                                                     String verifyStatus, Integer minRating, Integer maxRating,
                                                     LocalDateTime startDate, LocalDateTime endDate, String keyword) {
         Page<CrmReputationReview> pageParam = new Page<>(page, size);
-        return crmReputationReviewMapper.selectPageList(pageParam, merchantId, userId, verifyStatus,
+        List<CrmReputationReview> list = crmReputationReviewMapper.selectPageList(pageParam, merchantId, userId, verifyStatus,
                 minRating, maxRating, startDate, endDate, keyword);
+        pageParam.setRecords(list);
+        return pageParam;
     }
 
     @Override

@@ -189,7 +189,7 @@ public class FlashSaleController {
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<List<FlashSaleDTO>>> getActiveFlashSales() {
         try {
-            List<FlashSaleDTO> activeSales = flashSaleService.getActiveFlashSales();
+            List<FlashSaleDTO> activeSales = flashSaleService.getActiveFlashSaleDTOs();
             return ResponseEntity.ok(ApiResponse.success(activeSales));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

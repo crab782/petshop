@@ -29,7 +29,10 @@ public class AuditLoginLogController {
     public ApiResponse<PageResult<AuditLoginLogDTO>> pageQuery(AuditLoginLogQuery query) {
         List<AuditLoginLogDTO> list = auditLoginLogService.pageQuery(query);
         Long total = auditLoginLogService.countQuery(query);
-        PageResult<AuditLoginLogDTO> pageResult = new PageResult<>(list, total);
+        PageResult<AuditLoginLogDTO> pageResult = PageResult.<AuditLoginLogDTO>builder()
+                .list(list)
+                .total(total)
+                .build();
         return ApiResponse.success(pageResult);
     }
 

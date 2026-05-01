@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Back, User, ShoppingBag, Clock, TrendCharts, DataLine } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
+import { toast } from 'sonner'
+import { ArrowLeft, User, ShoppingBag, Clock, TrendingUp, DataLine, Eye } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
@@ -14,6 +14,25 @@ import {
   getUserViolations
 } from '@/api/admin/crm'
 import type { CRMUser, UserPortrait, ConsumptionBehavior, ActivityStats, UserBehavior, ViolationRecord } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,25 +61,17 @@ const behaviorPagination = reactive({
 const loadUserData = async () => {
   const userId = Number(route.params.id)
   if (!userId) {
-    ElMessage.error('用户 ID 无效')
+    toast.error('用户 ID 无效')
     return
   }
   
   loading.value = true
   try {
-    // 加载用户详情
     user.value = await getUserDetail(userId)
-    
-    // 加载用户画像
     portrait.value = await getUserPortrait(userId)
-    
-    // 加载消费行为
     consumption.value = await getConsumptionBehavior(userId)
-    
-    // 加载活跃度统计
     activityStats.value = await getActivityStats(userId)
     
-    // 加载行为记录
     const behaviorResponse = await getUserBehaviors(userId, {
       page: behaviorPagination.current,
       pageSize: behaviorPagination.pageSize
@@ -68,14 +79,12 @@ const loadUserData = async () => {
     behaviors.value = behaviorResponse.data
     behaviorPagination.total = behaviorResponse.total
     
-    // 加载违规记录
     violations.value = await getUserViolations(userId)
     
-    // 初始化图表
     await nextTick()
     initCharts()
   } catch (error) {
-    ElMessage.error('加载用户数据失败')
+    toast.error('加载用户数据失败')
     console.error('Error loading user data:', error)
   } finally {
     loading.value = false
@@ -85,7 +94,6 @@ const loadUserData = async () => {
 const initCharts = () => {
   if (!consumptionChartRef.value || !activityChartRef.value || !categoryChartRef.value) return
   
-  // 消费趋势图
   if (consumptionChart) {
     consumptionChart.dispose()
   }
@@ -151,7 +159,6 @@ const initCharts = () => {
   
   consumptionChart.setOption(consumptionOption)
   
-  // 活跃度趋势图
   if (activityChart) {
     activityChart.dispose()
   }
@@ -211,7 +218,6 @@ const initCharts = () => {
   
   activityChart.setOption(activityOption)
   
-  // 类别偏好图
   if (categoryChart) {
     categoryChart.dispose()
   }
@@ -253,7 +259,6 @@ const initCharts = () => {
   
   categoryChart.setOption(categoryOption)
   
-  // 窗口大小变化时重新渲染图表
   window.addEventListener('resize', () => {
     consumptionChart?.resize()
     activityChart?.resize()
@@ -274,7 +279,7 @@ const handleBehaviorPageChange = async (page: number) => {
     behaviorPagination.current = page
     behaviorPagination.total = response.total
   } catch (error) {
-    ElMessage.error('加载行为记录失败')
+    toast.error('加载行为记录失败')
   }
 }
 
@@ -291,14 +296,14 @@ const getBehaviorTypeLabel = (type: string) => {
   return typeMap[type] || type
 }
 
-const getViolationLevelType = (level: string) => {
-  const levelMap: Record<string, string> = {
-    warning: 'info',
-    minor: 'warning',
-    serious: 'danger',
-    critical: 'danger'
+const getViolationLevelBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    warning: { variant: 'outline', label: '警告' },
+    minor: { variant: 'secondary', label: '轻微' },
+    serious: { variant: 'destructive', label: '严重' },
+    critical: { variant: 'destructive', label: '危急' }
   }
-  return levelMap[level] || 'info'
+  return map[level] || { variant: 'outline', label: level }
 }
 
 const getViolationLevelLabel = (level: string) => {
@@ -315,6 +320,35 @@ const handleBack = () => {
   router.back()
 }
 
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    active: { variant: 'default', label: '正常' },
+    frozen: { variant: 'destructive', label: '冻结' },
+    inactive: { variant: 'secondary', label: '不活跃' }
+  }
+  return map[status] || { variant: 'secondary', label: status }
+}
+
+const getRiskBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    high: { variant: 'destructive', label: '高' },
+    medium: { variant: 'secondary', label: '中' },
+    low: { variant: 'default', label: '低' }
+  }
+  return map[level] || { variant: 'outline', label: '-' }
+}
+
+const getChurnRiskBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    high: { variant: 'destructive', label: '高' },
+    medium: { variant: 'secondary', label: '中' },
+    low: { variant: 'default', label: '低' }
+  }
+  return map[level] || { variant: 'outline', label: '-' }
+}
+
+const totalBehaviorPages = () => Math.ceil(behaviorPagination.total / behaviorPagination.pageSize)
+
 onMounted(() => {
   loadUserData()
 })
@@ -327,316 +361,304 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="user-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ name: 'admin-crm-users' }">用户管理</el-breadcrumb-item>
-      <el-breadcrumb-item>用户详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="user-detail space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <router-link :to="{ name: 'admin-crm-users' }" class="hover:text-foreground">用户管理</router-link>
+      <span>/</span>
+      <span class="text-foreground">用户详情</span>
+    </nav>
 
-    <el-card shadow="hover" class="back-card">
-      <el-button @click="handleBack" :icon="Back">
-        返回
-      </el-button>
-    </el-card>
+    <Card>
+      <CardContent class="pt-6">
+        <Button variant="outline" @click="handleBack">
+          <ArrowLeft class="h-4 w-4 mr-2" /> 返回
+        </Button>
+      </CardContent>
+    </Card>
 
-    <div v-loading="loading" class="content">
-      <template v-if="user">
-        <!-- 用户基本信息 -->
-        <el-card shadow="hover" class="info-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><User /></el-icon>
-              <span>用户基本信息</span>
-            </div>
-          </template>
-          
-          <el-descriptions :column="3" border>
-            <el-descriptions-item label="用户 ID">{{ user.id }}</el-descriptions-item>
-            <el-descriptions-item label="用户名">{{ user.username }}</el-descriptions-item>
-            <el-descriptions-item label="性别">
-              {{ user.gender === 'male' ? '男' : user.gender === 'female' ? '女' : '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="手机号">{{ user.phone || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="邮箱">{{ user.email || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="生日">{{ user.birthday || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="user.status === 'active' ? 'success' : user.status === 'frozen' ? 'danger' : 'info'">
-                {{ user.status === 'active' ? '正常' : user.status === 'frozen' ? '冻结' : '不活跃' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="风险等级">
-              <el-tag :type="user.riskLevel === 'high' ? 'danger' : user.riskLevel === 'medium' ? 'warning' : 'success'" v-if="user.riskLevel">
-                {{ user.riskLevel === 'high' ? '高' : user.riskLevel === 'medium' ? '中' : '低' }}
-              </el-tag>
-              <span v-else>-</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="注册时间">{{ user.createTime }}</el-descriptions-item>
-          </el-descriptions>
-          
-          <div class="tags-section" v-if="user.tags && user.tags.length > 0">
-            <span class="tags-label">用户标签：</span>
-            <el-tag
-              v-for="tag in user.tags"
-              :key="tag.id"
-              size="small"
-              :style="{ backgroundColor: tag.color, borderColor: tag.color, color: '#fff' }"
-              style="margin-right: 8px; margin-bottom: 8px;"
-            >
-              {{ tag.name }}
-            </el-tag>
-          </div>
-        </el-card>
-
-        <!-- 用户画像 -->
-        <el-card shadow="hover" class="portrait-card" v-if="portrait">
-          <template #header>
-            <div class="card-header">
-              <el-icon><DataLine /></el-icon>
-              <span>用户画像</span>
-            </div>
-          </template>
-          
-          <el-descriptions :column="4" border>
-            <el-descriptions-item label="总消费">
-              <span class="highlight">¥{{ portrait.totalConsumption.toFixed(2) }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="订单数">
-              <span>{{ portrait.orderCount }} 单</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="平均客单价">
-              <span>¥{{ portrait.avgOrderValue.toFixed(2) }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="访问频率">
-              <span>{{ portrait.visitFrequency || 0 }} 次/月</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="流失风险">
-              <el-tag :type="portrait.churnRisk === 'high' ? 'danger' : portrait.churnRisk === 'medium' ? 'warning' : 'success'">
-                {{ portrait.churnRisk === 'high' ? '高' : portrait.churnRisk === 'medium' ? '中' : '低' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="年龄段">{{ portrait.ageRange || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="活跃时段">
-              {{ portrait.activeTimeSlots?.join('、') || '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-
-        <!-- 消费行为统计 -->
-        <el-card shadow="hover" class="stats-card" v-if="consumption">
-          <template #header>
-            <div class="card-header">
-              <el-icon><ShoppingBag /></el-icon>
-              <span>消费行为统计</span>
-            </div>
-          </template>
-          
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <el-statistic title="总消费金额" :value="consumption.totalConsumption" precision="2">
-                <template #prefix>¥</template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="本月消费" :value="consumption.monthConsumption" precision="2">
-                <template #prefix>¥</template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="本周消费" :value="consumption.weekConsumption" precision="2">
-                <template #prefix>¥</template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="平均订单" :value="consumption.avgOrderValue" precision="2">
-                <template #prefix>¥</template>
-              </el-statistic>
-            </el-col>
-          </el-row>
-          
-          <div ref="consumptionChartRef" class="chart" style="height: 300px; margin-top: 20px;"></div>
-        </el-card>
-
-        <!-- 消费类别偏好 -->
-        <el-card shadow="hover" class="category-card" v-if="consumption">
-          <template #header>
-            <div class="card-header">
-              <el-icon><TrendCharts /></el-icon>
-              <span>消费类别偏好</span>
-            </div>
-          </template>
-          
-          <div ref="categoryChartRef" class="chart" style="height: 300px;"></div>
-        </el-card>
-
-        <!-- 活跃度统计 -->
-        <el-card shadow="hover" class="activity-card" v-if="activityStats">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Clock /></el-icon>
-              <span>活跃度统计</span>
-            </div>
-          </template>
-          
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <el-statistic title="总登录次数" :value="activityStats.totalLogins" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="本月登录" :value="activityStats.monthLogins" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="本周登录" :value="activityStats.weekLogins" />
-            </el-col>
-            <el-col :span="6">
-              <el-statistic title="活跃天数" :value="activityStats.activeDays" />
-            </el-col>
-          </el-row>
-          
-          <div ref="activityChartRef" class="chart" style="height: 300px; margin-top: 20px;"></div>
-        </el-card>
-
-        <!-- 用户行为记录 -->
-        <el-card shadow="hover" class="behavior-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><DataLine /></el-icon>
-              <span>用户行为记录</span>
-            </div>
-          </template>
-          
-          <el-table :data="behaviors" stripe>
-            <el-table-column prop="type" label="行为类型" width="100">
-              <template #default="{ row }">
-                <el-tag size="small">{{ getBehaviorTypeLabel(row.type) }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="action" label="行为描述" min-width="200" />
-            <el-table-column prop="targetName" label="目标对象" min-width="150">
-              <template #default="{ row }">
-                {{ row.targetName || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="ipAddress" label="IP 地址" width="140">
-              <template #default="{ row }">
-                {{ row.ipAddress || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="device" label="设备" width="120">
-              <template #default="{ row }">
-                {{ row.device || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="createTime" label="时间" width="180" />
-          </el-table>
-          
-          <div class="pagination-wrapper">
-            <el-pagination
-              v-model:current-page="behaviorPagination.current"
-              :page-size="behaviorPagination.pageSize"
-              :total="behaviorPagination.total"
-              layout="prev, pager, next"
-              @current-change="handleBehaviorPageChange"
-            />
-          </div>
-        </el-card>
-
-        <!-- 违规记录 -->
-        <el-card shadow="hover" class="violation-card" v-if="violations && violations.length > 0">
-          <template #header>
-            <div class="card-header">
-              <el-icon><View /></el-icon>
-              <span>违规记录 ({{ violations.length }})</span>
-            </div>
-          </template>
-          
-          <el-table :data="violations" stripe>
-            <el-table-column prop="type" label="违规类型" width="100" />
-            <el-table-column prop="description" label="描述" min-width="200" />
-            <el-table-column prop="level" label="等级" width="80">
-              <template #default="{ row }">
-                <el-tag :type="getViolationLevelType(row.level)" size="small">
-                  {{ getViolationLevelLabel(row.level) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="row.status === 'processed' ? 'success' : 'warning'" size="small">
-                  {{ row.status === 'pending' ? '待处理' : row.status === 'processed' ? '已处理' : '已申诉' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="penalty" label="处罚" min-width="150">
-              <template #default="{ row }">
-                {{ row.penalty || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="createTime" label="时间" width="180" />
-          </el-table>
-        </el-card>
-      </template>
+    <div v-if="loading" class="text-center py-8 text-muted-foreground">
+      加载中...
     </div>
+
+    <template v-else-if="user">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <User class="h-5 w-5" /> 用户基本信息
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">用户 ID</span>
+              <p class="font-medium">{{ user.id }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">用户名</span>
+              <p class="font-medium">{{ user.username }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">性别</span>
+              <p class="font-medium">{{ user.gender === 'male' ? '男' : user.gender === 'female' ? '女' : '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">手机号</span>
+              <p class="font-medium">{{ user.phone || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">邮箱</span>
+              <p class="font-medium">{{ user.email || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">生日</span>
+              <p class="font-medium">{{ user.birthday || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">状态</span>
+              <Badge :variant="getStatusBadge(user.status).variant">
+                {{ getStatusBadge(user.status).label }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">风险等级</span>
+              <Badge v-if="user.riskLevel" :variant="getRiskBadge(user.riskLevel).variant">
+                {{ getRiskBadge(user.riskLevel).label }}
+              </Badge>
+              <span v-else>-</span>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">注册时间</span>
+              <p class="font-medium">{{ user.createTime }}</p>
+            </div>
+          </div>
+          
+          <div v-if="user.tags && user.tags.length > 0" class="mt-4 pt-4 border-t">
+            <span class="text-sm font-medium mr-2">用户标签：</span>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <Badge
+                v-for="tag in user.tags"
+                :key="tag.id"
+                :style="{ backgroundColor: tag.color, color: '#fff' }"
+              >
+                {{ tag.name }}
+              </Badge>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="portrait">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <DataLine class="h-5 w-5" /> 用户画像
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">总消费</span>
+              <p class="font-medium text-lg text-red-500">¥{{ portrait.totalConsumption.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">订单数</span>
+              <p class="font-medium">{{ portrait.orderCount }} 单</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">平均客单价</span>
+              <p class="font-medium">¥{{ portrait.avgOrderValue.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">访问频率</span>
+              <p class="font-medium">{{ portrait.visitFrequency || 0 }} 次/月</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">流失风险</span>
+              <Badge :variant="getChurnRiskBadge(portrait.churnRisk).variant">
+                {{ getChurnRiskBadge(portrait.churnRisk).label }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">年龄段</span>
+              <p class="font-medium">{{ portrait.ageRange || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">活跃时段</span>
+              <p class="font-medium">{{ portrait.activeTimeSlots?.join('、') || '-' }}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="consumption">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <ShoppingBag class="h-5 w-5" /> 消费行为统计
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">总消费金额</p>
+              <p class="text-2xl font-bold text-primary">¥{{ consumption.totalConsumption.toFixed(2) }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">本月消费</p>
+              <p class="text-2xl font-bold text-primary">¥{{ consumption.monthConsumption.toFixed(2) }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">本周消费</p>
+              <p class="text-2xl font-bold text-primary">¥{{ consumption.weekConsumption.toFixed(2) }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">平均订单</p>
+              <p class="text-2xl font-bold text-primary">¥{{ consumption.avgOrderValue.toFixed(2) }}</p>
+            </div>
+          </div>
+          <div ref="consumptionChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="consumption">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <TrendingUp class="h-5 w-5" /> 消费类别偏好
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="categoryChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="activityStats">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <Clock class="h-5 w-5" /> 活跃度统计
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">总登录次数</p>
+              <p class="text-2xl font-bold">{{ activityStats.totalLogins }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">本月登录</p>
+              <p class="text-2xl font-bold">{{ activityStats.monthLogins }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">本周登录</p>
+              <p class="text-2xl font-bold">{{ activityStats.weekLogins }}</p>
+            </div>
+            <div class="text-center p-4 bg-muted/50 rounded-lg">
+              <p class="text-sm text-muted-foreground">活跃天数</p>
+              <p class="text-2xl font-bold">{{ activityStats.activeDays }}</p>
+            </div>
+          </div>
+          <div ref="activityChartRef" class="h-[300px]"></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <DataLine class="h-5 w-5" /> 用户行为记录
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="border rounded-lg overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-muted/50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium">行为类型</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">行为描述</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">目标对象</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">IP 地址</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">设备</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">时间</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr v-for="behavior in behaviors" :key="behavior.id" class="hover:bg-muted/50">
+                  <td class="px-4 py-3">
+                    <Badge variant="outline">{{ getBehaviorTypeLabel(behavior.type) }}</Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ behavior.action }}</td>
+                  <td class="px-4 py-3 text-sm">{{ behavior.targetName || '-' }}</td>
+                  <td class="px-4 py-3 text-sm">{{ behavior.ipAddress || '-' }}</td>
+                  <td class="px-4 py-3 text-sm">{{ behavior.device || '-' }}</td>
+                  <td class="px-4 py-3 text-sm">{{ behavior.createTime }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="flex items-center justify-end gap-2 mt-4">
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="behaviorPagination.current === 1"
+              @click="handleBehaviorPageChange(behaviorPagination.current - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="text-sm">
+              {{ behaviorPagination.current }} / {{ totalBehaviorPages() }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              :disabled="behaviorPagination.current >= totalBehaviorPages()"
+              @click="handleBehaviorPageChange(behaviorPagination.current + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card v-if="violations && violations.length > 0">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <Eye class="h-5 w-5" /> 违规记录 ({{ violations.length }})
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="border rounded-lg overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-muted/50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium">违规类型</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">描述</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">等级</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">处罚</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium">时间</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr v-for="violation in violations" :key="violation.id" class="hover:bg-muted/50">
+                  <td class="px-4 py-3 text-sm">{{ violation.type }}</td>
+                  <td class="px-4 py-3 text-sm">{{ violation.description }}</td>
+                  <td class="px-4 py-3">
+                    <Badge :variant="getViolationLevelBadge(violation.level).variant">
+                      {{ getViolationLevelLabel(violation.level) }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge :variant="violation.status === 'processed' ? 'default' : 'secondary'">
+                      {{ violation.status === 'pending' ? '待处理' : violation.status === 'processed' ? '已处理' : '已申诉' }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ violation.penalty || '-' }}</td>
+                  <td class="px-4 py-3 text-sm">{{ violation.createTime }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </template>
   </div>
 </template>
-
-<style scoped>
-.user-detail {
-  padding: 0;
-}
-
-.back-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: bold;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.info-card,
-.portrait-card,
-.stats-card,
-.category-card,
-.activity-card,
-.behavior-card,
-.violation-card {
-  margin-bottom: 0;
-}
-
-.tags-section {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
-}
-
-.tags-label {
-  font-weight: bold;
-  margin-right: 8px;
-}
-
-.highlight {
-  color: #f56c6c;
-  font-weight: bold;
-  font-size: 16px;
-}
-
-.chart {
-  width: 100%;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

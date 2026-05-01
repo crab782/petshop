@@ -2,6 +2,8 @@ package com.petshop.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * OA 审批请求 DTO
  */
@@ -14,4 +16,5 @@ public class OaApprovalRequest {
     private Long applicantId;
     private Long approverId;
     private String status;
+    private List<OaApprovalNodeRequest> nodes;
 }

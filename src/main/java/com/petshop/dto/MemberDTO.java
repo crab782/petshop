@@ -36,6 +36,11 @@ public class MemberDTO {
     private String memberCode;
     
     /**
+     * 会员号（别名）
+     */
+    private String memberNo;
+    
+    /**
      * 会员名称
      */
     @NotBlank(message = "会员名称不能为空")

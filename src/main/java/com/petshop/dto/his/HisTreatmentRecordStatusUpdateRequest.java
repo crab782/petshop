@@ -10,4 +10,9 @@ public class HisTreatmentRecordStatusUpdateRequest {
     private Long recordId;
     private String status;
     private String remark;
+    private String executionStatus;
+    private String treatmentResult;
+    private String adverseReactions;
+    private String handlingMeasures;
+    private String remarks;
 }

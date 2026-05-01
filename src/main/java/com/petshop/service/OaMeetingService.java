@@ -110,7 +110,7 @@ public interface OaMeetingService extends IService<OaMeeting> {
      * @param excludeMeetingId 排除的会议 ID（更新时使用）
      * @return 是否冲突
      */
-    boolean hasTimeConflict(Integer meetingRoomId, LocalDateTime startTime, LocalDateTime endTime, Long excludeMeetingId);
+    boolean hasTimeConflict(Long meetingRoomId, LocalDateTime startTime, LocalDateTime endTime, Long excludeMeetingId);
     
     /**
      * 发送会议提醒

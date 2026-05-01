@@ -1,21 +1,16 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import {
   Download,
   Share2,
-  Image,
-  FileText,
-  Table,
   ArrowLeft,
   Printer,
   ZoomIn,
   ZoomOut,
   Maximize,
   Loader2,
-  Check,
-  X,
   Settings,
 } from 'lucide-vue-next'
 import * as echarts from 'echarts'
@@ -23,6 +18,25 @@ import type { EChartsOption } from 'echarts'
 import type { Report, ReportInstance } from '@/api/bi/reports'
 import { useBiReportsStore } from '@/stores/bi/reports'
 import { generateReport, getReportInstances, downloadReport } from '@/api/bi/reports'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 const route = useRoute()
 const router = useRouter()
@@ -97,7 +111,7 @@ const fetchReportDetail = async () => {
     
     generateMockData()
   } catch (error) {
-    ElMessage.error('加载报表失败')
+    toast.error('加载报表失败')
   } finally {
     loading.value = false
   }
@@ -182,7 +196,7 @@ const handleGenerate = async () => {
   reportsStore.startExport()
   
   try {
-    const res = await generateReport(reportId.value, {
+    await generateReport(reportId.value, {
       format: exportType.value,
       includeCharts: includeCharts.value,
       includeRawData: includeRawData.value,
@@ -197,7 +211,7 @@ const handleGenerate = async () => {
         reportsStore.finishExport()
         exportProgressVisible.value = false
         generating.value = false
-        ElMessage.success('报表生成成功')
+        toast.success('报表生成成功')
         fetchReportDetail()
       }
     }
@@ -207,7 +221,7 @@ const handleGenerate = async () => {
     exportProgressVisible.value = false
     generating.value = false
     reportsStore.finishExport()
-    ElMessage.error(error.message || '生成失败')
+    toast.error(error.message || '生成失败')
   }
 }
 
@@ -222,9 +236,9 @@ const handleDownload = async () => {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    ElMessage.success('下载成功')
+    toast.success('下载成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '下载失败')
+    toast.error(error.message || '下载失败')
   }
   
   exportTypeDialogVisible.value = false
@@ -245,24 +259,11 @@ const handleShare = () => {
 
 const handleSaveShare = async () => {
   try {
-    ElMessage.success('分享设置已保存')
+    toast.success('分享设置已保存')
     shareDialogVisible.value = false
   } catch (error) {
-    ElMessage.error('保存失败')
+    toast.error('保存失败')
   }
-}
-
-const handleZoomIn = () => {
-  Object.values(chartInstances).forEach((chart) => {
-    const option = chart.getOption()
-    chart.resize()
-  })
-}
-
-const handleZoomOut = () => {
-  Object.values(chartInstances).forEach((chart) => {
-    chart.resize()
-  })
 }
 
 const handleFullScreen = () => {
@@ -288,442 +289,351 @@ const formatBytes = (bytes?: number) => {
   return (bytes / (1024 * 1024)).toFixed(2) + ' MB'
 }
 
+const handleResize = () => {
+  Object.values(chartInstances).forEach((chart) => {
+    chart.resize()
+  })
+}
+
 onMounted(() => {
   fetchReportDetail()
-  
-  window.addEventListener('resize', () => {
-    Object.values(chartInstances).forEach((chart) => {
-      chart.resize()
-    })
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+  Object.values(chartInstances).forEach((chart) => {
+    chart.dispose()
   })
 })
 </script>
 
 <template>
-  <div class="report-view">
-    <div class="page-header">
-      <el-button @click="router.back()">
-        <el-icon><ArrowLeft /></el-icon>
+  <div class="p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <Button variant="outline" @click="router.back()">
+        <ArrowLeft class="w-4 h-4 mr-2" />
         返回
-      </el-button>
-      <h2 class="page-title">{{ currentReport?.name || '报表详情' }}</h2>
-      <div class="header-actions">
-        <el-button @click="handleExport">
-          <el-icon><Download /></el-icon>
+      </Button>
+      <h2 class="text-2xl font-bold text-gray-900 flex-1">{{ currentReport?.name || '报表详情' }}</h2>
+      <div class="flex gap-3">
+        <Button variant="outline" @click="handleExport">
+          <Download class="w-4 h-4 mr-2" />
           导出
-        </el-button>
-        <el-button @click="handlePrint">
-          <el-icon><Printer /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handlePrint">
+          <Printer class="w-4 h-4 mr-2" />
           打印
-        </el-button>
-        <el-button @click="handleShare">
-          <el-icon><Share /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handleShare">
+          <Share2 class="w-4 h-4 mr-2" />
           分享
-        </el-button>
-        <el-button @click="handleFullScreen">
-          <el-icon><FullScreen /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handleFullScreen">
+          <Maximize class="w-4 h-4 mr-2" />
           全屏
-        </el-button>
-        <el-button type="primary" @click="handleGenerate" :loading="generating">
-          <el-icon><Loading /></el-icon>
+        </Button>
+        <Button @click="handleGenerate" :disabled="generating">
+          <Loader2 v-if="generating" class="w-4 h-4 mr-2 animate-spin" />
           生成报表
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <div class="report-content" v-loading="loading">
-      <el-card shadow="hover" class="info-card">
-        <template #header>
-          <div class="card-header">
-            <span>报表信息</span>
-            <el-select
-              v-model="instanceId"
-              placeholder="选择实例"
-              style="width: 200px"
-              @change="(val) => {
-                selectedInstance = instances.find(i => i.id === val) || null
-              }"
-            >
-              <el-option
-                v-for="instance in instances"
-                :key="instance.id"
-                :label="instance.period"
-                :value="instance.id"
-              />
-            </el-select>
+    <div class="report-content space-y-6">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle>报表信息</CardTitle>
+            <Select v-model="instanceId" @update:model-value="(val) => { selectedInstance = instances.find(i => i.id === val) || null }">
+              <SelectTrigger class="w-52">
+                <SelectValue placeholder="选择实例" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="instance in instances" :key="instance.id" :value="instance.id">
+                  {{ instance.period }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </template>
-        <el-descriptions :column="3" border>
-          <el-descriptions-item label="报表名称">{{ currentReport?.name }}</el-descriptions-item>
-          <el-descriptions-item label="报表类别">{{ currentReport?.category }}</el-descriptions-item>
-          <el-descriptions-item label="报表类型">{{ currentReport?.type }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="currentReport?.status === 'published' ? 'success' : 'info'">
-              {{ currentReport?.status === 'published' ? '已发布' : '草稿' }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ formatDate(currentReport?.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="最后生成时间">{{ formatDate(currentReport?.lastGeneratedAt) }}</el-descriptions-item>
-          <el-descriptions-item label="文件大小" v-if="selectedInstance">
-            {{ formatBytes(selectedInstance?.fileSize) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="下载次数" v-if="selectedInstance">
-            {{ selectedInstance?.downloadedCount }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </el-card>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">报表名称</label>
+              <div class="text-sm font-medium">{{ currentReport?.name }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">报表类别</label>
+              <div class="text-sm font-medium">{{ currentReport?.category }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">报表类型</label>
+              <div class="text-sm font-medium">{{ currentReport?.type }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">状态</label>
+              <div>
+                <Badge :variant="currentReport?.status === 'published' ? 'default' : 'secondary'">
+                  {{ currentReport?.status === 'published' ? '已发布' : '草稿' }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">创建时间</label>
+              <div class="text-sm font-medium">{{ formatDate(currentReport?.createdAt) }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">最后生成时间</label>
+              <div class="text-sm font-medium">{{ formatDate(currentReport?.lastGeneratedAt) }}</div>
+            </div>
+            <div v-if="selectedInstance" class="space-y-1">
+              <label class="text-sm text-gray-500">文件大小</label>
+              <div class="text-sm font-medium">{{ formatBytes(selectedInstance?.fileSize) }}</div>
+            </div>
+            <div v-if="selectedInstance" class="space-y-1">
+              <label class="text-sm text-gray-500">下载次数</label>
+              <div class="text-sm font-medium">{{ selectedInstance?.downloadedCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      <el-card shadow="hover" class="tabs-card">
-        <el-tabs v-model="activeTab">
-          <el-tab-pane
-            v-for="tab in tabs"
-            :key="tab.value"
-            :label="tab.label"
-            :name="tab.value"
-          />
-        </el-tabs>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex gap-4 border-b border-gray-200 mb-6">
+            <button
+              v-for="tab in tabs"
+              :key="tab.value"
+              class="pb-3 px-1 text-sm font-medium transition-colors"
+              :class="activeTab === tab.value ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'"
+              @click="activeTab = tab.value"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
 
-        <div class="tab-content">
           <div v-show="activeTab === 'overview'" class="overview-content">
-            <el-row :gutter="16">
-              <el-col :span="6">
-                <el-card shadow="hover" class="stat-card">
-                  <div class="stat-title">总收入</div>
-                  <div class="stat-value">¥ 123,456</div>
-                  <div class="stat-trend positive">↑ 12.5%</div>
-                </el-card>
-              </el-col>
-              <el-col :span="6">
-                <el-card shadow="hover" class="stat-card">
-                  <div class="stat-title">订单数</div>
-                  <div class="stat-value">1,234</div>
-                  <div class="stat-trend positive">↑ 8.3%</div>
-                </el-card>
-              </el-col>
-              <el-col :span="6">
-                <el-card shadow="hover" class="stat-card">
-                  <div class="stat-title">用户数</div>
-                  <div class="stat-value">567</div>
-                  <div class="stat-trend positive">↑ 5.2%</div>
-                </el-card>
-              </el-col>
-              <el-col :span="6">
-                <el-card shadow="hover" class="stat-card">
-                  <div class="stat-title">转化率</div>
-                  <div class="stat-value">3.45%</div>
-                  <div class="stat-trend negative">↓ 0.8%</div>
-                </el-card>
-              </el-col>
-            </el-row>
+            <div class="grid grid-cols-4 gap-4 mb-6">
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-2">总收入</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">¥ 123,456</div>
+                  <div class="text-sm text-green-600">↑ 12.5%</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-2">订单数</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">1,234</div>
+                  <div class="text-sm text-green-600">↑ 8.3%</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-2">用户数</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">567</div>
+                  <div class="text-sm text-green-600">↑ 5.2%</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-2">转化率</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">3.45%</div>
+                  <div class="text-sm text-red-600">↓ 0.8%</div>
+                </CardContent>
+              </Card>
+            </div>
 
-            <div class="charts-container">
+            <div class="grid grid-cols-2 gap-4">
               <div
                 v-for="(chart, index) in currentReport?.config?.charts"
                 :key="chart.id"
-                class="chart-wrapper"
+                class="bg-white border rounded-lg p-4"
               >
-                <div class="chart-title">{{ chart.title }}</div>
+                <div class="text-base font-semibold text-center mb-4">{{ chart.title }}</div>
                 <div
-                  ref="chartRefs"
-                  :ref="(el) => { chartRefs[`chart_${index}`] = el }"
-                  class="chart-container"
+                  :ref="(el) => { chartRefs[`chart_${index}`] = el as HTMLElement }"
+                  class="w-full h-[300px]"
                 ></div>
               </div>
             </div>
           </div>
 
           <div v-show="activeTab === 'charts'" class="charts-content">
-            <div class="chart-toolbar">
-              <el-button @click="handleZoomIn">
-                <el-icon><ZoomIn /></el-icon>
+            <div class="flex justify-end gap-3 mb-4">
+              <Button variant="outline" size="sm">
+                <ZoomIn class="w-4 h-4 mr-2" />
                 放大
-              </el-button>
-              <el-button @click="handleZoomOut">
-                <el-icon><ZoomOut /></el-icon>
+              </Button>
+              <Button variant="outline" size="sm">
+                <ZoomOut class="w-4 h-4 mr-2" />
                 缩小
-              </el-button>
+              </Button>
             </div>
-            <div class="charts-container">
+            <div class="grid grid-cols-2 gap-4">
               <div
                 v-for="(chart, index) in currentReport?.config?.charts"
                 :key="chart.id"
-                class="chart-wrapper"
+                class="bg-white border rounded-lg p-4"
               >
-                <div class="chart-title">{{ chart.title }}</div>
+                <div class="text-base font-semibold text-center mb-4">{{ chart.title }}</div>
                 <div
-                  ref="chartRefs"
-                  :ref="(el) => { chartRefs[`chart_${index}`] = el }"
-                  class="chart-container"
+                  :ref="(el) => { chartRefs[`chart_${index}`] = el as HTMLElement }"
+                  class="w-full h-[300px]"
                 ></div>
               </div>
             </div>
           </div>
 
           <div v-show="activeTab === 'data'" class="data-content">
-            <el-table :data="mockTableData" border style="width: 100%">
-              <el-table-column prop="id" label="ID" width="80" />
-              <el-table-column prop="date" label="日期" width="120" />
-              <el-table-column prop="revenue" label="收入" width="120">
-                <template #default="{ row }">
-                  ¥ {{ row.revenue.toLocaleString() }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="orders" label="订单数" width="100" />
-              <el-table-column prop="users" label="用户数" width="100" />
-              <el-table-column prop="conversion" label="转化率" width="100" />
-            </el-table>
-
-            <div class="pagination-container">
-              <el-pagination
-                :total="100"
-                :page-size="20"
-                layout="total, prev, pager, next"
-              />
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="border-b">
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">ID</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-32">日期</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-32">收入</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">订单数</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">用户数</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">转化率</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, index) in mockTableData" :key="index" class="border-b last:border-0">
+                    <td class="py-3 px-4 text-sm text-gray-900">{{ row.id }}</td>
+                    <td class="py-3 px-4 text-sm text-gray-900">{{ row.date }}</td>
+                    <td class="py-3 px-4 text-sm text-gray-900">¥ {{ row.revenue.toLocaleString() }}</td>
+                    <td class="py-3 px-4 text-sm text-gray-900">{{ row.orders }}</td>
+                    <td class="py-3 px-4 text-sm text-gray-900">{{ row.users }}</td>
+                    <td class="py-3 px-4 text-sm text-gray-900">{{ row.conversion }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-      </el-card>
+        </CardContent>
+      </Card>
     </div>
 
-    <el-dialog
-      v-model="exportTypeDialogVisible"
-      title="导出报表"
-      width="500px"
-    >
-      <el-form label-width="100px">
-        <el-form-item label="导出格式">
-          <el-radio-group v-model="exportType">
-            <el-radio-button label="pdf">PDF</el-radio-button>
-            <el-radio-button label="excel">Excel</el-radio-button>
-            <el-radio-button label="csv">CSV</el-radio-button>
-            <el-radio-button label="image">图片</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="纸张大小" v-if="exportType === 'pdf'">
-          <el-radio-group v-model="exportFormat">
-            <el-radio-button label="A4">A4</el-radio-button>
-            <el-radio-button label="A3">A3</el-radio-button>
-            <el-radio-button label="letter">Letter</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="包含图表">
-          <el-switch v-model="includeCharts" />
-        </el-form-item>
-        <el-form-item label="包含原始数据">
-          <el-switch v-model="includeRawData" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="exportTypeDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleDownload" :loading="generating">
-          <el-icon><Download /></el-icon>
-          下载
-        </el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="exportTypeDialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>导出报表</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>导出格式</Label>
+            <div class="flex gap-2">
+              <Button :variant="exportType === 'pdf' ? 'default' : 'outline'" size="sm" @click="exportType = 'pdf'">PDF</Button>
+              <Button :variant="exportType === 'excel' ? 'default' : 'outline'" size="sm" @click="exportType = 'excel'">Excel</Button>
+              <Button :variant="exportType === 'csv' ? 'default' : 'outline'" size="sm" @click="exportType = 'csv'">CSV</Button>
+              <Button :variant="exportType === 'image' ? 'default' : 'outline'" size="sm" @click="exportType = 'image'">图片</Button>
+            </div>
+          </div>
+          
+          <div v-if="exportType === 'pdf'" class="space-y-2">
+            <Label>纸张大小</Label>
+            <div class="flex gap-2">
+              <Button :variant="exportFormat === 'A4' ? 'default' : 'outline'" size="sm" @click="exportFormat = 'A4'">A4</Button>
+              <Button :variant="exportFormat === 'A3' ? 'default' : 'outline'" size="sm" @click="exportFormat = 'A3'">A3</Button>
+              <Button :variant="exportFormat === 'letter' ? 'default' : 'outline'" size="sm" @click="exportFormat = 'letter'">Letter</Button>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <Checkbox id="includeCharts" v-model:checked="includeCharts" />
+            <Label for="includeCharts" class="cursor-pointer">包含图表</Label>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <Checkbox id="includeRawData" v-model:checked="includeRawData" />
+            <Label for="includeRawData" class="cursor-pointer">包含原始数据</Label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+          <Button variant="outline" @click="exportTypeDialogVisible = false">取消</Button>
+          <Button @click="handleDownload" :disabled="generating">
+            <Download class="w-4 h-4 mr-2" />
+            下载
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="shareDialogVisible"
-      title="分享报表"
-      width="600px"
-    >
-      <el-form :model="shareForm" label-width="100px">
-        <el-form-item label="启用分享">
-          <el-switch v-model="shareForm.enabled" />
-        </el-form-item>
-        <template v-if="shareForm.enabled">
-          <el-form-item label="分享用户">
-            <el-select
-              v-model="shareForm.users"
-              multiple
-              placeholder="选择用户"
-              style="width: 100%"
-            >
-              <el-option
-                v-for="opt in userOptions"
-                :key="opt.value"
-                :label="opt.label"
-                :value="opt.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="分享角色">
-            <el-select
-              v-model="shareForm.roles"
-              multiple
-              placeholder="选择角色"
-              style="width: 100%"
-            >
-              <el-option
-                v-for="opt in roleOptions"
-                :key="opt.value"
-                :label="opt.label"
-                :value="opt.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="有效期">
-            <el-input-number v-model="shareForm.expireDays" :min="1" :max="365" />
-            <span style="margin-left: 8px">天</span>
-          </el-form-item>
-          <el-form-item label="允许下载">
-            <el-switch v-model="shareForm.allowDownload" />
-          </el-form-item>
-          <el-form-item label="允许打印">
-            <el-switch v-model="shareForm.allowPrint" />
-          </el-form-item>
-        </template>
-      </el-form>
-      <template #footer>
-        <el-button @click="shareDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveShare">保存</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="shareDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>分享报表</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="flex items-center space-x-2">
+            <Checkbox id="shareEnabled" v-model:checked="shareForm.enabled" />
+            <Label for="shareEnabled" class="cursor-pointer">启用分享</Label>
+          </div>
+          
+          <template v-if="shareForm.enabled">
+            <div class="space-y-2">
+              <Label>分享用户</Label>
+              <Select v-model="shareForm.users" multiple>
+                <SelectTrigger>
+                  <SelectValue placeholder="选择用户" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="opt in userOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div class="space-y-2">
+              <Label>分享角色</Label>
+              <Select v-model="shareForm.roles" multiple>
+                <SelectTrigger>
+                  <SelectValue placeholder="选择角色" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="opt in roleOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div class="space-y-2">
+              <Label for="expireDays">有效期</Label>
+              <div class="flex items-center gap-2">
+                <Input id="expireDays" type="number" v-model.number="shareForm.expireDays" min="1" max="365" class="w-24" />
+                <span class="text-sm text-gray-500">天</span>
+              </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+              <Checkbox id="allowDownload" v-model:checked="shareForm.allowDownload" />
+              <Label for="allowDownload" class="cursor-pointer">允许下载</Label>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+              <Checkbox id="allowPrint" v-model:checked="shareForm.allowPrint" />
+              <Label for="allowPrint" class="cursor-pointer">允许打印</Label>
+            </div>
+          </template>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+          <Button variant="outline" @click="shareDialogVisible = false">取消</Button>
+          <Button @click="handleSaveShare">保存</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <div class="export-progress" v-if="exportProgressVisible">
-      <el-progress
-        :percentage="reportsStore.exportProgress"
-        :status="reportsStore.exportProgress === 100 ? 'success' : undefined"
-      />
-      <div class="progress-text">正在生成报表，请稍候...</div>
+    <div v-if="exportProgressVisible" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-8 min-w-[300px]">
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+          <div class="bg-blue-600 h-2 rounded-full transition-all" :style="{ width: reportsStore.exportProgress + '%' }"></div>
+        </div>
+        <div class="text-center text-white text-sm">正在生成报表，请稍候...</div>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.report-view {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  flex: 1;
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.report-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.info-card,
-.tabs-card {
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.stat-card {
-  text-align: center;
-  padding: 20px;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #999;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 8px;
-}
-
-.stat-trend {
-  font-size: 14px;
-}
-
-.stat-trend.positive {
-  color: #67C23A;
-}
-
-.stat-trend.negative {
-  color: #F56C6C;
-}
-
-.charts-container {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.chart-wrapper {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 16px;
-}
-
-.chart-title {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 16px;
-  text-align: center;
-}
-
-.chart-container {
-  width: 100%;
-  height: 300px;
-}
-
-.tab-content {
-  padding: 20px 0;
-}
-
-.chart-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.export-progress {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.8);
-  padding: 40px;
-  border-radius: 8px;
-  z-index: 9999;
-  min-width: 300px;
-}
-
-.progress-text {
-  color: #fff;
-  text-align: center;
-  margin-top: 16px;
-}
-
-:deep(.el-descriptions__label) {
-  width: 120px;
-}
-</style>

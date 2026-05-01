@@ -137,7 +137,7 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
         appointment.setAppointmentTime(item.getAppointmentTime());
         appointment.setTotalPrice(service.getPrice());
         appointment.setNotes(request.getRemark());
-        appointment.setServiceType(service.getType());
+        appointment.setServiceType(service.getServiceType());
         appointment.setServiceRequirements(service.getRequirements());
         appointment.setStatus(STATUS_PENDING_PAYMENT);
 
@@ -753,7 +753,7 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
         for (OrderItem item : items) {
             if ("PRODUCT".equals(item.getItemType())) {
                 Product product = productMapper.selectById(item.getItemId());
-                if (product != null && product.getRefundable() != null && product.getRefundable()) {
+                if (product != null) {
                     refundableAmount = refundableAmount.add(item.getSubtotal());
                 }
             } else if ("APPOINTMENT".equals(item.getItemType())) {
@@ -849,15 +849,15 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
                 return false;
             }
 
-            int currentCapacity = timeSlot.getCurrentCapacity() != null ? timeSlot.getCurrentCapacity() : 0;
-            int maxCapacity = timeSlot.getMaxCapacity() != null ? timeSlot.getMaxCapacity() : 0;
+            int availableSlots = timeSlot.getAvailableSlots() != null ? timeSlot.getAvailableSlots() : 0;
+            int totalSlots = timeSlot.getTotalSlots() != null ? timeSlot.getTotalSlots() : 0;
 
-            if (currentCapacity >= maxCapacity) {
-                log.error("Time slot is full: {} (current: {}, max: {})", timeSlotId, currentCapacity, maxCapacity);
+            if (availableSlots <= 0) {
+                log.error("Time slot is full: {} (available: {}, total: {})", timeSlotId, availableSlots, totalSlots);
                 return false;
             }
 
-            timeSlot.setCurrentCapacity(currentCapacity + 1);
+            timeSlot.setAvailableSlots(availableSlots - 1);
             if (timeSlotMapper.updateById(timeSlot) <= 0) {
                 log.error("Failed to update time slot capacity: {}", timeSlotId);
                 return false;
@@ -882,9 +882,10 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
                 return false;
             }
 
-            int currentCapacity = timeSlot.getCurrentCapacity() != null ? timeSlot.getCurrentCapacity() : 0;
-            if (currentCapacity > 0) {
-                timeSlot.setCurrentCapacity(currentCapacity - 1);
+            int availableSlots = timeSlot.getAvailableSlots() != null ? timeSlot.getAvailableSlots() : 0;
+            int totalSlots = timeSlot.getTotalSlots() != null ? timeSlot.getTotalSlots() : 0;
+            if (availableSlots < totalSlots) {
+                timeSlot.setAvailableSlots(availableSlots + 1);
                 if (timeSlotMapper.updateById(timeSlot) <= 0) {
                     log.error("Failed to update time slot capacity: {}", timeSlotId);
                     return false;

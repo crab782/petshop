@@ -15,6 +15,11 @@ import java.time.LocalDateTime;
 public class ExceptionHandleResult {
     
     /**
+     * 是否已处理
+     */
+    private Boolean handled;
+    
+    /**
      * 是否处理成功
      */
     private Boolean success;
@@ -23,6 +28,16 @@ public class ExceptionHandleResult {
      * 处理消息
      */
     private String message;
+    
+    /**
+     * 处理结果
+     */
+    private String handleResult;
+    
+    /**
+     * 备注
+     */
+    private String remark;
     
     /**
      * 异常记录 ID
@@ -72,7 +87,7 @@ public class ExceptionHandleResult {
     /**
      * 处理人 ID
      */
-    private Long handlerId;
+    private Integer handlerId;
     
     /**
      * 处理人姓名
@@ -89,6 +104,30 @@ public class ExceptionHandleResult {
      */
     private Object extraInfo;
     
+    public void setHandled(Boolean handled) {
+        this.handled = handled;
+    }
+    
+    public void setHandleTime(LocalDateTime handleTime) {
+        this.handleTime = handleTime;
+    }
+    
+    public void setHandlerId(Integer handlerId) {
+        this.handlerId = handlerId;
+    }
+    
+    public void setHandleResult(String handleResult) {
+        this.handleResult = handleResult;
+    }
+    
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
+    public boolean isSuccess() {
+        return success != null && success;
+    }
+
     /**
      * 创建成功结果
      */

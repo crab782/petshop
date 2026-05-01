@@ -1,14 +1,23 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Printer, Download, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Printer, Download, Refresh, Plus, Eye, Edit, Trash2 } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord } from '@/api/merchant-medical'
 import { useAsync } from '@/composables'
 
 const router = useRouter()
 
-// 搜索表单
 const searchForm = reactive({
   keyword: '',
   status: '',
@@ -16,14 +25,12 @@ const searchForm = reactive({
   endDate: ''
 })
 
-// 分页参数
 const pagination = reactive({
   page: 1,
   pageSize: 10,
   total: 0
 })
 
-// 获取病历列表
 const {
   data: recordsData,
   loading: tableLoading,
@@ -42,47 +49,37 @@ const {
   return res.data || []
 })
 
-// 状态映射
-const statusMap: Record<string, { text: string; type: string }> = {
-  initial: { text: '初诊', type: 'info' },
-  treatment: { text: '治疗中', type: 'warning' },
-  completed: { text: '已完成', type: 'success' },
-  archived: { text: '已归档', type: 'info' }
+const statusMap: Record<string, { text: string; class: string }> = {
+  initial: { text: '初诊', class: 'bg-blue-100 text-blue-800' },
+  treatment: { text: '治疗中', class: 'bg-yellow-100 text-yellow-800' },
+  completed: { text: '已完成', class: 'bg-green-100 text-green-800' },
+  archived: { text: '已归档', class: 'bg-gray-100 text-gray-800' }
 }
 
-// 查看详情
 const handleView = (row: any) => {
   router.push(`/merchant/his/medical-record/detail/${row.id}`)
 }
 
-// 编辑病历
 const handleEdit = (row: any) => {
   router.push(`/merchant/his/medical-record/edit/${row.id}`)
 }
 
-// 新建病历
 const handleCreate = () => {
   router.push('/merchant/his/medical-record/edit')
 }
 
-// 删除病历
 const handleDelete = (row: any) => {
-  ElMessageBox.confirm('确定要删除该病历吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    await deleteMerchantMedicalRecord(row.id)
-    ElMessage.success('删除成功')
+  if (confirm('确定要删除该病历吗？')) {
+    deleteMerchantMedicalRecord(row.id)
+    toast.success('删除成功')
     fetchRecords()
-  }).catch(() => {})
+  }
 }
 
-// 打印病历
 const handlePrint = (row: any) => {
   const printWindow = window.open('', '_blank')
   if (!printWindow) {
-    ElMessage.error('无法打开打印窗口，请检查浏览器设置')
+    toast.error('无法打开打印窗口，请检查浏览器设置')
     return
   }
   
@@ -137,18 +134,15 @@ const handlePrint = (row: any) => {
   printWindow.document.close()
 }
 
-// 导出病历
 const handleExport = () => {
-  ElMessage.info('导出功能开发中...')
+  toast.info('导出功能开发中...')
 }
 
-// 搜索
 const handleSearch = () => {
   pagination.page = 1
   fetchRecords()
 }
 
-// 重置搜索
 const handleReset = () => {
   searchForm.keyword = ''
   searchForm.status = ''
@@ -158,17 +152,12 @@ const handleReset = () => {
   fetchRecords()
 }
 
-// 分页变化
 const handlePageChange = (page: number) => {
   pagination.page = page
   fetchRecords()
 }
 
-const handleSizeChange = (size: number) => {
-  pagination.pageSize = size
-  pagination.page = 1
-  fetchRecords()
-}
+const totalPages = computed(() => Math.ceil(pagination.total / pagination.pageSize))
 
 onMounted(() => {
   fetchRecords()
@@ -176,158 +165,168 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="medical-record-list">
-    <div class="page-header">
-      <h2 class="page-title">病历管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" @click="handleCreate">新建病历</el-button>
-        <el-button @click="handleExport">
-          <el-icon><Download /></el-icon>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">病历管理</h2>
+      <div class="flex gap-2">
+        <Button @click="handleCreate">
+          <Plus class="h-4 w-4 mr-2" />
+          新建病历
+        </Button>
+        <Button variant="outline" @click="handleExport">
+          <Download class="h-4 w-4 mr-2" />
           导出
-        </el-button>
+        </Button>
       </div>
     </div>
     
-    <!-- 搜索表单 -->
-    <el-card class="search-form">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="关键字">
-          <el-input 
-            v-model="searchForm.keyword" 
-            placeholder="宠物名称/主人姓名"
-            clearable
-            style="width: 200px"
-          />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option label="初诊" value="initial" />
-            <el-option label="治疗中" value="treatment" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已归档" value="archived" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="创建时间">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="至">
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card class="mb-6">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <Label>关键字</Label>
+            <Input
+              v-model="searchForm.keyword"
+              placeholder="宠物名称/主人姓名"
+              class="w-48"
+            />
+          </div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="initial">初诊</SelectItem>
+                <SelectItem value="treatment">治疗中</SelectItem>
+                <SelectItem value="completed">已完成</SelectItem>
+                <SelectItem value="archived">已归档</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>开始日期</Label>
+            <Input
+              v-model="searchForm.startDate"
+              type="date"
+              class="w-36"
+            />
+          </div>
+          
+          <div class="space-y-2">
+            <Label>结束日期</Label>
+            <Input
+              v-model="searchForm.endDate"
+              type="date"
+              class="w-36"
+            />
+          </div>
+          
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
     
-    <!-- 数据表格 -->
-    <el-card class="table-container">
-      <el-table 
-        v-loading="tableLoading" 
-        :data="recordsData" 
-        style="width: 100%"
-        border
-      >
-        <el-table-column prop="id" label="病历编号" width="100" />
-        <el-table-column prop="petName" label="宠物名称" width="120" />
-        <el-table-column prop="petType" label="宠物类型" width="100" />
-        <el-table-column prop="ownerName" label="主人姓名" width="120" />
-        <el-table-column prop="chiefComplaint" label="主诉" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="initialDiagnosis" label="初步诊断" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button size="small" @click="handleView(row)">查看</el-button>
-            <el-button size="small" type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button size="small" type="success" @click="handlePrint(row)">
-              <el-icon><Printer /></el-icon>
-              打印
-            </el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      
-      <!-- 分页 -->
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :total="pagination.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+    <Card>
+      <CardContent class="p-0">
+        <div v-if="tableLoading" class="flex items-center justify-center py-12">
+          <Refresh class="h-6 w-6 animate-spin text-gray-400" />
+          <span class="ml-2 text-gray-500">加载中...</span>
+        </div>
+        
+        <table v-else class="w-full">
+          <thead>
+            <tr class="border-b bg-gray-50">
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">病历编号</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">宠物名称</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">宠物类型</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">主人姓名</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">主诉</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">初步诊断</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">状态</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">创建时间</th>
+              <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in recordsData" :key="row.id" class="border-b hover:bg-gray-50">
+              <td class="px-4 py-3 text-sm">{{ row.id }}</td>
+              <td class="px-4 py-3 text-sm">{{ row.petName }}</td>
+              <td class="px-4 py-3 text-sm">{{ row.petType }}</td>
+              <td class="px-4 py-3 text-sm">{{ row.ownerName }}</td>
+              <td class="px-4 py-3 text-sm">{{ row.chiefComplaint }}</td>
+              <td class="px-4 py-3 text-sm">{{ row.initialDiagnosis }}</td>
+              <td class="px-4 py-3 text-sm">
+                <span :class="`px-2 py-1 rounded text-xs font-medium ${statusMap[row.status]?.class}`">
+                  {{ statusMap[row.status]?.text }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-500">{{ row.createTime }}</td>
+              <td class="px-4 py-3 text-sm">
+                <div class="flex gap-2">
+                  <Button size="sm" variant="outline" @click="handleView(row)">
+                    <Eye class="h-3 w-3 mr-1" />
+                    查看
+                  </Button>
+                  <Button size="sm" @click="handleEdit(row)">
+                    <Edit class="h-3 w-3 mr-1" />
+                    编辑
+                  </Button>
+                  <Button size="sm" variant="secondary" @click="handlePrint(row)">
+                    <Printer class="h-3 w-3 mr-1" />
+                    打印
+                  </Button>
+                  <Button size="sm" variant="destructive" @click="handleDelete(row)">
+                    <Trash2 class="h-3 w-3 mr-1" />
+                    删除
+                  </Button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!recordsData?.length">
+              <td colspan="9" class="px-4 py-12 text-center text-gray-500">
+                暂无数据
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div class="flex items-center justify-between px-4 py-4 border-t">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page <= 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-600">
+              {{ pagination.page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.medical-record-list {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.table-container {
-  border-radius: 8px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-:deep(.el-pagination) {
-  padding: 10px 0;
-}
-</style>

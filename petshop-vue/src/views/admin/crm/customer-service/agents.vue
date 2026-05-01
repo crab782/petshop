@@ -1,502 +1,461 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { CustomerServiceAgent, AgentQueryParams } from '@/api/admin/crm/customer-service'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Edit, Trash2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import {
   getAgents,
   createAgent,
   updateAgent,
-  deleteAgent,
-  updateAgentStatus
-} from '@/api/admin/crm/customer-service'
+  deleteAgent
+} from '@/api/admin/crm'
+import type { Agent, AgentListParams, AgentParams } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 const loading = ref(false)
-const agents = ref<CustomerServiceAgent[]>([])
-const total = ref(0)
-const dialogVisible = ref(false)
-const editMode = ref(false)
-const currentAgent = ref<CustomerServiceAgent | null>(null)
+const agentList = ref<Agent[]>([])
 
-const queryParams = reactive<AgentQueryParams>({
-  page: 1,
-  pageSize: 10,
+const searchForm = reactive({
   keyword: '',
-  status: '',
-  role: ''
+  status: ''
 })
 
-const agentForm = reactive({
-  username: '',
-  password: '',
-  realName: '',
+const pagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 0
+})
+
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const currentAgent = ref<Agent | null>(null)
+const agentForm = reactive<AgentParams>({
+  name: '',
   email: '',
   phone: '',
-  role: 'agent',
-  departmentId: undefined as number | undefined,
-  skills: [] as string[],
-  maxConcurrentTickets: 10
+  avatar: '',
+  status: 'online',
+  maxTickets: 10,
+  skills: []
 })
 
-const statusMap: Record<string, { text: string; type: string }> = {
-  active: { text: '在职', type: 'success' },
-  inactive: { text: '停用', type: 'info' },
-  leave: { text: '离职', type: 'danger' }
-}
+const skillInput = ref('')
 
-const roleMap: Record<string, { text: string; type: string }> = {
-  agent: { text: '客服', type: '' },
-  supervisor: { text: '主管', type: 'warning' },
-  manager: { text: '经理', type: 'danger' }
-}
-
-const skillOptions = [
-  '售前咨询',
-  '售后支持',
-  '投诉处理',
-  '技术支持',
-  '退款处理',
-  '英语服务',
-  'VIP 服务'
+const statusOptions = [
+  { label: '在线', value: 'online' },
+  { label: '忙碌', value: 'busy' },
+  { label: '离线', value: 'offline' }
 ]
 
-const fetchAgents = async () => {
+const handleSearch = async () => {
+  pagination.value.current = 1
+  await loadAgents()
+}
+
+const handleReset = () => {
+  searchForm.keyword = ''
+  searchForm.status = ''
+  handleSearch()
+}
+
+const handlePageChange = (page: number) => {
+  pagination.value.current = page
+  loadAgents()
+}
+
+const handlePageSizeChange = (size: number) => {
+  pagination.value.pageSize = size
+  pagination.value.current = 1
+  loadAgents()
+}
+
+const loadAgents = async () => {
   loading.value = true
   try {
-    const response = await getAgents(queryParams)
-    agents.value = response.data.data
-    total.value = response.data.total
+    const params: AgentListParams = {
+      page: pagination.value.current,
+      pageSize: pagination.value.pageSize,
+      keyword: searchForm.keyword || undefined,
+      status: searchForm.status || undefined
+    }
+    
+    const response = await getAgents(params)
+    agentList.value = response.data
+    pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('获取客服列表失败')
-    console.error('Error fetching agents:', error)
+    toast.error('加载客服列表失败')
+    console.error('Error loading agents:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleSearch = () => {
-  queryParams.page = 1
-  fetchAgents()
-}
-
-const handleReset = () => {
-  queryParams.keyword = ''
-  queryParams.status = ''
-  queryParams.role = ''
-  queryParams.page = 1
-  fetchAgents()
-}
-
-const handlePageChange = (page: number) => {
-  queryParams.page = page
-  fetchAgents()
-}
-
-const handlePageSizeChange = (pageSize: number) => {
-  queryParams.pageSize = pageSize
-  queryParams.page = 1
-  fetchAgents()
-}
-
-const handleAdd = () => {
-  editMode.value = false
-  resetForm()
+const handleOpenCreate = () => {
+  isEdit.value = false
+  currentAgent.value = null
+  agentForm.name = ''
+  agentForm.email = ''
+  agentForm.phone = ''
+  agentForm.avatar = ''
+  agentForm.status = 'online'
+  agentForm.maxTickets = 10
+  agentForm.skills = []
+  skillInput.value = ''
   dialogVisible.value = true
 }
 
-const handleEdit = (agent: CustomerServiceAgent) => {
-  editMode.value = true
+const handleOpenEdit = (agent: Agent) => {
+  isEdit.value = true
   currentAgent.value = agent
-  agentForm.username = agent.username
-  agentForm.realName = agent.realName
-  agentForm.email = agent.email || ''
+  agentForm.name = agent.name
+  agentForm.email = agent.email
   agentForm.phone = agent.phone || ''
-  agentForm.role = agent.role
-  agentForm.departmentId = agent.departmentId
+  agentForm.avatar = agent.avatar || ''
+  agentForm.status = agent.status
+  agentForm.maxTickets = agent.maxTickets
   agentForm.skills = agent.skills || []
-  agentForm.maxConcurrentTickets = agent.maxConcurrentTickets || 10
+  skillInput.value = ''
   dialogVisible.value = true
 }
 
-const handleStatusChange = async (agent: CustomerServiceAgent, status: string) => {
-  try {
-    await ElMessageBox.confirm(`确定要将 ${agent.realName} 的状态改为${statusMap[status].text}吗？`, '提示', {
-      type: 'warning'
-    })
-
-    await updateAgentStatus(agent.id, status)
-    ElMessage.success('状态更新成功')
-    fetchAgents()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('状态更新失败')
-      console.error('Error updating agent status:', error)
-    }
+const handleAddSkill = () => {
+  if (skillInput.value.trim() && !agentForm.skills.includes(skillInput.value.trim())) {
+    agentForm.skills.push(skillInput.value.trim())
+    skillInput.value = ''
   }
 }
 
-const handleDelete = async (agent: CustomerServiceAgent) => {
-  try {
-    await ElMessageBox.confirm(`确定要删除客服 ${agent.realName} 吗？此操作不可恢复。`, '警告', {
-      type: 'warning',
-      confirmButtonText: '确定',
-      cancelButtonText: '取消'
-    })
-
-    await deleteAgent(agent.id)
-    ElMessage.success('删除成功')
-    fetchAgents()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting agent:', error)
-    }
-  }
+const handleRemoveSkill = (index: number) => {
+  agentForm.skills.splice(index, 1)
 }
 
 const handleSubmit = async () => {
-  if (!agentForm.username || !agentForm.realName) {
-    ElMessage.warning('请填写必填项')
+  if (!agentForm.name.trim()) {
+    toast.warning('请输入客服名称')
     return
   }
-
-  if (!editMode.value && !agentForm.password) {
-    ElMessage.warning('请输入密码')
+  if (!agentForm.email.trim()) {
+    toast.warning('请输入邮箱')
     return
   }
-
+  
   try {
-    if (editMode.value && currentAgent.value) {
+    if (isEdit.value && currentAgent.value) {
       await updateAgent(currentAgent.value.id, agentForm)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createAgent(agentForm)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     dialogVisible.value = false
-    fetchAgents()
+    await loadAgents()
   } catch (error) {
-    ElMessage.error(editMode.value ? '更新失败' : '创建失败')
+    toast.error(isEdit.value ? '更新失败' : '创建失败')
     console.error('Error saving agent:', error)
   }
 }
 
-const resetForm = () => {
-  agentForm.username = ''
-  agentForm.password = ''
-  agentForm.realName = ''
-  agentForm.email = ''
-  agentForm.phone = ''
-  agentForm.role = 'agent'
-  agentForm.departmentId = undefined
-  agentForm.skills = []
-  agentForm.maxConcurrentTickets = 10
-  currentAgent.value = null
+const handleDelete = async (agent: Agent) => {
+  if (!confirm(`确定要删除客服「${agent.name}」吗？`)) return
+  
+  try {
+    await deleteAgent(agent.id)
+    toast.success('删除成功')
+    await loadAgents()
+  } catch (error) {
+    toast.error('删除失败')
+    console.error('Error deleting agent:', error)
+  }
 }
 
-const handleDialogClose = () => {
-  resetForm()
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    online: { variant: 'default', label: '在线' },
+    busy: { variant: 'secondary', label: '忙碌' },
+    offline: { variant: 'outline', label: '离线' }
+  }
+  return map[status] || { variant: 'secondary', label: status }
 }
+
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
-  fetchAgents()
+  loadAgents()
 })
 </script>
 
 <template>
-  <div class="customer-service-agents">
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-section">
-        <el-input
-          v-model="queryParams.keyword"
-          placeholder="搜索客服姓名、用户名"
-          clearable
-          style="width: 300px"
-          @keyup.enter="handleSearch"
-        >
-          <template #prefix>
-            <i class="fas fa-search"></i>
-          </template>
-        </el-input>
+  <div class="agent-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">客服管理</span>
+    </nav>
 
-        <el-select v-model="queryParams.status" placeholder="客服状态" clearable style="width: 150px">
-          <el-option label="在职" value="active" />
-          <el-option label="停用" value="inactive" />
-          <el-option label="离职" value="leave" />
-        </el-select>
-
-        <el-select v-model="queryParams.role" placeholder="角色" clearable style="width: 150px">
-          <el-option label="客服" value="agent" />
-          <el-option label="主管" value="supervisor" />
-          <el-option label="经理" value="manager" />
-        </el-select>
-
-        <div class="filter-actions">
-          <el-button type="primary" @click="handleSearch">
-            <i class="fas fa-search"></i>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <i class="fas fa-redo"></i>
-            重置
-          </el-button>
-          <el-button type="success" @click="handleAdd">
-            <i class="fas fa-plus"></i>
-            添加客服
-          </el-button>
-        </div>
-      </div>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <div class="table-section" v-loading="loading">
-        <el-table :data="agents" style="width: 100%" stripe>
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column prop="realName" label="姓名" width="120" />
-          <el-table-column prop="username" label="用户名" width="150" />
-          <el-table-column prop="email" label="邮箱" width="180" />
-          <el-table-column prop="phone" label="电话" width="130" />
-          <el-table-column label="角色" width="100">
-            <template #default="{ row }">
-              <el-tag :type="roleMap[row.role]?.type">
-                {{ roleMap[row.role]?.text }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="statusMap[row.status]?.type">
-                {{ statusMap[row.status]?.text }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="departmentName" label="部门" width="120" />
-          <el-table-column label="技能" min-width="200">
-            <template #default="{ row }">
-              <div class="skills-container">
-                <el-tag
-                  v-for="skill in (row.skills || []).slice(0, 3)"
-                  :key="skill"
-                  size="small"
-                  style="margin-right: 4px"
-                >
-                  {{ skill }}
-                </el-tag>
-                <el-tag
-                  v-if="(row.skills || []).length > 3"
-                  size="small"
-                  type="info"
-                >
-                  +{{ (row.skills || []).length - 3 }}
-                </el-tag>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="currentTickets" label="当前工单" width="100">
-            <template #default="{ row }">
-              {{ row.currentTickets || 0 }}/{{ row.maxConcurrentTickets || 10 }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="lastLoginAt" label="最后登录" width="160">
-            <template #default="{ row }">
-              {{ row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleString('zh-CN') : '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="280" fixed="right">
-            <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleEdit(row)">
-                编辑
-              </el-button>
-              <el-dropdown trigger="click">
-                <el-button type="primary" link size="small">
-                  更多<i class="fas fa-caret-down"></i>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item
-                      v-if="row.status === 'active'"
-                      @click="handleStatusChange(row, 'inactive')"
-                    >
-                      停用
-                    </el-dropdown-item>
-                    <el-dropdown-item
-                      v-if="row.status !== 'active'"
-                      @click="handleStatusChange(row, 'active')"
-                    >
-                      启用
-                    </el-dropdown-item>
-                    <el-dropdown-item divided @click="handleDelete(row)">
-                      删除
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <div class="pagination-section">
-          <el-pagination
-            v-model:current-page="queryParams.page"
-            v-model:page-size="queryParams.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handlePageSizeChange"
-            @current-change="handlePageChange"
-          />
-        </div>
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="editMode ? '编辑客服' : '添加客服'"
-      width="600px"
-      @close="handleDialogClose"
-    >
-      <el-form :model="agentForm" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="用户名" required>
-              <el-input
-                v-model="agentForm.username"
-                placeholder="请输入用户名"
-                :disabled="editMode"
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="客服名称/邮箱"
+                class="pl-9"
+                @keyup.enter="handleSearch"
               />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="密码" :required="!editMode">
-              <el-input
-                v-model="agentForm.password"
-                type="password"
-                placeholder="请输入密码"
-                :disabled="editMode"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex items-end gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" /> 重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="姓名" required>
-              <el-input v-model="agentForm.realName" placeholder="请输入姓名" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="角色" required>
-              <el-select v-model="agentForm.role" placeholder="请选择角色" style="width: 100%">
-                <el-option label="客服" value="agent" />
-                <el-option label="主管" value="supervisor" />
-                <el-option label="经理" value="manager" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">客服列表</CardTitle>
+          <Button @click="handleOpenCreate">
+            <Plus class="h-4 w-4 mr-2" /> 新增客服
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium">ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">头像</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">邮箱</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">电话</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">当前工单</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">最大工单</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">技能</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="agentList.length === 0">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="agent in agentList" :key="agent.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3 text-sm">{{ agent.id }}</td>
+                <td class="px-4 py-3">
+                  <Avatar class="h-10 w-10">
+                    <AvatarImage :src="agent.avatar" />
+                    <AvatarFallback>{{ agent.name?.charAt(0)?.toUpperCase() }}</AvatarFallback>
+                  </Avatar>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ agent.name }}</td>
+                <td class="px-4 py-3 text-sm">{{ agent.email }}</td>
+                <td class="px-4 py-3 text-sm">{{ agent.phone || '-' }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadge(agent.status).variant">
+                    {{ getStatusBadge(agent.status).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ agent.currentTickets || 0 }}</td>
+                <td class="px-4 py-3 text-sm">{{ agent.maxTickets }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap gap-1">
+                    <Badge v-for="skill in agent.skills" :key="skill" variant="outline" class="text-xs">
+                      {{ skill }}
+                    </Badge>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline" @click="handleOpenEdit(agent)">
+                      <Edit class="h-4 w-4 mr-1" /> 编辑
+                    </Button>
+                    <Button size="sm" variant="destructive" @click="handleDelete(agent)">
+                      <Trash2 class="h-4 w-4 mr-1" /> 删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="邮箱">
-              <el-input v-model="agentForm.email" placeholder="请输入邮箱" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="电话">
-              <el-input v-model="agentForm.phone" placeholder="请输入电话" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
+              >
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-form-item label="最大并发工单">
-          <el-input-number
-            v-model="agentForm.maxConcurrentTickets"
-            :min="1"
-            :max="50"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="技能标签">
-          <el-select
-            v-model="agentForm.skills"
-            multiple
-            placeholder="请选择技能标签"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="skill in skillOptions"
-              :key="skill"
-              :label="skill"
-              :value="skill"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑客服' : '新增客服' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>客服名称</Label>
+            <Input v-model="agentForm.name" placeholder="请输入客服名称" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>邮箱</Label>
+              <Input v-model="agentForm.email" type="email" placeholder="请输入邮箱" />
+            </div>
+            <div class="space-y-2">
+              <Label>电话</Label>
+              <Input v-model="agentForm.phone" placeholder="请输入电话" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>状态</Label>
+              <Select v-model="agentForm.status">
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <Label>最大工单数</Label>
+              <Input v-model.number="agentForm.maxTickets" type="number" placeholder="最大工单数" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>技能标签</Label>
+            <div class="flex gap-2">
+              <Input v-model="skillInput" placeholder="输入技能后回车添加" @keyup.enter="handleAddSkill" />
+              <Button variant="outline" @click="handleAddSkill">添加</Button>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <Badge
+                v-for="(skill, index) in agentForm.skills"
+                :key="index"
+                variant="secondary"
+                class="cursor-pointer"
+                @click="handleRemoveSkill(index)"
+              >
+                {{ skill }} ×
+              </Badge>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.customer-service-agents {
-  padding: 20px;
-}
-
-.filter-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.filter-section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.filter-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.table-card {
-  border-radius: 8px;
-}
-
-.table-section {
-  min-height: 400px;
-}
-
-.pagination-section {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.skills-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-:deep(.el-table th) {
-  background-color: #f5f7fa;
-  color: #606266;
-  font-weight: 600;
-}
-
-:deep(.el-tag) {
-  border-radius: 4px;
-}
-
-:deep(.el-dialog__body) {
-  max-height: 600px;
-  overflow-y: auto;
-}
-</style>

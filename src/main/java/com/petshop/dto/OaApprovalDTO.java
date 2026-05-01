@@ -1,7 +1,9 @@
 package com.petshop.dto;
 
 import lombok.Data;
+
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * OA 审批 DTO
@@ -20,4 +22,6 @@ public class OaApprovalDTO {
     private String remark;
     private LocalDateTime applyTime;
     private LocalDateTime approveTime;
+    private List<OaApprovalNodeDTO> nodes;
+    private List<OaApprovalRecordDTO> records;
 }

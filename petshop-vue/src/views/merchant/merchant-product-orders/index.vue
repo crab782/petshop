@@ -1,28 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElMessage,
-  ElMessageBox,
-  ElCard,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElPagination,
-  ElDivider,
-  ElDatePicker,
-  ElEmpty,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElAlert
-} from 'element-plus'
-import { Eye, Check, X, Search, Truck, Circle, CircleDot, Calendar, Maximize } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Eye, Check, X, Search, Truck, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Refresh, AlertCircle, Van } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
@@ -35,6 +14,30 @@ import {
 import { useAsync } from '@/composables/useAsync'
 import { useSearch } from '@/composables/useSearch'
 import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 const {
   keyword,
@@ -65,7 +68,7 @@ const {
     const data = await getMerchantProductOrders()
     return data
   } catch (err) {
-    ElMessage.error('获取商品订单列表失败')
+    toast.error('获取商品订单列表失败')
     return []
   }
 }, [])
@@ -75,14 +78,17 @@ const currentOrder = ref<ProductOrder | null>(null)
 const logisticsCompany = ref('')
 const trackingNumber = ref('')
 const logisticsDialogVisible = ref(false)
-const dateRange = ref<[Date, Date] | null>(null)
+const dateRange = ref<{ start: string; end: string }>({ start: '', end: '' })
+const confirmDialogVisible = ref(false)
+const confirmDialogConfig = ref<{
+  title: string
+  message: string
+  type: 'info' | 'warning' | 'success' | 'error'
+  onConfirm: () => Promise<void>
+} | null>(null)
 
 const isLivePetOrder = computed(() => {
   return currentOrder.value?.orderType === 'live_pet'
-})
-
-const isRegularOrder = computed(() => {
-  return currentOrder.value?.orderType === 'regular' || !currentOrder.value?.orderType
 })
 
 const deliveryMethodText = computed(() => {
@@ -92,14 +98,6 @@ const deliveryMethodText = computed(() => {
     'express': '快递配送'
   }
   return map[currentOrder.value?.deliveryMethod || ''] || currentOrder.value?.deliveryMethod || '-'
-})
-
-const petGenderIcon = computed(() => {
-  return currentOrder.value?.petGender === 'female' ? Female : Male
-})
-
-const petGenderColor = computed(() => {
-  return currentOrder.value?.petGender === 'female' ? '#f56c6c' : '#409eff'
 })
 
 const petGenderText = computed(() => {
@@ -158,10 +156,10 @@ const filteredOrders = computed(() => {
     )
   }
 
-  if (dateRange.value && dateRange.value.length === 2) {
-    const startDate = new Date(dateRange.value[0])
+  if (dateRange.value.start && dateRange.value.end) {
+    const startDate = new Date(dateRange.value.start)
     startDate.setHours(0, 0, 0, 0)
-    const endDate = new Date(dateRange.value[1])
+    const endDate = new Date(dateRange.value.end)
     endDate.setHours(23, 59, 59, 999)
 
     result = result.filter(order => {
@@ -179,6 +177,8 @@ const paginatedOrders = computed(() => {
   return filteredOrders.value.slice(start, end)
 })
 
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
 watch(filteredOrders, (newVal) => {
   setTotal(newVal.length)
 }, { immediate: true })
@@ -189,19 +189,19 @@ watch([debouncedKeyword, filters, dateRange], () => {
 
 watch(error, (newError) => {
   if (newError) {
-    ElMessage.error(`获取商品订单列表失败: ${newError.message}`)
+    toast.error(`获取商品订单列表失败: ${newError.message}`)
   }
 })
 
 const getStatusType = (status: string) => {
-  const map: Record<string, '' | 'success' | 'warning' | 'info' | 'danger'> = {
+  const map: Record<string, string> = {
     pending: 'warning',
-    paid: 'primary',
-    shipped: 'info',
+    paid: 'default',
+    shipped: 'secondary',
     completed: 'success',
-    cancelled: 'danger'
+    cancelled: 'destructive'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -213,6 +213,17 @@ const getStatusText = (status: string) => {
     cancelled: '已取消'
   }
   return map[status] || status
+}
+
+const getStatusClass = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100',
+    paid: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+    shipped: 'bg-cyan-100 text-cyan-800 hover:bg-cyan-100',
+    completed: 'bg-green-100 text-green-800 hover:bg-green-100',
+    cancelled: 'bg-red-100 text-red-800 hover:bg-red-100'
+  }
+  return map[status] || 'bg-gray-100 text-gray-800'
 }
 
 const getDeliveryMethodText = (method: string) => {
@@ -236,91 +247,86 @@ const handleShip = (row: ProductOrder) => {
   logisticsDialogVisible.value = true
 }
 
+const showConfirmDialog = (config: typeof confirmDialogConfig.value) => {
+  confirmDialogConfig.value = config
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmConfirm = async () => {
+  if (confirmDialogConfig.value) {
+    await confirmDialogConfig.value.onConfirm()
+    confirmDialogVisible.value = false
+    confirmDialogConfig.value = null
+  }
+}
+
 const handleConfirmShip = async () => {
   if (!currentOrder.value) return
 
   if (!logisticsCompany.value) {
-    ElMessage.warning('请选择物流公司')
+    toast.warning('请选择物流公司')
     return
   }
   if (!trackingNumber.value) {
-    ElMessage.warning('请输入物流单号')
+    toast.warning('请输入物流单号')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(
-      `确认发货？物流公司：${logisticsCompany.value}，物流单号：${trackingNumber.value}`,
-      '发货确认',
-      {
-        confirmButtonText: '确认发货',
-        cancelButtonText: '取消',
-        type: 'warning'
+  showConfirmDialog({
+    title: '发货确认',
+    message: `确认发货？物流公司：${logisticsCompany.value}，物流单号：${trackingNumber.value}`,
+    type: 'info',
+    onConfirm: async () => {
+      try {
+        await updateProductOrderLogistics(
+          currentOrder.value!.id,
+          logisticsCompany.value,
+          trackingNumber.value
+        )
+        await updateProductOrderStatus(currentOrder.value!.id, 'shipped')
+        toast.success('发货成功')
+        logisticsDialogVisible.value = false
+        dialogVisible.value = false
+        fetchOrders()
+      } catch (error) {
+        toast.error('发货失败，请重试')
       }
-    )
-
-    await updateProductOrderLogistics(
-      currentOrder.value.id,
-      logisticsCompany.value,
-      trackingNumber.value
-    )
-    await updateProductOrderStatus(currentOrder.value.id, 'shipped')
-
-    ElMessage.success('发货成功')
-    logisticsDialogVisible.value = false
-    dialogVisible.value = false
-    fetchOrders()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('发货失败，请重试')
     }
-  }
+  })
 }
 
 const handleComplete = async (row: ProductOrder) => {
-  try {
-    await ElMessageBox.confirm(
-      '确认将该订单标记为已完成？',
-      '完成确认',
-      {
-        confirmButtonText: '确认完成',
-        cancelButtonText: '取消',
-        type: 'warning'
+  showConfirmDialog({
+    title: '完成确认',
+    message: '确认将该订单标记为已完成？',
+    type: 'success',
+    onConfirm: async () => {
+      try {
+        await updateProductOrderStatus(row.id, 'completed')
+        toast.success('订单已完成')
+        fetchOrders()
+      } catch (error) {
+        toast.error('操作失败，请重试')
       }
-    )
-
-    await updateProductOrderStatus(row.id, 'completed')
-    ElMessage.success('订单已完成')
-    fetchOrders()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败，请重试')
     }
-  }
+  })
 }
 
 const handleCancel = async (row: ProductOrder) => {
-  try {
-    const { value: reason } = await ElMessageBox.prompt(
-      '请输入取消原因',
-      '取消订单',
-      {
-        confirmButtonText: '确认取消',
-        cancelButtonText: '返回',
-        inputPattern: /\S+/,
-        inputErrorMessage: '请输入取消原因',
-        type: 'warning'
+  showConfirmDialog({
+    title: '取消订单',
+    message: '确定要取消该订单吗？',
+    type: 'warning',
+    onConfirm: async () => {
+      try {
+        await updateProductOrderStatus(row.id, 'cancelled')
+        toast.success('订单已取消')
+        fetchOrders()
+      } catch (error) {
+        toast.error('操作失败，请重试')
       }
-    )
-
-    await updateProductOrderStatus(row.id, 'cancelled')
-    ElMessage.success('订单已取消')
-    fetchOrders()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败，请重试')
     }
-  }
+  })
 }
 
 const closeDialog = () => {
@@ -332,7 +338,7 @@ const handleSizeChange = (val: number) => {
   setPageSize(val)
 }
 
-const handleCurrentChange = (val: number) => {
+const handlePageChange = (val: number) => {
   setPage(val)
 }
 
@@ -356,14 +362,10 @@ const handleOrderTypeChange = (val: string) => {
   }
 }
 
-const handleDateChange = () => {
-  setPage(1)
-}
-
 const handleReset = () => {
   setKeyword('')
   clearFilters()
-  dateRange.value = null
+  dateRange.value = { start: '', end: '' }
   setPage(1)
 }
 
@@ -390,356 +392,437 @@ onMounted(() => {
 
 <template>
   <div class="merchant-product-orders">
-    <el-card shadow="hover" class="orders-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">商品订单管理</span>
-          <el-button type="primary" size="small" @click="handleReset">
-            重置筛选
-          </el-button>
+    <Card class="orders-card">
+      <CardHeader class="pb-4">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <CardTitle class="text-lg font-semibold">商品订单管理</CardTitle>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                v-model="keyword"
+                placeholder="搜索订单编号/用户名称/商品名称"
+                class="w-[260px] pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+            <Select :model-value="filters.status || 'all'" @update:model-value="handleStatusChange">
+              <SelectTrigger class="w-[140px]">
+                <SelectValue placeholder="订单状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <Select :model-value="filters.orderType || 'all'" @update:model-value="handleOrderTypeChange">
+              <SelectTrigger class="w-[140px]">
+                <SelectValue placeholder="订单类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in orderTypeOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Input
+                v-model="dateRange.start"
+                type="date"
+                class="w-[140px]"
+                placeholder="开始日期"
+              />
+              <span class="text-gray-500">至</span>
+              <Input
+                v-model="dateRange.end"
+                type="date"
+                class="w-[140px]"
+                placeholder="结束日期"
+                @change="handleSearch"
+              />
+            </div>
+            <Button variant="outline" size="icon" @click="handleReset">
+              <Refresh class="h-4 w-4" />
+            </Button>
+          </div>
         </div>
-      </template>
+      </CardHeader>
 
-      <div class="filter-bar">
-        <el-input
-          v-model="keyword"
-          placeholder="搜索订单编号/用户名称/商品名称"
-          style="width: 260px"
-          clearable
-          @clear="handleSearch"
-          @keyup.enter="handleSearch"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-        <el-select
-          :model-value="filters.status || 'all'"
-          style="width: 140px"
-          placeholder="订单状态"
-          @change="handleStatusChange"
-        >
-          <el-option
-            v-for="item in statusOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+        <div v-else-if="error" class="text-center py-8">
+          <AlertCircle class="w-10 h-10 mx-auto mb-2 text-gray-400" />
+          <p class="text-gray-500 mb-2">加载失败，请重试</p>
+          <Button size="sm" @click="fetchOrders">重试</Button>
+        </div>
 
-        <el-select
-          :model-value="filters.orderType || 'all'"
-          style="width: 140px"
-          placeholder="订单类型"
-          @change="handleOrderTypeChange"
-        >
-          <el-option
-            v-for="item in orderTypeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+        <div v-else-if="paginatedOrders.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无订单数据</p>
+        </div>
 
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          format="YYYY-MM-DD"
-          value-format="YYYY-MM-DD"
-          style="width: 280px"
-          @change="handleDateChange"
-        />
-      </div>
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">订单编号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">订单类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">用户名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">品种信息</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">数量</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">配送方式</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">总价</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">下单时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in paginatedOrders" :key="order.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ order.id }}</td>
+                <td class="py-3 px-4">
+                  <ProductTypeTag :type="order.orderType || 'regular'" />
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ order.userName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ order.productName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">
+                  <span v-if="order.orderType === 'live_pet'">{{ (order as any).breedName || '-' }}</span>
+                  <span v-else>-</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700 text-center">{{ order.quantity }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ getDeliveryMethodText((order as any).deliveryMethod) }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatPrice(order.totalPrice) }}</td>
+                <td class="py-3 px-4">
+                  <Badge :variant="getStatusType(order.status) as any" :class="getStatusClass(order.status)">
+                    {{ getStatusText(order.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(order.createTime) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button
+                      v-if="order.status === 'paid'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="handleShip(order)"
+                    >
+                      <Truck class="h-4 w-4 mr-1" />
+                      发货
+                    </Button>
+                    <Button
+                      v-if="order.status === 'shipped'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-green-600"
+                      @click="handleComplete(order)"
+                    >
+                      <Check class="h-4 w-4 mr-1" />
+                      完成
+                    </Button>
+                    <Button
+                      v-if="order.status === 'pending' || order.status === 'paid'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-red-600"
+                      @click="handleCancel(order)"
+                    >
+                      <X class="h-4 w-4 mr-1" />
+                      取消
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-gray-600"
+                      @click="handleViewDetail(order)"
+                    >
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table
-        :data="paginatedOrders"
-        v-loading="loading"
-        style="width: 100%"
-        stripe
-        :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
-      >
-        <el-table-column prop="id" label="订单编号" width="100" align="center" />
-        <el-table-column label="订单类型" width="110" align="center">
-          <template #default="{ row }">
-            <ProductTypeTag :type="row.orderType || 'regular'" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="userName" label="用户名称" width="120" />
-        <el-table-column prop="productName" label="商品名称" min-width="150" show-overflow-tooltip />
-        <el-table-column label="品种信息" min-width="120" align="center" show-overflow-tooltip>
-          <template #default="{ row }">
-            <span v-if="row.orderType === 'live_pet'">{{ (row as any).breedName || '-' }}</span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="quantity" label="数量" width="80" align="center" />
-        <el-table-column label="配送方式" width="100" align="center">
-          <template #default="{ row }">
-            {{ getDeliveryMethodText((row as any).deliveryMethod) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="总价" width="100" align="right">
-          <template #default="{ row }">
-            <span class="price">{{ formatPrice(row.totalPrice) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="下单时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.createTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="240" fixed="right" align="center">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'paid'"
-              type="primary"
-              size="small"
-              link
-              @click="handleShip(row)"
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(1)"
             >
-              <el-icon><Van /></el-icon>
-              发货
-            </el-button>
-            <el-button
-              v-if="row.status === 'shipped'"
-              type="success"
-              size="small"
-              link
-              @click="handleComplete(row)"
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(page - 1)"
             >
-              <el-icon><Check /></el-icon>
-              完成
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending' || row.status === 'paid'"
-              type="danger"
-              size="small"
-              link
-              @click="handleCancel(row)"
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(page + 1)"
             >
-              <el-icon><Close /></el-icon>
-              取消
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              link
-              @click="handleViewDetail(row)"
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(totalPages)"
             >
-              <el-icon><View /></el-icon>
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <template #empty>
-          <el-empty description="暂无订单数据" />
-        </template>
-      </el-table>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[750px]" @close="closeDialog">
+        <DialogHeader>
+          <DialogTitle>订单详情</DialogTitle>
+        </DialogHeader>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="订单详情"
-      width="750px"
-      :close-on-click-modal="false"
-      @close="closeDialog"
-    >
-      <el-form v-if="currentOrder" label-width="100px" class="detail-form">
-        <el-divider content-position="left">基本信息</el-divider>
-        <el-form-item label="订单编号">
-          <span>{{ currentOrder.id }}</span>
-        </el-form-item>
-        <el-form-item label="订单类型">
-          <ProductTypeTag :type="currentOrder.orderType || 'regular'" />
-        </el-form-item>
-        <el-form-item label="用户名称">
-          <span>{{ currentOrder.userName }}</span>
-        </el-form-item>
-        <el-form-item label="商品名称">
-          <span>{{ currentOrder.productName }}</span>
-        </el-form-item>
-        <el-form-item label="商品数量">
-          <span>{{ currentOrder.quantity }}</span>
-        </el-form-item>
-        <el-form-item label="订单总价">
-          <span class="price">{{ formatPrice(currentOrder.totalPrice) }}</span>
-        </el-form-item>
-        <el-form-item label="配送方式">
-          <span>{{ deliveryMethodText }}</span>
-        </el-form-item>
-        <el-form-item label="订单状态">
-          <el-tag :type="getStatusType(currentOrder.status)" size="small">
-            {{ getStatusText(currentOrder.status) }}
-          </el-tag>
-        </el-form-item>
-        <el-form-item label="下单时间">
-          <span>{{ formatDate(currentOrder.createTime) }}</span>
-        </el-form-item>
-
-        <template v-if="isLivePetOrder">
-          <el-divider content-position="left">活体宠物信息</el-divider>
-          <el-form-item label="品种名称">
-            <span>{{ (currentOrder as any).breedName || '-' }}</span>
-          </el-form-item>
-          <el-form-item label="宠物性别">
-            <el-icon :color="petGenderColor"><petGenderIcon /></el-icon>
-            <span style="margin-left: 8px;">{{ petGenderText }}</span>
-          </el-form-item>
-          <el-form-item label="出生日期">
-            <span>{{ (currentOrder as any).petBirthDate ? formatDate((currentOrder as any).petBirthDate) : '-' }}</span>
-          </el-form-item>
-          <el-form-item label="体重">
-            <span>{{ (currentOrder as any).petWeight ? (currentOrder as any).petWeight + 'kg' : '-' }}</span>
-          </el-form-item>
-
-          <el-divider content-position="left" v-if="(currentOrder as any).actualPhotos && (currentOrder as any).actualPhotos.length > 0">宠物照片</el-divider>
-          <div v-if="(currentOrder as any).actualPhotos && (currentOrder as any).actualPhotos.length > 0" class="image-section">
-            <ImageGallery :images="(currentOrder as any).actualPhotos" />
+        <div v-if="currentOrder" class="space-y-4">
+          <div class="border-b border-gray-200 pb-4">
+            <h3 class="text-sm font-semibold text-primary mb-3">基本信息</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">订单编号</Label>
+                <span class="text-sm">{{ currentOrder.id }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">订单类型</Label>
+                <ProductTypeTag :type="currentOrder.orderType || 'regular'" />
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">用户名称</Label>
+                <span class="text-sm">{{ currentOrder.userName }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">商品名称</Label>
+                <span class="text-sm">{{ currentOrder.productName }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">商品数量</Label>
+                <span class="text-sm">{{ currentOrder.quantity }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">订单总价</Label>
+                <span class="text-sm font-medium text-red-600">{{ formatPrice(currentOrder.totalPrice) }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">配送方式</Label>
+                <span class="text-sm">{{ deliveryMethodText }}</span>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">订单状态</Label>
+                <Badge :variant="getStatusType(currentOrder.status) as any" :class="getStatusClass(currentOrder.status)">
+                  {{ getStatusText(currentOrder.status) }}
+                </Badge>
+              </div>
+              <div class="grid grid-cols-[100px_1fr] gap-2 items-center col-span-2">
+                <Label class="text-gray-500">下单时间</Label>
+                <span class="text-sm">{{ formatDate(currentOrder.createTime) }}</span>
+              </div>
+            </div>
           </div>
 
-          <el-divider content-position="left" v-if="(currentOrder as any).petVideo">宠物视频</el-divider>
-          <div v-if="(currentOrder as any).petVideo" class="video-section">
-            <VideoPlayer :video-url="(currentOrder as any).petVideo" />
+          <template v-if="isLivePetOrder">
+            <div class="border-b border-gray-200 pb-4">
+              <h3 class="text-sm font-semibold text-primary mb-3">活体宠物信息</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                  <Label class="text-gray-500">品种名称</Label>
+                  <span class="text-sm">{{ (currentOrder as any).breedName || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                  <Label class="text-gray-500">宠物性别</Label>
+                  <span class="text-sm">{{ petGenderText }}</span>
+                </div>
+                <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                  <Label class="text-gray-500">出生日期</Label>
+                  <span class="text-sm">{{ (currentOrder as any).petBirthDate ? formatDate((currentOrder as any).petBirthDate) : '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                  <Label class="text-gray-500">体重</Label>
+                  <span class="text-sm">{{ (currentOrder as any).petWeight ? (currentOrder as any).petWeight + 'kg' : '-' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="(currentOrder as any).actualPhotos && (currentOrder as any).actualPhotos.length > 0" class="border-b border-gray-200 pb-4">
+              <h3 class="text-sm font-semibold text-primary mb-3">宠物照片</h3>
+              <ImageGallery :images="(currentOrder as any).actualPhotos" />
+            </div>
+
+            <div v-if="(currentOrder as any).petVideo" class="border-b border-gray-200 pb-4">
+              <h3 class="text-sm font-semibold text-primary mb-3">宠物视频</h3>
+              <VideoPlayer :video-url="(currentOrder as any).petVideo" />
+            </div>
+
+            <div v-if="(currentOrder as any).healthRecords && (currentOrder as any).healthRecords.length > 0" class="border-b border-gray-200 pb-4">
+              <h3 class="text-sm font-semibold text-primary mb-3">健康档案</h3>
+              <div class="space-y-2">
+                <Alert v-for="(record, index) in (currentOrder as any).healthRecords" :key="index" class="bg-green-50 border-green-200">
+                  <AlertTitle>{{ record.title || '健康记录' }}</AlertTitle>
+                  <AlertDescription>{{ record.content }}</AlertDescription>
+                </Alert>
+              </div>
+            </div>
+
+            <Alert v-if="(currentOrder as any).specialNotes" class="bg-yellow-50 border-yellow-200">
+              <AlertTitle>活体宠物配送注意事项</AlertTitle>
+              <AlertDescription>{{ (currentOrder as any).specialNotes }}</AlertDescription>
+            </Alert>
+          </template>
+
+          <div v-if="currentOrder.logisticsCompany || currentOrder.trackingNumber" class="border-b border-gray-200 pb-4">
+            <h3 class="text-sm font-semibold text-primary mb-3">物流信息</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div v-if="currentOrder.logisticsCompany" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">物流公司</Label>
+                <span class="text-sm">{{ currentOrder.logisticsCompany }}</span>
+              </div>
+              <div v-if="currentOrder.trackingNumber" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">物流单号</Label>
+                <span class="text-sm">{{ currentOrder.trackingNumber }}</span>
+              </div>
+            </div>
           </div>
 
-          <el-divider content-position="left" v-if="(currentOrder as any).healthRecords && (currentOrder as any).healthRecords.length > 0">健康档案</el-divider>
-          <div v-if="(currentOrder as any).healthRecords && (currentOrder as any).healthRecords.length > 0" class="health-records">
-            <el-alert
-              v-for="(record, index) in (currentOrder as any).healthRecords"
-              :key="index"
-              :title="record.title || '健康记录'"
-              :description="record.content"
-              type="success"
-              show-icon
-              :closable="false"
-              class="health-record-item"
+          <div v-if="currentOrder.receiverName || currentOrder.phone || currentOrder.address">
+            <h3 class="text-sm font-semibold text-primary mb-3">收货信息</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div v-if="currentOrder.receiverName" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">收货人</Label>
+                <span class="text-sm">{{ currentOrder.receiverName }}</span>
+              </div>
+              <div v-if="currentOrder.phone" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+                <Label class="text-gray-500">联系电话</Label>
+                <span class="text-sm">{{ currentOrder.phone }}</span>
+              </div>
+              <div v-if="currentOrder.address" class="grid grid-cols-[100px_1fr] gap-2 items-center col-span-2">
+                <Label class="text-gray-500">收货地址</Label>
+                <span class="text-sm">{{ currentOrder.address }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <div class="flex gap-2">
+            <Button
+              v-if="currentOrder && currentOrder.status === 'paid'"
+              class="bg-primary"
+              @click="handleShip(currentOrder)"
+            >
+              <Van class="h-4 w-4 mr-1" />
+              去发货
+            </Button>
+            <Button variant="outline" @click="closeDialog">关闭</Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="logisticsDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>填写物流信息</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">订单编号</Label>
+            <span class="text-sm">{{ currentOrder?.id }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">商品名称</Label>
+            <span class="text-sm">{{ currentOrder?.productName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">物流公司</Label>
+            <Select v-model="logisticsCompany">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择物流公司" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in logisticsCompanies" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">物流单号</Label>
+            <Input
+              v-model="trackingNumber"
+              placeholder="请输入物流单号"
             />
           </div>
-
-          <el-divider content-position="left" v-if="(currentOrder as any).specialNotes">特殊说明</el-divider>
-          <el-alert
-            v-if="(currentOrder as any).specialNotes"
-            title="活体宠物配送注意事项"
-            :description="(currentOrder as any).specialNotes"
-            type="warning"
-            show-icon
-            :closable="false"
-          />
-        </template>
-
-        <el-divider
-          v-if="currentOrder.logisticsCompany || currentOrder.trackingNumber"
-          content-position="left"
-        >
-          物流信息
-        </el-divider>
-        <el-form-item v-if="currentOrder.logisticsCompany" label="物流公司">
-          <span>{{ currentOrder.logisticsCompany }}</span>
-        </el-form-item>
-        <el-form-item v-if="currentOrder.trackingNumber" label="物流单号">
-          <span>{{ currentOrder.trackingNumber }}</span>
-        </el-form-item>
-
-        <el-divider
-          v-if="currentOrder.receiverName || currentOrder.phone || currentOrder.address"
-          content-position="left"
-        >
-          收货信息
-        </el-divider>
-        <el-form-item v-if="currentOrder.receiverName" label="收货人">
-          <span>{{ currentOrder.receiverName }}</span>
-        </el-form-item>
-        <el-form-item v-if="currentOrder.phone" label="联系电话">
-          <span>{{ currentOrder.phone }}</span>
-        </el-form-item>
-        <el-form-item v-if="currentOrder.address" label="收货地址">
-          <span>{{ currentOrder.address }}</span>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button
-            v-if="currentOrder && currentOrder.status === 'paid'"
-            type="primary"
-            @click="handleShip(currentOrder)"
-          >
-            <el-icon><Van /></el-icon>
-            去发货
-          </el-button>
-          <el-button @click="closeDialog">关闭</el-button>
         </div>
-      </template>
-    </el-dialog>
 
-    <el-dialog
-      v-model="logisticsDialogVisible"
-      title="填写物流信息"
-      width="500px"
-      :close-on-click-modal="false"
-    >
-      <el-form label-width="100px" class="logistics-form">
-        <el-form-item label="订单编号">
-          <span v-if="currentOrder">{{ currentOrder.id }}</span>
-        </el-form-item>
-        <el-form-item label="商品名称">
-          <span v-if="currentOrder">{{ currentOrder.productName }}</span>
-        </el-form-item>
-        <el-form-item label="物流公司" required>
-          <el-select
-            v-model="logisticsCompany"
-            placeholder="请选择物流公司"
-            style="width: 100%"
-            filterable
-          >
-            <el-option
-              v-for="item in logisticsCompanies"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="物流单号" required>
-          <el-input
-            v-model="trackingNumber"
-            placeholder="请输入物流单号"
-            clearable
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="logisticsDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleConfirmShip">
-          <el-icon><Van /></el-icon>
-          确认发货
-        </el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="logisticsDialogVisible = false">取消</Button>
+          <Button class="bg-primary" @click="handleConfirmShip">
+            <Van class="h-4 w-4 mr-1" />
+            确认发货
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="sm:max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogConfig?.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialogConfig?.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmConfirm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
@@ -750,73 +833,5 @@ onMounted(() => {
 
 .orders-card {
   border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.price {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.detail-form {
-  padding: 10px 20px;
-}
-
-.health-records {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.health-record-item:last-child {
-  margin-bottom: 0;
-}
-
-.image-section,
-.video-section {
-  margin: 16px 0;
-}
-
-.image-section :deep(.image-gallery) {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-}
-
-.image-section :deep(.gallery-image) {
-  height: 150px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-:deep(.el-divider__text) {
-  font-weight: 600;
-  color: #409eff;
 }
 </style>

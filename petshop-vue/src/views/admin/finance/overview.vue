@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import {
@@ -16,8 +15,14 @@ import {
   type LoanStats,
   type RiskStats
 } from '@/api/finance'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { useToast } from '@/composables/useToast'
+import { Shield, CreditCard, HandCoins, AlertTriangle, Bell } from 'lucide-vue-next'
 
 const router = useRouter()
+const toast = useToast()
 const loading = ref(false)
 const overview = ref<FinanceOverview | null>(null)
 const insuranceStats = ref<InsuranceStats | null>(null)
@@ -37,7 +42,7 @@ const statsCards = computed(() => {
       title: '保险业务',
       value: overview.value.insurance.totalPolicies,
       subtitle: `待处理理赔: ${overview.value.insurance.pendingClaims}`,
-      icon: 'fa-shield-alt',
+      icon: Shield,
       color: '#409EFF',
       path: '/admin/finance/insurance-products'
     },
@@ -45,7 +50,7 @@ const statsCards = computed(() => {
       title: '分期业务',
       value: overview.value.installment.totalOrders,
       subtitle: `逾期率: ${overview.value.installment.overdueRate.toFixed(2)}%`,
-      icon: 'fa-credit-card',
+      icon: CreditCard,
       color: '#67C23A',
       path: '/admin/finance/installment-plans'
     },
@@ -53,7 +58,7 @@ const statsCards = computed(() => {
       title: '商户贷款',
       value: overview.value.loan.totalLoans,
       subtitle: `逾期率: ${overview.value.loan.overdueRate.toFixed(2)}%`,
-      icon: 'fa-hand-holding-usd',
+      icon: HandCoins,
       color: '#E6A23C',
       path: '/admin/finance/merchant-loan-products'
     },
@@ -61,7 +66,7 @@ const statsCards = computed(() => {
       title: '风控管理',
       value: overview.value.risk.avgCreditScore,
       subtitle: `高风险用户: ${overview.value.risk.highRiskCount}`,
-      icon: 'fa-exclamation-triangle',
+      icon: AlertTriangle,
       color: '#F56C6C',
       path: '/admin/finance/risk-dashboard'
     }
@@ -125,7 +130,7 @@ const fetchData = async () => {
       initCharts()
     }, 100)
   } catch (error) {
-    ElMessage.error('获取数据失败')
+    toast.error('获取数据失败')
     console.error('Error fetching finance data:', error)
   } finally {
     loading.value = false
@@ -353,304 +358,124 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="finance-overview" v-loading="loading">
-    <div class="page-header">
-      <h1 class="page-title">金融管理概览</h1>
-      <p class="page-subtitle">平台金融业务数据统计与分析</p>
+  <div class="p-5" v-if="!loading">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">金融管理概览</h1>
+      <p class="text-gray-500 text-sm mt-1">平台金融业务数据统计与分析</p>
     </div>
 
-    <div class="stats-section">
-      <el-row :gutter="20">
-        <el-col :xs="24" :sm="12" :md="6" v-for="(card, index) in statsCards" :key="index">
-          <el-card shadow="hover" class="stat-card" @click="handleCardClick(card.path)">
-            <div class="stat-content">
-              <div class="stat-icon" :style="{ backgroundColor: card.color + '20' }">
-                <i :class="['fa', card.icon]" :style="{ color: card.color }"></i>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+      <Card
+        v-for="(card, index) in statsCards"
+        :key="index"
+        class="cursor-pointer hover:shadow-lg transition-shadow"
+        @click="handleCardClick(card.path)"
+      >
+        <CardContent class="p-4">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-14 h-14 rounded-xl flex items-center justify-center"
+              :style="{ backgroundColor: card.color + '20' }"
+            >
+              <component :is="card.icon" class="w-6 h-6" :style="{ color: card.color }" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-800">{{ card.value }}</div>
+              <div class="text-sm text-gray-600">{{ card.title }}</div>
+              <div class="text-xs text-gray-400">{{ card.subtitle }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div v-if="pendingItems.length > 0" class="mb-6">
+      <Card>
+        <CardHeader>
+          <CardTitle class="text-base">待处理事项</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-3">
+            <div
+              v-for="(item, index) in pendingItems"
+              :key="index"
+              class="flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-blue-50 cursor-pointer transition-colors"
+              @click="handlePendingClick(item.path)"
+            >
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center text-white"
+                :class="{
+                  'bg-blue-500': item.type === 'claim',
+                  'bg-yellow-500': item.type === 'loan',
+                  'bg-red-500': item.type === 'risk'
+                }"
+              >
+                <Bell class="w-5 h-5" />
               </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ card.value }}</div>
-                <div class="stat-title">{{ card.title }}</div>
-                <div class="stat-subtitle">{{ card.subtitle }}</div>
+              <div class="flex-1">
+                <div class="text-sm font-medium text-gray-800">{{ item.title }}</div>
+                <div class="text-xs text-gray-500">{{ item.count }} 条待处理</div>
               </div>
+              <Badge :variant="item.type === 'risk' ? 'destructive' : 'secondary'">待处理</Badge>
             </div>
-          </el-card>
-        </el-col>
-      </el-row>
+          </div>
+        </CardContent>
+      </Card>
     </div>
 
-    <div class="pending-section" v-if="pendingItems.length > 0">
-      <el-card shadow="hover">
-        <template #header>
-          <div class="section-header">
-            <span class="section-title">待处理事项</span>
-          </div>
-        </template>
-        <div class="pending-list">
-          <div
-            v-for="(item, index) in pendingItems"
-            :key="index"
-            class="pending-item"
-            @click="handlePendingClick(item.path)"
-          >
-            <div class="pending-icon" :class="item.type">
-              <i class="fa fa-bell"></i>
-            </div>
-            <div class="pending-info">
-              <div class="pending-title">{{ item.title }}</div>
-              <div class="pending-count">{{ item.count }} 条待处理</div>
-            </div>
-            <el-tag :type="item.type === 'risk' ? 'danger' : 'warning'" size="small">
-              待处理
-            </el-tag>
-          </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+      <Card>
+        <CardContent class="p-4">
+          <div id="insurance-chart" class="w-full h-72"></div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div id="installment-chart" class="w-full h-72"></div>
+        </CardContent>
+      </Card>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+      <Card>
+        <CardContent class="p-4">
+          <div id="loan-chart" class="w-full h-72"></div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div id="risk-chart" class="w-full h-72"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-base">快捷操作</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-3">
+          <Button @click="router.push('/admin/finance/insurance-products')">
+            <Shield class="w-4 h-4 mr-2" />
+            保险产品管理
+          </Button>
+          <Button variant="secondary" @click="router.push('/admin/finance/installment-plans')">
+            <CreditCard class="w-4 h-4 mr-2" />
+            分期方案管理
+          </Button>
+          <Button variant="outline" @click="router.push('/admin/finance/merchant-loan-products')">
+            <HandCoins class="w-4 h-4 mr-2" />
+            贷款产品管理
+          </Button>
+          <Button variant="destructive" @click="router.push('/admin/finance/risk-dashboard')">
+            <AlertTriangle class="w-4 h-4 mr-2" />
+            风控看板
+          </Button>
         </div>
-      </el-card>
-    </div>
-
-    <div class="charts-section">
-      <el-row :gutter="20">
-        <el-col :xs="24" :md="12">
-          <el-card shadow="hover" class="chart-card">
-            <div id="insurance-chart" class="chart-container"></div>
-          </el-card>
-        </el-col>
-        <el-col :xs="24" :md="12">
-          <el-card shadow="hover" class="chart-card">
-            <div id="installment-chart" class="chart-container"></div>
-          </el-card>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20" style="margin-top: 20px;">
-        <el-col :xs="24" :md="12">
-          <el-card shadow="hover" class="chart-card">
-            <div id="loan-chart" class="chart-container"></div>
-          </el-card>
-        </el-col>
-        <el-col :xs="24" :md="12">
-          <el-card shadow="hover" class="chart-card">
-            <div id="risk-chart" class="chart-container"></div>
-          </el-card>
-        </el-col>
-      </el-row>
-    </div>
-
-    <div class="quick-actions-section">
-      <el-card shadow="hover">
-        <template #header>
-          <div class="section-header">
-            <span class="section-title">快捷操作</span>
-          </div>
-        </template>
-        <div class="quick-actions">
-          <el-button type="primary" @click="router.push('/admin/finance/insurance-products')">
-            <i class="fa fa-shield-alt"></i> 保险产品管理
-          </el-button>
-          <el-button type="success" @click="router.push('/admin/finance/installment-plans')">
-            <i class="fa fa-credit-card"></i> 分期方案管理
-          </el-button>
-          <el-button type="warning" @click="router.push('/admin/finance/merchant-loan-products')">
-            <i class="fa fa-hand-holding-usd"></i> 贷款产品管理
-          </el-button>
-          <el-button type="danger" @click="router.push('/admin/finance/risk-dashboard')">
-            <i class="fa fa-exclamation-triangle"></i> 风控看板
-          </el-button>
-        </div>
-      </el-card>
-    </div>
+      </CardContent>
+    </Card>
+  </div>
+  <div v-else class="p-5 flex items-center justify-center min-h-96">
+    <div class="text-gray-500">加载中...</div>
   </div>
 </template>
-
-<style scoped>
-.finance-overview {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 8px 0;
-}
-
-.page-subtitle {
-  font-size: 14px;
-  color: #909399;
-  margin: 0;
-}
-
-.stats-section {
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stat-icon i {
-  font-size: 24px;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #606266;
-  margin-top: 4px;
-}
-
-.stat-subtitle {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 2px;
-}
-
-.pending-section {
-  margin-bottom: 24px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.pending-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pending-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background-color: #f5f7fa;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.pending-item:hover {
-  background-color: #ecf5ff;
-}
-
-.pending-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.pending-icon.claim {
-  background-color: #409EFF;
-}
-
-.pending-icon.loan {
-  background-color: #E6A23C;
-}
-
-.pending-icon.risk {
-  background-color: #F56C6C;
-}
-
-.pending-info {
-  flex: 1;
-}
-
-.pending-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.pending-count {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 2px;
-}
-
-.charts-section {
-  margin-bottom: 24px;
-}
-
-.chart-card {
-  height: 320px;
-}
-
-.chart-container {
-  width: 100%;
-  height: 280px;
-}
-
-.quick-actions-section {
-  margin-bottom: 24px;
-}
-
-.quick-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.quick-actions .el-button i {
-  margin-right: 8px;
-}
-
-@media (max-width: 768px) {
-  .stat-content {
-    flex-direction: column;
-    text-align: center;
-  }
-  
-  .quick-actions {
-    flex-direction: column;
-  }
-  
-  .quick-actions .el-button {
-    width: 100%;
-  }
-}
-</style>

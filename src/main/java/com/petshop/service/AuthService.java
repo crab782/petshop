@@ -13,6 +13,8 @@ import com.petshop.mapper.MerchantMapper;
 import com.petshop.mapper.UserMapper;
 import com.petshop.mapper.MerchantUserMapper;
 import com.petshop.security.JwtUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,14 +26,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@Slf4j
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     @Autowired
     private UserMapper userRepository;
@@ -714,5 +715,202 @@ public class AuthService {
                 return Arrays.asList("merchant.read", "service.read", "product.read", 
                                    "order.read", "order.write", "review.read");
         }
+    }
+    
+    private final Map<String, String> smsCodeStore = new HashMap<>();
+    private final Map<String, Long> smsCodeExpiry = new HashMap<>();
+    private static final long SMS_CODE_EXPIRY_MS = 5 * 60 * 1000;
+    
+    @Transactional
+    public LoginResponse loginByPhone(String phone, String code) {
+        log.info("手机验证码登录：phone={}", phone);
+        
+        if (!StringUtils.hasText(phone) || !StringUtils.hasText(code)) {
+            throw new BadRequestException("手机号和验证码不能为空");
+        }
+        
+        String storedCode = smsCodeStore.get(phone);
+        Long expiryTime = smsCodeExpiry.get(phone);
+        
+        if (storedCode == null || !storedCode.equals(code)) {
+            throw new BadRequestException("验证码错误");
+        }
+        
+        if (expiryTime == null || System.currentTimeMillis() > expiryTime) {
+            smsCodeStore.remove(phone);
+            smsCodeExpiry.remove(phone);
+            throw new BadRequestException("验证码已过期");
+        }
+        
+        User user = userRepository.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, phone));
+        if (user == null) {
+            user = new User();
+            user.setUsername(phone);
+            user.setPhone(phone);
+            user.setPassword(passwordEncoder.encode(generateRandomPassword()));
+            user.setCreatedAt(LocalDateTime.now());
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.insert(user);
+            log.info("自动创建新用户：phone={}", phone);
+        }
+        
+        smsCodeStore.remove(phone);
+        smsCodeExpiry.remove(phone);
+        
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+            phone, null, List.of(() -> "ROLE_USER"));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = jwtUtils.generateJwtToken(authentication);
+        
+        UserDTO userDTO = convertToDTO(user);
+        return LoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .build();
+    }
+    
+    @Transactional
+    public LoginResponse loginByWechat(String code) {
+        log.info("微信登录：code={}", code);
+        
+        if (!StringUtils.hasText(code)) {
+            throw new BadRequestException("微信授权码不能为空");
+        }
+        
+        String openid = "wechat_" + code.hashCode();
+        String phone = "wechat_" + code.hashCode();
+        
+        User user = userRepository.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, phone));
+        if (user == null) {
+            user = new User();
+            user.setUsername("微信用户");
+            user.setPhone(phone);
+            user.setPassword(passwordEncoder.encode(generateRandomPassword()));
+            user.setCreatedAt(LocalDateTime.now());
+            user.setUpdatedAt(LocalDateTime.now());
+            userRepository.insert(user);
+            log.info("自动创建微信用户：phone={}", phone);
+        }
+        
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+            phone, null, List.of(() -> "ROLE_USER"));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String jwt = jwtUtils.generateJwtToken(authentication);
+        
+        UserDTO userDTO = convertToDTO(user);
+        return LoginResponse.builder()
+                .token(jwt)
+                .user(userDTO)
+                .build();
+    }
+    
+    public void sendSmsCode(String phone) {
+        log.info("发送短信验证码：phone={}", phone);
+        
+        if (!StringUtils.hasText(phone)) {
+            throw new BadRequestException("手机号不能为空");
+        }
+        
+        if (!phone.matches("^1[3-9]\\d{9}$")) {
+            throw new BadRequestException("手机号格式不正确");
+        }
+        
+        String code = generateVerifyCode();
+        smsCodeStore.put(phone, code);
+        smsCodeExpiry.put(phone, System.currentTimeMillis() + SMS_CODE_EXPIRY_MS);
+        
+        log.info("验证码已生成：phone={}, code={}", phone, code);
+    }
+    
+    @Transactional
+    public void bindPhone(String phone, String code) {
+        log.info("绑定手机号：phone={}", phone);
+        
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new BadRequestException("未登录");
+        }
+        
+        if (!StringUtils.hasText(phone) || !StringUtils.hasText(code)) {
+            throw new BadRequestException("手机号和验证码不能为空");
+        }
+        
+        String storedCode = smsCodeStore.get(phone);
+        Long expiryTime = smsCodeExpiry.get(phone);
+        
+        if (storedCode == null || !storedCode.equals(code)) {
+            throw new BadRequestException("验证码错误");
+        }
+        
+        if (expiryTime == null || System.currentTimeMillis() > expiryTime) {
+            smsCodeStore.remove(phone);
+            smsCodeExpiry.remove(phone);
+            throw new BadRequestException("验证码已过期");
+        }
+        
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        String currentPhone = userDetails.getUsername();
+        
+        User user = userRepository.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, currentPhone));
+        if (user == null) {
+            throw new ResourceNotFoundException("用户不存在");
+        }
+        
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getPhone, phone).ne(User::getId, user.getId());
+        if (userRepository.selectCount(wrapper) > 0) {
+            throw new BadRequestException("手机号已被其他用户绑定");
+        }
+        
+        user.setPhone(phone);
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.updateById(user);
+        
+        smsCodeStore.remove(phone);
+        smsCodeExpiry.remove(phone);
+        
+        log.info("手机号绑定成功：userId={}, phone={}", user.getId(), phone);
+    }
+    
+    public Map<String, Object> refreshToken(String refreshToken) {
+        log.info("刷新Token");
+        
+        if (!StringUtils.hasText(refreshToken)) {
+            throw new BadRequestException("刷新令牌不能为空");
+        }
+        
+        try {
+            String username = jwtUtils.getUserNameFromJwtToken(refreshToken);
+            
+            User user = userRepository.selectOne(new LambdaQueryWrapper<User>().eq(User::getPhone, username));
+            if (user == null) {
+                user = userRepository.selectOne(new LambdaQueryWrapper<User>().eq(User::getEmail, username));
+            }
+            
+            if (user == null) {
+                throw new BadRequestException("用户不存在");
+            }
+            
+            Authentication authentication = new UsernamePasswordAuthenticationToken(
+                username, null, List.of(() -> "ROLE_USER"));
+            String newToken = jwtUtils.generateJwtToken(authentication);
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("token", newToken);
+            result.put("refreshToken", refreshToken);
+            return result;
+        } catch (Exception e) {
+            log.error("刷新Token失败：{}", e.getMessage());
+            throw new BadRequestException("刷新令牌无效或已过期");
+        }
+    }
+    
+    private String generateRandomPassword() {
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 16; i++) {
+            sb.append((char) (random.nextInt(26) + 'a'));
+        }
+        return sb.toString();
     }
 }

@@ -61,7 +61,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         
         category.setStatus("enabled");
         drugCategoryMapper.insert(category);
-        return ApiResponse.success("创建成功");
+        return ApiResponse.success("创建成功", null);
     }
 
     @Override
@@ -73,7 +73,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         }
         
         drugCategoryMapper.updateById(category);
-        return ApiResponse.success("更新成功");
+        return ApiResponse.success("更新成功", null);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         }
         
         drugCategoryMapper.deleteById(id);
-        return ApiResponse.success("删除成功");
+        return ApiResponse.success("删除成功", null);
     }
 
     @Override
@@ -173,7 +173,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         }
         
         drugMapper.deleteById(id);
-        return ApiResponse.success("删除成功");
+        return ApiResponse.success("删除成功", null);
     }
 
     @Override
@@ -268,7 +268,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         inbound.setInboundTime(LocalDateTime.now());
         inboundMapper.updateById(inbound);
         
-        return ApiResponse.success("入库确认成功");
+        return ApiResponse.success("入库确认成功", null);
     }
 
     @Override
@@ -345,7 +345,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         outbound.setSendTime(LocalDateTime.now());
         outboundMapper.updateById(outbound);
         
-        return ApiResponse.success("出库确认成功");
+        return ApiResponse.success("出库确认成功", null);
     }
 
     @Override
@@ -388,7 +388,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         warning.setHandleDescription(description);
         stockWarningMapper.updateById(warning);
         
-        return ApiResponse.success("处理成功");
+        return ApiResponse.success("处理成功", null);
     }
 
     @Override
@@ -398,7 +398,7 @@ public class HisDrugServiceImpl implements HisDrugService {
         // 暂时返回成功
         log.info("处方审核 - 处方 ID: {}, 状态：{}, 审核意见：{}, 审核人：{}", 
                 prescriptionId, status, reason, auditorId);
-        return ApiResponse.success("审核成功");
+        return ApiResponse.success("审核成功", null);
     }
 
     @Override

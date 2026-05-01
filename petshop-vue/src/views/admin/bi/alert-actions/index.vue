@@ -1,207 +1,26 @@
-<template>
-  <div class="alert-actions">
-    <el-card class="header-card">
-      <div class="header-content">
-        <div class="title-section">
-          <h2>预警处理记录</h2>
-        </div>
-        <div class="action-section">
-          <el-button type="primary" @click="exportData">
-            <el-icon><Download /></el-icon>
-            导出数据
-          </el-button>
-        </div>
-      </div>
-    </el-card>
-
-    <el-card class="filter-card">
-      <el-form :model="filterForm" inline>
-        <el-form-item label="处理类型">
-          <el-select
-            v-model="filterForm.actionType"
-            placeholder="全部"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="手动处理" value="manual" />
-            <el-option label="自动处理" value="auto" />
-            <el-option label="忽略" value="ignore" />
-            <el-option label="升级处理" value="escalate" />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="handleFilter">
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
-          <el-button @click="resetFilter">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-row">
-      <el-col :xs="24" :sm="12" :lg="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon manual">
-              <el-icon><Edit /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">手动处理</div>
-              <div class="stat-value">{{ stats.manualCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :lg="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon auto">
-              <el-icon><Cpu /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">自动处理</div>
-              <div class="stat-value">{{ stats.autoCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :lg="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon resolved">
-              <el-icon><CircleCheck /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">已解决</div>
-              <div class="stat-value">{{ stats.resolvedCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :lg="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon escalated">
-              <el-icon><Warning /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">升级处理</div>
-              <div class="stat-value">{{ stats.escalatedCount }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card class="table-card">
-      <el-table
-        :data="actionList"
-        v-loading="loading"
-        stripe
-        border
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="alertTitle" label="预警标题" min-width="200" />
-        <el-table-column prop="actionType" label="处理类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getActionTypeTag(row.actionType)" size="small">
-              {{ getActionTypeText(row.actionType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="target" label="处理对象" min-width="150" />
-        <el-table-column prop="result" label="处理结果" min-width="200">
-          <template #default="{ row }">
-            <el-tag :type="getResultTag(row.result)" size="small">
-              {{ getResultText(row.result) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="operatorName" label="操作人" width="120" />
-        <el-table-column prop="actionTime" label="处理时间" width="160">
-          <template #default="{ row }">
-            {{ formatTime(row.actionTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="viewDetail(row)">
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.pageSize"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="fetchActions"
-        @current-change="fetchActions"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
-
-    <el-dialog v-model="detailVisible" title="处理详情" width="700px">
-      <el-descriptions :column="2" border v-if="selectedAction">
-        <el-descriptions-item label="预警 ID">{{ selectedAction.alertId }}</el-descriptions-item>
-        <el-descriptions-item label="处理 ID">{{ selectedAction.id }}</el-descriptions-item>
-        <el-descriptions-item label="预警标题" :span="2">{{ selectedAction.alertTitle }}</el-descriptions-item>
-        <el-descriptions-item label="预警类型">{{ selectedAction.alertType }}</el-descriptions-item>
-        <el-descriptions-item label="预警级别">
-          <el-tag :type="getLevelTag(selectedAction.alertLevel)" size="small">
-            {{ getLevelText(selectedAction.alertLevel) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="处理类型">
-          <el-tag :type="getActionTypeTag(selectedAction.actionType)" size="small">
-            {{ getActionTypeText(selectedAction.actionType) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="处理对象">{{ selectedAction.target }}</el-descriptions-item>
-        <el-descriptions-item label="处理结果">
-          <el-tag :type="getResultTag(selectedAction.result)" size="small">
-            {{ getResultText(selectedAction.result) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="操作人">{{ selectedAction.operatorName }}</el-descriptions-item>
-        <el-descriptions-item label="处理时间">{{ formatTime(selectedAction.actionTime) }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ selectedAction.notes || '-' }}</el-descriptions-item>
-      </el-descriptions>
-
-      <div ref="chartRef" class="chart-container" style="margin-top: 20px"></div>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Download, Search, Refresh, Edit, Cpu, CircleCheck, Warning } from 'element-plus/es/components'
+import { toast } from 'sonner'
+import { Download, Search, RefreshCw, Edit, Cpu, CheckCircle, AlertTriangle } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 interface ActionItem {
   id: number
@@ -260,14 +79,14 @@ const stats = reactive<Stats>({
   escalatedCount: 0
 })
 
-const getActionTypeTag = (type: string) => {
-  const tagMap: Record<string, any> = {
-    manual: 'primary',
-    auto: 'success',
-    ignore: 'info',
-    escalate: 'warning'
+const getActionTypeBadgeClass = (type: string) => {
+  const classes: Record<string, string> = {
+    manual: 'bg-blue-100 text-blue-700',
+    auto: 'bg-green-100 text-green-700',
+    ignore: 'bg-gray-100 text-gray-700',
+    escalate: 'bg-yellow-100 text-yellow-700'
   }
-  return tagMap[type] || 'info'
+  return classes[type] || 'bg-gray-100 text-gray-700'
 }
 
 const getActionTypeText = (type: string) => {
@@ -280,14 +99,14 @@ const getActionTypeText = (type: string) => {
   return textMap[type] || type
 }
 
-const getResultTag = (result: string) => {
-  const tagMap: Record<string, any> = {
-    success: 'success',
-    failed: 'danger',
-    partial: 'warning',
-    pending: 'info'
+const getResultBadgeClass = (result: string) => {
+  const classes: Record<string, string> = {
+    success: 'bg-green-100 text-green-700',
+    failed: 'bg-red-100 text-red-700',
+    partial: 'bg-yellow-100 text-yellow-700',
+    pending: 'bg-gray-100 text-gray-700'
   }
-  return tagMap[result] || 'info'
+  return classes[result] || 'bg-gray-100 text-gray-700'
 }
 
 const getResultText = (result: string) => {
@@ -300,14 +119,14 @@ const getResultText = (result: string) => {
   return textMap[result] || result
 }
 
-const getLevelTag = (level: string) => {
-  const tagMap: Record<string, any> = {
-    low: 'info',
-    medium: 'warning',
-    high: 'error',
-    critical: 'danger'
+const getLevelBadgeClass = (level: string) => {
+  const classes: Record<string, string> = {
+    low: 'bg-gray-100 text-gray-700',
+    medium: 'bg-yellow-100 text-yellow-700',
+    high: 'bg-orange-100 text-orange-700',
+    critical: 'bg-red-100 text-red-700'
   }
-  return tagMap[level] || 'info'
+  return classes[level] || 'bg-gray-100 text-gray-700'
 }
 
 const getLevelText = (level: string) => {
@@ -366,7 +185,7 @@ const fetchActions = async () => {
     stats.resolvedCount = Math.floor(Math.random() * 80)
     stats.escalatedCount = Math.floor(Math.random() * 20)
   } catch (error) {
-    ElMessage.error('加载处理记录失败')
+    toast.error('加载处理记录失败')
   } finally {
     loading.value = false
   }
@@ -444,16 +263,12 @@ const initChart = () => {
   }
   
   chart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    chart?.resize()
-  })
 }
 
 const exportData = () => {
-  ElMessage.success('开始导出数据，请稍候...')
+  toast.success('开始导出数据，请稍候...')
   setTimeout(() => {
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   }, 1500)
 }
 
@@ -462,92 +277,252 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.alert-actions {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .title-section {
-        h2 {
-          margin: 0;
-          font-size: 24px;
-          font-weight: 600;
-        }
-      }
-    }
-  }
-  
-  .filter-card {
-    margin-bottom: 20px;
-  }
-  
-  .stats-row {
-    margin-bottom: 20px;
-    
-    .stat-card {
-      .stat-content {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        
-        .stat-icon {
-          width: 56px;
-          height: 56px;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 28px;
-          color: white;
-          
-          &.manual {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          }
-          
-          &.auto {
-            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-          }
-          
-          &.resolved {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-          }
-          
-          &.escalated {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-          }
-        }
-        
-        .stat-info {
-          flex: 1;
-          
-          .stat-label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 8px;
-          }
-          
-          .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #333;
-          }
-        }
-      }
-    }
-  }
-  
-  .table-card {
-    .chart-container {
-      height: 300px;
-      width: 100%;
-    }
-  }
-}
-</style>
+<template>
+  <div class="p-6">
+    <Card class="mb-6">
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-2xl font-bold text-gray-900">预警处理记录</h2>
+          <Button @click="exportData">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card class="mb-6">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-1">
+            <label class="text-sm text-gray-500">处理类型</label>
+            <Select v-model="filterForm.actionType">
+              <SelectTrigger class="w-40">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="manual">手动处理</SelectItem>
+                <SelectItem value="auto">自动处理</SelectItem>
+                <SelectItem value="ignore">忽略</SelectItem>
+                <SelectItem value="escalate">升级处理</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2 items-end">
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">开始日期</label>
+              <Input type="date" class="w-40" />
+            </div>
+            <span class="text-gray-500 pb-2">至</span>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">结束日期</label>
+              <Input type="date" class="w-40" />
+            </div>
+          </div>
+          <Button @click="handleFilter">
+            <Search class="w-4 h-4 mr-2" />
+            查询
+          </Button>
+          <Button variant="outline" @click="resetFilter">
+            <RefreshCw class="w-4 h-4 mr-2" />
+            重置
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600">
+              <Edit class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">手动处理</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats.manualCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-green-400 to-teal-500">
+              <Cpu class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">自动处理</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats.autoCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-400 to-cyan-500">
+              <CheckCircle class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">已解决</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats.resolvedCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-pink-400 to-red-500">
+              <AlertTriangle class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">升级处理</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats.escalatedCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">预警标题</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-28">处理类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">处理对象</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-28">处理结果</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-28">操作人</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-40">处理时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in actionList" :key="index" class="border-b last:border-0 hover:bg-gray-50">
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.alertTitle }}</td>
+                <td class="py-3 px-4">
+                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="getActionTypeBadgeClass(row.actionType)">
+                    {{ getActionTypeText(row.actionType) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.target }}</td>
+                <td class="py-3 px-4">
+                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="getResultBadgeClass(row.result)">
+                    {{ getResultText(row.result) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.operatorName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-500">{{ formatTime(row.actionTime) }}</td>
+                <td class="py-3 px-4">
+                  <Button variant="ghost" size="sm" @click="viewDetail(row)">
+                    详情
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+          <span class="text-sm text-gray-500">共 {{ pagination.total }} 条</span>
+          <div class="flex gap-2 items-center">
+            <Select v-model="pagination.pageSize" @update:model-value="fetchActions">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-gray-500">条/页</span>
+            <div class="flex gap-1">
+              <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchActions()">上一页</Button>
+              <Button variant="outline" size="sm" :disabled="pagination.page * pagination.pageSize >= pagination.total" @click="pagination.page++; fetchActions()">下一页</Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>处理详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedAction" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">预警 ID</label>
+              <div class="text-sm font-medium">{{ selectedAction.alertId }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">处理 ID</label>
+              <div class="text-sm font-medium">{{ selectedAction.id }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-gray-500">预警标题</label>
+              <div class="text-sm font-medium">{{ selectedAction.alertTitle }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">预警类型</label>
+              <div class="text-sm font-medium">{{ selectedAction.alertType }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">预警级别</label>
+              <div>
+                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="getLevelBadgeClass(selectedAction.alertLevel)">
+                  {{ getLevelText(selectedAction.alertLevel) }}
+                </span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">处理类型</label>
+              <div>
+                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="getActionTypeBadgeClass(selectedAction.actionType)">
+                  {{ getActionTypeText(selectedAction.actionType) }}
+                </span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">处理对象</label>
+              <div class="text-sm font-medium">{{ selectedAction.target }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">处理结果</label>
+              <div>
+                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="getResultBadgeClass(selectedAction.result)">
+                  {{ getResultText(selectedAction.result) }}
+                </span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">操作人</label>
+              <div class="text-sm font-medium">{{ selectedAction.operatorName }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-gray-500">处理时间</label>
+              <div class="text-sm font-medium">{{ formatTime(selectedAction.actionTime) }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-gray-500">备注</label>
+              <div class="text-sm font-medium">{{ selectedAction.notes || '-' }}</div>
+            </div>
+          </div>
+          <div ref="chartRef" class="w-full h-[300px]"></div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

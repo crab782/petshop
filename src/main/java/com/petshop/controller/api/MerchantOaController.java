@@ -226,7 +226,7 @@ public class MerchantOaController {
         Integer userId = getCurrentUserId();
         
         Integer approvalId = approvalService.createApproval(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(approvalId, "创建审批成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建审批成功", approvalId));
     }
 
     @Operation(summary = "获取审批列表")
@@ -313,7 +313,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long documentId = documentService.createDocument(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(documentId, "创建公文成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建公文成功", documentId));
     }
 
     @Operation(summary = "获取公文列表")
@@ -397,7 +397,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long meetingId = meetingService.createMeeting(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(meetingId, "创建会议成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建会议成功", meetingId));
     }
 
     @Operation(summary = "获取会议列表")
@@ -473,7 +473,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long taskId = taskService.createTask(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(taskId, "创建任务成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建任务成功", taskId));
     }
 
     @Operation(summary = "获取任务列表")
@@ -569,7 +569,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long materialId = materialService.uploadMaterial(file, title, description, permission, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(materialId, "上传资料成功"));
+        return ResponseEntity.ok(ApiResponse.success("上传资料成功", materialId));
     }
 
     @Operation(summary = "获取资料列表")

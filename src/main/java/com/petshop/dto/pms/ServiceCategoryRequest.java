@@ -40,4 +40,8 @@ public class ServiceCategoryRequest {
     
     @NotNull(message = "状态不能为空")
     private Integer status;
+
+    public String getName() {
+        return categoryName;
+    }
 }

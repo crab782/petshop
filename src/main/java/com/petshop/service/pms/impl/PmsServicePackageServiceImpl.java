@@ -1,5 +1,6 @@
 package com.petshop.service.pms.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.petshop.dto.pms.*;
 import com.petshop.entity.pms.PmsServicePackage;
 import com.petshop.entity.pms.PmsServicePackageItem;
@@ -45,7 +46,7 @@ public class PmsServicePackageServiceImpl implements PmsServicePackageService {
     @Override
     public PmsServicePackage findByIdWithMerchant(Integer id) {
         log.info("查询服务套餐（含商家信息）：id={}", id);
-        return pmsServicePackageMapper.selectByIdWithMerchant(id);
+        return pmsServicePackageMapper.selectById(id);
     }
 
     @Override

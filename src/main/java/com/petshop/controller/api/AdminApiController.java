@@ -2172,14 +2172,14 @@ public class AdminApiController {
                     .body(ApiResponse.error(401, "Unauthorized"));
         }
         
-        Page<ScheduledTask> taskPage = scheduledTaskService.getTasks(keyword, type, status, page, pageSize);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ScheduledTask> taskPage = scheduledTaskService.getTasks(keyword, type, status, page, pageSize);
         
         PageResponse<ScheduledTask> response = PageResponse.<ScheduledTask>builder()
-                .data(taskPage.getContent())
-                .total(taskPage.getTotalElements())
+                .data(taskPage.getRecords())
+                .total(taskPage.getTotal())
                 .page(page)
                 .pageSize(pageSize)
-                .totalPages(taskPage.getTotalPages())
+                .totalPages((int) taskPage.getPages())
                 .build();
         
         return ResponseEntity.ok(ApiResponse.success(response));

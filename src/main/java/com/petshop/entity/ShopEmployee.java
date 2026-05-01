@@ -48,6 +48,18 @@ public class ShopEmployee implements Serializable {
     @TableField("position_id")
     private Integer positionId;
 
+    @TableField("position")
+    private String position;
+
+    @TableField("department")
+    private String department;
+
+    @TableField("entry_date")
+    private LocalDateTime entryDate;
+
+    @TableField("leave_date")
+    private LocalDateTime leaveDate;
+
     @TableField("employee_number")
     private String employeeNumber;
 

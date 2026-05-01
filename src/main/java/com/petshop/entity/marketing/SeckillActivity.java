@@ -55,6 +55,9 @@ public class SeckillActivity implements Serializable {
     @TableField("total_quantity")
     private Integer totalQuantity;
 
+    @TableField("total_stock")
+    private Integer totalStock;
+
     @TableField("sold_quantity")
     private Integer soldQuantity;
 

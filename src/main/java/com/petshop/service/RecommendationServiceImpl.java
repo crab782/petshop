@@ -7,6 +7,7 @@ import com.petshop.dto.RecommendationRequest;
 import com.petshop.dto.RecommendationResult;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
+import com.petshop.orderhub.entity.OrderItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +68,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         List<PetNutritionRequirement> requirements = findNutritionRequirements(pet);
         if (requirements.isEmpty()) {
-            logger.warn("未找到宠物 {} 的营养需求配置", petId);
+            logger.warn("未找到宠物 {} 的营养需求配置", request.getPetId());
             return Collections.emptyList();
         }
 
@@ -476,13 +477,13 @@ public class RecommendationServiceImpl implements RecommendationService {
         }
 
         LambdaQueryWrapper<OrderItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(OrderItem::getProductId, productIds);
+        wrapper.in(OrderItem::getItemId, productIds);
         wrapper.select(OrderItem::getOrderId);
         
         List<OrderItem> orderItems = orderItemMapper.selectList(wrapper);
         
         Set<Long> similarOrderIds = orderItems.stream()
-                .map(OrderItem::getOrderId)
+                .map(item -> item.getOrderId().longValue())
                 .collect(Collectors.toSet());
 
         if (similarOrderIds.isEmpty()) {

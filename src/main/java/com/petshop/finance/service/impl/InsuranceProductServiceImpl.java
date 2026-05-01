@@ -1,10 +1,10 @@
 package com.petshop.finance.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.InsuranceProduct;
 import com.petshop.finance.mapper.InsuranceProductMapper;
 import com.petshop.finance.service.InsuranceProductService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,10 +35,12 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
 
     @Override
     public Page<InsuranceProduct> findAll(Pageable pageable) {
-        Page<InsuranceProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct> mpPage = 
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsuranceProduct> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(InsuranceProduct::getCreatedAt);
-        Page<InsuranceProduct> result = insuranceProductMapper.selectPage(page, wrapper);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct> result = 
+            insuranceProductMapper.selectPage(mpPage, wrapper);
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 
@@ -122,7 +124,8 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
             String status,
             String insuranceCompany,
             Pageable pageable) {
-        Page<InsuranceProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct> mpPage = 
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsuranceProduct> wrapper = new LambdaQueryWrapper<>();
 
         if (name != null && !name.trim().isEmpty()) {
@@ -139,7 +142,8 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
         }
 
         wrapper.orderByDesc(InsuranceProduct::getCreatedAt);
-        Page<InsuranceProduct> result = insuranceProductMapper.selectPage(page, wrapper);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct> result = 
+            insuranceProductMapper.selectPage(mpPage, wrapper);
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 

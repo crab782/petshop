@@ -1,130 +1,155 @@
 <template>
-  <div class="navigation-component">
-    <div class="navigation-header">
-      <h3>路线导航</h3>
+  <div>
+    <div class="mb-5">
+      <h3 class="text-lg font-medium">路线导航</h3>
     </div>
     
-    <div class="navigation-form">
-      <el-form :model="form" label-width="80px">
-        <el-form-item label="起点">
-          <el-input 
-            v-model="form.originName" 
-            placeholder="请选择起点"
-            readonly
-            @click="selectOrigin"
-          >
-            <template #prefix>
-              <el-icon><Location /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        
-        <el-form-item label="终点">
-          <el-input 
-            v-model="form.destinationName" 
-            placeholder="请选择终点"
-            readonly
-            @click="selectDestination"
-          >
-            <template #prefix>
-              <el-icon><Location /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        
-        <el-form-item label="出行方式">
-          <el-radio-group v-model="form.mode">
-            <el-radio-button value="driving">
-              <el-icon><Van /></el-icon>
-              驾车
-            </el-radio-button>
-            <el-radio-button value="walking">
-              <el-icon><Walking /></el-icon>
-              步行
-            </el-radio-button>
-            <el-radio-button value="transit">
-              <el-icon><Bus /></el-icon>
-              公交
-            </el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="planRoute" :loading="loading">
-            <el-icon><Position /></el-icon>
-            规划路线
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </div>
+    <Card class="mb-5">
+      <CardContent class="pt-6">
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <Label class="w-20">起点</Label>
+            <Input 
+              v-model="form.originName" 
+              placeholder="请选择起点"
+              readonly
+              class="cursor-pointer"
+              @click="selectOrigin"
+            >
+              <template #prefix>
+                <MapPin class="h-4 w-4 text-muted-foreground" />
+              </template>
+            </Input>
+          </div>
+          
+          <div class="flex items-center gap-4">
+            <Label class="w-20">终点</Label>
+            <Input 
+              v-model="form.destinationName" 
+              placeholder="请选择终点"
+              readonly
+              class="cursor-pointer"
+              @click="selectDestination"
+            >
+              <template #prefix>
+                <MapPin class="h-4 w-4 text-muted-foreground" />
+              </template>
+            </Input>
+          </div>
+          
+          <div class="flex items-center gap-4">
+            <Label class="w-20">出行方式</Label>
+            <div class="flex border rounded-md overflow-hidden">
+              <Button
+                :variant="form.mode === 'driving' ? 'default' : 'ghost'"
+                class="rounded-none"
+                @click="form.mode = 'driving'"
+              >
+                <Car class="h-4 w-4 mr-1" />
+                驾车
+              </Button>
+              <Button
+                :variant="form.mode === 'walking' ? 'default' : 'ghost'"
+                class="rounded-none border-l"
+                @click="form.mode = 'walking'"
+              >
+                <Footprints class="h-4 w-4 mr-1" />
+                步行
+              </Button>
+              <Button
+                :variant="form.mode === 'transit' ? 'default' : 'ghost'"
+                class="rounded-none border-l"
+                @click="form.mode = 'transit'"
+              >
+                <Bus class="h-4 w-4 mr-1" />
+                公交
+              </Button>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-4">
+            <Label class="w-20"></Label>
+            <Button :disabled="loading" @click="planRoute">
+              <Navigation class="h-4 w-4 mr-1" />
+              {{ loading ? '规划中...' : '规划路线' }}
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
     
-    <div v-if="routeResult" class="route-result">
-      <div class="route-summary">
-        <div class="summary-item">
-          <span class="label">总距离</span>
-          <span class="value">{{ formatDistance(routeResult.distance) }}</span>
-        </div>
-        <div class="summary-item">
-          <span class="label">预计时间</span>
-          <span class="value">{{ formatDuration(routeResult.duration) }}</span>
-        </div>
-      </div>
-      
-      <div class="route-steps">
-        <div class="steps-header">
-          <h4>路线详情</h4>
+    <Card v-if="routeResult">
+      <CardContent class="pt-6">
+        <div class="flex gap-10 p-4 bg-muted rounded-lg mb-5">
+          <div class="flex flex-col gap-2">
+            <span class="text-sm text-muted-foreground">总距离</span>
+            <span class="text-2xl font-semibold text-primary">{{ formatDistance(routeResult.distance) }}</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="text-sm text-muted-foreground">预计时间</span>
+            <span class="text-2xl font-semibold text-primary">{{ formatDuration(routeResult.duration) }}</span>
+          </div>
         </div>
         
-        <el-timeline>
-          <el-timeline-item
-            v-for="(step, index) in routeResult.steps"
-            :key="index"
-            :timestamp="formatDuration(step.duration)"
-            placement="top"
-          >
-            <div class="step-content">
-              <div class="step-instruction">{{ step.instruction }}</div>
-              <div class="step-info">
+        <div class="mb-5">
+          <h4 class="font-medium mb-4">路线详情</h4>
+          <div class="space-y-4">
+            <div
+              v-for="(step, index) in routeResult.steps"
+              :key="index"
+              class="relative pl-6 pb-4 border-l-2 border-muted last:border-l-0 last:pb-0"
+            >
+              <div class="absolute left-[-5px] top-0 w-2 h-2 bg-primary rounded-full" />
+              <div class="text-xs text-muted-foreground mb-1">{{ formatDuration(step.duration) }}</div>
+              <div class="text-sm">{{ step.instruction }}</div>
+              <div class="text-xs text-muted-foreground mt-1 flex gap-3">
                 <span v-if="step.road">{{ step.road }}</span>
                 <span v-if="step.distance">{{ formatDistance(step.distance) }}</span>
               </div>
             </div>
-          </el-timeline-item>
-        </el-timeline>
-      </div>
-      
-      <div class="route-actions">
-        <el-button type="primary" @click="startNavigation">
-          <el-icon><Position /></el-icon>
-          开始导航
-        </el-button>
-        <el-button @click="shareRoute">
-          <el-icon><Share /></el-icon>
-          分享路线
-        </el-button>
-      </div>
-    </div>
+          </div>
+        </div>
+        
+        <div class="flex gap-3">
+          <Button @click="startNavigation">
+            <Navigation class="h-4 w-4 mr-1" />
+            开始导航
+          </Button>
+          <Button variant="outline" @click="shareRoute">
+            <Share2 class="h-4 w-4 mr-1" />
+            分享路线
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
     
-    <el-dialog
-      v-model="locationDialogVisible"
-      :title="locationDialogTitle"
-      width="600px"
-    >
-      <MapDisplay
-        :center="mapCenter"
-        :zoom="13"
-        :show-search="true"
-        :show-controls="true"
-        @map-click="handleMapClick"
-        @place-select="handlePlaceSelect"
-      />
-    </el-dialog>
+    <Dialog :open="locationDialogVisible" @update:open="locationDialogVisible = $event">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ locationDialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <MapDisplay
+          :center="mapCenter"
+          :zoom="13"
+          :show-search="true"
+          :show-controls="true"
+          @map-click="handleMapClick"
+          @place-select="handlePlaceSelect"
+        />
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { MapPin, Car, Footprints, Bus, Navigation, Share2 } from 'lucide-vue-next'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import MapDisplay from './MapDisplay.vue'
 import { planRoute as planRouteApi } from '@/api/map'
 
@@ -198,12 +223,12 @@ const handlePlaceSelect = (place: any) => {
 
 const planRoute = async () => {
   if (!form.value.originLng || !form.value.originLat) {
-    ElMessage.warning('请选择起点')
+    toast.warning('请选择起点')
     return
   }
   
   if (!form.value.destinationLng || !form.value.destinationLat) {
-    ElMessage.warning('请选择终点')
+    toast.warning('请选择终点')
     return
   }
   
@@ -220,13 +245,13 @@ const planRoute = async () => {
     
     if (result.success) {
       routeResult.value = result
-      ElMessage.success('路线规划成功')
+      toast.success('路线规划成功')
     } else {
-      ElMessage.error(result.errorMessage || '路线规划失败')
+      toast.error(result.errorMessage || '路线规划失败')
     }
   } catch (error) {
     console.error('路线规划失败:', error)
-    ElMessage.error('路线规划失败')
+    toast.error('路线规划失败')
   } finally {
     loading.value = false
   }
@@ -250,9 +275,9 @@ const shareRoute = () => {
     }).catch(console.error)
   } else {
     navigator.clipboard.writeText(shareText).then(() => {
-      ElMessage.success('路线信息已复制到剪贴板')
+      toast.success('路线信息已复制到剪贴板')
     }).catch(() => {
-      ElMessage.error('复制失败')
+      toast.error('复制失败')
     })
   }
 }
@@ -276,89 +301,3 @@ const formatDuration = (duration: number) => {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.navigation-component {
-  .navigation-header {
-    margin-bottom: 20px;
-    
-    h3 {
-      margin: 0;
-      font-size: 18px;
-      color: #333;
-    }
-  }
-  
-  .navigation-form {
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-  
-  .route-result {
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    
-    .route-summary {
-      display: flex;
-      gap: 40px;
-      padding: 16px;
-      background: #f5f7fa;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      
-      .summary-item {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        
-        .label {
-          font-size: 14px;
-          color: #999;
-        }
-        
-        .value {
-          font-size: 24px;
-          font-weight: 600;
-          color: #409eff;
-        }
-      }
-    }
-    
-    .route-steps {
-      .steps-header {
-        margin-bottom: 16px;
-        
-        h4 {
-          margin: 0;
-          font-size: 16px;
-          color: #333;
-        }
-      }
-      
-      .step-content {
-        .step-instruction {
-          font-size: 14px;
-          color: #333;
-          margin-bottom: 4px;
-        }
-        
-        .step-info {
-          font-size: 12px;
-          color: #999;
-          display: flex;
-          gap: 12px;
-        }
-      }
-    }
-    
-    .route-actions {
-      margin-top: 20px;
-      display: flex;
-      gap: 12px;
-    }
-  }
-}
-</style>

@@ -54,13 +54,13 @@ public class CategoryOperationLogServiceImpl implements CategoryOperationLogServ
 
     @Override
     public CategoryOperationLogDTO getLogDetail(Integer id) {
-        CategoryOperationLog log = categoryOperationLogMapper.selectById(id);
-        if (log == null) {
+        CategoryOperationLog operationLog = categoryOperationLogMapper.selectById(id);
+        if (operationLog == null) {
             return null;
         }
         
         CategoryOperationLogDTO dto = new CategoryOperationLogDTO();
-        BeanUtils.copyProperties(log, dto);
+        BeanUtils.copyProperties(operationLog, dto);
         
         enrichLogDTO(dto);
         
@@ -81,21 +81,21 @@ public class CategoryOperationLogServiceImpl implements CategoryOperationLogServ
                                               String operationType, String targetType,
                                               Integer targetId, Map<String, Object> detail,
                                               String ipAddress) {
-        CategoryOperationLog log = new CategoryOperationLog();
-        log.setOperatorId(operatorId);
-        log.setOperatorType(operatorType);
-        log.setOperationType(operationType);
-        log.setTargetType(targetType);
-        log.setTargetId(targetId);
-        log.setOperationDetail(detail);
-        log.setIpAddress(ipAddress);
+        CategoryOperationLog operationLog = new CategoryOperationLog();
+        operationLog.setOperatorId(operatorId);
+        operationLog.setOperatorType(operatorType);
+        operationLog.setOperationType(operationType);
+        operationLog.setTargetType(targetType);
+        operationLog.setTargetId(targetId);
+        operationLog.setOperationDetail(detail);
+        operationLog.setIpAddress(ipAddress);
         
-        categoryOperationLogMapper.insert(log);
+        categoryOperationLogMapper.insert(operationLog);
         
         log.info("类目操作日志记录：operatorId={}, operatorType={}, operationType={}, targetType={}, targetId={}", 
                 operatorId, operatorType, operationType, targetType, targetId);
         
-        return log;
+        return operationLog;
     }
 
     @Override

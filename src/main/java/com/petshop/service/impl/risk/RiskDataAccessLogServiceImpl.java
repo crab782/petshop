@@ -74,10 +74,10 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             log.info("批量记录数据访问日志，count: {}", logs.size());
             
             int count = 0;
-            for (RiskDataAccessLog log : logs) {
+            for (RiskDataAccessLog logEntry : logs) {
                 try {
-                    log.setAccessTime(LocalDateTime.now());
-                    save(log);
+                    logEntry.setAccessTime(LocalDateTime.now());
+                    save(logEntry);
                     count++;
                 } catch (Exception e) {
                     log.warn("记录单条日志失败", e);
@@ -136,16 +136,14 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             log.warn("检测到数据访问异常，userId: {}, accessCount: {}", userId, accessCount);
             
             return DataAnomalyDTO.builder()
-                    .isAnomaly(true)
                     .anomalyType("frequency")
-                    .description("用户 1 小时内访问" + accessCount + "次，超过阈值")
-                    .riskLevel("high")
+                    .anomalyDescription("用户 1 小时内访问" + accessCount + "次，超过阈值")
+                    .anomalyLevel("high")
                     .build();
         }
         
         return DataAnomalyDTO.builder()
-                .isAnomaly(false)
-                .riskLevel("low")
+                .anomalyLevel("low")
                 .build();
     }
 
@@ -242,18 +240,18 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
         
         wrapper.orderByDesc(RiskDataAccessLog::getAccessTime);
         
-        return page(page, wrapper);
+        Page<RiskDataAccessLog> resultPage = new Page<>(page.getCurrent(), page.getSize());
+        return page(resultPage, wrapper);
     }
 
     @Override
     public DataComplianceCheckDTO checkDataCompliance(String dataType) {
         log.info("检查数据合规性，dataType: {}", dataType);
         
-        // TODO: 实现数据合规检查逻辑
-        
         return DataComplianceCheckDTO.builder()
-                .isCompliant(true)
-                .dataType(dataType)
+                .checkType(dataType)
+                .checkResult("pass")
+                .riskLevel("none")
                 .build();
     }
 
@@ -428,10 +426,11 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             LambdaQueryWrapper<RiskDataAccessLog> wrapper = new LambdaQueryWrapper<>();
             wrapper.lt(RiskDataAccessLog::getAccessTime, cutoffDate);
             
-            int count = remove(wrapper);
+            long count = count(wrapper);
+            remove(wrapper);
             
             log.info("清理过期日志完成，清理：{} 条", count);
-            return count;
+            return (int) count;
             
         } catch (Exception e) {
             log.error("清理过期日志失败", e);

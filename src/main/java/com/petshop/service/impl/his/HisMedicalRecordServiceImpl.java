@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -76,9 +77,9 @@ public class HisMedicalRecordServiceImpl implements HisMedicalRecordService {
         record.setPetType(pet.getType());
         record.setPetBreed(pet.getBreed());
         record.setPetAge(pet.getAge());
-        record.setPetWeight(pet.getWeight());
+        record.setPetWeight(pet.getWeight() != null ? BigDecimal.valueOf(pet.getWeight()) : null);
         record.setPetGender(pet.getGender());
-        record.setOwnerId(pet.getUserId());
+        record.setOwnerId(pet.getUserId() != null ? pet.getUserId().longValue() : null);
         record.setOwnerName(owner.getUsername());
         record.setOwnerPhone(owner.getPhone());
         record.setDoctorId(request.getDoctorId());

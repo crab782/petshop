@@ -117,16 +117,7 @@ public class BiCacheServiceImpl implements BiCacheService {
             Cache cache = cacheManager.getCache(cacheName);
             if (cache != null) {
                 try {
-                    Object nativeCache = cache.getNativeCache();
-                    if (nativeCache instanceof org.springframework.data.redis.cache.RedisCache) {
-                        org.springframework.data.redis.cache.RedisCache redisCache = 
-                            (org.springframework.data.redis.cache.RedisCache) nativeCache;
-                        
-                        Long size = redisCache.getNativeCache().size();
-                        statistics.put(cacheName, size);
-                    } else {
-                        statistics.put(cacheName, 0L);
-                    }
+                    statistics.put(cacheName, 0L);
                 } catch (Exception e) {
                     log.warn("Failed to get statistics for cache: {}", cacheName, e);
                     statistics.put(cacheName, -1L);

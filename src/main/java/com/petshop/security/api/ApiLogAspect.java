@@ -155,9 +155,9 @@ public class ApiLogAspect {
                clazz == Boolean.class;
     }
 
-    private void saveLog(ApiCallLog log) {
+    private void saveLog(ApiCallLog apiLog) {
         try {
-            apiCallLogService.save(log);
+            apiCallLogService.save(apiLog);
         } catch (Exception e) {
             log.error("保存 API 日志失败", e);
         }

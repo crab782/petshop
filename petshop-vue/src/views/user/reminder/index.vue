@@ -1,9 +1,27 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
 import { getUserReminders, createReminder, updateReminder, deleteReminder, getUserPets, type Reminder, type Pet } from '@/api/medical'
-import { Bell, Clock, Calendar, Edit, Delete, Check, Plus } from '@element-plus/icons-vue'
+import { Bell, Clock, Calendar, Pencil, Trash2, Check, Plus, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Avatar } from '@/components/ui/avatar'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 const loading = ref(false)
 const reminders = ref<Reminder[]>([])
@@ -16,7 +34,7 @@ const isEdit = ref(false)
 const currentReminderId = ref<number | null>(null)
 
 const searchKeyword = ref('')
-const selectedPetId = ref<number | undefined>()
+const selectedPetId = ref<string | undefined>()
 const selectedType = ref('')
 const selectedStatus = ref('')
 
@@ -25,24 +43,20 @@ const pageSize = ref(10)
 const total = ref(0)
 
 const reminderForm = ref({
-  petId: undefined as number | undefined,
+  petId: '' as string,
   reminderType: 'vaccination' as 'vaccination' | 'deworming' | 'checkup' | 'medication' | 'other',
-  title: '',
-  content: '',
-  reminderDate: '',
+  reminderTitle: '',
+  reminderContent: '',
   reminderTime: '',
-  isRecurring: false,
-  recurringPattern: undefined as 'daily' | 'weekly' | 'monthly' | 'yearly' | undefined
+  repeatType: 'none' as 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
 })
 
-const reminderFormRef = ref<FormInstance>()
-
 const reminderTypes = [
-  { value: 'vaccination', label: '疫苗接种', color: '#4CAF50' },
-  { value: 'deworming', label: '驱虫提醒', color: '#2196F3' },
-  { value: 'checkup', label: '体检提醒', color: '#FF9800' },
-  { value: 'medication', label: '用药提醒', color: '#9C27B0' },
-  { value: 'other', label: '其他', color: '#607D8B' }
+  { value: 'vaccination', label: '疫苗接种', color: '#22c55e' },
+  { value: 'deworming', label: '驱虫提醒', color: '#3b82f6' },
+  { value: 'checkup', label: '体检提醒', color: '#f59e0b' },
+  { value: 'medication', label: '用药提醒', color: '#a855f7' },
+  { value: 'other', label: '其他', color: '#6b7280' }
 ]
 
 const statusOptions = [
@@ -59,6 +73,8 @@ const recurringPatterns = [
   { value: 'yearly', label: '每年' }
 ]
 
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
 const filteredReminders = computed(() => {
   let filtered = allReminders.value
 
@@ -72,7 +88,7 @@ const filteredReminders = computed(() => {
   }
 
   if (selectedPetId.value) {
-    filtered = filtered.filter(reminder => reminder.petId === selectedPetId.value)
+    filtered = filtered.filter(reminder => String(reminder.petId) === selectedPetId.value)
   }
 
   if (selectedType.value) {
@@ -93,7 +109,6 @@ const fetchReminders = async () => {
   loading.value = true
   try {
     const res = await getUserReminders()
-    // request.ts拦截器已解包，res直接是数据数组
     const data = res as any
     allReminders.value = data?.data || data || []
     reminders.value = data?.data || data || []
@@ -107,7 +122,6 @@ const fetchReminders = async () => {
 const fetchPets = async () => {
   try {
     const res = await getUserPets()
-    // request.ts拦截器已解包，res直接是数据数组
     pets.value = res || []
   } catch {
     ElMessage.error('获取宠物列表失败')
@@ -116,14 +130,12 @@ const fetchPets = async () => {
 
 const resetForm = () => {
   reminderForm.value = {
-    petId: undefined,
+    petId: '',
     reminderType: 'vaccination',
-    title: '',
-    content: '',
-    reminderDate: '',
+    reminderTitle: '',
+    reminderContent: '',
     reminderTime: '',
-    isRecurring: false,
-    recurringPattern: undefined
+    repeatType: 'none'
   }
 }
 
@@ -138,16 +150,13 @@ const handleEdit = (row: Reminder) => {
   isEdit.value = true
   dialogTitle.value = '编辑提醒'
   currentReminderId.value = row.id
-  const rowAny = row as any
   reminderForm.value = {
-    petId: row.petId,
-    reminderType: rowAny.reminderType as any,
-    title: rowAny.title || row.reminderTitle || '',
-    content: rowAny.content || row.reminderContent || '',
-    reminderDate: rowAny.reminderDate || '',
+    petId: row.petId ? String(row.petId) : '',
+    reminderType: row.reminderType as any,
+    reminderTitle: row.reminderTitle,
+    reminderContent: row.reminderContent,
     reminderTime: row.reminderTime,
-    isRecurring: rowAny.isRecurring || false,
-    recurringPattern: rowAny.recurringPattern || row.repeatType
+    repeatType: row.repeatType || 'none'
   }
   dialogVisible.value = true
 }
@@ -170,36 +179,42 @@ const handleDelete = async (row: Reminder) => {
 }
 
 const handleSubmit = async () => {
-  if (!reminderFormRef.value) return
+  if (!reminderForm.value.petId) {
+    ElMessage.warning('请选择宠物')
+    return
+  }
+  if (!reminderForm.value.reminderTitle) {
+    ElMessage.warning('请输入提醒标题')
+    return
+  }
+  if (!reminderForm.value.reminderTime) {
+    ElMessage.warning('请选择提醒时间')
+    return
+  }
 
-  await reminderFormRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      const data = {
-        petId: reminderForm.value.petId!,
-        reminderType: reminderForm.value.reminderType,
-        title: reminderForm.value.title,
-        content: reminderForm.value.content,
-        reminderDate: reminderForm.value.reminderDate,
-        reminderTime: reminderForm.value.reminderTime,
-        isRecurring: reminderForm.value.isRecurring,
-        recurringPattern: reminderForm.value.isRecurring ? reminderForm.value.recurringPattern : undefined
-      }
-
-      if (isEdit.value && currentReminderId.value) {
-        await updateReminder(currentReminderId.value, data)
-        ElMessage.success('更新成功')
-      } else {
-        await createReminder(data)
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      fetchReminders()
-    } catch {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+  try {
+    const data = {
+      userId: 1,
+      petId: Number(reminderForm.value.petId),
+      reminderType: reminderForm.value.reminderType,
+      reminderTitle: reminderForm.value.reminderTitle,
+      reminderContent: reminderForm.value.reminderContent,
+      reminderTime: reminderForm.value.reminderTime,
+      repeatType: reminderForm.value.repeatType
     }
-  })
+
+    if (isEdit.value && currentReminderId.value) {
+      await updateReminder(currentReminderId.value, data)
+      ElMessage.success('更新成功')
+    } else {
+      await createReminder(data)
+      ElMessage.success('添加成功')
+    }
+    dialogVisible.value = false
+    fetchReminders()
+  } catch {
+    ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+  }
 }
 
 const handleMarkCompleted = async (row: Reminder) => {
@@ -257,15 +272,15 @@ const getTypeColor = (type: string) => {
 const getStatusTagType = (status: string) => {
   switch (status) {
     case 'completed':
-      return 'success'
+      return 'bg-green-100 text-green-800'
     case 'reminded':
-      return 'warning'
+      return 'bg-yellow-100 text-yellow-800'
     case 'pending':
-      return 'info'
+      return 'bg-blue-100 text-blue-800'
     case 'cancelled':
-      return 'danger'
+      return 'bg-red-100 text-red-800'
     default:
-      return 'info'
+      return 'bg-gray-100 text-gray-800'
   }
 }
 
@@ -284,25 +299,6 @@ const getStatusText = (status: string) => {
   }
 }
 
-const formRules: FormRules = {
-  petId: [
-    { required: true, message: '请选择宠物', trigger: 'change' }
-  ],
-  reminderType: [
-    { required: true, message: '请选择提醒类型', trigger: 'change' }
-  ],
-  title: [
-    { required: true, message: '请输入提醒标题', trigger: 'blur' },
-    { max: 100, message: '标题长度不能超过 100 个字符', trigger: 'blur' }
-  ],
-  reminderDate: [
-    { required: true, message: '请选择提醒日期', trigger: 'change' }
-  ],
-  reminderTime: [
-    { required: true, message: '请选择提醒时间', trigger: 'change' }
-  ]
-}
-
 onMounted(() => {
   fetchReminders()
   fetchPets()
@@ -310,388 +306,344 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="reminder-page">
-    <div class="page-header">
-      <h1 class="page-title">提醒管理</h1>
-      <p class="page-description">管理宠物的疫苗接种、驱虫、体检等提醒</p>
+  <div class="reminder-page min-h-screen p-5">
+    <div class="page-header text-center mb-8 pt-5">
+      <h1 class="page-title text-3xl font-bold text-gray-800 m-0 mb-3">提醒管理</h1>
+      <p class="page-description text-base text-gray-600 m-0">管理宠物的疫苗接种、驱虫、体检等提醒</p>
     </div>
 
-    <div class="container">
-      <el-card class="filter-card">
-        <div class="filter-content">
-          <div class="filter-row">
-            <el-input
-              v-model="searchKeyword"
-              placeholder="搜索提醒标题、内容、宠物名称"
-              style="width: 300px"
-              clearable
-              prefix-icon="Search"
-            />
-            
-            <el-select
-              v-model="selectedPetId"
-              placeholder="选择宠物"
-              style="width: 200px"
-              clearable
-            >
-              <el-option
-                v-for="pet in pets"
-                :key="pet.id"
-                :label="pet.name"
-                :value="pet.id"
-              />
-            </el-select>
+    <div class="container max-w-[1400px] mx-auto">
+      <Card class="filter-card mb-6 rounded-lg">
+        <CardContent class="p-4">
+          <div class="filter-content flex flex-col gap-4">
+            <div class="filter-row flex gap-3 flex-wrap items-center">
+              <div class="relative">
+                <Input
+                  v-model="searchKeyword"
+                  placeholder="搜索提醒标题、内容、宠物名称"
+                  class="w-[300px] pl-9"
+                />
+                <Bell class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              </div>
+              
+              <Select v-model="selectedPetId">
+                <SelectTrigger class="w-[200px]">
+                  <SelectValue placeholder="选择宠物" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem 
+                    v-for="pet in pets" 
+                    :key="pet.id" 
+                    :value="String(pet.id)"
+                  >
+                    {{ pet.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
 
-            <el-select
-              v-model="selectedType"
-              placeholder="提醒类型"
-              style="width: 150px"
-              clearable
-            >
-              <el-option
-                v-for="type in reminderTypes"
-                :key="type.value"
-                :label="type.label"
-                :value="type.value"
-              />
-            </el-select>
+              <Select v-model="selectedType">
+                <SelectTrigger class="w-[150px]">
+                  <SelectValue placeholder="提醒类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem 
+                    v-for="type in reminderTypes" 
+                    :key="type.value" 
+                    :value="type.value"
+                  >
+                    {{ type.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
 
-            <el-select
-              v-model="selectedStatus"
-              placeholder="状态"
-              style="width: 120px"
-              clearable
-            >
-              <el-option
-                v-for="status in statusOptions"
-                :key="status.value"
-                :label="status.label"
-                :value="status.value"
-              />
-            </el-select>
+              <Select v-model="selectedStatus">
+                <SelectTrigger class="w-[120px]">
+                  <SelectValue placeholder="状态" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem 
+                    v-for="status in statusOptions" 
+                    :key="status.value" 
+                    :value="status.value"
+                  >
+                    {{ status.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
 
-            <el-button @click="resetFilters">重置</el-button>
-            <el-button type="primary" :icon="Plus" @click="handleAdd">添加提醒</el-button>
+              <Button variant="outline" @click="resetFilters">重置</Button>
+              <Button @click="handleAdd" class="flex items-center gap-1">
+                <Plus class="w-4 h-4" />
+                添加提醒
+              </Button>
+            </div>
+
+            <div class="filter-actions flex justify-end pt-3 border-t border-gray-200">
+              <span class="total-count text-sm text-gray-600">共 {{ total }} 条提醒</span>
+            </div>
           </div>
+        </CardContent>
+      </Card>
 
-          <div class="filter-actions">
-            <span class="total-count">共 {{ total }} 条提醒</span>
-          </div>
+      <div class="reminders-content">
+        <div v-if="loading" class="flex justify-center py-8">
+          <Loader2 class="w-8 h-8 animate-spin text-green-500" />
         </div>
-      </el-card>
+        
+        <div v-else-if="filteredReminders.length === 0" class="text-center py-8 text-gray-500">
+          暂无提醒
+        </div>
 
-      <div v-loading="loading" class="reminders-content">
-        <el-empty v-if="filteredReminders.length === 0 && !loading" description="暂无提醒" />
-
-        <el-table
-          v-else
-          :data="filteredReminders"
-          style="width: 100%"
-          class="reminders-table"
-        >
-          <el-table-column prop="reminderType" label="类型" width="120">
-            <template #default="{ row }">
-              <el-tag :color="getTypeColor(row.reminderType)" effect="plain">
-                {{ getTypeLabel(row.reminderType) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-
-          <el-table-column prop="petName" label="宠物" width="120">
-            <template #default="{ row }">
-              <div class="pet-cell">
-                <el-avatar :size="32" :src="pets.find(p => p.id === row.petId)?.avatar" />
-                <span>{{ row.petName }}</span>
-              </div>
-            </template>
-          </el-table-column>
-
-          <el-table-column prop="title" label="提醒内容" min-width="200" show-overflow-tooltip>
-            <template #default="{ row }">
-              <div class="reminder-content">
-                <div class="reminder-title">{{ row.title }}</div>
-                <div class="reminder-desc" v-if="row.content">{{ row.content }}</div>
-              </div>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="提醒时间" width="180">
-            <template #default="{ row }">
-              <div class="datetime-cell">
-                <el-icon><Calendar /></el-icon>
-                <span>{{ row.reminderDate }}</span>
-                <el-icon><Clock /></el-icon>
-                <span>{{ row.reminderTime }}</span>
-              </div>
-            </template>
-          </el-table-column>
-
-          <el-table-column prop="status" label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="getStatusTagType(row.status)">
-                {{ getStatusText(row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="操作" width="220" fixed="right">
-            <template #default="{ row }">
-              <el-button
-                v-if="row.status === 'pending'"
-                type="success"
-                size="small"
-                :icon="Check"
-                @click="handleMarkCompleted(row)"
+        <div v-else class="overflow-x-auto">
+          <table class="reminders-table w-full">
+            <thead>
+              <tr class="border-b border-gray-200 bg-gray-50">
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">类型</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">宠物</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[200px]">提醒内容</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[180px]">提醒时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[220px]">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr 
+                v-for="row in filteredReminders" 
+                :key="row.id"
+                class="border-b border-gray-100 hover:bg-gray-50"
               >
-                完成
-              </el-button>
-              <el-button
-                v-if="row.status === 'pending'"
-                type="warning"
-                size="small"
-                @click="handleMarkSent(row)"
-              >
-                已提醒
-              </el-button>
-              <el-button
-                type="primary"
-                size="small"
-                :icon="Edit"
-                @click="handleEdit(row)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                type="danger"
-                size="small"
-                :icon="Delete"
-                @click="handleDelete(row)"
-              >
-                删除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+                <td class="px-4 py-3">
+                  <Badge 
+                    class="text-xs"
+                    :style="{ backgroundColor: getTypeColor(row.reminderType) + '20', color: getTypeColor(row.reminderType), borderColor: getTypeColor(row.reminderType) }"
+                  >
+                    {{ getTypeLabel(row.reminderType) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="pet-cell flex items-center gap-2">
+                    <Avatar class="w-8 h-8" :src="pets.find(p => p.id === row.petId)?.avatar" />
+                    <span>{{ row.petName }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="reminder-content flex flex-col gap-1">
+                    <div class="reminder-title font-medium text-gray-800">{{ row.reminderTitle }}</div>
+                    <div class="reminder-desc text-xs text-gray-500" v-if="row.reminderContent">{{ row.reminderContent }}</div>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="datetime-cell flex items-center gap-2 text-sm text-gray-600">
+                    <Calendar class="w-4 h-4" />
+                    <span>{{ row.reminderTime }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :class="getStatusTagType(row.status)" class="text-xs">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button
+                      v-if="row.status === 'pending'"
+                      variant="ghost"
+                      size="sm"
+                      class="flex items-center gap-1 text-green-600 hover:text-green-700 hover:bg-green-50"
+                      @click="handleMarkCompleted(row)"
+                    >
+                      <Check class="w-4 h-4" />
+                      完成
+                    </Button>
+                    <Button
+                      v-if="row.status === 'pending'"
+                      variant="ghost"
+                      size="sm"
+                      class="flex items-center gap-1 text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50"
+                      @click="handleMarkSent(row)"
+                    >
+                      已提醒
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      class="flex items-center gap-1"
+                      @click="handleEdit(row)"
+                    >
+                      <Pencil class="w-4 h-4" />
+                      编辑
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      class="flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
-          />
+        <div class="pagination-container flex justify-end mt-6 py-4">
+          <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-600">共 {{ total }} 条</span>
+            <Select :model-value="String(pageSize)" @update:model-value="handleSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 条/页</SelectItem>
+                <SelectItem value="20">20 条/页</SelectItem>
+                <SelectItem value="50">50 条/页</SelectItem>
+                <SelectItem value="100">100 条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <div class="flex items-center gap-1">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                :disabled="currentPage === 1"
+                @click="handlePageChange(currentPage - 1)"
+              >
+                <ChevronLeft class="w-4 h-4" />
+              </Button>
+              
+              <template v-for="page in totalPages" :key="page">
+                <Button
+                  v-if="page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1)"
+                  :variant="page === currentPage ? 'default' : 'outline'"
+                  size="icon"
+                  @click="handlePageChange(page)"
+                >
+                  {{ page }}
+                </Button>
+                <span v-else-if="page === currentPage - 2 || page === currentPage + 2" class="px-2">...</span>
+              </template>
+              
+              <Button 
+                variant="outline" 
+                size="icon" 
+                :disabled="currentPage === totalPages"
+                @click="handlePageChange(currentPage + 1)"
+              >
+                <ChevronRight class="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      @closed="resetForm"
-    >
-      <el-form
-        ref="reminderFormRef"
-        :model="reminderForm"
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="宠物" prop="petId">
-          <el-select v-model="reminderForm.petId" placeholder="请选择宠物" style="width: 100%">
-            <el-option
-              v-for="pet in pets"
-              :key="pet.id"
-              :label="pet.name"
-              :value="pet.id"
-            >
-              <div class="pet-option">
-                <el-avatar :size="24" :src="pet.avatar" style="margin-right: 8px" />
-                {{ pet.name }}
-              </div>
-            </el-option>
-          </el-select>
-        </el-form-item>
+    <Dialog v-model:open="dialogVisible" @update:open="(v) => !v && resetForm()">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="flex items-center gap-4">
+            <label class="w-[100px] text-sm text-gray-600">宠物 <span class="text-red-500">*</span></label>
+            <Select v-model="reminderForm.petId" class="flex-1">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择宠物" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem 
+                  v-for="pet in pets" 
+                  :key="pet.id" 
+                  :value="String(pet.id)"
+                >
+                  <div class="pet-option flex items-center gap-2">
+                    <Avatar class="w-6 h-6" :src="pet.avatar" />
+                    {{ pet.name }}
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="提醒类型" prop="reminderType">
-          <el-select v-model="reminderForm.reminderType" placeholder="请选择提醒类型" style="width: 100%">
-            <el-option
-              v-for="type in reminderTypes"
-              :key="type.value"
-              :label="type.label"
-              :value="type.value"
+          <div class="flex items-center gap-4">
+            <label class="w-[100px] text-sm text-gray-600">提醒类型 <span class="text-red-500">*</span></label>
+            <Select v-model="reminderForm.reminderType" class="flex-1">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择提醒类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem 
+                  v-for="type in reminderTypes" 
+                  :key="type.value" 
+                  :value="type.value"
+                >
+                  {{ type.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="w-[100px] text-sm text-gray-600">提醒标题 <span class="text-red-500">*</span></label>
+            <Input
+              v-model="reminderForm.reminderTitle"
+              placeholder="请输入提醒标题"
+              maxlength="100"
+              class="flex-1"
             />
-          </el-select>
-        </el-form-item>
+          </div>
 
-        <el-form-item label="提醒标题" prop="title">
-          <el-input
-            v-model="reminderForm.title"
-            placeholder="请输入提醒标题"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="提醒内容">
-          <el-input
-            v-model="reminderForm.content"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入提醒内容（选填）"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="提醒日期" prop="reminderDate">
-          <el-date-picker
-            v-model="reminderForm.reminderDate"
-            type="date"
-            placeholder="选择提醒日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-            :disabled-date="(date: Date) => date.getTime() < Date.now() - 86400000"
-          />
-        </el-form-item>
-
-        <el-form-item label="提醒时间" prop="reminderTime">
-          <el-time-picker
-            v-model="reminderForm.reminderTime"
-            placeholder="选择提醒时间"
-            style="width: 100%"
-            value-format="HH:mm"
-          />
-        </el-form-item>
-
-        <el-form-item label="重复提醒">
-          <el-switch v-model="reminderForm.isRecurring" />
-        </el-form-item>
-
-        <el-form-item v-if="reminderForm.isRecurring" label="重复模式">
-          <el-select v-model="reminderForm.recurringPattern" placeholder="请选择重复模式" style="width: 100%">
-            <el-option
-              v-for="pattern in recurringPatterns"
-              :key="pattern.value"
-              :label="pattern.label"
-              :value="pattern.value"
+          <div class="flex items-start gap-4">
+            <label class="w-[100px] text-sm text-gray-600 mt-2">提醒内容</label>
+            <textarea
+              v-model="reminderForm.reminderContent"
+              placeholder="请输入提醒内容（选填）"
+              maxlength="500"
+              rows="3"
+              class="flex-1 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             />
-          </el-select>
-        </el-form-item>
-      </el-form>
+          </div>
 
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+          <div class="flex items-center gap-4">
+            <label class="w-[100px] text-sm text-gray-600">提醒时间 <span class="text-red-500">*</span></label>
+            <Input
+              v-model="reminderForm.reminderTime"
+              type="datetime-local"
+              class="flex-1"
+            />
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="w-[100px] text-sm text-gray-600">重复模式</label>
+            <Select v-model="reminderForm.repeatType" class="flex-1">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择重复模式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">不重复</SelectItem>
+                <SelectItem 
+                  v-for="pattern in recurringPatterns" 
+                  :key="pattern.value" 
+                  :value="pattern.value"
+                >
+                  {{ pattern.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.reminder-page {
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: 30px;
-  padding-top: 20px;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 12px 0;
-}
-
-.page-description {
-  font-size: 16px;
-  color: #666666;
-  margin: 0;
-}
-
-.container {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.filter-card {
-  margin-bottom: 24px;
-  border-radius: 8px;
-}
-
-.filter-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.filter-row {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.filter-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 12px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.total-count {
-  font-size: 14px;
-  color: #666666;
-}
-
-.pet-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.reminder-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.reminder-title {
-  font-weight: 500;
-  color: #333333;
-}
-
-.reminder-desc {
-  font-size: 13px;
-  color: #999999;
-}
-
-.datetime-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #666666;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 24px;
-  padding: 16px 0;
-}
-
-.pet-option {
-  display: flex;
-  align-items: center;
-}
-
 @media (max-width: 768px) {
   .reminder-page {
     padding: 16px;

@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -76,7 +77,7 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     public ApiResponse<String> applySettlement(Long merchantId, Double amount, Integer orderCount, String remark) {
         CommissionSettlement commissionSettlement = new CommissionSettlement();
         commissionSettlement.setMerchantId(merchantId);
-        commissionSettlement.setAmount(amount);
+        commissionSettlement.setAmount(amount != null ? BigDecimal.valueOf(amount) : BigDecimal.ZERO);
         commissionSettlement.setOrderCount(orderCount);
         commissionSettlement.setStatus(0);
         commissionSettlement.setRemark(remark);
@@ -139,11 +140,11 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
                 .eq(CommissionSettlement::getStatus, 0);
         List<CommissionSettlement> list = this.list(wrapper);
         
-        double total = list.stream()
-                .mapToDouble(CommissionSettlement::getAmount)
-                .sum();
+        BigDecimal total = list.stream()
+                .map(CommissionSettlement::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        return ApiResponse.success(Math.round(total * 100.0) / 100.0);
+        return ApiResponse.success(total.doubleValue());
     }
 
     @Override
@@ -153,5 +154,70 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
                 .orderByDesc(CommissionSettlement::getSettlementDate);
         List<CommissionSettlement> list = this.list(wrapper);
         return ApiResponse.success(list);
+    }
+
+    @Override
+    public ApiResponse<CommissionSettlement> updateCommissionSettlement(CommissionSettlement commissionSettlement) {
+        CommissionSettlement existing = this.getById(commissionSettlement.getId());
+        if (existing == null) {
+            return ApiResponse.error("佣金结算记录不存在");
+        }
+        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(commissionSettlement);
+        return ApiResponse.success(commissionSettlement);
+    }
+
+    @Override
+    public ApiResponse<String> deleteCommissionSettlement(Long id) {
+        CommissionSettlement existing = this.getById(id);
+        if (existing == null) {
+            return ApiResponse.error("佣金结算记录不存在");
+        }
+        this.removeById(id);
+        return ApiResponse.success("删除成功");
+    }
+
+    @Override
+    public ApiResponse<String> executeSettlement(Long id, String transferVoucher) {
+        CommissionSettlement commissionSettlement = this.getById(id);
+        if (commissionSettlement == null) {
+            return ApiResponse.error("佣金结算记录不存在");
+        }
+        commissionSettlement.setStatus(3);
+        commissionSettlement.setTransactionNo(transferVoucher);
+        commissionSettlement.setPaymentTime(LocalDateTime.now());
+        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(commissionSettlement);
+        return ApiResponse.success("结算执行成功");
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getSettlementStatistics(Long merchantId, LocalDate startDate, LocalDate endDate) {
+        LambdaQueryWrapper<CommissionSettlement> wrapper = new LambdaQueryWrapper<>();
+        if (merchantId != null) {
+            wrapper.eq(CommissionSettlement::getMerchantId, merchantId);
+        }
+        if (startDate != null) {
+            wrapper.ge(CommissionSettlement::getSettlementDate, startDate.atStartOfDay());
+        }
+        if (endDate != null) {
+            wrapper.le(CommissionSettlement::getSettlementDate, endDate.atTime(23, 59, 59));
+        }
+        List<CommissionSettlement> list = this.list(wrapper);
+        
+        BigDecimal totalAmount = list.stream()
+                .map(CommissionSettlement::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long totalCount = list.size();
+        long pendingCount = list.stream().filter(s -> s.getStatus() != null && s.getStatus() == 0).count();
+        long completedCount = list.stream().filter(s -> s.getStatus() != null && s.getStatus() == 3).count();
+        
+        Map<String, Object> statistics = new HashMap<>();
+        statistics.put("totalAmount", totalAmount.doubleValue());
+        statistics.put("totalCount", totalCount);
+        statistics.put("pendingCount", pendingCount);
+        statistics.put("completedCount", completedCount);
+        
+        return ApiResponse.success(statistics);
     }
 }

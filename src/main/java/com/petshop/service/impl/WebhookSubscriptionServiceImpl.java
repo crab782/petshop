@@ -187,7 +187,7 @@ public class WebhookSubscriptionServiceImpl extends ServiceImpl<WebhookSubscript
     public void retryFailedWebhooks() {
         LambdaQueryWrapper<WebhookEvent> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(WebhookEvent::getStatus, EVENT_STATUS_FAILED)
-                .lt(WebhookEvent::getRetryCount, WebhookEvent::getMaxRetries)
+                .apply("retry_count < max_retries")
                 .le(WebhookEvent::getNextRetryAt, LocalDateTime.now())
                 .orderByAsc(WebhookEvent::getCreatedAt);
 

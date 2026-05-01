@@ -33,6 +33,11 @@ public class MemberLevelDTO {
     private String name;
     
     /**
+     * 等级名称（别名）
+     */
+    private String levelName;
+    
+    /**
      * 等级图标
      */
     @Size(max = 255, message = "等级图标 URL 长度不能超过 255 个字符")
@@ -49,6 +54,11 @@ public class MemberLevelDTO {
      */
     @Min(value = 0, message = "升级所需积分不能小于 0")
     private Integer requiredPoints;
+    
+    /**
+     * 最低积分（别名）
+     */
+    private Integer minPoints;
     
     /**
      * 升级所需消费金额
@@ -86,6 +96,11 @@ public class MemberLevelDTO {
      */
     @Min(value = 1, message = "等级排序不能小于 1")
     private Integer sort;
+    
+    /**
+     * 等级排序（别名）
+     */
+    private Integer sortOrder;
     
     /**
      * 等级状态：enabled-启用，disabled-禁用

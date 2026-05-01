@@ -63,24 +63,24 @@ public class CategoryOperationLogController {
         
         var logPage = categoryOperationLogService.queryLogs(request);
         
-        List<CategoryOperationLogDTO> dtoList = logPage.getRecords().stream().map(log -> {
+        List<CategoryOperationLogDTO> dtoList = logPage.getRecords().stream().map(record -> {
             CategoryOperationLogDTO dto = new CategoryOperationLogDTO();
-            dto.setId(log.getId());
-            dto.setOperatorId(log.getOperatorId());
-            dto.setOperatorType(log.getOperatorType());
-            dto.setOperationType(log.getOperationType());
-            dto.setTargetType(log.getTargetType());
-            dto.setTargetId(log.getTargetId());
-            dto.setOperationDetail(log.getOperationDetail());
-            dto.setIpAddress(log.getIpAddress());
-            dto.setCreatedAt(log.getCreatedAt());
-            dto.setUpdatedAt(log.getUpdatedAt());
+            dto.setId(record.getId());
+            dto.setOperatorId(record.getOperatorId());
+            dto.setOperatorType(record.getOperatorType());
+            dto.setOperationType(record.getOperationType());
+            dto.setTargetType(record.getTargetType());
+            dto.setTargetId(record.getTargetId());
+            dto.setOperationDetail(record.getOperationDetail());
+            dto.setIpAddress(record.getIpAddress());
+            dto.setCreatedAt(record.getCreatedAt());
+            dto.setUpdatedAt(record.getUpdatedAt());
             
-            if ("service_category".equals(log.getTargetType()) || 
-                "product_category".equals(log.getTargetType()) || 
-                "template".equals(log.getTargetType())) {
+            if ("service_category".equals(record.getTargetType()) || 
+                "product_category".equals(record.getTargetType()) || 
+                "template".equals(record.getTargetType())) {
                 try {
-                    String targetName = getTargetName(log.getTargetType(), log.getTargetId());
+                    String targetName = getTargetName(record.getTargetType(), record.getTargetId());
                     dto.setTargetName(targetName);
                 } catch (Exception e) {
                     log.warn("获取目标名称失败：{}", e.getMessage());

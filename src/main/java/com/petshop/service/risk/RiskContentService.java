@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.petshop.dto.risk.ContentAuditDTO;
 import com.petshop.dto.risk.ContentReportDTO;
 import com.petshop.entity.risk.RiskContentAudit;
+import com.petshop.entity.risk.RiskSensitiveWord;
 
 import java.util.List;
 
@@ -88,7 +89,7 @@ public interface RiskContentService extends IService<RiskContentAudit> {
      * @param category 分类
      * @return 敏感词列表
      */
-    Page<?> getSensitiveWords(Page<?> page, String keyword, String category);
+    Page<RiskSensitiveWord> getSensitiveWords(Page<RiskSensitiveWord> page, String keyword, String category);
 
     /**
      * 内容举报处理

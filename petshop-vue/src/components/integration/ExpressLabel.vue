@@ -1,72 +1,23 @@
-<template>
-  <div class="express-label">
-    <el-button
-      type="primary"
-      :loading="loading"
-      :disabled="!trackingNumber || !providerCode"
-      @click="generateLabel"
-    >
-      <el-icon><Printer /></el-icon>
-      生成电子面单
-    </el-button>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="电子面单"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <div class="label-preview">
-        <el-form :model="labelForm" label-width="100px">
-          <el-form-item label="面单格式">
-            <el-radio-group v-model="labelForm.format">
-              <el-radio label="PDF">PDF</el-radio>
-              <el-radio label="PNG">PNG</el-radio>
-              <el-radio label="JPG">JPG</el-radio>
-            </el-radio-group>
-          </el-form-item>
-
-          <el-form-item label="面单尺寸">
-            <el-select v-model="labelForm.size" placeholder="请选择面单尺寸">
-              <el-option label="100x150mm" value="100x150" />
-              <el-option label="100x180mm" value="100x180" />
-              <el-option label="100x100mm" value="100x100" />
-            </el-select>
-          </el-form-item>
-        </el-form>
-
-        <div v-if="labelUrl" class="label-image">
-          <img :src="labelUrl" alt="电子面单" />
-        </div>
-      </div>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">关闭</el-button>
-          <el-button
-            type="primary"
-            :disabled="!labelUrl"
-            @click="downloadLabel"
-          >
-            下载面单
-          </el-button>
-          <el-button
-            type="success"
-            :disabled="!labelUrl"
-            @click="printLabel"
-          >
-            打印面单
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Printer } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Printer } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { logisticsApi } from '@/api/logistics'
 
 interface Props {
@@ -89,7 +40,7 @@ const labelForm = reactive({
 
 const generateLabel = async () => {
   if (!props.trackingNumber || !props.providerCode) {
-    ElMessage.warning('请先选择物流公司并生成运单号')
+    toast.warning('请先选择物流公司并生成运单号')
     return
   }
 
@@ -110,12 +61,12 @@ const generateLabel = async () => {
         })
       }
       dialogVisible.value = true
-      ElMessage.success('电子面单生成成功')
+      toast.success('电子面单生成成功')
     } else {
-      ElMessage.error(response.message || '生成电子面单失败')
+      toast.error(response.message || '生成电子面单失败')
     }
   } catch (error: any) {
-    ElMessage.error('生成电子面单失败: ' + error.message)
+    toast.error('生成电子面单失败: ' + error.message)
   } finally {
     loading.value = false
   }
@@ -123,7 +74,7 @@ const generateLabel = async () => {
 
 const downloadLabel = () => {
   if (!labelUrl.value && !labelData.value) {
-    ElMessage.warning('暂无面单可下载')
+    toast.warning('暂无面单可下载')
     return
   }
 
@@ -143,7 +94,7 @@ const downloadLabel = () => {
 
 const printLabel = () => {
   if (!labelUrl.value && !labelData.value) {
-    ElMessage.warning('暂无面单可打印')
+    toast.warning('暂无面单可打印')
     return
   }
 
@@ -183,32 +134,65 @@ defineExpose({
 })
 </script>
 
-<style scoped>
-.express-label {
-  display: inline-block;
-}
+<template>
+  <div class="inline-block">
+    <Button
+      :loading="loading"
+      :disabled="!trackingNumber || !providerCode"
+      @click="generateLabel"
+    >
+      <Printer class="h-4 w-4 mr-2" />
+      生成电子面单
+    </Button>
 
-.label-preview {
-  padding: 20px 0;
-}
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent class="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>电子面单</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>面单格式</Label>
+              <div class="flex gap-2">
+                <label v-for="fmt in ['PDF', 'PNG', 'JPG']" :key="fmt" class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    :value="fmt"
+                    v-model="labelForm.format"
+                    class="h-4 w-4"
+                  />
+                  <span class="text-sm">{{ fmt }}</span>
+                </label>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <Label>面单尺寸</Label>
+              <Select v-model="labelForm.size">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择面单尺寸" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="100x150">100x150mm</SelectItem>
+                  <SelectItem value="100x180">100x180mm</SelectItem>
+                  <SelectItem value="100x100">100x100mm</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-.label-image {
-  margin-top: 20px;
-  text-align: center;
-  border: 1px solid #eee;
-  padding: 20px;
-  background: #f9f9f9;
-}
+          <div v-if="labelUrl" class="border rounded-lg p-4 bg-muted/30 text-center">
+            <img :src="labelUrl" alt="电子面单" class="max-w-full max-h-80 mx-auto object-contain" />
+          </div>
+        </div>
 
-.label-image img {
-  max-width: 100%;
-  max-height: 400px;
-  object-fit: contain;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
+        <DialogFooter class="gap-2">
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+          <Button :disabled="!labelUrl" @click="downloadLabel">下载面单</Button>
+          <Button variant="secondary" :disabled="!labelUrl" @click="printLabel">打印面单</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

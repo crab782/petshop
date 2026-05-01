@@ -95,4 +95,39 @@ public interface CommissionSettlementService extends IService<CommissionSettleme
      * @return 结算历史
      */
     ApiResponse<List<CommissionSettlement>> getMerchantSettlementHistory(Long merchantId);
+
+    /**
+     * 更新佣金结算记录
+     *
+     * @param commissionSettlement 佣金结算信息
+     * @return 更新结果
+     */
+    ApiResponse<CommissionSettlement> updateCommissionSettlement(CommissionSettlement commissionSettlement);
+
+    /**
+     * 删除佣金结算记录
+     *
+     * @param id 结算记录 ID
+     * @return 删除结果
+     */
+    ApiResponse<String> deleteCommissionSettlement(Long id);
+
+    /**
+     * 执行结算打款
+     *
+     * @param id              结算记录 ID
+     * @param transferVoucher 转账凭证
+     * @return 执行结果
+     */
+    ApiResponse<String> executeSettlement(Long id, String transferVoucher);
+
+    /**
+     * 获取结算统计数据
+     *
+     * @param merchantId 商家 ID
+     * @param startDate  开始日期
+     * @param endDate    结束日期
+     * @return 统计数据
+     */
+    ApiResponse<Map<String, Object>> getSettlementStatistics(Long merchantId, LocalDate startDate, LocalDate endDate);
 }

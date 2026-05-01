@@ -35,6 +35,9 @@ public class MessageSendRecord implements Serializable {
     @TableField("status")
     private String status;
 
+    @TableField(exist = false)
+    private SendStatus statusEnum;
+
     @TableField("receiver")
     private String receiver;
 

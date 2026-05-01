@@ -1,27 +1,44 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue'
-import {
-  ElCard, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption,
-  ElDialog, ElForm, ElFormItem, ElMessage, ElMessageBox, ElPagination, ElDatePicker,
-  ElDescriptions, ElDescriptionsItem, ElProgress, ElRow, ElCol, ElStatistic
-} from 'element-plus'
-import { Search, Plus, View, Edit, Delete, TrendCharts, Money, Goods } from '@element-plus/icons-vue'
+import { Plus, Edit, Trash2, Eye, Calendar, TrendingUp, AlertTriangle } from 'lucide-vue-next'
 import { usePagination } from '@/composables/usePagination'
-import { useForm } from '@/composables/useForm'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 
 interface PurchasePlan {
   id: number
   planNo: string
-  planAmount: number
-  budget: number
-  status: 'draft' | 'approved' | 'executing' | 'completed' | 'cancelled'
+  planName: string
+  planType: 'monthly' | 'quarterly' | 'temporary'
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'completed'
+  totalAmount: number
   items: PlanItem[]
-  startDate: string
-  endDate: string
-  remark?: string
   createdAt: string
+  createdBy: string
   approvedAt?: string
-  executedAmount?: number
+  approvedBy?: string
+  remark?: string
 }
 
 interface PlanItem {
@@ -30,17 +47,12 @@ interface PlanItem {
   productName: string
   plannedQuantity: number
   purchasedQuantity: number
-  unitPrice: number
-  subtotal: number
-}
-
-interface PlanForm {
-  planAmount: number
-  budget: number
-  startDate: string
-  endDate: string
-  items: PlanItem[]
-  remark: string
+  unit: string
+  estimatedPrice: number
+  actualPrice?: number
+  supplierId?: number
+  supplierName?: string
+  urgency: 'high' | 'medium' | 'low'
 }
 
 const plans = ref<PurchasePlan[]>([])
@@ -48,132 +60,68 @@ const dialogVisible = ref(false)
 const detailVisible = ref(false)
 const currentPlan = ref<PurchasePlan | null>(null)
 const searchKeyword = ref('')
+const searchType = ref<string>('')
 const searchStatus = ref<string>('')
-const searchDateRange = ref<[Date, Date] | null>(null)
 
 const { page, pageSize, total, setPage, setTotal } = usePagination(1, 10)
 
-const initialFormData: PlanForm = {
-  planAmount: 0,
-  budget: 0,
-  startDate: '',
-  endDate: '',
-  items: [{ id: 0, productId: 0, productName: '', plannedQuantity: 0, purchasedQuantity: 0, unitPrice: 0, subtotal: 0 }],
+const planForm = ref({
+  planName: '',
+  planType: 'monthly' as 'monthly' | 'quarterly' | 'temporary',
+  items: [] as { productName: string; plannedQuantity: number; unit: string; estimatedPrice: number; urgency: 'high' | 'medium' | 'low' }[],
   remark: ''
-}
-
-const { formData, errors, setFieldValue, validate, handleSubmit, reset } = useForm<PlanForm>(initialFormData)
-
-const isEdit = ref(false)
+})
 
 const loadPlans = async () => {
   plans.value = [
     {
       id: 1,
       planNo: 'PP202401001',
-      planAmount: 50000,
-      budget: 55000,
-      status: 'executing',
-      startDate: '2024-01-01',
-      endDate: '2024-01-31',
-      remark: '1 月份采购计划',
-      createdAt: '2023-12-25 10:00',
-      approvedAt: '2023-12-28 14:30',
-      executedAmount: 38500,
+      planName: '2024年1月采购计划',
+      planType: 'monthly',
+      status: 'approved',
+      totalAmount: 125600,
+      createdAt: '2024-01-20 10:00',
+      createdBy: '张三',
+      approvedAt: '2024-01-21 14:30',
+      approvedBy: '李四',
+      remark: '本月重点补充猫粮和狗粮库存',
       items: [
-        { id: 1, productId: 1, productName: '猫粮系列', plannedQuantity: 200, purchasedQuantity: 150, unitPrice: 120, subtotal: 24000 },
-        { id: 2, productId: 2, productName: '狗粮系列', plannedQuantity: 150, purchasedQuantity: 100, unitPrice: 100, subtotal: 15000 },
-        { id: 3, productId: 3, productName: '宠物零食', plannedQuantity: 100, purchasedQuantity: 80, unitPrice: 50, subtotal: 5000 },
-        { id: 4, productId: 4, productName: '宠物用品', plannedQuantity: 80, purchasedQuantity: 50, unitPrice: 75, subtotal: 6000 }
+        { id: 1, productId: 1, productName: '猫粮 - 皇家成猫粮 2kg', plannedQuantity: 500, purchasedQuantity: 450, unit: '袋', estimatedPrice: 145, actualPrice: 150, supplierId: 1, supplierName: '宠物食品有限公司', urgency: 'high' },
+        { id: 2, productId: 2, productName: '狗粮 - 渴望鸡肉味 1kg', plannedQuantity: 400, purchasedQuantity: 380, unit: '袋', estimatedPrice: 98, actualPrice: 100, supplierId: 1, supplierName: '宠物食品有限公司', urgency: 'high' },
+        { id: 3, productId: 3, productName: '猫砂 - 豆腐猫砂 6L', plannedQuantity: 600, purchasedQuantity: 520, unit: '袋', estimatedPrice: 35, actualPrice: 35, supplierId: 2, supplierName: '宠物用品批发商', urgency: 'medium' },
+        { id: 4, productId: 4, productName: '宠物沐浴露 - 除臭杀菌', plannedQuantity: 300, purchasedQuantity: 280, unit: '瓶', estimatedPrice: 85, actualPrice: 85, supplierId: 2, supplierName: '宠物用品批发商', urgency: 'low' }
       ]
     },
     {
       id: 2,
-      planNo: 'PP202402001',
-      planAmount: 60000,
-      budget: 65000,
-      status: 'approved',
-      startDate: '2024-02-01',
-      endDate: '2024-02-29',
-      remark: '2 月份采购计划（春节备货）',
-      createdAt: '2024-01-20 09:30',
-      approvedAt: '2024-01-25 16:00',
-      executedAmount: 0,
+      planNo: 'PP202401002',
+      planName: '春节备货临时采购计划',
+      planType: 'temporary',
+      status: 'pending',
+      totalAmount: 89000,
+      createdAt: '2024-01-25 15:30',
+      createdBy: '张三',
+      remark: '春节期间备货需求',
       items: [
-        { id: 5, productId: 1, productName: '猫粮系列', plannedQuantity: 250, purchasedQuantity: 0, unitPrice: 120, subtotal: 30000 },
-        { id: 6, productId: 2, productName: '狗粮系列', plannedQuantity: 180, purchasedQuantity: 0, unitPrice: 100, subtotal: 18000 },
-        { id: 7, productId: 5, productName: '宠物玩具', plannedQuantity: 120, purchasedQuantity: 0, unitPrice: 40, subtotal: 4800 },
-        { id: 8, productId: 6, productName: '宠物清洁用品', plannedQuantity: 100, purchasedQuantity: 0, unitPrice: 72, subtotal: 7200 }
+        { id: 5, productId: 5, productName: '猫抓板 - 瓦楞纸', plannedQuantity: 400, purchasedQuantity: 0, unit: '个', estimatedPrice: 25, urgency: 'medium' },
+        { id: 6, productId: 6, productName: '宠物牵引绳 - 中型犬', plannedQuantity: 250, purchasedQuantity: 0, unit: '条', estimatedPrice: 45, urgency: 'low' },
+        { id: 7, productId: 7, productName: '宠物项圈 - 可调节', plannedQuantity: 350, purchasedQuantity: 0, unit: '个', estimatedPrice: 20, urgency: 'low' }
       ]
     },
     {
       id: 3,
-      planNo: 'PP202312001',
-      planAmount: 45000,
-      budget: 48000,
-      status: 'completed',
-      startDate: '2023-12-01',
-      endDate: '2023-12-31',
-      remark: '12 月份采购计划',
-      createdAt: '2023-11-25 11:00',
-      approvedAt: '2023-11-28 10:00',
-      executedAmount: 46200,
-      items: [
-        { id: 9, productId: 1, productName: '猫粮系列', plannedQuantity: 180, purchasedQuantity: 180, unitPrice: 120, subtotal: 21600 },
-        { id: 10, productId: 2, productName: '狗粮系列', plannedQuantity: 140, purchasedQuantity: 150, unitPrice: 100, subtotal: 14000 },
-        { id: 11, productId: 7, productName: '宠物服装', plannedQuantity: 100, purchasedQuantity: 100, unitPrice: 56, subtotal: 5600 },
-        { id: 12, productId: 8, productName: '宠物窝垫', plannedQuantity: 80, purchasedQuantity: 90, unitPrice: 55.56, subtotal: 5000 }
-      ]
-    },
-    {
-      id: 4,
-      planNo: 'PP202403001',
-      planAmount: 55000,
-      budget: 58000,
+      planNo: 'PP202401003',
+      planName: '2024年Q1采购计划',
+      planType: 'quarterly',
       status: 'draft',
-      startDate: '2024-03-01',
-      endDate: '2024-03-31',
-      remark: '3 月份采购计划（春季新品）',
-      createdAt: '2024-01-28 15:30',
+      totalAmount: 350000,
+      createdAt: '2024-01-26 09:00',
+      createdBy: '王五',
       items: [
-        { id: 13, productId: 1, productName: '猫粮系列', plannedQuantity: 220, purchasedQuantity: 0, unitPrice: 120, subtotal: 26400 },
-        { id: 14, productId: 2, productName: '狗粮系列', plannedQuantity: 160, purchasedQuantity: 0, unitPrice: 100, subtotal: 16000 },
-        { id: 15, productId: 9, productName: '宠物春季服装', plannedQuantity: 100, purchasedQuantity: 0, unitPrice: 65, subtotal: 6500 },
-        { id: 16, productId: 10, productName: '宠物外出用品', plannedQuantity: 80, purchasedQuantity: 0, unitPrice: 76.25, subtotal: 6100 }
-      ]
-    },
-    {
-      id: 5,
-      planNo: 'PP202311001',
-      planAmount: 40000,
-      budget: 42000,
-      status: 'completed',
-      startDate: '2023-11-01',
-      endDate: '2023-11-30',
-      remark: '11 月份采购计划',
-      createdAt: '2023-10-25 10:00',
-      approvedAt: '2023-10-28 14:00',
-      executedAmount: 39800,
-      items: [
-        { id: 17, productId: 1, productName: '猫粮系列', plannedQuantity: 160, purchasedQuantity: 160, unitPrice: 120, subtotal: 19200 },
-        { id: 18, productId: 2, productName: '狗粮系列', plannedQuantity: 130, purchasedQuantity: 130, unitPrice: 100, subtotal: 13000 },
-        { id: 19, productId: 11, productName: '宠物保暖用品', plannedQuantity: 90, purchasedQuantity: 95, unitPrice: 80, subtotal: 7600 }
-      ]
-    },
-    {
-      id: 6,
-      planNo: 'PP202401002',
-      planAmount: 35000,
-      budget: 38000,
-      status: 'cancelled',
-      startDate: '2024-01-15',
-      endDate: '2024-01-31',
-      remark: '临时采购计划（已取消）',
-      createdAt: '2024-01-10 09:00',
-      items: [
-        { id: 20, productId: 1, productName: '猫粮系列', plannedQuantity: 150, purchasedQuantity: 0, unitPrice: 120, subtotal: 18000 },
-        { id: 21, productId: 2, productName: '狗粮系列', plannedQuantity: 100, purchasedQuantity: 0, unitPrice: 100, subtotal: 10000 },
-        { id: 22, productId: 3, productName: '宠物零食', plannedQuantity: 80, purchasedQuantity: 0, unitPrice: 87.5, subtotal: 7000 }
+        { id: 8, productId: 8, productName: '体温计 - 电子', plannedQuantity: 200, purchasedQuantity: 0, unit: '个', estimatedPrice: 80, urgency: 'high' },
+        { id: 9, productId: 9, productName: '听诊器 - 宠物专用', plannedQuantity: 50, purchasedQuantity: 0, unit: '个', estimatedPrice: 350, urgency: 'medium' },
+        { id: 10, productId: 10, productName: '注射器 - 一次性', plannedQuantity: 2000, purchasedQuantity: 0, unit: '支', estimatedPrice: 2, urgency: 'high' }
       ]
     }
   ]
@@ -186,17 +134,12 @@ const handleSearch = () => {
   filteredPlans.value = plans.value.filter(plan => {
     const matchKeyword = !searchKeyword.value || 
       plan.planNo.includes(searchKeyword.value) ||
-      plan.remark?.includes(searchKeyword.value)
+      plan.planName.includes(searchKeyword.value)
     
+    const matchType = !searchType.value || plan.planType === searchType.value
     const matchStatus = !searchStatus.value || plan.status === searchStatus.value
     
-    let matchDate = true
-    if (searchDateRange.value) {
-      const planDate = new Date(plan.startDate)
-      matchDate = planDate >= searchDateRange.value[0] && planDate <= searchDateRange.value[1]
-    }
-    
-    return matchKeyword && matchStatus && matchDate
+    return matchKeyword && matchType && matchStatus
   })
   setTotal(filteredPlans.value.length)
   setPage(1)
@@ -204,39 +147,35 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchKeyword.value = ''
+  searchType.value = ''
   searchStatus.value = ''
-  searchDateRange.value = null
   handleSearch()
 }
 
 const handleAdd = () => {
-  isEdit.value = false
-  const now = new Date()
-  const endDate = new Date()
-  endDate.setMonth(endDate.getMonth() + 1)
-  reset({
-    ...initialFormData,
-    startDate: now.toISOString().split('T')[0],
-    endDate: endDate.toISOString().split('T')[0]
-  })
+  planForm.value = {
+    planName: '',
+    planType: 'monthly',
+    items: [],
+    remark: ''
+  }
   dialogVisible.value = true
 }
 
 const handleEdit = (row: PurchasePlan) => {
-  if (row.status !== 'draft') {
-    ElMessage.warning('只有草稿状态的计划才能编辑')
-    return
-  }
-  isEdit.value = true
   currentPlan.value = row
-  reset({
-    planAmount: row.planAmount,
-    budget: row.budget,
-    startDate: row.startDate,
-    endDate: row.endDate,
-    items: JSON.parse(JSON.stringify(row.items)),
+  planForm.value = {
+    planName: row.planName,
+    planType: row.planType,
+    items: row.items.map(item => ({
+      productName: item.productName,
+      plannedQuantity: item.plannedQuantity,
+      unit: item.unit,
+      estimatedPrice: item.estimatedPrice,
+      urgency: item.urgency
+    })),
     remark: row.remark || ''
-  })
+  }
   dialogVisible.value = true
 }
 
@@ -246,697 +185,523 @@ const handleView = (row: PurchasePlan) => {
 }
 
 const handleDelete = (row: PurchasePlan) => {
-  if (row.status !== 'draft') {
-    ElMessage.warning('只有草稿状态的计划才能删除')
-    return
+  const index = plans.value.findIndex(p => p.id === row.id)
+  if (index > -1) {
+    plans.value.splice(index, 1)
+    handleSearch()
   }
-  ElMessageBox.confirm(
-    `确定要删除计划"${row.planNo}"吗？`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    const index = plans.value.findIndex(p => p.id === row.id)
-    if (index !== -1) {
-      plans.value.splice(index, 1)
-      handleSearch()
-      ElMessage.success('删除成功')
-    }
-  }).catch(() => {})
 }
 
-const handleSubmitPlan = async () => {
-  const rules: Record<keyof PlanForm, (value: any) => string | null> = {
-    planAmount: (v) => !v || v <= 0 ? '请输入计划金额' : null,
-    budget: (v) => !v || v <= 0 ? '请输入预算金额' : null,
-    startDate: (v) => !v ? '请选择开始日期' : null,
-    endDate: (v) => !v ? '请选择结束日期' : v <= formData.startDate ? '结束日期必须晚于开始日期' : null,
-    items: (v) => !v || v.length === 0 ? '请至少添加一个商品' : null,
-    remark: () => null
-  }
-
-  if (!validate(rules)) {
+const handleSubmit = () => {
+  if (!planForm.value.planName) {
     return
   }
 
-  await handleSubmit(async (data) => {
-    if (isEdit.value && currentPlan.value) {
-      Object.assign(currentPlan.value, {
-        ...data,
-        planAmount: data.items.reduce((sum, item) => sum + item.subtotal, 0)
-      })
-      ElMessage.success('更新成功')
-    } else {
-      const newPlan: PurchasePlan = {
-        id: Date.now(),
-        planNo: `PP${new Date().toISOString().replace(/[-]/g, '').slice(0, 10)}`,
-        ...data,
-        status: 'draft',
-        createdAt: new Date().toLocaleString('zh-CN'),
-        executedAmount: 0
+  if (currentPlan.value) {
+    const index = plans.value.findIndex(p => p.id === currentPlan.value!.id)
+    if (index > -1) {
+      plans.value[index] = {
+        ...plans.value[index],
+        planName: planForm.value.planName,
+        planType: planForm.value.planType,
+        remark: planForm.value.remark,
+        items: planForm.value.items.map((item, idx) => ({
+          id: idx + 1,
+          productId: idx + 1,
+          ...item,
+          purchasedQuantity: 0
+        }))
       }
-      plans.value.unshift(newPlan)
-      ElMessage.success('创建成功')
     }
-    dialogVisible.value = false
-    handleSearch()
-  })
+  } else {
+    const newPlan: PurchasePlan = {
+      id: plans.value.length + 1,
+      planNo: `PP${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(plans.value.length + 1).padStart(3, '0')}`,
+      planName: planForm.value.planName,
+      planType: planForm.value.planType,
+      status: 'draft',
+      totalAmount: planForm.value.items.reduce((sum, item) => sum + item.plannedQuantity * item.estimatedPrice, 0),
+      createdAt: new Date().toLocaleString('zh-CN'),
+      createdBy: '当前用户',
+      remark: planForm.value.remark,
+      items: planForm.value.items.map((item, idx) => ({
+        id: idx + 1,
+        productId: idx + 1,
+        ...item,
+        purchasedQuantity: 0
+      }))
+    }
+    plans.value.unshift(newPlan)
+  }
+  
+  dialogVisible.value = false
+  handleSearch()
 }
 
 const handleApprove = (row: PurchasePlan) => {
-  ElMessageBox.confirm(
-    `确定要批准计划"${row.planNo}"吗？`,
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info',
-    }
-  ).then(() => {
-    row.status = 'approved'
-    row.approvedAt = new Date().toLocaleString('zh-CN')
-    ElMessage.success('批准成功')
-    handleSearch()
-  }).catch(() => {})
+  row.status = 'approved'
+  row.approvedAt = new Date().toLocaleString('zh-CN')
+  row.approvedBy = '审批人'
 }
 
-const handleExecute = (row: PurchasePlan) => {
-  if (row.status !== 'approved') {
-    ElMessage.warning('只有已批准的计划才能执行')
-    return
-  }
-  ElMessageBox.confirm(
-    `确定要开始执行计划"${row.planNo}"吗？`,
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info',
-    }
-  ).then(() => {
-    row.status = 'executing'
-    ElMessage.success('计划已开始执行')
-    handleSearch()
-  }).catch(() => {})
+const handleReject = (row: PurchasePlan) => {
+  row.status = 'rejected'
 }
 
-const handleComplete = (row: PurchasePlan) => {
-  if (row.status !== 'executing') {
-    ElMessage.warning('只有执行中的计划才能完成')
-    return
+const getPlanTypeLabel = (type: string) => {
+  const labels: Record<string, string> = {
+    monthly: '月度计划',
+    quarterly: '季度计划',
+    temporary: '临时计划'
   }
-  ElMessageBox.confirm(
-    `确定要完成计划"${row.planNo}"吗？`,
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info',
-    }
-  ).then(() => {
-    row.status = 'completed'
-    ElMessage.success('计划已完成')
-    handleSearch()
-  }).catch(() => {})
-}
-
-const handleCancel = (row: PurchasePlan) => {
-  if (['completed', 'cancelled'].includes(row.status)) {
-    ElMessage.warning('已完成或已取消的计划不能取消')
-    return
-  }
-  ElMessageBox.confirm(
-    `确定要取消计划"${row.planNo}"吗？`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    row.status = 'cancelled'
-    ElMessage.success('取消成功')
-    handleSearch()
-  }).catch(() => {})
+  return labels[type] || type
 }
 
 const getStatusLabel = (status: string) => {
   const labels: Record<string, string> = {
     draft: '草稿',
-    approved: '已批准',
-    executing: '执行中',
-    completed: '已完成',
-    cancelled: '已取消'
+    pending: '待审批',
+    approved: '已审批',
+    rejected: '已拒绝',
+    completed: '已完成'
   }
   return labels[status] || status
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    draft: 'info',
-    approved: 'primary',
-    executing: 'warning',
-    completed: 'success',
-    cancelled: 'danger'
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    draft: 'bg-gray-100 text-gray-800',
+    pending: 'bg-yellow-100 text-yellow-800',
+    approved: 'bg-green-100 text-green-800',
+    rejected: 'bg-red-100 text-red-800',
+    completed: 'bg-blue-100 text-blue-800'
   }
-  return types[status] || 'info'
+  return classes[status] || 'bg-gray-100 text-gray-800'
 }
 
-const getExecutionRate = (plan: PurchasePlan) => {
-  if (!plan.planAmount || plan.planAmount === 0) return 0
-  return Math.round(((plan.executedAmount || 0) / plan.planAmount) * 100)
+const getUrgencyLabel = (urgency: string) => {
+  const labels: Record<string, string> = {
+    high: '高',
+    medium: '中',
+    low: '低'
+  }
+  return labels[urgency] || urgency
 }
 
-const addProduct = () => {
-  formData.items.push({ id: 0, productId: 0, productName: '', plannedQuantity: 0, purchasedQuantity: 0, unitPrice: 0, subtotal: 0 })
+const getUrgencyClass = (urgency: string) => {
+  const classes: Record<string, string> = {
+    high: 'bg-red-100 text-red-800',
+    medium: 'bg-yellow-100 text-yellow-800',
+    low: 'bg-green-100 text-green-800'
+  }
+  return classes[urgency] || 'bg-gray-100 text-gray-800'
 }
 
-const removeProduct = (index: number) => {
-  formData.items.splice(index, 1)
+const getCompletionRate = (plan: PurchasePlan) => {
+  const totalPlanned = plan.items.reduce((sum, item) => sum + item.plannedQuantity, 0)
+  const totalPurchased = plan.items.reduce((sum, item) => sum + item.purchasedQuantity, 0)
+  if (totalPlanned === 0) return 0
+  return Math.round((totalPurchased / totalPlanned) * 100)
 }
 
-const updateItemSubtotal = (index: number) => {
-  const item = formData.items[index]
-  item.subtotal = item.plannedQuantity * item.unitPrice
+const addPlanItem = () => {
+  planForm.value.items.push({
+    productName: '',
+    plannedQuantity: 0,
+    unit: '个',
+    estimatedPrice: 0,
+    urgency: 'medium'
+  })
+}
+
+const removePlanItem = (index: number) => {
+  planForm.value.items.splice(index, 1)
 }
 
 const paginatedData = ref<PurchasePlan[]>([])
-
-const totalPlanAmount = computed(() => {
-  return filteredPlans.value
-    .filter(p => p.status === 'executing' || p.status === 'approved')
-    .reduce((sum, p) => sum + p.planAmount, 0)
-})
-
-const totalExecutedAmount = computed(() => {
-  return filteredPlans.value
-    .filter(p => p.status === 'executing' || p.status === 'approved')
-    .reduce((sum, p) => sum + (p.executedAmount || 0), 0)
-})
+const totalPages = ref(1)
 
 onMounted(() => {
   loadPlans()
   handleSearch()
 })
 
-watch([page, pageSize], () => {
+watch([page, pageSize, filteredPlans], () => {
   const start = (page.value - 1) * pageSize.value
   const end = start + pageSize.value
   paginatedData.value = filteredPlans.value.slice(start, end)
+  totalPages.value = Math.ceil(filteredPlans.value.length / pageSize.value)
 }, { immediate: true })
 </script>
 
 <template>
   <div class="purchase-plan">
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="8">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon plan-icon">
-            <el-icon><Document /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">执行中/已批准计划金额</div>
-            <el-statistic 
-              :value="totalPlanAmount" 
-              :precision="2"
-              prefix="¥"
-            />
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="8">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon executed-icon">
-            <el-icon><Money /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">已执行金额</div>
-            <el-statistic 
-              :value="totalExecutedAmount" 
-              :precision="2"
-              prefix="¥"
-            />
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="8">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon rate-icon">
-            <el-icon><TrendCharts /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">计划执行率</div>
-            <el-statistic 
-              :value="totalPlanAmount > 0 ? (totalExecutedAmount / totalPlanAmount * 100) : 0" 
-              :precision="2"
-              suffix="%"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="mt-4">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">采购计划管理</span>
-          <el-button type="primary" :icon="Plus" @click="handleAdd">
-            制定采购计划
-          </el-button>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>采购计划管理</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" />
+            新增计划
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="计划编号/计划名称"
+              class="w-56"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">计划类型</label>
+            <Select v-model="searchType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="monthly">月度计划</SelectItem>
+                <SelectItem value="quarterly">季度计划</SelectItem>
+                <SelectItem value="temporary">临时计划</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="searchStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">草稿</SelectItem>
+                <SelectItem value="pending">待审批</SelectItem>
+                <SelectItem value="approved">已审批</SelectItem>
+                <SelectItem value="rejected">已拒绝</SelectItem>
+                <SelectItem value="completed">已完成</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
 
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="计划号/备注"
-            clearable
-            style="width: 220px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchStatus" placeholder="全部状态" clearable style="width: 120px">
-            <el-option label="草稿" value="draft" />
-            <el-option label="已批准" value="approved" />
-            <el-option label="执行中" value="executing" />
-            <el-option label="已完成" value="completed" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-36">计划编号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">计划名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">计划类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">计划金额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-44">执行进度</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-40">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-64">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedData" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.planNo }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.planName }}</td>
+                <td class="py-3 px-4">
+                  <Badge variant="outline">{{ getPlanTypeLabel(row.planType) }}</Badge>
+                </td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">¥{{ row.totalAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        class="h-full rounded-full transition-all" 
+                        :class="getCompletionRate(row) === 100 ? 'bg-green-500' : 'bg-blue-500'"
+                        :style="{ width: `${getCompletionRate(row)}%` }"
+                      ></div>
+                    </div>
+                    <span class="text-xs text-gray-500 w-10">{{ getCompletionRate(row) }}%</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.createdAt }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleView(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button v-if="row.status === 'draft'" variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="w-4 h-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button v-if="row.status === 'draft'" variant="outline" size="sm" @click="handleApprove(row)">
+                      提交审批
+                    </Button>
+                    <Button v-if="row.status === 'pending'" variant="outline" size="sm" @click="handleApprove(row)">
+                      审批
+                    </Button>
+                    <Button v-if="row.status === 'draft'" variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table :data="paginatedData" v-loading="!plans.length" style="width: 100%">
-        <el-table-column prop="planNo" label="计划号" width="140" />
-        <el-table-column label="计划金额" width="120">
-          <template #default="{ row }">
-            <span class="amount-text">¥{{ row.planAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="预算" width="120">
-          <template #default="{ row }">
-            ¥{{ row.budget.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="执行进度" width="180">
-          <template #default="{ row }">
-            <div class="progress-cell">
-              <el-progress 
-                :percentage="getExecutionRate(row)" 
-                :status="row.status === 'completed' ? 'success' : undefined"
-                :stroke-width="18"
-              >
-                <template #default="{ percentage }">
-                  <span class="progress-text">{{ percentage }}%</span>
-                  <span class="progress-amount">¥{{ (row.executedAmount || 0).toLocaleString() }}</span>
-                </template>
-              </el-progress>
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => { pageSize = Number(v); setPage(1) }">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{{ currentPlan ? '编辑采购计划' : '新增采购计划' }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">计划名称 <span class="text-red-500">*</span></label>
+              <Input v-model="planForm.planName" placeholder="请输入计划名称" />
             </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="startDate" label="开始日期" width="120" />
-        <el-table-column prop="endDate" label="结束日期" width="120" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="View" @click="handleView(row)">
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="success"
-              link
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="success"
-              link
-              @click="handleApprove(row)"
-            >
-              批准
-            </el-button>
-            <el-button
-              v-if="row.status === 'approved'"
-              type="warning"
-              link
-              @click="handleExecute(row)"
-            >
-              执行
-            </el-button>
-            <el-button
-              v-if="row.status === 'executing'"
-              type="success"
-              link
-              @click="handleComplete(row)"
-            >
-              完成
-            </el-button>
-            <el-button
-              v-if="['draft', 'approved', 'executing'].includes(row.status)"
-              type="danger"
-              link
-              @click="handleCancel(row)"
-            >
-              取消
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="danger"
-              link
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">计划类型</label>
+              <Select v-model="planForm.planType">
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="monthly">月度计划</SelectItem>
+                  <SelectItem value="quarterly">季度计划</SelectItem>
+                  <SelectItem value="temporary">临时计划</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        class="pagination"
-      />
-    </el-card>
+          <div class="border-t pt-4">
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="font-medium">计划商品明细</h4>
+              <Button size="sm" variant="outline" @click="addPlanItem">
+                <Plus class="w-4 h-4 mr-1" />
+                添加商品
+              </Button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">计划数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">单位</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">预估单价</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">紧急程度</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in planForm.items" :key="index" class="border-b border-gray-100">
+                    <td class="py-2 px-3">
+                      <Input v-model="item.productName" placeholder="商品名称" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input type="number" v-model.number="item.plannedQuantity" :min="0" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input v-model="item.unit" placeholder="单位" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input type="number" v-model.number="item.estimatedPrice" :min="0" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Select v-model="item.urgency">
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="high">高</SelectItem>
+                          <SelectItem value="medium">中</SelectItem>
+                          <SelectItem value="low">低</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </td>
+                    <td class="py-2 px-3">
+                      <Button variant="ghost" size="icon" class="h-8 w-8 text-red-500 hover:text-red-700" @click="removePlanItem(index)">
+                        <Trash2 class="w-4 h-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-if="planForm.items.length === 0" class="text-center py-8 text-gray-500">
+              暂无商品，请点击"添加商品"按钮
+            </div>
+          </div>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑采购计划' : '制定采购计划'" width="900px">
-      <el-form :model="formData" label-width="120px">
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-form-item label="计划金额" required>
-              <el-input-number
-                v-model="formData.planAmount"
-                :min="0"
-                :precision="2"
-                :step="1000"
-                placeholder="请输入计划金额"
-                style="width: 100%"
-                disabled
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="预算金额" required>
-              <el-input-number
-                v-model="formData.budget"
-                :min="0"
-                :precision="2"
-                :step="1000"
-                placeholder="请输入预算金额"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-form-item label="开始日期" required>
-              <el-date-picker
-                v-model="formData.startDate"
-                type="date"
-                placeholder="选择开始日期"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="结束日期" required>
-              <el-date-picker
-                v-model="formData.endDate"
-                type="date"
-                placeholder="选择结束日期"
-                style="width: 100%"
-                :disabled-date="(date) => date.getTime() < new Date(formData.startDate).getTime()"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="商品列表" required>
-          <el-table :data="formData.items" style="width: 100%">
-            <el-table-column label="商品名称" min-width="200">
-              <template #default="{ $index }">
-                <el-input v-model="formData.items[$index].productName" placeholder="商品名称" />
-              </template>
-            </el-table-column>
-            <el-table-column label="计划数量" width="120">
-              <template #default="{ $index }">
-                <el-input-number
-                  v-model="formData.items[$index].plannedQuantity"
-                  :min="0"
-                  @change="updateItemSubtotal($index)"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="单价" width="120">
-              <template #default="{ $index }">
-                <el-input-number
-                  v-model="formData.items[$index].unitPrice"
-                  :min="0"
-                  :precision="2"
-                  @change="updateItemSubtotal($index)"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="小计" width="120">
-              <template #default="{ $index }">
-                <span class="subtotal-text">
-                  ¥{{ formData.items[$index].subtotal.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="80">
-              <template #default="{ $index }">
-                <el-button
-                  v-if="$index === 0"
-                  type="primary"
-                  :icon="Plus"
-                  circle
-                  @click="addProduct"
-                />
-                <el-button
-                  v-else
-                  type="danger"
-                  :icon="Delete"
-                  circle
-                  @click="removeProduct($index)"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitPlan">确定</el-button>
-      </template>
-    </el-dialog>
+          <div class="border-t pt-4">
+            <label class="text-sm font-medium text-gray-700">备注</label>
+            <textarea 
+              v-model="planForm.remark"
+              class="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-2"
+              placeholder="请输入备注"
+            ></textarea>
+          </div>
+        </div>
 
-    <el-dialog v-model="detailVisible" title="采购计划详情" width="900px">
-      <el-descriptions v-if="currentPlan" :column="2" border>
-        <el-descriptions-item label="计划号">{{ currentPlan.planNo }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="getStatusType(currentPlan.status)" size="small">
-            {{ getStatusLabel(currentPlan.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="计划金额">
-          <span class="amount-text">¥{{ currentPlan.planAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="预算金额">¥{{ currentPlan.budget.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</el-descriptions-item>
-        <el-descriptions-item label="已执行金额">¥{{ (currentPlan.executedAmount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</el-descriptions-item>
-        <el-descriptions-item label="执行率">
-          <el-progress :percentage="getExecutionRate(currentPlan)" :stroke-width="18" />
-        </el-descriptions-item>
-        <el-descriptions-item label="开始日期">{{ currentPlan.startDate }}</el-descriptions-item>
-        <el-descriptions-item label="结束日期">{{ currentPlan.endDate }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentPlan.createdAt }}</el-descriptions-item>
-        <el-descriptions-item label="批准时间">{{ currentPlan.approvedAt || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentPlan.remark || '-' }}</el-descriptions-item>
-      </el-descriptions>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-      <el-divider>商品明细</el-divider>
-      <el-table v-if="currentPlan" :data="currentPlan.items" style="width: 100%">
-        <el-table-column prop="productName" label="商品名称" min-width="200" />
-        <el-table-column label="单价" width="100">
-          <template #default="{ row }">
-            ¥{{ row.unitPrice.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="计划数量" width="100">
-          <template #default="{ row }">
-            {{ row.plannedQuantity }}
-          </template>
-        </el-table-column>
-        <el-table-column label="已采购数量" width="100">
-          <template #default="{ row }">
-            {{ row.purchasedQuantity }}
-          </template>
-        </el-table-column>
-        <el-table-column label="小计" width="120">
-          <template #default="{ row }">
-            ¥{{ row.subtotal.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </template>
-        </el-table-column>
-      </el-table>
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>计划详情</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="currentPlan" class="space-y-4">
+          <div class="grid grid-cols-3 gap-4">
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">计划编号</div>
+              <div class="font-medium">{{ currentPlan.planNo }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">计划名称</div>
+              <div class="font-medium">{{ currentPlan.planName }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">计划类型</div>
+              <Badge variant="outline">{{ getPlanTypeLabel(currentPlan.planType) }}</Badge>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">计划金额</div>
+              <div class="font-medium text-red-600">¥{{ currentPlan.totalAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">状态</div>
+              <Badge :class="getStatusClass(currentPlan.status)">{{ getStatusLabel(currentPlan.status) }}</Badge>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">执行进度</div>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div 
+                    class="h-full rounded-full transition-all" 
+                    :class="getCompletionRate(currentPlan) === 100 ? 'bg-green-500' : 'bg-blue-500'"
+                    :style="{ width: `${getCompletionRate(currentPlan)}%` }"
+                  ></div>
+                </div>
+                <span class="text-sm text-gray-600">{{ getCompletionRate(currentPlan) }}%</span>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">创建人</div>
+              <div class="font-medium">{{ currentPlan.createdBy }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">创建时间</div>
+              <div class="font-medium">{{ currentPlan.createdAt }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">审批人</div>
+              <div class="font-medium">{{ currentPlan.approvedBy || '-' }}</div>
+            </div>
+          </div>
 
-      <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">计划商品明细</h4>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">计划数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">已采购数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">单位</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">预估单价</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">实际单价</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">供应商</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">紧急程度</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in currentPlan.items" :key="item.id" class="border-b border-gray-100">
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.productName }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.plannedQuantity }}</td>
+                    <td class="py-2 px-3 text-sm font-medium" :class="item.purchasedQuantity >= item.plannedQuantity ? 'text-green-600' : 'text-blue-600'">{{ item.purchasedQuantity }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.unit }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">¥{{ item.estimatedPrice }}</td>
+                    <td class="py-2 px-3 text-sm" :class="item.actualPrice && item.actualPrice > item.estimatedPrice ? 'text-red-600 font-medium' : 'text-gray-700'">{{ item.actualPrice ? `¥${item.actualPrice}` : '-' }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.supplierName || '-' }}</td>
+                    <td class="py-2 px-3">
+                      <Badge :class="getUrgencyClass(item.urgency)">{{ getUrgencyLabel(item.urgency) }}</Badge>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div v-if="currentPlan.remark" class="border-t pt-4">
+            <div class="text-sm text-gray-500 mb-1">备注</div>
+            <div class="text-sm text-gray-700">{{ currentPlan.remark }}</div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .purchase-plan {
   padding: 0;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px;
-  height: 100%;
-}
-
-.stat-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon .el-icon {
-  font-size: 32px;
-  color: #fff;
-}
-
-.plan-icon {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-}
-
-.executed-icon {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-}
-
-.rate-icon {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-content :deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.mt-4 {
-  margin-top: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.search-form {
-  margin-bottom: 16px;
-}
-
-.pagination {
-  margin-top: 16px;
-  justify-content: flex-end;
-}
-
-.amount-text {
-  color: #f56c6c;
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.subtotal-text {
-  color: #67c23a;
-  font-weight: 600;
-}
-
-.progress-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.progress-text {
-  font-weight: 600;
-  margin-right: 8px;
-}
-
-.progress-amount {
-  font-size: 12px;
-  color: #909399;
 }
 </style>

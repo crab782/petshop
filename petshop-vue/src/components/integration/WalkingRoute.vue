@@ -1,80 +1,92 @@
 <template>
-  <div class="walking-route">
-    <div class="route-header">
-      <h3>遛宠路线规划</h3>
-      <p class="subtitle">为您的宠物规划最佳的散步路线</p>
+  <div class="p-6">
+    <div class="mb-6">
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">遛宠路线规划</h3>
+      <p class="text-sm text-gray-500">为您的宠物规划最佳的散步路线</p>
     </div>
     
-    <div class="route-config">
-      <el-form :model="config" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="起始位置">
-              <el-input 
-                v-model="config.startLocation" 
-                placeholder="点击地图选择起点"
-                readonly
-                @click="selectStartLocation"
-              >
-                <template #prefix>
-                  <el-icon><Location /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="路线时长">
-              <el-slider
-                v-model="config.duration"
-                :min="15"
-                :max="120"
-                :step="15"
-                :marks="durationMarks"
-                show-stops
+    <div class="p-5 bg-white rounded-lg mb-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="space-y-2">
+          <Label>起始位置</Label>
+          <div class="relative">
+            <Input
+              :model-value="config.startLocation"
+              placeholder="点击地图选择起点"
+              readonly
+              class="pl-10 cursor-pointer"
+              @click="selectStartLocation"
+            />
+            <MapPin class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          </div>
+        </div>
+        
+        <div class="space-y-2">
+          <Label>路线时长: {{ config.duration }}分钟</Label>
+          <input
+            type="range"
+            v-model="config.duration"
+            min="15"
+            max="120"
+            step="15"
+            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+          />
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>15分钟</span>
+            <span>1小时</span>
+            <span>2小时</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="space-y-2">
+          <Label>宠物类型</Label>
+          <Select v-model="config.petType">
+            <SelectTrigger>
+              <SelectValue placeholder="请选择" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="small">小型犬</SelectItem>
+              <SelectItem value="medium">中型犬</SelectItem>
+              <SelectItem value="large">大型犬</SelectItem>
+              <SelectItem value="cat">猫</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div class="space-y-2">
+          <Label>路线偏好</Label>
+          <div class="flex flex-wrap gap-2">
+            <label
+              v-for="pref in preferenceOptions"
+              :key="pref.value"
+              class="flex items-center gap-2 cursor-pointer"
+            >
+              <Checkbox
+                :checked="config.preferences.includes(pref.value)"
+                @update:checked="togglePreference(pref.value)"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="宠物类型">
-              <el-select v-model="config.petType" placeholder="请选择">
-                <el-option label="小型犬" value="small" />
-                <el-option label="中型犬" value="medium" />
-                <el-option label="大型犬" value="large" />
-                <el-option label="猫" value="cat" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="路线偏好">
-              <el-checkbox-group v-model="config.preferences">
-                <el-checkbox value="park">公园</el-checkbox>
-                <el-checkbox value="green">绿地</el-checkbox>
-                <el-checkbox value="water">水边</el-checkbox>
-                <el-checkbox value="safe">安全路线</el-checkbox>
-              </el-checkbox-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        
-        <el-form-item>
-          <el-button type="primary" @click="generateRoute" :loading="loading">
-            <el-icon><Position /></el-icon>
-            生成路线
-          </el-button>
-          <el-button @click="resetConfig">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+              <span class="text-sm">{{ pref.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex gap-3">
+        <Button @click="generateRoute" :disabled="loading">
+          <Navigation v-if="!loading" class="h-4 w-4 mr-2" />
+          <Loader2 v-else class="h-4 w-4 mr-2 animate-spin" />
+          生成路线
+        </Button>
+        <Button variant="outline" @click="resetConfig">
+          <RefreshCw class="h-4 w-4 mr-2" />
+          重置
+        </Button>
+      </div>
     </div>
     
-    <div class="route-map">
+    <div class="mb-5 rounded-lg overflow-hidden">
       <MapDisplay
         ref="mapRef"
         :center="mapCenter"
@@ -86,102 +98,139 @@
       />
     </div>
     
-    <div v-if="routeInfo" class="route-info">
-      <div class="info-header">
-        <h4>路线详情</h4>
-        <el-tag type="success">推荐路线</el-tag>
+    <div v-if="routeInfo" class="p-5 bg-white rounded-lg">
+      <div class="flex justify-between items-center mb-5">
+        <h4 class="text-lg font-semibold text-gray-900">路线详情</h4>
+        <Badge variant="secondary">推荐路线</Badge>
       </div>
       
-      <div class="info-stats">
-        <div class="stat-item">
-          <el-icon><Location /></el-icon>
-          <div class="stat-content">
-            <div class="stat-label">总距离</div>
-            <div class="stat-value">{{ formatDistance(routeInfo.distance) }}</div>
+      <div class="flex flex-wrap gap-8 p-4 bg-gray-50 rounded-lg mb-5">
+        <div class="flex items-center gap-3">
+          <MapPin class="h-8 w-8 text-primary" />
+          <div>
+            <div class="text-xs text-gray-500">总距离</div>
+            <div class="text-lg font-semibold text-gray-900">{{ formatDistance(routeInfo.distance) }}</div>
           </div>
         </div>
         
-        <div class="stat-item">
-          <el-icon><Timer /></el-icon>
-          <div class="stat-content">
-            <div class="stat-label">预计时长</div>
-            <div class="stat-value">{{ formatDuration(routeInfo.duration) }}</div>
+        <div class="flex items-center gap-3">
+          <Timer class="h-8 w-8 text-primary" />
+          <div>
+            <div class="text-xs text-gray-500">预计时长</div>
+            <div class="text-lg font-semibold text-gray-900">{{ formatDuration(routeInfo.duration) }}</div>
           </div>
         </div>
         
-        <div class="stat-item">
-          <el-icon><Sunny /></el-icon>
-          <div class="stat-content">
-            <div class="stat-label">消耗热量</div>
-            <div class="stat-value">{{ routeInfo.calories }} 卡</div>
+        <div class="flex items-center gap-3">
+          <Flame class="h-8 w-8 text-primary" />
+          <div>
+            <div class="text-xs text-gray-500">消耗热量</div>
+            <div class="text-lg font-semibold text-gray-900">{{ routeInfo.calories }} 卡</div>
           </div>
         </div>
       </div>
       
-      <div class="route-highlights">
-        <h5>路线亮点</h5>
-        <el-tag 
-          v-for="highlight in routeInfo.highlights" 
-          :key="highlight"
-          style="margin-right: 8px; margin-bottom: 8px;"
-        >
-          {{ highlight }}
-        </el-tag>
+      <div class="mb-5">
+        <h5 class="text-sm font-medium text-gray-600 mb-3">路线亮点</h5>
+        <div class="flex flex-wrap gap-2">
+          <Badge
+            v-for="highlight in routeInfo.highlights"
+            :key="highlight"
+            variant="outline"
+          >
+            {{ highlight }}
+          </Badge>
+        </div>
       </div>
       
-      <div class="route-waypoints">
-        <h5>途经点</h5>
-        <el-timeline>
-          <el-timeline-item
+      <div class="mb-5">
+        <h5 class="text-sm font-medium text-gray-600 mb-3">途经点</h5>
+        <div class="space-y-0">
+          <div
             v-for="(waypoint, index) in routeInfo.waypoints"
             :key="index"
-            :type="index === 0 ? 'primary' : 'info'"
+            class="flex gap-4"
           >
-            <div class="waypoint-info">
-              <div class="waypoint-name">{{ waypoint.name }}</div>
-              <div class="waypoint-desc">{{ waypoint.description }}</div>
+            <div class="flex flex-col items-center">
+              <div
+                :class="[
+                  'w-3 h-3 rounded-full',
+                  index === 0 ? 'bg-primary' : 'bg-gray-300'
+                ]"
+              />
+              <div
+                v-if="index < routeInfo.waypoints.length - 1"
+                class="w-0.5 h-8 bg-gray-200"
+              />
             </div>
-          </el-timeline-item>
-        </el-timeline>
+            <div class="pb-6">
+              <div class="font-medium text-gray-900">{{ waypoint.name }}</div>
+              <div class="text-xs text-gray-500">{{ waypoint.description }}</div>
+            </div>
+          </div>
+        </div>
       </div>
       
-      <div class="route-actions">
-        <el-button type="primary" @click="startNavigation">
-          <el-icon><Position /></el-icon>
+      <div class="flex gap-3">
+        <Button @click="startNavigation">
+          <Navigation class="h-4 w-4 mr-2" />
           开始导航
-        </el-button>
-        <el-button @click="saveRoute">
-          <el-icon><Star /></el-icon>
+        </Button>
+        <Button variant="outline" @click="saveRoute">
+          <Star class="h-4 w-4 mr-2" />
           收藏路线
-        </el-button>
-        <el-button @click="shareRoute">
-          <el-icon><Share /></el-icon>
+        </Button>
+        <Button variant="outline" @click="shareRoute">
+          <Share2 class="h-4 w-4 mr-2" />
           分享路线
-        </el-button>
+        </Button>
       </div>
     </div>
     
-    <el-dialog
-      v-model="locationDialogVisible"
-      title="选择起始位置"
-      width="600px"
-    >
-      <MapDisplay
-        :center="mapCenter"
-        :zoom="14"
-        :show-search="true"
-        @map-click="handleLocationSelect"
-        @place-select="handlePlaceSelect"
-      />
-    </el-dialog>
+    <Dialog v-model:open="locationDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>选择起始位置</DialogTitle>
+        </DialogHeader>
+        <MapDisplay
+          :center="mapCenter"
+          :zoom="14"
+          :show-search="true"
+          @map-click="handleLocationSelect"
+          @place-select="handlePlaceSelect"
+        />
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { MapPin, Navigation, Timer, Flame, Star, Share2, RefreshCw, Loader2 } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
 import MapDisplay from './MapDisplay.vue'
-import { searchPlaces, planRoute } from '@/api/map'
+import { searchPlaces } from '@/api/map'
+
+const preferenceOptions = [
+  { value: 'park', label: '公园' },
+  { value: 'green', label: '绿地' },
+  { value: 'water', label: '水边' },
+  { value: 'safe', label: '安全路线' }
+]
 
 const config = ref({
   startLocation: '',
@@ -203,12 +252,13 @@ const mapCenter = computed(() => ({
   lat: config.value.startLat || 39.90923
 }))
 
-const durationMarks = {
-  15: '15分钟',
-  30: '30分钟',
-  60: '1小时',
-  90: '1.5小时',
-  120: '2小时'
+const togglePreference = (value: string) => {
+  const index = config.value.preferences.indexOf(value)
+  if (index === -1) {
+    config.value.preferences.push(value)
+  } else {
+    config.value.preferences.splice(index, 1)
+  }
 }
 
 const selectStartLocation = () => {
@@ -239,7 +289,7 @@ const handlePlaceSelect = (place: any) => {
 
 const generateRoute = async () => {
   if (!config.value.startLng || !config.value.startLat) {
-    ElMessage.warning('请选择起始位置')
+    toast.warning('请选择起始位置')
     return
   }
   
@@ -265,7 +315,7 @@ const generateRoute = async () => {
     })
     
     if (places.length === 0) {
-      ElMessage.warning('未找到合适的路线点')
+      toast.warning('未找到合适的路线点')
       loading.value = false
       return
     }
@@ -338,10 +388,10 @@ const generateRoute = async () => {
       waypoints: routeWaypoints
     }
     
-    ElMessage.success('路线生成成功')
+    toast.success('路线生成成功')
   } catch (error) {
     console.error('生成路线失败:', error)
-    ElMessage.error('生成路线失败')
+    toast.error('生成路线失败')
   } finally {
     loading.value = false
   }
@@ -412,7 +462,7 @@ const startNavigation = () => {
 }
 
 const saveRoute = () => {
-  ElMessage.success('路线已收藏')
+  toast.success('路线已收藏')
 }
 
 const shareRoute = () => {
@@ -427,9 +477,9 @@ const shareRoute = () => {
     }).catch(console.error)
   } else {
     navigator.clipboard.writeText(shareText).then(() => {
-      ElMessage.success('路线信息已复制到剪贴板')
+      toast.success('路线信息已复制到剪贴板')
     }).catch(() => {
-      ElMessage.error('复制失败')
+      toast.error('复制失败')
     })
   }
 }
@@ -453,127 +503,3 @@ const formatDuration = (duration: number) => {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.walking-route {
-  .route-header {
-    margin-bottom: 24px;
-    
-    h3 {
-      margin: 0 0 8px 0;
-      font-size: 20px;
-      color: #333;
-    }
-    
-    .subtitle {
-      margin: 0;
-      font-size: 14px;
-      color: #999;
-    }
-  }
-  
-  .route-config {
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-  
-  .route-map {
-    margin-bottom: 20px;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  
-  .route-info {
-    padding: 20px;
-    background: white;
-    border-radius: 8px;
-    
-    .info-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      
-      h4 {
-        margin: 0;
-        font-size: 18px;
-        color: #333;
-      }
-    }
-    
-    .info-stats {
-      display: flex;
-      gap: 32px;
-      padding: 16px;
-      background: #f5f7fa;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      
-      .stat-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        
-        .el-icon {
-          font-size: 32px;
-          color: #409eff;
-        }
-        
-        .stat-content {
-          .stat-label {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 4px;
-          }
-          
-          .stat-value {
-            font-size: 18px;
-            font-weight: 600;
-            color: #333;
-          }
-        }
-      }
-    }
-    
-    .route-highlights {
-      margin-bottom: 20px;
-      
-      h5 {
-        margin: 0 0 12px 0;
-        font-size: 14px;
-        color: #666;
-      }
-    }
-    
-    .route-waypoints {
-      margin-bottom: 20px;
-      
-      h5 {
-        margin: 0 0 12px 0;
-        font-size: 14px;
-        color: #666;
-      }
-      
-      .waypoint-info {
-        .waypoint-name {
-          font-weight: 500;
-          color: #333;
-          margin-bottom: 4px;
-        }
-        
-        .waypoint-desc {
-          font-size: 12px;
-          color: #999;
-        }
-      }
-    }
-    
-    .route-actions {
-      display: flex;
-      gap: 12px;
-    }
-  }
-}
-</style>

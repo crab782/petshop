@@ -2,6 +2,7 @@ package com.petshop.service.pms;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.pms.ServiceStandardRequest;
+import com.petshop.dto.pms.ServiceStandardUpdateRequest;
 import com.petshop.entity.pms.PmsServiceStandard;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +45,15 @@ public interface PmsServiceStandardService extends IService<PmsServiceStandard> 
     PmsServiceStandard create(ServiceStandardRequest request, Integer merchantId);
 
     /**
+     * 创建服务标准（使用 UpdateRequest）
+     *
+     * @param request 标准更新请求
+     * @param merchantId 商家 ID
+     * @return 创建的标准
+     */
+    PmsServiceStandard create(ServiceStandardUpdateRequest request, Integer merchantId);
+
+    /**
      * 更新服务标准
      *
      * @param id 标准 ID
@@ -51,6 +61,15 @@ public interface PmsServiceStandardService extends IService<PmsServiceStandard> 
      * @return 更新后的标准
      */
     PmsServiceStandard update(Integer id, ServiceStandardRequest request);
+
+    /**
+     * 更新服务标准（使用 UpdateRequest）
+     *
+     * @param id 标准 ID
+     * @param request 标准更新请求
+     * @return 更新后的标准
+     */
+    PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request);
 
     /**
      * 删除服务标准
@@ -81,6 +100,16 @@ public interface PmsServiceStandardService extends IService<PmsServiceStandard> 
      * @return 标准列表
      */
     List<PmsServiceStandard> listByServiceItemId(Integer serviceItemId);
+
+    /**
+     * 根据服务项 ID 查询标准列表（别名）
+     *
+     * @param serviceItemId 服务项 ID
+     * @return 标准列表
+     */
+    default List<PmsServiceStandard> findByServiceItemId(Integer serviceItemId) {
+        return listByServiceItemId(serviceItemId);
+    }
 
     /**
      * 根据商家 ID 查询标准列表

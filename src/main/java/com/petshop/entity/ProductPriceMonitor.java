@@ -127,6 +127,43 @@ public class ProductPriceMonitor implements Serializable {
     private LocalDateTime monitorEnd;
 
     /**
+     * 记录时间
+     */
+    @TableField("record_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime recordTime;
+
+    /**
+     * 旧价格
+     */
+    @TableField("old_price")
+    private Double oldPrice;
+
+    /**
+     * 新价格
+     */
+    @TableField("new_price")
+    private Double newPrice;
+
+    /**
+     * 价格变化
+     */
+    @TableField("price_change")
+    private double priceChange;
+
+    /**
+     * 变化率
+     */
+    @TableField("change_rate")
+    private double changeRate;
+
+    /**
+     * 变化原因
+     */
+    @TableField("change_reason")
+    private String changeReason;
+
+    /**
      * 创建时间
      */
     @TableField(value = "created_at", fill = FieldFill.INSERT)

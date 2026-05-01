@@ -81,7 +81,7 @@ public class BiRegionController {
             @Parameter(description = "检测日期 (yyyy-MM-dd)", required = true) 
             @RequestParam String date) {
         biRegionService.detectRegionAnomalies(date);
-        return ApiResponse.success(null, "区域异常检测完成");
+        return ApiResponse.success("区域异常检测完成", null);
     }
 
     @Operation(summary = "刷新区域缓存", description = "刷新区域数据缓存")
@@ -89,6 +89,6 @@ public class BiRegionController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> refreshRegionCache() {
         biRegionService.refreshRegionCache();
-        return ApiResponse.success(null, "区域缓存刷新成功");
+        return ApiResponse.success("区域缓存刷新成功", null);
     }
 }

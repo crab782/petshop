@@ -32,6 +32,10 @@ public class ApiResponse<T> {
         return new ApiResponse<>(200, "success", data);
     }
     
+    public static <T> ApiResponse<T> success(String message) {
+        return new ApiResponse<>(200, message, null);
+    }
+    
     public static <T> ApiResponse<T> success(String message, T data) {
         return new ApiResponse<>(200, message, data);
     }

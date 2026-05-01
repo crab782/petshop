@@ -42,6 +42,12 @@ public class OaDocumentRead {
     private Integer readerId;
 
     /**
+     * 用户 ID
+     */
+    @Schema(description = "用户 ID")
+    private Long userId;
+
+    /**
      * 阅读人姓名
      */
     @Schema(description = "阅读人姓名")

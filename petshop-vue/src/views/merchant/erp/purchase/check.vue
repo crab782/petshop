@@ -1,13 +1,31 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
-import {
-  ElCard, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption,
-  ElDialog, ElForm, ElFormItem, ElMessage, ElDatePicker, ElUpload, ElUploadFile,
-  ElDescriptions, ElDescriptionsItem, ElRate, ElInputNumber, ElCheckbox, ElCheckboxGroup
-} from 'element-plus'
-import { Search, View, Camera, Document, Check, Close, Upload } from '@element-plus/icons-vue'
+import { Search, Eye, Camera, FileText, Check, X, Upload } from 'lucide-vue-next'
 import { usePagination } from '@/composables/usePagination'
-import type { UploadUserFile } from 'element-plus'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 
 interface PurchaseOrder {
   id: number
@@ -37,7 +55,7 @@ interface OrderItem {
 interface CheckForm {
   qualityCheck: string[]
   quantityCheck: boolean
-  photos: UploadUserFile[]
+  photos: any[]
   remark: string
   items: CheckItem[]
 }
@@ -128,55 +146,6 @@ const loadOrders = async () => {
         { id: 14, productId: 14, productName: '宠物 T 恤 - 中号', quantity: 50, price: 50, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '件' },
         { id: 15, productId: 15, productName: '宠物 T 恤 - 大号', quantity: 39, price: 50, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '件' }
       ]
-    },
-    {
-      id: 7,
-      orderNo: 'PO202401007',
-      supplierId: 2,
-      supplierName: '宠物用品批发商',
-      totalAmount: 4300,
-      status: 'ordered',
-      createdAt: '2024-01-27 10:20',
-      arrivalDate: '2024-01-30',
-      items: [
-        { id: 19, productId: 19, productName: '宠物食盆 - 不锈钢', quantity: 60, price: 25, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '个' },
-        { id: 20, productId: 20, productName: '宠物水盆 - 陶瓷', quantity: 40, price: 35, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '个' },
-        { id: 21, productId: 21, productName: '宠物碗架 - 双层', quantity: 20, price: 70, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '个' }
-      ]
-    },
-    {
-      id: 9,
-      orderNo: 'PO202401009',
-      supplierId: 2,
-      supplierName: '宠物用品批发商',
-      totalAmount: 11500,
-      status: 'partial_arrival',
-      createdAt: '2024-01-27 16:10',
-      arrivalDate: '2024-01-29',
-      remark: '部分到货，待继续验收',
-      items: [
-        { id: 25, productId: 25, productName: '宠物牵引绳 - 小型犬', quantity: 50, price: 35, receivedQuantity: 50, qualifiedQuantity: 50, unqualifiedQuantity: 0, unit: '条' },
-        { id: 26, productId: 26, productName: '宠物牵引绳 - 中型犬', quantity: 50, price: 45, receivedQuantity: 30, qualifiedQuantity: 28, unqualifiedQuantity: 2, unit: '条' },
-        { id: 27, productId: 27, productName: '宠物牵引绳 - 大型犬', quantity: 50, price: 55, receivedQuantity: 20, qualifiedQuantity: 20, unqualifiedQuantity: 0, unit: '条' },
-        { id: 28, productId: 28, productName: '宠物项圈 - 可调节', quantity: 100, price: 20, receivedQuantity: 100, qualifiedQuantity: 100, unqualifiedQuantity: 0, unit: '个' },
-        { id: 29, productId: 29, productName: '宠物胸背带', quantity: 55, price: 50, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '个' }
-      ]
-    },
-    {
-      id: 10,
-      orderNo: 'PO202401010',
-      supplierId: 4,
-      supplierName: '宠物医疗器材公司',
-      totalAmount: 15600,
-      status: 'ordered',
-      createdAt: '2024-01-28 09:30',
-      arrivalDate: '2024-01-31',
-      items: [
-        { id: 30, productId: 30, productName: '宠物体重秤 - 电子', quantity: 10, price: 450, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '台' },
-        { id: 31, productId: 31, productName: '宠物美容台', quantity: 5, price: 1200, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '张' },
-        { id: 32, productId: 32, productName: '宠物吹风机 - 专业', quantity: 10, price: 380, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '台' },
-        { id: 33, productId: 33, productName: '指甲剪 - 宠物专用', quantity: 26, price: 50, receivedQuantity: 0, qualifiedQuantity: 0, unqualifiedQuantity: 0, unit: '把' }
-      ]
     }
   ]
   
@@ -240,39 +209,13 @@ const handleView = (row: PurchaseOrder) => {
   detailVisible.value = true
 }
 
-const handleUploadPhoto = (file: UploadUserFile) => {
-  checkForm.value.photos.push(file)
-}
-
-const handleRemovePhoto = (file: UploadUserFile) => {
-  const index = checkForm.value.photos.findIndex(f => f.uid === file.uid)
-  if (index !== -1) {
-    checkForm.value.photos.splice(index, 1)
-  }
-}
-
 const handleSubmitCheck = async () => {
   if (checkForm.value.qualityCheck.length === 0) {
-    ElMessage.warning('请选择质量检验项目')
     return
   }
 
   if (!checkForm.value.quantityCheck) {
-    ElMessage.warning('请确认数量核对')
     return
-  }
-
-  const hasUnqualified = checkForm.value.items.some(item => item.unqualifiedQuantity > 0)
-  
-  if (hasUnqualified) {
-    const hasReason = checkForm.value.items
-      .filter(item => item.unqualifiedQuantity > 0)
-      .every(item => item.unqualifiedReason && item.unqualifiedReason.trim())
-    
-    if (!hasReason) {
-      ElMessage.warning('请填写不合格商品的 reason')
-      return
-    }
   }
 
   if (currentOrder.value) {
@@ -296,8 +239,6 @@ const handleSubmitCheck = async () => {
       originalItem.qualifiedQuantity += checkItem.qualifiedQuantity
       originalItem.unqualifiedQuantity += checkItem.unqualifiedQuantity
     })
-    
-    ElMessage.success('验收完成')
   }
   
   dialogVisible.value = false
@@ -313,13 +254,13 @@ const getStatusLabel = (status: string) => {
   return labels[status] || status
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    ordered: 'warning',
-    partial_arrival: 'primary',
-    completed: 'success'
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    ordered: 'bg-yellow-100 text-yellow-800',
+    partial_arrival: 'bg-blue-100 text-blue-800',
+    completed: 'bg-green-100 text-green-800'
   }
-  return types[status] || 'info'
+  return classes[status] || 'bg-gray-100 text-gray-800'
 }
 
 const getReceptionRate = (order: PurchaseOrder) => {
@@ -337,368 +278,342 @@ const updateItemQuantities = (index: number) => {
 }
 
 const paginatedData = ref<PurchaseOrder[]>([])
+const totalPages = ref(1)
 
 onMounted(() => {
   loadOrders()
   handleSearch()
 })
 
-watch([page, pageSize], () => {
+watch([page, pageSize, filteredOrders], () => {
   const start = (page.value - 1) * pageSize.value
   const end = start + pageSize.value
   paginatedData.value = filteredOrders.value.slice(start, end)
+  totalPages.value = Math.ceil(filteredOrders.value.length / pageSize.value)
 }, { immediate: true })
 </script>
 
 <template>
   <div class="purchase-check">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">采购验收管理</span>
-        </div>
-      </template>
-
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="订单号/供应商名称"
-            clearable
-            style="width: 220px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item label="供应商">
-          <el-select v-model="searchSupplier" placeholder="全部供应商" clearable style="width: 180px">
-            <el-option label="宠物用品有限公司" value="1" />
-            <el-option label="宠物用品批发商" value="2" />
-            <el-option label="宠物玩具供应商" value="3" />
-            <el-option label="宠物医疗器材公司" value="4" />
-            <el-option label="宠物服装供应商" value="5" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchStatus" placeholder="全部状态" clearable style="width: 120px">
-            <el-option label="待验收" value="ordered" />
-            <el-option label="部分验收" value="partial_arrival" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="到货日期">
-          <el-date-picker
-            v-model="searchDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-table :data="paginatedData" v-loading="!orders.length" style="width: 100%">
-        <el-table-column prop="orderNo" label="订单号" width="140" />
-        <el-table-column prop="supplierName" label="供应商" min-width="150" />
-        <el-table-column label="到货日期" width="120">
-          <template #default="{ row }">
-            {{ row.arrivalDate || '未定' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="验收进度" width="180">
-          <template #default="{ row }">
-            <div class="progress-cell">
-              <el-progress 
-                :percentage="getReceptionRate(row)" 
-                :status="row.status === 'completed' ? 'success' : undefined"
-                :stroke-width="18"
-              >
-                <template #default="{ percentage }">
-                  <span class="progress-text">{{ percentage }}%</span>
-                </template>
-              </el-progress>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="160" />
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status !== 'completed'"
-              type="primary"
-              :icon="Check"
-              @click="handleCheck(row)"
-            >
-              验收
-            </el-button>
-            <el-button type="primary" link :icon="View" @click="handleView(row)">
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        class="pagination"
-      />
-    </el-card>
-
-    <el-dialog v-model="dialogVisible" title="采购验收" width="1000px" :close-on-click-modal="false">
-      <el-form :model="checkForm" label-width="120px">
-        <el-alert
-          v-if="currentOrder"
-          title="验收说明"
-          type="info"
-          :closable="false"
-          show-icon
-          class="mb-4"
-        >
-          <p>订单号：{{ currentOrder.orderNo }}</p>
-          <p>供应商：{{ currentOrder.supplierName }}</p>
-          <p>请对照订单商品进行质量检验和数量核对</p>
-        </el-alert>
-
-        <el-divider>质量检验</el-divider>
-        <el-form-item label="检验项目" required>
-          <el-checkbox-group v-model="checkForm.qualityCheck">
-            <el-checkbox
-              v-for="option in qualityCheckOptions"
-              :key="option.value"
-              :label="option.value"
-            >
-              {{ option.label }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-
-        <el-divider>数量核对</el-divider>
-        <el-table :data="checkForm.items" style="width: 100%; margin-bottom: 16px">
-          <el-table-column prop="productName" label="商品名称" min-width="200">
-            <template #default="{ $index }">
-              {{ currentOrder?.items[$index].productName }}
-            </template>
-          </el-table-column>
-          <el-table-column label="单位" width="80">
-            <template #default="{ $index }">
-              {{ currentOrder?.items[$index].unit }}
-            </template>
-          </el-table-column>
-          <el-table-column label="订购数量" width="100">
-            <template #default="{ $index }">
-              {{ currentOrder?.items[$index].quantity }}
-            </template>
-          </el-table-column>
-          <el-table-column label="已收数量" width="100">
-            <template #default="{ $index }">
-              {{ currentOrder?.items[$index].receivedQuantity }}
-            </template>
-          </el-table-column>
-          <el-table-column label="本次收货" width="120">
-            <template #default="{ $index }">
-              <el-input-number
-                v-model="checkForm.items[$index].receivedQuantity"
-                :min="0"
-                :max="currentOrder?.items[$index].quantity! - currentOrder?.items[$index].receivedQuantity!"
-                @change="updateItemQuantities($index)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="合格数量" width="120">
-            <template #default="{ $index }">
-              <el-input-number
-                v-model="checkForm.items[$index].qualifiedQuantity"
-                :min="0"
-                :max="checkForm.items[$index].receivedQuantity"
-                @change="updateItemQuantities($index)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="不合格数量" width="120">
-            <template #default="{ $index }">
-              <el-input-number
-                v-model="checkForm.items[$index].unqualifiedQuantity"
-                :min="0"
-                :max="checkForm.items[$index].receivedQuantity"
-                disabled
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="不合格原因" min-width="150">
-            <template #default="{ $index }">
-              <el-input
-                v-model="checkForm.items[$index].unqualifiedReason"
-                placeholder="不合格原因"
-                :disabled="checkForm.items[$index].unqualifiedQuantity === 0"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <el-form-item label="数量确认" required>
-          <el-checkbox v-model="checkForm.quantityCheck">
-            我已核对实物数量与记录一致
-          </el-checkbox>
-        </el-form-item>
-
-        <el-divider>拍照上传</el-divider>
-        <el-form-item label="验收照片">
-          <el-upload
-            action="#"
-            list-type="picture-card"
-            :auto-upload="false"
-            :on-change="handleUploadPhoto"
-            :on-remove="handleRemovePhoto"
-            :file-list="checkForm.photos"
-          >
-            <el-icon><Camera /></el-icon>
-          </el-upload>
-        </el-form-item>
-
-        <el-form-item label="验收备注">
-          <el-input
-            v-model="checkForm.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入验收备注"
-          />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitCheck">提交验收</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="detailVisible" title="验收详情" width="900px">
-      <el-descriptions v-if="currentOrder" :column="2" border>
-        <el-descriptions-item label="订单号">{{ currentOrder.orderNo }}</el-descriptions-item>
-        <el-descriptions-item label="供应商">{{ currentOrder.supplierName }}</el-descriptions-item>
-        <el-descriptions-item label="订单总额">
-          <span class="amount-text">¥{{ currentOrder.totalAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="getStatusType(currentOrder.status)" size="small">
-            {{ getStatusLabel(currentOrder.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="到货日期">{{ currentOrder.arrivalDate || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注">{{ currentOrder.remark || '-' }}</el-descriptions-item>
-      </el-descriptions>
-
-      <el-divider>商品验收明细</el-divider>
-      <el-table v-if="currentOrder" :data="currentOrder.items" style="width: 100%">
-        <el-table-column prop="productName" label="商品名称" min-width="200" />
-        <el-table-column label="单位" width="80">
-          <template #default="{ row }">
-            {{ row.unit }}
-          </template>
-        </el-table-column>
-        <el-table-column label="订购数量" width="100">
-          <template #default="{ row }">
-            {{ row.quantity }}
-          </template>
-        </el-table-column>
-        <el-table-column label="已收数量" width="100">
-          <template #default="{ row }">
-            {{ row.receivedQuantity }}
-          </template>
-        </el-table-column>
-        <el-table-column label="合格数量" width="100">
-          <template #default="{ row }">
-            <span class="qualified-text">{{ row.qualifiedQuantity }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="不合格数量" width="100">
-          <template #default="{ row }">
-            <span :class="row.unqualifiedQuantity > 0 ? 'unqualified-text' : ''">{{ row.unqualifiedQuantity }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="验收率" width="100">
-          <template #default="{ row }">
-            <el-progress 
-              :percentage="row.quantity > 0 ? Math.round((row.receivedQuantity / row.quantity) * 100) : 0" 
-              :stroke-width="16"
-              :status="row.receivedQuantity >= row.quantity ? 'success' : undefined"
+    <Card>
+      <CardHeader>
+        <CardTitle>采购验收管理</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="订单号/供应商名称"
+              class="w-56"
+              @keyup.enter="handleSearch"
             />
-          </template>
-        </el-table-column>
-      </el-table>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">供应商</label>
+            <Select v-model="searchSupplier" @update:model-value="handleSearch">
+              <SelectTrigger class="w-44">
+                <SelectValue placeholder="全部供应商" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">宠物用品有限公司</SelectItem>
+                <SelectItem value="2">宠物用品批发商</SelectItem>
+                <SelectItem value="3">宠物玩具供应商</SelectItem>
+                <SelectItem value="4">宠物医疗器材公司</SelectItem>
+                <SelectItem value="5">宠物服装供应商</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="searchStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ordered">待验收</SelectItem>
+                <SelectItem value="partial_arrival">部分验收</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
 
-      <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-36">订单号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">供应商</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">到货日期</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-44">验收进度</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-40">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-52">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedData" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.orderNo }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.supplierName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.arrivalDate || '未定' }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        class="h-full rounded-full transition-all" 
+                        :class="row.status === 'completed' ? 'bg-green-500' : 'bg-blue-500'"
+                        :style="{ width: `${getReceptionRate(row)}%` }"
+                      ></div>
+                    </div>
+                    <span class="text-xs text-gray-500 w-10">{{ getReceptionRate(row) }}%</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.createdAt }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <Button v-if="row.status !== 'completed'" size="sm" @click="handleCheck(row)">
+                      <Check class="w-4 h-4 mr-1" />
+                      验收
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleView(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => { pageSize = Number(v); setPage(1) }">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>采购验收</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4">
+          <Alert v-if="currentOrder" class="bg-blue-50 border-blue-200">
+            <div class="text-sm">
+              <p><strong>订单号：</strong>{{ currentOrder.orderNo }}</p>
+              <p><strong>供应商：</strong>{{ currentOrder.supplierName }}</p>
+              <p>请对照订单商品进行质量检验和数量核对</p>
+            </div>
+          </Alert>
+
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">质量检验</h4>
+            <div class="grid grid-cols-4 gap-2">
+              <label v-for="option in qualityCheckOptions" :key="option.value" class="flex items-center gap-2 cursor-pointer">
+                <Checkbox 
+                  :checked="checkForm.qualityCheck.includes(option.value)"
+                  @update:checked="(checked) => {
+                    if (checked) {
+                      checkForm.qualityCheck.push(option.value)
+                    } else {
+                      checkForm.qualityCheck = checkForm.qualityCheck.filter(v => v !== option.value)
+                    }
+                  }"
+                />
+                <span class="text-sm">{{ option.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">数量核对</h4>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">单位</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">订购数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">已收数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">本次收货</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">合格数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">不合格数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">不合格原因</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in checkForm.items" :key="index" class="border-b border-gray-100">
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ currentOrder?.items[index]?.productName }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ currentOrder?.items[index]?.unit }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ currentOrder?.items[index]?.quantity }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ currentOrder?.items[index]?.receivedQuantity }}</td>
+                    <td class="py-2 px-3">
+                      <Input type="number" v-model.number="item.receivedQuantity" class="w-24" :min="0" @change="updateItemQuantities(index)" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input type="number" v-model.number="item.qualifiedQuantity" class="w-24" :min="0" :max="item.receivedQuantity" @change="updateItemQuantities(index)" />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input type="number" v-model.number="item.unqualifiedQuantity" class="w-24" :min="0" :max="item.receivedQuantity" disabled />
+                    </td>
+                    <td class="py-2 px-3">
+                      <Input v-model="item.unqualifiedReason" placeholder="不合格原因" :disabled="item.unqualifiedQuantity === 0" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="border-t pt-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <Checkbox v-model:checked="checkForm.quantityCheck" />
+              <span class="text-sm">我已核对实物数量与记录一致</span>
+            </label>
+          </div>
+
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">验收备注</h4>
+            <textarea 
+              v-model="checkForm.remark"
+              class="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="请输入验收备注"
+            ></textarea>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmitCheck">提交验收</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>验收详情</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="currentOrder" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">订单号</div>
+              <div class="font-medium">{{ currentOrder.orderNo }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">供应商</div>
+              <div class="font-medium">{{ currentOrder.supplierName }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">订单总额</div>
+              <div class="font-medium text-red-600">¥{{ currentOrder.totalAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">状态</div>
+              <Badge :class="getStatusClass(currentOrder.status)">{{ getStatusLabel(currentOrder.status) }}</Badge>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">到货日期</div>
+              <div class="font-medium">{{ currentOrder.arrivalDate || '-' }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">备注</div>
+              <div class="font-medium">{{ currentOrder.remark || '-' }}</div>
+            </div>
+          </div>
+
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">商品验收明细</h4>
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead>
+                  <tr class="border-b border-gray-200">
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-20">单位</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">订购数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">已收数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">合格数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-24">不合格数量</th>
+                    <th class="py-2 px-3 text-left text-sm font-medium text-gray-600 w-28">验收率</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in currentOrder.items" :key="item.id" class="border-b border-gray-100">
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.productName }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.unit }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.quantity }}</td>
+                    <td class="py-2 px-3 text-sm text-gray-700">{{ item.receivedQuantity }}</td>
+                    <td class="py-2 px-3 text-sm text-green-600 font-medium">{{ item.qualifiedQuantity }}</td>
+                    <td class="py-2 px-3 text-sm" :class="item.unqualifiedQuantity > 0 ? 'text-red-600 font-medium' : 'text-gray-700'">{{ item.unqualifiedQuantity }}</td>
+                    <td class="py-2 px-3">
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div 
+                            class="h-full rounded-full transition-all" 
+                            :class="item.receivedQuantity >= item.quantity ? 'bg-green-500' : 'bg-blue-500'"
+                            :style="{ width: `${item.quantity > 0 ? Math.round((item.receivedQuantity / item.quantity) * 100) : 0}%` }"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .purchase-check {
   padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.search-form {
-  margin-bottom: 16px;
-}
-
-.pagination {
-  margin-top: 16px;
-  justify-content: flex-end;
-}
-
-.amount-text {
-  color: #f56c6c;
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.progress-cell {
-  display: flex;
-  align-items: center;
-}
-
-.progress-text {
-  font-weight: 600;
-}
-
-.mb-4 {
-  margin-bottom: 16px;
-}
-
-.qualified-text {
-  color: #67c23a;
-  font-weight: 600;
-}
-
-.unqualified-text {
-  color: #f56c6c;
-  font-weight: 600;
 }
 </style>

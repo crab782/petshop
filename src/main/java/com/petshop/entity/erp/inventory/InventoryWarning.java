@@ -100,6 +100,42 @@ public class InventoryWarning implements Serializable {
     private Integer warningThreshold;
 
     /**
+     * 状态
+     */
+    @TableField("status")
+    private String status;
+
+    /**
+     * 处理时间
+     */
+    @TableField("processed_time")
+    private LocalDateTime processedTime;
+
+    /**
+     * 处理人 ID
+     */
+    @TableField("processor_id")
+    private Integer processorId;
+
+    /**
+     * 物品 ID
+     */
+    @TableField("item_id")
+    private Integer itemId;
+
+    /**
+     * 最小库存
+     */
+    @TableField("min_stock")
+    private Integer minStock;
+
+    /**
+     * 最大库存
+     */
+    @TableField("max_stock")
+    private Integer maxStock;
+
+    /**
      * 预警值
      */
     @TableField("warning_value")

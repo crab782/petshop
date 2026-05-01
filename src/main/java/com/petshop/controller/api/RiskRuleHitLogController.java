@@ -97,9 +97,9 @@ public class RiskRuleHitLogController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<RiskRuleHitLogDTO>> createLog(
-            @RequestBody RiskRuleHitLog log) {
+            @RequestBody RiskRuleHitLog hitLog) {
         try {
-            RiskRuleHitLog savedLog = riskRuleHitLogService.createLog(log);
+            RiskRuleHitLog savedLog = riskRuleHitLogService.createLog(hitLog);
             RiskRuleHitLogDTO dto = convertToDTO(savedLog);
             return ResponseEntity.ok(ApiResponse.success("创建成功", dto));
         } catch (Exception e) {
@@ -109,21 +109,21 @@ public class RiskRuleHitLogController {
         }
     }
 
-    private RiskRuleHitLogDTO convertToDTO(RiskRuleHitLog log) {
+    private RiskRuleHitLogDTO convertToDTO(RiskRuleHitLog hitLog) {
         RiskRuleHitLogDTO dto = new RiskRuleHitLogDTO();
-        dto.setId(log.getId());
-        dto.setRuleId(log.getRuleId());
-        dto.setRuleCode(log.getRuleCode());
-        dto.setRuleName(log.getRuleName());
-        dto.setEntityType(log.getEntityType());
-        dto.setEntityId(log.getEntityId());
-        dto.setUserId(log.getUserId());
-        dto.setMerchantId(log.getMerchantId());
-        dto.setHitValue(log.getHitValue());
-        dto.setThresholdValue(log.getThresholdValue());
-        dto.setActionTaken(log.getActionTaken());
-        dto.setHitContext(log.getHitContext());
-        dto.setHitTime(log.getHitTime());
+        dto.setId(hitLog.getId());
+        dto.setRuleId(hitLog.getRuleId());
+        dto.setRuleCode(hitLog.getRuleCode());
+        dto.setRuleName(hitLog.getRuleName());
+        dto.setEntityType(hitLog.getEntityType());
+        dto.setEntityId(hitLog.getEntityId());
+        dto.setUserId(hitLog.getUserId());
+        dto.setMerchantId(hitLog.getMerchantId());
+        dto.setHitValue(hitLog.getHitValue());
+        dto.setThresholdValue(hitLog.getThresholdValue());
+        dto.setActionTaken(hitLog.getActionTaken());
+        dto.setHitContext(hitLog.getHitContext());
+        dto.setHitTime(hitLog.getHitTime());
         return dto;
     }
 }

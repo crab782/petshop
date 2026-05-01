@@ -1,195 +1,250 @@
 <template>
-  <div class="industry-data">
-    <el-tabs v-model="activeTab">
-      <el-tab-pane label="市场价格" name="price">
-        <div class="filter-bar">
-          <el-select v-model="priceFilter.category" placeholder="选择品类" clearable>
-            <el-option label="宠物食品" value="food" />
-            <el-option label="宠物用品" value="supplies" />
-            <el-option label="宠物医疗" value="medical" />
-            <el-option label="宠物服务" value="service" />
-          </el-select>
-          <el-select v-model="priceFilter.region" placeholder="选择地区" clearable style="margin-left: 10px">
-            <el-option label="全国" value="national" />
-            <el-option label="北京" value="beijing" />
-            <el-option label="上海" value="shanghai" />
-            <el-option label="广州" value="guangzhou" />
-          </el-select>
-          <el-date-picker
-            v-model="priceFilter.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="margin-left: 10px"
-          />
-          <el-button type="primary" @click="loadMarketPrice">查询</el-button>
-        </div>
+  <div class="p-5">
+    <div class="flex border-b mb-5">
+      <button
+        v-for="tab in tabs"
+        :key="tab.name"
+        :class="[
+          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
+          activeTab === tab.name
+            ? 'border-primary text-primary'
+            : 'border-transparent text-muted-foreground hover:text-foreground'
+        ]"
+        @click="activeTab = tab.name"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
 
-        <el-card v-loading="priceLoading" class="data-card">
-          <template #header>
-            <div class="card-header">
-              <span>市场价格趋势</span>
-              <el-button link type="primary" @click="exportPriceData">导出数据</el-button>
+    <div v-if="activeTab === 'price'">
+      <div class="flex items-center gap-4 mb-5">
+        <Select v-model="priceFilter.category">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="选择品类" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="food">宠物食品</SelectItem>
+            <SelectItem value="supplies">宠物用品</SelectItem>
+            <SelectItem value="medical">宠物医疗</SelectItem>
+            <SelectItem value="service">宠物服务</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="priceFilter.region">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="选择地区" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="national">全国</SelectItem>
+            <SelectItem value="beijing">北京</SelectItem>
+            <SelectItem value="shanghai">上海</SelectItem>
+            <SelectItem value="guangzhou">广州</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="loadMarketPrice">查询</Button>
+      </div>
+
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between">
+          <CardTitle>市场价格趋势</CardTitle>
+          <Button variant="link" @click="exportPriceData">导出数据</Button>
+        </CardHeader>
+        <CardContent>
+          <div v-if="marketPrice">
+            <div class="grid grid-cols-3 gap-8 mb-8">
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">平均价格</div>
+                <div class="text-2xl font-bold">¥{{ marketPrice.averagePrice }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">最高价格</div>
+                <div class="text-2xl font-bold">¥{{ marketPrice.maxPrice }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">最低价格</div>
+                <div class="text-2xl font-bold">¥{{ marketPrice.minPrice }}</div>
+              </div>
             </div>
-          </template>
-          <div v-if="marketPrice" class="price-content">
-            <el-row :gutter="20">
-              <el-col :span="8">
-                <el-statistic title="平均价格" :value="marketPrice.averagePrice" prefix="¥" />
-              </el-col>
-              <el-col :span="8">
-                <el-statistic title="最高价格" :value="marketPrice.maxPrice" prefix="¥" />
-              </el-col>
-              <el-col :span="8">
-                <el-statistic title="最低价格" :value="marketPrice.minPrice" prefix="¥" />
-              </el-col>
-            </el-row>
 
-            <div class="price-chart">
+            <div class="mb-8">
               <div ref="priceChartRef" style="width: 100%; height: 400px"></div>
             </div>
 
-            <el-table :data="marketPrice.priceList" stripe style="margin-top: 20px">
-              <el-table-column prop="date" label="日期" />
-              <el-table-column prop="price" label="价格">
-                <template #default="{ row }">
-                  ¥{{ row.price }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="change" label="涨跌幅">
-                <template #default="{ row }">
-                  <span :class="row.change >= 0 ? 'price-up' : 'price-down'">
-                    {{ row.change >= 0 ? '+' : '' }}{{ row.change }}%
-                  </span>
-                </template>
-              </el-table-column>
-            </el-table>
+            <table class="w-full">
+              <thead>
+                <tr class="border-b">
+                  <th class="text-left py-3 px-4">日期</th>
+                  <th class="text-left py-3 px-4">价格</th>
+                  <th class="text-left py-3 px-4">涨跌幅</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in marketPrice.priceList" :key="item.date" class="border-b">
+                  <td class="py-3 px-4">{{ item.date }}</td>
+                  <td class="py-3 px-4">¥{{ item.price }}</td>
+                  <td class="py-3 px-4">
+                    <span :class="item.change >= 0 ? 'text-green-600' : 'text-red-600'">
+                      {{ item.change >= 0 ? '+' : '' }}{{ item.change }}%
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <el-empty v-else description="暂无价格数据" />
-        </el-card>
-      </el-tab-pane>
+          <div v-else class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <BarChart class="h-12 w-12 mb-2 text-muted-foreground/50" />
+            <p>暂无价格数据</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-      <el-tab-pane label="趋势分析" name="trend">
-        <div class="filter-bar">
-          <el-select v-model="trendFilter.category" placeholder="选择品类" clearable>
-            <el-option label="宠物食品" value="food" />
-            <el-option label="宠物用品" value="supplies" />
-            <el-option label="宠物医疗" value="medical" />
-          </el-select>
-          <el-select v-model="trendFilter.period" placeholder="选择周期" style="margin-left: 10px">
-            <el-option label="近7天" value="7d" />
-            <el-option label="近30天" value="30d" />
-            <el-option label="近90天" value="90d" />
-            <el-option label="近1年" value="1y" />
-          </el-select>
-          <el-button type="primary" @click="loadTrendAnalysis">分析</el-button>
-        </div>
+    <div v-if="activeTab === 'trend'">
+      <div class="flex items-center gap-4 mb-5">
+        <Select v-model="trendFilter.category">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="选择品类" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="food">宠物食品</SelectItem>
+            <SelectItem value="supplies">宠物用品</SelectItem>
+            <SelectItem value="medical">宠物医疗</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="trendFilter.period">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="选择周期" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7d">近7天</SelectItem>
+            <SelectItem value="30d">近30天</SelectItem>
+            <SelectItem value="90d">近90天</SelectItem>
+            <SelectItem value="1y">近1年</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="loadTrendAnalysis">分析</Button>
+      </div>
 
-        <el-card v-loading="trendLoading" class="data-card">
-          <template #header>
-            <div class="card-header">
-              <span>趋势分析</span>
+      <Card>
+        <CardHeader>
+          <CardTitle>趋势分析</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="trendAnalysis">
+            <div class="grid grid-cols-4 gap-8 mb-8">
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">市场增长率</div>
+                <div class="text-2xl font-bold">{{ trendAnalysis.growthRate }}%</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">市场容量</div>
+                <div class="text-2xl font-bold">{{ trendAnalysis.marketSize }}亿</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">活跃商家数</div>
+                <div class="text-2xl font-bold">{{ trendAnalysis.activeMerchants }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-muted-foreground mb-1">用户增长率</div>
+                <div class="text-2xl font-bold">{{ trendAnalysis.userGrowth }}%</div>
+              </div>
             </div>
-          </template>
-          <div v-if="trendAnalysis" class="trend-content">
-            <el-row :gutter="20">
-              <el-col :span="6">
-                <el-statistic title="市场增长率" :value="trendAnalysis.growthRate" suffix="%" />
-              </el-col>
-              <el-col :span="6">
-                <el-statistic title="市场容量" :value="trendAnalysis.marketSize" suffix="亿" />
-              </el-col>
-              <el-col :span="6">
-                <el-statistic title="活跃商家数" :value="trendAnalysis.activeMerchants" />
-              </el-col>
-              <el-col :span="6">
-                <el-statistic title="用户增长率" :value="trendAnalysis.userGrowth" suffix="%" />
-              </el-col>
-            </el-row>
 
-            <div class="trend-chart">
+            <div class="mb-8">
               <div ref="trendChartRef" style="width: 100%; height: 400px"></div>
             </div>
 
-            <div class="trend-insights">
-              <h4>趋势洞察</h4>
-              <ul>
-                <li v-for="(insight, index) in trendAnalysis.insights" :key="index">
+            <div class="bg-muted rounded-lg p-5">
+              <h4 class="font-medium mb-3">趋势洞察</h4>
+              <ul class="space-y-2">
+                <li v-for="(insight, index) in trendAnalysis.insights" :key="index" class="py-2 border-b last:border-b-0">
                   {{ insight }}
                 </li>
               </ul>
             </div>
           </div>
-          <el-empty v-else description="暂无趋势数据" />
-        </el-card>
-      </el-tab-pane>
+          <div v-else class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <TrendingUp class="h-12 w-12 mb-2 text-muted-foreground/50" />
+            <p>暂无趋势数据</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-      <el-tab-pane label="数据报告" name="report">
-        <div class="filter-bar">
-          <el-select v-model="reportFilter.type" placeholder="选择报告类型">
-            <el-option label="市场分析报告" value="market" />
-            <el-option label="用户行为报告" value="user" />
-            <el-option label="商品销售报告" value="sales" />
-            <el-option label="服务质量报告" value="service" />
-          </el-select>
-          <el-date-picker
-            v-model="reportFilter.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="margin-left: 10px"
-          />
-          <el-select v-model="reportFilter.format" placeholder="报告格式" style="margin-left: 10px">
-            <el-option label="在线查看" value="online" />
-            <el-option label="PDF下载" value="pdf" />
-            <el-option label="Excel下载" value="excel" />
-          </el-select>
-          <el-button type="primary" @click="loadDataReport">生成报告</el-button>
-        </div>
+    <div v-if="activeTab === 'report'">
+      <div class="flex items-center gap-4 mb-5">
+        <Select v-model="reportFilter.type">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="选择报告类型" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="market">市场分析报告</SelectItem>
+            <SelectItem value="user">用户行为报告</SelectItem>
+            <SelectItem value="sales">商品销售报告</SelectItem>
+            <SelectItem value="service">服务质量报告</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="reportFilter.format">
+          <SelectTrigger class="w-40">
+            <SelectValue placeholder="报告格式" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="online">在线查看</SelectItem>
+            <SelectItem value="pdf">PDF下载</SelectItem>
+            <SelectItem value="excel">Excel下载</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="loadDataReport">生成报告</Button>
+      </div>
 
-        <el-card v-loading="reportLoading" class="data-card">
-          <template #header>
-            <div class="card-header">
-              <span>数据报告</span>
-              <el-button link type="primary" @click="downloadReport">下载报告</el-button>
-            </div>
-          </template>
-          <div v-if="dataReport" class="report-content">
-            <h3>{{ dataReport.title }}</h3>
-            <p class="report-summary">{{ dataReport.summary }}</p>
+      <Card>
+        <CardHeader class="flex flex-row items-center justify-between">
+          <CardTitle>数据报告</CardTitle>
+          <Button variant="link" @click="downloadReport">下载报告</Button>
+        </CardHeader>
+        <CardContent>
+          <div v-if="dataReport">
+            <h3 class="text-lg font-medium mb-4">{{ dataReport.title }}</h3>
+            <p class="text-muted-foreground mb-6 leading-relaxed">{{ dataReport.summary }}</p>
 
-            <el-divider />
-
-            <div class="report-sections">
-              <div v-for="(section, index) in dataReport.sections" :key="index" class="report-section">
-                <h4>{{ section.title }}</h4>
-                <div v-html="section.content"></div>
+            <div class="border-t pt-6 my-6">
+              <div v-for="(section, index) in dataReport.sections" :key="index" class="mb-6">
+                <h4 class="font-medium mb-3">{{ section.title }}</h4>
+                <div v-html="section.content" class="text-muted-foreground"></div>
               </div>
             </div>
 
-            <el-divider />
-
-            <div class="report-charts">
-              <div v-for="(chart, index) in dataReport.charts" :key="index" class="report-chart">
-                <h4>{{ chart.title }}</h4>
+            <div class="border-t pt-6">
+              <div v-for="(chart, index) in dataReport.charts" :key="index" class="mb-6">
+                <h4 class="font-medium mb-3">{{ chart.title }}</h4>
                 <div :ref="el => setChartRef(el, `report-chart-${index}`)" style="width: 100%; height: 300px"></div>
               </div>
             </div>
           </div>
-          <el-empty v-else description="暂无报告数据" />
-        </el-card>
-      </el-tab-pane>
-    </el-tabs>
+          <div v-else class="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <FileText class="h-12 w-12 mb-2 text-muted-foreground/50" />
+            <p>暂无报告数据</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { BarChart, TrendingUp, FileText } from 'lucide-vue-next'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import axios from 'axios'
 import * as echarts from 'echarts'
+
+const tabs = [
+  { name: 'price', label: '市场价格' },
+  { name: 'trend', label: '趋势分析' },
+  { name: 'report', label: '数据报告' }
+]
 
 const activeTab = ref('price')
 
@@ -214,10 +269,6 @@ const marketPrice = ref<any>(null)
 const trendAnalysis = ref<any>(null)
 const dataReport = ref<any>(null)
 
-const priceLoading = ref(false)
-const trendLoading = ref(false)
-const reportLoading = ref(false)
-
 const priceChartRef = ref<HTMLElement>()
 const trendChartRef = ref<HTMLElement>()
 const chartRefs: Record<string, any> = {}
@@ -229,7 +280,6 @@ const setChartRef = (el: any, key: string) => {
 }
 
 const loadMarketPrice = async () => {
-  priceLoading.value = true
   try {
     const response = await axios.get('/api/integration/industry/price', {
       params: {
@@ -244,15 +294,12 @@ const loadMarketPrice = async () => {
       renderPriceChart()
     }
   } catch (error) {
-    ElMessage.error('加载市场价格失败')
+    toast.error('加载市场价格失败')
     console.error('Failed to load market price:', error)
-  } finally {
-    priceLoading.value = false
   }
 }
 
 const loadTrendAnalysis = async () => {
-  trendLoading.value = true
   try {
     const response = await axios.get('/api/integration/industry/trend', {
       params: trendFilter
@@ -263,15 +310,12 @@ const loadTrendAnalysis = async () => {
       renderTrendChart()
     }
   } catch (error) {
-    ElMessage.error('加载趋势分析失败')
+    toast.error('加载趋势分析失败')
     console.error('Failed to load trend analysis:', error)
-  } finally {
-    trendLoading.value = false
   }
 }
 
 const loadDataReport = async () => {
-  reportLoading.value = true
   try {
     const response = await axios.get('/api/integration/industry/report', {
       params: reportFilter
@@ -282,10 +326,8 @@ const loadDataReport = async () => {
       renderReportCharts()
     }
   } catch (error) {
-    ElMessage.error('加载数据报告失败')
+    toast.error('加载数据报告失败')
     console.error('Failed to load data report:', error)
-  } finally {
-    reportLoading.value = false
   }
 }
 
@@ -317,7 +359,7 @@ const renderPriceChart = () => {
         data: marketPrice.value.priceList.map((item: any) => item.price),
         smooth: true,
         itemStyle: {
-          color: '#409eff'
+          color: '#hsl(var(--primary))'
         }
       }
     ]
@@ -383,116 +425,14 @@ const renderReportCharts = () => {
 }
 
 const exportPriceData = () => {
-  ElMessage.success('价格数据导出成功')
+  toast.success('价格数据导出成功')
 }
 
 const downloadReport = () => {
-  ElMessage.success('报告下载成功')
+  toast.success('报告下载成功')
 }
 
 onMounted(() => {
   loadMarketPrice()
 })
 </script>
-
-<style scoped>
-.industry-data {
-  padding: 20px;
-}
-
-.filter-bar {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.data-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.price-content,
-.trend-content,
-.report-content {
-  padding: 20px 0;
-}
-
-.price-chart,
-.trend-chart {
-  margin-top: 30px;
-}
-
-.price-up {
-  color: #67c23a;
-}
-
-.price-down {
-  color: #f56c6c;
-}
-
-.trend-insights {
-  margin-top: 30px;
-  padding: 20px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.trend-insights h4 {
-  margin-bottom: 12px;
-  color: #303133;
-}
-
-.trend-insights ul {
-  list-style: none;
-  padding: 0;
-}
-
-.trend-insights li {
-  padding: 8px 0;
-  border-bottom: 1px solid #e4e7ed;
-  color: #606266;
-}
-
-.report-content h3 {
-  margin-bottom: 16px;
-  color: #303133;
-}
-
-.report-summary {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #606266;
-  margin-bottom: 20px;
-}
-
-.report-sections {
-  margin: 20px 0;
-}
-
-.report-section {
-  margin-bottom: 24px;
-}
-
-.report-section h4 {
-  margin-bottom: 12px;
-  color: #303133;
-}
-
-.report-charts {
-  margin-top: 30px;
-}
-
-.report-chart {
-  margin-bottom: 30px;
-}
-
-.report-chart h4 {
-  margin-bottom: 12px;
-  color: #303133;
-}
-</style>

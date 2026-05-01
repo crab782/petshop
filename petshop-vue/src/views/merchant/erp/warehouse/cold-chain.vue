@@ -1,630 +1,611 @@
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue'
+import { Plus, Edit, Trash2, Eye, Thermometer, AlertTriangle } from 'lucide-vue-next'
+import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+
+interface ColdChainItem {
+  id: number
+  productName: string
+  batchNo: string
+  storageLocation: string
+  requiredTemp: string
+  currentTemp: number
+  status: 'normal' | 'warning' | 'critical'
+  lastCheckTime: string
+  expiryDate: string
+  quantity: number
+  unit: string
+  handler: string
+  remark?: string
+}
+
+const coldChainItems = ref<ColdChainItem[]>([])
+const dialogVisible = ref(false)
+const detailVisible = ref(false)
+const currentItem = ref<ColdChainItem | null>(null)
+const searchKeyword = ref('')
+const searchStatus = ref<string>('')
+
+const { page, pageSize, total, setPage, setTotal } = usePagination(1, 10)
+
+const itemForm = ref({
+  productName: '',
+  batchNo: '',
+  storageLocation: '',
+  requiredTemp: '',
+  currentTemp: 0,
+  expiryDate: '',
+  quantity: 0,
+  unit: '',
+  handler: '',
+  remark: ''
+})
+
+const loadColdChainItems = async () => {
+  coldChainItems.value = [
+    {
+      id: 1,
+      productName: '宠物疫苗 - 狂犬疫苗',
+      batchNo: 'V202401001',
+      storageLocation: '冷库A-01-02',
+      requiredTemp: '2-8°C',
+      currentTemp: 5.2,
+      status: 'normal',
+      lastCheckTime: '2024-01-27 14:30',
+      expiryDate: '2024-06-30',
+      quantity: 200,
+      unit: '支',
+      handler: '张三'
+    },
+    {
+      id: 2,
+      productName: '宠物疫苗 - 犬瘟热疫苗',
+      batchNo: 'V202401002',
+      storageLocation: '冷库A-01-03',
+      requiredTemp: '2-8°C',
+      currentTemp: 9.5,
+      status: 'warning',
+      lastCheckTime: '2024-01-27 14:30',
+      expiryDate: '2024-05-15',
+      quantity: 150,
+      unit: '支',
+      handler: '张三',
+      remark: '温度偏高，已调整制冷设备'
+    },
+    {
+      id: 3,
+      productName: '生物制剂 - 干扰素',
+      batchNo: 'B202401001',
+      storageLocation: '冷库B-02-01',
+      requiredTemp: '-20°C',
+      currentTemp: -19.8,
+      status: 'normal',
+      lastCheckTime: '2024-01-27 14:30',
+      expiryDate: '2024-12-31',
+      quantity: 50,
+      unit: '盒',
+      handler: '李四'
+    },
+    {
+      id: 4,
+      productName: '宠物血清 - 破伤风抗毒素',
+      batchNo: 'S202401001',
+      storageLocation: '冷库A-02-01',
+      requiredTemp: '2-8°C',
+      currentTemp: 12.5,
+      status: 'critical',
+      lastCheckTime: '2024-01-27 14:30',
+      expiryDate: '2024-08-20',
+      quantity: 80,
+      unit: '支',
+      handler: '王五',
+      remark: '温度严重超标，紧急处理中'
+    },
+    {
+      id: 5,
+      productName: '宠物药品 - 益生菌',
+      batchNo: 'M202401001',
+      storageLocation: '冷库A-03-02',
+      requiredTemp: '2-8°C',
+      currentTemp: 4.5,
+      status: 'normal',
+      lastCheckTime: '2024-01-27 14:30',
+      expiryDate: '2024-09-15',
+      quantity: 300,
+      unit: '袋',
+      handler: '张三'
+    }
+  ]
+  setTotal(coldChainItems.value.length)
+}
+
+const filteredItems = ref<ColdChainItem[]>([])
+
+const handleSearch = () => {
+  filteredItems.value = coldChainItems.value.filter(item => {
+    const matchKeyword = !searchKeyword.value || 
+      item.productName.includes(searchKeyword.value) ||
+      item.batchNo.includes(searchKeyword.value) ||
+      item.storageLocation.includes(searchKeyword.value)
+    
+    const matchStatus = !searchStatus.value || item.status === searchStatus.value
+    
+    return matchKeyword && matchStatus
+  })
+  setTotal(filteredItems.value.length)
+  setPage(1)
+}
+
+const handleReset = () => {
+  searchKeyword.value = ''
+  searchStatus.value = ''
+  handleSearch()
+}
+
+const handleAdd = () => {
+  currentItem.value = null
+  itemForm.value = {
+    productName: '',
+    batchNo: '',
+    storageLocation: '',
+    requiredTemp: '',
+    currentTemp: 0,
+    expiryDate: '',
+    quantity: 0,
+    unit: '',
+    handler: '',
+    remark: ''
+  }
+  dialogVisible.value = true
+}
+
+const handleEdit = (row: ColdChainItem) => {
+  currentItem.value = row
+  itemForm.value = {
+    productName: row.productName,
+    batchNo: row.batchNo,
+    storageLocation: row.storageLocation,
+    requiredTemp: row.requiredTemp,
+    currentTemp: row.currentTemp,
+    expiryDate: row.expiryDate,
+    quantity: row.quantity,
+    unit: row.unit,
+    handler: row.handler,
+    remark: row.remark || ''
+  }
+  dialogVisible.value = true
+}
+
+const handleView = (row: ColdChainItem) => {
+  currentItem.value = row
+  detailVisible.value = true
+}
+
+const handleDelete = (row: ColdChainItem) => {
+  const index = coldChainItems.value.findIndex(i => i.id === row.id)
+  if (index > -1) {
+    coldChainItems.value.splice(index, 1)
+    handleSearch()
+  }
+}
+
+const handleSubmit = () => {
+  if (!itemForm.value.productName || !itemForm.value.batchNo) {
+    return
+  }
+
+  const getTempStatus = (temp: number, required: string): 'normal' | 'warning' | 'critical' => {
+    if (required.includes('-20')) {
+      if (temp >= -22 && temp <= -18) return 'normal'
+      if (temp >= -25 && temp <= -15) return 'warning'
+      return 'critical'
+    } else {
+      if (temp >= 2 && temp <= 8) return 'normal'
+      if (temp >= 0 && temp <= 10) return 'warning'
+      return 'critical'
+    }
+  }
+
+  if (currentItem.value) {
+    const index = coldChainItems.value.findIndex(i => i.id === currentItem.value!.id)
+    if (index > -1) {
+      coldChainItems.value[index] = {
+        ...coldChainItems.value[index],
+        ...itemForm.value,
+        status: getTempStatus(itemForm.value.currentTemp, itemForm.value.requiredTemp),
+        lastCheckTime: new Date().toLocaleString('zh-CN')
+      }
+    }
+  } else {
+    const newItem: ColdChainItem = {
+      id: coldChainItems.value.length + 1,
+      productName: itemForm.value.productName,
+      batchNo: itemForm.value.batchNo,
+      storageLocation: itemForm.value.storageLocation,
+      requiredTemp: itemForm.value.requiredTemp,
+      currentTemp: itemForm.value.currentTemp,
+      status: getTempStatus(itemForm.value.currentTemp, itemForm.value.requiredTemp),
+      lastCheckTime: new Date().toLocaleString('zh-CN'),
+      expiryDate: itemForm.value.expiryDate,
+      quantity: itemForm.value.quantity,
+      unit: itemForm.value.unit,
+      handler: itemForm.value.handler,
+      remark: itemForm.value.remark
+    }
+    coldChainItems.value.unshift(newItem)
+  }
+  
+  dialogVisible.value = false
+  handleSearch()
+}
+
+const getStatusLabel = (status: string) => {
+  const labels: Record<string, string> = {
+    normal: '正常',
+    warning: '预警',
+    critical: '异常'
+  }
+  return labels[status] || status
+}
+
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    normal: 'bg-green-100 text-green-800',
+    warning: 'bg-yellow-100 text-yellow-800',
+    critical: 'bg-red-100 text-red-800'
+  }
+  return classes[status] || 'bg-gray-100 text-gray-800'
+}
+
+const paginatedData = ref<ColdChainItem[]>([])
+const totalPages = ref(1)
+
+onMounted(() => {
+  loadColdChainItems()
+  handleSearch()
+})
+
+watch([page, pageSize, filteredItems], () => {
+  const start = (page.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  paginatedData.value = filteredItems.value.slice(start, end)
+  totalPages.value = Math.ceil(filteredItems.value.length / pageSize.value)
+}, { immediate: true })
+</script>
+
 <template>
-  <div class="cold-chain-page">
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>冷链监控</span>
-          <el-button type="success" @click="exportData">
-            <el-icon><Download /></el-icon>
-            导出温度记录
-          </el-button>
-        </div>
-      </template>
-
-      <!-- 冷链仓库列表 -->
-      <el-row :gutter="20" class="warehouse-cards">
-        <el-col 
-          v-for="warehouse in coldChainWarehouses" 
-          :key="warehouse.id"
-          :xs="24" 
-          :sm="12" 
-          :md="8"
-        >
-          <el-card 
-            class="warehouse-card"
-            :class="{ 'warning': warehouse.status === 'warning', 'danger': warehouse.status === 'alarm' }"
-          >
-            <template #header>
-              <div class="card-header">
-                <span>{{ warehouse.name }}</span>
-                <el-tag :type="warehouse.status === 'normal' ? 'success' : warehouse.status === 'warning' ? 'warning' : 'danger'">
-                  {{ warehouse.status === 'normal' ? '正常' : warehouse.status === 'warning' ? '预警' : '报警' }}
-                </el-tag>
-              </div>
-            </template>
-            <div class="warehouse-content">
-              <div class="metric">
-                <div class="metric-label">当前温度</div>
-                <div class="metric-value" :class="getTempClass(warehouse.temperature)">
-                  {{ warehouse.temperature }}°C
-                </div>
-              </div>
-              <div class="metric">
-                <div class="metric-label">当前湿度</div>
-                <div class="metric-value">
-                  {{ warehouse.humidity }}%
-                </div>
-              </div>
-              <div class="metric">
-                <div class="metric-label">设备状态</div>
-                <div class="metric-value">
-                  <el-tag size="small" :type="warehouse.device_status === 'running' ? 'success' : 'warning'">
-                    {{ warehouse.device_status === 'running' ? '运行中' : '停机' }}
-                  </el-tag>
-                </div>
-              </div>
-              <el-button 
-                type="primary" 
-                size="small" 
-                @click="viewWarehouseDetail(warehouse)"
-                style="width: 100%; margin-top: 15px"
-              >
-                查看详情
-              </el-button>
+  <div class="cold-chain-management">
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
+              <Thermometer class="w-6 h-6 text-green-600" />
             </div>
-          </el-card>
-        </el-col>
-      </el-row>
-    </el-card>
+            <div>
+              <div class="text-sm text-gray-500">正常</div>
+              <div class="text-2xl font-semibold text-green-600">{{ coldChainItems.filter(i => i.status === 'normal').length }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
+              <AlertTriangle class="w-6 h-6 text-yellow-600" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">预警</div>
+              <div class="text-2xl font-semibold text-yellow-600">{{ coldChainItems.filter(i => i.status === 'warning').length }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
+              <AlertTriangle class="w-6 h-6 text-red-600" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">异常</div>
+              <div class="text-2xl font-semibold text-red-600">{{ coldChainItems.filter(i => i.status === 'critical').length }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 温度实时监控图表 -->
-    <el-card class="box-card" v-if="selectedWarehouse">
-      <template #header>
-        <div class="card-header">
-          <span>{{ selectedWarehouse.name }} - 温度监控</span>
-          <el-radio-group v-model="timeRange" size="small" @change="loadTempData">
-            <el-radio-button label="1h">1 小时</el-radio-button>
-            <el-radio-button label="6h">6 小时</el-radio-button>
-            <el-radio-button label="12h">12 小时</el-radio-button>
-            <el-radio-button label="24h">24 小时</el-radio-button>
-          </el-radio-group>
+    <Alert v-if="coldChainItems.filter(i => i.status === 'critical').length > 0" class="mb-4 bg-red-50 border-red-200">
+      <div class="flex items-center gap-2">
+        <AlertTriangle class="w-5 h-5 text-red-600" />
+        <span class="font-medium text-red-800">警告：{{ coldChainItems.filter(i => i.status === 'critical').length }} 项冷链商品温度异常，请立即处理！</span>
+      </div>
+    </Alert>
+
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>冷链商品管理</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" />
+            新增记录
+          </Button>
         </div>
-      </template>
-      <div ref="tempChartRef" class="chart-container"></div>
-    </el-card>
-
-    <!-- 湿度监控图表 -->
-    <el-card class="box-card" v-if="selectedWarehouse">
-      <template #header>
-        <span>{{ selectedWarehouse.name }} - 湿度监控</span>
-      </template>
-      <div ref="humidityChartRef" class="chart-container"></div>
-    </el-card>
-
-    <!-- 温度异常报警 -->
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>温度异常报警</span>
-          <el-badge :value="alarmRecords.length" :hidden="alarmRecords.length === 0" />
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="商品名称/批次号/存储位置"
+              class="w-64"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="searchStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="normal">正常</SelectItem>
+                <SelectItem value="warning">预警</SelectItem>
+                <SelectItem value="critical">异常</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
         </div>
-      </template>
-      <el-table :data="alarmRecords" stripe style="width: 100%">
-        <el-table-column prop="warehouse_name" label="仓库名称" width="150" />
-        <el-table-column prop="alarm_type" label="报警类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.alarm_type === 'high_temp' ? 'danger' : 'warning'">
-              {{ row.alarm_type === 'high_temp' ? '高温报警' : '低温报警' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="temperature" label="当时温度" width="100">
-          <template #default="{ row }">
-            <span :class="row.alarm_type === 'high_temp' ? 'text-danger' : 'text-warning'">
-              {{ row.temperature }}°C
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="threshold" label="阈值范围" width="150" />
-        <el-table-column prop="duration" label="持续时间" width="100" />
-        <el-table-column prop="alarm_time" label="报警时间" width="180" />
-        <el-table-column prop="status" label="处理状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'handled' ? 'success' : 'warning'">
-              {{ row.status === 'handled' ? '已处理' : '未处理' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button 
-              v-if="row.status === 'pending'"
-              type="primary" 
-              size="small" 
-              @click="handleAlarm(row)"
-            >
-              处理
-            </el-button>
-            <el-button type="primary" size="small" @click="viewAlarmDetail(row)">
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
 
-    <!-- 冷链设备状态监控 -->
-    <el-card class="box-card">
-      <template #header>
-        <span>冷链设备状态</span>
-      </template>
-      <el-table :data="devices" stripe style="width: 100%">
-        <el-table-column prop="device_name" label="设备名称" />
-        <el-table-column prop="device_type" label="设备类型" width="150" />
-        <el-table-column prop="warehouse_name" label="所属仓库" width="150" />
-        <el-table-column prop="status" label="运行状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'running' ? 'success' : row.status === 'warning' ? 'warning' : 'danger'">
-              {{ row.status === 'running' ? '运行中' : row.status === 'warning' ? '警告' : '停机' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="last_maintenance" label="上次维护" width="120" />
-        <el-table-column prop="next_maintenance" label="下次维护" width="120" />
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="viewDeviceDetail(row)">
-              详情
-            </el-button>
-            <el-button type="warning" size="small" @click="maintainDevice(row)">
-              维护
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">批次号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">存储位置</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">要求温度</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">当前温度</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-40">最后检查</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-52">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedData" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm font-medium text-gray-900">{{ row.productName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.batchNo }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.storageLocation }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.requiredTemp }}</td>
+                <td class="py-3 px-4">
+                  <span class="text-sm font-medium" :class="row.status === 'normal' ? 'text-green-600' : row.status === 'warning' ? 'text-yellow-600' : 'text-red-600'">
+                    {{ row.currentTemp }}°C
+                  </span>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.lastCheckTime }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleView(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="w-4 h-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <!-- 仓库详情对话框 -->
-    <el-dialog 
-      v-model="warehouseDetailVisible" 
-      title="仓库详情" 
-      width="800px"
-      destroy-on-close
-    >
-      <el-descriptions :column="2" border v-if="selectedWarehouse">
-        <el-descriptions-item label="仓库名称">{{ selectedWarehouse.name }}</el-descriptions-item>
-        <el-descriptions-item label="仓库编号">{{ selectedWarehouse.code }}</el-descriptions-item>
-        <el-descriptions-item label="当前温度">{{ selectedWarehouse.temperature }}°C</el-descriptions-item>
-        <el-descriptions-item label="当前湿度">{{ selectedWarehouse.humidity }}%</el-descriptions-item>
-        <el-descriptions-item label="温度范围">{{ selectedWarehouse.temp_range }}</el-descriptions-item>
-        <el-descriptions-item label="湿度范围">{{ selectedWarehouse.humidity_range }}</el-descriptions-item>
-        <el-descriptions-item label="设备状态">
-          <el-tag :type="selectedWarehouse.device_status === 'running' ? 'success' : 'warning'">
-            {{ selectedWarehouse.device_status === 'running' ? '运行中' : '停机' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="负责人">{{ selectedWarehouse.manager }}</el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => { pageSize = Number(v); setPage(1) }">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ currentItem ? '编辑冷链记录' : '新增冷链记录' }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">商品名称 <span class="text-red-500">*</span></label>
+              <Input v-model="itemForm.productName" placeholder="请输入商品名称" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">批次号 <span class="text-red-500">*</span></label>
+              <Input v-model="itemForm.batchNo" placeholder="请输入批次号" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">存储位置</label>
+              <Input v-model="itemForm.storageLocation" placeholder="请输入存储位置" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">要求温度</label>
+              <Input v-model="itemForm.requiredTemp" placeholder="如：2-8°C" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">当前温度 (°C)</label>
+              <Input type="number" v-model.number="itemForm.currentTemp" step="0.1" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">有效期至</label>
+              <Input type="date" v-model="itemForm.expiryDate" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">数量</label>
+              <Input type="number" v-model.number="itemForm.quantity" :min="0" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">单位</label>
+              <Input v-model="itemForm.unit" placeholder="如：支、盒、袋" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">负责人</label>
+              <Input v-model="itemForm.handler" placeholder="请输入负责人" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">备注</label>
+            <textarea 
+              v-model="itemForm.remark"
+              class="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="请输入备注"
+            ></textarea>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>冷链详情</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="currentItem" class="space-y-4">
+          <div class="flex items-center gap-3 pb-4 border-b">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" :class="currentItem.status === 'normal' ? 'bg-green-100' : currentItem.status === 'warning' ? 'bg-yellow-100' : 'bg-red-100'">
+              <Thermometer class="w-6 h-6" :class="currentItem.status === 'normal' ? 'text-green-600' : currentItem.status === 'warning' ? 'text-yellow-600' : 'text-red-600'" />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold">{{ currentItem.productName }}</h3>
+              <Badge :class="getStatusClass(currentItem.status)">{{ getStatusLabel(currentItem.status) }}</Badge>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">批次号</div>
+              <div class="font-medium">{{ currentItem.batchNo }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">存储位置</div>
+              <div class="font-medium">{{ currentItem.storageLocation }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">要求温度</div>
+              <div class="font-medium">{{ currentItem.requiredTemp }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">当前温度</div>
+              <div class="font-medium" :class="currentItem.status === 'normal' ? 'text-green-600' : currentItem.status === 'warning' ? 'text-yellow-600' : 'text-red-600'">
+                {{ currentItem.currentTemp }}°C
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">数量</div>
+              <div class="font-medium">{{ currentItem.quantity }} {{ currentItem.unit }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">有效期至</div>
+              <div class="font-medium">{{ currentItem.expiryDate }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">负责人</div>
+              <div class="font-medium">{{ currentItem.handler }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">最后检查时间</div>
+              <div class="font-medium">{{ currentItem.lastCheckTime }}</div>
+            </div>
+          </div>
+
+          <div v-if="currentItem.remark" class="space-y-2">
+            <div class="text-sm text-gray-500">备注</div>
+            <div class="text-sm text-gray-700 p-3 bg-gray-50 rounded-md">{{ currentItem.remark }}</div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Download } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { ECharts } from 'echarts'
-
-// 冷链仓库列表
-const coldChainWarehouses = ref([
-  {
-    id: 1,
-    name: '冷链仓库 A',
-    code: 'COLD-A',
-    temperature: -18.5,
-    humidity: 65,
-    temp_range: '-20°C ~ -15°C',
-    humidity_range: '60% ~ 70%',
-    device_status: 'running',
-    status: 'normal',
-    manager: '张三'
-  },
-  {
-    id: 2,
-    name: '冷链仓库 B',
-    code: 'COLD-B',
-    temperature: 4.2,
-    humidity: 70,
-    temp_range: '2°C ~ 8°C',
-    humidity_range: '65% ~ 75%',
-    device_status: 'running',
-    status: 'normal',
-    manager: '李四'
-  },
-  {
-    id: 3,
-    name: '冷冻库 C',
-    code: 'COLD-C',
-    temperature: -25.8,
-    humidity: 60,
-    temp_range: '-30°C ~ -20°C',
-    humidity_range: '55% ~ 65%',
-    device_status: 'warning',
-    status: 'warning',
-    manager: '王五'
-  }
-])
-
-// 选中的仓库
-const selectedWarehouse = ref<any>(null)
-
-// 时间范围
-const timeRange = ref('24h')
-
-// 图表实例
-let tempChartRef: HTMLElement | null = null
-let humidityChartRef: HTMLElement | null = null
-let tempChartInstance: ECharts | null = null
-let humidityChartInstance: ECharts | null = null
-
-// 报警记录
-const alarmRecords = ref([
-  {
-    id: 1,
-    warehouse_name: '冷冻库 C',
-    alarm_type: 'low_temp',
-    temperature: -32.5,
-    threshold: '-30°C ~ -20°C',
-    duration: '15 分钟',
-    alarm_time: '2024-01-15 10:30:00',
-    status: 'pending'
-  },
-  {
-    id: 2,
-    warehouse_name: '冷链仓库 B',
-    alarm_type: 'high_temp',
-    temperature: 9.8,
-    threshold: '2°C ~ 8°C',
-    duration: '30 分钟',
-    alarm_time: '2024-01-15 09:15:00',
-    status: 'handled'
-  }
-])
-
-// 设备列表
-const devices = ref([
-  {
-    id: 1,
-    device_name: '制冷机组 A1',
-    device_type: '压缩机制冷',
-    warehouse_name: '冷链仓库 A',
-    status: 'running',
-    last_maintenance: '2024-01-01',
-    next_maintenance: '2024-04-01'
-  },
-  {
-    id: 2,
-    device_name: '制冷机组 B1',
-    device_type: '压缩机制冷',
-    warehouse_name: '冷链仓库 B',
-    status: 'running',
-    last_maintenance: '2024-01-05',
-    next_maintenance: '2024-04-05'
-  },
-  {
-    id: 3,
-    device_name: '制冷机组 C1',
-    device_type: '压缩机制冷',
-    warehouse_name: '冷冻库 C',
-    status: 'warning',
-    last_maintenance: '2023-12-15',
-    next_maintenance: '2024-03-15'
-  }
-])
-
-// 对话框
-const warehouseDetailVisible = ref(false)
-
-// 获取温度样式类
-const getTempClass = (temp: number) => {
-  if (temp < -25 || temp > 10) return 'text-danger'
-  if (temp < -20 || temp > 8) return 'text-warning'
-  return 'text-success'
-}
-
-// 查看仓库详情
-const viewWarehouseDetail = (warehouse: any) => {
-  selectedWarehouse.value = warehouse
-  warehouseDetailVisible.value = true
-  loadTempData()
-  loadHumidityData()
-}
-
-// 加载温度数据
-const loadTempData = async () => {
-  if (!tempChartRef || !selectedWarehouse.value) return
-  
-  await nextTick()
-  
-  if (!tempChartInstance) {
-    tempChartInstance = echarts.init(tempChartRef)
-  }
-  
-  // 生成模拟数据
-  const hours = timeRange.value === '1h' ? 60 : timeRange.value === '6h' ? 36 : timeRange.value === '12h' ? 72 : 144
-  const data = []
-  const baseTemp = selectedWarehouse.value.id === 1 ? -18 : selectedWarehouse.value.id === 2 ? 5 : -25
-  
-  for (let i = 0; i < hours; i++) {
-    const temp = baseTemp + Math.random() * 4 - 2
-    data.push([
-      new Date(Date.now() - (hours - i) * (timeRange.value === '1h' ? 60000 : 600000)).toLocaleString('zh-CN', { 
-        hour: '2-digit', 
-        minute: '2-digit',
-        hour12: false 
-      }),
-      temp.toFixed(1)
-    ])
-  }
-  
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      formatter: (params: any) => {
-        return `${params[0].name}<br/>温度：${params[0].value[1]}°C`
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: data.map((item: any) => item[0])
-    },
-    yAxis: {
-      type: 'value',
-      name: '温度 (°C)',
-      axisLabel: {
-        formatter: '{value} °C'
-      },
-      splitLine: {
-        lineStyle: {
-          type: 'dashed'
-        }
-      }
-    },
-    series: [
-      {
-        name: '温度',
-        type: 'line',
-        smooth: true,
-        data: data.map((item: any) => item[1]),
-        itemStyle: {
-          color: '#409eff'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64,158,255,0.5)' },
-            { offset: 1, color: 'rgba(64,158,255,0.05)' }
-          ])
-        },
-        markLine: {
-          data: [
-            { yAxis: selectedWarehouse.value.id === 1 ? -15 : selectedWarehouse.value.id === 2 ? 8 : -20, name: '上限' },
-            { yAxis: selectedWarehouse.value.id === 1 ? -20 : selectedWarehouse.value.id === 2 ? 2 : -30, name: '下限' }
-          ],
-          lineStyle: {
-            color: '#f56c6c'
-          }
-        }
-      }
-    ]
-  }
-  
-  tempChartInstance.setOption(option)
-}
-
-// 加载湿度数据
-const loadHumidityData = async () => {
-  if (!humidityChartRef || !selectedWarehouse.value) return
-  
-  await nextTick()
-  
-  if (!humidityChartInstance) {
-    humidityChartInstance = echarts.init(humidityChartRef)
-  }
-  
-  // 生成模拟数据
-  const hours = 24
-  const data = []
-  const baseHumidity = selectedWarehouse.value.id === 1 ? 65 : selectedWarehouse.value.id === 2 ? 70 : 60
-  
-  for (let i = 0; i < hours; i++) {
-    const humidity = baseHumidity + Math.random() * 10 - 5
-    data.push([
-      `${i}:00`,
-      humidity.toFixed(1)
-    ])
-  }
-  
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      formatter: (params: any) => {
-        return `${params[0].name}<br/>湿度：${params[0].value[1]}%`
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: data.map((item: any) => item[0])
-    },
-    yAxis: {
-      type: 'value',
-      name: '湿度 (%)',
-      max: 100,
-      axisLabel: {
-        formatter: '{value} %'
-      },
-      splitLine: {
-        lineStyle: {
-          type: 'dashed'
-        }
-      }
-    },
-    series: [
-      {
-        name: '湿度',
-        type: 'line',
-        smooth: true,
-        data: data.map((item: any) => item[1]),
-        itemStyle: {
-          color: '#67c23a'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(103,194,58,0.5)' },
-            { offset: 1, color: 'rgba(103,194,58,0.05)' }
-          ])
-        }
-      }
-    ]
-  }
-  
-  humidityChartInstance.setOption(option)
-}
-
-// 处理报警
-const handleAlarm = async (row: any) => {
-  try {
-    // 模拟处理
-    await new Promise(resolve => setTimeout(resolve, 500))
-    row.status = 'handled'
-    ElMessage.success('报警已处理')
-  } catch (error) {
-    console.error('处理失败:', error)
-    ElMessage.error('处理失败')
-  }
-}
-
-// 查看报警详情
-const viewAlarmDetail = (row: any) => {
-  ElMessage.info('查看报警详情：' + row.alarm_time)
-}
-
-// 查看设备详情
-const viewDeviceDetail = (row: any) => {
-  ElMessage.info('查看设备详情：' + row.device_name)
-}
-
-// 维护设备
-const maintainDevice = async (row: any) => {
-  try {
-    // 模拟维护
-    await new Promise(resolve => setTimeout(resolve, 500))
-    row.status = 'running'
-    row.last_maintenance = new Date().toISOString().split('T')[0]
-    ElMessage.success('设备维护完成')
-  } catch (error) {
-    console.error('维护失败:', error)
-    ElMessage.error('维护失败')
-  }
-}
-
-// 导出数据
-const exportData = () => {
-  ElMessage.success('正在导出温度记录...')
-  // 实际应调用后端 API 导出 Excel
-}
-
-// 窗口大小改变时重新渲染图表
-const handleResize = () => {
-  tempChartInstance?.resize()
-  humidityChartInstance?.resize()
-}
-
-onMounted(() => {
-  // 默认选中第一个仓库
-  if (coldChainWarehouses.value.length > 0) {
-    selectedWarehouse.value = coldChainWarehouses.value[0]
-    nextTick(() => {
-      loadTempData()
-      loadHumidityData()
-    })
-  }
-  window.addEventListener('resize', handleResize)
-})
-
-onUnmounted(() => {
-  tempChartInstance?.dispose()
-  humidityChartInstance?.dispose()
-  window.removeEventListener('resize', handleResize)
-})
-</script>
-
 <style scoped>
-.cold-chain-page {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.warehouse-cards {
-  margin-bottom: 20px;
-}
-
-.warehouse-card {
-  margin-bottom: 20px;
-  transition: all 0.3s;
-}
-
-.warehouse-card.warning {
-  border-color: #e6a23c;
-}
-
-.warehouse-card.danger {
-  border-color: #f56c6c;
-}
-
-.warehouse-content {
-  padding: 10px 0;
-}
-
-.metric {
-  margin-bottom: 15px;
-}
-
-.metric-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 5px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.text-success {
-  color: #67c23a;
-}
-
-.text-warning {
-  color: #e6a23c;
-}
-
-.text-danger {
-  color: #f56c6c;
-}
-
-.chart-container {
-  height: 300px;
-  width: 100%;
+.cold-chain-management {
+  padding: 0;
 }
 </style>

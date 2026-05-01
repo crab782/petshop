@@ -1,143 +1,26 @@
-<template>
-  <div class="region-heatmap">
-    <el-card class="header-card">
-      <div class="header-content">
-        <div class="title-section">
-          <h2>区域热力图</h2>
-        </div>
-        <div class="filter-section">
-          <el-radio-group v-model="timeDimension" size="default">
-            <el-radio-button label="realtime">实时</el-radio-button>
-            <el-radio-button label="today">今日</el-radio-button>
-            <el-radio-button label="week">本周</el-radio-button>
-            <el-radio-button label="custom">自定义</el-radio-button>
-          </el-radio-group>
-          
-          <el-date-picker
-            v-if="timeDimension === 'custom'"
-            v-model="customDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            size="default"
-            style="margin-left: 12px"
-          />
-          
-          <el-select
-            v-model="dataType"
-            placeholder="选择数据类型"
-            size="default"
-            style="margin-left: 12px; width: 150px"
-          >
-            <el-option label="订单量" value="orders" />
-            <el-option label="销售额" value="sales" />
-            <el-option label="用户数" value="users" />
-            <el-option label="商品数" value="products" />
-          </el-select>
-        </div>
-      </div>
-    </el-card>
-
-    <el-row :gutter="16">
-      <el-col :xs="24" :lg="18">
-        <el-card class="map-card">
-          <template #header>
-            <div class="card-header">
-              <span>{{ getMapTitle() }}</span>
-              <el-tag size="small">{{ currentLevel }}</el-tag>
-            </div>
-          </template>
-          <div ref="mapChartRef" class="map-container"></div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :lg="6">
-        <el-card class="anomaly-card">
-          <template #header>
-            <span>异常检测</span>
-          </template>
-          
-          <el-alert
-            v-for="anomaly in anomalies"
-            :key="anomaly.region"
-            :title="anomaly.region"
-            :type="getAnomalyType(anomaly.surgePercentage)"
-            :closable="false"
-            style="margin-bottom: 12px"
-          >
-            <template #default>
-              <div class="anomaly-content">
-                <div class="anomaly-metric">
-                  <span class="label">指标:</span>
-                  <span class="value">{{ anomaly.metric }}</span>
-                </div>
-                <div class="anomaly-surge">
-                  <span class="label">涨幅:</span>
-                  <span class="value surge" :class="{ 'highlight': anomaly.surgePercentage > 300 }">
-                    +{{ anomaly.surgePercentage }}%
-                  </span>
-                </div>
-                <div class="anomaly-analysis">
-                  <span class="label">分析:</span>
-                  <span class="value">{{ anomaly.analysis }}</span>
-                </div>
-              </div>
-            </template>
-          </el-alert>
-          
-          <el-empty v-if="anomalies.length === 0" description="暂无异常数据" />
-        </el-card>
-
-        <el-card class="stats-card" style="margin-top: 16px">
-          <template #header>
-            <span>区域统计</span>
-          </template>
-          <el-descriptions :column="1" size="small">
-            <el-descriptions-item label="最高值区域">
-              {{ stats.topRegion || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="最高值">
-              {{ formatNumber(stats.topValue) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="最低值区域">
-              {{ stats.bottomRegion || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="最低值">
-              {{ formatNumber(stats.bottomValue) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="平均值">
-              {{ formatNumber(stats.average) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="总计">
-              {{ formatNumber(stats.total) }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-dialog v-model="regionDetailVisible" :title="selectedRegion" width="600px">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="区域名称">{{ selectedRegion }}</el-descriptions-item>
-        <el-descriptions-item label="数据值">{{ formatNumber(selectedRegionData.value) }}</el-descriptions-item>
-        <el-descriptions-item label="环比增长">{{ selectedRegionData.growth }}%</el-descriptions-item>
-        <el-descriptions-item label="订单量">{{ formatNumber(selectedRegionData.orders) }}</el-descriptions-item>
-        <el-descriptions-item label="销售额">¥{{ formatNumber(selectedRegionData.sales) }}</el-descriptions-item>
-        <el-descriptions-item label="用户数">{{ formatNumber(selectedRegionData.users) }}</el-descriptions-item>
-      </el-descriptions>
-      
-      <div ref="regionChartRef" class="region-chart-container" style="margin-top: 20px"></div>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
-import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 import 'echarts/map/js/china.js'
+import { Calendar, Map, AlertTriangle, BarChart3 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 interface Anomaly {
   region: string
@@ -196,6 +79,20 @@ const selectedRegionData = reactive<RegionData>({
   users: 0
 })
 
+const timeOptions = [
+  { value: 'realtime', label: '实时' },
+  { value: 'today', label: '今日' },
+  { value: 'week', label: '本周' },
+  { value: 'custom', label: '自定义' }
+]
+
+const dataTypeOptions = [
+  { value: 'orders', label: '订单量' },
+  { value: 'sales', label: '销售额' },
+  { value: 'users', label: '用户数' },
+  { value: 'products', label: '商品数' }
+]
+
 const getMapTitle = () => {
   const typeMap: Record<string, string> = {
     orders: '订单量',
@@ -212,10 +109,10 @@ const getMapTitle = () => {
   return `${timeMap[timeDimension.value]}${typeMap[dataType.value]}热力图`
 }
 
-const getAnomalyType = (surgePercentage: number) => {
-  if (surgePercentage > 500) return 'error'
+const getAnomalyVariant = (surgePercentage: number) => {
+  if (surgePercentage > 500) return 'destructive'
   if (surgePercentage > 300) return 'warning'
-  return 'info'
+  return 'default'
 }
 
 const formatNumber = (num: number) => {
@@ -450,83 +347,182 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.region-heatmap {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      
-      .title-section {
-        h2 {
-          margin: 0;
-          font-size: 24px;
-          font-weight: 600;
-        }
-      }
-      
-      .filter-section {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-    }
-  }
-  
-  .map-card {
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .map-container {
-      height: 600px;
-      width: 100%;
-    }
-  }
-  
-  .anomaly-card {
-    .anomaly-content {
-      .anomaly-metric,
-      .anomaly-surge,
-      .anomaly-analysis {
-        margin-bottom: 8px;
-        display: flex;
-        gap: 8px;
-        
-        .label {
-          color: #666;
-          font-size: 13px;
-        }
-        
-        .value {
-          font-weight: 500;
-          
-          &.surge {
-            color: #f56c6c;
+<template>
+  <div class="region-heatmap p-5 space-y-5">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center flex-wrap gap-3">
+          <div class="flex items-center gap-2">
+            <Map class="w-6 h-6 text-gray-600" />
+            <h2 class="text-xl font-semibold">区域热力图</h2>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex border rounded-lg overflow-hidden">
+              <button
+                v-for="opt in timeOptions"
+                :key="opt.value"
+                @click="timeDimension = opt.value"
+                :class="[
+                  'px-4 py-2 text-sm transition-colors',
+                  timeDimension === opt.value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-white hover:bg-gray-50'
+                ]"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
             
-            &.highlight {
-              font-size: 16px;
-              font-weight: bold;
-            }
-          }
-        }
-      }
-    }
-  }
-  
-  .region-chart-container {
-    height: 300px;
-    width: 100%;
-  }
-}
-</style>
+            <input
+              v-if="timeDimension === 'custom'"
+              type="date"
+              class="border rounded px-3 py-2"
+            />
+            
+            <Select v-model="dataType" @update:model-value="updateMapData">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="选择数据类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in dataTypeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-12 gap-4">
+      <div class="col-span-12 lg:col-span-9">
+        <Card>
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <CardTitle>{{ getMapTitle() }}</CardTitle>
+              <Badge variant="secondary">{{ currentLevel }}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div ref="mapChartRef" class="w-full" style="height: 600px;"></div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div class="col-span-12 lg:col-span-3 space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle class="flex items-center gap-2">
+              <AlertTriangle class="w-5 h-5" />
+              异常检测
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-3">
+              <Alert
+                v-for="anomaly in anomalies"
+                :key="anomaly.region"
+                :variant="getAnomalyVariant(anomaly.surgePercentage)"
+              >
+                <AlertTitle class="font-semibold">{{ anomaly.region }}</AlertTitle>
+                <AlertDescription>
+                  <div class="space-y-1 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">指标:</span>
+                      <span>{{ anomaly.metric }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">涨幅:</span>
+                      <span :class="{ 'text-red-500 font-bold text-lg': anomaly.surgePercentage > 300 }">
+                        +{{ anomaly.surgePercentage }}%
+                      </span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">分析:</span>
+                      <span>{{ anomaly.analysis }}</span>
+                    </div>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            </div>
+            <div v-if="anomalies.length === 0" class="text-center py-8 text-gray-500">
+              暂无异常数据
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle class="flex items-center gap-2">
+              <BarChart3 class="w-5 h-5" />
+              区域统计
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between py-2 border-b">
+                <span class="text-gray-500">最高值区域</span>
+                <span class="font-medium">{{ stats.topRegion || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-2 border-b">
+                <span class="text-gray-500">最高值</span>
+                <span class="font-medium">{{ formatNumber(stats.topValue) }}</span>
+              </div>
+              <div class="flex justify-between py-2 border-b">
+                <span class="text-gray-500">最低值区域</span>
+                <span class="font-medium">{{ stats.bottomRegion || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-2 border-b">
+                <span class="text-gray-500">最低值</span>
+                <span class="font-medium">{{ formatNumber(stats.bottomValue) }}</span>
+              </div>
+              <div class="flex justify-between py-2 border-b">
+                <span class="text-gray-500">平均值</span>
+                <span class="font-medium">{{ formatNumber(stats.average) }}</span>
+              </div>
+              <div class="flex justify-between py-2">
+                <span class="text-gray-500">总计</span>
+                <span class="font-medium">{{ formatNumber(stats.total) }}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+
+    <Dialog v-model:open="regionDetailVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ selectedRegion }}</DialogTitle>
+        </DialogHeader>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">区域名称</span>
+            <span class="font-medium">{{ selectedRegion }}</span>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">数据值</span>
+            <span class="font-medium">{{ formatNumber(selectedRegionData.value) }}</span>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">环比增长</span>
+            <span class="font-medium">{{ selectedRegionData.growth }}%</span>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">订单量</span>
+            <span class="font-medium">{{ formatNumber(selectedRegionData.orders) }}</span>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">销售额</span>
+            <span class="font-medium">¥{{ formatNumber(selectedRegionData.sales) }}</span>
+          </div>
+          <div class="flex justify-between p-3 bg-gray-50 rounded">
+            <span class="text-gray-500">用户数</span>
+            <span class="font-medium">{{ formatNumber(selectedRegionData.users) }}</span>
+          </div>
+        </div>
+        <div ref="regionChartRef" class="w-full mt-5" style="height: 300px;"></div>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

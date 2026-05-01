@@ -1,126 +1,243 @@
 <template>
-  <div class="workflow-instances">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>流程实例管理</span>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>流程实例管理</CardTitle>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="flex items-center space-x-4 mb-5">
+          <div class="flex items-center space-x-2">
+            <Label>流程状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-40">
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="RUNNING">运行中</SelectItem>
+                <SelectItem value="SUSPENDED">已挂起</SelectItem>
+                <SelectItem value="COMPLETED">已完成</SelectItem>
+                <SelectItem value="TERMINATED">已终止</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button @click="loadData">查询</Button>
+          <Button variant="outline" @click="resetSearch">重置</Button>
+        </div>
 
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="流程状态">
-          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
-            <el-option label="运行中" value="RUNNING" />
-            <el-option label="已挂起" value="SUSPENDED" />
-            <el-option label="已完成" value="COMPLETED" />
-            <el-option label="已终止" value="TERMINATED" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="loadData">查询</el-button>
-          <el-button @click="resetSearch">重置</el-button>
-        </el-form-item>
-      </el-form>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">流程标题</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">流程名称</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">业务主键</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">发起人</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">开始时间</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">结束时间</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="tableData.length === 0">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in tableData" :key="row.processInstanceId" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.title }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.processName }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.businessKey }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.initiatorName }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge v-if="row.status === 'RUNNING'" variant="default">运行中</Badge>
+                  <Badge v-else-if="row.status === 'SUSPENDED'" variant="secondary">已挂起</Badge>
+                  <Badge v-else-if="row.status === 'COMPLETED'" variant="outline">已完成</Badge>
+                  <Badge v-else-if="row.status === 'TERMINATED'" variant="destructive">已终止</Badge>
+                  <Badge v-else>{{ row.status }}</Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.startTime }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.endTime }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="link" size="sm" @click="viewDetail(row)">查看</Button>
+                  <Button variant="link" size="sm" @click="viewDiagram(row)">流程图</Button>
+                  <Button variant="link" size="sm" @click="viewMonitor(row)">监控</Button>
+                  <Button
+                    v-if="row.status === 'RUNNING'"
+                    variant="link"
+                    size="sm"
+                    class="text-yellow-600"
+                    @click="suspendInstance(row)"
+                  >
+                    挂起
+                  </Button>
+                  <Button
+                    v-if="row.status === 'SUSPENDED'"
+                    variant="link"
+                    size="sm"
+                    class="text-green-600"
+                    @click="activateInstance(row)"
+                  >
+                    激活
+                  </Button>
+                  <Button
+                    v-if="row.status === 'RUNNING' || row.status === 'SUSPENDED'"
+                    variant="link"
+                    size="sm"
+                    class="text-red-600"
+                    @click="terminateInstance(row)"
+                  >
+                    终止
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table :data="tableData" v-loading="loading" stripe>
-        <el-table-column prop="title" label="流程标题" />
-        <el-table-column prop="processName" label="流程名称" />
-        <el-table-column prop="businessKey" label="业务主键" width="150" />
-        <el-table-column prop="initiatorName" label="发起人" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.status === 'RUNNING'" type="success">运行中</el-tag>
-            <el-tag v-else-if="row.status === 'SUSPENDED'" type="warning">已挂起</el-tag>
-            <el-tag v-else-if="row.status === 'COMPLETED'" type="info">已完成</el-tag>
-            <el-tag v-else-if="row.status === 'TERMINATED'" type="danger">已终止</el-tag>
-            <el-tag v-else>{{ row.status }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="startTime" label="开始时间" width="180" />
-        <el-table-column prop="endTime" label="结束时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="viewDetail(row)">查看</el-button>
-            <el-button link type="primary" @click="viewDiagram(row)">流程图</el-button>
-            <el-button link type="primary" @click="viewMonitor(row)">监控</el-button>
-            <el-button
-              v-if="row.status === 'RUNNING'"
-              link
-              type="warning"
-              @click="suspendInstance(row)"
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pagination.size"
+              @change="loadData"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
             >
-              挂起
-            </el-button>
-            <el-button
-              v-if="row.status === 'SUSPENDED'"
-              link
-              type="success"
-              @click="activateInstance(row)"
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; loadData()"
             >
-              激活
-            </el-button>
-            <el-button
-              v-if="row.status === 'RUNNING' || row.status === 'SUSPENDED'"
-              link
-              type="danger"
-              @click="terminateInstance(row)"
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page * pagination.size >= pagination.total"
+              @click="pagination.page++; loadData()"
             >
-              终止
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.size"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="loadData"
-        @current-change="loadData"
-        class="pagination"
-      />
-    </el-card>
+    <Dialog :open="diagramDialogVisible" @update:open="diagramDialogVisible = $event">
+      <DialogContent class="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>流程图</DialogTitle>
+        </DialogHeader>
+        <div class="text-center">
+          <img v-if="diagramUrl" :src="diagramUrl" alt="流程图" class="max-w-full max-h-96 mx-auto" />
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="diagramDialogVisible" title="流程图" width="80%">
-      <div class="diagram-container">
-        <img v-if="diagramUrl" :src="diagramUrl" alt="流程图" class="diagram-image" />
-      </div>
-    </el-dialog>
+    <Dialog :open="monitorDialogVisible" @update:open="monitorDialogVisible = $event">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>流程监控</DialogTitle>
+        </DialogHeader>
+        <div v-if="monitorData" class="p-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">流程名称</div>
+              <div class="font-medium">{{ monitorData.processName }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">流程状态</div>
+              <Badge :variant="monitorData.status === 'RUNNING' ? 'default' : 'outline'">
+                {{ monitorData.status }}
+              </Badge>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">当前节点</div>
+              <div class="font-medium">{{ monitorData.currentNode }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">任务总数</div>
+              <div class="font-medium">{{ monitorData.statistics.totalTasks }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">已完成任务</div>
+              <div class="font-medium">{{ monitorData.statistics.completedTasks }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">待处理任务</div>
+              <div class="font-medium">{{ monitorData.statistics.pendingTasks }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">平均耗时</div>
+              <div class="font-medium">{{ formatDuration(monitorData.statistics.averageDuration) }}</div>
+            </div>
+            <div class="border rounded-lg p-3">
+              <div class="text-sm text-gray-500">预计剩余时间</div>
+              <div class="font-medium">{{ formatDuration(monitorData.statistics.estimatedRemainingTime) }}</div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="monitorDialogVisible" title="流程监控" width="800px">
-      <div v-if="monitorData" class="monitor-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="流程名称">{{ monitorData.processName }}</el-descriptions-item>
-          <el-descriptions-item label="流程状态">
-            <el-tag :type="monitorData.status === 'RUNNING' ? 'success' : 'info'">
-              {{ monitorData.status }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="当前节点">{{ monitorData.currentNode }}</el-descriptions-item>
-          <el-descriptions-item label="任务总数">{{ monitorData.statistics.totalTasks }}</el-descriptions-item>
-          <el-descriptions-item label="已完成任务">{{ monitorData.statistics.completedTasks }}</el-descriptions-item>
-          <el-descriptions-item label="待处理任务">{{ monitorData.statistics.pendingTasks }}</el-descriptions-item>
-          <el-descriptions-item label="平均耗时">
-            {{ formatDuration(monitorData.statistics.averageDuration) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预计剩余时间">
-            {{ formatDuration(monitorData.statistics.estimatedRemainingTime) }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </div>
-    </el-dialog>
+    <Dialog :open="confirmDialogVisible" @update:open="confirmDialogVisible = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ confirmTitle }}</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">{{ confirmMessage }}</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="confirmAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="promptDialogVisible" @update:open="promptDialogVisible = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ promptTitle }}</DialogTitle>
+        </DialogHeader>
+        <div>
+          <Input v-model="promptValue" :placeholder="promptPlaceholder" />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="promptDialogVisible = false">取消</Button>
+          <Button @click="promptAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import { workflowApi, type ProcessInstanceDTO, type ProcessMonitorDTO } from '@/api/workflow'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
 
 const router = useRouter()
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<ProcessInstanceDTO[]>([])
@@ -141,6 +258,46 @@ const diagramUrl = ref('')
 const monitorDialogVisible = ref(false)
 const monitorData = ref<ProcessMonitorDTO | null>(null)
 
+const confirmDialogVisible = ref(false)
+const confirmTitle = ref('')
+const confirmMessage = ref('')
+const confirmCallback = ref<() => void>(() => {})
+
+const promptDialogVisible = ref(false)
+const promptTitle = ref('')
+const promptPlaceholder = ref('')
+const promptValue = ref('')
+const promptCallback = ref<(value: string) => void>(() => {})
+
+const showConfirm = (title: string, message: string, callback: () => void) => {
+  confirmTitle.value = title
+  confirmMessage.value = message
+  confirmCallback.value = callback
+  confirmDialogVisible.value = true
+}
+
+const confirmAction = () => {
+  confirmDialogVisible.value = false
+  confirmCallback.value()
+}
+
+const showPrompt = (title: string, placeholder: string, callback: (value: string) => void) => {
+  promptTitle.value = title
+  promptPlaceholder.value = placeholder
+  promptValue.value = ''
+  promptCallback.value = callback
+  promptDialogVisible.value = true
+}
+
+const promptAction = () => {
+  if (!promptValue.value.trim()) {
+    toast.warning('请输入终止原因')
+    return
+  }
+  promptDialogVisible.value = false
+  promptCallback.value(promptValue.value)
+}
+
 const loadData = async () => {
   loading.value = true
   try {
@@ -152,7 +309,7 @@ const loadData = async () => {
     tableData.value = response.data.data
     pagination.total = response.data.total
   } catch (error: any) {
-    ElMessage.error(error.message || '加载数据失败')
+    toast.error(error.message || '加载数据失败')
   } finally {
     loading.value = false
   }
@@ -175,7 +332,7 @@ const viewDiagram = async (row: ProcessInstanceDTO) => {
     diagramUrl.value = URL.createObjectURL(blob)
     diagramDialogVisible.value = true
   } catch (error: any) {
-    ElMessage.error(error.message || '加载流程图失败')
+    toast.error(error.message || '加载流程图失败')
   }
 }
 
@@ -185,59 +342,44 @@ const viewMonitor = async (row: ProcessInstanceDTO) => {
     monitorData.value = response.data
     monitorDialogVisible.value = true
   } catch (error: any) {
-    ElMessage.error(error.message || '加载监控数据失败')
+    toast.error(error.message || '加载监控数据失败')
   }
 }
 
-const suspendInstance = async (row: ProcessInstanceDTO) => {
-  try {
-    await ElMessageBox.confirm('确定要挂起该流程实例吗？', '提示', {
-      type: 'warning'
-    })
-    
-    await workflowApi.suspendProcessInstance(row.processInstanceId)
-    ElMessage.success('挂起成功')
-    loadData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '挂起失败')
+const suspendInstance = (row: ProcessInstanceDTO) => {
+  showConfirm('提示', '确定要挂起该流程实例吗？', async () => {
+    try {
+      await workflowApi.suspendProcessInstance(row.processInstanceId)
+      toast.success('挂起成功')
+      loadData()
+    } catch (error: any) {
+      toast.error(error.message || '挂起失败')
     }
-  }
+  })
 }
 
-const activateInstance = async (row: ProcessInstanceDTO) => {
-  try {
-    await ElMessageBox.confirm('确定要激活该流程实例吗？', '提示', {
-      type: 'warning'
-    })
-    
-    await workflowApi.activateProcessInstance(row.processInstanceId)
-    ElMessage.success('激活成功')
-    loadData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '激活失败')
+const activateInstance = (row: ProcessInstanceDTO) => {
+  showConfirm('提示', '确定要激活该流程实例吗？', async () => {
+    try {
+      await workflowApi.activateProcessInstance(row.processInstanceId)
+      toast.success('激活成功')
+      loadData()
+    } catch (error: any) {
+      toast.error(error.message || '激活失败')
     }
-  }
+  })
 }
 
-const terminateInstance = async (row: ProcessInstanceDTO) => {
-  try {
-    const { value } = await ElMessageBox.prompt('请输入终止原因', '终止流程', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputPattern: /\S+/,
-      inputErrorMessage: '请输入终止原因'
-    })
-    
-    await workflowApi.terminateProcessInstance(row.processInstanceId, value)
-    ElMessage.success('终止成功')
-    loadData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '终止失败')
+const terminateInstance = (row: ProcessInstanceDTO) => {
+  showPrompt('终止流程', '请输入终止原因', async (value) => {
+    try {
+      await workflowApi.terminateProcessInstance(row.processInstanceId, value)
+      toast.success('终止成功')
+      loadData()
+    } catch (error: any) {
+      toast.error(error.message || '终止失败')
     }
-  }
+  })
 }
 
 const formatDuration = (milliseconds: number) => {
@@ -263,38 +405,3 @@ onMounted(() => {
   loadData()
 })
 </script>
-
-<style scoped>
-.workflow-instances {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.pagination {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.diagram-container {
-  text-align: center;
-}
-
-.diagram-image {
-  max-width: 100%;
-  max-height: 600px;
-}
-
-.monitor-content {
-  padding: 20px;
-}
-</style>

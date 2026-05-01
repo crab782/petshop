@@ -1,467 +1,370 @@
-<template>
-  <div class="sales-overview">
-    <el-row :gutter="20" class="mb-4">
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon today-sales">
-              <el-icon><Money /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">今日销售额</div>
-              <div class="stat-value">¥{{ stats.todaySales }}</div>
-              <div class="stat-trend" :class="stats.todaySalesTrend >= 0 ? 'up' : 'down'">
-                <el-icon><Arrow-Up v-if="stats.todaySalesTrend >= 0" /><Arrow-Down v-else /></el-icon>
-                {{ Math.abs(stats.todaySalesTrend) }}%
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon today-orders">
-              <el-icon><ShoppingCart /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">今日订单数</div>
-              <div class="stat-value">{{ stats.todayOrders }}</div>
-              <div class="stat-trend" :class="stats.todayOrdersTrend >= 0 ? 'up' : 'down'">
-                <el-icon><Arrow-Up v-if="stats.todayOrdersTrend >= 0" /><Arrow-Down v-else /></el-icon>
-                {{ Math.abs(stats.todayOrdersTrend) }}%
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon month-sales">
-              <el-icon><Coin /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">本月销售额</div>
-              <div class="stat-value">¥{{ stats.monthSales }}</div>
-              <div class="stat-trend" :class="stats.monthSalesTrend >= 0 ? 'up' : 'down'">
-                <el-icon><Arrow-Up v-if="stats.monthSalesTrend >= 0" /><Arrow-Down v-else /></el-icon>
-                {{ Math.abs(stats.monthSalesTrend) }}%
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon month-orders">
-              <el-icon><List /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-label">本月订单数</div>
-              <div class="stat-value">{{ stats.monthOrders }}</div>
-              <div class="stat-trend" :class="stats.monthOrdersTrend >= 0 ? 'up' : 'down'">
-                <el-icon><Arrow-Up v-if="stats.monthOrdersTrend >= 0" /><Arrow-Down v-else /></el-icon>
-                {{ Math.abs(stats.monthOrdersTrend) }}%
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="mb-4">
-      <el-col :span="16">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>销售趋势</span>
-              <el-radio-group v-model="trendPeriod" size="small">
-                <el-radio-button label="7">近 7 天</el-radio-button>
-                <el-radio-button label="30">近 30 天</el-radio-button>
-              </el-radio-group>
-            </div>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="8">
-        <el-card>
-          <template #header>
-            <span>快捷入口</span>
-          </template>
-          <div class="quick-actions">
-            <el-button type="primary" @click="$router.push('/merchant/erp/sales/statistics')">
-              <el-icon><DataAnalysis /></el-icon>
-              销售统计
-            </el-button>
-            <el-button type="success" @click="$router.push('/merchant/erp/sales/analysis')">
-              <el-icon><TrendCharts /></el-icon>
-              销售分析
-            </el-button>
-            <el-button type="warning" @click="$router.push('/merchant/erp/sales/ranking')">
-              <el-icon><Rank /></el-icon>
-              销量排行
-            </el-button>
-            <el-button type="danger" @click="$router.push('/merchant/erp/sales/discount')">
-              <el-icon><Discount /></el-icon>
-              销售优惠
-            </el-button>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row>
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>实时订单</span>
-              <el-button type="primary" link @click="$router.push('/merchant/erp/orders')">
-                查看全部
-              </el-button>
-            </div>
-          </template>
-          <el-table :data="recentOrders" style="width: 100%">
-            <el-table-column prop="orderNo" label="订单编号" />
-            <el-table-column prop="customerName" label="客户名称" />
-            <el-table-column prop="productName" label="商品名称" />
-            <el-table-column prop="amount" label="金额">
-              <template #default="{ row }">
-                ¥{{ row.amount }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态">
-              <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)">
-                  {{ getStatusText(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="createTime" label="下单时间" />
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { 
-  Money, 
-  ShoppingCart, 
-  Coin, 
-  List, 
-  ArrowUp, 
-  ArrowDown, 
-  DataAnalysis, 
-  TrendCharts, 
-  Rank, 
-  Discount 
-} from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { ECharts } from 'echarts'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Refresh, Plus, Search, Download, Eye, Edit, Delete, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
 
-interface Stats {
-  todaySales: number
-  todaySalesTrend: number
-  todayOrders: number
-  todayOrdersTrend: number
-  monthSales: number
-  monthSalesTrend: number
-  monthOrders: number
-  monthOrdersTrend: number
-}
-
-interface Order {
+interface SalesOrder {
+  id: number
   orderNo: string
   customerName: string
-  productName: string
-  amount: number
+  totalAmount: number
   status: string
   createTime: string
+  paymentMethod?: string
+  remark?: string
 }
 
-const stats = ref<Stats>({
-  todaySales: 0,
-  todaySalesTrend: 0,
-  todayOrders: 0,
-  todayOrdersTrend: 0,
-  monthSales: 0,
-  monthSalesTrend: 0,
-  monthOrders: 0,
-  monthOrdersTrend: 0
+const loading = ref(false)
+const salesOrders = ref<SalesOrder[]>([])
+const dialogVisible = ref(false)
+const currentOrder = ref<SalesOrder | null>(null)
+
+const queryParams = reactive({
+  page: 1,
+  pageSize: 10,
+  orderNo: '',
+  customerName: '',
+  status: ''
 })
 
-const trendPeriod = ref('30')
-const trendChartRef = ref<HTMLElement | null>(null)
-let trendChart: ECharts | null = null
+const total = ref(0)
+const totalPages = computed(() => Math.ceil(total.value / queryParams.pageSize))
 
-const recentOrders = ref<Order[]>([
-  { orderNo: 'ORD202604260001', customerName: '张三', productName: '宠物洗护服务', amount: 199.00, status: 'paid', createTime: '2026-04-26 10:30:00' },
-  { orderNo: 'ORD202604260002', customerName: '李四', productName: '宠物美容', amount: 299.00, status: 'completed', createTime: '2026-04-26 10:25:00' },
-  { orderNo: 'ORD202604260003', customerName: '王五', productName: '宠物粮食', amount: 159.00, status: 'pending', createTime: '2026-04-26 10:20:00' },
-  { orderNo: 'ORD202604260004', customerName: '赵六', productName: '宠物玩具', amount: 89.00, status: 'paid', createTime: '2026-04-26 10:15:00' },
-  { orderNo: 'ORD202604260005', customerName: '钱七', productName: '宠物疫苗', amount: 399.00, status: 'completed', createTime: '2026-04-26 10:10:00' },
-  { orderNo: 'ORD202604260006', customerName: '孙八', productName: '宠物寄养', amount: 500.00, status: 'paid', createTime: '2026-04-26 10:05:00' },
-  { orderNo: 'ORD202604260007', customerName: '周九', productName: '宠物训练', amount: 800.00, status: 'pending', createTime: '2026-04-26 10:00:00' },
-  { orderNo: 'ORD202604260008', customerName: '吴十', productName: '宠物用品', amount: 259.00, status: 'completed', createTime: '2026-04-26 09:55:00' },
-  { orderNo: 'ORD202604260009', customerName: '郑十一', productName: '宠物体检', amount: 599.00, status: 'paid', createTime: '2026-04-26 09:50:00' },
-  { orderNo: 'ORD202604260010', customerName: '王十二', productName: '宠物摄影', amount: 999.00, status: 'pending', createTime: '2026-04-26 09:45:00' }
-])
+const statusOptions = [
+  { value: 'pending', label: '待付款', class: 'bg-yellow-100 text-yellow-800' },
+  { value: 'paid', label: '已付款', class: 'bg-blue-100 text-blue-800' },
+  { value: 'shipped', label: '已发货', class: 'bg-cyan-100 text-cyan-800' },
+  { value: 'completed', label: '已完成', class: 'bg-green-100 text-green-800' },
+  { value: 'cancelled', label: '已取消', class: 'bg-red-100 text-red-800' }
+]
 
-const loadStats = () => {
-  stats.value = {
-    todaySales: 12580.00,
-    todaySalesTrend: 15.5,
-    todayOrders: 68,
-    todayOrdersTrend: 8.2,
-    monthSales: 256800.00,
-    monthSalesTrend: 22.3,
-    monthOrders: 1520,
-    monthOrdersTrend: 18.6
-  }
-}
-
-const initTrendChart = () => {
-  if (!trendChartRef.value) return
-  
-  trendChart = echarts.init(trendChartRef.value)
-  
-  const days = Array.from({ length: 30 }, (_, i) => {
-    const date = new Date()
-    date.setDate(date.getDate() - (29 - i))
-    return date.toISOString().split('T')[0]
-  })
-  
-  const salesData = days.map(() => Math.floor(Math.random() * 5000) + 3000)
-  const ordersData = days.map(() => Math.floor(Math.random() * 50) + 30)
-  
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'cross'
-      }
-    },
-    legend: {
-      data: ['销售额', '订单数']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: days,
-      axisLabel: {
-        rotate: 45,
-        interval: Math.floor(days.length / 15)
-      }
-    },
-    yAxis: [
-      {
-        type: 'value',
-        name: '销售额',
-        position: 'left',
-        axisLabel: {
-          formatter: '¥{value}'
-        }
-      },
-      {
-        type: 'value',
-        name: '订单数',
-        position: 'right',
-        axisLabel: {
-          formatter: '{value}单'
-        }
-      }
-    ],
-    series: [
-      {
-        name: '销售额',
-        type: 'line',
-        data: salesData,
-        smooth: true,
-        itemStyle: {
-          color: '#409EFF'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.5)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
-          ])
-        }
-      },
-      {
-        name: '订单数',
-        type: 'line',
-        yAxisIndex: 1,
-        data: ordersData,
-        smooth: true,
-        itemStyle: {
-          color: '#67C23A'
-        }
-      }
+const fetchSalesOrders = async () => {
+  loading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    salesOrders.value = [
+      { id: 1, orderNo: 'SO202401150001', customerName: '张三', totalAmount: 2580, status: 'pending', createTime: '2024-01-15 10:30:00' },
+      { id: 2, orderNo: 'SO202401150002', customerName: '李四', totalAmount: 1350, status: 'paid', createTime: '2024-01-15 11:20:00' },
+      { id: 3, orderNo: 'SO202401140001', customerName: '王五', totalAmount: 4200, status: 'shipped', createTime: '2024-01-14 09:15:00' },
+      { id: 4, orderNo: 'SO202401130001', customerName: '赵六', totalAmount: 890, status: 'completed', createTime: '2024-01-13 14:30:00' },
+      { id: 5, orderNo: 'SO202401120001', customerName: '钱七', totalAmount: 1650, status: 'cancelled', createTime: '2024-01-12 16:45:00' }
     ]
+    total.value = salesOrders.value.length
+  } catch (error) {
+    toast.error('获取销售订单列表失败')
+  } finally {
+    loading.value = false
   }
-  
-  trendChart.setOption(option)
 }
 
-const resizeChart = () => {
-  trendChart?.resize()
+const handleSearch = () => {
+  queryParams.page = 1
+  fetchSalesOrders()
 }
 
-const getStatusType = (status: string): string => {
-  const typeMap: Record<string, string> = {
-    'pending': 'warning',
-    'paid': 'primary',
-    'shipped': 'success',
-    'completed': 'success',
-    'cancelled': 'danger'
-  }
-  return typeMap[status] || 'info'
+const handleReset = () => {
+  queryParams.orderNo = ''
+  queryParams.customerName = ''
+  queryParams.status = ''
+  queryParams.page = 1
+  fetchSalesOrders()
 }
 
-const getStatusText = (status: string): string => {
-  const textMap: Record<string, string> = {
-    'pending': '待支付',
-    'paid': '已支付',
-    'shipped': '已发货',
-    'completed': '已完成',
-    'cancelled': '已取消'
-  }
-  return textMap[status] || status
+const handleAdd = () => {
+  toast.info('新增销售订单功能开发中')
+}
+
+const handleView = (row: SalesOrder) => {
+  currentOrder.value = row
+  dialogVisible.value = true
+}
+
+const handleEdit = (row: SalesOrder) => {
+  toast.info(`编辑订单: ${row.orderNo}`)
+}
+
+const handleDelete = (row: SalesOrder) => {
+  if (!confirm(`确定要删除订单 ${row.orderNo} 吗？`)) return
+  toast.success('删除成功')
+  fetchSalesOrders()
+}
+
+const handleExport = () => {
+  toast.info('导出功能开发中')
+}
+
+const handlePageChange = (page: number) => {
+  queryParams.page = page
+  fetchSalesOrders()
+}
+
+const handleSizeChange = (size: number) => {
+  queryParams.pageSize = size
+  queryParams.page = 1
+  fetchSalesOrders()
+}
+
+const getStatusClass = (status: string) => {
+  return statusOptions.find(opt => opt.value === status)?.class || 'bg-gray-100 text-gray-800'
+}
+
+const getStatusLabel = (status: string) => {
+  return statusOptions.find(opt => opt.value === status)?.label || status
+}
+
+const formatAmount = (amount: number) => {
+  return `¥${amount.toLocaleString()}`
 }
 
 onMounted(() => {
-  loadStats()
-  setTimeout(() => {
-    initTrendChart()
-  }, 100)
-  window.addEventListener('resize', resizeChart)
-})
-
-onUnmounted(() => {
-  trendChart?.dispose()
-  window.removeEventListener('resize', resizeChart)
+  fetchSalesOrders()
 })
 </script>
 
+<template>
+  <div class="sales-orders">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg font-semibold">销售订单管理</CardTitle>
+          <div class="flex gap-2">
+            <Button variant="outline" @click="handleExport">
+              <Download class="h-4 w-4 mr-1" />
+              导出
+            </Button>
+            <Button class="bg-primary" @click="handleAdd">
+              <Plus class="h-4 w-4 mr-1" />
+              新增销售订单
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">订单编号</label>
+            <Input
+              v-model="queryParams.orderNo"
+              placeholder="请输入订单编号"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">客户名称</label>
+            <Input
+              v-model="queryParams.customerName"
+              placeholder="请输入客户名称"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">订单状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="handleSearch">
+              <Search class="h-4 w-4 mr-1" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="salesOrders.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无销售订单数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">订单编号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">客户名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">总金额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in salesOrders" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.orderNo }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.customerName }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatAmount(row.totalAmount) }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.createTime }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleView(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      查看
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(row)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(row)">
+                      <Delete class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="queryParams.pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(queryParams.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ queryParams.page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(queryParams.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>销售订单详情</DialogTitle>
+        </DialogHeader>
+
+        <div v-if="currentOrder" class="space-y-3">
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">订单编号</Label>
+            <span class="text-sm">{{ currentOrder.orderNo }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">客户</Label>
+            <span class="text-sm">{{ currentOrder.customerName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">总金额</Label>
+            <span class="text-sm font-medium text-red-600">{{ formatAmount(currentOrder.totalAmount) }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">状态</Label>
+            <Badge :class="getStatusClass(currentOrder.status)">
+              {{ getStatusLabel(currentOrder.status) }}
+            </Badge>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">创建时间</Label>
+            <span class="text-sm">{{ currentOrder.createTime }}</span>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
+
 <style scoped>
-.sales-overview {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  transition: transform 0.2s;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: white;
-}
-
-.today-sales {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.today-orders {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.month-sales {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
-
-.month-orders {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 4px;
-}
-
-.stat-trend {
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.stat-trend.up {
-  color: #f56c6c;
-}
-
-.stat-trend.down {
-  color: #67c23a;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chart-container {
-  height: 350px;
-  width: 100%;
-}
-
-.quick-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.quick-actions .el-button {
-  width: 100%;
-  justify-content: flex-start;
-  gap: 8px;
+.sales-orders {
+  padding: 0;
 }
 </style>

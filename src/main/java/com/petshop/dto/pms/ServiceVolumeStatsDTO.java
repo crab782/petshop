@@ -12,7 +12,7 @@ public class ServiceVolumeStatsDTO {
     private Integer cancelledVolume;
     private Double completionRate;
     private List<ServiceVolumeItemDTO> serviceBreakdown;
-    private List<ServiceVolumeItemDTO> technicianBreakdown;
+    private List<TechnicianVolumeItemDTO> technicianBreakdown;
     private Map<String, Integer> dailyVolume;
     private Map<String, Integer> weeklyVolume;
     private Map<String, Integer> monthlyVolume;

@@ -246,9 +246,9 @@ public class RiskAuditLogController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<RiskAuditLogDTO>> createLog(
-            @RequestBody RiskAuditLog log) {
+            @RequestBody RiskAuditLog auditLog) {
         try {
-            RiskAuditLog savedLog = riskAuditLogService.createLog(log);
+            RiskAuditLog savedLog = riskAuditLogService.createLog(auditLog);
             RiskAuditLogDTO dto = convertToDTO(savedLog);
             return ResponseEntity.ok(ApiResponse.success("创建成功", dto));
         } catch (Exception e) {
@@ -272,17 +272,17 @@ public class RiskAuditLogController {
         }
     }
 
-    private RiskAuditLogDTO convertToDTO(RiskAuditLog log) {
+    private RiskAuditLogDTO convertToDTO(RiskAuditLog auditLog) {
         RiskAuditLogDTO dto = new RiskAuditLogDTO();
-        dto.setId(log.getId());
-        dto.setContentType(log.getContentType());
-        dto.setContentId(log.getContentId());
-        dto.setAction(log.getAction());
-        dto.setOperatorId(log.getOperatorId());
-        dto.setOperatorType(log.getOperatorType());
-        dto.setReason(log.getReason());
-        dto.setDetails(log.getDetails());
-        dto.setCreatedAt(log.getCreatedAt());
+        dto.setId(auditLog.getId());
+        dto.setContentType(auditLog.getContentType());
+        dto.setContentId(auditLog.getContentId());
+        dto.setAction(auditLog.getAction());
+        dto.setOperatorId(auditLog.getOperatorId());
+        dto.setOperatorType(auditLog.getOperatorType());
+        dto.setReason(auditLog.getReason());
+        dto.setDetails(auditLog.getDetails());
+        dto.setCreatedAt(auditLog.getCreatedAt());
         return dto;
     }
 }

@@ -81,11 +81,107 @@ public class PetImmunityServiceImpl extends ServiceImpl<PetImmunityMapper, PetIm
     }
 
     @Override
-    public LocalDateTime getNextImmunityDue(Integer petId) {
+    public List<PetImmunity> getNextImmunityDue(Integer petId) {
+        if (petId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PetImmunity::getPetId, petId)
+                .eq(PetImmunity::getIsValid, true)
+                .isNotNull(PetImmunity::getNextImmunityDate)
+                .ge(PetImmunity::getNextImmunityDate, LocalDateTime.now())
+                .orderByAsc(PetImmunity::getNextImmunityDate);
+        return baseMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<PetImmunity> getExpiredImmunity(Integer petId) {
+        if (petId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PetImmunity::getPetId, petId)
+                .eq(PetImmunity::getIsValid, true)
+                .isNotNull(PetImmunity::getNextImmunityDate)
+                .lt(PetImmunity::getNextImmunityDate, LocalDateTime.now())
+                .orderByDesc(PetImmunity::getNextImmunityDate);
+        return baseMapper.selectList(wrapper);
+    }
+
+    @Override
+    public PetImmunity findById(Integer id) {
+        if (id == null) {
+            return null;
+        }
+        return baseMapper.selectById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean markInvalid(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("免疫记录 ID 不能为空");
+        }
+
+        PetImmunity petImmunity = baseMapper.selectById(id);
+        if (petImmunity == null) {
+            throw new RuntimeException("免疫记录不存在");
+        }
+
+        petImmunity.setIsValid(false);
+        return baseMapper.updateById(petImmunity) > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("免疫记录 ID 不能为空");
+        }
+        baseMapper.deleteById(id);
+    }
+
+    @Override
+    public Map<String, Object> getImmunityStats(Integer petId) {
+        if (petId == null) {
+            throw new IllegalArgumentException("宠物 ID 不能为空");
+        }
+
+        List<PetImmunity> allImmunity = getImmunityByPetId(petId);
+        
+        Map<String, Object> stats = new LinkedHashMap<>();
+        stats.put("petId", petId);
+        stats.put("totalCount", allImmunity.size());
+        
+        long validCount = allImmunity.stream()
+                .filter(immunity -> Boolean.TRUE.equals(immunity.getIsValid()))
+                .count();
+        stats.put("validCount", validCount);
+        stats.put("invalidCount", allImmunity.size() - validCount);
+        
+        long expiredCount = allImmunity.stream()
+                .filter(immunity -> Boolean.TRUE.equals(immunity.getIsValid()))
+                .filter(immunity -> immunity.getNextImmunityDate() != null 
+                        && immunity.getNextImmunityDate().isBefore(LocalDateTime.now()))
+                .count();
+        stats.put("expiredCount", expiredCount);
+        
+        return stats;
+    }
+
+    public LocalDateTime getNextImmunityDueDate(Integer petId) {
         if (petId == null) {
             return null;
         }
-        return baseMapper.selectNextImmunityDue(petId);
+        LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PetImmunity::getPetId, petId)
+                .eq(PetImmunity::getIsValid, true)
+                .isNotNull(PetImmunity::getNextImmunityDate)
+                .ge(PetImmunity::getNextImmunityDate, LocalDateTime.now())
+                .orderByAsc(PetImmunity::getNextImmunityDate)
+                .last("LIMIT 1");
+        PetImmunity immunity = baseMapper.selectOne(wrapper);
+        return immunity != null ? immunity.getNextImmunityDate() : null;
     }
 
     @Override
@@ -138,23 +234,29 @@ public class PetImmunityServiceImpl extends ServiceImpl<PetImmunityMapper, PetIm
         return existing;
     }
 
-    @Override
     public List<PetImmunity> getExpiringImmunity(int days) {
         if (days <= 0) {
             throw new IllegalArgumentException("天数必须大于 0");
         }
-        return baseMapper.selectExpiringImmunity(days);
+        LocalDateTime deadline = LocalDateTime.now().plusDays(days);
+        LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PetImmunity::getIsValid, true)
+                .isNotNull(PetImmunity::getNextImmunityDate)
+                .between(PetImmunity::getNextImmunityDate, LocalDateTime.now(), deadline)
+                .orderByAsc(PetImmunity::getNextImmunityDate);
+        return baseMapper.selectList(wrapper);
     }
 
-    @Override
     public int getValidImmunityCount(Integer petId) {
         if (petId == null) {
             return 0;
         }
-        return baseMapper.countValidImmunity(petId);
+        LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PetImmunity::getPetId, petId)
+                .eq(PetImmunity::getIsValid, true);
+        return Math.toIntExact(baseMapper.selectCount(wrapper));
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetImmunity invalidateImmunity(Integer id) {
         if (id == null) {
@@ -175,7 +277,6 @@ public class PetImmunityServiceImpl extends ServiceImpl<PetImmunityMapper, PetIm
         return petImmunity;
     }
 
-    @Override
     public Page<PetImmunity> pageList(int page, int size, Integer petId, Boolean isValid) {
         Page<PetImmunity> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<PetImmunity> wrapper = new LambdaQueryWrapper<>();
@@ -191,7 +292,6 @@ public class PetImmunityServiceImpl extends ServiceImpl<PetImmunityMapper, PetIm
         return baseMapper.selectPage(pageParam, wrapper);
     }
 
-    @Override
     public Map<String, Object> generateImmunityReport(Integer petId) {
         if (petId == null) {
             throw new IllegalArgumentException("宠物 ID 不能为空");
@@ -229,7 +329,7 @@ public class PetImmunityServiceImpl extends ServiceImpl<PetImmunityMapper, PetIm
         report.put("vaccineStatistics", vaccineStats);
         
         // 下次接种信息
-        LocalDateTime nextDue = getNextImmunityDue(petId);
+        LocalDateTime nextDue = getNextImmunityDueDate(petId);
         if (nextDue != null) {
             report.put("nextImmunityDue", nextDue);
             long daysUntilDue = ChronoUnit.DAYS.between(LocalDateTime.now(), nextDue);

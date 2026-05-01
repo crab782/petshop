@@ -2,15 +2,26 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Calendar, Clock, View, Close } from '@element-plus/icons-vue'
+import { Search, Calendar, Clock, Eye, X, Loader2 } from 'lucide-vue-next'
 import { getUserAppointments, cancelAppointment, type Appointment } from '@/api/user'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 const router = useRouter()
 const loading = ref(false)
 const appointments = ref<Appointment[]>([])
 const statusFilter = ref<string>('全部')
 const searchKeyword = ref('')
-const dateRange = ref<[Date, Date] | null>(null)
+const dateRange = ref<{ start: string; end: string }>({ start: '', end: '' })
 const cancelDialogVisible = ref(false)
 const currentCancelId = ref<number | null>(null)
 const detailDialogVisible = ref(false)
@@ -33,12 +44,12 @@ const statusMap: Record<string, string> = {
 
 const statusTagType = (status: string) => {
   const map: Record<string, string> = {
-    'pending': 'warning',
-    'confirmed': 'primary',
-    'completed': 'success',
-    'cancelled': 'info'
+    'pending': 'bg-yellow-100 text-yellow-800',
+    'confirmed': 'bg-blue-100 text-blue-800',
+    'completed': 'bg-green-100 text-green-800',
+    'cancelled': 'bg-gray-100 text-gray-800'
   }
-  return map[status] || 'info'
+  return map[status] || 'bg-gray-100 text-gray-800'
 }
 
 const filteredAppointments = computed(() => {
@@ -57,13 +68,13 @@ const filteredAppointments = computed(() => {
     )
   }
 
-  if (dateRange.value && dateRange.value[0] && dateRange.value[1]) {
-    const [start, end] = dateRange.value
-    const endDate = new Date(end)
+  if (dateRange.value.start && dateRange.value.end) {
+    const startDate = new Date(dateRange.value.start)
+    const endDate = new Date(dateRange.value.end)
     endDate.setHours(23, 59, 59, 999)
     filtered = filtered.filter(item => {
       const appointmentDate = new Date(item.appointmentTime)
-      return appointmentDate >= start && appointmentDate <= endDate
+      return appointmentDate >= startDate && appointmentDate <= endDate
     })
   }
 
@@ -76,7 +87,6 @@ const fetchAppointments = async () => {
   loading.value = true
   try {
     const res = await getUserAppointments()
-    // request.ts拦截器已解包，res直接是响应数据 { data: Appointment[], total: number }
     if (res && Array.isArray(res.data)) {
       appointments.value = res.data
     } else if (Array.isArray(res)) {
@@ -142,409 +152,223 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-book">
-    <div class="page-header">
-      <h1 class="page-title">我的预约记录</h1>
-      <p class="page-desc">查看和管理您的服务预约</p>
+  <div class="user-book min-h-screen p-5 bg-gray-50">
+    <div class="page-header mb-6 text-center">
+      <h1 class="page-title text-3xl font-bold text-gray-800 m-0 mb-2">我的预约记录</h1>
+      <p class="page-desc text-sm text-gray-500 m-0">查看和管理您的服务预约</p>
     </div>
 
-    <div class="book-content">
-      <el-card class="filter-card">
-        <div class="filter-section">
-          <div class="search-box">
-            <el-input
-              v-model="searchKeyword"
-              placeholder="搜索预约编号、服务名称或商家"
-              clearable
-              @keyup.enter="handleSearch"
-              class="search-input"
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
+    <div class="book-content max-w-[1200px] mx-auto">
+      <Card class="filter-card mb-6 rounded-lg">
+        <CardContent class="p-4">
+          <div class="filter-section flex items-center flex-wrap gap-4 py-2">
+            <div class="search-box flex-1 min-w-[200px]">
+              <div class="relative">
+                <Input
+                  v-model="searchKeyword"
+                  placeholder="搜索预约编号、服务名称或商家"
+                  class="pl-9"
+                  @keyup.enter="handleSearch"
+                />
+                <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              </div>
+            </div>
+            <div class="date-filter flex items-center gap-2">
+              <Input
+                v-model="dateRange.start"
+                type="date"
+                class="w-[150px]"
+              />
+              <span class="text-gray-500">至</span>
+              <Input
+                v-model="dateRange.end"
+                type="date"
+                class="w-[150px]"
+              />
+            </div>
+            <div class="status-filter flex items-center gap-3">
+              <span class="filter-label text-sm text-gray-600 font-medium">状态：</span>
+              <div class="filter-buttons flex flex-wrap gap-2">
+                <Button
+                  v-for="option in statusOptions"
+                  :key="option.value"
+                  :variant="statusFilter === option.value ? 'default' : 'outline'"
+                  size="sm"
+                  @click="statusFilter = option.value"
+                >
+                  {{ option.label }}
+                </Button>
+              </div>
+            </div>
           </div>
-          <div class="date-filter">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              class="date-picker"
-              :shortcuts="[
-                {
-                  text: '最近一周',
-                  value: () => {
-                    const end = new Date()
-                    const start = new Date()
-                    start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-                    return [start, end]
-                  }
-                },
-                {
-                  text: '最近一个月',
-                  value: () => {
-                    const end = new Date()
-                    const start = new Date()
-                    start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-                    return [start, end]
-                  }
-                }
-              ]"
-            >
-              <template #prefix>
-                <el-icon><Calendar /></el-icon>
-              </template>
-            </el-date-picker>
+        </CardContent>
+      </Card>
+
+      <Card class="appointments-card rounded-lg mb-6">
+        <CardContent class="p-0">
+          <div v-if="loading" class="flex justify-center py-16">
+            <Loader2 class="w-8 h-8 animate-spin text-green-500" />
           </div>
-          <div class="status-filter">
-            <span class="filter-label">状态：</span>
-            <el-radio-group v-model="statusFilter" size="default" class="filter-buttons">
-              <el-radio-button
-                v-for="option in statusOptions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </el-radio-button>
-            </el-radio-group>
+          
+          <div v-else-if="filteredAppointments.length === 0" class="text-center py-16 text-gray-500">
+            暂无预约记录
+          </div>
+
+          <div v-else class="overflow-x-auto">
+            <table class="appointments-table w-full">
+              <thead>
+                <tr class="border-b border-gray-200 bg-gray-50">
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">预约编号</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务名称</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">商家名称</th>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-gray-600">预约时间</th>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-gray-600">状态</th>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-gray-600">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr 
+                  v-for="row in filteredAppointments" 
+                  :key="row.id"
+                  class="border-b border-gray-100 hover:bg-gray-50"
+                >
+                  <td class="px-4 py-3">
+                    <span class="appointment-id font-medium text-blue-500">#{{ row.id }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="service-name font-medium text-gray-800">{{ row.serviceName }}</div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="merchant-name text-gray-600 text-sm">{{ row.merchantName }}</div>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <div class="appointment-time flex items-center justify-center gap-1 text-sm text-gray-600">
+                      <Clock class="w-4 h-4" />
+                      {{ formatDate(row.appointmentTime) }}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <Badge :class="statusTagType(row.status)" class="text-xs rounded-full px-3 py-1">
+                      {{ statusMap[row.status] || row.status }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2">
+                      <Button variant="ghost" size="sm" @click="handleDetail(row)" class="flex items-center gap-1">
+                        <Eye class="w-4 h-4" />
+                        详情
+                      </Button>
+                      <Button 
+                        v-if="canCancel(row.status)" 
+                        variant="ghost" 
+                        size="sm" 
+                        class="flex items-center gap-1 text-red-500 hover:text-red-600 hover:bg-red-50"
+                        @click="handleCancel(row)"
+                      >
+                        <X class="w-4 h-4" />
+                        取消
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div class="stats-section mt-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Card class="stat-card text-center p-5 rounded-lg">
+            <div class="stat-value text-3xl font-bold text-gray-800">{{ Array.isArray(appointments) ? appointments.length : 0 }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">总预约数</div>
+          </Card>
+          <Card class="stat-card text-center p-5 rounded-lg">
+            <div class="stat-value text-3xl font-bold text-yellow-500">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'pending').length : 0 }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">待处理</div>
+          </Card>
+          <Card class="stat-card text-center p-5 rounded-lg">
+            <div class="stat-value text-3xl font-bold text-blue-500">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'confirmed').length : 0 }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">已确认</div>
+          </Card>
+          <Card class="stat-card text-center p-5 rounded-lg">
+            <div class="stat-value text-3xl font-bold text-green-500">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'completed').length : 0 }}</div>
+            <div class="stat-label text-sm text-gray-500 mt-2">已完成</div>
+          </Card>
+        </div>
+      </div>
+    </div>
+
+    <Dialog v-model:open="cancelDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>确认取消预约</DialogTitle>
+        </DialogHeader>
+        <div class="cancel-dialog-content text-center py-5">
+          <X class="warning-icon w-12 h-12 text-yellow-500 mx-auto mb-4" />
+          <p class="text-base text-gray-800 my-2">确定要取消该预约吗？</p>
+          <p class="warning-text text-sm text-gray-500">此操作不可恢复</p>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="cancelDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="confirmCancel">确认取消</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>预约详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentAppointment" class="detail-content py-2">
+          <div class="space-y-3">
+            <div class="flex border-b border-gray-100 py-2">
+              <span class="w-24 text-sm text-gray-500">预约编号</span>
+              <span class="flex-1 text-sm text-gray-800">#{{ currentAppointment.id }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-2">
+              <span class="w-24 text-sm text-gray-500">服务名称</span>
+              <span class="flex-1 text-sm text-gray-800">{{ currentAppointment.serviceName }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-2">
+              <span class="w-24 text-sm text-gray-500">商家名称</span>
+              <span class="flex-1 text-sm text-gray-800">{{ currentAppointment.merchantName }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-2">
+              <span class="w-24 text-sm text-gray-500">预约时间</span>
+              <span class="flex-1 text-sm text-gray-800">{{ formatDate(currentAppointment.appointmentTime) }}</span>
+            </div>
+            <div class="flex border-b border-gray-100 py-2">
+              <span class="w-24 text-sm text-gray-500">预约状态</span>
+              <span class="flex-1">
+                <Badge :class="statusTagType(currentAppointment.status)" class="text-xs rounded-full px-3 py-1">
+                  {{ statusMap[currentAppointment.status] || currentAppointment.status }}
+                </Badge>
+              </span>
+            </div>
+            <div v-if="currentAppointment.notes" class="flex py-2">
+              <span class="w-24 text-sm text-gray-500">备注</span>
+              <span class="flex-1 text-sm text-gray-800">{{ currentAppointment.notes }}</span>
+            </div>
           </div>
         </div>
-      </el-card>
-
-      <el-card class="appointments-card">
-        <el-table
-          v-loading="loading"
-          :data="filteredAppointments"
-          style="width: 100%"
-          class="appointments-table"
-        >
-          <el-table-column prop="id" label="预约编号" width="100" align="center">
-            <template #default="{ row }">
-              <span class="appointment-id">#{{ row.id }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="服务名称" min-width="150">
-            <template #default="{ row }">
-              <div class="service-name">{{ row.serviceName }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="商家名称" min-width="120">
-            <template #default="{ row }">
-              <div class="merchant-name">{{ row.merchantName }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column label="预约时间" width="180" align="center">
-            <template #default="{ row }">
-              <div class="appointment-time">
-                <el-icon><Clock /></el-icon>
-                {{ formatDate(row.appointmentTime) }}
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100" align="center">
-            <template #default="{ row }">
-              <el-tag :type="statusTagType(row.status)" size="small" class="status-tag">
-                {{ statusMap[row.status] || row.status }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="180" align="center">
-            <template #default="{ row }">
-              <el-button
-                type="primary"
-                size="small"
-                text
-                @click="handleDetail(row)"
-              >
-                <el-icon><View /></el-icon>
-                详情
-              </el-button>
-              <el-button
-                v-if="canCancel(row.status)"
-                type="danger"
-                size="small"
-                text
-                @click="handleCancel(row)"
-              >
-                <el-icon><Close /></el-icon>
-                取消
-              </el-button>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <el-empty description="暂无预约记录" />
-          </template>
-        </el-table>
-      </el-card>
-
-      <div class="stats-section">
-        <el-row :gutter="16">
-          <el-col :xs="12" :sm="6">
-            <el-card class="stat-card">
-              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.length : 0 }}</div>
-              <div class="stat-label">总预约数</div>
-            </el-card>
-          </el-col>
-          <el-col :xs="12" :sm="6">
-            <el-card class="stat-card pending">
-              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'pending').length : 0 }}</div>
-              <div class="stat-label">待处理</div>
-            </el-card>
-          </el-col>
-          <el-col :xs="12" :sm="6">
-            <el-card class="stat-card confirmed">
-              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'confirmed').length : 0 }}</div>
-              <div class="stat-label">已确认</div>
-            </el-card>
-          </el-col>
-          <el-col :xs="12" :sm="6">
-            <el-card class="stat-card completed">
-              <div class="stat-value">{{ Array.isArray(appointments) ? appointments.filter((a: any) => a.status === 'completed').length : 0 }}</div>
-              <div class="stat-label">已完成</div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </div>
-    </div>
-
-    <el-dialog
-      v-model="cancelDialogVisible"
-      title="确认取消预约"
-      width="400px"
-    >
-      <div class="cancel-dialog-content">
-        <el-icon class="warning-icon" color="#e6a23c" :size="48"><Close /></el-icon>
-        <p>确定要取消该预约吗？</p>
-        <p class="warning-text">此操作不可恢复</p>
-      </div>
-      <template #footer>
-        <el-button @click="cancelDialogVisible = false">取消</el-button>
-        <el-button type="danger" @click="confirmCancel">确认取消</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="预约详情"
-      width="500px"
-    >
-      <div v-if="currentAppointment" class="detail-content">
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="预约编号">
-            #{{ currentAppointment.id }}
-          </el-descriptions-item>
-          <el-descriptions-item label="服务名称">
-            {{ currentAppointment.serviceName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="商家名称">
-            {{ currentAppointment.merchantName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预约时间">
-            {{ formatDate(currentAppointment.appointmentTime) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预约状态">
-            <el-tag :type="statusTagType(currentAppointment.status)">
-              {{ statusMap[currentAppointment.status] || currentAppointment.status }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="备注" v-if="currentAppointment.notes">
-            {{ currentAppointment.notes }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </div>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-        <el-button
-          v-if="currentAppointment && canCancel(currentAppointment.status)"
-          type="danger"
-          @click="detailDialogVisible = false; handleCancel(currentAppointment)"
-        >
-          取消预约
-        </el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+          <Button 
+            v-if="currentAppointment && canCancel(currentAppointment.status)"
+            variant="destructive"
+            @click="detailDialogVisible = false; handleCancel(currentAppointment)"
+          >
+            取消预约
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.user-book {
-  min-height: 100vh;
-  padding: 20px;
-  background-color: #f5f7fa;
-}
-
-.page-header {
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 8px 0;
-}
-
-.page-desc {
-  font-size: 14px;
-  color: #909399;
-  margin: 0;
-}
-
-.book-content {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.filter-card {
-  margin-bottom: 24px;
-  border-radius: 8px;
-}
-
-.filter-section {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 8px 0;
-}
-
-.search-box {
-  flex: 1;
-  min-width: 200px;
-}
-
-.search-input {
-  border-radius: 8px;
-}
-
-.date-filter {
-  display: flex;
-  align-items: center;
-}
-
-.date-picker {
-  border-radius: 8px;
-}
-
-.status-filter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.filter-label {
-  font-size: 14px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.filter-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.appointments-card {
-  border-radius: 8px;
-  margin-bottom: 24px;
-}
-
-.appointments-table {
-  border-radius: 8px;
-}
-
-.appointment-id {
-  font-weight: 500;
-  color: #409eff;
-}
-
-.service-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.merchant-name {
-  color: #606266;
-  font-size: 14px;
-}
-
-.appointment-time {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.status-tag {
-  border-radius: 12px;
-  padding: 2px 12px;
-}
-
-.stats-section {
-  margin-top: 24px;
-}
-
-.stat-card {
-  text-align: center;
-  padding: 20px;
-  border-radius: 8px;
-}
-
-.stat-value {
-  font-size: 32px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 8px;
-}
-
-.stat-card.pending .stat-value {
-  color: #e6a23c;
-}
-
-.stat-card.confirmed .stat-value {
-  color: #409eff;
-}
-
-.stat-card.completed .stat-value {
-  color: #67c23a;
-}
-
-.cancel-dialog-content {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.warning-icon {
-  margin-bottom: 16px;
-}
-
-.cancel-dialog-content p {
-  margin: 8px 0;
-  font-size: 16px;
-  color: #303133;
-}
-
-.warning-text {
-  color: #909399;
-  font-size: 14px !important;
-}
-
-.detail-content {
-  padding: 10px 0;
-}
-
 @media (max-width: 768px) {
   .user-book {
     padding: 16px;
@@ -566,10 +390,7 @@ onMounted(() => {
 
   .date-filter {
     width: 100%;
-  }
-
-  .date-picker {
-    width: 100%;
+    flex-wrap: wrap;
   }
 
   .status-filter {

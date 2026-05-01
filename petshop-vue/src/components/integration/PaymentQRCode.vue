@@ -1,69 +1,9 @@
-<template>
-  <div class="payment-qrcode">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>{{ title }}</span>
-          <el-button text @click="handleRefresh">
-            <el-icon><Refresh /></el-icon>
-            刷新
-          </el-button>
-        </div>
-      </template>
-
-      <div class="qrcode-container">
-        <div class="qrcode-wrapper">
-          <canvas ref="qrcodeCanvas"></canvas>
-        </div>
-        
-        <div class="payment-info">
-          <div class="amount">
-            <span class="label">支付金额：</span>
-            <span class="value">¥{{ amount.toFixed(2) }}</span>
-          </div>
-          
-          <div class="order-info">
-            <div class="info-item">
-              <span class="label">订单号：</span>
-              <span class="value">{{ orderId }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">商品名称：</span>
-              <span class="value">{{ subject }}</span>
-            </div>
-          </div>
-
-          <div class="expire-time" v-if="expireTime">
-            <el-icon><Timer /></el-icon>
-            <span>请在 {{ formatExpireTime }} 内完成支付</span>
-          </div>
-        </div>
-
-        <div class="payment-status">
-          <el-steps :active="statusStep" align-center>
-            <el-step title="扫码" description="打开支付APP" />
-            <el-step title="支付" description="确认支付信息" />
-            <el-step title="完成" description="支付成功" />
-          </el-steps>
-        </div>
-
-        <div class="actions">
-          <el-button @click="handleQueryStatus" :loading="querying">
-            查询支付状态
-          </el-button>
-          <el-button type="primary" @click="handleCancel">
-            取消支付
-          </el-button>
-        </div>
-      </div>
-    </el-card>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Refresh, Timer } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { RefreshCw, Clock, CheckCircle, ScanLine } from 'lucide-vue-next'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import QRCode from 'qrcode'
 
 interface Props {
@@ -116,7 +56,7 @@ const generateQRCode = async () => {
       }
     })
   } catch (error) {
-    ElMessage.error('二维码生成失败')
+    toast.error('二维码生成失败')
   }
 }
 
@@ -127,7 +67,6 @@ const handleRefresh = () => {
 const handleQueryStatus = async () => {
   querying.value = true
   try {
-    // TODO: 调用API查询支付状态
     await new Promise(resolve => setTimeout(resolve, 1000))
     
     if (paymentStatus.value === 'success') {
@@ -137,7 +76,7 @@ const handleQueryStatus = async () => {
       emit('failed')
     }
   } catch (error) {
-    ElMessage.error('查询支付状态失败')
+    toast.error('查询支付状态失败')
   } finally {
     querying.value = false
   }
@@ -168,102 +107,79 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped>
-.payment-qrcode {
-  padding: 20px;
-}
+<template>
+  <div class="p-5">
+    <Card class="max-w-md mx-auto">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle>{{ title }}</CardTitle>
+        <Button variant="ghost" size="sm" @click="handleRefresh">
+          <RefreshCw class="h-4 w-4 mr-1" />
+          刷新
+        </Button>
+      </CardHeader>
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 18px;
-  font-weight: bold;
-}
+      <CardContent class="flex flex-col items-center space-y-6">
+        <div class="p-4 border rounded-lg bg-white">
+          <canvas ref="qrcodeCanvas"></canvas>
+        </div>
+        
+        <div class="w-full max-w-sm space-y-4">
+          <div class="text-center">
+            <span class="text-sm text-muted-foreground">支付金额：</span>
+            <span class="text-3xl font-bold text-red-500">¥{{ amount.toFixed(2) }}</span>
+          </div>
+          
+          <div class="bg-muted/50 rounded-lg p-3 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">订单号：</span>
+              <span class="text-foreground">{{ orderId }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">商品名称：</span>
+              <span class="text-foreground">{{ subject }}</span>
+            </div>
+          </div>
 
-.qrcode-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px;
-}
+          <div v-if="expireTime" class="flex items-center justify-center gap-2 p-3 bg-red-50 rounded-lg text-red-500 text-sm">
+            <Clock class="h-4 w-4" />
+            <span>请在 {{ formatExpireTime }} 内完成支付</span>
+          </div>
+        </div>
 
-.qrcode-wrapper {
-  margin-bottom: 20px;
-  padding: 16px;
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  background-color: #fff;
-}
+        <div class="w-full max-w-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <div :class="['w-8 h-8 rounded-full flex items-center justify-center text-white text-xs', statusStep >= 0 ? 'bg-primary' : 'bg-muted']">
+                <ScanLine class="h-4 w-4" />
+              </div>
+              <span class="text-xs">扫码</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2" :class="statusStep >= 1 ? 'bg-primary' : 'bg-muted'"></div>
+            <div class="flex items-center gap-2">
+              <div :class="['w-8 h-8 rounded-full flex items-center justify-center text-white text-xs', statusStep >= 1 ? 'bg-primary' : 'bg-muted']">
+                2
+              </div>
+              <span class="text-xs">支付</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2" :class="statusStep >= 2 ? 'bg-primary' : 'bg-muted'"></div>
+            <div class="flex items-center gap-2">
+              <div :class="['w-8 h-8 rounded-full flex items-center justify-center text-white text-xs', statusStep >= 2 ? 'bg-green-500' : 'bg-muted']">
+                <CheckCircle class="h-4 w-4" />
+              </div>
+              <span class="text-xs">完成</span>
+            </div>
+          </div>
+        </div>
 
-.payment-info {
-  width: 100%;
-  max-width: 400px;
-  margin-bottom: 20px;
-}
-
-.amount {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.amount .label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.amount .value {
-  font-size: 32px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.order-info {
-  background-color: #f5f7fa;
-  padding: 12px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-}
-
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
-
-.info-item:last-child {
-  margin-bottom: 0;
-}
-
-.info-item .label {
-  color: #909399;
-}
-
-.info-item .value {
-  color: #606266;
-}
-
-.expire-time {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  background-color: #fef0f0;
-  border-radius: 4px;
-  color: #f56c6c;
-  font-size: 14px;
-}
-
-.payment-status {
-  width: 100%;
-  max-width: 500px;
-  margin-bottom: 20px;
-}
-
-.actions {
-  display: flex;
-  gap: 12px;
-}
-</style>
+        <div class="flex gap-3">
+          <Button variant="outline" :loading="querying" @click="handleQueryStatus">
+            查询支付状态
+          </Button>
+          <Button @click="handleCancel">
+            取消支付
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

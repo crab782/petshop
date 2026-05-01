@@ -1,106 +1,80 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Eye, Edit, Trash2, Play, Pause, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Edit, Delete, View } from '@element-plus/icons-vue'
 import {
   getCampaigns,
-  toggleCampaignStatus,
   deleteCampaign,
-  type MarketingCampaign,
-  type CampaignListParams
-} from '@/api/admin/crm/marketing'
+  updateCampaignStatus
+} from '@/api/admin/crm'
+import type { Campaign, CampaignListParams } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
 
 const router = useRouter()
+
 const loading = ref(false)
-const campaignList = ref<MarketingCampaign[]>([])
+const campaignList = ref<Campaign[]>([])
+
+const searchForm = reactive({
+  keyword: '',
+  type: '',
+  status: ''
+})
+
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 0
 })
 
-const searchForm = ref({
-  keyword: '',
-  type: '',
-  status: '',
-  dateRange: [] as string[]
-})
-
-const campaignTypes = [
-  { label: '全部', value: '' },
-  { label: '折扣活动', value: 'discount' },
+const typeOptions = [
+  { label: '满减活动', value: 'discount' },
   { label: '优惠券活动', value: 'coupon' },
   { label: '积分活动', value: 'points' },
-  { label: '赠品活动', value: 'gift' },
-  { label: '团购活动', value: 'groupbuy' },
-  { label: '秒杀活动', value: 'seckill' }
+  { label: '会员活动', value: 'member' },
+  { label: '新用户活动', value: 'newuser' }
 ]
 
 const statusOptions = [
-  { label: '全部', value: '' },
   { label: '草稿', value: 'draft' },
   { label: '进行中', value: 'active' },
-  { label: '已结束', value: 'ended' },
-  { label: '已禁用', value: 'disabled' }
+  { label: '已暂停', value: 'paused' },
+  { label: '已结束', value: 'ended' }
 ]
 
-const filteredList = computed(() => {
-  let result = campaignList.value
-
-  if (searchForm.value.keyword) {
-    result = result.filter(item =>
-      item.name.toLowerCase().includes(searchForm.value.keyword.toLowerCase())
-    )
-  }
-
-  if (searchForm.value.type) {
-    result = result.filter(item => item.type === searchForm.value.type)
-  }
-
-  if (searchForm.value.status) {
-    result = result.filter(item => item.status === searchForm.value.status)
-  }
-
-  if (searchForm.value.dateRange && searchForm.value.dateRange.length === 2) {
-    const [startDate, endDate] = searchForm.value.dateRange
-    result = result.filter(item => {
-      const itemDate = new Date(item.startTime).getTime()
-      return itemDate >= new Date(startDate).getTime() && itemDate <= new Date(endDate).getTime()
-    })
-  }
-
-  return result
-})
-
-const paginatedList = computed(() => {
-  const start = (pagination.value.current - 1) * pagination.value.pageSize
-  const end = start + pagination.value.pageSize
-  return filteredList.value.slice(start, end)
-})
-
-const handleSearch = () => {
+const handleSearch = async () => {
   pagination.value.current = 1
-  pagination.value.total = filteredList.value.length
+  await loadCampaigns()
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    type: '',
-    status: '',
-    dateRange: []
-  }
+  searchForm.keyword = ''
+  searchForm.type = ''
+  searchForm.status = ''
   handleSearch()
 }
 
 const handlePageChange = (page: number) => {
   pagination.value.current = page
+  loadCampaigns()
 }
 
 const handlePageSizeChange = (size: number) => {
   pagination.value.pageSize = size
   pagination.value.current = 1
+  loadCampaigns()
 }
 
 const loadCampaigns = async () => {
@@ -108,128 +82,79 @@ const loadCampaigns = async () => {
   try {
     const params: CampaignListParams = {
       page: pagination.value.current,
-      pageSize: pagination.value.pageSize
+      pageSize: pagination.value.pageSize,
+      keyword: searchForm.keyword || undefined,
+      type: searchForm.type || undefined,
+      status: searchForm.status || undefined
     }
     
-    if (searchForm.value.keyword) params.keyword = searchForm.value.keyword
-    if (searchForm.value.type) params.type = searchForm.value.type
-    if (searchForm.value.status) params.status = searchForm.value.status
-    if (searchForm.value.dateRange && searchForm.value.dateRange.length === 2) {
-      params.startDate = searchForm.value.dateRange[0]
-      params.endDate = searchForm.value.dateRange[1]
-    }
-
     const response = await getCampaigns(params)
-    campaignList.value = response.data || []
-    pagination.value.total = response.total || 0
+    campaignList.value = response.data
+    pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载活动列表失败')
+    toast.error('加载活动列表失败')
     console.error('Error loading campaigns:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleAdd = () => {
-  router.push('/admin/crm/campaign-edit')
+const handleCreate = () => {
+  router.push({ name: 'admin-crm-campaign-edit' })
 }
 
-const handleEdit = (row: MarketingCampaign) => {
-  router.push(`/admin/crm/campaign-edit?id=${row.id}`)
+const handleEdit = (campaign: Campaign) => {
+  router.push({ name: 'admin-crm-campaign-edit', params: { id: campaign.id } })
 }
 
-const handleDelete = async (row: MarketingCampaign) => {
+const handleToggleStatus = async (campaign: Campaign) => {
+  const newStatus = campaign.status === 'active' ? 'paused' : 'active'
+  
   try {
-    await ElMessageBox.confirm(
-      `确定要删除活动 "${row.name}" 吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    await deleteCampaign(row.id)
-    ElMessage.success('删除成功')
-    loadCampaigns()
+    await updateCampaignStatus(campaign.id, newStatus)
+    toast.success(newStatus === 'active' ? '活动已启动' : '活动已暂停')
+    await loadCampaigns()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+    toast.error('操作失败')
+    console.error('Error updating campaign status:', error)
   }
 }
 
-const handleToggleStatus = async (row: MarketingCampaign) => {
-  const action = row.status === 'active' ? '停用' : '激活'
-  const newStatus = row.status === 'active' ? 'disabled' : 'active'
-
+const handleDelete = async (campaign: Campaign) => {
+  if (!confirm(`确定要删除活动「${campaign.name}」吗？`)) return
+  
   try {
-    await ElMessageBox.confirm(
-      `确定要${action}活动 "${row.name}" 吗？`,
-      `${action}确认`,
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    await toggleCampaignStatus(row.id, newStatus)
-    ElMessage.success(`${action}成功`)
-    loadCampaigns()
+    await deleteCampaign(campaign.id)
+    toast.success('删除成功')
+    await loadCampaigns()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(`${action}失败`)
-    }
+    toast.error('删除失败')
+    console.error('Error deleting campaign:', error)
   }
 }
 
-const handleViewEffect = (row: MarketingCampaign) => {
-  router.push(`/admin/crm/analytics?campaignId=${row.id}`)
-}
-
-const getStatusType = (status: string) => {
-  const statusMap: Record<string, string> = {
-    draft: 'info',
-    active: 'success',
-    ended: 'warning',
-    disabled: 'danger'
+const getTypeBadge = (type: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    discount: { variant: 'default', label: '满减' },
+    coupon: { variant: 'secondary', label: '优惠券' },
+    points: { variant: 'outline', label: '积分' },
+    member: { variant: 'default', label: '会员' },
+    newuser: { variant: 'destructive', label: '新用户' }
   }
-  return statusMap[status] || 'info'
+  return map[type] || { variant: 'secondary', label: type }
 }
 
-const getStatusText = (status: string) => {
-  const textMap: Record<string, string> = {
-    draft: '草稿',
-    active: '进行中',
-    ended: '已结束',
-    disabled: '已禁用'
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    draft: { variant: 'outline', label: '草稿' },
+    active: { variant: 'default', label: '进行中' },
+    paused: { variant: 'secondary', label: '已暂停' },
+    ended: { variant: 'destructive', label: '已结束' }
   }
-  return textMap[status] || status
+  return map[status] || { variant: 'secondary', label: status }
 }
 
-const getTypeText = (type: string) => {
-  const typeMap: Record<string, string> = {
-    discount: '折扣活动',
-    coupon: '优惠券活动',
-    points: '积分活动',
-    gift: '赠品活动',
-    groupbuy: '团购活动',
-    seckill: '秒杀活动'
-  }
-  return typeMap[type] || type
-}
-
-const formatCurrency = (value?: number) => {
-  if (value === undefined || value === null) return '-'
-  return `¥ ${value.toFixed(2)}`
-}
-
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleString('zh-CN')
-}
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
   loadCampaigns()
@@ -237,188 +162,209 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="campaign-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>CRM 管理</el-breadcrumb-item>
-      <el-breadcrumb-item>营销活动</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="campaign-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">营销活动</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item label="活动名称">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入活动名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="活动类型">
-          <el-select v-model="searchForm.type" placeholder="请选择" clearable style="width: 150px">
-            <el-option
-              v-for="item in campaignTypes"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="活动状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 150px">
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="时间范围">
-          <el-date-picker
-            v-model="searchForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 280px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span>活动列表</span>
-          <el-button type="primary" @click="handleAdd">
-            <el-icon><Plus /></el-icon> 创建活动
-          </el-button>
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="活动名称"
+                class="pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>活动类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex items-end gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" /> 重置
+            </Button>
+          </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="活动 ID" width="100" />
-        <el-table-column prop="name" label="活动名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="type" label="活动类型" width="120">
-          <template #default="{ row }">
-            {{ getTypeText(row.type) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="startTime" label="开始时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.startTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="endTime" label="结束时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.endTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="budget" label="预算" width="100">
-          <template #default="{ row }">
-            {{ formatCurrency(row.budget) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="participantCount" label="参与人数" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" :icon="View" @click="handleViewEffect(row)">
-              效果
-            </el-button>
-            <el-button type="warning" size="small" :icon="Edit" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="danger"
-              size="small"
-              @click="handleToggleStatus(row)"
-            >
-              停用
-            </el-button>
-            <el-button
-              v-else-if="row.status !== 'ended' && row.status !== 'disabled'"
-              type="success"
-              size="small"
-              @click="handleToggleStatus(row)"
-            >
-              激活
-            </el-button>
-            <el-button type="danger" size="small" :icon="Delete" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">活动列表</CardTitle>
+          <Button @click="handleCreate">
+            <Plus class="h-4 w-4 mr-2" /> 新建活动
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium">活动 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">活动名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">类型</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">活动时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">参与人数</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">转化率</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="campaignList.length === 0">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="campaign in campaignList" :key="campaign.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3 text-sm">{{ campaign.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ campaign.name }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getTypeBadge(campaign.type).variant">
+                    {{ getTypeBadge(campaign.type).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadge(campaign.status).variant">
+                    {{ getStatusBadge(campaign.status).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <div>{{ campaign.startTime }}</div>
+                  <div class="text-muted-foreground">至 {{ campaign.endTime }}</div>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ campaign.participants || 0 }}</td>
+                <td class="px-4 py-3 text-sm">{{ (campaign.conversionRate || 0).toFixed(2) }}%</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline" @click="handleEdit(campaign)">
+                      <Edit class="h-4 w-4 mr-1" /> 编辑
+                    </Button>
+                    <Button
+                      v-if="campaign.status === 'active' || campaign.status === 'paused'"
+                      size="sm"
+                      variant="outline"
+                      @click="handleToggleStatus(campaign)"
+                    >
+                      <Pause v-if="campaign.status === 'active'" class="h-4 w-4 mr-1" />
+                      <Play v-else class="h-4 w-4 mr-1" />
+                      {{ campaign.status === 'active' ? '暂停' : '启动' }}
+                    </Button>
+                    <Button size="sm" variant="destructive" @click="handleDelete(campaign)">
+                      <Trash2 class="h-4 w-4 mr-1" /> 删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
+              >
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.campaign-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

@@ -34,6 +34,24 @@ public class InventoryLedger implements Serializable {
     private Integer merchantId;
 
     /**
+     * 变动前余额
+     */
+    @TableField("before_balance")
+    private Integer beforeBalance;
+
+    /**
+     * 变动后余额
+     */
+    @TableField("after_balance")
+    private Integer afterBalance;
+
+    /**
+     * 源单号
+     */
+    @TableField("source_no")
+    private String sourceNo;
+
+    /**
      * 库存 ID
      */
     @TableField("inventory_id")

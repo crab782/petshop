@@ -25,6 +25,11 @@ public class OaMeetingRequest {
     private String location;
 
     /**
+     * 会议室 ID
+     */
+    private Long meetingRoomId;
+
+    /**
      * 开始时间
      */
     private LocalDateTime startTime;
@@ -38,6 +43,11 @@ public class OaMeetingRequest {
      * 参会人员 ID 列表
      */
     private List<Long> attendeeIds;
+
+    /**
+     * 参与者 ID 列表
+     */
+    private List<Long> participantIds;
 
     /**
      * 会议纪要

@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Plus, Delete } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Trash2 } from 'lucide-vue-next'
 import type { AlertRule, AlertCondition, AlertAction } from '@/api/bi/alerts'
 import { createAlertRule, updateAlertRule, getAlertRuleDetail, testAlertRule } from '@/api/bi/alerts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const router = useRouter()
 const route = useRoute()
@@ -29,22 +41,6 @@ const ruleForm = reactive<Partial<AlertRule>>({
     enabled: false,
     window: 60,
     maxAlerts: 1
-  }
-})
-
-const conditionForm = reactive<Partial<AlertCondition>>({
-  metric: '',
-  operator: 'gt',
-  threshold: 0,
-  aggregation: 'avg',
-  duration: 0
-})
-
-const actionForm = reactive<Partial<AlertAction>>({
-  type: 'notification',
-  config: {
-    recipients: [],
-    channels: ['in_app']
   }
 })
 
@@ -110,7 +106,7 @@ const loadRule = async () => {
       ruleForm.name = `${data.name} (副本)`
     }
   } catch (error) {
-    ElMessage.error('加载规则失败')
+    toast.error('加载规则失败')
   } finally {
     loading.value = false
   }
@@ -152,19 +148,19 @@ const handleRemoveAction = (index: number) => {
 
 const handleTestRule = async () => {
   if (!ruleForm.id) {
-    ElMessage.warning('请先保存规则')
+    toast.warning('请先保存规则')
     return
   }
   
   try {
     const res = await testAlertRule(ruleForm.id)
     if (res.success) {
-      ElMessage.success(res.message || '测试成功')
+      toast.success(res.message || '测试成功')
     } else {
-      ElMessage.warning(res.message || '测试未触发告警')
+      toast.warning(res.message || '测试未触发告警')
     }
   } catch (error) {
-    ElMessage.error('测试失败')
+    toast.error('测试失败')
   }
 }
 
@@ -173,14 +169,14 @@ const handleSubmit = async () => {
   try {
     if (ruleForm.id) {
       await updateAlertRule(ruleForm.id, ruleForm)
-      ElMessage.success('更新规则成功')
+      toast.success('更新规则成功')
     } else {
       await createAlertRule(ruleForm)
-      ElMessage.success('创建规则成功')
+      toast.success('创建规则成功')
     }
     router.push({ name: 'bi-alerts' })
   } catch (error) {
-    ElMessage.error('保存规则失败')
+    toast.error('保存规则失败')
   } finally {
     saving.value = false
   }
@@ -190,280 +186,286 @@ const handleCancel = () => {
   router.back()
 }
 
+const toggleChannel = (action: any, channel: string) => {
+  const channels = action.config.channels as string[]
+  const index = channels.indexOf(channel)
+  if (index > -1) {
+    channels.splice(index, 1)
+  } else {
+    channels.push(channel)
+  }
+}
+
+const toggleDayOfWeek = (day: number) => {
+  if (!ruleForm.schedule) return
+  const days = ruleForm.schedule.daysOfWeek
+  const index = days.indexOf(day)
+  if (index > -1) {
+    days.splice(index, 1)
+  } else {
+    days.push(day)
+  }
+}
+
 onMounted(() => {
   loadRule()
 })
 </script>
 
 <template>
-  <div class="bi-alerts-create">
-    <h2 class="page-title">{{ ruleForm.id ? '编辑告警规则' : '创建告警规则' }}</h2>
+  <div class="p-6">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">{{ ruleForm.id ? '编辑告警规则' : '创建告警规则' }}</h2>
 
-    <el-card shadow="hover" v-loading="loading">
-      <el-form :model="ruleForm" label-width="120px">
-        <el-form-item label="规则名称" required>
-          <el-input v-model="ruleForm.name" placeholder="请输入规则名称" />
-        </el-form-item>
-        
-        <el-form-item label="规则描述">
-          <el-input
-            v-model="ruleForm.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入规则描述"
-          />
-        </el-form-item>
-
-        <el-form-item label="规则类型" required>
-          <el-select v-model="ruleForm.type" placeholder="请选择规则类型">
-            <el-option label="营收预警" value="revenue" />
-            <el-option label="订单预警" value="order" />
-            <el-option label="库存预警" value="inventory" />
-            <el-option label="质量预警" value="quality" />
-            <el-option label="合规预警" value="compliance" />
-            <el-option label="系统预警" value="system" />
-            <el-option label="安全预警" value="security" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="分类" required>
-          <el-select v-model="ruleForm.category" placeholder="请选择分类">
-            <el-option label="业务" value="business" />
-            <el-option label="技术" value="technical" />
-            <el-option label="安全" value="security" />
-            <el-option label="合规" value="compliance" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="启用状态">
-          <el-switch v-model="ruleForm.enabled" />
-        </el-form-item>
-
-        <el-divider content-position="left">告警条件</el-divider>
-        
-        <el-form-item label="条件列表">
-          <el-button type="primary" size="small" @click="handleAddCondition">
-            <el-icon><Plus /></el-icon>
-            添加条件
-          </el-button>
-        </el-form-item>
-
-        <el-card v-for="(condition, index) in ruleForm.conditions" :key="index" shadow="hover" class="condition-card">
-          <div class="condition-header">
-            <span>条件 {{ index + 1 }}</span>
-            <el-button link type="danger" size="small" @click="handleRemoveCondition(index)">
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <Label for="name">规则名称 <span class="text-red-500">*</span></Label>
+              <Input id="name" v-model="ruleForm.name" placeholder="请输入规则名称" />
+            </div>
+            
+            <div class="space-y-2">
+              <Label for="type">规则类型 <span class="text-red-500">*</span></Label>
+              <Select v-model="ruleForm.type">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择规则类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="revenue">营收预警</SelectItem>
+                  <SelectItem value="order">订单预警</SelectItem>
+                  <SelectItem value="inventory">库存预警</SelectItem>
+                  <SelectItem value="quality">质量预警</SelectItem>
+                  <SelectItem value="compliance">合规预警</SelectItem>
+                  <SelectItem value="system">系统预警</SelectItem>
+                  <SelectItem value="security">安全预警</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          
-          <el-form :model="condition" label-width="100px" class="condition-form">
-            <el-form-item label="监控指标" required>
-              <el-select v-model="condition.metric" placeholder="请选择指标">
-                <el-option
-                  v-for="metric in metrics"
-                  :key="metric.value"
-                  :label="metric.label"
-                  :value="metric.value"
-                />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item label="聚合方式">
-              <el-select v-model="condition.aggregation" placeholder="请选择">
-                <el-option
-                  v-for="agg in aggregations"
-                  :key="agg.value"
-                  :label="agg.label"
-                  :value="agg.value"
-                />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item label="操作符" required>
-              <el-select v-model="condition.operator" placeholder="请选择">
-                <el-option
-                  v-for="op in operators"
-                  :key="op.value"
-                  :label="op.label"
-                  :value="op.value"
-                />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item label="阈值" required>
-              <el-input-number v-model="condition.threshold" :precision="2" :step="0.1" />
-            </el-form-item>
-            
-            <el-form-item label="持续时间 (分钟)">
-              <el-input-number v-model="condition.duration" :min="0" :step="1" />
-            </el-form-item>
-          </el-form>
-        </el-card>
 
-        <el-divider content-position="left">通知配置</el-divider>
-        
-        <el-form-item label="行动列表">
-          <el-button type="primary" size="small" @click="handleAddAction">
-            <el-icon><Plus /></el-icon>
-            添加通知
-          </el-button>
-        </el-form-item>
-
-        <el-card v-for="(action, index) in ruleForm.actions" :key="index" shadow="hover" class="action-card">
-          <div class="action-header">
-            <span>通知 {{ index + 1 }}</span>
-            <el-button link type="danger" size="small" @click="handleRemoveAction(index)">
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
+          <div class="space-y-2">
+            <Label for="description">规则描述</Label>
+            <textarea
+              id="description"
+              v-model="ruleForm.description"
+              rows="3"
+              placeholder="请输入规则描述"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
           </div>
-          
-          <el-form :model="action" label-width="100px" class="action-form">
-            <el-form-item label="通知类型" required>
-              <el-select v-model="action.type" placeholder="请选择">
-                <el-option
-                  v-for="type in actionTypes"
-                  :key="type.value"
-                  :label="type.label"
-                  :value="type.value"
-                />
-              </el-select>
-            </el-form-item>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <Label for="category">分类 <span class="text-red-500">*</span></Label>
+              <Select v-model="ruleForm.category">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择分类" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="business">业务</SelectItem>
+                  <SelectItem value="technical">技术</SelectItem>
+                  <SelectItem value="security">安全</SelectItem>
+                  <SelectItem value="compliance">合规</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div class="flex items-center space-x-2 pt-8">
+              <Checkbox id="enabled" v-model:checked="ruleForm.enabled" />
+              <Label for="enabled" class="cursor-pointer">启用状态</Label>
+            </div>
+          </div>
+
+          <div class="border-t pt-6">
+            <h3 class="text-lg font-semibold mb-4">告警条件</h3>
+            <Button variant="outline" size="sm" @click="handleAddCondition" class="mb-4">
+              <Plus class="w-4 h-4 mr-2" />
+              添加条件
+            </Button>
+
+            <div v-for="(condition, index) in ruleForm.conditions" :key="index" class="bg-gray-50 rounded-lg p-4 mb-4">
+              <div class="flex justify-between items-center mb-4">
+                <span class="font-medium">条件 {{ index + 1 }}</span>
+                <Button variant="ghost" size="sm" class="text-red-600 hover:text-red-700" @click="handleRemoveCondition(index)">
+                  <Trash2 class="w-4 h-4 mr-1" />
+                  删除
+                </Button>
+              </div>
+              
+              <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div class="space-y-2">
+                  <Label>监控指标 <span class="text-red-500">*</span></Label>
+                  <Select v-model="condition.metric">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择指标" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="metric in metrics" :key="metric.value" :value="metric.value">
+                        {{ metric.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div class="space-y-2">
+                  <Label>聚合方式</Label>
+                  <Select v-model="condition.aggregation">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="agg in aggregations" :key="agg.value" :value="agg.value">
+                        {{ agg.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div class="space-y-2">
+                  <Label>操作符 <span class="text-red-500">*</span></Label>
+                  <Select v-model="condition.operator">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="op in operators" :key="op.value" :value="op.value">
+                        {{ op.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div class="space-y-2">
+                  <Label>阈值 <span class="text-red-500">*</span></Label>
+                  <Input type="number" v-model.number="condition.threshold" step="0.1" />
+                </div>
+                
+                <div class="space-y-2">
+                  <Label>持续时间 (分钟)</Label>
+                  <Input type="number" v-model.number="condition.duration" min="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t pt-6">
+            <h3 class="text-lg font-semibold mb-4">通知配置</h3>
+            <Button variant="outline" size="sm" @click="handleAddAction" class="mb-4">
+              <Plus class="w-4 h-4 mr-2" />
+              添加通知
+            </Button>
+
+            <div v-for="(action, index) in ruleForm.actions" :key="index" class="bg-gray-50 rounded-lg p-4 mb-4">
+              <div class="flex justify-between items-center mb-4">
+                <span class="font-medium">通知 {{ index + 1 }}</span>
+                <Button variant="ghost" size="sm" class="text-red-600 hover:text-red-700" @click="handleRemoveAction(index)">
+                  <Trash2 class="w-4 h-4 mr-1" />
+                  删除
+                </Button>
+              </div>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <Label>通知类型 <span class="text-red-500">*</span></Label>
+                  <Select v-model="action.type">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="type in actionTypes" :key="type.value" :value="type.value">
+                        {{ type.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div class="space-y-2" v-if="action.type !== 'auto_resolve'">
+                  <Label>接收人</Label>
+                  <Input v-model="(action.config as any).recipients" placeholder="请输入接收人邮箱或手机号" />
+                </div>
+              </div>
+              
+              <div v-if="action.type === 'notification' || action.type === 'email' || action.type === 'sms'" class="mt-4">
+                <Label class="mb-2 block">通知渠道</Label>
+                <div class="flex flex-wrap gap-4">
+                  <label v-for="channel in notificationChannels" :key="channel.value" class="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox
+                      :checked="(action.config as any).channels?.includes(channel.value)"
+                      @update:checked="toggleChannel(action, channel.value)"
+                    />
+                    <span class="text-sm">{{ channel.label }}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t pt-6">
+            <h3 class="text-lg font-semibold mb-4">高级设置</h3>
             
-            <el-form-item label="通知渠道" v-if="action.type === 'notification' || action.type === 'email' || action.type === 'sms'">
-              <el-checkbox-group v-model="(action.config as any).channels">
-                <el-checkbox
-                  v-for="channel in notificationChannels"
-                  :key="channel.value"
-                  :label="channel.value"
-                >
-                  {{ channel.label }}
-                </el-checkbox>
-              </el-checkbox-group>
-            </el-form-item>
-            
-            <el-form-item label="接收人" v-if="action.type !== 'auto_resolve'">
-              <el-select
-                v-model="(action.config as any).recipients"
-                multiple
-                filterable
-                allow-create
-                default-first-option
-                placeholder="请输入接收人邮箱或手机号"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-form>
-        </el-card>
+            <div class="space-y-4">
+              <div class="flex items-center space-x-2">
+                <Checkbox id="schedule-enabled" v-model:checked="ruleForm.schedule!.enabled" />
+                <Label for="schedule-enabled" class="cursor-pointer">启用时间计划</Label>
+              </div>
+              
+              <div v-if="ruleForm.schedule?.enabled" class="bg-gray-50 rounded-lg p-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div class="space-y-2">
+                    <Label>开始时间</Label>
+                    <Input type="time" v-model="ruleForm.schedule.startTime" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label>结束时间</Label>
+                    <Input type="time" v-model="ruleForm.schedule.endTime" />
+                  </div>
+                </div>
+                <div>
+                  <Label class="mb-2 block">生效日期</Label>
+                  <div class="flex flex-wrap gap-4">
+                    <label v-for="(day, idx) in ['周一', '周二', '周三', '周四', '周五', '周六', '周日']" :key="idx" class="flex items-center space-x-2 cursor-pointer">
+                      <Checkbox
+                        :checked="ruleForm.schedule?.daysOfWeek?.includes(idx === 6 ? 0 : idx + 1)"
+                        @update:checked="toggleDayOfWeek(idx === 6 ? 0 : idx + 1)"
+                      />
+                      <span class="text-sm">{{ day }}</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
 
-        <el-divider content-position="left">高级设置</el-divider>
-        
-        <el-form-item label="时间计划">
-          <el-switch v-model="ruleForm.schedule?.enabled" v-if="ruleForm.schedule" />
-        </el-form-item>
-        
-        <el-card v-if="ruleForm.schedule?.enabled" shadow="hover" class="schedule-card">
-          <el-form :model="ruleForm.schedule" label-width="100px">
-            <el-form-item label="开始时间">
-              <el-time-picker
-                v-model="ruleForm.schedule.startTime"
-                format="HH:mm"
-                value-format="HH:mm"
-                placeholder="选择时间"
-              />
-            </el-form-item>
-            <el-form-item label="结束时间">
-              <el-time-picker
-                v-model="ruleForm.schedule.endTime"
-                format="HH:mm"
-                value-format="HH:mm"
-                placeholder="选择时间"
-              />
-            </el-form-item>
-            <el-form-item label="生效日期">
-              <el-checkbox-group v-model="ruleForm.schedule.daysOfWeek">
-                <el-checkbox :label="1">周一</el-checkbox>
-                <el-checkbox :label="2">周二</el-checkbox>
-                <el-checkbox :label="3">周三</el-checkbox>
-                <el-checkbox :label="4">周四</el-checkbox>
-                <el-checkbox :label="5">周五</el-checkbox>
-                <el-checkbox :label="6">周六</el-checkbox>
-                <el-checkbox :label="0">周日</el-checkbox>
-              </el-checkbox-group>
-            </el-form-item>
-          </el-form>
-        </el-card>
+              <div class="flex items-center space-x-2">
+                <Checkbox id="throttle-enabled" v-model:checked="ruleForm.throttle!.enabled" />
+                <Label for="throttle-enabled" class="cursor-pointer">启用频率限制</Label>
+              </div>
+              
+              <div v-if="ruleForm.throttle?.enabled" class="bg-gray-50 rounded-lg p-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <Label>时间窗口 (分钟)</Label>
+                    <Input type="number" v-model.number="ruleForm.throttle.window" min="1" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label>最大告警数</Label>
+                    <Input type="number" v-model.number="ruleForm.throttle.maxAlerts" min="1" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <el-form-item label="频率限制">
-          <el-switch v-model="ruleForm.throttle?.enabled" v-if="ruleForm.throttle" />
-        </el-form-item>
-        
-        <el-card v-if="ruleForm.throttle?.enabled" shadow="hover" class="throttle-card">
-          <el-form :model="ruleForm.throttle" label-width="120px">
-            <el-form-item label="时间窗口 (分钟)">
-              <el-input-number v-model="ruleForm.throttle.window" :min="1" :step="1" />
-            </el-form-item>
-            <el-form-item label="最大告警数">
-              <el-input-number v-model="ruleForm.throttle.maxAlerts" :min="1" :step="1" />
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-form>
-
-      <div class="form-actions">
-        <el-button @click="handleCancel">取消</el-button>
-        <el-button type="warning" @click="handleTestRule" :disabled="!ruleForm.id">
-          测试规则
-        </el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="saving">
-          保存
-        </el-button>
-      </div>
-    </el-card>
+          <div class="flex justify-end gap-3 pt-6 border-t">
+            <Button variant="outline" @click="handleCancel">取消</Button>
+            <Button variant="secondary" @click="handleTestRule" :disabled="!ruleForm.id">
+              测试规则
+            </Button>
+            <Button @click="handleSubmit" :disabled="saving">
+              保存
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.bi-alerts-create {
-  padding: 0;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 24px;
-  color: #333;
-}
-
-.condition-card,
-.action-card,
-.schedule-card,
-.throttle-card {
-  margin-bottom: 16px;
-}
-
-.condition-header,
-.action-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.condition-form,
-.action-form {
-  margin-top: 16px;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #ebeef5;
-}
-</style>

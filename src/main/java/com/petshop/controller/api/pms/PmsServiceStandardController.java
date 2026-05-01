@@ -80,7 +80,7 @@ public class PmsServiceStandardController {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('admin:pms:service:standard:delete')")
     @Operation(summary = "删除标准", description = "删除指定的服务标准")
-    public ApiResponse<Void> deleteStandard(
+    public ApiResponse<String> deleteStandard(
             @Parameter(description = "标准 ID") @PathVariable Long id
     ) {
         log.info("删除服务标准，id: {}", id);
@@ -95,7 +95,7 @@ public class PmsServiceStandardController {
     @PostMapping("/{id}/publish")
     @PreAuthorize("hasAuthority('admin:pms:service:standard:publish')")
     @Operation(summary = "发布标准", description = "发布服务标准")
-    public ApiResponse<Void> publishStandard(
+    public ApiResponse<String> publishStandard(
             @Parameter(description = "标准 ID") @PathVariable Long id
     ) {
         log.info("发布服务标准，id: {}", id);
@@ -110,7 +110,7 @@ public class PmsServiceStandardController {
     @PostMapping("/{id}/archive")
     @PreAuthorize("hasAuthority('admin:pms:service:standard:archive')")
     @Operation(summary = "归档标准", description = "归档服务标准")
-    public ApiResponse<Void> archiveStandard(
+    public ApiResponse<String> archiveStandard(
             @Parameter(description = "标准 ID") @PathVariable Long id
     ) {
         log.info("归档服务标准，id: {}", id);

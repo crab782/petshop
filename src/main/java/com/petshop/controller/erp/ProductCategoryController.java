@@ -64,7 +64,7 @@ public class ProductCategoryController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新商品分类", description = "修改商品分类信息")
-    public ApiResponse<ProductCategory> update(
+    public ApiResponse<String> update(
             @Parameter(description = "商品分类信息") @RequestBody ProductCategory productCategory) {
         return productCategoryService.updateProductCategory(productCategory);
     }
@@ -84,7 +84,7 @@ public class ProductCategoryController {
      */
     @GetMapping("/tree")
     @Operation(summary = "查询分类树形结构", description = "获取商品分类的树形层级结构")
-    public ApiResponse<List<Map<String, Object>>> getCategoryTree() {
+    public ApiResponse<List<ProductCategory>> getCategoryTree() {
         return productCategoryService.getCategoryTree();
     }
 
@@ -96,7 +96,7 @@ public class ProductCategoryController {
     public ApiResponse<String> adjustSort(
             @Parameter(description = "分类 ID") @PathVariable Long id,
             @Parameter(description = "排序值") @RequestParam Integer sortOrder) {
-        return productCategoryService.adjustCategorySort(id, sortOrder);
+        return productCategoryService.updateCategorySort(id, sortOrder);
     }
 
     /**
@@ -115,6 +115,6 @@ public class ProductCategoryController {
     @GetMapping("/active")
     @Operation(summary = "查询所有启用状态的分类", description = "获取所有启用状态的商品分类")
     public ApiResponse<List<ProductCategory>> getActiveCategories() {
-        return productCategoryService.getActiveCategories();
+        return productCategoryService.getEnabledCategories();
     }
 }

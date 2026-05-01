@@ -1,150 +1,221 @@
 <template>
-  <div class="record-detail">
-    <el-card v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <span>催收记录详情</span>
-          <el-button @click="goBack">
-            <el-icon><ArrowLeft /></el-icon>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>催收记录详情</CardTitle>
+          <Button variant="outline" @click="goBack">
+            <ArrowLeft class="w-4 h-4 mr-2" />
             返回
-          </el-button>
+          </Button>
         </div>
-      </template>
-
-      <div v-if="record" class="detail-content">
-        <div class="status-section">
-          <div class="status-item">
-            <div class="status-label">催收状态</div>
-            <el-tag :color="getStatusColor(record.collectionStatus)" effect="dark" size="large">
-              {{ getStatusLabel(record.collectionStatus) }}
-            </el-tag>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center items-center py-10">
+          <svg class="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+        <div v-else-if="record" class="py-5">
+          <div class="flex justify-around py-8">
+            <div class="text-center">
+              <div class="text-sm text-muted-foreground mb-2">催收状态</div>
+              <Badge :style="{ backgroundColor: getStatusColor(record.collectionStatus), color: '#fff' }" class="text-base px-3 py-1">
+                {{ getStatusLabel(record.collectionStatus) }}
+              </Badge>
+            </div>
+            <div class="text-center">
+              <div class="text-sm text-muted-foreground mb-2">逾期金额</div>
+              <div class="text-3xl font-bold text-red-500">¥{{ formatAmount(record.overdueAmount) }}</div>
+            </div>
+            <div class="text-center">
+              <div class="text-sm text-muted-foreground mb-2">逾期天数</div>
+              <Badge :variant="getOverdueDaysVariant(record.overdueDays)" class="text-base px-3 py-1">
+                {{ record.overdueDays }} 天
+              </Badge>
+            </div>
           </div>
-          <div class="status-item">
-            <div class="status-label">逾期金额</div>
-            <div class="amount-display">¥{{ formatAmount(record.overdueAmount) }}</div>
+
+          <hr class="my-4 border-border" />
+
+          <div class="mb-6">
+            <h3 class="mb-4 text-base font-medium text-foreground">基本信息</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">记录ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ record.id }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">贷款类型</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ getLoanTypeLabel(record.loanType) }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">贷款ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ record.loanId }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">用户ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ record.userId }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">商家ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ record.merchantId }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">催收员ID</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ record.collectorId || '-' }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">催收方式</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ getMethodLabel(record.collectionMethod) }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">承诺还款日</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ formatDate(record.promisedPaymentDate) }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">创建时间</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ formatDateTime(record.createdAt) }}</div>
+              </div>
+              <div class="flex border rounded-md">
+                <div class="bg-muted px-4 py-3 text-sm text-muted-foreground border-r w-32">更新时间</div>
+                <div class="px-4 py-3 text-sm flex-1">{{ formatDateTime(record.updatedAt) }}</div>
+              </div>
+            </div>
           </div>
-          <div class="status-item">
-            <div class="status-label">逾期天数</div>
-            <el-tag :type="getOverdueDaysType(record.overdueDays)" size="large">
-              {{ record.overdueDays }} 天
-            </el-tag>
+
+          <hr class="my-4 border-border" />
+
+          <div class="mb-6">
+            <h3 class="mb-4 text-base font-medium text-foreground">催收备注</h3>
+            <div class="bg-muted p-4 rounded-md min-h-[60px] whitespace-pre-wrap break-all">
+              {{ record.collectionNote || '暂无备注' }}
+            </div>
+          </div>
+
+          <hr class="my-4 border-border" />
+
+          <div>
+            <h3 class="mb-4 text-base font-medium text-foreground">操作</h3>
+            <div class="flex flex-wrap gap-3">
+              <Button @click="handleUpdateStatus">
+                <Edit class="w-4 h-4 mr-2" />
+                更新状态
+              </Button>
+              <Button variant="secondary" @click="handleSetPromisedDate">
+                <Calendar class="w-4 h-4 mr-2" />
+                设置承诺还款日
+              </Button>
+              <Button variant="outline" @click="handleAssignCollector">
+                <User class="w-4 h-4 mr-2" />
+                分配催收员
+              </Button>
+              <Button variant="secondary" class="bg-green-600 hover:bg-green-700 text-white" @click="handleSendReminder">
+                <Bell class="w-4 h-4 mr-2" />
+                发送提醒
+              </Button>
+            </div>
           </div>
         </div>
-
-        <el-divider />
-
-        <div class="info-section">
-          <h3>基本信息</h3>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="记录ID">{{ record.id }}</el-descriptions-item>
-            <el-descriptions-item label="贷款类型">{{ getLoanTypeLabel(record.loanType) }}</el-descriptions-item>
-            <el-descriptions-item label="贷款ID">{{ record.loanId }}</el-descriptions-item>
-            <el-descriptions-item label="用户ID">{{ record.userId }}</el-descriptions-item>
-            <el-descriptions-item label="商家ID">{{ record.merchantId }}</el-descriptions-item>
-            <el-descriptions-item label="催收员ID">{{ record.collectorId || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="催收方式">{{ getMethodLabel(record.collectionMethod) }}</el-descriptions-item>
-            <el-descriptions-item label="承诺还款日">{{ formatDate(record.promisedPaymentDate) }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ formatDateTime(record.createdAt) }}</el-descriptions-item>
-            <el-descriptions-item label="更新时间">{{ formatDateTime(record.updatedAt) }}</el-descriptions-item>
-          </el-descriptions>
+        <div v-else class="text-center py-10 text-muted-foreground">
+          催收记录不存在
         </div>
+      </CardContent>
+    </Card>
 
-        <el-divider />
-
-        <div class="note-section">
-          <h3>催收备注</h3>
-          <div class="note-content">
-            {{ record.collectionNote || '暂无备注' }}
+    <Dialog v-model:open="statusDialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>更新催收状态</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>催收状态</Label>
+            <Select v-model="statusForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in COLLECTION_STATUS" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>备注</Label>
+            <textarea
+              v-model="statusForm.note"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入备注"
+              :rows="3"
+            ></textarea>
           </div>
         </div>
+        <DialogFooter>
+          <Button variant="outline" @click="statusDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitStatus">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-        <el-divider />
-
-        <div class="actions-section">
-          <h3>操作</h3>
-          <el-space wrap>
-            <el-button type="primary" @click="handleUpdateStatus">
-              <el-icon><Edit /></el-icon>
-              更新状态
-            </el-button>
-            <el-button type="warning" @click="handleSetPromisedDate">
-              <el-icon><Calendar /></el-icon>
-              设置承诺还款日
-            </el-button>
-            <el-button type="info" @click="handleAssignCollector">
-              <el-icon><User /></el-icon>
-              分配催收员
-            </el-button>
-            <el-button type="success" @click="handleSendReminder">
-              <el-icon><Bell /></el-icon>
-              发送提醒
-            </el-button>
-          </el-space>
-        </div>
-      </div>
-
-      <el-empty v-else description="催收记录不存在" />
-    </el-card>
-
-    <el-dialog v-model="statusDialogVisible" title="更新催收状态" width="500px">
-      <el-form :model="statusForm" label-width="100px">
-        <el-form-item label="催收状态">
-          <el-select v-model="statusForm.status" placeholder="请选择">
-            <el-option
-              v-for="item in COLLECTION_STATUS"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+    <Dialog v-model:open="promisedDateDialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>设置承诺还款日</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>承诺还款日期</Label>
+            <Input
+              v-model="promisedDateForm.promisedDate"
+              type="date"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="statusForm.note" type="textarea" :rows="3" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="statusDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitStatus" :loading="submitting">确定</el-button>
-      </template>
-    </el-dialog>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="promisedDateDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitPromisedDate">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="promisedDateDialogVisible" title="设置承诺还款日" width="500px">
-      <el-form :model="promisedDateForm" label-width="120px">
-        <el-form-item label="承诺还款日期">
-          <el-date-picker
-            v-model="promisedDateForm.promisedDate"
-            type="date"
-            placeholder="选择日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="promisedDateDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitPromisedDate" :loading="submitting">确定</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="collectorDialogVisible" title="分配催收员" width="500px">
-      <el-form :model="collectorForm" label-width="100px">
-        <el-form-item label="催收员ID">
-          <el-input v-model="collectorForm.collectorId" placeholder="请输入催收员ID" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="collectorDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitCollector" :loading="submitting">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="collectorDialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>分配催收员</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>催收员ID</Label>
+            <Input
+              v-model="collectorForm.collectorId"
+              type="number"
+              placeholder="请输入催收员ID"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="collectorDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitCollector">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft, Edit, Calendar, User, Bell } from '@element-plus/icons-vue'
+import { ArrowLeft, Edit, Calendar, User, Bell } from 'lucide-vue-next'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   getRecordById,
   updateStatus,
@@ -212,7 +283,7 @@ const handleSubmitStatus = async () => {
   submitting.value = true
   try {
     await updateStatus(record.value.id, statusForm.status, statusForm.note)
-    ElMessage.success('状态更新成功')
+    alert('状态更新成功')
     statusDialogVisible.value = false
     await loadRecord()
   } catch (error) {
@@ -234,7 +305,7 @@ const handleSubmitPromisedDate = async () => {
   submitting.value = true
   try {
     await setPromisedPaymentDate(record.value.id, promisedDateForm.promisedDate)
-    ElMessage.success('承诺还款日设置成功')
+    alert('承诺还款日设置成功')
     promisedDateDialogVisible.value = false
     await loadRecord()
   } catch (error) {
@@ -256,7 +327,7 @@ const handleSubmitCollector = async () => {
   submitting.value = true
   try {
     await assignCollector(record.value.id, collectorForm.collectorId)
-    ElMessage.success('催收员分配成功')
+    alert('催收员分配成功')
     collectorDialogVisible.value = false
     await loadRecord()
   } catch (error) {
@@ -272,13 +343,13 @@ const handleSendReminder = async () => {
   try {
     const success = await sendReminder(record.value.id)
     if (success) {
-      ElMessage.success('提醒发送成功')
+      alert('提醒发送成功')
     } else {
-      ElMessage.error('提醒发送失败')
+      alert('提醒发送失败')
     }
   } catch (error) {
     console.error('发送提醒失败:', error)
-    ElMessage.error('发送提醒失败')
+    alert('发送提醒失败')
   }
 }
 
@@ -300,69 +371,13 @@ const formatDateTime = (dateTime: string) => {
   return new Date(dateTime).toLocaleString('zh-CN')
 }
 
-const getOverdueDaysType = (days: number) => {
-  if (days <= 30) return 'success'
-  if (days <= 60) return 'warning'
-  return 'danger'
+const getOverdueDaysVariant = (days: number) => {
+  if (days <= 30) return 'default'
+  if (days <= 60) return 'secondary'
+  return 'destructive'
 }
 
 onMounted(() => {
   loadRecord()
 })
 </script>
-
-<style scoped>
-.record-detail {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.detail-content {
-  padding: 20px 0;
-}
-
-.status-section {
-  display: flex;
-  justify-content: space-around;
-  padding: 30px 0;
-}
-
-.status-item {
-  text-align: center;
-}
-
-.status-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 10px;
-}
-
-.amount-display {
-  font-size: 32px;
-  font-weight: bold;
-  color: #F56C6C;
-}
-
-.info-section h3,
-.note-section h3,
-.actions-section h3 {
-  margin-bottom: 15px;
-  color: #303133;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.note-content {
-  background-color: #f5f7fa;
-  padding: 15px;
-  border-radius: 4px;
-  min-height: 60px;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-</style>

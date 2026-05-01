@@ -1,73 +1,77 @@
 <template>
-  <div class="map-display">
-    <div ref="mapContainer" class="map-container" :style="{ height: mapHeight }"></div>
+  <div class="relative w-full">
+    <div ref="mapContainer" class="w-full rounded-lg overflow-hidden" :style="{ height: mapHeight }"></div>
     
-    <div v-if="showControls" class="map-controls">
-      <el-button-group>
-        <el-button 
+    <div v-if="showControls" class="absolute top-2.5 right-2.5 z-10 bg-white p-2 rounded shadow-lg">
+      <div class="flex border rounded overflow-hidden">
+        <Button
           v-for="provider in providers" 
           :key="provider.value"
-          :type="currentProvider === provider.value ? 'primary' : ''"
-          size="small"
+          :variant="currentProvider === provider.value ? 'default' : 'ghost'"
+          size="sm"
+          class="rounded-none"
           @click="switchProvider(provider.value)"
         >
           {{ provider.label }}
-        </el-button>
-      </el-button-group>
+        </Button>
+      </div>
       
-      <el-button-group style="margin-left: 10px;">
-        <el-button size="small" icon="ZoomIn" @click="zoomIn" />
-        <el-button size="small" icon="ZoomOut" @click="zoomOut" />
-        <el-button size="small" @click="resetCenter">重置</el-button>
-      </el-button-group>
+      <div class="flex border rounded overflow-hidden mt-2">
+        <Button size="sm" variant="ghost" class="rounded-none" @click="zoomIn">
+          <ZoomIn class="h-4 w-4" />
+        </Button>
+        <Button size="sm" variant="ghost" class="rounded-none border-l" @click="zoomOut">
+          <ZoomOut class="h-4 w-4" />
+        </Button>
+        <Button size="sm" variant="ghost" class="rounded-none border-l" @click="resetCenter">
+          重置
+        </Button>
+      </div>
     </div>
     
-    <div v-if="showSearch" class="map-search">
-      <el-input
-        v-model="searchKeyword"
-        placeholder="搜索地点"
-        prefix-icon="Search"
-        clearable
-        @keyup.enter="handleSearch"
-      >
-        <template #append>
-          <el-button icon="Search" @click="handleSearch" />
-        </template>
-      </el-input>
+    <div v-if="showSearch" class="absolute top-2.5 left-2.5 z-10 w-72 bg-white p-2 rounded shadow-lg">
+      <div class="flex gap-2">
+        <Input
+          v-model="searchKeyword"
+          placeholder="搜索地点"
+          @keyup.enter="handleSearch"
+        />
+        <Button size="sm" @click="handleSearch">
+          <Search class="h-4 w-4" />
+        </Button>
+      </div>
       
-      <div v-if="searchResults.length > 0" class="search-results">
+      <div v-if="searchResults.length > 0" class="mt-2 max-h-72 overflow-y-auto">
         <div 
           v-for="result in searchResults" 
           :key="result.id"
-          class="search-result-item"
+          class="p-2 cursor-pointer border-b last:border-b-0 hover:bg-muted transition-colors"
           @click="selectSearchResult(result)"
         >
-          <div class="result-name">{{ result.name }}</div>
-          <div class="result-address">{{ result.address }}</div>
+          <div class="font-medium">{{ result.name }}</div>
+          <div class="text-xs text-muted-foreground mt-1">{{ result.address }}</div>
         </div>
       </div>
     </div>
     
-    <div v-if="showInfo && selectedPlace" class="map-info">
-      <div class="info-header">
-        <h4>{{ selectedPlace.name }}</h4>
-        <el-button size="small" text @click="selectedPlace = null">
-          <el-icon><Close /></el-icon>
-        </el-button>
+    <div v-if="showInfo && selectedPlace" class="absolute bottom-2.5 left-2.5 z-10 w-72 bg-white p-3 rounded shadow-lg">
+      <div class="flex justify-between items-center mb-2">
+        <h4 class="font-medium">{{ selectedPlace.name }}</h4>
+        <Button size="sm" variant="ghost" @click="selectedPlace = null">
+          <X class="h-4 w-4" />
+        </Button>
       </div>
-      <div class="info-content">
-        <p><strong>地址：</strong>{{ selectedPlace.address }}</p>
-        <p v-if="selectedPlace.distance">
+      <div class="text-sm text-muted-foreground">
+        <p class="mb-1"><strong>地址：</strong>{{ selectedPlace.address }}</p>
+        <p v-if="selectedPlace.distance" class="mb-1">
           <strong>距离：</strong>{{ formatDistance(selectedPlace.distance) }}
         </p>
         <p v-if="selectedPlace.tel">
           <strong>电话：</strong>{{ selectedPlace.tel }}
         </p>
       </div>
-      <div class="info-actions">
-        <el-button type="primary" size="small" @click="navigateTo(selectedPlace)">
-          导航
-        </el-button>
+      <div class="mt-3">
+        <Button size="sm" @click="navigateTo(selectedPlace)">导航</Button>
       </div>
     </div>
   </div>
@@ -75,7 +79,10 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { ZoomIn, ZoomOut, Search, X } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import type { PlaceResult } from '@/api/map'
 
 interface Props {
@@ -139,7 +146,7 @@ const initMap = async () => {
     addMarkers()
   } catch (error) {
     console.error('地图初始化失败:', error)
-    ElMessage.error('地图加载失败')
+    toast.error('地图加载失败')
   }
 }
 
@@ -329,7 +336,7 @@ const handleSearch = async () => {
     searchResults.value = results
   } catch (error) {
     console.error('搜索失败:', error)
-    ElMessage.error('搜索失败')
+    toast.error('搜索失败')
   }
 }
 
@@ -404,109 +411,3 @@ defineExpose({
   resetCenter
 })
 </script>
-
-<style scoped lang="scss">
-.map-display {
-  position: relative;
-  width: 100%;
-  
-  .map-container {
-    width: 100%;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  
-  .map-controls {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 10;
-    background: white;
-    padding: 8px;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
-  
-  .map-search {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 10;
-    width: 300px;
-    background: white;
-    padding: 8px;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    
-    .search-results {
-      margin-top: 8px;
-      max-height: 300px;
-      overflow-y: auto;
-      
-      .search-result-item {
-        padding: 8px;
-        cursor: pointer;
-        border-bottom: 1px solid #f0f0f0;
-        
-        &:hover {
-          background-color: #f5f5f5;
-        }
-        
-        .result-name {
-          font-weight: 500;
-          color: #333;
-        }
-        
-        .result-address {
-          font-size: 12px;
-          color: #999;
-          margin-top: 4px;
-        }
-      }
-    }
-  }
-  
-  .map-info {
-    position: absolute;
-    bottom: 10px;
-    left: 10px;
-    z-index: 10;
-    width: 300px;
-    background: white;
-    padding: 12px;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    
-    .info-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      
-      h4 {
-        margin: 0;
-        font-size: 16px;
-        color: #333;
-      }
-    }
-    
-    .info-content {
-      p {
-        margin: 4px 0;
-        font-size: 14px;
-        color: #666;
-        
-        strong {
-          color: #333;
-        }
-      }
-    }
-    
-    .info-actions {
-      margin-top: 12px;
-      display: flex;
-      gap: 8px;
-    }
-  }
-}
-</style>

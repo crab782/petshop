@@ -64,7 +64,7 @@ public class PmsProjectStatisticsController {
     public ApiResponse<String> exportProjectReport(
             @Validated @RequestBody ProjectExportRequest request
     ) {
-        log.info("导出项目报表，dateRange: {}, projectIds: {}", request.getDateRange(), request.getProjectIds());
+        log.info("导出项目报表，projectId: {}, format: {}, scope: {}", request.getProjectId(), request.getFormat(), request.getScope());
         try {
             String downloadUrl = "https://example.com/export/projects.xlsx";
             return ApiResponse.success(downloadUrl);

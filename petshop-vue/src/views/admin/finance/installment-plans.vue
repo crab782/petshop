@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getInstallmentPlans,
   createInstallmentPlan,
@@ -8,12 +7,26 @@ import {
   updateInstallmentPlanStatus,
   type InstallmentPlan
 } from '@/api/finance'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+import { Plus } from 'lucide-vue-next'
+
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<InstallmentPlan[]>([])
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
 
 const searchForm = reactive({
-  provider: '',
+  name: '',
   status: ''
 })
 
@@ -23,19 +36,15 @@ const formLoading = ref(false)
 
 const planForm = reactive<Partial<InstallmentPlan>>({
   name: '',
-  provider: '内部分期',
+  description: '',
   minAmount: 1000,
-  maxAmount: 100000,
-  periods: '3,6,12,24',
-  interestRates: '0.03,0.05,0.08,0.12',
+  maxAmount: 50000,
+  minPeriod: 3,
+  maxPeriod: 24,
+  interestRate: 0,
+  serviceFeeRate: 0,
   status: 'active'
 })
-
-const providerOptions = [
-  { label: '内部分期', value: '内部分期' },
-  { label: '第三方分期', value: '第三方分期' },
-  { label: '银行分期', value: '银行分期' }
-]
 
 const statusOptions = [
   { label: '启用', value: 'active' },
@@ -45,19 +54,16 @@ const statusOptions = [
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getInstallmentPlans()
-    let data = res
-    
-    if (searchForm.provider) {
-      data = data.filter(item => item.provider === searchForm.provider)
-    }
-    if (searchForm.status) {
-      data = data.filter(item => item.status === searchForm.status)
-    }
-    
-    tableData.value = data
+    const res = await getInstallmentPlans({
+      name: searchForm.name || undefined,
+      status: searchForm.status || undefined,
+      page: currentPage.value - 1,
+      size: pageSize.value
+    })
+    tableData.value = res.content
+    total.value = res.totalElements
   } catch (error) {
-    ElMessage.error('获取分期方案列表失败')
+    toast.error('获取分期方案列表失败')
     console.error('Error fetching installment plans:', error)
   } finally {
     loading.value = false
@@ -65,11 +71,12 @@ const fetchData = async () => {
 }
 
 const handleSearch = () => {
+  currentPage.value = 1
   fetchData()
 }
 
 const handleReset = () => {
-  searchForm.provider = ''
+  searchForm.name = ''
   searchForm.status = ''
   handleSearch()
 }
@@ -90,46 +97,39 @@ const handleStatusChange = async (row: InstallmentPlan) => {
   try {
     const newStatus = row.status === 'active' ? 'inactive' : 'active'
     await updateInstallmentPlanStatus(row.id, newStatus)
-    ElMessage.success('状态更新成功')
+    toast.success('状态更新成功')
     fetchData()
   } catch (error) {
-    ElMessage.error('状态更新失败')
+    toast.error('状态更新失败')
     console.error('Error updating status:', error)
   }
 }
 
 const handleDelete = async (row: InstallmentPlan) => {
   try {
-    await ElMessageBox.confirm('确定要删除该分期方案吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchData()
-  } catch {
-    // 用户取消
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
 const resetForm = () => {
   planForm.id = undefined
   planForm.name = ''
-  planForm.provider = '内部分期'
+  planForm.description = ''
   planForm.minAmount = 1000
-  planForm.maxAmount = 100000
-  planForm.periods = '3,6,12,24'
-  planForm.interestRates = '0.03,0.05,0.08,0.12'
+  planForm.maxAmount = 50000
+  planForm.minPeriod = 3
+  planForm.maxPeriod = 24
+  planForm.interestRate = 0
+  planForm.serviceFeeRate = 0
   planForm.status = 'active'
 }
 
 const handleSubmit = async () => {
   if (!planForm.name) {
-    ElMessage.warning('请输入方案名称')
-    return
-  }
-  if (!planForm.provider) {
-    ElMessage.warning('请选择分期提供商')
+    toast.warning('请输入方案名称')
     return
   }
   
@@ -137,23 +137,23 @@ const handleSubmit = async () => {
   try {
     if (planForm.id) {
       await updateInstallmentPlan(planForm.id, planForm)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createInstallmentPlan(planForm)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     dialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
     console.error('Error submitting form:', error)
   } finally {
     formLoading.value = false
   }
 }
 
-const getStatusTag = (status: string) => {
-  return status === 'active' ? 'success' : 'danger'
+const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  return status === 'active' ? 'default' : 'secondary'
 }
 
 const getStatusLabel = (status: string) => {
@@ -164,8 +164,8 @@ const formatAmount = (amount: number) => {
   return `¥${amount.toLocaleString()}`
 }
 
-const formatPeriods = (periods: string) => {
-  return periods.split(',').map(p => `${p}期`).join(' / ')
+const formatPercent = (rate: number) => {
+  return `${(rate * 100).toFixed(2)}%`
 }
 
 onMounted(() => {
@@ -174,179 +174,210 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="installment-plans">
-    <div class="page-header">
-      <h1 class="page-title">分期方案管理</h1>
+  <div class="p-5">
+    <div class="mb-5">
+      <h1 class="text-2xl font-bold text-gray-800">分期方案管理</h1>
     </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" :model="searchForm">
-        <el-form-item label="分期提供商">
-          <el-select v-model="searchForm.provider" placeholder="请选择" clearable>
-            <el-option
-              v-for="item in providerOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable>
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span>方案列表</span>
-          <el-button type="primary" @click="handleAdd">
-            <i class="fa fa-plus"></i> 新增方案
-          </el-button>
+    <Card class="mb-5">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label>方案名称</Label>
+            <Input v-model="searchForm.name" placeholder="请输入方案名称" class="w-48" />
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button @click="handleSearch">搜索</Button>
+          <Button variant="outline" @click="handleReset">重置</Button>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table :data="tableData" v-loading="loading" stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="方案名称" min-width="150" />
-        <el-table-column prop="provider" label="分期提供商" width="120">
-          <template #default="{ row }">
-            <el-tag>{{ row.provider }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="金额范围" width="180">
-          <template #default="{ row }">
-            {{ formatAmount(row.minAmount) }} - {{ formatAmount(row.maxAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="periods" label="分期期数" width="200">
-          <template #default="{ row }">
-            {{ formatPeriods(row.periods) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="row.status === 'active'"
-              @change="handleStatusChange(row)"
-              active-text="启用"
-              inactive-text="禁用"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>方案列表</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-1" />
+            新增方案
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">方案名称</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">金额范围</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">期数范围</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">利率</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">手续费率</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="tableData.length === 0">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in tableData" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ formatAmount(row.minAmount) }} - {{ formatAmount(row.maxAmount) }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ row.minPeriod }} - {{ row.maxPeriod }} 期
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatPercent(row.interestRate) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatPercent(row.serviceFeeRate) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <button
+                    @click="handleStatusChange(row)"
+                    :class="[
+                      'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
+                      row.status === 'active' ? 'bg-indigo-600' : 'bg-gray-200'
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                        row.status === 'active' ? 'translate-x-5' : 'translate-x-0'
+                      ]"
+                    ></span>
+                  </button>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="link" size="sm" @click="handleEdit(row)">编辑</Button>
+                  <Button variant="link" size="sm" class="text-red-600" @click="handleDelete(row)">删除</Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="500px"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="planForm" label-width="100px">
-        <el-form-item label="方案名称" required>
-          <el-input v-model="planForm.name" placeholder="请输入方案名称" />
-        </el-form-item>
-        <el-form-item label="分期提供商" required>
-          <el-select v-model="planForm.provider" placeholder="请选择" style="width: 100%">
-            <el-option
-              v-for="item in providerOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="最小金额">
-              <el-input-number v-model="planForm.minAmount" :min="0" :step="1000" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="最大金额">
-              <el-input-number v-model="planForm.maxAmount" :min="0" :step="1000" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="分期期数">
-          <el-input v-model="planForm.periods" placeholder="如: 3,6,12,24" />
-          <div class="form-tip">多个期数用逗号分隔</div>
-        </el-form-item>
-        <el-form-item label="对应费率">
-          <el-input v-model="planForm.interestRates" placeholder="如: 0.03,0.05,0.08,0.12" />
-          <div class="form-tip">与分期期数一一对应，用逗号分隔</div>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-radio-group v-model="planForm.status">
-            <el-radio label="active">启用</el-radio>
-            <el-radio label="inactive">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="formLoading">确定</el-button>
-      </template>
-    </el-dialog>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pageSize"
+              @change="fetchData"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="currentPage--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ currentPage }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage * pageSize >= total"
+              @click="currentPage++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div>
+            <Label>方案名称 <span class="text-red-500">*</span></Label>
+            <Input v-model="planForm.name" placeholder="请输入方案名称" class="mt-1" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>最小金额</Label>
+              <Input v-model.number="planForm.minAmount" type="number" min="0" step="1000" class="mt-1" />
+            </div>
+            <div>
+              <Label>最大金额</Label>
+              <Input v-model.number="planForm.maxAmount" type="number" min="0" step="1000" class="mt-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>最小期数</Label>
+              <Input v-model.number="planForm.minPeriod" type="number" min="1" class="mt-1" />
+            </div>
+            <div>
+              <Label>最大期数</Label>
+              <Input v-model.number="planForm.maxPeriod" type="number" min="1" class="mt-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>利率</Label>
+              <Input v-model.number="planForm.interestRate" type="number" min="0" max="1" step="0.001" class="mt-1" />
+            </div>
+            <div>
+              <Label>手续费率</Label>
+              <Input v-model.number="planForm.serviceFeeRate" type="number" min="0" max="1" step="0.001" class="mt-1" />
+            </div>
+          </div>
+          <div>
+            <Label>方案描述</Label>
+            <textarea
+              v-model="planForm.description"
+              rows="3"
+              placeholder="请输入方案描述"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+          <div>
+            <Label>状态</Label>
+            <div class="flex gap-4 mt-2">
+              <label class="flex items-center">
+                <input type="radio" v-model="planForm.status" value="active" class="mr-2" />
+                启用
+              </label>
+              <label class="flex items-center">
+                <input type="radio" v-model="planForm.status" value="inactive" class="mr-2" />
+                禁用
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="formLoading" @click="handleSubmit">{{ formLoading ? '保存中...' : '确定' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.installment-plans {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header .el-button i {
-  margin-right: 8px;
-}
-
-.form-tip {
-  margin-top: 4px;
-  color: #909399;
-  font-size: 12px;
-}
-</style>

@@ -1,42 +1,44 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import {
-  ElCard, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption,
-  ElDialog, ElForm, ElFormItem, ElRate, ElMessage, ElMessageBox, ElPagination,
-  Descriptions, DescriptionsItem, Empty
-} from 'element-plus'
-import { Search, Plus, Edit, Delete, View, Star } from '@element-plus/icons-vue'
+import { ref, onMounted, watch } from 'vue'
+import { Plus, Edit, Trash2, Eye, Phone, Mail, Building } from 'lucide-vue-next'
 import { usePagination } from '@/composables/usePagination'
-import { useForm } from '@/composables/useForm'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 
 interface Supplier {
   id: number
   name: string
-  contactPerson: string
-  phone: string
-  email?: string
-  address?: string
-  level: 'A' | 'B' | 'C' | 'D'
-  rating: number
-  status: 'active' | 'inactive'
-  bankAccount?: string
-  bankName?: string
-  taxNumber?: string
-  remark?: string
-  createdAt?: string
-}
-
-interface SupplierForm {
-  name: string
-  contactPerson: string
+  contact: string
   phone: string
   email: string
   address: string
-  level: 'A' | 'B' | 'C' | 'D'
-  bankAccount: string
-  bankName: string
-  taxNumber: string
-  remark: string
+  category: string
+  status: 'active' | 'inactive'
+  rating: number
+  totalOrders: number
+  totalAmount: number
+  createdAt: string
+  remark?: string
 }
 
 const suppliers = ref<Supplier[]>([])
@@ -44,38 +46,105 @@ const dialogVisible = ref(false)
 const detailVisible = ref(false)
 const currentSupplier = ref<Supplier | null>(null)
 const searchKeyword = ref('')
-const searchLevel = ref<string>('')
+const searchCategory = ref<string>('')
 const searchStatus = ref<string>('')
 
 const { page, pageSize, total, setPage, setTotal } = usePagination(1, 10)
 
-const initialFormData: SupplierForm = {
+const supplierForm = ref({
   name: '',
-  contactPerson: '',
+  contact: '',
   phone: '',
   email: '',
   address: '',
-  level: 'B',
-  bankAccount: '',
-  bankName: '',
-  taxNumber: '',
+  category: '',
+  status: 'active' as 'active' | 'inactive',
   remark: ''
-}
+})
 
-const { formData, errors, setFieldValue, validate, handleSubmit, reset } = useForm<SupplierForm>(initialFormData)
-
-const isEdit = ref(false)
+const categoryOptions = [
+  { label: '宠物食品', value: 'food' },
+  { label: '宠物用品', value: 'supplies' },
+  { label: '宠物医疗', value: 'medical' },
+  { label: '宠物玩具', value: 'toys' },
+  { label: '宠物服装', value: 'clothing' },
+  { label: '其他', value: 'other' }
+]
 
 const loadSuppliers = async () => {
   suppliers.value = [
-    { id: 1, name: '宠物食品有限公司', contactPerson: '张三', phone: '13800138001', email: 'zhangsan@petfood.com', address: '北京市朝阳区', level: 'A', rating: 4.8, status: 'active', bankAccount: '6222001234567890123', bankName: '工商银行', taxNumber: '91110000MA001234XY', remark: '优质供应商', createdAt: '2023-01-15' },
-    { id: 2, name: '宠物用品批发商', contactPerson: '李四', phone: '13800138002', email: 'lisi@petsupplies.com', address: '上海市浦东新区', level: 'B', rating: 4.5, status: 'active', bankAccount: '6222001234567890124', bankName: '建设银行', taxNumber: '91310000MA001234XZ', remark: '合作良好', createdAt: '2023-02-20' },
-    { id: 3, name: '宠物玩具供应商', contactPerson: '王五', phone: '13800138003', email: 'wangwu@pettoys.com', address: '广州市天河区', level: 'A', rating: 4.9, status: 'active', bankAccount: '6222001234567890125', bankName: '农业银行', taxNumber: '91440000MA001234X1', remark: '产品质量优秀', createdAt: '2023-03-10' },
-    { id: 4, name: '宠物医疗器材公司', contactPerson: '赵六', phone: '13800138004', email: 'zhaoliu@petmed.com', address: '深圳市南山区', level: 'A', rating: 4.7, status: 'active', bankAccount: '6222001234567890126', bankName: '中国银行', taxNumber: '91440300MA001234X2', remark: '专业医疗器材', createdAt: '2023-04-05' },
-    { id: 5, name: '宠物服装供应商', contactPerson: '钱七', phone: '13800138005', email: 'qianqi@petclothes.com', address: '杭州市西湖区', level: 'B', rating: 4.3, status: 'active', bankAccount: '6222001234567890127', bankName: '交通银行', taxNumber: '91330000MA001234X3', remark: '款式新颖', createdAt: '2023-05-12' },
-    { id: 6, name: '宠物清洁用品商', contactPerson: '孙八', phone: '13800138006', email: 'sunba@petclean.com', address: '成都市武侯区', level: 'C', rating: 4.0, status: 'active', bankAccount: '6222001234567890128', bankName: '邮储银行', taxNumber: '91510000MA001234X4', remark: '价格实惠', createdAt: '2023-06-18' },
-    { id: 7, name: '宠物零食供应商', contactPerson: '周九', phone: '13800138007', email: 'zhoujiu@petsnacks.com', address: '武汉市江汉区', level: 'B', rating: 4.4, status: 'active', bankAccount: '6222001234567890129', bankName: '招商银行', taxNumber: '91420000MA001234X5', remark: '零食种类丰富', createdAt: '2023-07-22' },
-    { id: 8, name: '宠物粮食供应商', contactPerson: '吴十', phone: '13800138008', email: 'wushi@petgrain.com', address: '西安市雁塔区', level: 'C', rating: 3.9, status: 'inactive', bankAccount: '6222001234567890130', bankName: '民生银行', taxNumber: '91610000MA001234X6', remark: '暂时停止合作', createdAt: '2023-08-30' }
+    {
+      id: 1,
+      name: '宠物食品有限公司',
+      contact: '张经理',
+      phone: '13800138001',
+      email: 'zhang@petfood.com',
+      address: '上海市浦东新区张江高科技园区',
+      category: 'food',
+      status: 'active',
+      rating: 4.8,
+      totalOrders: 156,
+      totalAmount: 856000,
+      createdAt: '2023-01-15',
+      remark: '主要供应商，合作稳定'
+    },
+    {
+      id: 2,
+      name: '宠物用品批发商',
+      contact: '李总',
+      phone: '13900139002',
+      email: 'li@petsupplies.com',
+      address: '广州市天河区体育西路',
+      category: 'supplies',
+      status: 'active',
+      rating: 4.5,
+      totalOrders: 98,
+      totalAmount: 423000,
+      createdAt: '2023-03-20'
+    },
+    {
+      id: 3,
+      name: '宠物医疗器材公司',
+      contact: '王经理',
+      phone: '13700137003',
+      email: 'wang@petmedical.com',
+      address: '北京市朝阳区建国路',
+      category: 'medical',
+      status: 'active',
+      rating: 4.6,
+      totalOrders: 45,
+      totalAmount: 289000,
+      createdAt: '2023-05-10'
+    },
+    {
+      id: 4,
+      name: '宠物玩具供应商',
+      contact: '赵总',
+      phone: '13600136004',
+      email: 'zhao@pettoys.com',
+      address: '深圳市南山区科技园',
+      category: 'toys',
+      status: 'active',
+      rating: 4.2,
+      totalOrders: 67,
+      totalAmount: 156000,
+      createdAt: '2023-06-25'
+    },
+    {
+      id: 5,
+      name: '宠物服装供应商',
+      contact: '孙经理',
+      phone: '13500135005',
+      email: 'sun@petclothing.com',
+      address: '杭州市西湖区文三路',
+      category: 'clothing',
+      status: 'inactive',
+      rating: 3.8,
+      totalOrders: 23,
+      totalAmount: 67000,
+      createdAt: '2023-08-15',
+      remark: '暂停合作，质量不稳定'
+    }
   ]
   setTotal(suppliers.value.length)
 }
@@ -86,13 +155,13 @@ const handleSearch = () => {
   filteredSuppliers.value = suppliers.value.filter(supplier => {
     const matchKeyword = !searchKeyword.value || 
       supplier.name.includes(searchKeyword.value) ||
-      supplier.contactPerson.includes(searchKeyword.value) ||
+      supplier.contact.includes(searchKeyword.value) ||
       supplier.phone.includes(searchKeyword.value)
     
-    const matchLevel = !searchLevel.value || supplier.level === searchLevel.value
+    const matchCategory = !searchCategory.value || supplier.category === searchCategory.value
     const matchStatus = !searchStatus.value || supplier.status === searchStatus.value
     
-    return matchKeyword && matchLevel && matchStatus
+    return matchKeyword && matchCategory && matchStatus
   })
   setTotal(filteredSuppliers.value.length)
   setPage(1)
@@ -100,32 +169,38 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchKeyword.value = ''
-  searchLevel.value = ''
+  searchCategory.value = ''
   searchStatus.value = ''
   handleSearch()
 }
 
 const handleAdd = () => {
-  isEdit.value = false
-  reset(initialFormData)
+  currentSupplier.value = null
+  supplierForm.value = {
+    name: '',
+    contact: '',
+    phone: '',
+    email: '',
+    address: '',
+    category: '',
+    status: 'active',
+    remark: ''
+  }
   dialogVisible.value = true
 }
 
 const handleEdit = (row: Supplier) => {
-  isEdit.value = true
   currentSupplier.value = row
-  reset({
+  supplierForm.value = {
     name: row.name,
-    contactPerson: row.contactPerson,
+    contact: row.contact,
     phone: row.phone,
-    email: row.email || '',
-    address: row.address || '',
-    level: row.level,
-    bankAccount: row.bankAccount || '',
-    bankName: row.bankName || '',
-    taxNumber: row.taxNumber || '',
+    email: row.email,
+    address: row.address,
+    category: row.category,
+    status: row.status,
     remark: row.remark || ''
-  })
+  }
   dialogVisible.value = true
 }
 
@@ -135,315 +210,387 @@ const handleView = (row: Supplier) => {
 }
 
 const handleDelete = (row: Supplier) => {
-  ElMessageBox.confirm(
-    `确定要删除供应商"${row.name}"吗？`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    }
-  ).then(() => {
-    const index = suppliers.value.findIndex(s => s.id === row.id)
-    if (index !== -1) {
-      suppliers.value.splice(index, 1)
-      handleSearch()
-      ElMessage.success('删除成功')
-    }
-  }).catch(() => {})
+  const index = suppliers.value.findIndex(s => s.id === row.id)
+  if (index > -1) {
+    suppliers.value.splice(index, 1)
+    handleSearch()
+  }
 }
 
-const handleSubmitSupplier = async () => {
-  const rules: Record<keyof SupplierForm, (value: any) => string | null> = {
-    name: (v) => !v ? '请输入供应商名称' : v.length > 100 ? '供应商名称不能超过 100 个字符' : null,
-    contactPerson: (v) => !v ? '请输入联系人' : v.length > 50 ? '联系人不能超过 50 个字符' : null,
-    phone: (v) => !v ? '请输入联系电话' : !/^1[3-9]\d{9}$/.test(v) ? '手机号格式不正确' : null,
-    email: (v) => !v ? null : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '邮箱格式不正确' : null,
-    address: (v) => !v ? '请输入地址' : v.length > 255 ? '地址不能超过 255 个字符' : null,
-    level: (v) => !v ? '请选择等级' : null,
-    bankAccount: (v) => null,
-    bankName: (v) => null,
-    taxNumber: (v) => null,
-    remark: (v) => null
-  }
-
-  if (!validate(rules)) {
+const handleSubmit = () => {
+  if (!supplierForm.value.name || !supplierForm.value.contact || !supplierForm.value.phone) {
     return
   }
 
-  await handleSubmit(async (data) => {
-    if (isEdit.value && currentSupplier.value) {
-      Object.assign(currentSupplier.value, data)
-      ElMessage.success('更新成功')
-    } else {
-      const newSupplier: Supplier = {
-        id: Date.now(),
-        ...data,
-        rating: 0,
-        status: 'active',
-        createdAt: new Date().toISOString().split('T')[0]
+  if (currentSupplier.value) {
+    const index = suppliers.value.findIndex(s => s.id === currentSupplier.value!.id)
+    if (index > -1) {
+      suppliers.value[index] = {
+        ...suppliers.value[index],
+        ...supplierForm.value
       }
-      suppliers.value.unshift(newSupplier)
-      ElMessage.success('添加成功')
     }
-    dialogVisible.value = false
-    handleSearch()
-  })
-}
-
-const handleRateSupplier = (row: Supplier) => {
-  ElMessageBox.prompt('请输入评价内容', '供应商评价', {
-    confirmButtonText: '提交',
-    cancelButtonText: '取消',
-    inputPattern: /.{10,500}/,
-    inputErrorMessage: '评价内容长度应在 10-500 字之间'
-  }).then(({ value }) => {
-    ElMessage.success('评价提交成功')
-  }).catch(() => {})
-}
-
-const getLevelTagType = (level: string) => {
-  const types: Record<string, string> = {
-    A: 'success',
-    B: 'primary',
-    C: 'warning',
-    D: 'danger'
+  } else {
+    const newSupplier: Supplier = {
+      id: suppliers.value.length + 1,
+      name: supplierForm.value.name,
+      contact: supplierForm.value.contact,
+      phone: supplierForm.value.phone,
+      email: supplierForm.value.email,
+      address: supplierForm.value.address,
+      category: supplierForm.value.category,
+      status: supplierForm.value.status,
+      rating: 0,
+      totalOrders: 0,
+      totalAmount: 0,
+      createdAt: new Date().toLocaleDateString('zh-CN'),
+      remark: supplierForm.value.remark
+    }
+    suppliers.value.unshift(newSupplier)
   }
-  return types[level] || 'info'
+  
+  dialogVisible.value = false
+  handleSearch()
 }
 
-const getStatusTagType = (status: string) => {
-  return status === 'active' ? 'success' : 'info'
+const getCategoryLabel = (category: string) => {
+  const option = categoryOptions.find(o => o.value === category)
+  return option?.label || category
 }
 
 const getStatusLabel = (status: string) => {
-  return status === 'active' ? '合作中' : '已停用'
+  const labels: Record<string, string> = {
+    active: '合作中',
+    inactive: '已停用'
+  }
+  return labels[status] || status
+}
+
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    active: 'bg-green-100 text-green-800',
+    inactive: 'bg-gray-100 text-gray-800'
+  }
+  return classes[status] || 'bg-gray-100 text-gray-800'
+}
+
+const formatCurrency = (value: number) => {
+  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`
+}
+
+const renderRating = (rating: number) => {
+  return '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating))
 }
 
 const paginatedData = ref<Supplier[]>([])
+const totalPages = ref(1)
 
 onMounted(() => {
   loadSuppliers()
   handleSearch()
 })
 
-watch([page, pageSize], () => {
+watch([page, pageSize, filteredSuppliers], () => {
   const start = (page.value - 1) * pageSize.value
   const end = start + pageSize.value
   paginatedData.value = filteredSuppliers.value.slice(start, end)
+  totalPages.value = Math.ceil(filteredSuppliers.value.length / pageSize.value)
 }, { immediate: true })
-
-import { watch } from 'vue'
 </script>
 
 <template>
   <div class="supplier-list">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">供应商管理</span>
-          <el-button type="primary" :icon="Plus" @click="handleAdd">
-            添加供应商
-          </el-button>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>供应商管理</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" />
+            新增供应商
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="名称/联系人/电话"
+              class="w-56"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">供应类别</label>
+            <Select v-model="searchCategory" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部类别" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in categoryOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="searchStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">合作中</SelectItem>
+                <SelectItem value="inactive">已停用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
 
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="供应商名称/联系人/电话"
-            clearable
-            style="width: 220px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="等级">
-          <el-select v-model="searchLevel" placeholder="全部等级" clearable style="width: 120px">
-            <el-option label="A 级" value="A" />
-            <el-option label="B 级" value="B" />
-            <el-option label="C 级" value="C" />
-            <el-option label="D 级" value="D" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchStatus" placeholder="全部状态" clearable style="width: 120px">
-            <el-option label="合作中" value="active" />
-            <el-option label="已停用" value="inactive" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">供应商名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">联系人</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">联系电话</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">供应类别</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-28">评分</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">订单数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">累计金额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-52">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedData" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm font-medium text-gray-900">{{ row.name }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.contact }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.phone }}</td>
+                <td class="py-3 px-4">
+                  <Badge variant="outline">{{ getCategoryLabel(row.category) }}</Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <span class="text-yellow-500">{{ renderRating(row.rating) }}</span>
+                  <span class="text-xs text-gray-500 ml-1">{{ row.rating }}</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.totalOrders }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatCurrency(row.totalAmount) }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleView(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="w-4 h-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table :data="paginatedData" v-loading="!suppliers.length" style="width: 100%">
-        <el-table-column prop="name" label="供应商名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="contactPerson" label="联系人" width="100" />
-        <el-table-column prop="phone" label="电话" width="120" />
-        <el-table-column label="等级" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getLevelTagType(row.level)" size="small">
-              {{ row.level }}级
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="评分" width="120">
-          <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled show-score text-color="#ff9900" />
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="View" @click="handleView(row)">
-              详情
-            </el-button>
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-button type="success" link :icon="Star" @click="handleRateSupplier(row)">
-              评价
-            </el-button>
-            <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => { pageSize = Number(v); setPage(1) }">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        class="pagination"
-      />
-    </el-card>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ currentSupplier ? '编辑供应商' : '新增供应商' }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">供应商名称 <span class="text-red-500">*</span></label>
+              <Input v-model="supplierForm.name" placeholder="请输入供应商名称" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">联系人 <span class="text-red-500">*</span></label>
+              <Input v-model="supplierForm.contact" placeholder="请输入联系人" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">联系电话 <span class="text-red-500">*</span></label>
+              <Input v-model="supplierForm.phone" placeholder="请输入联系电话" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">邮箱</label>
+              <Input v-model="supplierForm.email" placeholder="请输入邮箱" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">供应类别</label>
+              <Select v-model="supplierForm.category">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择供应类别" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in categoryOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">状态</label>
+              <Select v-model="supplierForm.status">
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">合作中</SelectItem>
+                  <SelectItem value="inactive">已停用</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">地址</label>
+            <Input v-model="supplierForm.address" placeholder="请输入地址" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">备注</label>
+            <textarea 
+              v-model="supplierForm.remark"
+              class="w-full min-h-[80px] px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="请输入备注"
+            ></textarea>
+          </div>
+        </div>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑供应商' : '添加供应商'" width="700px">
-      <el-form :model="formData" label-width="120px">
-        <el-form-item label="供应商名称" required>
-          <el-input v-model="formData.name" placeholder="请输入供应商名称" />
-          <div v-if="errors.name" class="error-text">{{ errors.name }}</div>
-        </el-form-item>
-        <el-form-item label="联系人" required>
-          <el-input v-model="formData.contactPerson" placeholder="请输入联系人姓名" />
-          <div v-if="errors.contactPerson" class="error-text">{{ errors.contactPerson }}</div>
-        </el-form-item>
-        <el-form-item label="联系电话" required>
-          <el-input v-model="formData.phone" placeholder="请输入联系电话" />
-          <div v-if="errors.phone" class="error-text">{{ errors.phone }}</div>
-        </el-form-item>
-        <el-form-item label="邮箱">
-          <el-input v-model="formData.email" placeholder="请输入邮箱地址" />
-          <div v-if="errors.email" class="error-text">{{ errors.email }}</div>
-        </el-form-item>
-        <el-form-item label="地址" required>
-          <el-input v-model="formData.address" placeholder="请输入详细地址" type="textarea" :rows="2" />
-          <div v-if="errors.address" class="error-text">{{ errors.address }}</div>
-        </el-form-item>
-        <el-form-item label="合作等级" required>
-          <el-select v-model="formData.level" placeholder="请选择等级" style="width: 100%">
-            <el-option label="A 级" value="A" />
-            <el-option label="B 级" value="B" />
-            <el-option label="C 级" value="C" />
-            <el-option label="D 级" value="D" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开户银行">
-          <el-input v-model="formData.bankName" placeholder="请输入开户银行" />
-        </el-form-item>
-        <el-form-item label="银行账号">
-          <el-input v-model="formData.bankAccount" placeholder="请输入银行账号" />
-        </el-form-item>
-        <el-form-item label="税号">
-          <el-input v-model="formData.taxNumber" placeholder="请输入税号" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="formData.remark" placeholder="请输入备注信息" type="textarea" :rows="3" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitSupplier">确定</el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="detailVisible" title="供应商详情" width="800px">
-      <el-descriptions v-if="currentSupplier" :column="2" border>
-        <el-descriptions-item label="供应商名称">{{ currentSupplier.name }}</el-descriptions-item>
-        <el-descriptions-item label="联系人">{{ currentSupplier.contactPerson }}</el-descriptions-item>
-        <el-descriptions-item label="联系电话">{{ currentSupplier.phone }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ currentSupplier.email || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="地址">{{ currentSupplier.address || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="合作等级">
-          <el-tag :type="getLevelTagType(currentSupplier.level)" size="small">
-            {{ currentSupplier.level }}级
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="评分">
-          <el-rate v-model="currentSupplier.rating" disabled show-score text-color="#ff9900" />
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="getStatusTagType(currentSupplier.status)" size="small">
-            {{ getStatusLabel(currentSupplier.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="开户银行">{{ currentSupplier.bankName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="银行账号">{{ currentSupplier.bankAccount || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="税号">{{ currentSupplier.taxNumber || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="注册时间">{{ currentSupplier.createdAt || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentSupplier.remark || '-' }}</el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>供应商详情</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="currentSupplier" class="space-y-4">
+          <div class="flex items-center gap-4 pb-4 border-b">
+            <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center">
+              <Building class="w-8 h-8 text-blue-600" />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold">{{ currentSupplier.name }}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <Badge variant="outline">{{ getCategoryLabel(currentSupplier.category) }}</Badge>
+                <Badge :class="getStatusClass(currentSupplier.status)">{{ getStatusLabel(currentSupplier.status) }}</Badge>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-3">
+              <Phone class="w-5 h-5 text-gray-400" />
+              <div>
+                <div class="text-sm text-gray-500">联系电话</div>
+                <div class="font-medium">{{ currentSupplier.phone }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <Mail class="w-5 h-5 text-gray-400" />
+              <div>
+                <div class="text-sm text-gray-500">邮箱</div>
+                <div class="font-medium">{{ currentSupplier.email || '-' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 py-4 border-y">
+            <div class="text-center">
+              <div class="text-2xl font-semibold text-yellow-500">{{ currentSupplier.rating }}</div>
+              <div class="text-sm text-gray-500 mt-1">评分</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-semibold text-blue-600">{{ currentSupplier.totalOrders }}</div>
+              <div class="text-sm text-gray-500 mt-1">订单数</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-semibold text-red-600">{{ formatCurrency(currentSupplier.totalAmount) }}</div>
+              <div class="text-sm text-gray-500 mt-1">累计金额</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-sm text-gray-500">地址</div>
+            <div class="text-sm">{{ currentSupplier.address || '-' }}</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-sm text-gray-500">创建时间</div>
+            <div class="text-sm">{{ currentSupplier.createdAt }}</div>
+          </div>
+
+          <div v-if="currentSupplier.remark" class="space-y-2">
+            <div class="text-sm text-gray-500">备注</div>
+            <div class="text-sm">{{ currentSupplier.remark }}</div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
 .supplier-list {
   padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.search-form {
-  margin-bottom: 16px;
-}
-
-.pagination {
-  margin-top: 16px;
-  justify-content: flex-end;
-}
-
-.error-text {
-  color: #f56c6c;
-  font-size: 12px;
-  margin-top: 4px;
 }
 </style>

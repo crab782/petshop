@@ -127,4 +127,42 @@ public interface PmsAppointmentExceptionService extends IService<PmsAppointmentE
      * @return 异常处理概览数据
      */
     AppointmentExceptionDTO getExceptionOverview(Integer merchantId);
+
+    /**
+     * 获取商家异常列表
+     *
+     * @param merchantId 商家 ID
+     * @param status 状态
+     * @return 异常信息列表
+     */
+    List<com.petshop.dto.pms.ExceptionInfoVO> getExceptions(Integer merchantId, String status);
+
+    /**
+     * 根据 ID 获取异常详情
+     *
+     * @param merchantId 商家 ID
+     * @param id 异常 ID
+     * @return 异常信息
+     */
+    com.petshop.dto.pms.ExceptionInfoVO getExceptionById(Integer merchantId, Integer id);
+
+    /**
+     * 上报预约异常
+     *
+     * @param merchantId 商家 ID
+     * @param appointmentId 预约 ID
+     * @param request 异常请求
+     * @return 创建的异常记录
+     */
+    PmsAppointmentException reportException(Integer merchantId, Integer appointmentId, AppointmentExceptionRequest request);
+
+    /**
+     * 处理预约异常（商家端）
+     *
+     * @param merchantId 商家 ID
+     * @param exceptionId 异常 ID
+     * @param handleMethod 处理方式
+     * @param handleResult 处理结果
+     */
+    void handleException(Integer merchantId, Integer exceptionId, String handleMethod, String handleResult);
 }

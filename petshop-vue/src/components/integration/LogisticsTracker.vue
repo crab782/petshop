@@ -1,66 +1,11 @@
-<template>
-  <div class="logistics-tracker">
-    <el-card v-if="trackingNumber" class="tracker-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">物流跟踪</span>
-          <el-button
-            type="primary"
-            link
-            :loading="loading"
-            @click="refreshTracking"
-          >
-            刷新
-          </el-button>
-        </div>
-      </template>
-
-      <div v-if="trackingInfo" class="tracking-content">
-        <div class="tracking-status">
-          <el-tag :type="getStatusType(trackingInfo.status)" size="large">
-            {{ trackingInfo.statusDesc || getStatusText(trackingInfo.status) }}
-          </el-tag>
-          <span class="tracking-number">运单号: {{ trackingInfo.trackingNumber }}</span>
-        </div>
-
-        <el-divider />
-
-        <div class="tracking-timeline">
-          <el-timeline>
-            <el-timeline-item
-              v-for="(track, index) in trackingInfo.trackInfoList"
-              :key="index"
-              :timestamp="formatTime(track.time)"
-              :type="index === 0 ? 'primary' : 'info'"
-              :hollow="index !== 0"
-              placement="top"
-            >
-              <div class="track-item">
-                <div class="track-status">{{ track.context }}</div>
-                <div v-if="track.location" class="track-location">
-                  <el-icon><Location /></el-icon>
-                  {{ track.location }}
-                </div>
-                <div v-if="track.operator" class="track-operator">
-                  操作人: {{ track.operator }}
-                </div>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
-        </div>
-      </div>
-
-      <el-empty v-else-if="!loading" description="暂无物流信息" />
-    </el-card>
-
-    <el-empty v-else description="请输入运单号查询物流信息" />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Location } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { MapPin, RefreshCw, Package, Loader2 } from 'lucide-vue-next'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { logisticsApi } from '@/api/logistics'
 
 interface TrackInfo {
@@ -93,19 +38,19 @@ const props = withDefaults(defineProps<Props>(), {
 const loading = ref(false)
 const trackingInfo = ref<TrackingInfo | null>(null)
 
-const getStatusType = (status: string): 'success' | 'warning' | 'info' | 'danger' => {
-  const statusMap: Record<string, 'success' | 'warning' | 'info' | 'danger'> = {
-    signed: 'success',
-    signed_for: 'success',
-    delivered: 'success',
-    on_the_way: 'primary',
-    in_transit: 'primary',
-    pending: 'warning',
-    exception: 'danger',
-    problem: 'danger',
-    cancelled: 'info'
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const statusMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    signed: 'default',
+    signed_for: 'default',
+    delivered: 'default',
+    on_the_way: 'default',
+    in_transit: 'default',
+    pending: 'secondary',
+    exception: 'destructive',
+    problem: 'destructive',
+    cancelled: 'outline'
   }
-  return statusMap[status?.toLowerCase()] || 'info'
+  return statusMap[status?.toLowerCase()] || 'secondary'
 }
 
 const getStatusText = (status: string): string => {
@@ -149,10 +94,10 @@ const loadTrackingInfo = async () => {
     if (response.success) {
       trackingInfo.value = response.data
     } else {
-      ElMessage.error(response.message || '查询物流信息失败')
+      toast.error(response.message || '查询物流信息失败')
     }
   } catch (error: any) {
-    ElMessage.error('查询物流信息失败: ' + error.message)
+    toast.error('查询物流信息失败: ' + error.message)
   } finally {
     loading.value = false
   }
@@ -183,70 +128,80 @@ defineExpose({
 })
 </script>
 
-<style scoped>
-.logistics-tracker {
-  width: 100%;
-}
+<template>
+  <div class="w-full">
+    <Card v-if="trackingNumber" class="w-full">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-base">物流跟踪</CardTitle>
+        <Button
+          variant="ghost"
+          size="sm"
+          :loading="loading"
+          @click="refreshTracking"
+        >
+          <RefreshCw class="h-4 w-4 mr-1" />
+          刷新
+        </Button>
+      </CardHeader>
 
-.tracker-card {
-  width: 100%;
-}
+      <CardContent v-if="trackingInfo" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <Badge :variant="getStatusVariant(trackingInfo.status)" class="text-sm px-3 py-1">
+            {{ trackingInfo.statusDesc || getStatusText(trackingInfo.status) }}
+          </Badge>
+          <span class="text-sm text-muted-foreground">运单号: {{ trackingInfo.trackingNumber }}</span>
+        </div>
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+        <div class="border-t pt-4">
+          <div class="space-y-4">
+            <div
+              v-for="(track, index) in trackingInfo.trackInfoList"
+              :key="index"
+              class="flex gap-4"
+            >
+              <div class="flex flex-col items-center">
+                <div 
+                  :class="cn(
+                    'w-3 h-3 rounded-full',
+                    index === 0 ? 'bg-primary' : 'bg-muted-foreground/30'
+                  )"
+                />
+                <div 
+                  v-if="index !== trackingInfo.trackInfoList.length - 1" 
+                  class="w-0.5 h-full bg-muted-foreground/20 min-h-8"
+                />
+              </div>
+              <div class="flex-1 pb-4">
+                <div class="text-sm font-medium text-foreground">{{ track.context }}</div>
+                <div v-if="track.location" class="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                  <MapPin class="h-3 w-3" />
+                  {{ track.location }}
+                </div>
+                <div v-if="track.operator" class="text-xs text-muted-foreground mt-1">
+                  操作人: {{ track.operator }}
+                </div>
+                <div class="text-xs text-muted-foreground mt-1">{{ formatTime(track.time) }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
 
-.title {
-  font-size: 16px;
-  font-weight: bold;
-}
+      <CardContent v-else-if="!loading" class="py-8">
+        <div class="flex flex-col items-center justify-center text-muted-foreground">
+          <Package class="h-12 w-12 mb-2 text-muted-foreground/50" />
+          <p class="text-sm">暂无物流信息</p>
+        </div>
+      </CardContent>
+    </Card>
 
-.tracking-content {
-  padding: 10px 0;
-}
-
-.tracking-status {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.tracking-number {
-  font-size: 14px;
-  color: #666;
-}
-
-.tracking-timeline {
-  margin-top: 20px;
-}
-
-.track-item {
-  padding: 5px 0;
-}
-
-.track-status {
-  font-size: 14px;
-  color: #333;
-  margin-bottom: 5px;
-}
-
-.track-location {
-  display: flex;
-  align-items: center;
-  font-size: 12px;
-  color: #666;
-  margin-bottom: 3px;
-}
-
-.track-location .el-icon {
-  margin-right: 5px;
-}
-
-.track-operator {
-  font-size: 12px;
-  color: #999;
-}
-</style>
+    <Card v-else class="w-full">
+      <CardContent class="py-8">
+        <div class="flex flex-col items-center justify-center text-muted-foreground">
+          <Package class="h-12 w-12 mb-2 text-muted-foreground/50" />
+          <p class="text-sm">请输入运单号查询物流信息</p>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

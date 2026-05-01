@@ -71,7 +71,7 @@ public class ServiceCategoryController {
         log.info("创建服务类目，name: {}, parentId: {}", request.getName(), request.getParentId());
         try {
             ServiceCategoryDTO category = serviceCategoryService.createCategory(request);
-            return ResponseEntity.ok(ApiResponse.success(category, "服务类目创建成功"));
+            return ResponseEntity.ok(ApiResponse.success("服务类目创建成功", category));
         } catch (Exception e) {
             log.error("创建服务类目失败", e);
             return ResponseEntity.ok(ApiResponse.error("创建服务类目失败：" + e.getMessage()));
@@ -88,7 +88,7 @@ public class ServiceCategoryController {
         log.info("更新服务类目，id: {}, name: {}", id, request.getName());
         try {
             ServiceCategoryDTO category = serviceCategoryService.updateCategory(id, request);
-            return ResponseEntity.ok(ApiResponse.success(category, "服务类目更新成功"));
+            return ResponseEntity.ok(ApiResponse.success("服务类目更新成功", category));
         } catch (Exception e) {
             log.error("更新服务类目失败，id: {}", id, e);
             return ResponseEntity.ok(ApiResponse.error("更新服务类目失败：" + e.getMessage()));
@@ -176,7 +176,7 @@ public class ServiceCategoryController {
             result.put("count", count);
             result.put("fileName", file.getOriginalFilename());
             
-            return ResponseEntity.ok(ApiResponse.success(result, "批量导入成功，共导入 " + count + " 条记录"));
+            return ResponseEntity.ok(ApiResponse.success("批量导入成功，共导入 " + count + " 条记录", result));
         } catch (Exception e) {
             log.error("批量导入服务类目失败", e);
             return ResponseEntity.ok(ApiResponse.error("批量导入失败：" + e.getMessage()));

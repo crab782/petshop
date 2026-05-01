@@ -1,20 +1,39 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  LightRain,
-  ChatDotRound,
+  Lightbulb,
+  MessageSquare,
   Search,
-  Refresh,
+  RefreshCw,
   Download,
   Check,
-  Close,
+  X,
   Star,
-  TrendCharts,
-  Timer,
+  TrendingUp,
+  Clock,
   User
-} from '@element-plus/icons-vue'
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import type { Recommendation } from '@/api/bi/recommendations'
 import { getRecommendations, updateRecommendationStatus, exportRecommendations } from '@/api/bi/recommendations'
 
@@ -57,30 +76,35 @@ const typeOptions = [
 ]
 
 const priorityOptions = [
-  { value: 'critical', label: '紧急', type: 'danger' },
-  { value: 'high', label: '高', type: 'warning' },
-  { value: 'medium', label: '中', type: 'info' },
-  { value: 'low', label: '低', type: 'success' }
+  { value: 'critical', label: '紧急', variant: 'destructive' },
+  { value: 'high', label: '高', variant: 'warning' },
+  { value: 'medium', label: '中', variant: 'secondary' },
+  { value: 'low', label: '低', variant: 'outline' }
 ]
 
 const statusOptions = [
-  { value: 'new', label: '未读', type: 'primary' },
-  { value: 'reviewing', label: '审阅中', type: 'warning' },
-  { value: 'accepted', label: '已采纳', type: 'success' },
-  { value: 'rejected', label: '已拒绝', type: 'info' },
-  { value: 'implemented', label: '已执行', type: 'success' }
+  { value: 'new', label: '未读', variant: 'default' },
+  { value: 'reviewing', label: '审阅中', variant: 'warning' },
+  { value: 'accepted', label: '已采纳', variant: 'success' },
+  { value: 'rejected', label: '已拒绝', variant: 'secondary' },
+  { value: 'implemented', label: '已执行', variant: 'success' }
 ]
 
 const loadingChart = ref(false)
+const showRejectDialog = ref(false)
+const rejectReason = ref('')
+const currentRejectItem = ref<Recommendation | null>(null)
+const showConfirmDialog = ref(false)
+const currentConfirmItem = ref<Recommendation | null>(null)
 
-const getPriorityType = (priority: string) => {
+const getPriorityVariant = (priority: string) => {
   const option = priorityOptions.find(opt => opt.value === priority)
-  return option?.type || 'info'
+  return option?.variant || 'secondary'
 }
 
-const getStatusType = (status: string) => {
+const getStatusVariant = (status: string) => {
   const option = statusOptions.find(opt => opt.value === status)
-  return option?.type || 'info'
+  return option?.variant || 'secondary'
 }
 
 const getStatusLabel = (status: string) => {
@@ -115,7 +139,7 @@ const loadRecommendations = async () => {
     recommendations.value = res.list || []
     total.value = res.total || 0
   } catch (error) {
-    ElMessage.error('加载推荐列表失败')
+    console.error('加载推荐列表失败')
   } finally {
     loading.value = false
   }
@@ -151,48 +175,39 @@ const handleViewDetail = (id: number) => {
   router.push(`/admin/bi/recommendations/${id}`)
 }
 
-const handleApply = async (recommendation: Recommendation) => {
+const handleApply = (recommendation: Recommendation) => {
+  currentConfirmItem.value = recommendation
+  showConfirmDialog.value = true
+}
+
+const confirmApply = async () => {
+  if (!currentConfirmItem.value) return
   try {
-    await ElMessageBox.confirm(
-      `确定要采纳该建议吗？采纳后将状态标记为"已采纳"。`,
-      '采纳建议',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await updateRecommendationStatus(recommendation.id, 'accepted')
-    ElMessage.success('建议已采纳')
+    await updateRecommendationStatus(currentConfirmItem.value.id, 'accepted')
+    showConfirmDialog.value = false
+    currentConfirmItem.value = null
     loadRecommendations()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+  } catch (error) {
+    console.error('操作失败')
   }
 }
 
-const handleReject = async (recommendation: Recommendation) => {
+const handleReject = (recommendation: Recommendation) => {
+  currentRejectItem.value = recommendation
+  rejectReason.value = ''
+  showRejectDialog.value = true
+}
+
+const confirmReject = async () => {
+  if (!currentRejectItem.value) return
   try {
-    const { value } = await ElMessageBox.prompt(
-      '请输入拒绝原因（可选）',
-      '拒绝建议',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        inputPattern: /.{0,500}/,
-        inputErrorMessage: '原因不能超过 500 字'
-      }
-    )
-    
-    await updateRecommendationStatus(recommendation.id, 'rejected', value)
-    ElMessage.success('建议已拒绝')
+    await updateRecommendationStatus(currentRejectItem.value.id, 'rejected', rejectReason.value)
+    showRejectDialog.value = false
+    currentRejectItem.value = null
+    rejectReason.value = ''
     loadRecommendations()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
+  } catch (error) {
+    console.error('操作失败')
   }
 }
 
@@ -206,10 +221,10 @@ const handleExport = async () => {
     if (searchForm.category) params.category = searchForm.category
 
     const res = await exportRecommendations(params)
-    ElMessage.success(`导出成功，文件将在 ${res.fileName} 中下载`)
+    console.log(`导出成功，文件将在 ${res.fileName} 中下载`)
     window.open(res.downloadUrl)
   } catch (error) {
-    ElMessage.error('导出失败')
+    console.error('导出失败')
   } finally {
     loadingChart.value = false
   }
@@ -225,393 +240,277 @@ const handleCategoryFilter = (category: string) => {
   loadRecommendations()
 }
 
+const totalPages = Math.ceil(total.value / searchForm.pageSize)
+
 onMounted(() => {
   loadRecommendations()
 })
 </script>
 
 <template>
-  <div class="bi-recommendations">
-    <div class="page-header">
-      <h2 class="page-title">
-        <el-icon class="mr-2"><LightRain /></el-icon>
+  <div class="bi-recommendations space-y-6">
+    <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <Lightbulb class="w-6 h-6" />
         决策支持 - 智能建议
       </h2>
-      <el-button type="primary" :icon="Download" @click="handleExport" :loading="loadingChart">
+      <Button @click="handleExport" :disabled="loadingChart">
+        <Download class="w-4 h-4 mr-2" />
         导出列表
-      </el-button>
+      </Button>
     </div>
 
-    <el-card shadow="never" class="mb-6">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="类型筛选">
-          <el-select v-model="searchForm.type" placeholder="全部类型" clearable style="width: 150px">
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="分类筛选">
-          <el-select v-model="searchForm.category" placeholder="全部分类" clearable style="width: 150px">
-            <el-option
-              v-for="opt in categoryOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select v-model="searchForm.priority" placeholder="全部优先级" clearable style="width: 120px">
-            <el-option
-              v-for="opt in priorityOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="全部状态" clearable style="width: 120px">
-            <el-option
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索建议标题或描述"
-            style="width: 200px"
-            clearable
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="16" class="mb-6">
-      <el-col :span="24">
-        <div class="category-filter">
-          <span class="filter-label">快速分类筛选：</span>
-          <el-tag
-            v-for="cat in categoryOptions"
-            :key="cat.value"
-            :type="searchForm.category === cat.value ? 'primary' : 'info'"
-            :effect="searchForm.category === cat.value ? 'dark' : 'plain'"
-            class="mr-2 mb-2 cursor-pointer"
-            @click="handleCategoryFilter(cat.value)"
-          >
-            {{ cat.label }}
-          </el-tag>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <Label>类型筛选</Label>
+            <Select v-model="searchForm.type" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>分类筛选</Label>
+            <Select v-model="searchForm.category" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部分类" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in categoryOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>优先级</Label>
+            <Select v-model="searchForm.priority" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部优先级" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in priorityOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>关键字</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="搜索建议标题或描述"
+                class="w-[200px] pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
         </div>
-      </el-col>
-    </el-row>
+      </CardContent>
+    </Card>
 
-    <el-row :gutter="24">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span>智能建议列表</span>
-              <el-tag type="primary" effect="plain">共 {{ total }} 条建议</el-tag>
+    <div class="bg-gray-50 rounded-lg p-4">
+      <span class="font-semibold text-gray-600 mr-3">快速分类筛选：</span>
+      <div class="inline-flex flex-wrap gap-2">
+        <Badge
+          v-for="cat in categoryOptions"
+          :key="cat.value"
+          :variant="searchForm.category === cat.value ? 'default' : 'secondary'"
+          class="cursor-pointer hover:opacity-80 transition-opacity"
+          @click="handleCategoryFilter(cat.value)"
+        >
+          {{ cat.label }}
+        </Badge>
+      </div>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>智能建议列表</CardTitle>
+          <Badge variant="secondary">共 {{ total }} 条建议</Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center items-center py-12">
+          <RefreshCw class="w-6 h-6 animate-spin text-gray-400" />
+        </div>
+        <div v-else-if="recommendations.length === 0" class="text-center py-12 text-gray-500">
+          暂无智能建议
+        </div>
+        <div v-else class="space-y-4">
+          <div
+            v-for="item in recommendations"
+            :key="item.id"
+            class="border border-gray-200 rounded-lg p-5 bg-white hover:shadow-lg hover:border-green-400 transition-all cursor-pointer -translate-y-0.5 hover:-translate-y-1"
+            @click="handleViewDetail(item.id)"
+          >
+            <div class="flex justify-between items-start mb-3">
+              <div class="flex items-center gap-2 flex-1">
+                <Star
+                  v-if="item.priority === 'critical' || item.priority === 'high'"
+                  class="w-5 h-5"
+                  :class="item.priority === 'critical' ? 'text-red-500' : 'text-orange-500'"
+                />
+                <span class="text-base font-bold text-gray-900">{{ item.title }}</span>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <Badge :variant="getPriorityVariant(item.priority)">
+                  {{ priorityOptions.find(p => p.value === item.priority)?.label }}
+                </Badge>
+                <Badge :variant="getStatusVariant(item.status)">
+                  {{ getStatusLabel(item.status) }}
+                </Badge>
+                <Badge variant="outline">
+                  {{ getCategoryLabel(item.category) }}
+                </Badge>
+              </div>
             </div>
-          </template>
 
-          <div v-loading="loading" class="recommendation-list">
-            <div
-              v-for="item in recommendations"
-              :key="item.id"
-              class="recommendation-card"
-              @click="handleViewDetail(item.id)"
+            <p class="text-gray-600 text-sm leading-relaxed mb-4">{{ item.description }}</p>
+
+            <div class="flex gap-6 flex-wrap mb-3 text-gray-500 text-sm">
+              <div class="flex items-center gap-2">
+                <Clock class="w-4 h-4" />
+                <span>创建时间：{{ new Date(item.createdAt).toLocaleDateString() }}</span>
+              </div>
+              <div v-if="item.confidence" class="flex items-center gap-2">
+                <TrendingUp class="w-4 h-4" />
+                <span>置信度：{{ (item.confidence * 100).toFixed(1) }}%</span>
+              </div>
+              <div v-if="item.assignedToName" class="flex items-center gap-2">
+                <User class="w-4 h-4" />
+                <span>负责人：{{ item.assignedToName }}</span>
+              </div>
+            </div>
+
+            <div v-if="item.expectedImpact && item.expectedImpact.length > 0" class="mb-4">
+              <span class="font-semibold text-gray-600 mr-2">预期影响：</span>
+              <Badge
+                v-for="(impact, index) in item.expectedImpact.slice(0, 3)"
+                :key="index"
+                variant="outline"
+                class="mr-2 mb-2"
+              >
+                {{ impact.metric }}: {{ impact.value }}{{ impact.unit }}
+              </Badge>
+            </div>
+
+            <div class="flex gap-2 justify-end border-t pt-3" @click.stop>
+              <Button size="sm" @click="handleViewDetail(item.id)">
+                查看详情
+              </Button>
+              <Button
+                v-if="item.status === 'new' || item.status === 'reviewing'"
+                size="sm"
+                variant="default"
+                class="bg-green-600 hover:bg-green-700"
+                @click="handleApply(item)"
+              >
+                <Check class="w-4 h-4 mr-1" />
+                采纳
+              </Button>
+              <Button
+                v-if="item.status === 'new' || item.status === 'reviewing'"
+                size="sm"
+                variant="destructive"
+                @click="handleReject(item)"
+              >
+                <X class="w-4 h-4 mr-1" />
+                拒绝
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="recommendations.length > 0" class="flex justify-end items-center gap-4 mt-6">
+          <span class="text-sm text-gray-500">共 {{ total }} 条</span>
+          <div class="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="searchForm.page === 1"
+              @click="handlePageChange(searchForm.page - 1)"
             >
-              <div class="rec-header">
-                <div class="rec-title">
-                  <el-icon v-if="item.priority === 'critical' || item.priority === 'high'" class="priority-icon" :class="`priority-${item.priority}`">
-                    <Star />
-                  </el-icon>
-                  <span class="title-text">{{ item.title }}</span>
-                </div>
-                <div class="rec-badges">
-                  <el-tag :type="getPriorityType(item.priority)" size="small" class="mr-2">
-                    {{ priorityOptions.find(p => p.value === item.priority)?.label }}
-                  </el-tag>
-                  <el-tag :type="getStatusType(item.status)" size="small" class="mr-2">
-                    {{ getStatusLabel(item.status) }}
-                  </el-tag>
-                  <el-tag size="small" effect="plain">
-                    {{ getCategoryLabel(item.category) }}
-                  </el-tag>
-                </div>
-              </div>
-
-              <p class="rec-description">{{ item.description }}</p>
-
-              <div class="rec-meta">
-                <div class="rec-info">
-                  <el-icon><Timer /></el-icon>
-                  <span>创建时间：{{ new Date(item.createdAt).toLocaleDateString() }}</span>
-                </div>
-                <div class="rec-info" v-if="item.confidence">
-                  <el-icon><TrendCharts /></el-icon>
-                  <span>置信度：{{ (item.confidence * 100).toFixed(1) }}%</span>
-                </div>
-                <div class="rec-info" v-if="item.assignedToName">
-                  <el-icon><User /></el-icon>
-                  <span>负责人：{{ item.assignedToName }}</span>
-                </div>
-              </div>
-
-              <div class="rec-expected-impact" v-if="item.expectedImpact && item.expectedImpact.length > 0">
-                <span class="impact-label">预期影响：</span>
-                <el-tag
-                  v-for="(impact, index) in item.expectedImpact.slice(0, 3)"
-                  :key="index"
-                  size="small"
-                  type="success"
-                  effect="plain"
-                  class="mr-2 mb-2"
-                >
-                  {{ impact.metric }}: {{ impact.value }}{{ impact.unit }}
-                </el-tag>
-              </div>
-
-              <div class="rec-actions" @click.stop>
-                <el-button type="primary" size="small" @click="handleViewDetail(item.id)">
-                  查看详情
-                </el-button>
-                <el-button
-                  v-if="item.status === 'new' || item.status === 'reviewing'"
-                  type="success"
-                  size="small"
-                  :icon="Check"
-                  @click="handleApply(item)"
-                >
-                  采纳
-                </el-button>
-                <el-button
-                  v-if="item.status === 'new' || item.status === 'reviewing'"
-                  type="danger"
-                  size="small"
-                  :icon="Close"
-                  @click="handleReject(item)"
-                >
-                  拒绝
-                </el-button>
-              </div>
-            </div>
-
-            <el-empty v-if="!loading && recommendations.length === 0" description="暂无智能建议" />
+              上一页
+            </Button>
+            <span class="flex items-center text-sm">
+              {{ searchForm.page }} / {{ totalPages || 1 }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="searchForm.page >= totalPages"
+              @click="handlePageChange(searchForm.page + 1)"
+            >
+              下一页
+            </Button>
           </div>
+        </div>
+      </CardContent>
+    </Card>
 
-          <div v-if="recommendations.length > 0" class="pagination-container">
-            <el-pagination
-              v-model:current-page="searchForm.page"
-              v-model:page-size="searchForm.pageSize"
-              :page-sizes="[10, 20, 50, 100]"
-              :total="total"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="handlePageSizeChange"
-              @current-change="handlePageChange"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <Dialog v-model:open="showConfirmDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>采纳建议</DialogTitle>
+          <DialogDescription>
+            确定要采纳该建议吗？采纳后将状态标记为"已采纳"。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="showConfirmDialog = false">取消</Button>
+          <Button @click="confirmApply">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="showRejectDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>拒绝建议</DialogTitle>
+          <DialogDescription>
+            请输入拒绝原因（可选）
+          </DialogDescription>
+        </DialogHeader>
+        <Input v-model="rejectReason" placeholder="请输入拒绝原因" />
+        <DialogFooter>
+          <Button variant="outline" @click="showRejectDialog = false">取消</Button>
+          <Button variant="destructive" @click="confirmReject">确定拒绝</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.bi-recommendations {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  display: flex;
-  align-items: center;
-  margin: 0;
-}
-
-.mb-6 {
-  margin-bottom: 24px;
-}
-
-.mr-2 {
-  margin-right: 8px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.category-filter {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 12px 16px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.filter-label {
-  font-weight: bold;
-  margin-right: 12px;
-  color: #606266;
-}
-
-.cursor-pointer {
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.cursor-pointer:hover {
-  transform: translateY(-2px);
-}
-
-.recommendation-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.recommendation-card {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 20px;
-  background: white;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.recommendation-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
-  border-color: #4CAF50;
-}
-
-.rec-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-
-.rec-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-}
-
-.priority-icon {
-  font-size: 18px;
-}
-
-.priority-critical {
-  color: #f56c6c;
-}
-
-.priority-high {
-  color: #e6a23c;
-}
-
-.title-text {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.rec-badges {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.rec-description {
-  color: #606266;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-.rec-meta {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  color: #909399;
-  font-size: 13px;
-}
-
-.rec-info {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.rec-expected-impact {
-  margin-bottom: 16px;
-}
-
-.impact-label {
-  font-weight: bold;
-  color: #606266;
-  margin-right: 8px;
-}
-
-.rec-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  border-top: 1px solid #ebeef5;
-  padding-top: 12px;
-}
-
-.pagination-container {
-  margin-top: 24px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 768px) {
-  .rec-header {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .rec-meta {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .rec-actions {
-    justify-content: flex-start;
-  }
-}
-</style>

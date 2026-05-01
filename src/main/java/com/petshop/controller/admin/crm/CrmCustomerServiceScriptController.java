@@ -104,7 +104,7 @@ public class CrmCustomerServiceScriptController {
 
         try {
             CrmCustomerServiceScript createdScript = crmCustomerServiceScriptService.createScript(script);
-            return ApiResponse.success(createdScript, "话术添加成功");
+            return ApiResponse.success("话术添加成功", createdScript);
         } catch (Exception e) {
             return ApiResponse.error(500, "添加话术失败：" + e.getMessage());
         }
@@ -123,7 +123,7 @@ public class CrmCustomerServiceScriptController {
         script.setId(scriptId);
         try {
             CrmCustomerServiceScript updatedScript = crmCustomerServiceScriptService.updateScript(script);
-            return ApiResponse.success(updatedScript, "话术更新成功");
+            return ApiResponse.success("话术更新成功", updatedScript);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新话术失败：" + e.getMessage());
         }
@@ -140,7 +140,7 @@ public class CrmCustomerServiceScriptController {
 
         try {
             crmCustomerServiceScriptService.deleteScript(scriptId);
-            return ApiResponse.success(true, "话术删除成功");
+            return ApiResponse.success("话术删除成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "删除话术失败：" + e.getMessage());
         }
@@ -157,7 +157,7 @@ public class CrmCustomerServiceScriptController {
 
         try {
             crmCustomerServiceScriptService.batchDeleteScripts(ids);
-            return ApiResponse.success(true, "批量删除话术成功");
+            return ApiResponse.success("批量删除话术成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "批量删除话术失败：" + e.getMessage());
         }
@@ -175,7 +175,7 @@ public class CrmCustomerServiceScriptController {
 
         try {
             CrmCustomerServiceScript script = crmCustomerServiceScriptService.updateScriptStatus(scriptId, isActive);
-            return ApiResponse.success(script, "话术状态更新成功");
+            return ApiResponse.success("话术状态更新成功", script);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新话术状态失败：" + e.getMessage());
         }
@@ -216,7 +216,7 @@ public class CrmCustomerServiceScriptController {
 
         try {
             crmCustomerServiceScriptService.incrementUsageCount(scriptId);
-            return ApiResponse.success(true, "使用次数增加成功");
+            return ApiResponse.success("使用次数增加成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "增加使用次数失败：" + e.getMessage());
         }

@@ -1,98 +1,24 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { ElTableV2, ElAutoResizer } from 'element-plus'
-import type { Column } from 'element-plus'
-import { TrendingUp, BarChart3, AlertTriangle } from 'lucide-vue-next'
+import { ref, onMounted } from 'vue'
+import { TrendingUp, TrendingDown, BarChart3, RefreshCw, Eye, Trash2, Loader2 } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 
-// 加载状态
 const loading = ref(false)
-
-// 表格数据
 const tableData = ref<any[]>([])
 
-// 表格列配置
-const columns: Column[] = [
-  {
-    key: 'rank',
-    title: '排名',
-    width: 80,
-    fixed: 'left',
-    cellRenderer: ({ rowData }: any) => {
-      const rank = rowData.rank
-      const type = rank === 1 ? 'warning' : rank === 2 ? 'primary' : rank === 3 ? 'success' : ''
-      return h('el-tag', { type, size: 'small', effect: 'dark' }, () => rank)
-    }
-  },
-  {
-    key: 'name',
-    title: '名称',
-    width: 200,
-    flexGrow: 1
-  },
-  {
-    key: 'value',
-    title: '数值',
-    width: 150,
-    align: 'right',
-    cellRenderer: ({ rowData }: any) => `${rowData.value.toLocaleString()} ${rowData.unit || ''}`
-  },
-  {
-    key: 'revenue',
-    title: '营收',
-    width: 150,
-    align: 'right',
-    cellRenderer: ({ rowData }: any) => `¥${rowData.revenue?.toLocaleString() || '-'}`
-  },
-  {
-    key: 'trend',
-    title: '趋势',
-    width: 100,
-    align: 'center',
-    cellRenderer: ({ rowData }: any) => {
-      const trend = rowData.trend
-      const color = trend === 'up' ? '#67C23A' : trend === 'down' ? '#F56C6C' : '#909399'
-      return h('el-icon', { color }, () => h(TrendCharts))
-    }
-  },
-  {
-    key: 'actions',
-    title: '操作',
-    width: 120,
-    align: 'center',
-    cellRenderer: ({ rowData }: any) => {
-      return h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center' } }, [
-        h('el-button', { 
-          type: 'primary', 
-          size: 'small', 
-          link: true,
-          onClick: () => handleView(rowData)
-        }, '查看'),
-        h('el-button', { 
-          type: 'danger', 
-          size: 'small', 
-          link: true,
-          onClick: () => handleDelete(rowData)
-        }, '删除')
-      ])
-    }
-  }
-]
-
-// 表格高度
 const tableHeight = ref(500)
 
-// 分页配置
 const pagination = ref({
   currentPage: 1,
   pageSize: 50,
   total: 0
 })
 
-// 加载数据
 const loadData = async () => {
   loading.value = true
   try {
-    // 模拟加载大数据
     await new Promise(resolve => setTimeout(resolve, 500))
     
     const mockData = Array.from({ length: 1000 }, (_, index) => ({
@@ -114,21 +40,38 @@ const loadData = async () => {
   }
 }
 
-// 处理查看
 const handleView = (row: any) => {
   console.log('查看:', row)
 }
 
-// 处理删除
 const handleDelete = (row: any) => {
   console.log('删除:', row)
 }
 
-// 处理分页变化
 const handlePageChange = (page: number) => {
   pagination.value.currentPage = page
-  // 虚拟滚动会自动处理数据切片
 }
+
+const getTrendIcon = (trend: string) => {
+  if (trend === 'up') return TrendingUp
+  if (trend === 'down') return TrendingDown
+  return TrendingUp
+}
+
+const getTrendColor = (trend: string) => {
+  if (trend === 'up') return 'text-green-600'
+  if (trend === 'down') return 'text-red-600'
+  return 'text-gray-400'
+}
+
+const getRankBadgeVariant = (rank: number) => {
+  if (rank === 1) return 'default'
+  if (rank === 2) return 'secondary'
+  if (rank === 3) return 'outline'
+  return 'secondary'
+}
+
+const totalPages = Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
   loadData()
@@ -136,66 +79,97 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="virtual-scroll-demo">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span><el-icon><DataAnalysis /></el-icon> 虚拟滚动演示 ({{ tableData.length }}条数据)</span>
-          <el-button type="primary" size="small" @click="loadData" :loading="loading">
+  <div class="virtual-scroll-demo p-6">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="flex items-center gap-2">
+            <BarChart3 class="w-5 h-5" />
+            虚拟滚动演示 ({{ tableData.length }}条数据)
+          </CardTitle>
+          <Button size="sm" @click="loadData" :disabled="loading">
+            <RefreshCw class="w-4 h-4 mr-2" :class="{ 'animate-spin': loading }" />
             刷新数据
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
       
-      <div class="table-container">
-        <el-auto-resizer>
-          <el-table-v2
-            :columns="columns"
-            :data="tableData"
-            :width="1000"
-            :height="tableHeight"
-            :row-height="50"
-            :loading="loading"
-            @scroll="onScroll"
-          />
-        </el-auto-resizer>
-      </div>
-      
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[20, 50, 100, 200]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="loadData"
-        />
-      </div>
-    </el-card>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center items-center py-12">
+          <Loader2 class="w-6 h-6 animate-spin text-gray-400" />
+        </div>
+        
+        <div v-else class="border rounded-lg overflow-hidden">
+          <div class="max-h-[500px] overflow-y-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50 sticky top-0">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-20">排名</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">名称</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 w-32">数值</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 w-32">营收</th>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-gray-500 w-24">趋势</th>
+                  <th class="px-4 py-3 text-center text-sm font-medium text-gray-500 w-28">操作</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <tr v-for="row in tableData" :key="row.id" class="hover:bg-gray-50">
+                  <td class="px-4 py-3">
+                    <Badge :variant="getRankBadgeVariant(row.rank)" size="sm">
+                      {{ row.rank }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ row.name }}</td>
+                  <td class="px-4 py-3 text-sm text-right">{{ row.value.toLocaleString() }} {{ row.unit }}</td>
+                  <td class="px-4 py-3 text-sm text-right">¥{{ row.revenue?.toLocaleString() || '-' }}</td>
+                  <td class="px-4 py-3 text-center">
+                    <component
+                      :is="getTrendIcon(row.trend)"
+                      class="w-4 h-4 mx-auto"
+                      :class="getTrendColor(row.trend)"
+                    />
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex justify-center gap-2">
+                      <Button size="sm" variant="ghost" @click="handleView(row)">
+                        <Eye class="w-4 h-4" />
+                      </Button>
+                      <Button size="sm" variant="ghost" @click="handleDelete(row)">
+                        <Trash2 class="w-4 h-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div v-if="!loading && tableData.length > 0" class="flex justify-end items-center gap-4 mt-4">
+          <span class="text-sm text-gray-500">共 {{ pagination.total }} 条</span>
+          <div class="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.currentPage === 1"
+              @click="handlePageChange(pagination.currentPage - 1)"
+            >
+              上一页
+            </Button>
+            <span class="flex items-center text-sm">
+              {{ pagination.currentPage }} / {{ totalPages || 1 }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.currentPage >= totalPages"
+              @click="handlePageChange(pagination.currentPage + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.virtual-scroll-demo {
-  padding: 24px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.table-container {
-  margin-top: 16px;
-  border: 1px solid #e4e7ed;
-  border-radius: 4px;
-}
-
-.pagination-container {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

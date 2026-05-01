@@ -1,28 +1,48 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Eye, Bell, MessageSquare, Percent } from 'lucide-vue-next'
+import { Search, Refresh, Eye, AlertTriangle, Mail, Gift, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import {
-  getChurnWarnings,
+  getChurnUsers,
   getChurnStats,
-  sendRecall,
-  getRecallRecords,
-  getUserRecalls,
-  updateWarningStatus
+  sendRetentionMessage,
+  createRetentionCoupon
 } from '@/api/admin/crm'
-import type { ChurnWarning, ChurnStats, RecallRecord, ChurnWarningListParams } from '@/api/admin/crm'
+import type { CRMUser, ChurnStats, UserListParams } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const loading = ref(false)
-const churnWarnings = ref<ChurnWarning[]>([])
+const churnUsers = ref<CRMUser[]>([])
 const churnStats = ref<ChurnStats | null>(null)
-const selectedWarnings = ref<ChurnWarning[]>([])
+const selectedUsers = ref<CRMUser[]>([])
+const selectedIds = ref<number[]>([])
 
 const searchForm = reactive({
   keyword: '',
-  level: '',
-  status: ''
+  churnRisk: '',
+  lastActiveDays: ''
 })
 
 const pagination = ref({
@@ -31,84 +51,97 @@ const pagination = ref({
   total: 0
 })
 
-const recallDialogVisible = ref(false)
-const currentWarningId = ref<number | null>(null)
-const currentUsername = ref('')
-const userRecalls = ref<RecallRecord[]>([])
-const recallForm = reactive({
-  warningId: 0,
-  channel: 'sms' as 'sms' | 'email' | 'wechat' | 'phone',
-  content: '',
-  couponId: undefined as number | undefined
+const messageDialogVisible = ref(false)
+const couponDialogVisible = ref(false)
+const messageForm = reactive({
+  title: '',
+  content: ''
+})
+const couponForm = reactive({
+  name: '',
+  discountType: 'fixed' as 'fixed' | 'percent',
+  discountValue: 0,
+  minAmount: 0,
+  validDays: 30
 })
 
-const recallChartRef = ref<HTMLElement | null>(null)
-let recallChart: echarts.ECharts | null = null
+const churnChartRef = ref<HTMLElement | null>(null)
+let churnChart: echarts.ECharts | null = null
 
-const levelOptions = [
+const churnRiskOptions = [
   { label: '高风险', value: 'high' },
   { label: '中风险', value: 'medium' },
   { label: '低风险', value: 'low' }
 ]
 
-const statusOptions = [
-  { label: '待处理', value: 'pending' },
-  { label: '已联系', value: 'contacted' },
-  { label: '已召回', value: 'recalled' },
-  { label: '已忽略', value: 'ignored' }
-]
-
-const channelOptions = [
-  { label: '短信', value: 'sms' },
-  { label: '邮件', value: 'email' },
-  { label: '微信', value: 'wechat' },
-  { label: '电话', value: 'phone' }
+const lastActiveOptions = [
+  { label: '7天未活跃', value: '7' },
+  { label: '14天未活跃', value: '14' },
+  { label: '30天未活跃', value: '30' },
+  { label: '60天未活跃', value: '60' },
+  { label: '90天未活跃', value: '90' }
 ]
 
 const handleSearch = async () => {
   pagination.value.current = 1
-  await loadChurnWarnings()
+  await loadChurnUsers()
 }
 
 const handleReset = () => {
   searchForm.keyword = ''
-  searchForm.level = ''
-  searchForm.status = ''
+  searchForm.churnRisk = ''
+  searchForm.lastActiveDays = ''
   handleSearch()
 }
 
 const handlePageChange = (page: number) => {
   pagination.value.current = page
-  loadChurnWarnings()
+  loadChurnUsers()
 }
 
 const handlePageSizeChange = (size: number) => {
   pagination.value.pageSize = size
   pagination.value.current = 1
-  loadChurnWarnings()
+  loadChurnUsers()
 }
 
-const handleSelectionChange = (selection: ChurnWarning[]) => {
-  selectedWarnings.value = selection
+const toggleSelectAll = () => {
+  if (selectedIds.value.length === churnUsers.value.length) {
+    selectedIds.value = []
+    selectedUsers.value = []
+  } else {
+    selectedIds.value = churnUsers.value.map(u => u.id)
+    selectedUsers.value = [...churnUsers.value]
+  }
 }
 
-const loadChurnWarnings = async () => {
+const toggleSelect = (user: CRMUser) => {
+  const index = selectedIds.value.indexOf(user.id)
+  if (index > -1) {
+    selectedIds.value.splice(index, 1)
+    selectedUsers.value = selectedUsers.value.filter(u => u.id !== user.id)
+  } else {
+    selectedIds.value.push(user.id)
+    selectedUsers.value.push(user)
+  }
+}
+
+const loadChurnUsers = async () => {
   loading.value = true
   try {
-    const params: ChurnWarningListParams = {
+    const params: UserListParams = {
       page: pagination.value.current,
       pageSize: pagination.value.pageSize,
       keyword: searchForm.keyword || undefined,
-      level: searchForm.level || undefined,
-      status: searchForm.status || undefined
+      churnRisk: searchForm.churnRisk || undefined
     }
     
-    const response = await getChurnWarnings(params)
-    churnWarnings.value = response.data
+    const response = await getChurnUsers(params)
+    churnUsers.value = response.data
     pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载流失预警列表失败')
-    console.error('Error loading churn warnings:', error)
+    toast.error('加载流失用户列表失败')
+    console.error('Error loading churn users:', error)
   } finally {
     loading.value = false
   }
@@ -118,30 +151,30 @@ const loadChurnStats = async () => {
   try {
     churnStats.value = await getChurnStats()
     await nextTick()
-    initRecallChart()
+    initChurnChart()
   } catch (error) {
     console.error('Error loading churn stats:', error)
   }
 }
 
-const initRecallChart = () => {
-  if (!recallChartRef.value || !churnStats.value) return
+const initChurnChart = () => {
+  if (!churnChartRef.value || !churnStats.value) return
   
-  if (recallChart) {
-    recallChart.dispose()
+  if (churnChart) {
+    churnChart.dispose()
   }
-  recallChart = echarts.init(recallChartRef.value)
+  churnChart = echarts.init(churnChartRef.value)
   
   const option: EChartsOption = {
     title: {
-      text: '流失率趋势',
+      text: '流失用户趋势',
       left: 'center'
     },
     tooltip: {
       trigger: 'axis'
     },
     legend: {
-      data: ['流失用户数', '流失率 (%)'],
+      data: ['新增流失', '挽回用户', '累计流失'],
       bottom: 10
     },
     grid: {
@@ -154,35 +187,31 @@ const initRecallChart = () => {
       type: 'category',
       data: churnStats.value.churnTrend.map(item => item.date)
     },
-    yAxis: [
-      {
-        type: 'value',
-        name: '用户数',
-        position: 'left'
-      },
-      {
-        type: 'value',
-        name: '流失率 (%)',
-        position: 'right',
-        axisLabel: {
-          formatter: '{value}%'
-        }
-      }
-    ],
+    yAxis: {
+      type: 'value',
+      name: '用户数'
+    },
     series: [
       {
-        name: '流失用户数',
+        name: '新增流失',
         type: 'bar',
-        data: churnStats.value.churnTrend.map(item => item.churnCount),
+        data: churnStats.value.churnTrend.map(item => item.newChurn),
         itemStyle: {
           color: '#F56C6C'
         }
       },
       {
-        name: '流失率 (%)',
+        name: '挽回用户',
+        type: 'bar',
+        data: churnStats.value.churnTrend.map(item => item.retained),
+        itemStyle: {
+          color: '#67C23A'
+        }
+      },
+      {
+        name: '累计流失',
         type: 'line',
-        yAxisIndex: 1,
-        data: churnStats.value.churnTrend.map(item => item.churnRate),
+        data: churnStats.value.churnTrend.map(item => item.totalChurn),
         itemStyle: {
           color: '#E6A23C'
         }
@@ -190,512 +219,460 @@ const initRecallChart = () => {
     ]
   }
   
-  recallChart.setOption(option)
+  churnChart.setOption(option)
   
   window.addEventListener('resize', () => {
-    recallChart?.resize()
+    churnChart?.resize()
   })
 }
 
-const handleSendRecall = (warning: ChurnWarning) => {
-  currentWarningId.value = warning.id
-  currentUsername.value = warning.username
-  recallForm.warningId = warning.id
-  recallForm.channel = 'sms'
-  recallForm.content = ''
-  recallForm.couponId = undefined
-  recallDialogVisible.value = true
-  
-  // 加载用户的召回记录
-  loadUserRecalls(warning.userId)
-}
-
-const loadUserRecalls = async (userId: number) => {
-  try {
-    userRecalls.value = await getUserRecalls(userId)
-  } catch (error) {
-    console.error('Error loading user recalls:', error)
+const handleOpenMessageDialog = () => {
+  if (selectedUsers.value.length === 0) {
+    toast.warning('请先选择要发送消息的用户')
+    return
   }
+  messageForm.title = ''
+  messageForm.content = ''
+  messageDialogVisible.value = true
 }
 
-const handleSubmitRecall = async () => {
-  if (!currentWarningId.value) return
+const handleSendMessage = async () => {
+  if (!messageForm.title.trim() || !messageForm.content.trim()) {
+    toast.warning('请填写消息标题和内容')
+    return
+  }
   
   try {
-    await sendRecall({
-      warningId: recallForm.warningId,
-      channel: recallForm.channel,
-      content: recallForm.content || undefined,
-      couponId: recallForm.couponId
+    await sendRetentionMessage({
+      userIds: selectedIds.value,
+      title: messageForm.title,
+      content: messageForm.content
     })
-    
-    ElMessage.success('召回消息发送成功')
-    recallDialogVisible.value = false
-    await loadChurnWarnings()
-    await loadChurnStats()
+    toast.success('消息发送成功')
+    messageDialogVisible.value = false
+    selectedIds.value = []
+    selectedUsers.value = []
   } catch (error) {
-    ElMessage.error('发送召回消息失败')
-    console.error('Error sending recall:', error)
+    toast.error('消息发送失败')
+    console.error('Error sending message:', error)
   }
 }
 
-const handleUpdateStatus = async (warning: ChurnWarning, status: 'contacted' | 'recalled' | 'ignored') => {
-  const statusMap: Record<string, string> = {
-    contacted: '已联系',
-    recalled: '已召回',
-    ignored: '已忽略'
+const handleOpenCouponDialog = () => {
+  if (selectedUsers.value.length === 0) {
+    toast.warning('请先选择要发放优惠券的用户')
+    return
+  }
+  couponForm.name = ''
+  couponForm.discountType = 'fixed'
+  couponForm.discountValue = 0
+  couponForm.minAmount = 0
+  couponForm.validDays = 30
+  couponDialogVisible.value = true
+}
+
+const handleSendCoupon = async () => {
+  if (!couponForm.name.trim()) {
+    toast.warning('请输入优惠券名称')
+    return
+  }
+  if (couponForm.discountValue <= 0) {
+    toast.warning('请输入有效的优惠金额/折扣')
+    return
   }
   
   try {
-    await ElMessageBox.confirm(
-      `确定要将 "${warning.username}" 的状态标记为${statusMap[status]}吗？`,
-      '更新状态',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await updateWarningStatus(warning.id, status)
-    ElMessage.success('状态更新成功')
-    await loadChurnWarnings()
-    await loadChurnStats()
+    await createRetentionCoupon({
+      userIds: selectedIds.value,
+      name: couponForm.name,
+      discountType: couponForm.discountType,
+      discountValue: couponForm.discountValue,
+      minAmount: couponForm.minAmount,
+      validDays: couponForm.validDays
+    })
+    toast.success('优惠券发放成功')
+    couponDialogVisible.value = false
+    selectedIds.value = []
+    selectedUsers.value = []
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('状态更新失败')
-      console.error('Error updating status:', error)
-    }
+    toast.error('优惠券发放失败')
+    console.error('Error sending coupon:', error)
   }
 }
 
-const handleViewRecallRecords = (warning: ChurnWarning) => {
-  currentWarningId.value = warning.id
-  currentUsername.value = warning.username
-  loadUserRecalls(warning.userId)
-  recallDialogVisible.value = true
+const getChurnRiskBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    high: { variant: 'destructive', label: '高' },
+    medium: { variant: 'secondary', label: '中' },
+    low: { variant: 'default', label: '低' }
+  }
+  return map[level] || { variant: 'outline', label: level }
 }
 
-const getLevelType = (level: string) => {
-  const typeMap: Record<string, string> = {
-    high: 'danger',
-    medium: 'warning',
-    low: 'info'
-  }
-  return typeMap[level] || 'info'
-}
-
-const getLevelLabel = (level: string) => {
-  const levelMap: Record<string, string> = {
-    high: '高',
-    medium: '中',
-    low: '低'
-  }
-  return levelMap[level] || level
-}
-
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    pending: 'warning',
-    contacted: 'primary',
-    recalled: 'success',
-    ignored: 'info'
-  }
-  return typeMap[status] || 'info'
-}
-
-const getStatusLabel = (status: string) => {
-  const statusMap: Record<string, string> = {
-    pending: '待处理',
-    contacted: '已联系',
-    recalled: '已召回',
-    ignored: '已忽略'
-  }
-  return statusMap[status] || status
-}
-
-const getChannelLabel = (channel: string) => {
-  const channelMap: Record<string, string> = {
-    sms: '短信',
-    email: '邮件',
-    wechat: '微信',
-    phone: '电话'
-  }
-  return channelMap[channel] || channel
-}
-
-const getRecallStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    sent: 'info',
-    delivered: 'primary',
-    opened: 'success',
-    clicked: 'success',
-    converted: 'success',
-    failed: 'danger'
-  }
-  return typeMap[status] || 'info'
-}
-
-const getRecallStatusLabel = (status: string) => {
-  const statusMap: Record<string, string> = {
-    sent: '已发送',
-    delivered: '已送达',
-    opened: '已打开',
-    clicked: '已点击',
-    converted: '已转化',
-    failed: '失败'
-  }
-  return statusMap[status] || status
-}
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
-  loadChurnWarnings()
+  loadChurnUsers()
   loadChurnStats()
 })
 
 onBeforeUnmount(() => {
-  recallChart?.dispose()
+  churnChart?.dispose()
 })
 </script>
 
 <template>
-  <div class="churn-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>CRM 管理</el-breadcrumb-item>
-      <el-breadcrumb-item>流失预警</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="churn-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">流失管理</span>
+    </nav>
 
-    <!-- 流失统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="流失用户总数" :value="churnStats?.totalChurnUsers || 0">
-            <template #suffix>人</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="当前流失率" :value="churnStats?.churnRate || 0" precision="2">
-            <template #suffix>%</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="本月流失率" :value="churnStats?.monthChurnRate || 0" precision="2">
-            <template #suffix>%</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="召回成功率" :value="churnStats?.recallStats?.recallRate || 0" precision="2">
-            <template #suffix>%</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-red-100">
+              <AlertTriangle class="h-6 w-6 text-red-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ churnStats?.totalChurnUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">流失用户总数</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-orange-100">
+              <AlertTriangle class="h-6 w-6 text-orange-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ churnStats?.highRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">高风险流失</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-yellow-100">
+              <AlertTriangle class="h-6 w-6 text-yellow-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ churnStats?.mediumRiskUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">中风险流失</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-full bg-green-100">
+              <Eye class="h-6 w-6 text-green-600" />
+            </div>
+            <div>
+              <p class="text-2xl font-bold">{{ churnStats?.retainedUsers || 0 }}</p>
+              <p class="text-sm text-muted-foreground">已挽回用户</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 流失趋势图 -->
-    <el-card shadow="hover" class="chart-card">
-      <div ref="recallChartRef" style="height: 300px;"></div>
-    </el-card>
+    <Card>
+      <CardContent class="pt-6">
+        <div ref="churnChartRef" class="h-[300px]"></div>
+      </CardContent>
+    </Card>
 
-    <!-- 搜索区域 -->
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="用户名/手机号/邮箱"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        
-        <el-form-item label="预警等级">
-          <el-select
-            v-model="searchForm.level"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="opt in levelOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <!-- 流失预警列表 -->
-    <el-card shadow="hover" class="table-card">
-      <div class="selected-info">已选择 {{ selectedWarnings.length }} 项</div>
-
-      <el-table
-        :data="churnWarnings"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="预警 ID" width="80" />
-        <el-table-column prop="username" label="用户名" min-width="120" />
-        <el-table-column prop="phone" label="手机号" width="130">
-          <template #default="{ row }">
-            {{ row.phone || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="email" label="邮箱" min-width="180">
-          <template #default="{ row }">
-            {{ row.email || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="预警等级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getLevelType(row.level)" size="small">
-              {{ getLevelLabel(row.level) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="流失指标" width="180">
-          <template #default="{ row }">
-            <div>未登录：{{ row.lastLoginDays }}天</div>
-            <div>未下单：{{ row.lastOrderDays }}天</div>
-            <div>消费下降：{{ row.consumptionDecline }}%</div>
-          </template>
-        </el-table-column>
-        <el-table-column label="召回情况" width="120">
-          <template #default="{ row }">
-            <div>召回次数：{{ row.recallCount }}</div>
-            <div v-if="row.lastRecallTime">最近：{{ row.lastRecallTime }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="预警时间" width="180" />
-        
-        <el-table-column label="操作" width="300" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Bell"
-              @click="handleSendRecall(row)"
-            >
-              召回
-            </el-button>
-            
-            <el-dropdown trigger="click">
-              <el-button size="small" type="success">
-                标记状态
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item @click="handleUpdateStatus(row, 'contacted')">
-                    已联系
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleUpdateStatus(row, 'recalled')">
-                    已召回
-                  </el-dropdown-item>
-                  <el-dropdown-item @click="handleUpdateStatus(row, 'ignored')">
-                    已忽略
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-            
-            <el-button
-              size="small"
-              :icon="View"
-              @click="handleViewRecallRecords(row)"
-            >
-              记录
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <!-- 召回管理弹窗 -->
-    <el-dialog
-      v-model="recallDialogVisible"
-      :title="`${currentUsername} - 召回管理`"
-      width="900px"
-    >
-      <el-tabs>
-        <el-tab-pane label="发送召回">
-          <el-form :model="recallForm" label-width="100px">
-            <el-form-item label="召回渠道">
-              <el-radio-group v-model="recallForm.channel">
-                <el-radio
-                  v-for="channel in channelOptions"
-                  :key="channel.value"
-                  :label="channel.value"
-                >
-                  {{ channel.label }}
-                </el-radio>
-              </el-radio-group>
-            </el-form-item>
-            
-            <el-form-item label="召回内容">
-              <el-input
-                v-model="recallForm.content"
-                type="textarea"
-                :rows="4"
-                placeholder="请输入召回消息内容，留空则使用默认模板"
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="用户名/手机号"
+                class="pl-9"
+                @keyup.enter="handleSearch"
               />
-            </el-form-item>
-            
-            <el-form-item label="优惠券">
-              <el-select
-                v-model="recallForm.couponId"
-                placeholder="选择优惠券（可选）"
-                clearable
-                style="width: 300px"
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>流失风险</Label>
+            <Select v-model="searchForm.churnRisk">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in churnRiskOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>未活跃时间</Label>
+            <Select v-model="searchForm.lastActiveDays">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in lastActiveOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex items-end gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" /> 重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-4">
+            <span class="text-sm text-muted-foreground">已选择 {{ selectedUsers.length }} 项</span>
+            <Button variant="outline" size="sm" @click="handleOpenMessageDialog">
+              <Mail class="h-4 w-4 mr-2" /> 发送关怀消息
+            </Button>
+            <Button variant="outline" size="sm" @click="handleOpenCouponDialog">
+              <Gift class="h-4 w-4 mr-2" /> 发放优惠券
+            </Button>
+          </div>
+        </div>
+
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="w-12 px-4 py-3 text-left">
+                  <Checkbox
+                    :checked="selectedIds.length === churnUsers.length && churnUsers.length > 0"
+                    @update:checked="toggleSelectAll"
+                  />
+                </th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">手机号</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">邮箱</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">流失风险</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">最后活跃</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">消费统计</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">注册时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="churnUsers.length === 0">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="user in churnUsers" :key="user.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3">
+                  <Checkbox
+                    :checked="selectedIds.includes(user.id)"
+                    @update:checked="toggleSelect(user)"
+                  />
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.username }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.phone || '-' }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.email || '-' }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getChurnRiskBadge(user.churnRisk || 'low').variant">
+                    {{ getChurnRiskBadge(user.churnRisk || 'low').label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.lastActiveTime || '-' }}</td>
+                <td class="px-4 py-3 text-sm">
+                  <div>订单：{{ user.orderCount || 0 }}</div>
+                  <div>金额：¥{{ (user.totalConsumption || 0).toFixed(2) }}</div>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.createTime }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline">
+                      <Eye class="h-4 w-4 mr-1" /> 详情
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
               >
-                <el-option label="无优惠券" :value="undefined" />
-                <el-option label="满 100 减 20" :value="1" />
-                <el-option label="满 200 减 50" :value="2" />
-                <el-option label="8 折优惠券" :value="3" />
-              </el-select>
-            </el-form-item>
-            
-            <el-form-item>
-              <el-button type="primary" @click="handleSubmitRecall">
-                <el-icon><Message /></el-icon> 发送召回消息
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-tab-pane>
-        
-        <el-tab-pane label="召回记录">
-          <el-table :data="userRecalls" stripe>
-            <el-table-column prop="channel" label="渠道" width="80">
-              <template #default="{ row }">
-                {{ getChannelLabel(row.channel) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="couponName" label="优惠券" width="120">
-              <template #default="{ row }">
-                <el-tag v-if="row.couponName" size="small" type="success">
-                  <el-icon><Discount /></el-icon> {{ row.couponName }}
-                </el-tag>
-                <span v-else>-</span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getRecallStatusType(row.status)" size="small">
-                  {{ getRecallStatusLabel(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="sendTime" label="发送时间" width="180" />
-            <el-table-column prop="convertTime" label="转化时间" width="180">
-              <template #default="{ row }">
-                {{ row.convertTime || '-' }}
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-dialog>
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="messageDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>发送关怀消息</DialogTitle>
+          <DialogDescription>
+            将向 {{ selectedUsers.length }} 位用户发送消息
+          </DialogDescription>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>消息标题</Label>
+            <Input v-model="messageForm.title" placeholder="请输入消息标题" />
+          </div>
+          <div class="space-y-2">
+            <Label>消息内容</Label>
+            <textarea
+              v-model="messageForm.content"
+              class="w-full min-h-[100px] p-2 border rounded-md"
+              placeholder="请输入消息内容"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="messageDialogVisible = false">取消</Button>
+          <Button @click="handleSendMessage">发送</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="couponDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>发放优惠券</DialogTitle>
+          <DialogDescription>
+            将向 {{ selectedUsers.length }} 位用户发放优惠券
+          </DialogDescription>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>优惠券名称</Label>
+            <Input v-model="couponForm.name" placeholder="请输入优惠券名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>优惠类型</Label>
+            <Select v-model="couponForm.discountType">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="fixed">固定金额</SelectItem>
+                <SelectItem value="percent">百分比折扣</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>{{ couponForm.discountType === 'fixed' ? '优惠金额 (元)' : '折扣比例 (%)' }}</Label>
+            <Input
+              v-model.number="couponForm.discountValue"
+              type="number"
+              :placeholder="couponForm.discountType === 'fixed' ? '请输入优惠金额' : '请输入折扣比例'"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>最低消费金额 (元)</Label>
+            <Input
+              v-model.number="couponForm.minAmount"
+              type="number"
+              placeholder="请输入最低消费金额"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>有效天数</Label>
+            <Input
+              v-model.number="couponForm.validDays"
+              type="number"
+              placeholder="请输入有效天数"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="couponDialogVisible = false">取消</Button>
+          <Button @click="handleSendCoupon">发放</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.churn-management {
-  padding: 0;
-}
-
-.stats-row {
-  margin-top: 20px;
-}
-
-.stat-card {
-  text-align: center;
-}
-
-.chart-card {
-  margin-top: 20px;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.selected-info {
-  margin-bottom: 16px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

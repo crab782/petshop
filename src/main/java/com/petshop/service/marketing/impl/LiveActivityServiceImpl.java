@@ -26,8 +26,8 @@ public class LiveActivityServiceImpl extends ServiceImpl<LiveActivityMapper, Liv
     public List<LiveActivity> findOngoingLives(LocalDateTime now) {
         return lambdaQuery()
                 .eq(LiveActivity::getStatus, "ongoing")
-                .le(LiveActivity::getStartTime, now)
-                .ge(LiveActivity::getEndTime, now)
+                .le(LiveActivity::getScheduledStartTime, now)
+                .ge(LiveActivity::getScheduledEndTime, now)
                 .orderByDesc(LiveActivity::getViewerCount)
                 .list();
     }
@@ -36,8 +36,8 @@ public class LiveActivityServiceImpl extends ServiceImpl<LiveActivityMapper, Liv
     public List<LiveActivity> findUpcomingLives(LocalDateTime now) {
         return lambdaQuery()
                 .eq(LiveActivity::getStatus, "pending")
-                .gt(LiveActivity::getStartTime, now)
-                .orderByAsc(LiveActivity::getStartTime)
+                .gt(LiveActivity::getScheduledStartTime, now)
+                .orderByAsc(LiveActivity::getScheduledStartTime)
                 .list();
     }
     

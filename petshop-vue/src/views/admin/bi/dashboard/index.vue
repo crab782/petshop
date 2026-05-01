@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
-  User,
-  Money,
+  Users,
+  DollarSign,
   ShoppingCart,
-  Shop,
-  TrendCharts,
-  DataAnalysis,
-  Warning,
-  Clock
-} from '@element-plus/icons-vue'
+  Store,
+  TrendingUp,
+  BarChart3,
+  AlertTriangle,
+  Clock,
+  ArrowUpRight,
+  ArrowDownRight
+} from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
   getKeyMetrics,
   getRevenueTrend,
@@ -30,32 +36,25 @@ import type {
   AlertInfo
 } from '@/api/bi/dashboard'
 
-// 加载状态
 const loading = ref(false)
 const metricsLoading = ref(false)
 const chartLoading = ref(false)
 
-// 关键指标数据
 const keyMetrics = ref<KeyMetrics | null>(null)
 
-// 图表实例
 let revenueChartInstance: echarts.ECharts | null = null
 let orderChartInstance: echarts.ECharts | null = null
 let userChartInstance: echarts.ECharts | null = null
 
-// 图表数据
 const revenueTrendData = ref<TrendAnalysis | null>(null)
 const orderTrendData = ref<TrendAnalysis | null>(null)
 const userTrendData = ref<TrendAnalysis | null>(null)
 
-// 排行榜数据
 const serviceRanking = ref<RankingItem[]>([])
 const productRanking = ref<RankingItem[]>([])
 
-// 预警信息
 const alerts = ref<AlertInfo[]>([])
 
-// 实时数据
 const realtimeData = ref<{
   currentOnlineUsers: number
   currentOrders: number
@@ -64,62 +63,58 @@ const realtimeData = ref<{
   lastUpdated: string
 } | null>(null)
 
-// 时间范围选择
 const dateRange = ref<[string, string]>([
   new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
   new Date().toISOString().split('T')[0]
 ])
 
-// 自动刷新定时器
 let refreshTimer: number | null = null
 
-// 指标卡片配置
 const metricCards = computed(() => [
   {
     title: '总用户数',
     value: keyMetrics.value?.totalUsers.toLocaleString() || '-',
     growth: keyMetrics.value?.userGrowthRate || 0,
-    icon: User,
-    color: '#409EFF'
+    icon: Users,
+    color: '#3b82f6'
   },
   {
     title: '总营收',
     value: keyMetrics.value?.totalRevenue.toLocaleString() || '-',
     growth: keyMetrics.value?.revenueGrowthRate || 0,
-    icon: Money,
-    color: '#67C23A'
+    icon: DollarSign,
+    color: '#22c55e'
   },
   {
     title: '总订单数',
     value: keyMetrics.value?.totalOrders.toLocaleString() || '-',
     growth: keyMetrics.value?.orderGrowthRate || 0,
     icon: ShoppingCart,
-    color: '#E6A23C'
+    color: '#f59e0b'
   },
   {
     title: '商家总数',
     value: keyMetrics.value?.totalMerchants.toLocaleString() || '-',
     growth: keyMetrics.value?.merchantGrowthRate || 0,
-    icon: Shop,
-    color: '#F56C6C'
+    icon: Store,
+    color: '#ef4444'
   },
   {
     title: '平均订单价值',
     value: `¥${keyMetrics.value?.avgOrderValue.toFixed(2)}` || '-',
     growth: 0,
-    icon: DataAnalysis,
-    color: '#909399'
+    icon: BarChart3,
+    color: '#6b7280'
   },
   {
     title: '客户满意度',
     value: `${(keyMetrics.value?.customerSatisfaction || 0) * 100}%` || '-',
     growth: 0,
-    icon: TrendCharts,
-    color: '#13C2C2'
+    icon: TrendingUp,
+    color: '#14b8a6'
   }
 ])
 
-// 初始化营收趋势图表
 const initRevenueChart = () => {
   const chartDom = document.getElementById('revenue-chart')
   if (!chartDom) return
@@ -179,7 +174,7 @@ const initRevenueChart = () => {
         smooth: true,
         data: [],
         itemStyle: {
-          color: '#409EFF'
+          color: '#3b82f6'
         },
         lineStyle: {
           width: 3
@@ -191,7 +186,6 @@ const initRevenueChart = () => {
   revenueChartInstance.setOption(option)
 }
 
-// 初始化订单趋势图表
 const initOrderChart = () => {
   const chartDom = document.getElementById('order-chart')
   if (!chartDom) return
@@ -226,7 +220,7 @@ const initOrderChart = () => {
         type: 'bar',
         data: [],
         itemStyle: {
-          color: '#67C23A'
+          color: '#22c55e'
         }
       },
       {
@@ -234,7 +228,7 @@ const initOrderChart = () => {
         type: 'bar',
         data: [],
         itemStyle: {
-          color: '#F56C6C'
+          color: '#ef4444'
         }
       },
       {
@@ -243,7 +237,7 @@ const initOrderChart = () => {
         smooth: true,
         data: [],
         itemStyle: {
-          color: '#409EFF'
+          color: '#3b82f6'
         },
         yAxisIndex: 0
       }
@@ -253,7 +247,6 @@ const initOrderChart = () => {
   orderChartInstance.setOption(option)
 }
 
-// 初始化用户趋势图表
 const initUserChart = () => {
   const chartDom = document.getElementById('user-chart')
   if (!chartDom) return
@@ -288,7 +281,7 @@ const initUserChart = () => {
         type: 'bar',
         data: [],
         itemStyle: {
-          color: '#13C2C2'
+          color: '#14b8a6'
         }
       },
       {
@@ -296,7 +289,7 @@ const initUserChart = () => {
         type: 'bar',
         data: [],
         itemStyle: {
-          color: '#909399'
+          color: '#6b7280'
         }
       },
       {
@@ -305,7 +298,7 @@ const initUserChart = () => {
         smooth: true,
         data: [],
         itemStyle: {
-          color: '#409EFF'
+          color: '#3b82f6'
         }
       }
     ]
@@ -314,7 +307,6 @@ const initUserChart = () => {
   userChartInstance.setOption(option)
 }
 
-// 加载关键指标
 const loadKeyMetrics = async () => {
   try {
     metricsLoading.value = true
@@ -326,13 +318,12 @@ const loadKeyMetrics = async () => {
     keyMetrics.value = data
   } catch (error) {
     console.error('加载关键指标失败:', error)
-    ElMessage.error('加载关键指标失败')
+    toast.error('加载关键指标失败')
   } finally {
     metricsLoading.value = false
   }
 }
 
-// 加载营收趋势
 const loadRevenueTrend = async () => {
   try {
     const data = await getRevenueTrend({
@@ -368,7 +359,6 @@ const loadRevenueTrend = async () => {
   }
 }
 
-// 加载订单趋势
 const loadOrderTrend = async () => {
   try {
     const data = await getOrderTrend({
@@ -404,7 +394,6 @@ const loadOrderTrend = async () => {
   }
 }
 
-// 加载用户趋势
 const loadUserTrend = async () => {
   try {
     const data = await getUserTrend({
@@ -440,7 +429,6 @@ const loadUserTrend = async () => {
   }
 }
 
-// 加载服务排行榜
 const loadServiceRanking = async () => {
   try {
     const data = await getServiceRanking({
@@ -455,7 +443,6 @@ const loadServiceRanking = async () => {
   }
 }
 
-// 加载商品排行榜
 const loadProductRanking = async () => {
   try {
     const data = await getProductRanking({
@@ -470,7 +457,6 @@ const loadProductRanking = async () => {
   }
 }
 
-// 加载预警信息
 const loadAlerts = async () => {
   try {
     const data = await getAlerts({
@@ -483,7 +469,6 @@ const loadAlerts = async () => {
   }
 }
 
-// 加载实时数据
 const loadRealtimeData = async () => {
   try {
     const data = await getRealtimeData()
@@ -493,7 +478,6 @@ const loadRealtimeData = async () => {
   }
 }
 
-// 加载所有数据
 const loadAllData = async () => {
   loading.value = true
   try {
@@ -509,52 +493,45 @@ const loadAllData = async () => {
     ])
   } catch (error) {
     console.error('加载数据失败:', error)
-    ElMessage.error('加载数据失败')
+    toast.error('加载数据失败')
   } finally {
     loading.value = false
   }
 }
 
-// 处理窗口大小变化
 const handleResize = () => {
   revenueChartInstance?.resize()
   orderChartInstance?.resize()
   userChartInstance?.resize()
 }
 
-// 设置自动刷新
 const setupAutoRefresh = () => {
-  // 每 30 秒刷新一次实时数据
   refreshTimer = window.setInterval(() => {
     loadRealtimeData()
   }, 30000)
 }
 
-// 格式化增长率
 const formatGrowth = (value: number) => {
   const formatted = (value * 100).toFixed(2)
   return value >= 0 ? `+${formatted}%` : `${formatted}%`
 }
 
-// 获取增长率颜色
 const getGrowthColor = (value: number) => {
-  if (value > 0) return '#67C23A'
-  if (value < 0) return '#F56C6C'
-  return '#909399'
+  if (value > 0) return 'text-green-600'
+  if (value < 0) return 'text-red-600'
+  return 'text-gray-500'
 }
 
-// 获取预警级别颜色
 const getAlertLevelColor = (level: string) => {
   const colors: Record<string, string> = {
-    low: '#909399',
-    medium: '#E6A23C',
-    high: '#F56C6C',
-    critical: '#722ED1'
+    low: 'bg-gray-500',
+    medium: 'bg-yellow-500',
+    high: 'bg-red-500',
+    critical: 'bg-purple-600'
   }
-  return colors[level] || '#909399'
+  return colors[level] || 'bg-gray-500'
 }
 
-// 获取预警级别文本
 const getAlertLevelText = (level: string) => {
   const texts: Record<string, string> = {
     low: '低',
@@ -565,21 +542,21 @@ const getAlertLevelText = (level: string) => {
   return texts[level] || level
 }
 
+const getRankBadgeVariant = (index: number) => {
+  if (index === 0) return 'bg-yellow-500'
+  if (index === 1) return 'bg-blue-500'
+  if (index === 2) return 'bg-green-500'
+  return 'bg-gray-400'
+}
+
 onMounted(async () => {
   chartLoading.value = true
   try {
-    // 初始化图表
     initRevenueChart()
     initOrderChart()
     initUserChart()
-    
-    // 加载数据
     await loadAllData()
-    
-    // 设置自动刷新
     setupAutoRefresh()
-    
-    // 监听窗口大小变化
     window.addEventListener('resize', handleResize)
   } finally {
     chartLoading.value = false
@@ -587,400 +564,288 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  // 清除定时器
   if (refreshTimer) {
     window.clearInterval(refreshTimer)
   }
-  
-  // 销毁图表实例
   revenueChartInstance?.dispose()
   orderChartInstance?.dispose()
   userChartInstance?.dispose()
-  
-  // 移除事件监听
   window.removeEventListener('resize', handleResize)
 })
 </script>
 
 <template>
-  <div class="bi-dashboard">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h2 class="page-title">BI 数据看板</h2>
-      <div class="header-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="loadAllData"
-          :clearable="false"
-        />
-        <el-button
-          type="primary"
-          :icon="Clock"
-          @click="loadRealtimeData"
-          :loading="loading"
-        >
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">BI 数据看板</h2>
+      <div class="flex gap-3 items-center">
+        <div class="flex gap-2 items-center">
+          <Input
+            type="date"
+            v-model="dateRange[0]"
+            class="w-36"
+          />
+          <span class="text-gray-500">至</span>
+          <Input
+            type="date"
+            v-model="dateRange[1]"
+            class="w-36"
+          />
+        </div>
+        <Button @click="loadAllData" :disabled="loading">
+          <Clock class="w-4 h-4 mr-2" />
           刷新
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <!-- 实时数据面板 -->
-    <el-card class="realtime-card mb-6" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <el-icon color="#409EFF"><TrendCharts /></el-icon>
-          <span>实时数据</span>
-          <el-tag v-if="realtimeData" type="success" size="small">
+    <Card class="mb-6">
+      <CardHeader class="pb-2">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <TrendingUp class="w-5 h-5 text-blue-500" />
+            <CardTitle class="text-lg">实时数据</CardTitle>
+          </div>
+          <Badge v-if="realtimeData" variant="outline" class="bg-green-50 text-green-700 border-green-200">
             更新于 {{ new Date(realtimeData.lastUpdated).toLocaleTimeString() }}
-          </el-tag>
+          </Badge>
         </div>
-      </template>
-      <el-row :gutter="24">
-        <el-col :xs="24" :sm="12" :md="6">
-          <div class="realtime-stat">
-            <div class="stat-label">当前在线用户</div>
-            <div class="stat-value">{{ realtimeData?.currentOnlineUsers || '-' }}</div>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="text-center p-4">
+            <div class="text-sm text-gray-500 mb-2">当前在线用户</div>
+            <div class="text-2xl font-bold text-blue-500">{{ realtimeData?.currentOnlineUsers || '-' }}</div>
           </div>
-        </el-col>
-        <el-col :xs="24" :sm="12" :md="6">
-          <div class="realtime-stat">
-            <div class="stat-label">当前订单数</div>
-            <div class="stat-value">{{ realtimeData?.currentOrders || '-' }}</div>
+          <div class="text-center p-4">
+            <div class="text-sm text-gray-500 mb-2">当前订单数</div>
+            <div class="text-2xl font-bold text-blue-500">{{ realtimeData?.currentOrders || '-' }}</div>
           </div>
-        </el-col>
-        <el-col :xs="24" :sm="12" :md="6">
-          <div class="realtime-stat">
-            <div class="stat-label">当前营收</div>
-            <div class="stat-value">¥{{ realtimeData?.currentRevenue.toLocaleString() || '-' }}</div>
+          <div class="text-center p-4">
+            <div class="text-sm text-gray-500 mb-2">当前营收</div>
+            <div class="text-2xl font-bold text-blue-500">¥{{ realtimeData?.currentRevenue.toLocaleString() || '-' }}</div>
           </div>
-        </el-col>
-        <el-col :xs="24" :sm="12" :md="6">
-          <div class="realtime-stat">
-            <div class="stat-label">待处理预约</div>
-            <div class="stat-value">{{ realtimeData?.pendingAppointments || '-' }}</div>
+          <div class="text-center p-4">
+            <div class="text-sm text-gray-500 mb-2">待处理预约</div>
+            <div class="text-2xl font-bold text-blue-500">{{ realtimeData?.pendingAppointments || '-' }}</div>
           </div>
-        </el-col>
-      </el-row>
-    </el-card>
+        </div>
+      </CardContent>
+    </Card>
 
-    <!-- 关键指标卡片 -->
-    <el-card class="metrics-card mb-6" shadow="hover" :loading="metricsLoading">
-      <el-row :gutter="24">
-        <el-col
-          v-for="metric in metricCards"
-          :key="metric.title"
-          :xs="24"
-          :sm="12"
-          :md="8"
-          :lg="4"
-        >
-          <div class="metric-item">
-            <div class="metric-icon" :style="{ backgroundColor: metric.color + '20' }">
-              <el-icon :size="32" :color="metric.color">
-                <component :is="metric.icon" />
-              </el-icon>
+    <Card class="mb-6">
+      <CardContent class="pt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div
+            v-for="metric in metricCards"
+            :key="metric.title"
+            class="flex items-center p-4 rounded-lg hover:shadow-md transition-all hover:-translate-y-0.5"
+          >
+            <div
+              class="w-16 h-16 rounded-xl flex items-center justify-center mr-4 shrink-0"
+              :style="{ backgroundColor: metric.color + '20' }"
+            >
+              <component :is="metric.icon" class="w-8 h-8" :style="{ color: metric.color }" />
             </div>
-            <div class="metric-info">
-              <div class="metric-value">{{ metric.value }}</div>
-              <div class="metric-label">{{ metric.title }}</div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold text-gray-900 mb-1">{{ metric.value }}</div>
+              <div class="text-sm text-gray-500 mb-1">{{ metric.title }}</div>
               <div
                 v-if="metric.growth !== undefined"
-                class="metric-growth"
-                :style="{ color: getGrowthColor(metric.growth) }"
+                class="flex items-center gap-1 text-sm font-medium"
+                :class="getGrowthColor(metric.growth)"
               >
-                <el-icon v-if="metric.growth > 0"><TrendCharts /></el-icon>
-                <el-icon v-else-if="metric.growth < 0"><TrendCharts /></el-icon>
+                <ArrowUpRight v-if="metric.growth > 0" class="w-4 h-4" />
+                <ArrowDownRight v-else-if="metric.growth < 0" class="w-4 h-4" />
                 {{ formatGrowth(metric.growth) }}
               </div>
             </div>
           </div>
-        </el-col>
-      </el-row>
-    </el-card>
-
-    <!-- 图表区域 -->
-    <el-row :gutter="24" class="mb-6">
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><Money /></el-icon> 营收趋势</span>
-            </div>
-          </template>
-          <div id="revenue-chart" class="chart-container" :style="{ height: '350px' }"></div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><ShoppingCart /></el-icon> 订单趋势</span>
-            </div>
-          </template>
-          <div id="order-chart" class="chart-container" :style="{ height: '350px' }"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card class="mb-6" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span><el-icon><User /></el-icon> 用户趋势</span>
         </div>
-      </template>
-      <div id="user-chart" class="chart-container" :style="{ height: '350px' }"></div>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <!-- 排行榜和预警区域 -->
-    <el-row :gutter="24" class="mb-6">
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><DataAnalysis /></el-icon> 服务排行榜 TOP 10</span>
-              <el-radio-group size="small" v-model="serviceRanking">
-                <el-radio-button label="revenue">按营收</el-radio-button>
-                <el-radio-button label="appointments">按预约</el-radio-button>
-              </el-radio-group>
-            </div>
-          </template>
-          <el-table :data="serviceRanking" style="width: 100%" :show-header="true">
-            <el-table-column type="index" label="排名" width="60" align="center">
-              <template #default="{ $index }">
-                <el-tag
-                  :type="$index === 0 ? 'warning' : $index === 1 ? 'primary' : $index === 2 ? 'success' : ''"
-                  size="small"
-                  effect="dark"
-                >
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="服务名称" />
-            <el-table-column prop="value" label="数值" align="right">
-              <template #default="{ row }">
-                {{ row.value.toLocaleString() }} {{ row.unit || '' }}
-              </template>
-            </el-table-column>
-            <el-table-column label="趋势" width="80" align="center">
-              <template #default="{ row }">
-                <el-icon
-                  v-if="row.trend === 'up'"
-                  color="#67C23A"
-                >
-                  <TrendCharts />
-                </el-icon>
-                <el-icon
-                  v-else-if="row.trend === 'down'"
-                  color="#F56C6C"
-                >
-                  <TrendCharts />
-                </el-icon>
-                <span v-else>-</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span><el-icon><ShoppingCart /></el-icon> 商品排行榜 TOP 10</span>
-              <el-radio-group size="small" v-model="productRanking">
-                <el-radio-button label="sales">按销量</el-radio-button>
-                <el-radio-button label="revenue">按营收</el-radio-button>
-              </el-radio-group>
-            </div>
-          </template>
-          <el-table :data="productRanking" style="width: 100%" :show-header="true">
-            <el-table-column type="index" label="排名" width="60" align="center">
-              <template #default="{ $index }">
-                <el-tag
-                  :type="$index === 0 ? 'warning' : $index === 1 ? 'primary' : $index === 2 ? 'success' : ''"
-                  size="small"
-                  effect="dark"
-                >
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="商品名称" />
-            <el-table-column prop="value" label="数值" align="right">
-              <template #default="{ row }">
-                {{ row.value.toLocaleString() }} {{ row.unit || '' }}
-              </template>
-            </el-table-column>
-            <el-table-column label="趋势" width="80" align="center">
-              <template #default="{ row }">
-                <el-icon
-                  v-if="row.trend === 'up'"
-                  color="#67C23A"
-                >
-                  <TrendCharts />
-                </el-icon>
-                <el-icon
-                  v-else-if="row.trend === 'down'"
-                  color="#F56C6C"
-                >
-                  <TrendCharts />
-                </el-icon>
-                <span v-else>-</span>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <Card>
+        <CardHeader>
+          <div class="flex items-center gap-2">
+            <DollarSign class="w-5 h-5 text-gray-600" />
+            <CardTitle>营收趋势</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div id="revenue-chart" class="w-full h-[350px]"></div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <div class="flex items-center gap-2">
+            <ShoppingCart class="w-5 h-5 text-gray-600" />
+            <CardTitle>订单趋势</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div id="order-chart" class="w-full h-[350px]"></div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 预警信息面板 -->
-    <el-card shadow="hover" v-if="alerts.length > 0">
-      <template #header>
-        <div class="card-header">
-          <span><el-icon><Warning /></el-icon> 预警信息</span>
-          <el-badge :value="alerts.length" :max="99" type="danger" />
+    <Card class="mb-6">
+      <CardHeader>
+        <div class="flex items-center gap-2">
+          <Users class="w-5 h-5 text-gray-600" />
+          <CardTitle>用户趋势</CardTitle>
         </div>
-      </template>
-      <el-table :data="alerts" style="width: 100%">
-        <el-table-column label="级别" width="80" align="center">
-          <template #default="{ row }">
-            <el-tag :color="getAlertLevelColor(row.level)" size="small" effect="dark">
-              {{ getAlertLevelText(row.level) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="type" label="类型" width="120" />
-        <el-table-column prop="title" label="标题" />
-        <el-table-column prop="message" label="描述" show-overflow-tooltip />
-        <el-table-column label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'active' ? 'danger' : 'success'" size="small">
-              {{ row.status === 'active' ? '活跃' : '已处理' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="时间" width="180">
-          <template #default="{ row }">
-            {{ new Date(row.createdAt).toLocaleString() }}
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+      </CardHeader>
+      <CardContent>
+        <div id="user-chart" class="w-full h-[350px]"></div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <BarChart3 class="w-5 h-5 text-gray-600" />
+              <CardTitle>服务排行榜 TOP 10</CardTitle>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b">
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-16">排名</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">服务名称</th>
+                  <th class="py-3 px-4 text-right text-sm font-medium text-gray-500">数值</th>
+                  <th class="py-3 px-4 text-center text-sm font-medium text-gray-500 w-20">趋势</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, index) in serviceRanking" :key="index" class="border-b last:border-0">
+                  <td class="py-3 px-4">
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-medium"
+                      :class="getRankBadgeVariant(index)"
+                    >
+                      {{ index + 1 }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-sm text-gray-900">{{ item.name }}</td>
+                  <td class="py-3 px-4 text-sm text-gray-900 text-right">
+                    {{ item.value.toLocaleString() }} {{ item.unit || '' }}
+                  </td>
+                  <td class="py-3 px-4 text-center">
+                    <ArrowUpRight v-if="item.trend === 'up'" class="w-5 h-5 text-green-500 inline-block" />
+                    <ArrowDownRight v-else-if="item.trend === 'down'" class="w-5 h-5 text-red-500 inline-block" />
+                    <span v-else class="text-gray-400">-</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <ShoppingCart class="w-5 h-5 text-gray-600" />
+              <CardTitle>商品排行榜 TOP 10</CardTitle>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b">
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-16">排名</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">商品名称</th>
+                  <th class="py-3 px-4 text-right text-sm font-medium text-gray-500">数值</th>
+                  <th class="py-3 px-4 text-center text-sm font-medium text-gray-500 w-20">趋势</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, index) in productRanking" :key="index" class="border-b last:border-0">
+                  <td class="py-3 px-4">
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-medium"
+                      :class="getRankBadgeVariant(index)"
+                    >
+                      {{ index + 1 }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-sm text-gray-900">{{ item.name }}</td>
+                  <td class="py-3 px-4 text-sm text-gray-900 text-right">
+                    {{ item.value.toLocaleString() }} {{ item.unit || '' }}
+                  </td>
+                  <td class="py-3 px-4 text-center">
+                    <ArrowUpRight v-if="item.trend === 'up'" class="w-5 h-5 text-green-500 inline-block" />
+                    <ArrowDownRight v-else-if="item.trend === 'down'" class="w-5 h-5 text-red-500 inline-block" />
+                    <span v-else class="text-gray-400">-</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card v-if="alerts.length > 0">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <AlertTriangle class="w-5 h-5 text-gray-600" />
+            <CardTitle>预警信息</CardTitle>
+          </div>
+          <Badge variant="destructive" class="rounded-full px-2">
+            {{ alerts.length }}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">级别</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-28">类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">标题</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">描述</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-500 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-40">时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(alert, index) in alerts" :key="index" class="border-b last:border-0">
+                <td class="py-3 px-4">
+                  <span
+                    class="inline-flex items-center justify-center px-2 py-1 rounded text-xs font-medium text-white"
+                    :class="getAlertLevelColor(alert.level)"
+                  >
+                    {{ getAlertLevelText(alert.level) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ alert.type }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ alert.title }}</td>
+                <td class="py-3 px-4 text-sm text-gray-500 truncate max-w-xs">{{ alert.message }}</td>
+                <td class="py-3 px-4 text-center">
+                  <Badge :variant="alert.status === 'active' ? 'destructive' : 'default'">
+                    {{ alert.status === 'active' ? '活跃' : '已处理' }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-500">
+                  {{ new Date(alert.createdAt).toLocaleString() }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.bi-dashboard {
-  padding: 24px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.mb-6 {
-  margin-bottom: 24px;
-}
-
-.realtime-card {
-  border-radius: 8px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.realtime-stat {
-  padding: 16px;
-  text-align: center;
-}
-
-.realtime-stat .stat-label {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.realtime-stat .stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #409EFF;
-}
-
-.metric-item {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.metric-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.metric-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16px;
-  flex-shrink: 0;
-  transition: all 0.3s ease;
-}
-
-.metric-info {
-  flex: 1;
-}
-
-.metric-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 4px;
-}
-
-.metric-label {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 4px;
-}
-
-.metric-growth {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.chart-container {
-  width: 100%;
-}
-</style>

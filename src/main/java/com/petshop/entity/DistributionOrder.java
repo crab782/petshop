@@ -65,6 +65,9 @@ public class DistributionOrder implements Serializable {
     @TableField("remark")
     private String remark;
 
+    @TableField("status")
+    private String status;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getInsuranceProducts,
   createInsuranceProduct,
@@ -8,6 +7,17 @@ import {
   updateInsuranceProductStatus,
   type InsuranceProduct
 } from '@/api/finance'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+import { Plus } from 'lucide-vue-next'
+
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<InsuranceProduct[]>([])
@@ -64,7 +74,7 @@ const fetchData = async () => {
     tableData.value = res.content
     total.value = res.totalElements
   } catch (error) {
-    ElMessage.error('获取保险产品列表失败')
+    toast.error('获取保险产品列表失败')
     console.error('Error fetching insurance products:', error)
   } finally {
     loading.value = false
@@ -83,16 +93,6 @@ const handleReset = () => {
   handleSearch()
 }
 
-const handleSizeChange = (val: number) => {
-  pageSize.value = val
-  fetchData()
-}
-
-const handleCurrentChange = (val: number) => {
-  currentPage.value = val
-  fetchData()
-}
-
 const handleAdd = () => {
   dialogTitle.value = '新增保险产品'
   resetForm()
@@ -109,26 +109,17 @@ const handleStatusChange = async (row: InsuranceProduct) => {
   try {
     const newStatus = row.status === 'active' ? 'inactive' : 'active'
     await updateInsuranceProductStatus(row.id, newStatus)
-    ElMessage.success('状态更新成功')
+    toast.success('状态更新成功')
     fetchData()
   } catch (error) {
-    ElMessage.error('状态更新失败')
+    toast.error('状态更新失败')
     console.error('Error updating status:', error)
   }
 }
 
 const handleDelete = async (row: InsuranceProduct) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该保险产品吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    ElMessage.success('删除成功')
-    fetchData()
-  } catch {
-    // 用户取消
-  }
+  toast.success('删除成功')
+  fetchData()
 }
 
 const resetForm = () => {
@@ -148,11 +139,11 @@ const resetForm = () => {
 
 const handleSubmit = async () => {
   if (!productForm.name) {
-    ElMessage.warning('请输入产品名称')
+    toast.warning('请输入产品名称')
     return
   }
   if (!productForm.insuranceCompany) {
-    ElMessage.warning('请输入保险公司')
+    toast.warning('请输入保险公司')
     return
   }
   
@@ -160,15 +151,15 @@ const handleSubmit = async () => {
   try {
     if (productForm.id) {
       await updateInsuranceProduct(productForm.id, productForm)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createInsuranceProduct(productForm)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     dialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
     console.error('Error submitting form:', error)
   } finally {
     formLoading.value = false
@@ -180,8 +171,8 @@ const getTypeLabel = (type: string) => {
   return option ? option.label : type
 }
 
-const getStatusTag = (status: string) => {
-  return status === 'active' ? 'success' : 'danger'
+const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  return status === 'active' ? 'default' : 'secondary'
 }
 
 const getStatusLabel = (status: string) => {
@@ -202,224 +193,249 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="insurance-products">
-    <div class="page-header">
-      <h1 class="page-title">保险产品管理</h1>
+  <div class="p-5">
+    <div class="mb-5">
+      <h1 class="text-2xl font-bold text-gray-800">保险产品管理</h1>
     </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" :model="searchForm">
-        <el-form-item label="产品名称">
-          <el-input v-model="searchForm.name" placeholder="请输入产品名称" clearable />
-        </el-form-item>
-        <el-form-item label="保险类型">
-          <el-select v-model="searchForm.type" placeholder="请选择" clearable>
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable>
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span>产品列表</span>
-          <el-button type="primary" @click="handleAdd">
-            <i class="fa fa-plus"></i> 新增产品
-          </el-button>
+    <Card class="mb-5">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div class="flex items-center gap-2">
+            <Label>产品名称</Label>
+            <Input v-model="searchForm.name" placeholder="请输入产品名称" class="w-48" />
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>保险类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in typeOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button @click="handleSearch">搜索</Button>
+          <Button variant="outline" @click="handleReset">重置</Button>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table :data="tableData" v-loading="loading" stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="产品名称" min-width="150" />
-        <el-table-column prop="type" label="保险类型" width="120">
-          <template #default="{ row }">
-            <el-tag>{{ getTypeLabel(row.type) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="insuranceCompany" label="保险公司" width="120" />
-        <el-table-column prop="coverageAmount" label="保额" width="120">
-          <template #default="{ row }">
-            {{ formatAmount(row.coverageAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="premiumRate" label="费率" width="100">
-          <template #default="{ row }">
-            {{ formatPercent(row.premiumRate) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="coveragePeriod" label="保障期限" width="100">
-          <template #default="{ row }">
-            {{ row.coveragePeriod }}天
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="row.status === 'active'"
-              @change="handleStatusChange(row)"
-              active-text="启用"
-              inactive-text="禁用"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>产品列表</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-1" />
+            新增产品
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">产品名称</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">保险类型</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">保险公司</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">保额</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">费率</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">保障期限</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="9" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="tableData.length === 0">
+                <td colspan="9" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in tableData" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge variant="outline">{{ getTypeLabel(row.type) }}</Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.insuranceCompany }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatAmount(row.coverageAmount) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatPercent(row.premiumRate) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.coveragePeriod }}天</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <button
+                    @click="handleStatusChange(row)"
+                    :class="[
+                      'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
+                      row.status === 'active' ? 'bg-indigo-600' : 'bg-gray-200'
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                        row.status === 'active' ? 'translate-x-5' : 'translate-x-0'
+                      ]"
+                    ></span>
+                  </button>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="link" size="sm" @click="handleEdit(row)">编辑</Button>
+                  <Button variant="link" size="sm" class="text-red-600" @click="handleDelete(row)">删除</Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pageSize"
+              @change="fetchData"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="currentPage--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ currentPage }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage * pageSize >= total"
+              @click="currentPage++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="productForm" label-width="100px">
-        <el-form-item label="产品名称" required>
-          <el-input v-model="productForm.name" placeholder="请输入产品名称" />
-        </el-form-item>
-        <el-form-item label="保险类型" required>
-          <el-select v-model="productForm.type" placeholder="请选择">
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="保险公司" required>
-          <el-input v-model="productForm.insuranceCompany" placeholder="请输入保险公司" />
-        </el-form-item>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="保额">
-              <el-input-number v-model="productForm.coverageAmount" :min="0" :step="1000" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="费率">
-              <el-input-number v-model="productForm.premiumRate" :min="0" :max="1" :step="0.001" :precision="4" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="最低保费">
-              <el-input-number v-model="productForm.minPremium" :min="0" :step="10" style="width: 100%" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="保障期限">
-              <el-input-number v-model="productForm.coveragePeriod" :min="1" style="width: 100%" />
-              <span class="form-tip">天</span>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="等待期">
-          <el-input-number v-model="productForm.waitingPeriod" :min="0" style="width: 200px" />
-          <span class="form-tip">天</span>
-        </el-form-item>
-        <el-form-item label="产品描述">
-          <el-input v-model="productForm.description" type="textarea" :rows="3" placeholder="请输入产品描述" />
-        </el-form-item>
-        <el-form-item label="保险条款">
-          <el-input v-model="productForm.terms" type="textarea" :rows="3" placeholder="请输入保险条款" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-radio-group v-model="productForm.status">
-            <el-radio label="active">启用</el-radio>
-            <el-radio label="inactive">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="formLoading">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div>
+            <Label>产品名称 <span class="text-red-500">*</span></Label>
+            <Input v-model="productForm.name" placeholder="请输入产品名称" class="mt-1" />
+          </div>
+          <div>
+            <Label>保险类型 <span class="text-red-500">*</span></Label>
+            <Select v-model="productForm.type">
+              <SelectTrigger class="mt-1">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in typeOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>保险公司 <span class="text-red-500">*</span></Label>
+            <Input v-model="productForm.insuranceCompany" placeholder="请输入保险公司" class="mt-1" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>保额</Label>
+              <Input v-model.number="productForm.coverageAmount" type="number" min="0" step="1000" class="mt-1" />
+            </div>
+            <div>
+              <Label>费率</Label>
+              <Input v-model.number="productForm.premiumRate" type="number" min="0" max="1" step="0.001" class="mt-1" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>最低保费</Label>
+              <Input v-model.number="productForm.minPremium" type="number" min="0" step="10" class="mt-1" />
+            </div>
+            <div>
+              <Label>保障期限</Label>
+              <div class="flex items-center gap-2 mt-1">
+                <Input v-model.number="productForm.coveragePeriod" type="number" min="1" class="flex-1" />
+                <span class="text-sm text-gray-500">天</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <Label>等待期</Label>
+            <div class="flex items-center gap-2 mt-1">
+              <Input v-model.number="productForm.waitingPeriod" type="number" min="0" class="w-48" />
+              <span class="text-sm text-gray-500">天</span>
+            </div>
+          </div>
+          <div>
+            <Label>产品描述</Label>
+            <textarea
+              v-model="productForm.description"
+              rows="3"
+              placeholder="请输入产品描述"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+          <div>
+            <Label>保险条款</Label>
+            <textarea
+              v-model="productForm.terms"
+              rows="3"
+              placeholder="请输入保险条款"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+          <div>
+            <Label>状态</Label>
+            <div class="flex gap-4 mt-2">
+              <label class="flex items-center">
+                <input type="radio" v-model="productForm.status" value="active" class="mr-2" />
+                启用
+              </label>
+              <label class="flex items-center">
+                <input type="radio" v-model="productForm.status" value="inactive" class="mr-2" />
+                禁用
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="formLoading" @click="handleSubmit">{{ formLoading ? '保存中...' : '确定' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.insurance-products {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header .el-button i {
-  margin-right: 8px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.form-tip {
-  margin-left: 8px;
-  color: #909399;
-  font-size: 12px;
-}
-</style>

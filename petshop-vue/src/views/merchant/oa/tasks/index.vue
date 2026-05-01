@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Plus, View, Edit, Delete, Refresh, Grid, List, Download, Warning } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, Edit, Trash2, Refresh, LayoutGrid, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import type { Task, TaskQuery } from '@/api/oa'
 import { getMyTasks, cancelTask } from '@/api/merchant/oa/task'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const router = useRouter()
 
-// 加载状态
 const loading = ref(false)
-
-// 任务列表数据
 const taskList = ref<Task[]>([])
 const total = ref(0)
 
-// 查询参数
 const queryParams = reactive<TaskQuery>({
   page: 1,
   pageSize: 10,
@@ -25,26 +35,22 @@ const queryParams = reactive<TaskQuery>({
   keyword: undefined
 })
 
-// 视图模式：list 列表视图，kanban 看板视图
-const viewMode = ref<'list' | 'kanban'>('list')
+const totalPages = computed(() => Math.ceil(total.value / queryParams.pageSize))
 
-// 优先级选项
 const priorityOptions = [
-  { value: 'low', label: '低', type: 'info' },
-  { value: 'medium', label: '中', type: 'warning' },
-  { value: 'high', label: '高', type: 'danger' },
-  { value: 'urgent', label: '紧急', type: 'danger' }
+  { value: 'low', label: '低', class: 'bg-gray-100 text-gray-800' },
+  { value: 'medium', label: '中', class: 'bg-yellow-100 text-yellow-800' },
+  { value: 'high', label: '高', class: 'bg-orange-100 text-orange-800' },
+  { value: 'urgent', label: '紧急', class: 'bg-red-100 text-red-800' }
 ]
 
-// 状态选项
 const statusOptions = [
-  { value: 'todo', label: '待处理', type: 'info' },
-  { value: 'in_progress', label: '进行中', type: 'primary' },
-  { value: 'completed', label: '已完成', type: 'success' },
-  { value: 'cancelled', label: '已取消', type: 'danger' }
+  { value: 'todo', label: '待处理', class: 'bg-gray-100 text-gray-800' },
+  { value: 'in_progress', label: '进行中', class: 'bg-blue-100 text-blue-800' },
+  { value: 'completed', label: '已完成', class: 'bg-green-100 text-green-800' },
+  { value: 'cancelled', label: '已取消', class: 'bg-red-100 text-red-800' }
 ]
 
-// 获取任务列表
 const getTaskList = async () => {
   loading.value = true
   try {
@@ -58,7 +64,6 @@ const getTaskList = async () => {
   }
 }
 
-// 重置查询
 const resetQuery = () => {
   queryParams.page = 1
   queryParams.status = undefined
@@ -68,296 +73,299 @@ const resetQuery = () => {
   getTaskList()
 }
 
-// 分页变化
 const handlePageChange = (page: number) => {
   queryParams.page = page
   getTaskList()
 }
 
-// 每页条数变化
 const handlePageSizeChange = (pageSize: number) => {
   queryParams.page = 1
   queryParams.pageSize = pageSize
   getTaskList()
 }
 
-// 查看详情
 const viewDetail = (row: Task) => {
   router.push(`/merchant/oa/tasks/detail?id=${row.id}`)
 }
 
-// 编辑任务
 const handleEdit = (row: Task) => {
   router.push(`/merchant/oa/tasks/create?id=${row.id}`)
 }
 
-// 取消任务
 const handleCancel = async (row: Task) => {
   if (row.status !== 'todo' && row.status !== 'in_progress') {
-    ElMessage.warning('当前状态无法取消')
+    toast.warning('当前状态无法取消')
     return
   }
   
+  if (!confirm('确定要取消该任务吗？')) return
+  
   try {
-    await ElMessageBox.confirm('确定要取消该任务吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
     await cancelTask(row.id)
-    ElMessage.success('取消成功')
+    toast.success('取消成功')
     getTaskList()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('取消任务失败:', error)
-    }
+    console.error('取消任务失败:', error)
   }
 }
 
-// 格式化日期
 const formatDate = (date: string) => {
   return new Date(date).toLocaleDateString('zh-CN')
 }
 
-// 切换到看板视图
 const goToKanban = () => {
   router.push('/merchant/oa/tasks/kanban')
 }
 
-// 检查是否即将超期（3 天内）
-const isUrgent = (dueDate: string) => {
-  const now = new Date()
-  const due = new Date(dueDate)
-  const diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-  return diffDays <= 3 && diffDays >= 0
+const getPriorityClass = (priority: string) => {
+  return priorityOptions.find(opt => opt.value === priority)?.class || 'bg-gray-100 text-gray-800'
 }
 
-// 检查是否已超期
-const isOverdue = (dueDate: string, status: string) => {
-  if (status === 'completed' || status === 'cancelled') return false
-  const now = new Date()
-  const due = new Date(dueDate)
-  return due < now
+const getPriorityLabel = (priority: string) => {
+  return priorityOptions.find(opt => opt.value === priority)?.label || priority
 }
 
-// 导出任务列表
-const exportTasks = () => {
-  const headers = ['ID', '任务标题', '负责人', '优先级', '状态', '进度', '截止时间']
-  const rows = taskList.value.map(task => [
-    task.id,
-    task.title,
-    task.assigneeName,
-    priorityOptions.find(opt => opt.value === task.priority)?.label || task.priority,
-    statusOptions.find(opt => opt.value === task.status)?.label || task.status,
-    `${task.progress}%`,
-    formatDate(task.dueDate)
-  ])
-  
-  const csvContent = [
-    headers.join(','),
-    ...rows.map(row => row.join(','))
-  ].join('\n')
-  
-  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' })
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = `任务列表_${new Date().toLocaleDateString('zh-CN')}.csv`
-  link.click()
-  
-  ElMessage.success('导出成功')
+const getStatusClass = (status: string) => {
+  return statusOptions.find(opt => opt.value === status)?.class || 'bg-gray-100 text-gray-800'
+}
+
+const getStatusLabel = (status: string) => {
+  return statusOptions.find(opt => opt.value === status)?.label || status
+}
+
+const getProgressColor = (progress: number, status: string) => {
+  if (status === 'completed') return 'bg-green-500'
+  if (progress >= 75) return 'bg-green-500'
+  if (progress >= 50) return 'bg-yellow-500'
+  if (progress >= 25) return 'bg-orange-500'
+  return 'bg-blue-500'
 }
 
 onMounted(() => {
   getTaskList()
 })
+
+import { computed } from 'vue'
 </script>
 
 <template>
   <div class="oa-tasks">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <h2>任务管理</h2>
-          <div>
-            <el-button :icon="Grid" circle @click="goToKanban" title="看板视图" />
-            <el-button type="primary" :icon="Plus" @click="$router.push('/merchant/oa/tasks/create')">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg font-semibold">任务管理</CardTitle>
+          <div class="flex gap-2">
+            <Button variant="outline" size="icon" @click="goToKanban" title="看板视图">
+              <LayoutGrid class="h-4 w-4" />
+            </Button>
+            <Button class="bg-primary" @click="$router.push('/merchant/oa/tasks/create')">
+              <Plus class="h-4 w-4 mr-1" />
               创建任务
-            </el-button>
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
 
-      <!-- 筛选条件 -->
-      <el-form :model="queryParams" inline>
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">优先级</label>
+            <Select v-model="queryParams.priority">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in priorityOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">搜索</label>
+            <Input
+              v-model="queryParams.keyword"
+              placeholder="搜索任务标题"
+              class="w-[200px]"
+              @keyup.enter="getTaskList"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select v-model="queryParams.priority" placeholder="请选择" clearable style="width: 120px">
-            <el-option
-              v-for="option in priorityOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="搜索任务标题"
-            style="width: 200px"
-            clearable
-            @keyup.enter="getTaskList"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="getTaskList">
-            查询
-          </el-button>
-          <el-button :icon="Refresh" @click="resetQuery">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="getTaskList">
+              <Search class="h-4 w-4 mr-1" />
+              查询
+            </Button>
+            <Button variant="outline" @click="resetQuery">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
 
-      <!-- 任务列表表格 -->
-      <el-table :data="taskList" v-loading="loading" border stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="任务标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="assigneeName" label="负责人" width="120" />
-        <el-table-column prop="priority" label="优先级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="priorityOptions.find(opt => opt.value === row.priority)?.type" size="small">
-              {{ priorityOptions.find(opt => opt.value === row.priority)?.label || row.priority }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusOptions.find(opt => opt.value === row.status)?.type">
-              {{ statusOptions.find(opt => opt.value === row.status)?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="progress" label="进度" width="100">
-          <template #default="{ row }">
-            <el-progress :percentage="row.progress" :status="row.status === 'completed' ? 'success' : undefined" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="dueDate" label="截止时间" width="120">
-          <template #default="{ row }">
-            {{ formatDate(row.dueDate) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" :icon="View" @click="viewDetail(row)">
-              详情
-            </el-button>
-            <el-button 
-              link 
-              type="primary" 
-              :icon="Edit" 
-              @click="handleEdit(row)"
-              v-if="row.status !== 'completed' && row.status !== 'cancelled'"
-            >
-              编辑
-            </el-button>
-            <el-button 
-              link 
-              type="danger" 
-              @click="handleCancel(row)"
-              v-if="row.status !== 'completed' && row.status !== 'cancelled'"
-            >
-              取消
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="queryParams.page"
-        v-model:page-size="queryParams.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
+        <div v-else-if="taskList.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无任务数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">任务标题</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">负责人</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">优先级</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">进度</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">截止时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in taskList" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.title }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.assigneeName }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="getPriorityClass(row.priority)">
+                    {{ getPriorityLabel(row.priority) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        class="h-full transition-all"
+                        :class="getProgressColor(row.progress, row.status)"
+                        :style="{ width: `${row.progress}%` }"
+                      />
+                    </div>
+                    <span class="text-sm text-gray-600 w-10">{{ row.progress }}%</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.dueDate) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="viewDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      v-if="row.status !== 'completed' && row.status !== 'cancelled'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="handleEdit(row)"
+                    >
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button
+                      v-if="row.status !== 'completed' && row.status !== 'cancelled'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-red-600"
+                      @click="handleCancel(row)"
+                    >
+                      取消
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="queryParams.pageSize.toString()" @update:model-value="(v) => handlePageSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(queryParams.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ queryParams.page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(queryParams.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
 .oa-tasks {
   padding: 0;
-}
-
-.stats-cards {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: #303133;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
 }
 </style>

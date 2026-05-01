@@ -2,6 +2,7 @@ package com.petshop.service.bi;
 
 import com.petshop.dto.bi.RealtimeMetricsDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,7 @@ public interface BiRealtimeService {
      * @param endDate   结束日期 (yyyy-MM-dd HH:mm:ss)
      * @return GMV 数据
      */
-    Map<String, Object> getRealtimeGmv(String startDate, String endDate);
+    BigDecimal getRealtimeGmv(String startDate, String endDate);
 
     /**
      * 获取实时订单数据
@@ -34,6 +35,15 @@ public interface BiRealtimeService {
      * @return 订单数据列表
      */
     List<Map<String, Object>> getRealtimeOrders(String startDate, String endDate);
+
+    /**
+     * 获取实时订单统计
+     *
+     * @param startDate 开始日期
+     * @param endDate   结束日期
+     * @return 订单统计数据
+     */
+    Map<String, Object> getRealtimeOrderStats(String startDate, String endDate);
 
     /**
      * 获取活跃商家数

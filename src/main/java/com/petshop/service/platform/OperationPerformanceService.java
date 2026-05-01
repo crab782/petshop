@@ -198,11 +198,11 @@ public class OperationPerformanceService {
         long cCount = performances.stream().filter(p -> "C".equals(p.getAssessmentLevel())).count();
         long dCount = performances.stream().filter(p -> "D".equals(p.getAssessmentLevel())).count();
         
-        stats.setsCount((int) sCount);
-        stats.setaCount((int) aCount);
-        stats.setbCount((int) bCount);
-        stats.setcCount((int) cCount);
-        stats.setdCount((int) dCount);
+        stats.setSCount((int) sCount);
+        stats.setACount((int) aCount);
+        stats.setBCount((int) bCount);
+        stats.setCCount((int) cCount);
+        stats.setDCount((int) dCount);
         
         BigDecimal avgScore = performances.stream()
                 .map(OperationPerformance::getTotalScore)
@@ -220,11 +220,11 @@ public class OperationPerformanceService {
     @lombok.Data
     public static class PerformanceStats {
         private int totalEmployees;
-        private int sCount;
-        private int aCount;
-        private int bCount;
-        private int cCount;
-        private int dCount;
+        private int SCount;
+        private int ACount;
+        private int BCount;
+        private int CCount;
+        private int DCount;
         private BigDecimal averageScore;
     }
 }

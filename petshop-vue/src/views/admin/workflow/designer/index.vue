@@ -1,141 +1,157 @@
 <template>
-  <div class="workflow-designer">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-button link @click="goBack">
-              <el-icon><ArrowLeft /></el-icon>
+  <div class="h-screen flex flex-col">
+    <Card class="flex-1 flex flex-col">
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            <Button variant="link" @click="goBack">
+              <ArrowLeft class="w-4 h-4 mr-1" />
               返回
-            </el-button>
-            <span class="title">{{ processName || '流程设计器' }}</span>
+            </Button>
+            <span class="text-base font-medium">{{ processName || '流程设计器' }}</span>
           </div>
-          <div class="header-right">
-            <el-button @click="validateProcess">验证流程</el-button>
-            <el-button type="primary" @click="saveProcess" :loading="saving">保存</el-button>
-            <el-button type="success" @click="deployProcess" :loading="deploying">部署</el-button>
+          <div class="flex gap-2">
+            <Button variant="outline" @click="validateProcess">验证流程</Button>
+            <Button :disabled="saving" @click="saveProcess">{{ saving ? '保存中...' : '保存' }}</Button>
+            <Button :disabled="deploying" @click="deployProcess">{{ deploying ? '部署中...' : '部署' }}</Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
 
-      <div class="designer-container">
-        <div class="toolbar">
-          <el-button-group>
-            <el-button @click="addNode('startEvent')" title="开始节点">
-              <el-icon><VideoPlay /></el-icon>
-            </el-button>
-            <el-button @click="addNode('endEvent')" title="结束节点">
-              <el-icon><VideoPause /></el-icon>
-            </el-button>
-            <el-button @click="addNode('userTask')" title="用户任务">
-              <el-icon><User /></el-icon>
-            </el-button>
-            <el-button @click="addNode('serviceTask')" title="服务任务">
-              <el-icon><Setting /></el-icon>
-            </el-button>
-            <el-button @click="addNode('exclusiveGateway')" title="排他网关">
-              <el-icon><Share /></el-icon>
-            </el-button>
-            <el-button @click="addNode('parallelGateway')" title="并行网关">
-              <el-icon><Grid /></el-icon>
-            </el-button>
-          </el-button-group>
-          <el-divider direction="vertical" />
-          <el-button-group>
-            <el-button @click="zoomIn" title="放大">
-              <el-icon><ZoomIn /></el-icon>
-            </el-button>
-            <el-button @click="zoomOut" title="缩小">
-              <el-icon><ZoomOut /></el-icon>
-            </el-button>
-            <el-button @click="resetZoom" title="重置">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-button-group>
-          <el-divider direction="vertical" />
-          <el-button @click="autoLayout" title="自动布局">
-            <el-icon><Rank /></el-icon>
+      <div class="flex flex-1 overflow-hidden">
+        <div class="border-b p-2.5 bg-gray-50 flex items-center gap-2.5">
+          <div class="flex border rounded">
+            <Button variant="ghost" size="sm" @click="addNode('startEvent')" title="开始节点">
+              <Play class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="addNode('endEvent')" title="结束节点">
+              <Square class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="addNode('userTask')" title="用户任务">
+              <User class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="addNode('serviceTask')" title="服务任务">
+              <Settings class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="addNode('exclusiveGateway')" title="排他网关">
+              <GitBranch class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="addNode('parallelGateway')" title="并行网关">
+              <Grid3X3 class="w-4 h-4" />
+            </Button>
+          </div>
+          <div class="w-px h-6 bg-gray-300"></div>
+          <div class="flex border rounded">
+            <Button variant="ghost" size="sm" @click="zoomIn" title="放大">
+              <ZoomIn class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="zoomOut" title="缩小">
+              <ZoomOut class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" size="sm" @click="resetZoom" title="重置">
+              <RefreshCw class="w-4 h-4" />
+            </Button>
+          </div>
+          <div class="w-px h-6 bg-gray-300"></div>
+          <Button variant="outline" size="sm" @click="autoLayout">
+            <Layout class="w-4 h-4 mr-1" />
             自动布局
-          </el-button>
+          </Button>
         </div>
 
-        <div class="canvas-wrapper">
-          <div ref="canvasRef" class="canvas"></div>
+        <div class="flex-1 overflow-auto bg-white">
+          <div ref="canvasRef" class="w-full h-full min-h-96"></div>
         </div>
 
-        <div class="properties-panel" v-if="selectedNode">
-          <el-card>
-            <template #header>
-              <span>节点属性</span>
-            </template>
-            <el-form :model="nodeForm" label-width="80px" size="small">
-              <el-form-item label="节点ID">
-                <el-input v-model="nodeForm.id" disabled />
-              </el-form-item>
-              <el-form-item label="节点名称">
-                <el-input v-model="nodeForm.name" />
-              </el-form-item>
-              <el-form-item label="节点类型">
-                <el-input :value="getNodeTypeLabel(nodeForm.type)" disabled />
-              </el-form-item>
+        <div v-if="selectedNode" class="w-72 border-l overflow-y-auto">
+          <Card class="border-0 rounded-none">
+            <CardHeader>
+              <CardTitle class="text-base">节点属性</CardTitle>
+            </CardHeader>
+            <CardContent class="space-y-4">
+              <div>
+                <Label class="text-xs text-gray-500">节点ID</Label>
+                <Input v-model="nodeForm.id" disabled class="mt-1" />
+              </div>
+              <div>
+                <Label class="text-xs text-gray-500">节点名称</Label>
+                <Input v-model="nodeForm.name" class="mt-1" />
+              </div>
+              <div>
+                <Label class="text-xs text-gray-500">节点类型</Label>
+                <Input :value="getNodeTypeLabel(nodeForm.type)" disabled class="mt-1" />
+              </div>
               <template v-if="nodeForm.type === 'userTask'">
-                <el-form-item label="办理人">
-                  <el-input v-model="nodeForm.assignee" placeholder="${userId}" />
-                </el-form-item>
-                <el-form-item label="候选组">
-                  <el-select v-model="nodeForm.candidateGroups" multiple placeholder="请选择">
-                    <el-option label="经理" value="manager" />
-                    <el-option label="财务" value="finance" />
-                    <el-option label="客服" value="service" />
-                  </el-select>
-                </el-form-item>
+                <div>
+                  <Label class="text-xs text-gray-500">办理人</Label>
+                  <Input v-model="nodeForm.assignee" placeholder="${userId}" class="mt-1" />
+                </div>
+                <div>
+                  <Label class="text-xs text-gray-500">候选组</Label>
+                  <Select v-model="nodeForm.candidateGroups" multiple>
+                    <SelectTrigger class="mt-1">
+                      <SelectValue placeholder="请选择" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manager">经理</SelectItem>
+                      <SelectItem value="finance">财务</SelectItem>
+                      <SelectItem value="service">客服</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </template>
               <template v-if="nodeForm.type === 'serviceTask'">
-                <el-form-item label="实现类">
-                  <el-input v-model="nodeForm.class" placeholder="com.example.Service" />
-                </el-form-item>
+                <div>
+                  <Label class="text-xs text-gray-500">实现类</Label>
+                  <Input v-model="nodeForm.class" placeholder="com.example.Service" class="mt-1" />
+                </div>
               </template>
-              <el-form-item label="描述">
-                <el-input v-model="nodeForm.documentation" type="textarea" :rows="2" />
-              </el-form-item>
-            </el-form>
-          </el-card>
+              <div>
+                <Label class="text-xs text-gray-500">描述</Label>
+                <textarea
+                  v-model="nodeForm.documentation"
+                  rows="2"
+                  class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                ></textarea>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </el-card>
+    </Card>
 
-    <el-dialog v-model="xmlDialogVisible" title="BPMN XML" width="800px">
-      <el-input
-        v-model="bpmnXml"
-        type="textarea"
-        :rows="20"
-        readonly
-      />
-    </el-dialog>
+    <Dialog :open="xmlDialogVisible" @update:open="xmlDialogVisible = $event">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>BPMN XML</DialogTitle>
+        </DialogHeader>
+        <textarea
+          v-model="bpmnXml"
+          rows="20"
+          readonly
+          class="w-full border rounded-lg p-2 font-mono text-sm"
+        ></textarea>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import {
-  ArrowLeft,
-  VideoPlay,
-  VideoPause,
-  User,
-  Setting,
-  Share,
-  Grid,
-  ZoomIn,
-  ZoomOut,
-  Refresh,
-  Rank
-} from '@element-plus/icons-vue'
 import { workflowApi } from '@/api/workflow'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+import { ArrowLeft, Play, Square, User, Settings, GitBranch, Grid3X3, ZoomIn, ZoomOut, RefreshCw, Layout } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
+const toast = useToast()
 
 const processId = route.params.id as string
 const processName = ref('')
@@ -171,7 +187,7 @@ const loadProcess = async () => {
       await bpmnModeler.importXML(bpmnXml.value)
     }
   } catch (error: any) {
-    ElMessage.error(error.message || '加载流程失败')
+    toast.error(error.message || '加载流程失败')
   }
 }
 
@@ -275,7 +291,7 @@ const addNode = (type: string) => {
   `
   
   canvas.appendChild(node)
-  ElMessage.success(`已添加${label}节点`)
+  toast.success(`已添加${label}节点`)
 }
 
 const zoomIn = () => {
@@ -301,20 +317,20 @@ const applyZoom = () => {
 }
 
 const autoLayout = () => {
-  ElMessage.info('自动布局功能开发中...')
+  toast.info('自动布局功能开发中...')
 }
 
 const validateProcess = () => {
-  ElMessage.success('流程验证通过')
+  toast.success('流程验证通过')
 }
 
 const saveProcess = async () => {
   saving.value = true
   try {
     await new Promise(resolve => setTimeout(resolve, 500))
-    ElMessage.success('保存成功')
+    toast.success('保存成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '保存失败')
+    toast.error(error.message || '保存失败')
   } finally {
     saving.value = false
   }
@@ -324,9 +340,9 @@ const deployProcess = async () => {
   deploying.value = true
   try {
     await new Promise(resolve => setTimeout(resolve, 500))
-    ElMessage.success('部署成功')
+    toast.success('部署成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '部署失败')
+    toast.error(error.message || '部署失败')
   } finally {
     deploying.value = false
   }
@@ -363,70 +379,9 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.workflow-designer {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.header-right {
-  display: flex;
-  gap: 8px;
-}
-
-.designer-container {
-  display: flex;
-  height: calc(100vh - 200px);
-}
-
-.toolbar {
-  padding: 10px;
-  background: #f5f5f5;
-  border-bottom: 1px solid #ddd;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.canvas-wrapper {
-  flex: 1;
-  overflow: auto;
-  background: #fff;
-}
-
-.canvas {
-  width: 100%;
-  height: 100%;
-  min-height: 600px;
-}
-
-.properties-panel {
-  width: 300px;
-  border-left: 1px solid #ddd;
-  overflow-y: auto;
-}
-
 .bpmn-node {
   cursor: move;
 }
-
 .bpmn-node:hover {
   opacity: 0.8;
 }

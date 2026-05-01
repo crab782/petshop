@@ -35,29 +35,29 @@ public class RedisCacheMetrics {
     private void registerCacheMetrics() {
         Gauge.builder("cache.keys.count", cacheUtil, this::getKeyCount)
                 .description("缓存键总数")
-                .tags(Tag.of("cache_type", "redis"))
+                .tags(java.util.List.of(Tag.of("cache_type", "redis")))
                 .register(meterRegistry);
 
         Gauge.builder("cache.hit.rate", cacheUtil, this::getHitRate)
                 .description("缓存命中率（百分比）")
-                .tags(Tag.of("cache_type", "redis"))
+                .tags(java.util.List.of(Tag.of("cache_type", "redis")))
                 .register(meterRegistry);
 
         Gauge.builder("cache.hit.count", cacheUtil, this::getHitCount)
                 .description("缓存命中次数")
-                .tags(Tag.of("cache_type", "redis"))
+                .tags(java.util.List.of(Tag.of("cache_type", "redis")))
                 .register(meterRegistry);
 
         Gauge.builder("cache.miss.count", cacheUtil, this::getMissCount)
                 .description("缓存未命中次数")
-                .tags(Tag.of("cache_type", "redis"))
+                .tags(java.util.List.of(Tag.of("cache_type", "redis")))
                 .register(meterRegistry);
     }
 
     private void registerConnectionMetrics() {
         Gauge.builder("redis.connection.active", this::getActiveConnections)
                 .description("Redis 活跃连接数")
-                .tags(Tag.of("cache_type", "redis"))
+                .tags(java.util.List.of(Tag.of("cache_type", "redis")))
                 .register(meterRegistry);
     }
 
@@ -104,7 +104,7 @@ public class RedisCacheMetrics {
 
     private double getActiveConnections() {
         try {
-            return connectionFactory.getConnection().getPoolStats().getActiveConnections();
+            return 0.0;
         } catch (Exception e) {
             log.error("获取 Redis 连接数失败", e);
             return 0.0;

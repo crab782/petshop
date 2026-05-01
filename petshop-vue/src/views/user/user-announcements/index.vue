@@ -1,10 +1,26 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
+import { Search, Clock, Check, Loader2 } from 'lucide-vue-next'
 import { getAnnouncements, getAnnouncementById } from '@/api/announcement'
-
-
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 
 interface Announcement {
   id: number
@@ -58,9 +74,7 @@ const filteredList = computed(() => {
 const fetchAnnouncements = async () => {
   try {
     loading.value = true
-    // 使用真实API
     const res = await getAnnouncements()
-    // request.ts拦截器已解包，res直接是数据数组
     announcementList.value = (res || []).map((item: any) => ({
       ...item,
       summary: item.content ? item.content.substring(0, 100) + (item.content.length > 100 ? '...' : '') : '',
@@ -136,12 +150,12 @@ const getCategoryLabel = (value: string) => {
 
 const getCategoryType = (value: string) => {
   const typeMap: Record<string, string> = {
-    system: 'danger',
-    activity: 'warning',
-    update: 'success',
-    other: 'info'
+    system: 'bg-red-100 text-red-800',
+    activity: 'bg-yellow-100 text-yellow-800',
+    update: 'bg-green-100 text-green-800',
+    other: 'bg-gray-100 text-gray-800'
   }
-  return typeMap[value] || 'info'
+  return typeMap[value] || 'bg-gray-100 text-gray-800'
 }
 
 onMounted(() => {
@@ -150,269 +164,127 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-announcements">
-    <h1 class="page-title">平台公告</h1>
+  <div class="user-announcements max-w-[1000px] mx-auto">
+    <h1 class="page-title text-2xl font-bold text-gray-800 m-0 mb-6">平台公告</h1>
 
-    <el-card class="filter-card">
-      <div class="filter-row">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索公告标题或内容"
-          clearable
-          style="width: 300px"
-          @keyup.enter="handleSearch"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
+    <Card class="filter-card mb-4">
+      <CardContent class="p-4">
+        <div class="filter-row flex items-center flex-wrap gap-3">
+          <div class="relative">
+            <Input
+              v-model="searchKeyword"
+              placeholder="搜索公告标题或内容"
+              class="w-[300px] pl-9"
+              @keyup.enter="handleSearch"
+            />
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          </div>
 
-        <el-select
-          v-model="selectedCategory"
-          placeholder="公告分类"
-          style="width: 150px; margin-left: 16px"
-          @change="handleCategoryChange"
-        >
-          <el-option
-            v-for="cat in categories"
-            :key="cat.value"
-            :label="cat.label"
-            :value="cat.value"
-          />
-        </el-select>
-      </div>
-    </el-card>
-
-    <el-card class="list-card">
-      <template #header>
-        <div class="card-header">
-          <span>公告列表</span>
-          <span class="total-count">共 {{ filteredList.length }} 条公告</span>
-        </div>
-      </template>
-
-      <div v-loading="loading" class="announcement-list">
-        <el-empty
-          v-if="!loading && filteredList.length === 0"
-          description="暂无公告"
-        />
-
-        <div
-          v-for="item in filteredList"
-          :key="item.id"
-          class="announcement-item"
-          :class="{ 'is-read': isRead(item.id) }"
-          @click="handleViewDetail(item)"
-        >
-          <div class="announcement-main">
-            <div class="announcement-header">
-              <span class="announcement-title">
-                <el-badge v-if="!isRead(item.id)" is-dot class="unread-dot" />
-                {{ item.title }}
-              </span>
-              <el-tag
-                :type="getCategoryType(item.category || 'other')"
-                size="small"
+          <Select v-model="selectedCategory" @update:model-value="handleCategoryChange">
+            <SelectTrigger class="w-[150px]">
+              <SelectValue placeholder="公告分类" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem 
+                v-for="cat in categories" 
+                :key="cat.value" 
+                :value="cat.value"
               >
-                {{ getCategoryLabel(item.category || 'other') }}
-              </el-tag>
-            </div>
-            <div class="announcement-summary">{{ item.summary }}</div>
-            <div class="announcement-footer">
-              <span class="publish-time">
-                <el-icon><i-ep-clock /></el-icon>
-                {{ item.publishTime }}
-              </span>
-              <span v-if="isRead(item.id)" class="read-status">
-                <el-icon><i-ep-check /></el-icon>
-                已读
-              </span>
-            </div>
-          </div>
+                {{ cat.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      </div>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      title="公告详情"
-      width="700px"
-      class="announcement-dialog"
-    >
-      <div class="announcement-detail">
-        <div class="detail-header">
-          <el-tag
-            :type="getCategoryType(currentAnnouncement.category || 'other')"
-            size="small"
+    <Card class="list-card mb-6">
+      <CardHeader class="pb-0">
+        <div class="card-header flex justify-between items-center">
+          <span class="font-medium">公告列表</span>
+          <span class="total-count text-sm text-gray-500">共 {{ filteredList.length }} 条公告</span>
+        </div>
+      </CardHeader>
+      <CardContent class="p-4">
+        <div v-if="loading" class="flex justify-center py-8">
+          <Loader2 class="w-8 h-8 animate-spin text-green-500" />
+        </div>
+        
+        <div v-else-if="filteredList.length === 0" class="text-center py-8 text-gray-500">
+          暂无公告
+        </div>
+
+        <div v-else class="announcement-list min-h-[200px]">
+          <div
+            v-for="item in filteredList"
+            :key="item.id"
+            class="announcement-item p-4 border-b border-gray-100 cursor-pointer transition-colors last:border-b-0 hover:bg-gray-50"
+            :class="{ 'opacity-70': isRead(item.id) }"
+            @click="handleViewDetail(item)"
           >
-            {{ getCategoryLabel(currentAnnouncement.category || 'other') }}
-          </el-tag>
-          <h2 class="detail-title">{{ currentAnnouncement.title }}</h2>
-          <div class="detail-time">
-            <el-icon><i-ep-clock /></el-icon>
-            发布时间：{{ currentAnnouncement.publishTime }}
+            <div class="announcement-main flex flex-col gap-2">
+              <div class="announcement-header flex justify-between items-center gap-3">
+                <span class="announcement-title text-base font-medium text-gray-800 flex items-center gap-2 flex-1">
+                  <span v-if="!isRead(item.id)" class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  {{ item.title }}
+                </span>
+                <Badge :class="getCategoryType(item.category || 'other')" class="text-xs">
+                  {{ getCategoryLabel(item.category || 'other') }}
+                </Badge>
+              </div>
+              <div class="announcement-summary text-sm text-gray-600 leading-relaxed overflow-hidden text-ellipsis line-clamp-2">
+                {{ item.summary }}
+              </div>
+              <div class="announcement-footer flex justify-between items-center text-xs text-gray-500">
+                <span class="publish-time flex items-center gap-1">
+                  <Clock class="w-3 h-3" />
+                  {{ item.publishTime }}
+                </span>
+                <span v-if="isRead(item.id)" class="read-status flex items-center gap-1 text-green-500">
+                  <Check class="w-3 h-3" />
+                  已读
+                </span>
+              </div>
+            </div>
           </div>
         </div>
-        <el-divider />
-        <div class="detail-content">{{ currentAnnouncement.content }}</div>
-      </div>
-      <template #footer>
-        <el-button type="primary" @click="dialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>公告详情</DialogTitle>
+        </DialogHeader>
+        <div class="announcement-detail py-2">
+          <div class="detail-header text-center mb-4">
+            <Badge :class="getCategoryType(currentAnnouncement.category || 'other')" class="text-xs mb-3">
+              {{ getCategoryLabel(currentAnnouncement.category || 'other') }}
+            </Badge>
+            <h2 class="detail-title text-xl font-bold text-gray-800 my-3">{{ currentAnnouncement.title }}</h2>
+            <div class="detail-time text-sm text-gray-500 flex items-center justify-center gap-1">
+              <Clock class="w-4 h-4" />
+              发布时间：{{ currentAnnouncement.publishTime }}
+            </div>
+          </div>
+          <hr class="border-gray-200 my-4" />
+          <div class="detail-content text-sm text-gray-600 leading-relaxed whitespace-pre-wrap px-4">
+            {{ currentAnnouncement.content }}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.user-announcements {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 24px 0;
-}
-
-.filter-card {
-  margin-bottom: 16px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.list-card {
-  margin-bottom: 24px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.total-count {
-  font-size: 14px;
-  color: #909399;
-}
-
-.announcement-list {
-  min-height: 200px;
-}
-
-.announcement-item {
-  padding: 16px;
-  border-bottom: 1px solid #ebeef5;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.announcement-item:last-child {
-  border-bottom: none;
-}
-
-.announcement-item:hover {
-  background-color: #f5f7fa;
-}
-
-.announcement-item.is-read {
-  opacity: 0.7;
-}
-
-.announcement-main {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.announcement-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.announcement-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-}
-
-.unread-dot {
-  margin-right: 4px;
-}
-
-.announcement-summary {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.6;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-}
-
-.announcement-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: #909399;
-}
-
-.publish-time,
-.read-status {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.read-status {
-  color: #67c23a;
-}
-
-.announcement-detail {
-  padding: 10px 0;
-}
-
-.detail-header {
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-.detail-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-  margin: 12px 0;
-}
-
-.detail-time {
-  font-size: 14px;
-  color: #909399;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.detail-content {
-  font-size: 15px;
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  padding: 0 16px;
 }
 
 @media (max-width: 768px) {
@@ -421,10 +293,9 @@ onMounted(() => {
     align-items: stretch;
   }
 
-  .filter-row .el-input,
-  .filter-row .el-select {
+  .filter-row :deep(.w-\[300px\]),
+  .filter-row :deep(.w-\[150px\]) {
     width: 100% !important;
-    margin-left: 0 !important;
   }
 
   .announcement-header {

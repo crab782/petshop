@@ -42,21 +42,21 @@ public class BiRealtimeController {
         try {
             RealtimeMetricsDTO metrics = new RealtimeMetricsDTO();
             
-            BigDecimal gmv = biRealtimeService.getRealtimeGMV();
+            BigDecimal gmv = biRealtimeService.getRealtimeGmv(null, null);
             metrics.setGmv(gmv);
             
-            Map<String, Object> ordersData = biRealtimeService.getRealtimeOrders();
+            Map<String, Object> ordersData = biRealtimeService.getRealtimeOrderStats(null, null);
             if (ordersData != null) {
                 metrics.setOrderCount((Integer) ordersData.getOrDefault("totalOrders", 0));
                 metrics.setNewOrderCount((Integer) ordersData.getOrDefault("newOrders", 0));
             }
             
-            Map<String, Object> merchantsData = biRealtimeService.getActiveMerchants();
+            Map<String, Object> merchantsData = biRealtimeService.getActiveMerchants(null);
             if (merchantsData != null) {
                 metrics.setActiveMerchants((Integer) merchantsData.getOrDefault("activeMerchantCount", 0));
             }
             
-            Map<String, Object> retentionData = biRealtimeService.getUserRetention();
+            Map<String, Object> retentionData = biRealtimeService.getUserRetention(null, null);
             if (retentionData != null) {
                 metrics.setUserRetention((BigDecimal) retentionData.getOrDefault("nextDayRetentionRate", BigDecimal.ZERO));
                 metrics.setNewUserCount((Integer) retentionData.getOrDefault("todayNewUsers", 0));
@@ -97,7 +97,10 @@ public class BiRealtimeController {
                 endDate = LocalDateTime.now();
             }
             
-            BigDecimal gmv = biRealtimeService.getRealtimeGMV();
+            BigDecimal gmv = biRealtimeService.getRealtimeGmv(
+                startDate != null ? startDate.toString() : null, 
+                endDate != null ? endDate.toString() : null
+            );
             
             Map<String, Object> result = new HashMap<>();
             result.put("gmv", gmv);

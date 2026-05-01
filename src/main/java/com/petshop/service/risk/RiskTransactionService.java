@@ -2,12 +2,17 @@ package com.petshop.service.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.request.RiskTransactionHandleRequest;
+import com.petshop.dto.request.RiskTransactionQueryRequest;
+import com.petshop.dto.response.PageResult;
 import com.petshop.dto.risk.TransactionRiskDTO;
 import com.petshop.dto.risk.TransactionStatisticsDTO;
+import com.petshop.entity.risk.RiskTransaction;
 import com.petshop.entity.risk.RiskTransactionRecord;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 交易风控 Service 接口
@@ -115,7 +120,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 各等级风险数量
      */
-    java.util.Map<String, Long> countByRiskLevel(LocalDateTime startTime, LocalDateTime endTime);
+    Map<String, Long> countByRiskLevel(LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * 按风险类型统计
@@ -124,7 +129,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 各类型风险数量
      */
-    java.util.Map<String, Long> countByRiskType(LocalDateTime startTime, LocalDateTime endTime);
+    Map<String, Long> countByRiskType(LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * Top 风险用户统计
@@ -134,7 +139,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 风险用户列表
      */
-    List<java.util.Map<String, Object>> getTopRiskUsers(int limit, LocalDateTime startTime, LocalDateTime endTime);
+    List<Map<String, Object>> getTopRiskUsers(int limit, LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * Top 风险商家统计
@@ -144,7 +149,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 风险商家列表
      */
-    List<java.util.Map<String, Object>> getTopRiskMerchants(int limit, LocalDateTime startTime, LocalDateTime endTime);
+    List<Map<String, Object>> getTopRiskMerchants(int limit, LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * 创建交易预警
@@ -167,4 +172,44 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @return 成功处理的数量
      */
     int batchHandleRisks(List<Integer> ids, String status, Integer handlerId, String handleResult);
+
+    /**
+     * 获取交易风险列表
+     */
+    PageResult<RiskTransaction> getList(RiskTransactionQueryRequest queryRequest);
+
+    /**
+     * 获取交易风险详情
+     */
+    RiskTransaction getDetail(Long id);
+
+    /**
+     * 处理交易风险
+     */
+    void handleRisk(RiskTransactionHandleRequest request);
+
+    /**
+     * 获取刷单检测列表
+     */
+    PageResult<RiskTransaction> getBrushList(Integer page, Integer size, String detectStatus, String startTime, String endTime);
+
+    /**
+     * 获取恶意订单列表
+     */
+    PageResult<RiskTransaction> getMaliciousList(Integer page, Integer size, String maliciousType, String handleStatus);
+
+    /**
+     * 获取交易预警列表
+     */
+    PageResult<RiskTransaction> getWarningList(Integer page, Integer size, String warningLevel, String warningType);
+
+    /**
+     * 获取交易风险统计
+     */
+    Map<String, Object> getStatistics(String startTime, String endTime);
+
+    /**
+     * 批量处理交易风险
+     */
+    void batchHandleRisk(List<Long> ids, String handleType, String handleRemark);
 }

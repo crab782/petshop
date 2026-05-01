@@ -2,13 +2,25 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Search, Star, Location, Phone, Service } from '@element-plus/icons-vue'
+import { Search, Star, MapPin, Phone, Wrench, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import {
   getMerchantList,
   addFavorite,
   removeFavorite,
   type MerchantListItem
 } from '@/api/user'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Avatar } from '@/components/ui/avatar'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const router = useRouter()
 
@@ -20,7 +32,7 @@ const pageSize = ref(12)
 
 const searchForm = reactive({
   keyword: '',
-  rating: null as number | null,
+  rating: '' as string,
   sortBy: 'default'
 })
 
@@ -32,11 +44,11 @@ const sortOptions = [
 ]
 
 const ratingOptions = [
-  { label: '全部评分', value: null },
-  { label: '4.5分以上', value: 4.5 },
-  { label: '4分以上', value: 4 },
-  { label: '3.5分以上', value: 3.5 },
-  { label: '3分以上', value: 3 }
+  { label: '全部评分', value: '' },
+  { label: '4.5分以上', value: '4.5' },
+  { label: '4分以上', value: '4' },
+  { label: '3.5分以上', value: '3.5' },
+  { label: '3分以上', value: '3' }
 ]
 
 const filteredMerchants = computed(() => {
@@ -53,16 +65,17 @@ const filteredMerchants = computed(() => {
   return list
 })
 
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
 const fetchMerchantList = async () => {
   loading.value = true
   try {
     const res = await getMerchantList({
       name: searchForm.keyword || undefined,
-      minRating: searchForm.rating || undefined,
+      minRating: searchForm.rating ? Number(searchForm.rating) : undefined,
       page: currentPage.value,
       pageSize: pageSize.value
     })
-    // request.ts拦截器已解包，res直接是响应数据 { data: MerchantListItem[], total: number }
     if (res && Array.isArray(res.data)) {
       merchantList.value = res.data
       total.value = res.total || 0
@@ -88,7 +101,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchForm.keyword = ''
-  searchForm.rating = null
+  searchForm.rating = ''
   searchForm.sortBy = 'default'
   currentPage.value = 1
   fetchMerchantList()
@@ -144,287 +157,224 @@ const getDefaultLogo = (name: string) => {
   return '🏪'
 }
 
+const renderStars = (rating: number) => {
+  return Array(5).fill(0).map((_, i) => i < Math.floor(rating))
+}
+
 onMounted(() => {
   fetchMerchantList()
 })
 </script>
 
 <template>
-  <div class="merchant-list">
-    <h1 class="page-title">商家列表</h1>
+  <div class="merchant-list max-w-[1200px] mx-auto">
+    <h1 class="page-title text-2xl font-bold text-gray-800 m-0 mb-6">商家列表</h1>
 
-    <el-card class="search-card">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="商家名称">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入商家名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
+    <Card class="search-card mb-6">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm text-gray-600">商家名称</label>
+            <div class="relative">
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入商家名称"
+                class="w-[200px] pl-9"
+                @keyup.enter="handleSearch"
+              />
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            </div>
+          </div>
 
-        <el-form-item label="评分筛选">
-          <el-select
-            v-model="searchForm.rating"
-            placeholder="全部评分"
-            clearable
-            style="width: 140px"
-          >
-            <el-option
-              v-for="item in ratingOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm text-gray-600">评分筛选</label>
+            <Select v-model="searchForm.rating" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[140px]">
+                <SelectValue placeholder="全部评分" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem 
+                  v-for="item in ratingOptions" 
+                  :key="String(item.value)" 
+                  :value="String(item.value)"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="排序方式">
-          <el-select
-            v-model="searchForm.sortBy"
-            placeholder="默认排序"
-            style="width: 160px"
-          >
-            <el-option
-              v-for="item in sortOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm text-gray-600">排序方式</label>
+            <Select v-model="searchForm.sortBy">
+              <SelectTrigger class="w-[160px]">
+                <SelectValue placeholder="默认排序" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem 
+                  v-for="item in sortOptions" 
+                  :key="item.value" 
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <div v-loading="loading" class="merchant-content">
-      <el-empty v-if="filteredMerchants.length === 0 && !loading" description="暂无商家数据" />
+    <div class="merchant-content min-h-[400px]">
+      <div v-if="loading" class="flex justify-center py-16">
+        <Loader2 class="w-8 h-8 animate-spin text-green-500" />
+      </div>
+      
+      <div v-else-if="filteredMerchants.length === 0" class="text-center py-16 text-gray-500">
+        暂无商家数据
+      </div>
 
-      <el-row v-else :gutter="20">
-        <el-col
-          v-for="merchant in filteredMerchants"
-          :key="merchant.id"
-          :xs="24"
-          :sm="12"
-          :md="8"
-          :lg="6"
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <Card 
+          v-for="merchant in filteredMerchants" 
+          :key="merchant.id" 
+          class="merchant-card mb-5 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+          @click="handleViewDetail(merchant.id)"
         >
-          <el-card class="merchant-card" shadow="hover" @click="handleViewDetail(merchant.id)">
-            <div class="merchant-header">
-              <el-avatar :size="64" class="merchant-logo">
+          <CardContent class="p-4">
+            <div class="merchant-header flex items-start gap-3 mb-4 relative">
+              <Avatar class="merchant-logo w-16 h-16 bg-gray-100 text-3xl shrink-0">
                 <img
                   v-if="merchant.logo"
                   :src="merchant.logo"
                   :alt="merchant.name"
                 />
-                <span v-else class="logo-placeholder">
+                <span v-else class="flex items-center justify-center w-full h-full">
                   {{ getDefaultLogo(merchant.name) }}
                 </span>
-              </el-avatar>
-              <div class="merchant-basic">
-                <h3 class="merchant-name">{{ merchant.name }}</h3>
-                <div class="merchant-rating" v-if="merchant.rating">
-                  <el-rate
-                    :model-value="merchant.rating"
-                    disabled
-                    show-score
-                    score-template="{value}"
-                    size="small"
+              </Avatar>
+              <div class="merchant-basic flex-1 min-w-0">
+                <h3 class="merchant-name text-base font-medium text-gray-800 m-0 mb-2 whitespace-nowrap overflow-hidden text-ellipsis">{{ merchant.name }}</h3>
+                <div class="merchant-rating flex items-center gap-0.5" v-if="merchant.rating">
+                  <Star v-for="(filled, i) in renderStars(merchant.rating)" :key="i" 
+                    class="w-3 h-3" 
+                    :class="filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'" 
                   />
+                  <span class="text-xs text-gray-500 ml-1">{{ merchant.rating }}</span>
                 </div>
               </div>
-              <el-button
-                :type="merchant.isFavorited ? 'warning' : 'default'"
-                :icon="Star"
-                circle
-                size="small"
-                class="favorite-btn"
+              <Button
+                :variant="merchant.isFavorited ? 'default' : 'outline'"
+                size="icon"
+                class="favorite-btn absolute top-0 right-0"
                 @click="handleToggleFavorite(merchant, $event)"
-              />
+              >
+                <Star class="w-4 h-4" :class="merchant.isFavorited ? 'fill-current' : ''" />
+              </Button>
             </div>
 
-            <div class="merchant-info">
-              <div class="info-item" v-if="merchant.address">
-                <el-icon><Location /></el-icon>
-                <span class="info-value">{{ merchant.address }}</span>
+            <div class="merchant-info flex flex-col gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
+              <div class="info-item flex items-start gap-2 text-xs text-gray-600" v-if="merchant.address">
+                <MapPin class="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                <span class="info-value flex-1 break-all leading-relaxed">{{ merchant.address }}</span>
               </div>
-              <div class="info-item" v-if="merchant.phone">
-                <el-icon><Phone /></el-icon>
-                <span class="info-value">{{ merchant.phone }}</span>
+              <div class="info-item flex items-start gap-2 text-xs text-gray-600" v-if="merchant.phone">
+                <Phone class="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                <span class="info-value flex-1 break-all leading-relaxed">{{ merchant.phone }}</span>
               </div>
-              <div class="info-item">
-                <el-icon><Service /></el-icon>
-                <span class="info-value">服务数量：{{ merchant.serviceCount }} 项</span>
+              <div class="info-item flex items-start gap-2 text-xs text-gray-600">
+                <Wrench class="w-4 h-4 shrink-0 text-gray-400 mt-0.5" />
+                <span class="info-value flex-1 break-all leading-relaxed">服务数量：{{ merchant.serviceCount }} 项</span>
               </div>
             </div>
 
-            <div class="card-footer">
-              <el-button type="primary" size="small" @click.stop="handleViewDetail(merchant.id)">
+            <div class="card-footer flex justify-end">
+              <Button size="sm" @click.stop="handleViewDetail(merchant.id)">
                 查看详情
-              </el-button>
+              </Button>
             </div>
-          </el-card>
-        </el-col>
-      </el-row>
+          </CardContent>
+        </Card>
+      </div>
 
-      <el-pagination
-        v-if="total > 0"
-        class="pagination"
-        v-model:current-page="currentPage"
-        v-model:page-size="pageSize"
-        :page-sizes="[12, 24, 36, 48]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-      />
+      <div v-if="total > 0" class="pagination flex justify-center items-center gap-4 mt-6">
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-gray-600">共 {{ total }} 条</span>
+          <Select :model-value="String(pageSize)" @update:model-value="handleSizeChange(Number($event))">
+            <SelectTrigger class="w-[100px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="12">12 条/页</SelectItem>
+              <SelectItem value="24">24 条/页</SelectItem>
+              <SelectItem value="36">36 条/页</SelectItem>
+              <SelectItem value="48">48 条/页</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div class="flex items-center gap-1">
+          <Button 
+            variant="outline" 
+            size="icon" 
+            :disabled="currentPage === 1"
+            @click="handlePageChange(currentPage - 1)"
+          >
+            <ChevronLeft class="w-4 h-4" />
+          </Button>
+          
+          <template v-for="page in totalPages" :key="page">
+            <Button
+              v-if="page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1)"
+              :variant="page === currentPage ? 'default' : 'outline'"
+              size="icon"
+              @click="handlePageChange(page)"
+            >
+              {{ page }}
+            </Button>
+            <span v-else-if="page === currentPage - 2 || page === currentPage + 2" class="px-2">...</span>
+          </template>
+          
+          <Button 
+            variant="outline" 
+            size="icon" 
+            :disabled="currentPage === totalPages"
+            @click="handlePageChange(currentPage + 1)"
+          >
+            <ChevronRight class="w-4 h-4" />
+          </Button>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-gray-600">前往</span>
+          <Input 
+            type="number" 
+            :model-value="currentPage"
+            class="w-16 text-center"
+            @keyup.enter="handlePageChange(Number(($event.target as HTMLInputElement).value))"
+          />
+          <span class="text-sm text-gray-600">页</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.merchant-list {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 24px 0;
-}
-
-.search-card {
-  margin-bottom: 24px;
-}
-
-.search-card :deep(.el-form-item) {
-  margin-bottom: 12px;
-}
-
-.merchant-content {
-  min-height: 400px;
-}
-
-.merchant-card {
-  margin-bottom: 20px;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.merchant-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.merchant-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-  position: relative;
-}
-
-.merchant-logo {
-  flex-shrink: 0;
-  background-color: #f5f7fa;
-  font-size: 28px;
-}
-
-.logo-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-.merchant-basic {
-  flex: 1;
-  min-width: 0;
-}
-
-.merchant-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: #303133;
-  margin: 0 0 8px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.merchant-rating {
-  display: flex;
-  align-items: center;
-}
-
-.favorite-btn {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-.merchant-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 12px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-}
-
-.info-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.info-item .el-icon {
-  flex-shrink: 0;
-  color: #909399;
-  margin-top: 2px;
-}
-
-.info-value {
-  flex: 1;
-  word-break: break-all;
-  line-height: 1.4;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pagination {
-  margin-top: 24px;
-  display: flex;
-  justify-content: center;
-}
-
 @media (max-width: 768px) {
-  .search-card :deep(.el-form-item) {
-    width: 100%;
-    margin-right: 0;
+  .merchant-list :deep(.flex-wrap) {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .search-card :deep(.el-input),
-  .search-card :deep(.el-select) {
+  .merchant-list :deep(.w-\[200px\]),
+  .merchant-list :deep(.w-\[140px\]),
+  .merchant-list :deep(.w-\[160px\]) {
     width: 100% !important;
   }
 }

@@ -70,7 +70,7 @@ public class OperationController {
             @Valid @RequestBody @Parameter(description = "运营人员创建请求") OperationUserCreateRequest request) {
         Integer currentAdminId = getCurrentAdminId();
         OperationUser user = operationUserService.createUser(request, currentAdminId);
-        return ResponseEntity.ok(ApiResponse.success(user.getId(), "运营人员创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员创建成功", user.getId()));
     }
 
     @Operation(summary = "更新运营人员", description = "更新运营人员信息")
@@ -85,7 +85,7 @@ public class OperationController {
         OperationUserDTO dto = new OperationUserDTO();
         BeanUtils.copyProperties(user, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "运营人员更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员更新成功", dto));
     }
 
     @Operation(summary = "删除运营人员", description = "删除运营人员")
@@ -108,7 +108,7 @@ public class OperationController {
         OperationUserDTO dto = new OperationUserDTO();
         BeanUtils.copyProperties(user, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "运营人员状态更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员状态更新成功", dto));
     }
 
     // ==================== 角色权限管理接口 ====================
@@ -143,7 +143,7 @@ public class OperationController {
                 request.getRoleName(), request.getRoleCode(), 
                 request.getRoleDescription(), request.getRoleLevel(), 
                 request.getPermissionIds(), currentAdminId);
-        return ResponseEntity.ok(ApiResponse.success(role.getId(), "角色创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色创建成功", role.getId()));
     }
 
     @Operation(summary = "更新角色", description = "更新角色信息")
@@ -160,7 +160,7 @@ public class OperationController {
         OperationRoleDTO dto = new OperationRoleDTO();
         BeanUtils.copyProperties(role, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "角色更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色更新成功", dto));
     }
 
     @Operation(summary = "删除角色", description = "删除角色")
@@ -239,7 +239,7 @@ public class OperationController {
         OperationAttendanceDTO dto = new OperationAttendanceDTO();
         BeanUtils.copyProperties(attendance, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "打卡成功"));
+        return ResponseEntity.ok(ApiResponse.success("打卡成功", dto));
     }
 
     @Operation(summary = "获取考勤统计", description = "获取指定日期范围内的考勤统计数据")
@@ -295,7 +295,7 @@ public class OperationController {
         OperationSalaryDTO dto = new OperationSalaryDTO();
         BeanUtils.copyProperties(salary, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "薪资计算成功"));
+        return ResponseEntity.ok(ApiResponse.success("薪资计算成功", dto));
     }
 
     @Operation(summary = "更新薪资设置", description = "更新薪资参数设置")
@@ -313,7 +313,7 @@ public class OperationController {
         OperationSalaryDTO dto = new OperationSalaryDTO();
         BeanUtils.copyProperties(salary, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "薪资设置更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("薪资设置更新成功", dto));
     }
 
     @Operation(summary = "发放薪资", description = "标记薪资为已发放")
@@ -326,7 +326,7 @@ public class OperationController {
         OperationSalaryDTO dto = new OperationSalaryDTO();
         BeanUtils.copyProperties(salary, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "薪资发放成功"));
+        return ResponseEntity.ok(ApiResponse.success("薪资发放成功", dto));
     }
 
     @Operation(summary = "获取薪资统计", description = "获取指定月份的薪资统计数据")
@@ -378,7 +378,7 @@ public class OperationController {
         OperationPerformanceDTO dto = new OperationPerformanceDTO();
         BeanUtils.copyProperties(performance, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "绩效考核成功"));
+        return ResponseEntity.ok(ApiResponse.success("绩效考核成功", dto));
     }
 
     @Operation(summary = "审批绩效", description = "审批绩效考核结果")
@@ -392,7 +392,7 @@ public class OperationController {
         OperationPerformanceDTO dto = new OperationPerformanceDTO();
         BeanUtils.copyProperties(performance, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "绩效审批成功"));
+        return ResponseEntity.ok(ApiResponse.success("绩效审批成功", dto));
     }
 
     @Operation(summary = "获取 KPI 列表", description = "获取 KPI 指标列表")

@@ -2,6 +2,7 @@ package com.petshop.dto;
 
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 会议 DTO
@@ -52,6 +53,11 @@ public class OaMeetingDTO {
      * 参会人员（JSON 数组）
      */
     private String attendees;
+
+    /**
+     * 参与者 ID 列表
+     */
+    private List<Long> participantIds;
 
     /**
      * 会议纪要

@@ -66,11 +66,11 @@ public class PmsViolationRecordController {
     @PostMapping("/{id}/handle")
     @PreAuthorize("hasAuthority('admin:pms:service:violation:handle')")
     @Operation(summary = "处理违规", description = "处理指定的违规记录")
-    public ApiResponse<Void> handleViolation(
+    public ApiResponse<String> handleViolation(
             @Parameter(description = "违规 ID") @PathVariable Long id,
             @Validated @RequestBody ViolationHandleRequest request
     ) {
-        log.info("处理违规记录，id: {}, handleType: {}, reason: {}", id, request.getHandleType(), request.getReason());
+        log.info("处理违规记录，id: {}, handleResult: {}, remark: {}", id, request.getHandleResult(), request.getRemark());
         try {
             return ApiResponse.success("处理违规成功");
         } catch (Exception e) {

@@ -1,16 +1,35 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import {
-  TrendCharts,
-  DataLine,
-  Timer,
+  TrendingUp,
+  LineChart,
+  Clock,
   Download,
-  Refresh,
-  Setting,
+  RefreshCw,
+  Settings,
   Play,
-  Loading
-} from '@element-plus/icons-vue'
+  Loader2
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import type {
   RevenueForecast,
   OrderForecast,
@@ -67,6 +86,12 @@ const algorithmOptions = [
   { value: 'neural_network', label: '神经网络' }
 ]
 
+const tabs = [
+  { value: 'revenue', label: '营收预测' },
+  { value: 'order', label: '订单预测' },
+  { value: 'user', label: '用户增长预测' }
+]
+
 const loadPredictionData = async () => {
   loading.value = true
   try {
@@ -100,7 +125,7 @@ const loadPredictionData = async () => {
       initUserCharts()
     }
   } catch (error) {
-    ElMessage.error('加载预测数据失败')
+    console.error('加载预测数据失败')
   } finally {
     loading.value = false
   }
@@ -475,7 +500,8 @@ const initUserCharts = () => {
   initChart('userChurn', churnOption)
 }
 
-const handleTabChange = () => {
+const handleTabChange = (tab: string) => {
+  activeTab.value = tab
   loadPredictionData()
 }
 
@@ -486,15 +512,14 @@ const handlePeriodChange = () => {
 const handleRefresh = () => {
   loadPredictionData()
   loadModels()
-  ElMessage.success('刷新成功')
 }
 
 const handleExport = () => {
-  ElMessage.info('导出功能开发中')
+  console.log('导出功能开发中')
 }
 
 const handleTrainModel = async (type: string) => {
-  ElMessage.info(`开始训练${type}预测模型...`)
+  console.log(`开始训练${type}预测模型...`)
 }
 
 const handleOpenConfig = () => {
@@ -514,347 +539,273 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="bi-predictions">
-    <div class="page-header">
-      <h2 class="page-title">
-        <el-icon class="mr-2"><TrendCharts /></el-icon>
+  <div class="bi-predictions space-y-6">
+    <div class="flex justify-between items-center">
+      <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <TrendingUp class="w-6 h-6" />
         预测分析
       </h2>
-      <div class="header-actions">
-        <el-select v-model="predictionPeriod" @change="handlePeriodChange" style="width: 120px; margin-right: 12px;">
-          <el-option
-            v-for="opt in periodOptions"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
-          />
-        </el-select>
-        <el-button :icon="Setting" @click="handleOpenConfig">
+      <div class="flex gap-3 items-center">
+        <Select v-model="predictionPeriod" @update:model-value="handlePeriodChange">
+          <SelectTrigger class="w-[120px]">
+            <SelectValue placeholder="选择周期" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="opt in periodOptions" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Button variant="outline" @click="handleOpenConfig">
+          <Settings class="w-4 h-4 mr-2" />
           配置
-        </el-button>
-        <el-button :icon="Refresh" @click="handleRefresh">
+        </Button>
+        <Button variant="outline" @click="handleRefresh">
+          <RefreshCw class="w-4 h-4 mr-2" />
           刷新
-        </el-button>
-        <el-button type="primary" :icon="Download" @click="handleExport">
+        </Button>
+        <Button @click="handleExport">
+          <Download class="w-4 h-4 mr-2" />
           导出
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <el-card shadow="never" class="mb-6">
-      <template #header>
-        <div class="card-header">
-          <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-            <el-tab-pane label="营收预测" name="revenue" />
-            <el-tab-pane label="订单预测" name="order" />
-            <el-tab-pane label="用户增长预测" name="user" />
-          </el-tabs>
-          <div class="model-status">
-            <el-tag
-              v-if="modelStatus[activeTab]"
-              :type="modelStatus[activeTab] === 'active' ? 'success' : 'warning'"
-              size="small"
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-1 border-b">
+            <button
+              v-for="tab in tabs"
+              :key="tab.value"
+              @click="handleTabChange(tab.value)"
+              :class="[
+                'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px',
+                activeTab === tab.value
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              ]"
             >
-              <el-icon v-if="modelStatus[activeTab] === 'active'"><CircleCheck /></el-icon>
-              <el-icon v-else><Loading /></el-icon>
+              {{ tab.label }}
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <Badge
+              v-if="modelStatus[activeTab]"
+              :variant="modelStatus[activeTab] === 'active' ? 'default' : 'secondary'"
+            >
+              <Loader2 v-if="modelStatus[activeTab] !== 'active'" class="w-3 h-3 mr-1 animate-spin" />
               {{ modelStatus[activeTab] === 'active' ? '模型正常' : '模型训练中' }}
-            </el-tag>
+            </Badge>
           </div>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center items-center py-12">
+          <Loader2 class="w-6 h-6 animate-spin text-gray-400" />
+        </div>
+        <div v-else class="prediction-content min-h-[400px]">
+          <template v-if="activeTab === 'revenue' && revenueData">
+            <div class="grid grid-cols-4 gap-6 mb-6">
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预测总营收</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">
+                    ¥{{ revenueData.total?.predicted?.toLocaleString() }}
+                  </div>
+                  <div
+                    class="text-sm font-bold"
+                    :class="revenueData.total?.growth >= 0 ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ revenueData.total?.growth >= 0 ? '↑' : '↓' }} {{ Math.abs(revenueData.total?.growth || 0) }}%
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">当前营收</div>
+                  <div class="text-2xl font-bold text-gray-900">
+                    ¥{{ revenueData.total?.current?.toLocaleString() }}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预测置信度</div>
+                  <div class="text-2xl font-bold text-gray-900">
+                    {{ (revenueData.total?.confidence || 0) * 100 }}%
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">增长趋势</div>
+                  <div
+                    class="text-2xl font-bold"
+                    :class="revenueData.total?.growth >= 0 ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ revenueData.total?.growth >= 0 ? '↑' : '↓' }} {{ Math.abs(revenueData.total?.growth || 0) }}%
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
-      <div v-loading="loading" class="prediction-content">
-        <template v-if="activeTab === 'revenue' && revenueData">
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预测总营收</div>
-                <div class="stat-value">¥{{ revenueData.total?.predicted?.toLocaleString() }}</div>
-                <div class="stat-growth" :class="revenueData.total?.growth >= 0 ? 'positive' : 'negative'">
-                  <i class="fa" :class="revenueData.total?.growth >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'"></i>
-                  {{ revenueData.total?.growth }}%
-                </div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">当前营收</div>
-                <div class="stat-value">¥{{ revenueData.total?.current?.toLocaleString() }}</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预测置信度</div>
-                <div class="stat-value">{{ (revenueData.total?.confidence || 0) * 100 }}%</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">增长趋势</div>
-                <div class="stat-value" :class="revenueData.total?.growth >= 0 ? 'text-success' : 'text-danger'">
-                  {{ revenueData.total?.growth >= 0 ? '↑' : '↓' }} {{ Math.abs(revenueData.total?.growth || 0) }}%
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
+            <div class="space-y-6">
+              <div ref="chartRefs.revenueTrend" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+              <div ref="chartRefs.revenueCategory" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+            </div>
+          </template>
 
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="24">
-              <div ref="chartRefs.revenueTrend" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
+          <template v-if="activeTab === 'order' && orderData">
+            <div class="grid grid-cols-4 gap-6 mb-6">
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预测总订单</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">
+                    {{ orderData.total?.predicted?.toLocaleString() }}
+                  </div>
+                  <div
+                    class="text-sm font-bold"
+                    :class="orderData.total?.growth >= 0 ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ orderData.total?.growth >= 0 ? '↑' : '↓' }} {{ Math.abs(orderData.total?.growth || 0) }}%
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">当前订单</div>
+                  <div class="text-2xl font-bold text-gray-900">
+                    {{ orderData.total?.current?.toLocaleString() }}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预测置信度</div>
+                  <div class="text-2xl font-bold text-gray-900">
+                    {{ (orderData.total?.confidence || 0) * 100 }}%
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">高峰时段</div>
+                  <div class="text-lg font-bold text-gray-900">
+                    {{ orderData.seasonality?.peakDays?.slice(0, 2)?.join(', ') || '暂无' }}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
-          <el-row :gutter="24">
-            <el-col :span="24">
-              <div ref="chartRefs.revenueCategory" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
-        </template>
+            <div class="space-y-6">
+              <div ref="chartRefs.orderTrend" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+              <div ref="chartRefs.orderType" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+            </div>
+          </template>
 
-        <template v-if="activeTab === 'order' && orderData">
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预测总订单</div>
-                <div class="stat-value">{{ orderData.total?.predicted?.toLocaleString() }}</div>
-                <div class="stat-growth" :class="orderData.total?.growth >= 0 ? 'positive' : 'negative'">
-                  <i class="fa" :class="orderData.total?.growth >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'"></i>
-                  {{ orderData.total?.growth }}%
-                </div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">当前订单</div>
-                <div class="stat-value">{{ orderData.total?.current?.toLocaleString() }}</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预测置信度</div>
-                <div class="stat-value">{{ (orderData.total?.confidence || 0) * 100 }}%</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">高峰时段</div>
-                <div class="stat-value text-sm">
-                  {{ orderData.seasonality?.peakDays?.slice(0, 2)?.join(', ') || '暂无' }}
-                </div>
-              </el-card>
-            </el-col>
-          </el-row>
+          <template v-if="activeTab === 'user' && userData">
+            <div class="grid grid-cols-4 gap-6 mb-6">
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预测总用户</div>
+                  <div class="text-2xl font-bold text-gray-900 mb-2">
+                    {{ userData.total?.predicted?.toLocaleString() }}
+                  </div>
+                  <div
+                    class="text-sm font-bold"
+                    :class="userData.total?.growth >= 0 ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ userData.total?.growth >= 0 ? '↑' : '↓' }} {{ Math.abs(userData.total?.growth || 0) }}%
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">当前用户</div>
+                  <div class="text-2xl font-bold text-gray-900">
+                    {{ userData.total?.current?.toLocaleString() }}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预计新增</div>
+                  <div class="text-2xl font-bold text-green-600">
+                    +{{ userData.total?.newUsers?.toLocaleString() }}
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent class="pt-6 text-center">
+                  <div class="text-sm text-gray-500 mb-3">预计流失</div>
+                  <div class="text-2xl font-bold text-red-600">
+                    -{{ userData.total?.churnUsers?.toLocaleString() }}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="24">
-              <div ref="chartRefs.orderTrend" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
+            <div class="space-y-6">
+              <div ref="chartRefs.userGrowth" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+              <div ref="chartRefs.userChurn" class="w-full border border-gray-200 rounded-lg p-4 bg-white" style="height: 400px;"></div>
+            </div>
+          </template>
 
-          <el-row :gutter="24">
-            <el-col :span="24">
-              <div ref="chartRefs.orderType" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
-        </template>
+          <div
+            v-if="!loading && ((!revenueData && activeTab === 'revenue') || (!orderData && activeTab === 'order') || (!userData && activeTab === 'user'))"
+            class="text-center py-12 text-gray-500"
+          >
+            暂无预测数据
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <template v-if="activeTab === 'user' && userData">
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预测总用户</div>
-                <div class="stat-value">{{ userData.total?.predicted?.toLocaleString() }}</div>
-                <div class="stat-growth" :class="userData.total?.growth >= 0 ? 'positive' : 'negative'">
-                  <i class="fa" :class="userData.total?.growth >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'"></i>
-                  {{ userData.total?.growth }}%
-                </div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">当前用户</div>
-                <div class="stat-value">{{ userData.total?.current?.toLocaleString() }}</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预计新增</div>
-                <div class="stat-value text-success">+{{ userData.total?.newUsers?.toLocaleString() }}</div>
-              </el-card>
-            </el-col>
-            <el-col :span="6">
-              <el-card shadow="hover" class="stat-card">
-                <div class="stat-label">预计流失</div>
-                <div class="stat-value text-danger">-{{ userData.total?.churnUsers?.toLocaleString() }}</div>
-              </el-card>
-            </el-col>
-          </el-row>
-
-          <el-row :gutter="24" class="mb-6">
-            <el-col :span="24">
-              <div ref="chartRefs.userGrowth" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
-
-          <el-row :gutter="24">
-            <el-col :span="24">
-              <div ref="chartRefs.userChurn" class="chart-container" style="height: 400px;"></div>
-            </el-col>
-          </el-row>
-        </template>
-
-        <el-empty v-if="!loading && ((!revenueData && activeTab === 'revenue') || (!orderData && activeTab === 'order') || (!userData && activeTab === 'user'))" description="暂无预测数据" />
-      </div>
-    </el-card>
-
-    <el-dialog v-model="showConfigDialog" title="预测配置" width="600px">
-      <el-form :model="configForm" label-width="120px">
-        <el-form-item label="置信水平">
-          <el-slider v-model="configForm.confidenceLevel" :min="80" :max="99" :step="1" show-input />
-        </el-form-item>
-        <el-form-item label="季节性因素">
-          <el-switch v-model="configForm.includeSeasonality" />
-        </el-form-item>
-        <el-form-item label="预测算法">
-          <el-select v-model="configForm.algorithm" placeholder="请选择算法">
-            <el-option
-              v-for="opt in algorithmOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+    <Dialog v-model:open="showConfigDialog">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>预测配置</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>置信水平: {{ configForm.confidenceLevel }}%</Label>
+            <input
+              type="range"
+              v-model="configForm.confidenceLevel"
+              min="80"
+              max="99"
+              step="1"
+              class="w-full"
             />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="showConfigDialog = false">取消</el-button>
-        <el-button type="primary" @click="showConfigDialog = false; handleRefresh()">保存并刷新</el-button>
-      </template>
-    </el-dialog>
+          </div>
+          <div class="flex items-center justify-between">
+            <Label>季节性因素</Label>
+            <input
+              type="checkbox"
+              v-model="configForm.includeSeasonality"
+              class="h-4 w-4"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>预测算法</Label>
+            <Select v-model="configForm.algorithm">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择算法" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in algorithmOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="showConfigDialog = false">取消</Button>
+          <Button @click="showConfigDialog = false; handleRefresh()">保存并刷新</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.bi-predictions {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  display: flex;
-  align-items: center;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.mb-6 {
-  margin-bottom: 24px;
-}
-
-.mr-2 {
-  margin-right: 8px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.model-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.prediction-content {
-  min-height: 400px;
-}
-
-.stat-card {
-  text-align: center;
-  padding: 20px;
-  transition: all 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 12px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 8px;
-}
-
-.stat-growth {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.stat-growth.positive {
-  color: #67c23a;
-}
-
-.stat-growth.negative {
-  color: #f56c6c;
-}
-
-.text-success {
-  color: #67c23a;
-}
-
-.text-danger {
-  color: #f56c6c;
-}
-
-.text-sm {
-  font-size: 12px;
-}
-
-.chart-container {
-  width: 100%;
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  padding: 16px;
-  background: white;
-}
-
-@media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    gap: 16px;
-    align-items: flex-start;
-  }
-
-  .header-actions {
-    flex-wrap: wrap;
-  }
-
-  .stat-value {
-    font-size: 20px;
-  }
-}
-</style>

@@ -265,7 +265,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         }
 
         log.info("回滚灰度发布成功, ID: {}", releaseId);
-        return ApiResponse.success(null, "灰度发布已回滚");
+        return ApiResponse.success("灰度发布已回滚", null);
     }
 
     @Override
@@ -323,7 +323,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         grayReleaseMapper.updateById(grayRelease);
 
         log.info("启动灰度发布成功, ID: {}", releaseId);
-        return ApiResponse.success(null, "灰度发布已启动");
+        return ApiResponse.success("灰度发布已启动", null);
     }
 
     @Override
@@ -346,7 +346,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         grayReleaseMapper.updateById(grayRelease);
 
         log.info("暂停灰度发布成功, ID: {}", releaseId);
-        return ApiResponse.success(null, "灰度发布已暂停");
+        return ApiResponse.success("灰度发布已暂停", null);
     }
 
     @Override
@@ -371,7 +371,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         grayReleaseMapper.updateById(grayRelease);
 
         log.info("完成灰度发布成功, ID: {}", releaseId);
-        return ApiResponse.success(null, "灰度发布已完成");
+        return ApiResponse.success("灰度发布已完成", null);
     }
 
     @Override
@@ -428,7 +428,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         abTestMapper.updateById(abTest);
 
         log.info("启动A/B测试成功, ID: {}", abTestId);
-        return ApiResponse.success(null, "A/B测试已启动");
+        return ApiResponse.success("A/B测试已启动", null);
     }
 
     @Override
@@ -452,7 +452,7 @@ public class GrayReleaseServiceImpl implements GrayReleaseService {
         abTestMapper.updateById(abTest);
 
         log.info("停止A/B测试成功, ID: {}", abTestId);
-        return ApiResponse.success(null, "A/B测试已停止");
+        return ApiResponse.success("A/B测试已停止", null);
     }
 
     @Override

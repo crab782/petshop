@@ -1,706 +1,474 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { useMemberStore } from '@/stores/member'
+import { Search, Refresh, Eye, Check, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import {
+  getComplaints,
+  processComplaint,
+  getComplaintDetail
+} from '@/api/admin/crm'
 import type { Complaint, ComplaintListParams } from '@/api/admin/crm'
-import { Search, Refresh, Eye, Check, X } from 'lucide-vue-next'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
-
-const memberStore = useMemberStore()
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 
 const loading = ref(false)
-const complaints = ref<MemberComplaint[]>([])
+const complaintList = ref<Complaint[]>([])
+const selectedComplaints = ref<Complaint[]>([])
+const selectedIds = ref<number[]>([])
+
+const searchForm = reactive({
+  keyword: '',
+  type: '',
+  status: ''
+})
+
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 0
 })
 
-const searchQuery = ref('')
-const selectedType = ref<string | null>(null)
-const selectedStatus = ref<string | null>(null)
-const selectedPriority = ref<string | null>(null)
-
-const complaintStats = ref<ComplaintStats | null>(null)
-const typeDistributionChart = ref<HTMLElement | null>(null)
-const statusDistributionChart = ref<HTMLElement | null>(null)
-
 const detailDialogVisible = ref(false)
 const processDialogVisible = ref(false)
-const currentComplaint = ref<MemberComplaint | null>(null)
-
-const processForm = ref({
-  status: 'processing' as 'pending' | 'processing' | 'resolved' | 'closed',
-  response: '',
-  satisfaction: 0
+const currentComplaint = ref<Complaint | null>(null)
+const processForm = reactive({
+  result: '',
+  compensation: 0,
+  compensationType: 'none' as 'none' | 'points' | 'coupon' | 'refund'
 })
 
-const statusMap: Record<string, { text: string; type: string }> = {
-  pending: { text: '待处理', type: 'warning' },
-  processing: { text: '处理中', type: 'primary' },
-  resolved: { text: '已解决', type: 'success' },
-  closed: { text: '已关闭', type: 'info' }
-}
+const typeOptions = [
+  { label: '服务投诉', value: 'service' },
+  { label: '商品投诉', value: 'product' },
+  { label: '物流投诉', value: 'logistics' },
+  { label: '价格投诉', value: 'price' },
+  { label: '其他', value: 'other' }
+]
 
-const priorityMap: Record<string, { text: string; type: string }> = {
-  low: { text: '低', type: 'info' },
-  medium: { text: '中', type: 'warning' },
-  high: { text: '高', type: 'danger' },
-  urgent: { text: '紧急', type: 'danger' }
-}
+const statusOptions = [
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已完成', value: 'completed' },
+  { label: '已关闭', value: 'closed' }
+]
 
-const typeMap: Record<string, string> = {
-  service: '服务问题',
-  product: '商品问题',
-  price: '价格问题',
-  attitude: '态度问题',
-  other: '其他'
-}
-
-const filteredComplaints = ref<MemberComplaint[]>([])
-
-const handleSearch = () => {
-  let result = complaints.value
-  
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.filter(complaint =>
-      complaint.memberName.toLowerCase().includes(query) ||
-      complaint.title.toLowerCase().includes(query) ||
-      complaint.content.toLowerCase().includes(query)
-    )
-  }
-  
-  if (selectedType.value) {
-    result = result.filter(complaint => complaint.type === selectedType.value)
-  }
-  
-  if (selectedStatus.value) {
-    result = result.filter(complaint => complaint.status === selectedStatus.value)
-  }
-  
-  if (selectedPriority.value) {
-    result = result.filter(complaint => complaint.priority === selectedPriority.value)
-  }
-  
-  filteredComplaints.value = result
-  pagination.value.total = result.length
+const handleSearch = async () => {
   pagination.value.current = 1
+  await loadComplaints()
 }
 
 const handleReset = () => {
-  searchQuery.value = ''
-  selectedType.value = null
-  selectedStatus.value = null
-  selectedPriority.value = null
+  searchForm.keyword = ''
+  searchForm.type = ''
+  searchForm.status = ''
   handleSearch()
 }
 
 const handlePageChange = (page: number) => {
   pagination.value.current = page
+  loadComplaints()
 }
 
 const handlePageSizeChange = (size: number) => {
   pagination.value.pageSize = size
   pagination.value.current = 1
-  handleSearch()
-}
-
-const handleViewDetail = (complaint: MemberComplaint) => {
-  currentComplaint.value = complaint
-  detailDialogVisible.value = true
-}
-
-const handleProcess = (complaint: MemberComplaint) => {
-  currentComplaint.value = complaint
-  processForm.value = {
-    status: complaint.status,
-    response: complaint.response || '',
-    satisfaction: complaint.satisfaction || 0
-  }
-  processDialogVisible.value = true
-}
-
-const handleSubmitProcess = async () => {
-  if (!currentComplaint.value) return
-  
-  try {
-    await memberStore.updateComplaint(currentComplaint.value.id, {
-      status: processForm.value.status,
-      response: processForm.value.response
-    })
-    
-    if (processForm.value.response) {
-      await memberStore.recordComplaintResponse(currentComplaint.value.id, {
-        response: processForm.value.response,
-        satisfaction: processForm.value.satisfaction
-      })
-    }
-    
-    ElMessage.success('处理成功')
-    processDialogVisible.value = false
-    loadComplaints()
-    loadComplaintStats()
-  } catch (error) {
-    ElMessage.error('处理失败')
-    console.error('Error processing complaint:', error)
-  }
-}
-
-const handleUpdateStatus = async (complaint: MemberComplaint, status: 'pending' | 'processing' | 'resolved' | 'closed') => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要将投诉状态更新为"${statusMap[status].text}"吗？`,
-      '状态更新确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await memberStore.updateComplaintStatus(complaint.id, status)
-    ElMessage.success('状态更新成功')
-    loadComplaints()
-    loadComplaintStats()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('状态更新失败')
-      console.error('Error updating status:', error)
-    }
-  }
-}
-
-const initTypeDistributionChart = () => {
-  if (!typeDistributionChart.value || !complaintStats.value) return
-  
-  const chart = echarts.init(typeDistributionChart.value)
-  
-  const option: EChartsOption = {
-    title: {
-      text: '投诉类型分布',
-      left: 'center'
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
-      top: 'middle'
-    },
-    series: [
-      {
-        type: 'pie',
-        radius: '60%',
-        data: complaintStats.value.typeDistribution.map(item => ({
-          value: item.count,
-          name: typeMap[item.type] || item.type
-        })),
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  chart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    chart.resize()
-  })
-}
-
-const initStatusDistributionChart = () => {
-  if (!statusDistributionChart.value || !complaintStats.value) return
-  
-  const chart = echarts.init(statusDistributionChart.value)
-  
-  const option: EChartsOption = {
-    title: {
-      text: '投诉状态分布',
-      left: 'center'
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
-      top: 'middle'
-    },
-    series: [
-      {
-        type: 'pie',
-        radius: '60%',
-        data: complaintStats.value.statusDistribution.map(item => ({
-          value: item.count,
-          name: statusMap[item.status]?.text || item.status
-        })),
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  chart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    chart.resize()
-  })
+  loadComplaints()
 }
 
 const loadComplaints = async () => {
   loading.value = true
   try {
-    const response = await memberStore.getComplaints({
+    const params: ComplaintListParams = {
       page: pagination.value.current,
-      pageSize: pagination.value.pageSize
-    })
-    complaints.value = response.data?.data || []
-    pagination.value.total = response.data?.total || 0
-    handleSearch()
+      pageSize: pagination.value.pageSize,
+      keyword: searchForm.keyword || undefined,
+      type: searchForm.type || undefined,
+      status: searchForm.status || undefined
+    }
+    
+    const response = await getComplaints(params)
+    complaintList.value = response.data
+    pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载投诉列表失败')
+    toast.error('加载投诉列表失败')
     console.error('Error loading complaints:', error)
   } finally {
     loading.value = false
   }
 }
 
-const loadComplaintStats = async () => {
+const handleViewDetail = async (complaint: Complaint) => {
   try {
-    const response = await memberStore.getComplaintStats()
-    complaintStats.value = response.data?.data || null
-    
-    await nextTick()
-    initTypeDistributionChart()
-    initStatusDistributionChart()
+    currentComplaint.value = await getComplaintDetail(complaint.id)
+    detailDialogVisible.value = true
   } catch (error) {
-    console.error('加载投诉统计失败:', error)
+    toast.error('加载投诉详情失败')
+    console.error('Error loading complaint detail:', error)
   }
 }
 
+const handleOpenProcess = (complaint: Complaint) => {
+  currentComplaint.value = complaint
+  processForm.result = ''
+  processForm.compensation = 0
+  processForm.compensationType = 'none'
+  processDialogVisible.value = true
+}
+
+const handleProcess = async () => {
+  if (!currentComplaint.value) return
+  if (!processForm.result.trim()) {
+    toast.warning('请输入处理结果')
+    return
+  }
+  
+  try {
+    await processComplaint(currentComplaint.value.id, {
+      result: processForm.result,
+      compensation: processForm.compensation,
+      compensationType: processForm.compensationType
+    })
+    toast.success('处理成功')
+    processDialogVisible.value = false
+    await loadComplaints()
+  } catch (error) {
+    toast.error('处理失败')
+    console.error('Error processing complaint:', error)
+  }
+}
+
+const getTypeBadge = (type: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    service: { variant: 'default', label: '服务' },
+    product: { variant: 'destructive', label: '商品' },
+    logistics: { variant: 'secondary', label: '物流' },
+    price: { variant: 'outline', label: '价格' },
+    other: { variant: 'secondary', label: '其他' }
+  }
+  return map[type] || { variant: 'secondary', label: type }
+}
+
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    pending: { variant: 'destructive', label: '待处理' },
+    processing: { variant: 'secondary', label: '处理中' },
+    completed: { variant: 'default', label: '已完成' },
+    closed: { variant: 'outline', label: '已关闭' }
+  }
+  return map[status] || { variant: 'secondary', label: status }
+}
+
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
+
 onMounted(() => {
   loadComplaints()
-  loadComplaintStats()
 })
 </script>
 
 <template>
-  <div class="complaint-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>会员管理</el-breadcrumb-item>
-      <el-breadcrumb-item>投诉处理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="complaint-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">投诉管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="stats-card" v-loading="loading">
-      <template #header>
-        <h2 class="card-title">投诉统计概览</h2>
-      </template>
-
-      <div class="stats-grid">
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.totalComplaints || 0 }}</div>
-            <div class="stat-label">总投诉数</div>
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="用户名/订单号"
+                class="pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
           </div>
-        </el-card>
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.pendingComplaints || 0 }}</div>
-            <div class="stat-label">待处理</div>
+          
+          <div class="space-y-2">
+            <Label>投诉类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </el-card>
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.processingComplaints || 0 }}</div>
-            <div class="stat-label">处理中</div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </el-card>
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.resolvedComplaints || 0 }}</div>
-            <div class="stat-label">已解决</div>
+          
+          <div class="flex items-end gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" /> 重置
+            </Button>
           </div>
-        </el-card>
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.closedComplaints || 0 }}</div>
-            <div class="stat-label">已关闭</div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium">投诉 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">类型</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">内容</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">关联订单</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">创建时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="complaintList.length === 0">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="complaint in complaintList" :key="complaint.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3 text-sm">{{ complaint.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ complaint.username }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getTypeBadge(complaint.type).variant">
+                    {{ getTypeBadge(complaint.type).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm max-w-[200px] truncate">{{ complaint.content }}</td>
+                <td class="px-4 py-3 text-sm">{{ complaint.orderId || '-' }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadge(complaint.status).variant">
+                    {{ getStatusBadge(complaint.status).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ complaint.createTime }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline" @click="handleViewDetail(complaint)">
+                      <Eye class="h-4 w-4 mr-1" /> 详情
+                    </Button>
+                    <Button
+                      v-if="complaint.status === 'pending' || complaint.status === 'processing'"
+                      size="sm"
+                      @click="handleOpenProcess(complaint)"
+                    >
+                      处理
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
           </div>
-        </el-card>
-        <el-card shadow="hover" class="stat-item">
-          <div class="stat-content">
-            <div class="stat-value">{{ complaintStats?.avgSatisfaction?.toFixed(1) || 0 }}</div>
-            <div class="stat-label">平均满意度</div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
+              >
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        </el-card>
-      </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <div class="charts-row">
-        <div ref="typeDistributionChart" class="chart-container"></div>
-        <div ref="statusDistributionChart" class="chart-container"></div>
-      </div>
-    </el-card>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>投诉详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentComplaint" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">投诉 ID</span>
+              <p class="font-medium">{{ currentComplaint.id }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">用户</span>
+              <p class="font-medium">{{ currentComplaint.username }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">类型</span>
+              <Badge :variant="getTypeBadge(currentComplaint.type).variant">
+                {{ getTypeBadge(currentComplaint.type).label }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">状态</span>
+              <Badge :variant="getStatusBadge(currentComplaint.status).variant">
+                {{ getStatusBadge(currentComplaint.status).label }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">关联订单</span>
+              <p class="font-medium">{{ currentComplaint.orderId || '-' }}</p>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">创建时间</span>
+              <p class="font-medium">{{ currentComplaint.createTime }}</p>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <span class="text-sm text-muted-foreground">投诉内容</span>
+            <p class="p-3 bg-muted/50 rounded-md">{{ currentComplaint.content }}</p>
+          </div>
+          <div v-if="currentComplaint.images && currentComplaint.images.length > 0" class="space-y-1">
+            <span class="text-sm text-muted-foreground">附件图片</span>
+            <div class="flex flex-wrap gap-2">
+              <img
+                v-for="(img, index) in currentComplaint.images"
+                :key="index"
+                :src="img"
+                class="w-20 h-20 object-cover rounded-md"
+              />
+            </div>
+          </div>
+          <div v-if="currentComplaint.result" class="space-y-1">
+            <span class="text-sm text-muted-foreground">处理结果</span>
+            <p class="p-3 bg-muted/50 rounded-md">{{ currentComplaint.result }}</p>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入会员名或投诉内容"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="投诉类型">
-          <el-select
-            v-model="selectedType"
-            placeholder="全部类型"
-            clearable
-            style="width: 150px"
-            @change="handleSearch"
-          >
-            <el-option label="服务问题" value="service" />
-            <el-option label="商品问题" value="product" />
-            <el-option label="价格问题" value="price" />
-            <el-option label="态度问题" value="attitude" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="selectedStatus"
-            placeholder="全部状态"
-            clearable
-            style="width: 120px"
-            @change="handleSearch"
-          >
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已关闭" value="closed" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select
-            v-model="selectedPriority"
-            placeholder="全部优先级"
-            clearable
-            style="width: 120px"
-            @change="handleSearch"
-          >
-            <el-option label="低" value="low" />
-            <el-option label="中" value="medium" />
-            <el-option label="高" value="high" />
-            <el-option label="紧急" value="urgent" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="filteredComplaints.slice((pagination.current - 1) * pagination.pageSize, pagination.current * pagination.pageSize)"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="投诉 ID" width="80" />
-        <el-table-column prop="memberName" label="会员名" min-width="120" />
-        <el-table-column prop="memberPhone" label="手机号" width="130">
-          <template #default="{ row }">
-            {{ row.memberPhone || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="type" label="投诉类型" width="100">
-          <template #default="{ row }">
-            <el-tag size="small">
-              {{ typeMap[row.type] || row.type }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="投诉标题" min-width="200" />
-        <el-table-column prop="priority" label="优先级" width="80">
-          <template #default="{ row }">
-            <el-tag :type="priorityMap[row.priority]?.type" size="small">
-              {{ priorityMap[row.priority]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type" size="small">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="handlerName" label="处理人" width="100">
-          <template #default="{ row }">
-            {{ row.handlerName || '未分配' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="投诉时间" width="180" />
-        <el-table-column label="操作" width="260" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              type="warning"
-              size="small"
-              :icon="Edit"
-              @click="handleProcess(row)"
-            >
-              处理
-            </el-button>
-            <el-dropdown v-if="row.status !== 'closed'" size="small">
-              <el-button size="small">
-                更新状态<el-icon class="el-icon--right"><arrow-down /></el-icon>
-              </el-button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item
-                    v-if="row.status !== 'processing'"
-                    @click="handleUpdateStatus(row, 'processing')"
-                  >
-                    处理中
-                  </el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="row.status !== 'resolved'"
-                    @click="handleUpdateStatus(row, 'resolved')"
-                  >
-                    已解决
-                  </el-dropdown-item>
-                  <el-dropdown-item
-                    v-if="row.status !== 'closed'"
-                    @click="handleUpdateStatus(row, 'closed')"
-                  >
-                    已关闭
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <!-- 投诉详情弹窗 -->
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="投诉详情"
-      width="700px"
-      :close-on-click-modal="false"
-    >
-      <el-descriptions v-if="currentComplaint" :column="2" border>
-        <el-descriptions-item label="投诉 ID">{{ currentComplaint.id }}</el-descriptions-item>
-        <el-descriptions-item label="会员名">{{ currentComplaint.memberName }}</el-descriptions-item>
-        <el-descriptions-item label="手机号">{{ currentComplaint.memberPhone || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="投诉类型">
-          <el-tag size="small">
-            {{ typeMap[currentComplaint.type] || currentComplaint.type }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="优先级">
-          <el-tag :type="priorityMap[currentComplaint.priority]?.type" size="small">
-            {{ priorityMap[currentComplaint.priority]?.text }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="statusMap[currentComplaint.status]?.type" size="small">
-            {{ statusMap[currentComplaint.status]?.text }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="投诉标题" :span="2">{{ currentComplaint.title }}</el-descriptions-item>
-        <el-descriptions-item label="投诉内容" :span="2">
-          {{ currentComplaint.content }}
-        </el-descriptions-item>
-        <el-descriptions-item label="处理人">
-          {{ currentComplaint.handlerName || '未分配' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="投诉时间">{{ currentComplaint.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="处理回复" :span="2">
-          {{ currentComplaint.response || '暂无回复' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="满意度" v-if="currentComplaint.satisfaction">
-          <el-rate v-model="currentComplaint.satisfaction" disabled />
-        </el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 处理投诉弹窗 -->
-    <el-dialog
-      v-model="processDialogVisible"
-      title="处理投诉"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form v-if="currentComplaint" :model="processForm" label-width="100px">
-        <el-alert
-          :title="`投诉标题：${currentComplaint.title}`"
-          type="info"
-          :closable="false"
-          style="margin-bottom: 20px"
-        />
-        <el-form-item label="处理状态">
-          <el-select v-model="processForm.status" placeholder="请选择处理状态" style="width: 100%">
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已关闭" value="closed" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处理回复">
-          <el-input
-            v-model="processForm.response"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入处理回复内容"
-          />
-        </el-form-item>
-        <el-form-item label="满意度评分">
-          <el-rate v-model="processForm.satisfaction" :colors="['#99A9BF', '#F7BA2A', '#FF9900']" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="processDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitProcess">提交</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="processDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>处理投诉</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>处理结果</Label>
+            <textarea
+              v-model="processForm.result"
+              class="w-full min-h-[100px] p-2 border rounded-md"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+          <div class="space-y-2">
+            <Label>补偿方式</Label>
+            <Select v-model="processForm.compensationType">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">无补偿</SelectItem>
+                <SelectItem value="points">积分补偿</SelectItem>
+                <SelectItem value="coupon">优惠券补偿</SelectItem>
+                <SelectItem value="refund">退款补偿</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div v-if="processForm.compensationType !== 'none'" class="space-y-2">
+            <Label>补偿数量/金额</Label>
+            <Input v-model.number="processForm.compensation" type="number" placeholder="请输入补偿数量或金额" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="processDialogVisible = false">取消</Button>
+          <Button @click="handleProcess">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.complaint-management {
-  padding: 0;
-}
-
-.stats-card {
-  margin-top: 20px;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.stat-item {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stat-content {
-  text-align: center;
-  padding: 20px;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #F56C6C;
-  margin-bottom: 8px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-}
-
-.charts-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.chart-container {
-  height: 300px;
-  width: 100%;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 1200px) {
-  .charts-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>

@@ -2,6 +2,9 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.MemberDTO;
+import com.petshop.dto.MemberLevelDTO;
+import com.petshop.dto.PointsLogDTO;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
 import com.petshop.service.CrmMemberService;
@@ -590,5 +593,185 @@ public class CrmMemberServiceImpl implements CrmMemberService {
         } catch (Exception e) {
             logger.error("处理订单完成事件积分同步失败", e);
         }
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<MemberDTO> getMembers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        Page<CrmMember> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmMember> wrapper = new LambdaQueryWrapper<>();
+        
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.and(w -> w.like(CrmMember::getMemberName, keyword)
+                    .or().like(CrmMember::getPhone, keyword));
+        }
+        if (level != null && !level.isEmpty()) {
+            wrapper.eq(CrmMember::getLevelId, Integer.valueOf(level));
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(CrmMember::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(CrmMember::getCreatedAt);
+        
+        Page<CrmMember> result = crmMemberMapper.selectPage(page, wrapper);
+        result.getRecords().forEach(this::loadRelatedData);
+        
+        List<MemberDTO> dtoList = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(java.util.stream.Collectors.toList());
+        
+        return new org.springframework.data.domain.PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
+    public MemberDTO getMemberById(Integer id, Integer merchantId) {
+        CrmMember member = getMemberById(id);
+        return member != null ? convertToDTO(member) : null;
+    }
+
+    @Override
+    @Transactional
+    public MemberDTO updateMember(Integer id, MemberDTO memberDTO, Integer merchantId) {
+        CrmMember member = getMemberById(id);
+        if (member == null) {
+            return null;
+        }
+        
+        if (memberDTO.getMemberName() != null) {
+            member.setMemberName(memberDTO.getMemberName());
+        }
+        if (memberDTO.getPhone() != null) {
+            member.setPhone(memberDTO.getPhone());
+        }
+        if (memberDTO.getStatus() != null) {
+            member.setStatus(memberDTO.getStatus());
+        }
+        
+        crmMemberMapper.updateById(member);
+        return convertToDTO(member);
+    }
+
+    @Override
+    public List<MemberLevelDTO> getMemberLevels(Integer merchantId) {
+        List<CrmMemberLevel> levels = getAllMemberLevels();
+        return levels.stream()
+                .map(this::convertLevelToDTO)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public MemberLevelDTO createMemberLevel(MemberLevelDTO levelDTO, Integer merchantId) {
+        CrmMemberLevel level = new CrmMemberLevel();
+        level.setLevelName(levelDTO.getLevelName());
+        level.setMinPoints(levelDTO.getMinPoints());
+        level.setDiscountRate(levelDTO.getDiscountRate() != null ? levelDTO.getDiscountRate() : java.math.BigDecimal.ONE);
+        level.setSortOrder(levelDTO.getSortOrder() != null ? levelDTO.getSortOrder() : 0);
+        level.setStatus("active");
+        crmMemberLevelMapper.insert(level);
+        return convertLevelToDTO(level);
+    }
+
+    @Override
+    @Transactional
+    public MemberLevelDTO updateMemberLevel(Integer id, MemberLevelDTO levelDTO, Integer merchantId) {
+        CrmMemberLevel level = crmMemberLevelMapper.selectById(id);
+        if (level == null) {
+            return null;
+        }
+        
+        if (levelDTO.getLevelName() != null) {
+            level.setLevelName(levelDTO.getLevelName());
+        }
+        if (levelDTO.getMinPoints() != null) {
+            level.setMinPoints(levelDTO.getMinPoints());
+        }
+        if (levelDTO.getDiscountRate() != null) {
+            level.setDiscountRate(levelDTO.getDiscountRate());
+        }
+        if (levelDTO.getSortOrder() != null) {
+            level.setSortOrder(levelDTO.getSortOrder());
+        }
+        
+        crmMemberLevelMapper.updateById(level);
+        return convertLevelToDTO(level);
+    }
+
+    @Override
+    public List<PointsLogDTO> getPointsLogs(Integer memberId, Integer merchantId) {
+        List<CrmMemberPointsLog> logs = getPointsLogs(memberId);
+        return logs.stream()
+                .map(this::convertPointsLogToDTO)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public PointsLogDTO adjustPoints(Integer memberId, Integer points, String type, String reason, Integer merchantId) {
+        CrmMember member = points > 0 ? addPoints(memberId, points, type, reason) : deductPoints(memberId, Math.abs(points), type, reason);
+        return convertPointsLogToDTO(getPointsLogs(memberId).get(0));
+    }
+
+    @Override
+    @Transactional
+    public int batchAdjustPoints(List<Integer> memberIds, Integer points, String type, String reason, Integer merchantId) {
+        int count = 0;
+        for (Integer memberId : memberIds) {
+            try {
+                if (points > 0) {
+                    addPoints(memberId, points, type, reason);
+                } else {
+                    deductPoints(memberId, Math.abs(points), type, reason);
+                }
+                count++;
+            } catch (Exception e) {
+                logger.error("调整会员积分失败，memberId: {}", memberId, e);
+            }
+        }
+        return count;
+    }
+
+    @Override
+    public byte[] exportMembers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, String format) {
+        return new byte[0];
+    }
+
+    private MemberDTO convertToDTO(CrmMember member) {
+        MemberDTO dto = new MemberDTO();
+        dto.setId(member.getId());
+        dto.setMemberNo(member.getMemberNo());
+        dto.setMemberName(member.getMemberName());
+        dto.setPhone(member.getPhone());
+        dto.setPoints(member.getPoints());
+        dto.setTotalPoints(member.getTotalPoints());
+        dto.setStatus(member.getStatus());
+        if (member.getTotalConsumption() != null) {
+            dto.setTotalConsumption(member.getTotalConsumption().doubleValue());
+        }
+        if (member.getLevel() != null) {
+            dto.setLevelName(member.getLevel().getLevelName());
+        }
+        return dto;
+    }
+
+    private MemberLevelDTO convertLevelToDTO(CrmMemberLevel level) {
+        MemberLevelDTO dto = new MemberLevelDTO();
+        dto.setId(level.getId());
+        dto.setLevelName(level.getLevelName());
+        dto.setMinPoints(level.getMinPoints());
+        dto.setDiscountRate(level.getDiscountRate());
+        dto.setSortOrder(level.getSortOrder());
+        return dto;
+    }
+
+    private PointsLogDTO convertPointsLogToDTO(CrmMemberPointsLog log) {
+        PointsLogDTO dto = new PointsLogDTO();
+        dto.setId(log.getId());
+        dto.setMemberId(log.getMemberId());
+        dto.setPoints(log.getPoints());
+        dto.setType(log.getType());
+        dto.setDescription(log.getDescription());
+        dto.setCreatedAt(log.getCreatedAt());
+        return dto;
     }
 }

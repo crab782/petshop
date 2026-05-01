@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.petshop.enums.TaskPriority;
-import com.petshop.enums.TaskStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -65,7 +64,7 @@ public class OaTask {
      * 任务状态
      */
     @Schema(description = "任务状态")
-    private TaskStatus status;
+    private String status;
 
     /**
      * 创建人 ID（商家用户 ID）
@@ -90,6 +89,18 @@ public class OaTask {
      */
     @Schema(description = "负责人姓名")
     private String ownerName;
+
+    /**
+     * 被分配人 ID
+     */
+    @Schema(description = "被分配人 ID")
+    private Long assigneeId;
+
+    /**
+     * 实际结束时间（任务完成时间）
+     */
+    @Schema(description = "实际结束时间")
+    private LocalDateTime endTime;
 
     /**
      * 参与人 ID 列表（逗号分隔）

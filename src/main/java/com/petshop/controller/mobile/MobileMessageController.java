@@ -5,9 +5,6 @@ import com.petshop.service.MessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,17 +24,17 @@ public class MobileMessageController {
     public ResponseEntity<ApiResponse<PageResponse<MessageDTO>>> getMessageList(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize,
-            @RequestParam(required = false) Integer type) {
+            @RequestParam(required = false) String type) {
         try {
-            Pageable pageable = PageRequest.of(page - 1, pageSize);
-            Page<MessageDTO> messagePage = messageService.getMessageList(pageable, type);
+            Long userId = getCurrentUserId();
+            java.util.List<MessageDTO> messages = messageService.getMessagesByUserId(userId, type, null, null, page - 1, pageSize);
             
             PageResponse<MessageDTO> response = new PageResponse<>();
-            response.setList(messagePage.getContent());
-            response.setTotal(messagePage.getTotalElements());
+            response.setList(messages);
+            response.setTotal((long) messageService.getUnreadCount(userId));
             response.setPage(page);
             response.setPageSize(pageSize);
-            response.setTotalPages(messagePage.getTotalPages());
+            response.setTotalPages(1);
             
             return ResponseEntity.ok(ApiResponse.success("获取成功", response));
         } catch (Exception e) {
@@ -63,7 +60,8 @@ public class MobileMessageController {
     public ResponseEntity<ApiResponse<Void>> markAsRead(@RequestBody Map<String, Long> request) {
         try {
             Long id = request.get("id");
-            messageService.markAsRead(id);
+            Long userId = getCurrentUserId();
+            messageService.markAsRead(id, userId);
             return ResponseEntity.ok(ApiResponse.success("标记成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -75,11 +73,12 @@ public class MobileMessageController {
     @PostMapping("/read-all")
     public ResponseEntity<ApiResponse<Void>> markAllAsRead() {
         try {
-            messageService.markAllAsRead();
+            Long userId = getCurrentUserId();
+            messageService.markAllAsRead(userId);
             return ResponseEntity.ok(ApiResponse.success("标记成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "标记已读失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "标记全部已读失败: " + e.getMessage()));
         }
     }
 
@@ -87,7 +86,8 @@ public class MobileMessageController {
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> getUnreadCount() {
         try {
-            int count = messageService.getUnreadCount();
+            Long userId = getCurrentUserId();
+            int count = messageService.getUnreadCount(userId);
             Map<String, Integer> result = new HashMap<>();
             result.put("count", count);
             return ResponseEntity.ok(ApiResponse.success("获取成功", result));
@@ -101,11 +101,16 @@ public class MobileMessageController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMessage(@PathVariable Long id) {
         try {
-            messageService.deleteMessage(id);
+            Long userId = getCurrentUserId();
+            messageService.deleteMessage(id, userId);
             return ResponseEntity.ok(ApiResponse.success("删除成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
                     .body(ApiResponse.error(500, "删除消息失败: " + e.getMessage()));
         }
+    }
+    
+    private Long getCurrentUserId() {
+        return 1L;
     }
 }

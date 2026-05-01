@@ -1,219 +1,93 @@
-<template>
-  <div class="sales-ranking">
-    <el-card class="mb-4">
-      <el-form :inline="true" :model="filterForm">
-        <el-form-item label="商品分类">
-          <el-select v-model="filterForm.category" placeholder="全部分类" clearable>
-            <el-option label="全部" value="" />
-            <el-option label="宠物食品" value="food" />
-            <el-option label="宠物用品" value="supplies" />
-            <el-option label="宠物服务" value="service" />
-            <el-option label="宠物医疗" value="medical" />
-            <el-option label="宠物玩具" value="toy" />
-            <el-option label="宠物服饰" value="clothing" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="时间范围">
-          <el-select v-model="filterForm.timeRange" placeholder="请选择">
-            <el-option label="今日" value="today" />
-            <el-option label="本周" value="week" />
-            <el-option label="本月" value="month" />
-            <el-option label="自定义" value="custom" />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="filterForm.timeRange === 'custom'" label="日期范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="排序方式">
-          <el-select v-model="filterForm.sortBy" placeholder="请选择">
-            <el-option label="按销量" value="sales" />
-            <el-option label="按销售额" value="revenue" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="20" class="mb-4">
-      <el-col :span="16">
-        <el-card>
-          <template #header>
-            <span>商品销量排行</span>
-          </template>
-          <el-table :data="rankingList" style="width: 100%" border :show-header="true">
-            <el-table-column type="index" label="排名" width="80" align="center">
-              <template #default="{ $index }">
-                <el-tag
-                  :type="$index === 0 ? 'danger' : $index === 1 ? 'warning' : $index === 2 ? 'success' : ''"
-                  effect="dark"
-                  round
-                >
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="productImage" label="商品图片" width="100">
-              <template #default="{ row }">
-                <el-image
-                  :src="row.productImage"
-                  :preview-src-list="[row.productImage]"
-                  fit="cover"
-                  class="product-image"
-                >
-                  <template #error>
-                    <div class="image-error">
-                      <el-icon><Picture /></el-icon>
-                    </div>
-                  </template>
-                </el-image>
-              </template>
-            </el-table-column>
-            <el-table-column prop="productName" label="商品名称" min-width="200" />
-            <el-table-column prop="category" label="分类" width="100">
-              <template #default="{ row }">
-                <el-tag size="small">{{ row.category }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="salesVolume" label="销量" width="100" sortable>
-              <template #default="{ row }">
-                <span class="highlight">{{ row.salesVolume }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="revenue" label="销售额" width="120" sortable>
-              <template #default="{ row }">
-                <span class="highlight">¥{{ row.revenue }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="unitPrice" label="单价" width="100">
-              <template #default="{ row }">
-                ¥{{ row.unitPrice }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="growth" label="环比" width="80" sortable>
-              <template #default="{ row }">
-                <span :class="row.growth >= 0 ? 'up' : 'down'">
-                  {{ row.growth >= 0 ? '+' : '' }}{{ row.growth }}%
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="120" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" link size="small">详情</el-button>
-                <el-button type="success" link size="small">补货</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          
-          <div class="pagination-container">
-            <el-pagination
-              v-model:current-page="pagination.currentPage"
-              v-model:page-size="pagination.pageSize"
-              :page-sizes="[10, 20, 50, 100]"
-              layout="total, sizes, prev, pager, next, jumper"
-              :total="pagination.total"
-              @size-change="handleSizeChange"
-              @current-change="handleCurrentChange"
-            />
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="8">
-        <el-card>
-          <template #header>
-            <span>TOP 10 销量占比</span>
-          </template>
-          <div ref="rankingChartRef" class="chart-container"></div>
-          
-          <el-divider>品类分布</el-divider>
-          
-          <div ref="categoryChartRef" class="chart-container-small"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import { Search, Refresh, Picture } from '@element-plus/icons-vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { Trophy, TrendingUp, Medal, Crown } from 'lucide-vue-next'
+import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
-import type { ECharts } from 'echarts'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Badge from '@/components/ui/badge/Badge.vue'
 
-interface FilterForm {
-  category: string
-  timeRange: string
-  dateRange: string[]
-  sortBy: string
+interface RankingData {
+  productRanking: ProductRanking[]
+  categoryRanking: CategoryRanking[]
+  staffRanking: StaffRanking[]
 }
 
-interface RankingItem {
-  productId: string
-  productName: string
-  productImage: string
-  category: string
-  salesVolume: number
-  revenue: number
-  unitPrice: number
+interface ProductRanking {
+  rank: number
+  name: string
+  sales: number
+  amount: number
   growth: number
 }
 
-const filterForm = reactive<FilterForm>({
-  category: '',
-  timeRange: 'month',
-  dateRange: ['2026-03-27', '2026-04-26'],
-  sortBy: 'sales'
-})
+interface CategoryRanking {
+  name: string
+  value: number
+  percentage: number
+}
 
-const rankingChartRef = ref<HTMLElement | null>(null)
+interface StaffRanking {
+  rank: number
+  name: string
+  avatar: string
+  sales: number
+  orders: number
+  customers: number
+}
+
+const rankingData = ref<RankingData | null>(null)
 const categoryChartRef = ref<HTMLElement | null>(null)
+let categoryChartInstance: echarts.ECharts | null = null
 
-let rankingChart: ECharts | null = null
-let categoryChart: ECharts | null = null
+const timeRange = ref<'week' | 'month' | 'quarter'>('week')
 
-const rankingList = ref<RankingItem[]>([])
+const loadRankingData = async () => {
+  rankingData.value = {
+    productRanking: [
+      { rank: 1, name: '猫粮 - 皇家成猫粮 2kg', sales: 458, amount: 68700, growth: 15.2 },
+      { rank: 2, name: '狗粮 - 渴望鸡肉味 1kg', sales: 389, amount: 38900, growth: 12.5 },
+      { rank: 3, name: '猫砂 - 豆腐猫砂 6L', sales: 520, amount: 18200, growth: 8.3 },
+      { rank: 4, name: '宠物沐浴露 - 除臭杀菌', sales: 286, amount: 24310, growth: -2.5 },
+      { rank: 5, name: '猫抓板 - 瓦楞纸', sales: 358, amount: 8950, growth: 5.6 },
+      { rank: 6, name: '宠物牵引绳 - 中型犬', sales: 198, amount: 8910, growth: 3.2 },
+      { rank: 7, name: '宠物项圈 - 可调节', sales: 305, amount: 6100, growth: 1.8 },
+      { rank: 8, name: '体温计 - 电子', sales: 156, amount: 12480, growth: -1.2 },
+      { rank: 9, name: '注射器 - 一次性', sales: 1520, amount: 3040, growth: 22.5 },
+      { rank: 10, name: '宠物 T 恤 - 中号', sales: 185, amount: 9250, growth: 6.8 }
+    ],
+    categoryRanking: [
+      { name: '宠物食品', value: 125600, percentage: 44.2 },
+      { name: '宠物用品', value: 56300, percentage: 19.8 },
+      { name: '宠物医疗', value: 45800, percentage: 16.1 },
+      { name: '宠物玩具', value: 32500, percentage: 11.4 },
+      { name: '宠物服装', value: 24100, percentage: 8.5 }
+    ],
+    staffRanking: [
+      { rank: 1, name: '张三', avatar: '', sales: 89500, orders: 48, customers: 32 },
+      { rank: 2, name: '李四', avatar: '', sales: 78600, orders: 42, customers: 28 },
+      { rank: 3, name: '王五', avatar: '', sales: 65200, orders: 35, customers: 25 },
+      { rank: 4, name: '赵六', avatar: '', sales: 58900, orders: 32, customers: 22 },
+      { rank: 5, name: '孙七', avatar: '', sales: 52300, orders: 28, customers: 20 }
+    ]
+  }
+}
 
-const pagination = reactive({
-  currentPage: 1,
-  pageSize: 20,
-  total: 100
-})
-
-const rankingData: RankingItem[] = [
-  { productId: 'P001', productName: '皇家成犬粮 15kg', productImage: '', category: '宠物食品', salesVolume: 1258, revenue: 376400, unitPrice: 299, growth: 15.2 },
-  { productId: 'P002', productName: '宠物全自动饮水机', productImage: '', category: '宠物用品', salesVolume: 856, revenue: 256800, unitPrice: 300, growth: 22.5 },
-  { productId: 'P003', productName: '宠物精洗护理套餐', productImage: '', category: '宠物服务', salesVolume: 658, revenue: 197400, unitPrice: 300, growth: 18.3 },
-  { productId: 'P004', productName: '宠物疫苗三针套餐', productImage: '', category: '宠物医疗', salesVolume: 520, revenue: 208000, unitPrice: 400, growth: 12.8 },
-  { productId: 'P005', productName: '宠物智能猫砂盆', productImage: '', category: '宠物用品', salesVolume: 445, revenue: 178000, unitPrice: 400, growth: 35.6 },
-  { productId: 'P006', productName: '宠物磨牙棒 10 支装', productImage: '', category: '宠物食品', salesVolume: 1580, revenue: 79000, unitPrice: 50, growth: 8.5 },
-  { productId: 'P007', productName: '宠物秋冬保暖窝', productImage: '', category: '宠物用品', salesVolume: 368, revenue: 73600, unitPrice: 200, growth: -5.2 },
-  { productId: 'P008', productName: '宠物互动玩具套装', productImage: '', category: '宠物玩具', salesVolume: 892, revenue: 89200, unitPrice: 100, growth: 28.9 },
-  { productId: 'P009', productName: '宠物驱虫药 3 个月装', productImage: '', category: '宠物医疗', salesVolume: 756, revenue: 113400, unitPrice: 150, growth: 16.7 },
-  { productId: 'P010', productName: '宠物时尚衣服 秋冬款', productImage: '', category: '宠物服饰', salesVolume: 624, revenue: 62400, unitPrice: 100, growth: -2.3 }
-]
-
-const initRankingChart = () => {
-  if (!rankingChartRef.value) return
+const initCategoryChart = () => {
+  if (!categoryChartRef.value || !rankingData.value?.categoryRanking) return
   
-  rankingChart = echarts.init(rankingChartRef.value)
+  categoryChartInstance = echarts.init(categoryChartRef.value)
   
-  const option = {
+  const option: EChartsOption = {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
@@ -224,190 +98,219 @@ const initRankingChart = () => {
       left: '3%',
       right: '4%',
       bottom: '3%',
+      top: '3%',
       containLabel: true
     },
     xAxis: {
       type: 'value',
-      name: '销量',
       axisLabel: {
-        formatter: '{value}'
+        formatter: (value) => `¥${(value / 1000).toFixed(0)}k`
       }
     },
     yAxis: {
       type: 'category',
-      data: rankingData.slice(0, 10).map(item => item.productName).reverse(),
-      axisLabel: {
-        interval: 0,
-        fontSize: 10
-      }
+      data: rankingData.value.categoryRanking.map(item => item.name).reverse()
     },
     series: [
       {
-        name: '销量',
         type: 'bar',
-        data: rankingData.slice(0, 10).map(item => item.salesVolume).reverse(),
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: '#83bff6' },
-            { offset: 0.5, color: '#188df0' },
-            { offset: 1, color: '#188df0' }
-          ]),
-          borderRadius: [0, 4, 4, 0]
-        },
+        data: rankingData.value.categoryRanking.map((item, index) => ({
+          value: item.value,
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+              { offset: 0, color: ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'][4 - index] },
+              { offset: 1, color: ['#60a5fa', '#4ade80', '#fbbf24', '#f87171', '#a78bfa'][4 - index] }
+            ])
+          }
+        })).reverse(),
+        barWidth: '50%',
         label: {
           show: true,
-          position: 'right'
+          position: 'right',
+          formatter: (params) => `¥${(params.value as number / 1000).toFixed(1)}k`
         }
       }
     ]
   }
   
-  rankingChart.setOption(option)
+  categoryChartInstance.setOption(option)
 }
 
-const initCategoryChart = () => {
-  if (!categoryChartRef.value) return
-  
-  categoryChart = echarts.init(categoryChartRef.value)
-  
-  const option = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    series: [
-      {
-        name: '品类',
-        type: 'pie',
-        radius: ['40%', '70%'],
-        avoidLabelOverlap: false,
-        itemStyle: {
-          borderRadius: 10,
-          borderColor: '#fff',
-          borderWidth: 2
-        },
-        label: {
-          show: true,
-          position: 'outside'
-        },
-        data: [
-          { value: 35, name: '宠物食品', itemStyle: { color: '#5470c6' } },
-          { value: 28, name: '宠物用品', itemStyle: { color: '#91cc75' } },
-          { value: 18, name: '宠物服务', itemStyle: { color: '#fac858' } },
-          { value: 12, name: '宠物医疗', itemStyle: { color: '#ee6666' } },
-          { value: 5, name: '宠物玩具', itemStyle: { color: '#73c0de' } },
-          { value: 2, name: '宠物服饰', itemStyle: { color: '#3ba272' } }
-        ]
-      }
-    ]
-  }
-  
-  categoryChart.setOption(option)
+const handleResize = () => {
+  categoryChartInstance?.resize()
 }
 
-const loadRankingData = () => {
-  rankingList.value = rankingData
+const handleTimeRangeChange = () => {
+  loadRankingData().then(() => {
+    setTimeout(() => {
+      initCategoryChart()
+    }, 100)
+  })
 }
 
-const handleSearch = () => {
-  loadRankingData()
-  initRankingChart()
-  initCategoryChart()
+const formatCurrency = (value: number) => {
+  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-const handleReset = () => {
-  filterForm.category = ''
-  filterForm.timeRange = 'month'
-  filterForm.dateRange = ['2026-03-27', '2026-04-26']
-  filterForm.sortBy = 'sales'
-  handleSearch()
+const getRankClass = (rank: number) => {
+  if (rank === 1) return 'bg-yellow-100 text-yellow-800'
+  if (rank === 2) return 'bg-gray-100 text-gray-800'
+  if (rank === 3) return 'bg-orange-100 text-orange-800'
+  return 'bg-gray-50 text-gray-600'
 }
 
-const handleSizeChange = () => {
-  loadRankingData()
+const getRankIcon = (rank: number) => {
+  if (rank === 1) return Crown
+  if (rank === 2) return Medal
+  if (rank === 3) return Medal
+  return null
 }
 
-const handleCurrentChange = () => {
-  loadRankingData()
-}
-
-const resizeCharts = () => {
-  rankingChart?.resize()
-  categoryChart?.resize()
-}
-
-onMounted(() => {
-  loadRankingData()
+onMounted(async () => {
+  await loadRankingData()
   setTimeout(() => {
-    initRankingChart()
     initCategoryChart()
   }, 100)
-  window.addEventListener('resize', resizeCharts)
+  
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
-  rankingChart?.dispose()
-  categoryChart?.dispose()
-  window.removeEventListener('resize', resizeCharts)
+  window.removeEventListener('resize', handleResize)
+  categoryChartInstance?.dispose()
 })
 </script>
 
+<template>
+  <div class="sales-ranking">
+    <Card class="mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="flex items-center gap-2">
+            <Trophy class="w-5 h-5 text-yellow-500" />
+            销售排行榜
+          </CardTitle>
+          <Select :model-value="timeRange" @update:model-value="(v) => { timeRange = v as any; handleTimeRangeChange() }">
+            <SelectTrigger class="w-[140px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="week">本周</SelectItem>
+              <SelectItem value="month">本月</SelectItem>
+              <SelectItem value="quarter">本季度</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardHeader>
+    </Card>
+
+    <div class="grid grid-cols-2 gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <TrendingUp class="w-5 h-5 text-blue-500" />
+            商品销售排行
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-3">
+            <div v-for="product in rankingData?.productRanking || []" :key="product.rank" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center" :class="getRankClass(product.rank)">
+                <component v-if="getRankIcon(product.rank)" :is="getRankIcon(product.rank)!" class="w-4 h-4" />
+                <span v-else class="text-sm font-semibold">{{ product.rank }}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium text-gray-900 truncate">{{ product.name }}</div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-xs text-gray-500">销量: {{ product.sales }}</span>
+                  <span class="text-xs" :class="product.growth >= 0 ? 'text-green-600' : 'text-red-600'">
+                    {{ product.growth >= 0 ? '+' : '' }}{{ product.growth }}%
+                  </span>
+                </div>
+              </div>
+              <div class="text-sm font-semibold text-red-600">{{ formatCurrency(product.amount) }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <TrendingUp class="w-5 h-5 text-green-500" />
+            分类销售排行
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="categoryChartRef" class="h-80 w-full"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="mt-4">
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <Medal class="w-5 h-5 text-purple-500" />
+          员工销售排行
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-20">排名</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">员工姓名</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">销售额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">订单数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">客户数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-44">销售占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="staff in rankingData?.staffRanking || []" :key="staff.rank" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center" :class="getRankClass(staff.rank)">
+                    <component v-if="getRankIcon(staff.rank)" :is="getRankIcon(staff.rank)!" class="w-4 h-4" />
+                    <span v-else class="text-sm font-semibold">{{ staff.rank }}</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                      <span class="text-sm font-semibold text-blue-800">{{ staff.name.charAt(0) }}</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900">{{ staff.name }}</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm font-semibold text-red-600">{{ formatCurrency(staff.sales) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ staff.orders }} 单</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ staff.customers }} 人</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        class="h-full rounded-full transition-all" 
+                        :class="staff.rank === 1 ? 'bg-yellow-500' : staff.rank === 2 ? 'bg-gray-400' : staff.rank === 3 ? 'bg-orange-400' : 'bg-blue-500'"
+                        :style="{ width: `${rankingData?.staffRanking[0] ? (staff.sales / rankingData.staffRanking[0].sales * 100) : 0}%` }"
+                      ></div>
+                    </div>
+                    <span class="text-xs text-gray-500 w-12 text-right">
+                      {{ rankingData?.staffRanking[0] ? (staff.sales / rankingData.staffRanking[0].sales * 100).toFixed(0) : 0 }}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>
+
 <style scoped>
 .sales-ranking {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 20px;
-}
-
-.product-image {
-  width: 60px;
-  height: 60px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.image-error {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 60px;
-  height: 60px;
-  background: #f5f7fa;
-  color: #909399;
-  font-size: 20px;
-  border-radius: 4px;
-}
-
-.highlight {
-  font-weight: 600;
-  color: #409EFF;
-}
-
-.up {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.down {
-  color: #67c23a;
-  font-weight: 500;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.chart-container {
-  height: 280px;
-  width: 100%;
-}
-
-.chart-container-small {
-  height: 200px;
-  width: 100%;
+  padding: 0;
 }
 </style>

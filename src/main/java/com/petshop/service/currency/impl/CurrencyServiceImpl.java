@@ -18,7 +18,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -38,7 +37,7 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
     @Override
     public List<CurrencyConfig> getSupportedCurrencies() {
         LambdaQueryWrapper<CurrencyConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CurrencyConfig::getIsActive, true)
+        wrapper.eq(CurrencyConfig::getActive, true)
                 .orderByAsc(CurrencyConfig::getSortOrder);
         return configMapper.selectList(wrapper);
     }
@@ -46,15 +45,15 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
     @Override
     public CurrencyConfig getBaseCurrency() {
         LambdaQueryWrapper<CurrencyConfig> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CurrencyConfig::getIsBase, true)
-                .eq(CurrencyConfig::getIsActive, true);
+        wrapper.eq(CurrencyConfig::getBase, true)
+                .eq(CurrencyConfig::getActive, true);
         return configMapper.selectOne(wrapper);
     }
 
     @Override
     public boolean switchCurrency(String currencyCode) {
         CurrencyConfig config = getCurrencyConfig(currencyCode);
-        if (config == null || !config.getIsActive()) {
+        if (config == null || !config.getActive()) {
             log.error("Currency not found or inactive: {}", currencyCode);
             return false;
         }
@@ -70,7 +69,7 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
         LambdaQueryWrapper<CurrencyRate> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CurrencyRate::getFromCurrency, fromCurrency)
                 .eq(CurrencyRate::getToCurrency, toCurrency)
-                .eq(CurrencyRate::getIsActive, true)
+                .eq(CurrencyRate::getActive, true)
                 .orderByDesc(CurrencyRate::getRateDate)
                 .last("LIMIT 1");
         
@@ -84,7 +83,7 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
             new LambdaQueryWrapper<CurrencyRate>()
                 .eq(CurrencyRate::getFromCurrency, toCurrency)
                 .eq(CurrencyRate::getToCurrency, fromCurrency)
-                .eq(CurrencyRate::getIsActive, true)
+                .eq(CurrencyRate::getActive, true)
                 .orderByDesc(CurrencyRate::getRateDate)
                 .last("LIMIT 1")
         );
@@ -102,8 +101,8 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
         LambdaQueryWrapper<CurrencyRate> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CurrencyRate::getFromCurrency, fromCurrency)
                 .eq(CurrencyRate::getToCurrency, toCurrency)
-                .eq(CurrencyRate::getIsActive, true)
-                .eq(CurrencyRate::getIsLive, true)
+                .eq(CurrencyRate::getActive, true)
+                .eq(CurrencyRate::getLive, true)
                 .orderByDesc(CurrencyRate::getRateDate)
                 .last("LIMIT 1");
         
@@ -173,9 +172,9 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
             newRate.setToCurrency(toCurrency);
             newRate.setRate(rate);
             newRate.setInverseRate(BigDecimal.ONE.divide(rate, 8, RoundingMode.HALF_UP));
-            newRate.setRateDate(LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
+            newRate.setRateDate(LocalDate.now());
             newRate.setRateSource(rateSource);
-            newRate.setIsActive(true);
+            newRate.setActive(true);
             newRate.setCreatedAt(LocalDateTime.now());
             newRate.setUpdatedAt(LocalDateTime.now());
             return baseMapper.insert(newRate) > 0;
@@ -213,12 +212,12 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
 
     @Override
     public List<CurrencyRate> getRateHistory(String fromCurrency, String toCurrency, int days) {
-        LocalDateTime startTime = LocalDateTime.of(LocalDate.now().minusDays(days), LocalTime.MIN);
+        LocalDate startDate = LocalDate.now().minusDays(days);
         
         LambdaQueryWrapper<CurrencyRate> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CurrencyRate::getFromCurrency, fromCurrency)
                 .eq(CurrencyRate::getToCurrency, toCurrency)
-                .ge(CurrencyRate::getRateDate, startTime)
+                .ge(CurrencyRate::getRateDate, startDate)
                 .orderByDesc(CurrencyRate::getRateDate);
         
         return baseMapper.selectList(wrapper);
@@ -235,7 +234,7 @@ public class CurrencyServiceImpl extends ServiceImpl<CurrencyRateMapper, Currenc
     public CurrencyConfig getRegionDefaultCurrency(String regionCode) {
         LambdaQueryWrapper<CurrencyConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CurrencyConfig::getRegionCode, regionCode)
-                .eq(CurrencyConfig::getIsActive, true);
+                .eq(CurrencyConfig::getActive, true);
         return configMapper.selectOne(wrapper);
     }
 }

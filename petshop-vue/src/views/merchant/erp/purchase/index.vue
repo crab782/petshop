@@ -1,633 +1,378 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Refresh, Plus, Search, Download, Upload, Eye, Edit, Delete, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
 import {
-  ElCard, ElRow, ElCol, ElButton, ElTable, ElTableColumn, ElTag, ElIcon, ElEmpty, ElStatistic,
-  ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElDatePicker, ElMessage
-} from 'element-plus'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import {
-  ShoppingCart, Money, User, TrendCharts, Plus, Download, Timer, Goods, Document
-} from '@element-plus/icons-vue'
-import type { EChartsOption } from 'echarts'
-import * as echarts from 'echarts'
-import { useAsync } from '@/composables/useAsync'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
 
-const router = useRouter()
-
-interface PurchaseStats {
-  pendingOrderCount: number
-  monthPurchaseAmount: number
-  supplierCount: number
-  monthInStockAmount: number
-  trendData: {
-    date: string
-    amount: number
-  }[]
-  pendingOrders: PendingOrder[]
-}
-
-interface PendingOrder {
+interface PurchaseOrder {
   id: number
   orderNo: string
   supplierName: string
-  amount: number
-  status: 'pending_approval' | 'ordered' | 'partial_arrival' | 'completed'
+  totalAmount: number
+  status: string
   createTime: string
+  expectedArrivalTime?: string
+  remark?: string
 }
 
-interface Supplier {
-  id: number
-  name: string
-  contactPerson: string
-  phone: string
-  level: 'A' | 'B' | 'C' | 'D'
-  rating: number
-  status: 'active' | 'inactive'
-}
-
-const stats = ref<PurchaseStats | null>(null)
-const chartRef = ref<HTMLElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
-
+const loading = ref(false)
+const purchaseOrders = ref<PurchaseOrder[]>([])
 const dialogVisible = ref(false)
-const orderForm = ref({
-  supplierId: 0,
-  products: [{ productId: '', productName: '', quantity: 1, price: 0 }],
-  remark: ''
+const currentOrder = ref<PurchaseOrder | null>(null)
+
+const queryParams = reactive({
+  page: 1,
+  pageSize: 10,
+  orderNo: '',
+  supplierName: '',
+  status: ''
 })
 
-const suppliers = ref<Supplier[]>([])
+const total = ref(0)
+const totalPages = computed(() => Math.ceil(total.value / queryParams.pageSize))
 
-const { loading, error, execute } = useAsync<PurchaseStats>(
-  () => Promise.resolve({
-    pendingOrderCount: 8,
-    monthPurchaseAmount: 125600,
-    supplierCount: 24,
-    monthInStockAmount: 98500,
-    trendData: [
-      { date: '2024-01-01', amount: 3200 },
-      { date: '2024-01-02', amount: 4500 },
-      { date: '2024-01-03', amount: 2800 },
-      { date: '2024-01-04', amount: 5600 },
-      { date: '2024-01-05', amount: 4200 },
-      { date: '2024-01-06', amount: 3800 },
-      { date: '2024-01-07', amount: 6100 },
-      { date: '2024-01-08', amount: 4900 },
-      { date: '2024-01-09', amount: 5300 },
-      { date: '2024-01-10', amount: 4700 },
-      { date: '2024-01-11', amount: 6800 },
-      { date: '2024-01-12', amount: 5200 },
-      { date: '2024-01-13', amount: 4100 },
-      { date: '2024-01-14', amount: 7200 },
-      { date: '2024-01-15', amount: 5900 },
-      { date: '2024-01-16', amount: 4600 },
-      { date: '2024-01-17', amount: 6300 },
-      { date: '2024-01-18', amount: 5100 },
-      { date: '2024-01-19', amount: 4800 },
-      { date: '2024-01-20', amount: 7500 },
-      { date: '2024-01-21', amount: 6200 },
-      { date: '2024-01-22', amount: 5400 },
-      { date: '2024-01-23', amount: 6900 },
-      { date: '2024-01-24', amount: 5700 },
-      { date: '2024-01-25', amount: 4300 },
-      { date: '2024-01-26', amount: 7800 },
-      { date: '2024-01-27', amount: 6500 },
-      { date: '2024-01-28', amount: 5800 },
-      { date: '2024-01-29', amount: 7100 },
-      { date: '2024-01-30', amount: 6400 }
-    ],
-    pendingOrders: [
-      { id: 1, orderNo: 'PO202401001', supplierName: '宠物食品有限公司', amount: 12500, status: 'pending_approval', createTime: '2024-01-25 10:30' },
-      { id: 2, orderNo: 'PO202401002', supplierName: '宠物用品批发商', amount: 8600, status: 'ordered', createTime: '2024-01-25 14:20' },
-      { id: 3, orderNo: 'PO202401003', supplierName: '宠物玩具供应商', amount: 5400, status: 'pending_approval', createTime: '2024-01-26 09:15' },
-      { id: 4, orderNo: 'PO202401004', supplierName: '宠物医疗器材公司', amount: 18900, status: 'partial_arrival', createTime: '2024-01-26 11:45' },
-      { id: 5, orderNo: 'PO202401005', supplierName: '宠物服装供应商', amount: 6700, status: 'ordered', createTime: '2024-01-26 15:30' },
-      { id: 6, orderNo: 'PO202401006', supplierName: '宠物食品有限公司', amount: 9200, status: 'pending_approval', createTime: '2024-01-27 08:50' },
-      { id: 7, orderNo: 'PO202401007', supplierName: '宠物清洁用品商', amount: 4300, status: 'ordered', createTime: '2024-01-27 10:20' },
-      { id: 8, orderNo: 'PO202401008', supplierName: '宠物零食供应商', amount: 7800, status: 'pending_approval', createTime: '2024-01-27 13:40' },
-      { id: 9, orderNo: 'PO202401009', supplierName: '宠物用品批发商', amount: 11500, status: 'partial_arrival', createTime: '2024-01-27 16:10' },
-      { id: 10, orderNo: 'PO202401010', supplierName: '宠物医疗器材公司', amount: 15600, status: 'ordered', createTime: '2024-01-28 09:30' }
+const statusOptions = [
+  { value: 'pending', label: '待审核', class: 'bg-yellow-100 text-yellow-800' },
+  { value: 'approved', label: '已审核', class: 'bg-blue-100 text-blue-800' },
+  { value: 'purchasing', label: '采购中', class: 'bg-cyan-100 text-cyan-800' },
+  { value: 'completed', label: '已完成', class: 'bg-green-100 text-green-800' },
+  { value: 'cancelled', label: '已取消', class: 'bg-red-100 text-red-800' }
+]
+
+const fetchPurchaseOrders = async () => {
+  loading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    purchaseOrders.value = [
+      { id: 1, orderNo: 'PO202401150001', supplierName: '宠物食品供应商A', totalAmount: 15000, status: 'pending', createTime: '2024-01-15 10:30:00' },
+      { id: 2, orderNo: 'PO202401150002', supplierName: '宠物用品供应商B', totalAmount: 8500, status: 'approved', createTime: '2024-01-15 11:20:00' },
+      { id: 3, orderNo: 'PO202401140001', supplierName: '医疗设备供应商C', totalAmount: 32000, status: 'completed', createTime: '2024-01-14 09:15:00' },
+      { id: 4, orderNo: 'PO202401130001', supplierName: '宠物食品供应商A', totalAmount: 12000, status: 'purchasing', createTime: '2024-01-13 14:30:00' },
+      { id: 5, orderNo: 'PO202401120001', supplierName: '宠物玩具供应商D', totalAmount: 5600, status: 'cancelled', createTime: '2024-01-12 16:45:00' }
     ]
-  })
-)
+    total.value = purchaseOrders.value.length
+  } catch (error) {
+    toast.error('获取采购订单列表失败')
+  } finally {
+    loading.value = false
+  }
+}
 
-const formatCurrency = (value: number) => {
-  return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const handleSearch = () => {
+  queryParams.page = 1
+  fetchPurchaseOrders()
+}
+
+const handleReset = () => {
+  queryParams.orderNo = ''
+  queryParams.supplierName = ''
+  queryParams.status = ''
+  queryParams.page = 1
+  fetchPurchaseOrders()
+}
+
+const handleAdd = () => {
+  toast.info('新增采购订单功能开发中')
+}
+
+const handleView = (row: PurchaseOrder) => {
+  currentOrder.value = row
+  dialogVisible.value = true
+}
+
+const handleEdit = (row: PurchaseOrder) => {
+  toast.info(`编辑订单: ${row.orderNo}`)
+}
+
+const handleDelete = (row: PurchaseOrder) => {
+  if (!confirm(`确定要删除订单 ${row.orderNo} 吗？`)) return
+  toast.success('删除成功')
+  fetchPurchaseOrders()
+}
+
+const handleExport = () => {
+  toast.info('导出功能开发中')
+}
+
+const handleImport = () => {
+  toast.info('导入功能开发中')
+}
+
+const handlePageChange = (page: number) => {
+  queryParams.page = page
+  fetchPurchaseOrders()
+}
+
+const handleSizeChange = (size: number) => {
+  queryParams.pageSize = size
+  queryParams.page = 1
+  fetchPurchaseOrders()
+}
+
+const getStatusClass = (status: string) => {
+  return statusOptions.find(opt => opt.value === status)?.class || 'bg-gray-100 text-gray-800'
 }
 
 const getStatusLabel = (status: string) => {
-  const labels: Record<string, string> = {
-    pending_approval: '待审批',
-    ordered: '已下单',
-    partial_arrival: '部分到货',
-    completed: '已完成'
-  }
-  return labels[status] || status
+  return statusOptions.find(opt => opt.value === status)?.label || status
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending_approval: 'warning',
-    ordered: 'primary',
-    partial_arrival: 'success',
-    completed: 'info'
-  }
-  return types[status] || 'info'
+const formatAmount = (amount: number) => {
+  return `¥${amount.toLocaleString()}`
 }
 
-const initChart = () => {
-  if (!chartRef.value || !stats.value?.trendData) return
-  
-  chartInstance = echarts.init(chartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      top: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: stats.value.trendData.map((item, index) => {
-        if (index % 5 === 0) {
-          const date = new Date(item.date)
-          return `${date.getMonth() + 1}/${date.getDate()}`
-        }
-        return ''
-      }),
-      axisTick: {
-        alignWithLabel: true
-      }
-    },
-    yAxis: {
-      type: 'value',
-      name: '金额',
-      axisLabel: {
-        formatter: (value) => `¥${(value / 1000).toFixed(0)}k`
-      }
-    },
-    series: [
-      {
-        name: '采购金额',
-        type: 'line',
-        smooth: true,
-        data: stats.value.trendData.map(item => item.amount),
-        itemStyle: {
-          color: '#409eff'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
-          ])
-        },
-        lineStyle: {
-          width: 3
-        }
-      }
-    ]
-  }
-  
-  chartInstance.setOption(option)
-  
-  window.addEventListener('resize', handleResize)
-}
-
-const handleResize = () => {
-  chartInstance?.resize()
-}
-
-const handleCreateOrder = () => {
-  dialogVisible.value = true
-  loadSuppliers()
-}
-
-const handleSupplierManage = () => {
-  router.push('/merchant/erp/purchase/supplier-list')
-}
-
-const handleCheck = () => {
-  router.push('/merchant/erp/purchase/check')
-}
-
-const handleOrderList = () => {
-  router.push('/merchant/erp/purchase/order-list')
-}
-
-const handlePlan = () => {
-  router.push('/merchant/erp/purchase/plan')
-}
-
-const handleReport = () => {
-  router.push('/merchant/erp/purchase/report')
-}
-
-const handleViewDetail = (id: number) => {
-  router.push(`/merchant/erp/purchase/order-list?orderId=${id}`)
-}
-
-const loadSuppliers = async () => {
-  suppliers.value = [
-    { id: 1, name: '宠物食品有限公司', contactPerson: '张三', phone: '13800138001', level: 'A', rating: 4.8, status: 'active' },
-    { id: 2, name: '宠物用品批发商', contactPerson: '李四', phone: '13800138002', level: 'B', rating: 4.5, status: 'active' },
-    { id: 3, name: '宠物玩具供应商', contactPerson: '王五', phone: '13800138003', level: 'A', rating: 4.9, status: 'active' }
-  ]
-}
-
-const handleSubmitOrder = () => {
-  ElMessage.success('采购订单创建成功')
-  dialogVisible.value = false
-}
-
-const addProduct = () => {
-  orderForm.value.products.push({ productId: '', productName: '', quantity: 1, price: 0 })
-}
-
-const removeProduct = (index: number) => {
-  orderForm.value.products.splice(index, 1)
-}
-
-onMounted(async () => {
-  const result = await execute()
-  if (result) {
-    stats.value = result
-    setTimeout(() => {
-      initChart()
-    }, 100)
-  }
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
-  chartInstance?.dispose()
+onMounted(() => {
+  fetchPurchaseOrders()
 })
 </script>
 
 <template>
-  <div class="purchase-home">
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon pending-icon">
-            <el-icon><Timer /></el-icon>
+  <div class="purchase-orders">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg font-semibold">采购订单管理</CardTitle>
+          <div class="flex gap-2">
+            <Button variant="outline" @click="handleImport">
+              <Upload class="h-4 w-4 mr-1" />
+              导入
+            </Button>
+            <Button variant="outline" @click="handleExport">
+              <Download class="h-4 w-4 mr-1" />
+              导出
+            </Button>
+            <Button class="bg-primary" @click="handleAdd">
+              <Plus class="h-4 w-4 mr-1" />
+              新增采购订单
+            </Button>
           </div>
-          <div class="stat-content">
-            <div class="stat-label">待处理订单数</div>
-            <el-statistic :value="stats?.pendingOrderCount || 0">
-              <template #suffix>
-                <span class="suffix-text">单</span>
-              </template>
-            </el-statistic>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon money-icon">
-            <el-icon><Money /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">本月采购金额</div>
-            <el-statistic 
-              :value="stats?.monthPurchaseAmount || 0" 
-              :precision="2"
-              :formatter="formatCurrency"
-            />
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon supplier-icon">
-            <el-icon><User /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">供应商数量</div>
-            <el-statistic :value="stats?.supplierCount || 0">
-              <template #suffix>
-                <span class="suffix-text">家</span>
-              </template>
-            </el-statistic>
-          </div>
-        </el-card>
-      </el-col>
-      
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon instock-icon">
-            <el-icon><Goods /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">本月入库金额</div>
-            <el-statistic 
-              :value="stats?.monthInStockAmount || 0" 
-              :precision="2"
-              :formatter="formatCurrency"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="16">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><TrendCharts /></el-icon>
-                近 30 天采购金额趋势
-              </span>
-            </div>
-          </template>
-          <div ref="chartRef" class="trend-chart" v-loading="loading"></div>
-          <el-empty v-if="!loading && !stats?.trendData?.length" description="暂无趋势数据" />
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="hover" class="quick-actions-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon><ShoppingCart /></el-icon>
-              快捷入口
-            </span>
-          </template>
-          <div class="quick-actions">
-            <el-button type="primary" @click="handleCreateOrder" block>
-              <el-icon><Plus /></el-icon>
-              创建采购订单
-            </el-button>
-            <el-button type="success" @click="handleSupplierManage" block>
-              <el-icon><User /></el-icon>
-              供应商管理
-            </el-button>
-            <el-button type="warning" @click="handleCheck" block>
-              <el-icon><Document /></el-icon>
-              采购验收
-            </el-button>
-            <el-button type="info" @click="handlePlan" block>
-              <el-icon><ShoppingCart /></el-icon>
-              采购计划
-            </el-button>
-            <el-button @click="handleReport" block>
-              <el-icon><TrendCharts /></el-icon>
-              采购报表
-            </el-button>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="orders-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">
-            <el-icon><ShoppingCart /></el-icon>
-            待处理采购订单 Top 10
-          </span>
-          <el-button type="primary" link @click="handleOrderList">
-            查看全部
-          </el-button>
         </div>
-      </template>
-      <el-table :data="stats?.pendingOrders || []" v-loading="loading" style="width: 100%">
-        <el-table-column prop="orderNo" label="订单号" width="140" />
-        <el-table-column prop="supplierName" label="供应商" min-width="150" />
-        <el-table-column label="订单金额" width="120">
-          <template #default="{ row }">
-            <span class="amount-text">¥{{ row.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160" />
-        <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link @click="handleViewDetail(row.id)">
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!loading && !stats?.pendingOrders?.length" description="暂无待处理订单" />
-    </el-card>
+      </CardHeader>
 
-    <el-dialog v-model="dialogVisible" title="创建采购订单" width="800px">
-      <el-form :model="orderForm" label-width="120px">
-        <el-form-item label="供应商">
-          <el-select v-model="orderForm.supplierId" placeholder="请选择供应商" style="width: 100%">
-            <el-option
-              v-for="supplier in suppliers"
-              :key="supplier.id"
-              :label="supplier.name"
-              :value="supplier.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="商品列表">
-          <div v-for="(product, index) in orderForm.products" :key="index" class="product-item">
-            <el-input
-              v-model="product.productName"
-              placeholder="商品名称"
-              style="width: 200px"
-            />
-            <el-input-number
-              v-model="product.quantity"
-              :min="1"
-              placeholder="数量"
-              style="width: 120px"
-            />
-            <el-input-number
-              v-model="product.price"
-              :min="0"
-              :precision="2"
-              placeholder="单价"
-              style="width: 120px"
-            />
-            <el-button
-              v-if="index === 0"
-              type="primary"
-              :icon="Plus"
-              circle
-              @click="addProduct"
-            />
-            <el-button
-              v-else
-              type="danger"
-              :icon="Plus"
-              circle
-              @click="removeProduct(index)"
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">订单编号</label>
+            <Input
+              v-model="queryParams.orderNo"
+              placeholder="请输入订单编号"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
             />
           </div>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input
-            v-model="orderForm.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitOrder">确定</el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">供应商名称</label>
+            <Input
+              v-model="queryParams.supplierName"
+              placeholder="请输入供应商名称"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">订单状态</label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button class="bg-primary" @click="handleSearch">
+              <Search class="h-4 w-4 mr-1" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="purchaseOrders.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无采购订单数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">订单编号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">供应商名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">总金额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in purchaseOrders" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.orderNo }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.supplierName }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatAmount(row.totalAmount) }}</td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.createTime }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleView(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      查看
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleEdit(row)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="link" size="sm" class="h-auto p-0 text-red-600" @click="handleDelete(row)">
+                      <Delete class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="queryParams.pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === 1"
+              @click="handlePageChange(queryParams.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ queryParams.page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(queryParams.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>采购订单详情</DialogTitle>
+        </DialogHeader>
+
+        <div v-if="currentOrder" class="space-y-3">
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">订单编号</Label>
+            <span class="text-sm">{{ currentOrder.orderNo }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">供应商</Label>
+            <span class="text-sm">{{ currentOrder.supplierName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">总金额</Label>
+            <span class="text-sm font-medium text-red-600">{{ formatAmount(currentOrder.totalAmount) }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">状态</Label>
+            <Badge :class="getStatusClass(currentOrder.status)">
+              {{ getStatusLabel(currentOrder.status) }}
+            </Badge>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">创建时间</Label>
+            <span class="text-sm">{{ currentOrder.createTime }}</span>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.purchase-home {
+.purchase-orders {
   padding: 0;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px;
-  height: 100%;
-}
-
-.stat-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon .el-icon {
-  font-size: 32px;
-  color: #fff;
-}
-
-.pending-icon {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.money-icon {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-}
-
-.supplier-icon {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-}
-
-.instock-icon {
-  background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-content :deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.suffix-text {
-  font-size: 14px;
-  color: #909399;
-  margin-left: 4px;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.chart-card,
-.quick-actions-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-title .el-icon {
-  color: #409eff;
-}
-
-.trend-chart {
-  height: 320px;
-  width: 100%;
-}
-
-.quick-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.quick-actions .el-button {
-  height: 44px;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.orders-card {
-  border-radius: 12px;
-}
-
-.amount-text {
-  color: #f56c6c;
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.product-item {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-  align-items: center;
 }
 </style>

@@ -83,7 +83,7 @@ public class InsuranceClaimServiceImpl implements InsuranceClaimService {
     }
 
     @Override
-    public Page<InsuranceClaimDTO> findByUserId(Integer userId, Pageable pageable) {
+    public org.springframework.data.domain.Page<InsuranceClaimDTO> findByUserId(Integer userId, Pageable pageable) {
         Page<InsuranceClaim> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsuranceClaim> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InsuranceClaim::getUserId, userId)
@@ -98,7 +98,7 @@ public class InsuranceClaimServiceImpl implements InsuranceClaimService {
     }
 
     @Override
-    public Page<InsuranceClaimDTO> findByUserIdAndStatus(Integer userId, String status, Pageable pageable) {
+    public org.springframework.data.domain.Page<InsuranceClaimDTO> findByUserIdAndStatus(Integer userId, String status, Pageable pageable) {
         Page<InsuranceClaim> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsuranceClaim> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InsuranceClaim::getUserId, userId)
@@ -114,7 +114,7 @@ public class InsuranceClaimServiceImpl implements InsuranceClaimService {
     }
 
     @Override
-    public Page<InsuranceClaimDTO> findAll(Pageable pageable) {
+    public org.springframework.data.domain.Page<InsuranceClaimDTO> findAll(Pageable pageable) {
         Page<InsuranceClaim> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<InsuranceClaim> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(InsuranceClaim::getCreatedAt);

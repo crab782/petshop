@@ -1,193 +1,278 @@
 <template>
-  <div class="template-manage">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>消息模板管理</span>
-          <el-button type="primary" @click="handleCreate">
-            <el-icon><Plus /></el-icon>新建模板
-          </el-button>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>消息模板管理</CardTitle>
+          <Button @click="handleCreate">
+            <Plus class="w-4 h-4 mr-1" />
+            新建模板
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">模板名称</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">模板编码</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标题模板</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">发送渠道</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">版本</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="templates.length === 0">
+                <td colspan="8" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in templates" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.code }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="getTypeBadgeVariant(row.type)">{{ getTypeName(row.type) }}</Badge>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ row.title }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex gap-1 flex-wrap">
+                    <Badge v-for="channel in parseChannels(row.channels)" :key="channel" variant="outline">
+                      {{ getChannelName(channel) }}
+                    </Badge>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="row.status === 'active' ? 'default' : 'secondary'">
+                    {{ row.status === 'active' ? '启用' : '禁用' }}
+                  </Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.version }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="link" size="sm" @click="handleEdit(row)">编辑</Button>
+                  <Button variant="link" size="sm" class="text-green-600" @click="handlePreview(row)">预览</Button>
+                  <Button variant="link" size="sm" class="text-yellow-600" @click="handleVersions(row)">版本</Button>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    :class="row.status === 'active' ? 'text-red-600' : 'text-green-600'"
+                    @click="handleToggleStatus(row)"
+                  >
+                    {{ row.status === 'active' ? '禁用' : '启用' }}
+                  </Button>
+                  <Button variant="link" size="sm" class="text-red-600" @click="handleDelete(row)">删除</Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-table :data="templates" v-loading="loading" style="width: 100%">
-        <el-table-column prop="name" label="模板名称" min-width="150" />
-        <el-table-column prop="code" label="模板编码" width="150" />
-        <el-table-column label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getTypeTagType(row.type)" size="small">
-              {{ getTypeName(row.type) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="标题模板" min-width="200" />
-        <el-table-column label="发送渠道" width="150">
-          <template #default="{ row }">
-            <el-tag v-for="channel in parseChannels(row.channels)" :key="channel" size="small" style="margin-right: 4px">
-              {{ getChannelName(channel) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-              {{ row.status === 'active' ? '启用' : '禁用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="version" label="版本" width="80" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" text size="small" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="success" text size="small" @click="handlePreview(row)">预览</el-button>
-            <el-button type="warning" text size="small" @click="handleVersions(row)">版本</el-button>
-            <el-button 
-              :type="row.status === 'active' ? 'danger' : 'success'" 
-              text 
-              size="small" 
-              @click="handleToggleStatus(row)"
-            >
-              {{ row.status === 'active' ? '禁用' : '启用' }}
-            </el-button>
-            <el-button type="danger" text size="small" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <el-dialog v-model="editVisible" :title="editForm.id ? '编辑模板' : '新建模板'" width="700px">
-      <el-form :model="editForm" :rules="rules" ref="formRef" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="模板名称" prop="name">
-              <el-input v-model="editForm.name" placeholder="请输入模板名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="模板编码" prop="code">
-              <el-input v-model="editForm.code" placeholder="请输入模板编码" :disabled="!!editForm.id" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="模板类型" prop="type">
-              <el-select v-model="editForm.type" placeholder="请选择类型" style="width: 100%">
-                <el-option label="系统消息" value="system" />
-                <el-option label="订单消息" value="order" />
-                <el-option label="支付消息" value="payment" />
-                <el-option label="预约消息" value="appointment" />
-                <el-option label="促销消息" value="promotion" />
-                <el-option label="提醒消息" value="reminder" />
-                <el-option label="营销消息" value="marketing" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="发送渠道" prop="channels">
-              <el-select v-model="editForm.channelList" multiple placeholder="请选择渠道" style="width: 100%">
-                <el-option label="站内信" value="in_app" />
-                <el-option label="邮件" value="email" />
-                <el-option label="短信" value="sms" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <el-form-item label="标题模板" prop="title">
-          <el-input v-model="editForm.title" placeholder="请输入标题模板，支持变量如 {userName}" />
-        </el-form-item>
-
-        <el-form-item label="内容模板" prop="content">
-          <el-input 
-            v-model="editForm.content" 
-            type="textarea" 
-            :rows="5" 
-            placeholder="请输入内容模板，支持变量如 {orderNo}、{amount}" 
-          />
-        </el-form-item>
-
-        <el-form-item label="变量说明">
-          <el-input v-model="editForm.variables" placeholder="JSON格式，如 {&quot;userName&quot;: &quot;用户名&quot;}" />
-        </el-form-item>
-
-        <el-form-item label="描述">
-          <el-input v-model="editForm.description" type="textarea" :rows="2" placeholder="模板描述" />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="editVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSave" :loading="saving">保存</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="previewVisible" title="模板预览" width="600px">
-      <el-form :model="previewForm" label-width="80px">
-        <el-form-item label="变量值">
-          <div v-for="(value, key) in previewForm.variables" :key="key" style="margin-bottom: 10px">
-            <el-input v-model="previewForm.variables[key]" :placeholder="`请输入 ${key}`">
-              <template #prepend>{{ key }}</template>
-            </el-input>
+    <Dialog :open="editVisible" @update:open="editVisible = $event">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ editForm.id ? '编辑模板' : '新建模板' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>模板名称 <span class="text-red-500">*</span></Label>
+              <Input v-model="editForm.name" placeholder="请输入模板名称" class="mt-1" />
+            </div>
+            <div>
+              <Label>模板编码 <span class="text-red-500">*</span></Label>
+              <Input v-model="editForm.code" placeholder="请输入模板编码" :disabled="!!editForm.id" class="mt-1" />
+            </div>
           </div>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="doPreview">预览</el-button>
-        </el-form-item>
-      </el-form>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label>模板类型 <span class="text-red-500">*</span></Label>
+              <Select v-model="editForm.type">
+                <SelectTrigger class="mt-1">
+                  <SelectValue placeholder="请选择类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="system">系统消息</SelectItem>
+                  <SelectItem value="order">订单消息</SelectItem>
+                  <SelectItem value="payment">支付消息</SelectItem>
+                  <SelectItem value="appointment">预约消息</SelectItem>
+                  <SelectItem value="promotion">促销消息</SelectItem>
+                  <SelectItem value="reminder">提醒消息</SelectItem>
+                  <SelectItem value="marketing">营销消息</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>发送渠道 <span class="text-red-500">*</span></Label>
+              <Select v-model="editForm.channelList" multiple>
+                <SelectTrigger class="mt-1">
+                  <SelectValue placeholder="请选择渠道" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="in_app">站内信</SelectItem>
+                  <SelectItem value="email">邮件</SelectItem>
+                  <SelectItem value="sms">短信</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-      <el-divider>预览结果</el-divider>
-      
-      <el-descriptions :column="1" border>
-        <el-descriptions-item label="标题">{{ previewResult.title }}</el-descriptions-item>
-        <el-descriptions-item label="内容">
-          <div v-html="previewResult.content" style="white-space: pre-wrap"></div>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+          <div>
+            <Label>标题模板 <span class="text-red-500">*</span></Label>
+            <Input v-model="editForm.title" placeholder="请输入标题模板，支持变量如 {userName}" class="mt-1" />
+          </div>
 
-    <el-dialog v-model="versionsVisible" title="版本历史" width="800px">
-      <el-table :data="versions" v-loading="versionsLoading">
-        <el-table-column prop="version" label="版本号" width="80" />
-        <el-table-column prop="name" label="模板名称" min-width="150" />
-        <el-table-column prop="title" label="标题模板" min-width="200" />
-        <el-table-column label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-              {{ row.status === 'active' ? '启用' : '禁用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150">
-          <template #default="{ row }">
-            <el-button type="primary" text size="small" @click="handleViewVersion(row)">查看</el-button>
-            <el-button 
-              v-if="row.status !== 'active'" 
-              type="success" 
-              text 
-              size="small" 
-              @click="handleActivateVersion(row)"
-            >
-              启用
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+          <div>
+            <Label>内容模板 <span class="text-red-500">*</span></Label>
+            <textarea
+              v-model="editForm.content"
+              rows="5"
+              placeholder="请输入内容模板，支持变量如 {orderNo}、{amount}"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+
+          <div>
+            <Label>变量说明</Label>
+            <Input v-model="editForm.variables" placeholder='JSON格式，如 {"userName": "用户名"}' class="mt-1" />
+          </div>
+
+          <div>
+            <Label>描述</Label>
+            <textarea
+              v-model="editForm.description"
+              rows="2"
+              placeholder="模板描述"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="editVisible = false">取消</Button>
+          <Button :disabled="saving" @click="handleSave">{{ saving ? '保存中...' : '保存' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="previewVisible" @update:open="previewVisible = $event">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>模板预览</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div>
+            <Label>变量值</Label>
+            <div v-for="(value, key) in previewForm.variables" :key="key" class="mt-2">
+              <div class="flex items-center">
+                <span class="w-24 text-sm text-gray-500">{{ key }}</span>
+                <Input v-model="previewForm.variables[key]" :placeholder="`请输入 ${key}`" class="flex-1" />
+              </div>
+            </div>
+          </div>
+          <Button @click="doPreview">预览</Button>
+          
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">预览结果</h4>
+            <div class="border rounded-lg p-4 space-y-2">
+              <div>
+                <span class="text-sm text-gray-500">标题：</span>
+                <span class="font-medium">{{ previewResult.title }}</span>
+              </div>
+              <div>
+                <span class="text-sm text-gray-500">内容：</span>
+                <div class="whitespace-pre-wrap mt-1">{{ previewResult.content }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="versionsVisible" @update:open="versionsVisible = $event">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>版本历史</DialogTitle>
+        </DialogHeader>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">版本号</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">模板名称</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标题模板</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">创建时间</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="versionsLoading">
+                <td colspan="6" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-for="row in versions" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.version }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ row.title }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="row.status === 'active' ? 'default' : 'secondary'">
+                    {{ row.status === 'active' ? '启用' : '禁用' }}
+                  </Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatDate(row.createdAt) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="link" size="sm" @click="handleViewVersion(row)">查看</Button>
+                  <Button
+                    v-if="row.status !== 'active'"
+                    variant="link"
+                    size="sm"
+                    class="text-green-600"
+                    @click="handleActivateVersion(row)"
+                  >
+                    启用
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="confirmDialogVisible" @update:open="confirmDialogVisible = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>提示</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">确定删除该模板吗？</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="confirmDelete">删除</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
 import templateApi, { type MessageTemplate, type CreateTemplateRequest } from '@/api/admin/message-template'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+import { Plus } from 'lucide-vue-next'
+
+const toast = useToast()
 
 const loading = ref(false)
 const saving = ref(false)
@@ -197,7 +282,8 @@ const previewVisible = ref(false)
 const versionsVisible = ref(false)
 const versionsLoading = ref(false)
 const versions = ref<MessageTemplate[]>([])
-const formRef = ref<FormInstance>()
+const confirmDialogVisible = ref(false)
+const deleteTarget = ref<MessageTemplate | null>(null)
 
 const editForm = reactive<CreateTemplateRequest & { id?: number; channelList: string[] }>({
   name: '',
@@ -221,21 +307,13 @@ const previewResult = reactive({
   content: ''
 })
 
-const rules: FormRules = {
-  name: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入模板编码', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择模板类型', trigger: 'change' }],
-  title: [{ required: true, message: '请输入标题模板', trigger: 'blur' }],
-  content: [{ required: true, message: '请输入内容模板', trigger: 'blur' }]
-}
-
 const loadTemplates = async () => {
   loading.value = true
   try {
     const { data } = await templateApi.getTemplates()
     templates.value = data
   } catch (error) {
-    ElMessage.error('加载模板列表失败')
+    toast.error('加载模板列表失败')
   } finally {
     loading.value = false
   }
@@ -274,52 +352,55 @@ const handleEdit = (row: MessageTemplate) => {
 }
 
 const handleSave = async () => {
-  if (!formRef.value) return
+  if (!editForm.name || !editForm.code || !editForm.type || !editForm.title || !editForm.content) {
+    toast.warning('请填写必填项')
+    return
+  }
   
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    
-    saving.value = true
-    try {
-      const data: CreateTemplateRequest = {
-        name: editForm.name,
-        code: editForm.code,
-        type: editForm.type,
-        channels: editForm.channelList,
-        title: editForm.title,
-        content: editForm.content,
-        variables: editForm.variables,
-        description: editForm.description
-      }
-
-      if (editForm.id) {
-        await templateApi.updateTemplate(editForm.id, data)
-        ElMessage.success('更新成功')
-      } else {
-        await templateApi.createTemplate(data, 1)
-        ElMessage.success('创建成功')
-      }
-      
-      editVisible.value = false
-      loadTemplates()
-    } catch (error) {
-      ElMessage.error('保存失败')
-    } finally {
-      saving.value = false
-    }
-  })
-}
-
-const handleDelete = async (row: MessageTemplate) => {
+  saving.value = true
   try {
-    await ElMessageBox.confirm('确定删除该模板吗？', '提示', { type: 'warning' })
-    await templateApi.deleteTemplate(row.id!)
-    ElMessage.success('删除成功')
+    const data: CreateTemplateRequest = {
+      name: editForm.name,
+      code: editForm.code,
+      type: editForm.type,
+      channels: editForm.channelList,
+      title: editForm.title,
+      content: editForm.content,
+      variables: editForm.variables,
+      description: editForm.description
+    }
+
+    if (editForm.id) {
+      await templateApi.updateTemplate(editForm.id, data)
+      toast.success('更新成功')
+    } else {
+      await templateApi.createTemplate(data, 1)
+      toast.success('创建成功')
+    }
+    
+    editVisible.value = false
     loadTemplates()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+    toast.error('保存失败')
+  } finally {
+    saving.value = false
+  }
+}
+
+const handleDelete = (row: MessageTemplate) => {
+  deleteTarget.value = row
+  confirmDialogVisible.value = true
+}
+
+const confirmDelete = async () => {
+  if (!deleteTarget.value) return
+  try {
+    await templateApi.deleteTemplate(deleteTarget.value.id!)
+    toast.success('删除成功')
+    confirmDialogVisible.value = false
+    loadTemplates()
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
@@ -327,10 +408,10 @@ const handleToggleStatus = async (row: MessageTemplate) => {
   const newStatus = row.status === 'active' ? 'inactive' : 'active'
   try {
     await templateApi.toggleStatus(row.id!, newStatus)
-    ElMessage.success('状态更新成功')
+    toast.success('状态更新成功')
     loadTemplates()
   } catch (error) {
-    ElMessage.error('状态更新失败')
+    toast.error('状态更新失败')
   }
 }
 
@@ -363,7 +444,7 @@ const doPreview = async () => {
       })
     }
   } catch (error) {
-    ElMessage.error('预览失败')
+    toast.error('预览失败')
   }
 }
 
@@ -374,7 +455,7 @@ const handleVersions = async (row: MessageTemplate) => {
     const { data } = await templateApi.getTemplateVersions(row.code)
     versions.value = data
   } catch (error) {
-    ElMessage.error('加载版本历史失败')
+    toast.error('加载版本历史失败')
   } finally {
     versionsLoading.value = false
   }
@@ -388,10 +469,10 @@ const handleViewVersion = (row: MessageTemplate) => {
 const handleActivateVersion = async (row: MessageTemplate) => {
   try {
     await templateApi.toggleStatus(row.id!, 'active')
-    ElMessage.success('版本已启用')
+    toast.success('版本已启用')
     handleVersions(templates.value.find(t => t.code === row.code)!)
   } catch (error) {
-    ElMessage.error('启用失败')
+    toast.error('启用失败')
   }
 }
 
@@ -417,16 +498,16 @@ const getTypeName = (type?: string) => {
   return typeMap[type || ''] || type
 }
 
-const getTypeTagType = (type?: string) => {
-  const tagMap: Record<string, string> = {
-    system: 'info',
-    order: 'primary',
-    payment: 'success',
-    appointment: 'warning',
-    promotion: 'danger',
-    reminder: 'warning'
+const getTypeBadgeVariant = (type?: string) => {
+  const variantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    system: 'secondary',
+    order: 'default',
+    payment: 'default',
+    appointment: 'outline',
+    promotion: 'destructive',
+    reminder: 'outline'
   }
-  return tagMap[type || ''] || 'info'
+  return variantMap[type || ''] || 'secondary'
 }
 
 const getChannelName = (channel: string) => {
@@ -447,15 +528,3 @@ onMounted(() => {
   loadTemplates()
 })
 </script>
-
-<style scoped>
-.template-manage {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>

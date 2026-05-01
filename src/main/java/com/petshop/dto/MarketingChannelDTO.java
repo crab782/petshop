@@ -21,4 +21,8 @@ public class MarketingChannelDTO {
     private Integer totalConversions;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    
+    public void setId(Integer id) {
+        this.id = id;
+    }
 }

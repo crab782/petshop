@@ -1,31 +1,33 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElMessage,
-  ElCard,
-  ElPagination,
-  ElDatePicker,
-  ElEmpty,
-  ElTabs,
-  ElTabPane,
-  ElStatistic,
-  ElRow,
-  ElCol
-} from 'element-plus'
-import { Refresh, Download, User, Timer, Check, X, Bell } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Refresh, Download, User, Timer, Check, X, Bell, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import { getMerchantAppointments, updateAppointmentStatus, type Appointment } from '@/api/merchant'
 import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Label from '@/components/ui/label/Label.vue'
 import dayjs from 'dayjs'
 
 const router = useRouter()
@@ -119,18 +121,19 @@ const paginatedAppointments = computed(() => {
 })
 
 const totalCount = computed(() => filteredAppointments.value.length)
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
 
-const getStatusType = (status: string): 'primary' | 'danger' | 'success' | 'warning' | 'info' => {
-  const map: Record<string, 'primary' | 'danger' | 'success' | 'warning' | 'info'> = {
+const getStatusType = (status: string) => {
+  const map: Record<string, string> = {
     pending_payment: 'warning',
-    paid: 'primary',
+    paid: 'default',
     checked_in: 'warning',
-    in_service: 'primary',
+    in_service: 'default',
     completed: 'success',
-    cancelled: 'info',
-    no_show: 'danger'
+    cancelled: 'secondary',
+    no_show: 'destructive'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -146,6 +149,19 @@ const getStatusText = (status: string) => {
   return map[status] || status
 }
 
+const getStatusClass = (status: string) => {
+  const map: Record<string, string> = {
+    pending_payment: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100',
+    paid: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+    checked_in: 'bg-orange-100 text-orange-800 hover:bg-orange-100',
+    in_service: 'bg-cyan-100 text-cyan-800 hover:bg-cyan-100',
+    completed: 'bg-green-100 text-green-800 hover:bg-green-100',
+    cancelled: 'bg-gray-100 text-gray-800 hover:bg-gray-100',
+    no_show: 'bg-red-100 text-red-800 hover:bg-red-100'
+  }
+  return map[status] || 'bg-gray-100 text-gray-800'
+}
+
 const getTimeSlot = (appointmentTime: string) => {
   const hour = dayjs(appointmentTime).hour()
   if (hour >= 8 && hour < 12) return '上午'
@@ -159,12 +175,11 @@ const fetchAppointments = async () => {
   loading.value = true
   try {
     const res = await getMerchantAppointments()
-    // request.ts拦截器已解包，res直接是数据数组
     appointments.value = res || []
     setTotal(appointments.value.length)
   } catch (error) {
     console.error('获取预约列表失败:', error)
-    ElMessage.error('获取预约列表失败，请稍后重试')
+    toast.error('获取预约列表失败，请稍后重试')
     appointments.value = []
   } finally {
     loading.value = false
@@ -179,44 +194,44 @@ const handleViewDetail = (row: Appointment) => {
 const handleCallNumber = async (row: Appointment) => {
   try {
     await updateAppointmentStatus(row.id, 'in_service')
-    ElMessage.success('叫号成功，请开始服务')
+    toast.success('叫号成功，请开始服务')
     fetchAppointments()
   } catch (error) {
     console.error('叫号失败:', error)
-    ElMessage.error('叫号失败，请稍后重试')
+    toast.error('叫号失败，请稍后重试')
   }
 }
 
 const handleComplete = async (row: Appointment) => {
   try {
     await updateAppointmentStatus(row.id, 'completed')
-    ElMessage.success('服务已完成')
+    toast.success('服务已完成')
     fetchAppointments()
   } catch (error) {
     console.error('操作失败:', error)
-    ElMessage.error('操作失败，请稍后重试')
+    toast.error('操作失败，请稍后重试')
   }
 }
 
 const handleNoShow = async (row: Appointment) => {
   try {
     await updateAppointmentStatus(row.id, 'no_show')
-    ElMessage.success('已标记为爽约')
+    toast.success('已标记为爽约')
     fetchAppointments()
   } catch (error) {
     console.error('操作失败:', error)
-    ElMessage.error('操作失败，请稍后重试')
+    toast.error('操作失败，请稍后重试')
   }
 }
 
 const handleCancel = async (row: Appointment) => {
   try {
     await updateAppointmentStatus(row.id, 'cancelled')
-    ElMessage.success('已取消')
+    toast.success('已取消')
     fetchAppointments()
   } catch (error) {
     console.error('操作失败:', error)
-    ElMessage.error('操作失败，请稍后重试')
+    toast.error('操作失败，请稍后重试')
   }
 }
 
@@ -227,19 +242,19 @@ const handleReject = () => {
 const confirmReject = async () => {
   if (!currentAppointment.value) return
   if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒单原因')
+    toast.warning('请填写拒单原因')
     return
   }
   try {
     await updateAppointmentStatus(currentAppointment.value.id, 'cancelled', rejectReason.value)
-    ElMessage.success('拒单成功')
+    toast.success('拒单成功')
     dialogVisible.value = false
     rejectDialogVisible.value = false
     rejectReason.value = ''
     fetchAppointments()
   } catch (error) {
     console.error('拒单失败:', error)
-    ElMessage.error('拒单失败，请稍后重试')
+    toast.error('拒单失败，请稍后重试')
   }
 }
 
@@ -281,7 +296,7 @@ const handleTabChange = () => {
 const exportAppointments = () => {
   const data = filteredAppointments.value
   if (data.length === 0) {
-    ElMessage.warning('没有可导出的数据')
+    toast.warning('没有可导出的数据')
     return
   }
 
@@ -310,7 +325,7 @@ const exportAppointments = () => {
   link.download = `预约订单_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`
   link.click()
   URL.revokeObjectURL(link.href)
-  ElMessage.success('导出成功')
+  toast.success('导出成功')
 }
 
 onMounted(() => {
@@ -320,284 +335,375 @@ onMounted(() => {
 
 <template>
   <div class="merchant-appointments">
-    <el-card shadow="hover" class="stats-card">
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-statistic title="今日预约" :value="todayStats.total">
-            <template #prefix>
-              <el-icon><User /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="等待中" :value="todayStats.waiting">
-            <template #prefix>
-              <el-icon><Timer /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="服务中" :value="todayStats.inService">
-            <template #prefix>
-              <el-icon><Bell /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="已完成" :value="todayStats.completed">
-            <template #prefix>
-              <el-icon><Check /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-      </el-row>
-    </el-card>
-
-    <el-card shadow="hover" class="appointments-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">服务预约订单</span>
-          <div class="header-actions">
-            <el-button type="warning" @click="goToQueueManagement">
-              <el-icon><Bell /></el-icon>
-              前往排队管理
-              <el-tag v-if="queueCount > 0" type="danger" size="small" style="margin-left: 8px;">
-                {{ queueCount }}人排队
-              </el-tag>
-            </el-button>
-            <el-button type="primary" :icon="Refresh" @click="fetchAppointments">刷新</el-button>
-            <el-button type="success" :icon="Download" @click="exportAppointments">
-              导出
-            </el-button>
+    <Card class="stats-card">
+      <CardContent class="pt-6">
+        <div class="grid grid-cols-4 gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-blue-500 flex items-center justify-center">
+              <User class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ todayStats.total }}</div>
+              <div class="text-sm text-gray-500">今日预约</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-orange-500 flex items-center justify-center">
+              <Timer class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ todayStats.waiting }}</div>
+              <div class="text-sm text-gray-500">等待中</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-cyan-500 flex items-center justify-center">
+              <Bell class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ todayStats.inService }}</div>
+              <div class="text-sm text-gray-500">服务中</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-lg bg-green-500 flex items-center justify-center">
+              <Check class="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-gray-900">{{ todayStats.completed }}</div>
+              <div class="text-sm text-gray-500">已完成</div>
+            </div>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-tabs v-model="filterStatus" @tab-change="handleTabChange">
-        <el-tab-pane
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          :label="tab.label"
-          :name="tab.value"
-        />
-      </el-tabs>
-
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索预约编号"
-          style="width: 160px"
-          clearable
-          @keyup.enter="setPage(1)"
-        />
-        <el-input
-          v-model="searchUserName"
-          placeholder="搜索用户名称"
-          style="width: 160px"
-          clearable
-          @keyup.enter="setPage(1)"
-        />
-        <el-date-picker
-          v-model="selectedDate"
-          type="date"
-          placeholder="选择预约日期"
-          value-format="YYYY-MM-DD"
-          style="width: 180px"
-          @change="setPage(1)"
-        />
-        <el-button @click="resetFilters">重置</el-button>
-      </div>
-
-      <el-table :data="paginatedAppointments" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="预约编号" width="100" />
-        <el-table-column prop="userName" label="用户名称" width="120" />
-        <el-table-column prop="serviceName" label="服务名称" min-width="150" />
-        <el-table-column prop="petName" label="宠物名称" width="100" />
-        <el-table-column label="预约时间" width="180">
-          <template #default="{ row }">
-            <div>{{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}</div>
-            <el-tag size="small" type="info">{{ getTimeSlot(row.appointmentTime) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="排队号" width="80" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.queueNumber" type="warning" size="large">
-              {{ row.queueNumber }}
-            </el-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="总价" width="100">
-          <template #default="{ row }">
-            ¥{{ row.totalPrice.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="备注" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">
-            {{ row.remark || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'paid'"
-              type="primary"
-              size="small"
-              link
-              @click="handleViewDetail(row)"
-            >
-              查看
-            </el-button>
-            <template v-if="row.status === 'checked_in'">
-              <el-button
-                type="success"
-                size="small"
-                link
-                @click="handleCallNumber(row)"
-              >
-                叫号
-              </el-button>
-              <el-tag type="warning" size="small" style="margin-left: 8px;">
-                排队第{{ row.queueNumber || '?' }}位
-              </el-tag>
-            </template>
-            <el-button
-              v-if="row.status === 'in_service'"
-              type="success"
-              size="small"
-              link
-              @click="handleComplete(row)"
-            >
-              完成
-            </el-button>
-            <el-button
-              v-if="row.status === 'completed'"
-              type="info"
-              size="small"
-              link
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'paid'"
-              type="danger"
-              size="small"
-              link
-              @click="handleNoShow(row)"
-            >
-              爽约
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending_payment'"
-              type="danger"
-              size="small"
-              link
-              @click="handleCancel(row)"
-            >
-              取消
-            </el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无预约数据" />
-        </template>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          :total="totalCount"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="预约详情"
-      width="500px"
-      @close="closeDialog"
-    >
-      <el-form v-if="currentAppointment" label-width="100px">
-        <el-form-item label="预约编号">
-          <span>{{ currentAppointment.id }}</span>
-        </el-form-item>
-        <el-form-item label="用户名称">
-          <span>{{ currentAppointment.userName }}</span>
-        </el-form-item>
-        <el-form-item label="服务名称">
-          <span>{{ currentAppointment.serviceName }}</span>
-        </el-form-item>
-        <el-form-item label="宠物名称">
-          <span>{{ currentAppointment.petName }}</span>
-        </el-form-item>
-        <el-form-item label="预约时间">
-          <span>{{ dayjs(currentAppointment.appointmentTime).format('YYYY-MM-DD HH:mm') }}</span>
-          <el-tag size="small" type="info" style="margin-left: 8px;">
-            {{ getTimeSlot(currentAppointment.appointmentTime) }}
-          </el-tag>
-        </el-form-item>
-        <el-form-item v-if="currentAppointment.queueNumber" label="排队号">
-          <el-tag type="warning" size="large">{{ currentAppointment.queueNumber }}</el-tag>
-        </el-form-item>
-        <el-form-item label="总价">
-          <span>¥{{ currentAppointment.totalPrice.toFixed(2) }}</span>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-tag :type="getStatusType(currentAppointment.status)" size="small">
-            {{ getStatusText(currentAppointment.status) }}
-          </el-tag>
-        </el-form-item>
-        <el-form-item v-if="currentAppointment.remark" label="备注">
-          <span>{{ currentAppointment.remark }}</span>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <div v-if="currentAppointment && currentAppointment.status === 'pending_payment'">
-          <el-button type="danger" :icon="Close" @click="handleReject">
-            拒单
-          </el-button>
+    <Card class="appointments-card mt-4">
+      <CardHeader class="pb-4">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <CardTitle class="text-lg font-semibold">服务预约订单</CardTitle>
+          <div class="flex flex-wrap items-center gap-3">
+            <Button variant="warning" class="bg-orange-500 hover:bg-orange-600" @click="goToQueueManagement">
+              <Bell class="h-4 w-4 mr-1" />
+              前往排队管理
+              <Badge v-if="queueCount > 0" variant="destructive" class="ml-2">
+                {{ queueCount }}人排队
+              </Badge>
+            </Button>
+            <Button variant="default" @click="fetchAppointments">
+              <Refresh class="h-4 w-4 mr-1" />
+              刷新
+            </Button>
+            <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="exportAppointments">
+              <Download class="h-4 w-4 mr-1" />
+              导出
+            </Button>
+          </div>
         </div>
-        <div v-else>
-          <el-button @click="closeDialog">关闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
+      </CardHeader>
 
-    <el-dialog
-      v-model="rejectDialogVisible"
-      title="拒单原因"
-      width="400px"
-      @close="closeRejectDialog"
-    >
-      <el-form>
-        <el-form-item label="请填写拒单原因">
-          <el-input
+      <CardContent>
+        <div class="flex gap-2 mb-4 border-b border-gray-200">
+          <button
+            v-for="tab in statusTabs"
+            :key="tab.value"
+            class="px-4 py-2 text-sm font-medium transition-colors relative"
+            :class="filterStatus === tab.value ? 'text-primary' : 'text-gray-500 hover:text-gray-700'"
+            @click="filterStatus = tab.value; handleTabChange()"
+          >
+            {{ tab.label }}
+            <span
+              v-if="filterStatus === tab.value"
+              class="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
+            />
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mb-4">
+          <Input
+            v-model="searchKeyword"
+            placeholder="搜索预约编号"
+            class="w-[160px]"
+            @keyup.enter="setPage(1)"
+          />
+          <Input
+            v-model="searchUserName"
+            placeholder="搜索用户名称"
+            class="w-[160px]"
+            @keyup.enter="setPage(1)"
+          />
+          <Input
+            v-model="selectedDate"
+            type="date"
+            class="w-[180px]"
+            placeholder="选择预约日期"
+            @change="setPage(1)"
+          />
+          <Button variant="outline" @click="resetFilters">重置</Button>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div v-else-if="paginatedAppointments.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <AlertCircle class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无预约数据</p>
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">预约编号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">用户名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">宠物名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">预约时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">排队号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">总价</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">备注</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in paginatedAppointments" :key="item.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.id }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.userName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.serviceName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.petName }}</td>
+                <td class="py-3 px-4">
+                  <div class="text-sm text-gray-700">{{ dayjs(item.appointmentTime).format('YYYY-MM-DD HH:mm') }}</div>
+                  <Badge variant="secondary" class="text-xs">{{ getTimeSlot(item.appointmentTime) }}</Badge>
+                </td>
+                <td class="py-3 px-4 text-center">
+                  <Badge v-if="item.queueNumber" variant="warning" class="text-lg px-3 py-1">
+                    {{ item.queueNumber }}
+                  </Badge>
+                  <span v-else class="text-gray-400">-</span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">¥{{ item.totalPrice.toFixed(2) }}</td>
+                <td class="py-3 px-4">
+                  <Badge :variant="getStatusType(item.status) as any" :class="getStatusClass(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ item.remark || '-' }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <Button
+                      v-if="item.status === 'paid'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-primary"
+                      @click="handleViewDetail(item)"
+                    >
+                      查看
+                    </Button>
+                    <template v-if="item.status === 'checked_in'">
+                      <Button
+                        variant="link"
+                        size="sm"
+                        class="h-auto p-0 text-green-600"
+                        @click="handleCallNumber(item)"
+                      >
+                        叫号
+                      </Button>
+                      <Badge variant="warning" class="text-xs">
+                        排队第{{ item.queueNumber || '?' }}位
+                      </Badge>
+                    </template>
+                    <Button
+                      v-if="item.status === 'in_service'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-green-600"
+                      @click="handleComplete(item)"
+                    >
+                      完成
+                    </Button>
+                    <Button
+                      v-if="item.status === 'completed'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-gray-600"
+                      @click="handleViewDetail(item)"
+                    >
+                      详情
+                    </Button>
+                    <Button
+                      v-if="item.status === 'paid'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-red-600"
+                      @click="handleNoShow(item)"
+                    >
+                      爽约
+                    </Button>
+                    <Button
+                      v-if="item.status === 'pending_payment'"
+                      variant="link"
+                      size="sm"
+                      class="h-auto p-0 text-red-600"
+                      @click="handleCancel(item)"
+                    >
+                      取消
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ totalCount }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === 1"
+              @click="handlePageChange(page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">
+              {{ page }} / {{ totalPages }}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="page === totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]" @close="closeDialog">
+        <DialogHeader>
+          <DialogTitle>预约详情</DialogTitle>
+        </DialogHeader>
+
+        <div v-if="currentAppointment" class="space-y-3">
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">预约编号</Label>
+            <span class="text-sm">{{ currentAppointment.id }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">用户名称</Label>
+            <span class="text-sm">{{ currentAppointment.userName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">服务名称</Label>
+            <span class="text-sm">{{ currentAppointment.serviceName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">宠物名称</Label>
+            <span class="text-sm">{{ currentAppointment.petName }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">预约时间</Label>
+            <div class="flex items-center gap-2">
+              <span class="text-sm">{{ dayjs(currentAppointment.appointmentTime).format('YYYY-MM-DD HH:mm') }}</span>
+              <Badge variant="secondary" class="text-xs">{{ getTimeSlot(currentAppointment.appointmentTime) }}</Badge>
+            </div>
+          </div>
+          <div v-if="currentAppointment.queueNumber" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">排队号</Label>
+            <Badge variant="warning" class="text-lg px-3 py-1">{{ currentAppointment.queueNumber }}</Badge>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">总价</Label>
+            <span class="text-sm">¥{{ currentAppointment.totalPrice.toFixed(2) }}</span>
+          </div>
+          <div class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">状态</Label>
+            <Badge :variant="getStatusType(currentAppointment.status) as any" :class="getStatusClass(currentAppointment.status)">
+              {{ getStatusText(currentAppointment.status) }}
+            </Badge>
+          </div>
+          <div v-if="currentAppointment.remark" class="grid grid-cols-[100px_1fr] gap-2 items-center">
+            <Label class="text-gray-500">备注</Label>
+            <span class="text-sm">{{ currentAppointment.remark }}</span>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <div v-if="currentAppointment && currentAppointment.status === 'pending_payment'">
+            <Button variant="destructive" @click="handleReject">
+              <X class="h-4 w-4 mr-1" />
+              拒单
+            </Button>
+          </div>
+          <Button v-else variant="outline" @click="closeDialog">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="rejectDialogVisible" @close="closeRejectDialog">
+      <DialogContent class="sm:max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>拒单原因</DialogTitle>
+        </DialogHeader>
+
+        <div class="space-y-4">
+          <Label class="text-gray-500">请填写拒单原因</Label>
+          <textarea
             v-model="rejectReason"
-            type="textarea"
+            class="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             :rows="4"
             placeholder="请输入拒单原因"
           />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="closeRejectDialog">取消</el-button>
-        <el-button type="danger" @click="confirmReject">确认拒单</el-button>
-      </template>
-    </el-dialog>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="closeRejectDialog">取消</Button>
+          <Button variant="destructive" @click="confirmReject">确认拒单</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
@@ -608,54 +714,9 @@ onMounted(() => {
 
 .stats-card {
   border-radius: 12px;
-  margin-bottom: 16px;
 }
 
 .appointments-card {
   border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.search-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-:deep(.el-tabs__header) {
-  margin-bottom: 16px;
-}
-
-:deep(.el-statistic__head) {
-  font-size: 14px;
-  color: #909399;
-}
-
-:deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
 }
 </style>

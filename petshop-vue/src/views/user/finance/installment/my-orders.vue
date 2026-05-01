@@ -1,88 +1,56 @@
-<template>
-  <div class="my-installment-orders">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>我的分期订单</span>
-          <el-select v-model="statusFilter" placeholder="订单状态" clearable style="width: 150px">
-            <el-option label="全部" value="" />
-            <el-option label="待审核" value="pending" />
-            <el-option label="进行中" value="active" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </div>
-      </template>
-
-      <el-table :data="orders" style="width: 100%" v-loading="loading">
-        <el-table-column prop="orderNo" label="订单编号" width="180" />
-        <el-table-column label="订单金额" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.totalAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="贷款金额" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.loanAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="periods" label="分期期数" width="100">
-          <template #default="{ row }">
-            {{ row.periods }}期
-          </template>
-        </el-table-column>
-        <el-table-column label="每期还款" width="120">
-          <template #default="{ row }">
-            {{ formatMoney(row.monthlyPayment) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="首期还款日" width="120">
-          <template #default="{ row }">
-            {{ formatDate(row.firstPaymentDate) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link @click="viewDetail(row.id)">
-              查看详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="danger"
-              link
-              @click="handleCancel(row.id)"
-            >
-              取消
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getMyOrders, cancelOrder, type InstallmentOrder } from '@/api/finance/installment'
+import { ElMessage } from 'element-plus'
+import { Eye, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import {
+  getMyOrders,
+  type InstallmentOrder
+} from '@/api/finance/installment'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const router = useRouter()
+
 const orders = ref<InstallmentOrder[]>([])
-const statusFilter = ref('')
 const loading = ref(false)
+const statusFilter = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+
+const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+
+const statusMap: Record<string, string> = {
+  pending: '待审核',
+  approved: '已批准',
+  active: '还款中',
+  completed: '已完成',
+  rejected: '已拒绝',
+  overdue: '已逾期',
+  cancelled: '已取消'
+}
+
+const statusTagType = (status: string) => {
+  const map: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800',
+    approved: 'bg-blue-100 text-blue-800',
+    active: 'bg-green-100 text-green-800',
+    completed: 'bg-gray-100 text-gray-800',
+    rejected: 'bg-red-100 text-red-800',
+    overdue: 'bg-red-100 text-red-800',
+    cancelled: 'bg-gray-100 text-gray-800'
+  }
+  return map[status] || 'bg-gray-100 text-gray-800'
+}
 
 const formatMoney = (amount: number) => {
   return new Intl.NumberFormat('zh-CN', {
@@ -92,84 +60,182 @@ const formatMoney = (amount: number) => {
 }
 
 const formatDate = (dateStr: string) => {
-  if (!dateStr) return '-'
+  if (!dateStr) return ''
   return new Date(dateStr).toLocaleDateString('zh-CN')
-}
-
-const formatDateTime = (dateStr: string) => {
-  if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleString('zh-CN')
-}
-
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'warning',
-    active: 'primary',
-    completed: 'success',
-    cancelled: 'info'
-  }
-  return types[status] || 'info'
-}
-
-const getStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    pending: '待审核',
-    active: '进行中',
-    completed: '已完成',
-    cancelled: '已取消'
-  }
-  return texts[status] || status
-}
-
-const viewDetail = (id: number) => {
-  router.push(`/user/finance/installment/order/${id}`)
-}
-
-const handleCancel = async (id: number) => {
-  try {
-    await ElMessageBox.confirm('确定要取消该分期订单吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await cancelOrder(id)
-    ElMessage.success('订单已取消')
-    loadOrders()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('取消订单失败')
-    }
-  }
 }
 
 const loadOrders = async () => {
   loading.value = true
   try {
-    orders.value = await getMyOrders(statusFilter.value || undefined)
+    const res = await getMyOrders(statusFilter.value || undefined)
+    orders.value = res || []
+    total.value = res.length || 0
   } catch (error) {
-    ElMessage.error('加载订单失败')
+    ElMessage.error('加载订单列表失败')
   } finally {
     loading.value = false
   }
 }
 
-watch(statusFilter, () => {
+const handleSearch = () => {
+  currentPage.value = 1
   loadOrders()
-})
+}
+
+const handleSizeChange = (size: number) => {
+  pageSize.value = size
+  currentPage.value = 1
+  loadOrders()
+}
+
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  loadOrders()
+}
+
+const viewDetail = (orderId: number) => {
+  router.push(`/user/finance/installment/order/${orderId}`)
+}
 
 onMounted(() => {
   loadOrders()
 })
 </script>
 
-<style scoped>
-.my-installment-orders {
-  padding: 20px;
-}
+<template>
+  <div class="installment-orders p-5">
+    <Card class="mb-5">
+      <CardHeader>
+        <span class="font-medium">我的分期订单</span>
+      </CardHeader>
+      <CardContent class="p-4">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600">状态筛选：</span>
+            <Select v-model="statusFilter" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部状态</SelectItem>
+                <SelectItem value="pending">待审核</SelectItem>
+                <SelectItem value="approved">已批准</SelectItem>
+                <SelectItem value="active">还款中</SelectItem>
+                <SelectItem value="completed">已完成</SelectItem>
+                <SelectItem value="rejected">已拒绝</SelectItem>
+                <SelectItem value="overdue">已逾期</SelectItem>
+                <SelectItem value="cancelled">已取消</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>
+        <div v-if="loading" class="flex justify-center py-8">
+          <Loader2 class="w-8 h-8 animate-spin text-green-500" />
+        </div>
+        
+        <div v-else class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-gray-200 bg-gray-50">
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">订单编号</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">订单金额</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">分期期数</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">每期还款</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">申请时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr 
+                v-for="order in orders" 
+                :key="order.id"
+                class="border-b border-gray-100 hover:bg-gray-50"
+              >
+                <td class="px-4 py-3">
+                  <span class="font-medium text-blue-500">#{{ order.id }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm text-gray-800">分期订单</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm font-medium text-gray-800">{{ formatMoney(order.totalAmount) }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm text-gray-600">{{ order.periods }}期</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm font-medium text-blue-500">{{ formatMoney(order.monthlyPayment) }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :class="statusTagType(order.status)" class="text-xs">
+                    {{ statusMap[order.status] || order.status }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm text-gray-600">{{ formatDate(order.createdAt) }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <Button variant="ghost" size="sm" @click="viewDetail(order.id)" class="flex items-center gap-1">
+                    <Eye class="w-4 h-4" />
+                    查看
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-container flex justify-end mt-5">
+          <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-600">共 {{ total }} 条</span>
+            <Select :model-value="String(pageSize)" @update:model-value="handleSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 条/页</SelectItem>
+                <SelectItem value="20">20 条/页</SelectItem>
+                <SelectItem value="50">50 条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <div class="flex items-center gap-1">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                :disabled="currentPage === 1"
+                @click="handlePageChange(currentPage - 1)"
+              >
+                <ChevronLeft class="w-4 h-4" />
+              </Button>
+              
+              <template v-for="page in totalPages" :key="page">
+                <Button
+                  v-if="page === 1 || page === totalPages || (page >= currentPage - 1 && page <= currentPage + 1)"
+                  :variant="page === currentPage ? 'default' : 'outline'"
+                  size="icon"
+                  @click="handlePageChange(page)"
+                >
+                  {{ page }}
+                </Button>
+                <span v-else-if="page === currentPage - 2 || page === currentPage + 2" class="px-2">...</span>
+              </template>
+              
+              <Button 
+                variant="outline" 
+                size="icon" 
+                :disabled="currentPage === totalPages"
+                @click="handlePageChange(currentPage + 1)"
+              >
+                <ChevronRight class="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

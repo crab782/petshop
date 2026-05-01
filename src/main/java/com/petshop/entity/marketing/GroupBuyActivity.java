@@ -61,6 +61,12 @@ public class GroupBuyActivity implements Serializable {
     @TableField("sold_quantity")
     private Integer soldQuantity;
 
+    @TableField("joined_count")
+    private Integer joinedCount;
+
+    @TableField("success_count")
+    private Integer successCount;
+
     @TableField("per_limit")
     private Integer perLimit;
 

@@ -100,7 +100,7 @@ public class BiAlertActionController {
             @Parameter(description = "目标 ID", required = true) 
             @RequestParam Long targetId) {
         BiAlertAction action = biAlertActionService.executeAction(alertId, actionType, targetType, targetId);
-        return ApiResponse.success(convertToDTO(action), "处置行动执行成功");
+        return ApiResponse.success("处置行动执行成功", convertToDTO(action));
     }
 
     @Operation(summary = "降权处置", description = "对商家进行降权处置")

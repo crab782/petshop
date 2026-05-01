@@ -12,4 +12,12 @@ public class TaskTransferRequest {
     private String targetUserId;
     
     private String reason;
+    
+    public void setTaskId(String taskId) {
+        this.taskId = taskId;
+    }
+    
+    public String getTaskId() {
+        return taskId;
+    }
 }

@@ -72,7 +72,7 @@ public class PmsTrainingRecordController {
     ) {
         log.info("录入培训成绩，id: {}, score: {}, feedback: {}", id, score, feedback);
         try {
-            return ApiResponse.success("录入成绩成功");
+            return ApiResponse.success("录入成绩成功", null);
         } catch (Exception e) {
             log.error("录入培训成绩失败，id: {}", id, e);
             return ApiResponse.error("录入成绩失败：" + e.getMessage());
@@ -89,7 +89,7 @@ public class PmsTrainingRecordController {
     ) {
         log.info("颁发培训证书，id: {}, certificateNo: {}, validityPeriod: {}", id, certificateNo, validityPeriod);
         try {
-            return ApiResponse.success("颁发证书成功");
+            return ApiResponse.success("颁发证书成功", null);
         } catch (Exception e) {
             log.error("颁发培训证书失败，id: {}", id, e);
             return ApiResponse.error("颁发证书失败：" + e.getMessage());
@@ -104,7 +104,7 @@ public class PmsTrainingRecordController {
     ) {
         log.info("批量导入培训记录，records size: {}", records.size());
         try {
-            return ApiResponse.success("批量导入成功");
+            return ApiResponse.success("批量导入成功", null);
         } catch (Exception e) {
             log.error("批量导入培训记录失败", e);
             return ApiResponse.error("批量导入失败：" + e.getMessage());

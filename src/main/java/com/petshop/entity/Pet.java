@@ -28,11 +28,23 @@ public class Pet implements Serializable {
     @TableField("type")
     private String type;
 
+    @TableField("pet_type")
+    private String petType;
+
+    @TableField("category_id")
+    private Long categoryId;
+
+    @TableField("health_condition")
+    private String healthCondition;
+
     @TableField("breed")
     private String breed;
 
     @TableField("age")
     private Integer age;
+
+    @TableField("weight")
+    private Double weight;
 
     @TableField("gender")
     private String gender;
@@ -64,6 +76,8 @@ public class Pet implements Serializable {
     public void setBreed(String breed) { this.breed = breed; }
     public Integer getAge() { return age; }
     public void setAge(Integer age) { this.age = age; }
+    public Double getWeight() { return weight; }
+    public void setWeight(Double weight) { this.weight = weight; }
     public String getGender() { return gender; }
     public void setGender(String gender) { this.gender = gender; }
     public String getAvatar() { return avatar; }

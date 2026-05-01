@@ -39,11 +39,11 @@ public class PetBreedDataAdapter implements DataAdapter<Map<String, Object>> {
                 case "SEARCH":
                     return searchBreeds(request);
                 case "FILTER":
-                    return filterBreeds(request);
+                    return DataResult.error("INVALID_OPERATION", "Use queryList for FILTER operation");
                 case "DETAIL":
                     return queryById((String) request.getParam("id"));
                 default:
-                    return queryList(request);
+                    return DataResult.error("INVALID_OPERATION", "Use queryList for list operations");
             }
         } catch (Exception e) {
             log.error("Query failed for PetBreedDataAdapter", e);
@@ -100,11 +100,22 @@ public class PetBreedDataAdapter implements DataAdapter<Map<String, Object>> {
             );
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                List<Map<String, Object>> breeds = response.getBody();
-                return DataResult.success(breeds, (long) breeds.size());
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> breeds = (List<Map<String, Object>>) response.getBody();
+                DataResult<List<Map<String, Object>>> result = new DataResult<>();
+                result.setSuccess(true);
+                result.setData(breeds);
+                result.setTotal((long) breeds.size());
+                result.setTimestamp(java.time.LocalDateTime.now());
+                return result;
             }
             
-            return DataResult.success(new ArrayList<>(), 0L);
+            DataResult<List<Map<String, Object>>> emptyResult = new DataResult<>();
+            emptyResult.setSuccess(true);
+            emptyResult.setData(new ArrayList<>());
+            emptyResult.setTotal(0L);
+            emptyResult.setTimestamp(java.time.LocalDateTime.now());
+            return emptyResult;
         } catch (Exception e) {
             log.error("Failed to query breed list", e);
             return DataResult.error("QUERY_FAILED", e.getMessage());
@@ -141,7 +152,8 @@ public class PetBreedDataAdapter implements DataAdapter<Map<String, Object>> {
         }
     }
     
-    private DataResult<Map<String, Object>> filterBreeds(DataRequest request) {
+    @SuppressWarnings("unchecked")
+    private DataResult<List<Map<String, Object>>> filterBreeds(DataRequest request) {
         if (!dataConfig.getBreed().isEnabled()) {
             return DataResult.error("ADAPTER_DISABLED", "Breed adapter is disabled");
         }
@@ -177,11 +189,22 @@ public class PetBreedDataAdapter implements DataAdapter<Map<String, Object>> {
             );
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                List<Map<String, Object>> breeds = response.getBody();
-                return DataResult.success(breeds, (long) breeds.size());
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> breeds = (List<Map<String, Object>>) response.getBody();
+                DataResult<List<Map<String, Object>>> result = new DataResult<>();
+                result.setSuccess(true);
+                result.setData(breeds);
+                result.setTotal((long) breeds.size());
+                result.setTimestamp(java.time.LocalDateTime.now());
+                return result;
             }
             
-            return DataResult.success(new ArrayList<>(), 0L);
+            DataResult<List<Map<String, Object>>> emptyResult = new DataResult<>();
+            emptyResult.setSuccess(true);
+            emptyResult.setData(new ArrayList<>());
+            emptyResult.setTotal(0L);
+            emptyResult.setTimestamp(java.time.LocalDateTime.now());
+            return emptyResult;
         } catch (Exception e) {
             log.error("Failed to filter breeds", e);
             return DataResult.error("FILTER_FAILED", e.getMessage());

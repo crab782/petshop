@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getLoanApplications,
   approveLoanApplication,
   rejectLoanApplication,
   type MerchantLoanApplication
 } from '@/api/finance'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 
 const loading = ref(false)
 const tableData = ref<MerchantLoanApplication[]>([])
@@ -48,7 +57,7 @@ const fetchData = async () => {
     tableData.value = res.content
     total.value = res.totalElements
   } catch (error) {
-    ElMessage.error('获取贷款申请列表失败')
+    toast.error('获取贷款申请列表失败')
     console.error('Error fetching loan applications:', error)
   } finally {
     loading.value = false
@@ -63,16 +72,6 @@ const handleSearch = () => {
 const handleReset = () => {
   searchForm.status = ''
   handleSearch()
-}
-
-const handleSizeChange = (val: number) => {
-  pageSize.value = val
-  fetchData()
-}
-
-const handleCurrentChange = (val: number) => {
-  currentPage.value = val
-  fetchData()
 }
 
 const handleApprove = (row: MerchantLoanApplication) => {
@@ -94,13 +93,13 @@ const handleReject = (row: MerchantLoanApplication) => {
 
 const handleAuditSubmit = async () => {
   if (auditForm.type === 'reject' && !auditForm.reviewComment) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   
   auditLoading.value = true
   try {
-    const reviewerId = 1 // TODO: 从登录信息获取
+    const reviewerId = 1
     
     if (auditForm.type === 'approve') {
       await approveLoanApplication(
@@ -111,40 +110,46 @@ const handleAuditSubmit = async () => {
         auditForm.interestRate,
         auditForm.reviewComment
       )
-      ElMessage.success('贷款申请已批准')
+      toast.success('贷款申请已批准')
     } else {
       await rejectLoanApplication(
         auditForm.id,
         reviewerId,
         auditForm.reviewComment
       )
-      ElMessage.success('贷款申请已拒绝')
+      toast.success('贷款申请已拒绝')
     }
     
     auditDialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
     console.error('Error auditing application:', error)
   } finally {
     auditLoading.value = false
   }
 }
 
-const getStatusTag = (status: string) => {
-  const map: Record<string, string> = {
-    pending: 'warning',
-    approved: 'success',
-    rejected: 'danger',
-    disbursed: 'primary',
-    cancelled: 'info'
+const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    pending: 'secondary',
+    approved: 'default',
+    rejected: 'destructive',
+    disbursed: 'outline',
+    cancelled: 'outline'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const getStatusLabel = (status: string) => {
   const option = statusOptions.find(o => o.value === status)
   return option ? option.label : status
+}
+
+const getCreditScoreBadgeVariant = (score: number): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  if (score >= 700) return 'default'
+  if (score >= 600) return 'secondary'
+  return 'destructive'
 }
 
 const formatAmount = (amount: number) => {
@@ -162,171 +167,169 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="loan-audit">
-    <div class="page-header">
-      <h1 class="page-title">贷款审核</h1>
+  <div class="p-5">
+    <div class="mb-5">
+      <h1 class="text-2xl font-bold text-gray-800">贷款审核</h1>
     </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" :model="searchForm">
-        <el-form-item label="申请状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable>
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">搜索</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card class="mb-5">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label>申请状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button @click="handleSearch">搜索</Button>
+          <Button variant="outline" @click="handleReset">重置</Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <span>申请列表</span>
-      </template>
+    <Card>
+      <CardHeader>
+        <CardTitle>申请列表</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">申请编号</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">商户ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">申请金额</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">申请期限</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">信用评分</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">申请时间</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">审核意见</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="9" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="tableData.length === 0">
+                <td colspan="9" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in tableData" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.applicationNo }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.merchantId }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ formatAmount(row.applyAmount) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.applyPeriod }}个月</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge v-if="row.creditScore" :variant="getCreditScoreBadgeVariant(row.creditScore)">
+                    {{ row.creditScore }}
+                  </Badge>
+                  <span v-else class="text-gray-400">-</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="getStatusBadgeVariant(row.status)">{{ getStatusLabel(row.status) }}</Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatDate(row.submittedAt || row.createdAt) }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ row.reviewComment || '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <template v-if="row.status === 'pending'">
+                    <Button variant="link" size="sm" class="text-green-600" @click="handleApprove(row)">批准</Button>
+                    <Button variant="link" size="sm" class="text-red-600" @click="handleReject(row)">拒绝</Button>
+                  </template>
+                  <span v-else class="text-gray-400">已处理</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table :data="tableData" v-loading="loading" stripe>
-        <el-table-column prop="applicationNo" label="申请编号" width="160" />
-        <el-table-column prop="merchantId" label="商户ID" width="100" />
-        <el-table-column prop="applyAmount" label="申请金额" width="120">
-          <template #default="{ row }">
-            {{ formatAmount(row.applyAmount) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="applyPeriod" label="申请期限" width="100">
-          <template #default="{ row }">
-            {{ row.applyPeriod }}个月
-          </template>
-        </el-table-column>
-        <el-table-column prop="creditScore" label="信用评分" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.creditScore" :type="row.creditScore >= 700 ? 'success' : row.creditScore >= 600 ? 'warning' : 'danger'">
-              {{ row.creditScore }}
-            </el-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTag(row.status)">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="submittedAt" label="申请时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.submittedAt || row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="reviewComment" label="审核意见" min-width="150">
-          <template #default="{ row }">
-            {{ row.reviewComment || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <template v-if="row.status === 'pending'">
-              <el-button type="success" link @click="handleApprove(row)">批准</el-button>
-              <el-button type="danger" link @click="handleReject(row)">拒绝</el-button>
-            </template>
-            <span v-else class="text-gray">已处理</span>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pageSize"
+              @change="fetchData"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="currentPage--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ currentPage }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage * pageSize >= total"
+              @click="currentPage++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="auditDialogVisible"
-      :title="auditForm.type === 'approve' ? '批准贷款申请' : '拒绝贷款申请'"
-      width="500px"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="auditForm" label-width="100px">
-        <template v-if="auditForm.type === 'approve'">
-          <el-form-item label="批准金额">
-            <el-input-number v-model="auditForm.approvedAmount" :min="0" :step="10000" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="批准期限">
-            <el-input-number v-model="auditForm.approvedPeriod" :min="1" :max="60" style="width: 100%" />
-            <span class="form-tip">月</span>
-          </el-form-item>
-          <el-form-item label="利率">
-            <el-input-number v-model="auditForm.interestRate" :min="0" :max="1" :step="0.01" :precision="4" style="width: 100%" />
-          </el-form-item>
-        </template>
-        <el-form-item label="审核意见">
-          <el-input v-model="auditForm.reviewComment" type="textarea" :rows="3" placeholder="请输入审核意见" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="auditDialogVisible = false">取消</el-button>
-        <el-button 
-          :type="auditForm.type === 'approve' ? 'success' : 'danger'" 
-          @click="handleAuditSubmit" 
-          :loading="auditLoading"
-        >
-          {{ auditForm.type === 'approve' ? '批准' : '拒绝' }}
-        </el-button>
-      </template>
-    </el-dialog>
+    <Dialog :open="auditDialogVisible" @update:open="auditDialogVisible = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ auditForm.type === 'approve' ? '批准贷款申请' : '拒绝贷款申请' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <template v-if="auditForm.type === 'approve'">
+            <div>
+              <Label>批准金额</Label>
+              <Input v-model.number="auditForm.approvedAmount" type="number" min="0" step="10000" class="mt-1" />
+            </div>
+            <div>
+              <Label>批准期限</Label>
+              <div class="flex items-center gap-2 mt-1">
+                <Input v-model.number="auditForm.approvedPeriod" type="number" min="1" max="60" class="flex-1" />
+                <span class="text-sm text-gray-500">月</span>
+              </div>
+            </div>
+            <div>
+              <Label>利率</Label>
+              <Input v-model.number="auditForm.interestRate" type="number" min="0" max="1" step="0.01" class="mt-1" />
+            </div>
+          </template>
+          <div>
+            <Label>审核意见</Label>
+            <textarea
+              v-model="auditForm.reviewComment"
+              rows="3"
+              placeholder="请输入审核意见"
+              class="w-full border rounded-lg p-2 mt-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="auditDialogVisible = false">取消</Button>
+          <Button
+            :variant="auditForm.type === 'approve' ? 'default' : 'destructive'"
+            :disabled="auditLoading"
+            @click="handleAuditSubmit"
+          >
+            {{ auditLoading ? '处理中...' : (auditForm.type === 'approve' ? '批准' : '拒绝') }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.loan-audit {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.form-tip {
-  margin-left: 8px;
-  color: #909399;
-  font-size: 12px;
-}
-
-.text-gray {
-  color: #909399;
-}
-</style>

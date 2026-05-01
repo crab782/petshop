@@ -12,4 +12,12 @@ public class TaskCompleteRequest {
     private String comment;
     private Map<String, Object> variables;
     private Boolean approved;
+    
+    public void setTaskId(String taskId) {
+        this.taskId = taskId;
+    }
+    
+    public String getTaskId() {
+        return taskId;
+    }
 }

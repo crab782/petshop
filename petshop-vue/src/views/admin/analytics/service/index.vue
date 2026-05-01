@@ -1,22 +1,32 @@
 <template>
-  <div class="service-analysis-container">
-    <div class="page-header">
-      <h2>服务数据分析</h2>
-      <div class="header-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="fetchData"
-        />
-        <el-button type="primary" @click="exportReport">导出报表</el-button>
+  <div class="p-5">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="m-0 text-xl text-gray-800">服务数据分析</h2>
+      <div class="flex gap-3">
+        <div class="flex gap-2 items-center">
+          <input
+            v-model="startDate"
+            type="date"
+            class="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
+          <span class="text-gray-500">至</span>
+          <input
+            v-model="endDate"
+            type="date"
+            class="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
+        </div>
+        <Button @click="fetchData">查询</Button>
+        <Button variant="default" @click="exportReport">导出报表</Button>
       </div>
     </div>
 
-    <div v-loading="loading" class="page-content">
-      <div class="summary-cards">
+    <div v-if="loading" class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>
+
+    <div v-else class="page-content">
+      <div class="grid grid-cols-4 gap-4 mb-5 max-[1200px]:grid-cols-2">
         <StatCard title="总预约数" :value="stats?.summary?.totalBookings || 0" unit="次" />
         <StatCard title="完成预约" :value="stats?.summary?.completedBookings || 0" unit="次" />
         <StatCard title="取消预约" :value="stats?.summary?.cancelledBookings || 0" unit="次" />
@@ -27,91 +37,136 @@
         <StatCard title="准时率" :value="stats?.summary?.onTimeRate || 0" unit="%" :formatter="formatPercent" />
       </div>
 
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-card>
-            <template #header>
-              <span>服务满意度雷达图</span>
-            </template>
+      <div class="grid grid-cols-2 gap-5">
+        <Card>
+          <CardHeader>
+            <CardTitle class="text-lg">服务满意度雷达图</CardTitle>
+          </CardHeader>
+          <CardContent>
             <BaseChart chart-type="radar" :data="satisfactionData" height="350px" />
-          </el-card>
-        </el-col>
-        <el-col :span="12">
-          <el-card>
-            <template #header>
-              <span>预约时段分布</span>
-            </template>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle class="text-lg">预约时段分布</CardTitle>
+          </CardHeader>
+          <CardContent>
             <BaseChart chart-type="bar" :data="timeSlotData" height="350px" />
-          </el-card>
-        </el-col>
-      </el-row>
+          </CardContent>
+        </Card>
+      </div>
 
-      <el-card class="table-card">
-        <template #header>
-          <span>热门服务排行</span>
-        </template>
-        <el-table :data="stats?.topServices || []" stripe>
-          <el-table-column prop="serviceId" label="服务ID" width="100" />
-          <el-table-column prop="serviceName" label="服务名称" />
-          <el-table-column prop="bookingCount" label="预约数" width="100" />
-          <el-table-column prop="revenue" label="收入" width="150">
-            <template #default="{ row }">
-              {{ formatMoney(row.revenue) }} 元
-            </template>
-          </el-table-column>
-          <el-table-column prop="avgRating" label="评分" width="150">
-            <template #default="{ row }">
-              <el-rate :model-value="row.avgRating" disabled show-score text-color="#ff9900" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="satisfaction" label="满意度" width="100">
-            <template #default="{ row }">
-              {{ formatRating(row.satisfaction) }} 分
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
+      <Card class="mt-5">
+        <CardHeader>
+          <CardTitle class="text-lg">热门服务排行</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b">
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务ID</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务名称</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">预约数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">收入</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">评分</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">满意度</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, index) in stats?.topServices || []"
+                  :key="index"
+                  class="border-b hover:bg-gray-50"
+                >
+                  <td class="px-4 py-3 text-sm">{{ row.serviceId }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.serviceName }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.bookingCount }}</td>
+                  <td class="px-4 py-3 text-sm">{{ formatMoney(row.revenue) }} 元</td>
+                  <td class="px-4 py-3 text-sm">
+                    <div class="flex items-center gap-1">
+                      <div class="flex">
+                        <Star
+                          v-for="i in 5"
+                          :key="i"
+                          class="w-4 h-4"
+                          :class="i <= Math.round(row.avgRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'"
+                        />
+                      </div>
+                      <span class="ml-1">{{ formatRating(row.avgRating) }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ formatRating(row.satisfaction) }} 分</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
-      <el-card class="table-card">
-        <template #header>
-          <span>技师业绩统计</span>
-        </template>
-        <el-table :data="stats?.technicianStats || []" stripe>
-          <el-table-column prop="technicianId" label="技师ID" width="100" />
-          <el-table-column prop="technicianName" label="技师姓名" />
-          <el-table-column prop="serviceCount" label="服务次数" width="100" />
-          <el-table-column prop="revenue" label="收入" width="150">
-            <template #default="{ row }">
-              {{ formatMoney(row.revenue) }} 元
-            </template>
-          </el-table-column>
-          <el-table-column prop="avgRating" label="评分" width="150">
-            <template #default="{ row }">
-              <el-rate :model-value="row.avgRating" disabled show-score text-color="#ff9900" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="commission" label="提成" width="120">
-            <template #default="{ row }">
-              {{ formatMoney(row.commission) }} 元
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card>
+      <Card class="mt-5">
+        <CardHeader>
+          <CardTitle class="text-lg">技师业绩统计</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b">
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">技师ID</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">技师姓名</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务次数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">收入</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">评分</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">提成</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, index) in stats?.technicianStats || []"
+                  :key="index"
+                  class="border-b hover:bg-gray-50"
+                >
+                  <td class="px-4 py-3 text-sm">{{ row.technicianId }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.technicianName }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.serviceCount }}</td>
+                  <td class="px-4 py-3 text-sm">{{ formatMoney(row.revenue) }} 元</td>
+                  <td class="px-4 py-3 text-sm">
+                    <div class="flex items-center gap-1">
+                      <div class="flex">
+                        <Star
+                          v-for="i in 5"
+                          :key="i"
+                          class="w-4 h-4"
+                          :class="i <= Math.round(row.avgRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'"
+                        />
+                      </div>
+                      <span class="ml-1">{{ formatRating(row.avgRating) }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ formatMoney(row.commission) }} 元</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { Star } from 'lucide-vue-next'
 import BaseChart from '@/components/charts/BaseChart.vue'
 import StatCard from '@/components/charts/StatCard.vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { getServiceAnalysis, exportReportToExcel, downloadFile, type ServiceAnalysis } from '@/api/analytics'
 
 const loading = ref(false)
-const dateRange = ref<[Date, Date]>([
-  new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-  new Date()
-])
+const startDate = ref(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0])
+const endDate = ref(new Date().toISOString().split('T')[0])
 const stats = ref<ServiceAnalysis>()
 
 const satisfactionData = computed(() => {
@@ -161,10 +216,9 @@ function formatPercent(value: number | string): string {
 async function fetchData() {
   loading.value = true
   try {
-    const [start, end] = dateRange.value
     const response = await getServiceAnalysis(
-      start.toISOString().split('T')[0],
-      end.toISOString().split('T')[0]
+      startDate.value,
+      endDate.value
     )
     stats.value = response.data
   } catch (error) {
@@ -176,10 +230,9 @@ async function fetchData() {
 
 async function exportReport() {
   try {
-    const [start, end] = dateRange.value
     const blob = await exportReportToExcel(3, {
-      startDate: start.toISOString().split('T')[0],
-      endDate: end.toISOString().split('T')[0]
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     downloadFile(blob.data, 'service_analysis_report.xlsx')
   } catch (error) {
@@ -191,44 +244,3 @@ onMounted(() => {
   fetchData()
 })
 </script>
-
-<style scoped>
-.service-analysis-container {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.summary-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-@media (max-width: 1200px) {
-  .summary-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>

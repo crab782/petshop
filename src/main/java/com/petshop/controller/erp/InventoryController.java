@@ -657,10 +657,10 @@ public class InventoryController {
     }
 
     /**
-     * 设置预警阈值
+     * 设置预警阈值（增强版）
      */
     @PostMapping("/warning/set-threshold-enhanced")
-    public ApiResponse<String> setWarningThreshold(
+    public ApiResponse<String> setWarningThresholdEnhanced(
             @RequestParam Integer merchantId,
             @RequestParam Integer productId,
             @RequestParam(required = false) Integer minStock,

@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import {
-  ElCard, ElRow, ElCol, ElButton, ElSelect, ElOption, ElDatePicker, ElTable, ElTableColumn,
-  ElStatistic, ElRadio, ElRadioGroup, ElMessage, ElEmpty
-} from 'element-plus'
 import { Download, TrendingUp, PieChart, LineChart, BarChart } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { useAsync } from '@/composables/useAsync'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Badge from '@/components/ui/badge/Badge.vue'
 
 interface PurchaseStats {
   monthPurchaseAmount: number
@@ -163,8 +172,8 @@ const initPurchaseChart = () => {
         data: stats.value.monthlyData.map(item => item.amount),
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#409eff' },
-            { offset: 1, color: '#66b1ff' }
+            { offset: 0, color: '#3b82f6' },
+            { offset: 1, color: '#60a5fa' }
           ])
         },
         barWidth: '40%'
@@ -175,7 +184,7 @@ const initPurchaseChart = () => {
         yAxisIndex: 1,
         data: stats.value.monthlyData.map(item => item.orderCount),
         itemStyle: {
-          color: '#67c23a'
+          color: '#22c55e'
         },
         lineStyle: {
           width: 3
@@ -320,11 +329,11 @@ const handleTimeRangeChange = () => {
 }
 
 const handleExport = () => {
-  ElMessage.success('报表导出功能开发中...')
+  console.log('报表导出功能开发中...')
 }
 
 const handleExportExcel = () => {
-  ElMessage.success('Excel 导出功能开发中...')
+  console.log('Excel 导出功能开发中...')
 }
 
 onMounted(async () => {
@@ -351,336 +360,192 @@ onUnmounted(() => {
 
 <template>
   <div class="purchase-report">
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon amount-icon">
-            <el-icon><BarChart /></el-icon>
+    <div class="grid grid-cols-4 gap-4 mb-4">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 flex items-center justify-center flex-shrink-0">
+              <BarChart class="w-8 h-8 text-white" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm text-gray-500 mb-2">本月采购金额</div>
+              <div class="text-2xl font-semibold text-gray-900">{{ formatCurrency(stats?.monthPurchaseAmount || 0) }}</div>
+            </div>
           </div>
-          <div class="stat-content">
-            <div class="stat-label">本月采购金额</div>
-            <el-statistic 
-              :value="stats?.monthPurchaseAmount || 0" 
-              :precision="2"
-              :formatter="formatCurrency"
-            />
-          </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon order-icon">
-            <el-icon><Document /></el-icon>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-green-500 to-green-400 flex items-center justify-center flex-shrink-0">
+              <TrendingUp class="w-8 h-8 text-white" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm text-gray-500 mb-2">本月订单数</div>
+              <div class="text-2xl font-semibold text-gray-900">{{ stats?.orderCount || 0 }}<span class="text-sm font-normal text-gray-500 ml-1">单</span></div>
+            </div>
           </div>
-          <div class="stat-content">
-            <div class="stat-label">本月订单数</div>
-            <el-statistic :value="stats?.orderCount || 0">
-              <template #suffix>
-                <span class="suffix-text">单</span>
-              </template>
-            </el-statistic>
-          </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon avg-icon">
-            <el-icon><PieChart /></el-icon>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-400 flex items-center justify-center flex-shrink-0">
+              <PieChart class="w-8 h-8 text-white" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm text-gray-500 mb-2">平均订单金额</div>
+              <div class="text-2xl font-semibold text-gray-900">{{ formatCurrency(stats?.avgOrderValue || 0) }}</div>
+            </div>
           </div>
-          <div class="stat-content">
-            <div class="stat-label">平均订单金额</div>
-            <el-statistic 
-              :value="stats?.avgOrderValue || 0" 
-              :precision="2"
-              :formatter="formatCurrency"
-            />
-          </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon growth-icon">
-            <el-icon><TrendCharts /></el-icon>
-          </div>
-          <div class="stat-content">
-            <div class="stat-label">环比增长率</div>
-            <el-statistic 
-              :value="stats?.monthGrowthRate || 0" 
-              :precision="2"
-              suffix="%"
-            >
-              <template #prefix>
-                <span :class="stats!.monthGrowthRate >= 0 ? 'positive' : 'negative'">
-                  {{ stats!.monthGrowthRate >= 0 ? '+' : '' }}
-                </span>
-              </template>
-            </el-statistic>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="16" class="filter-row">
-      <el-col :span="24">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">报表筛选</span>
-              <div class="export-buttons">
-                <el-button type="primary" :icon="Download" @click="handleExport">
-                  导出 PDF
-                </el-button>
-                <el-button type="success" :icon="Download" @click="handleExportExcel">
-                  导出 Excel
-                </el-button>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-gray-500 to-gray-400 flex items-center justify-center flex-shrink-0">
+              <TrendingUp class="w-8 h-8 text-white" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm text-gray-500 mb-2">环比增长率</div>
+              <div class="text-2xl font-semibold" :class="stats?.monthGrowthRate && stats.monthGrowthRate >= 0 ? 'text-green-600' : 'text-red-600'">
+                {{ stats?.monthGrowthRate && stats.monthGrowthRate >= 0 ? '+' : '' }}{{ stats?.monthGrowthRate || 0 }}%
               </div>
             </div>
-          </template>
-          <el-form :inline="true">
-            <el-form-item label="时间范围">
-              <el-radio-group v-model="timeRange" @change="handleTimeRangeChange">
-                <el-radio label="month">近 1 个月</el-radio>
-                <el-radio label="quarter">近 3 个月</el-radio>
-                <el-radio label="year">近 1 年</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="选择月份">
-              <el-date-picker
-                v-model="selectedMonth"
-                type="month"
-                placeholder="选择月份"
-                @change="handleTimeRangeChange"
-              />
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-col>
-    </el-row>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="chart-row">
-      <el-col :span="16">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><BarChart /></el-icon>
-                月度采购金额统计
-              </span>
-            </div>
-          </template>
-          <div ref="purchaseChartRef" class="chart" v-loading="loading"></div>
-          <el-empty v-if="!loading && !stats?.monthlyData?.length" description="暂无数据" />
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><PieChart /></el-icon>
-                供应商采购金额占比
-              </span>
-            </div>
-          </template>
-          <div ref="supplierChartRef" class="chart" v-loading="loading"></div>
-          <el-empty v-if="!loading && !stats?.supplierData?.length" description="暂无数据" />
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="16" class="chart-row">
-      <el-col :span="24">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><LineChart /></el-icon>
-                主要商品价格趋势
-              </span>
-            </div>
-          </template>
-          <div ref="priceTrendChartRef" class="chart-large" v-loading="loading"></div>
-          <el-empty v-if="!loading && !stats?.priceTrendData?.length" description="暂无数据" />
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">
-            <el-icon><TrendCharts /></el-icon>
-            采购商品 Top 10
-          </span>
+    <Card class="mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>报表筛选</CardTitle>
+          <div class="flex gap-3">
+            <Button @click="handleExport">
+              <Download class="w-4 h-4 mr-2" />
+              导出 PDF
+            </Button>
+            <Button variant="secondary" @click="handleExportExcel">
+              <Download class="w-4 h-4 mr-2" />
+              导出 Excel
+            </Button>
+          </div>
         </div>
-      </template>
-      <el-table :data="stats?.topProducts || []" v-loading="loading" style="width: 100%">
-        <el-table-column type="index" label="排名" width="60" :formatter="(row, index) => index + 1" />
-        <el-table-column prop="name" label="商品名称" min-width="250" show-overflow-tooltip />
-        <el-table-column label="采购数量" width="120">
-          <template #default="{ row }">
-            {{ row.purchaseCount }}
-          </template>
-        </el-table-column>
-        <el-table-column label="采购金额" width="140">
-          <template #default="{ row }">
-            <span class="amount-text">{{ formatCurrency(row.amount) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="占比" width="120">
-          <template #default="{ row }">
-            <el-progress 
-              :percentage="stats?.monthPurchaseAmount ? (row.amount / stats.monthPurchaseAmount * 100) : 0" 
-              :stroke-width="18"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!loading && !stats?.topProducts?.length" description="暂无数据" />
-    </el-card>
+      </CardHeader>
+      <CardContent>
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600">时间范围</span>
+            <Select :model-value="timeRange" @update:model-value="(v) => { timeRange = v as any; handleTimeRangeChange() }">
+              <SelectTrigger class="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="month">近 1 个月</SelectItem>
+                <SelectItem value="quarter">近 3 个月</SelectItem>
+                <SelectItem value="year">近 1 年</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <Card class="col-span-2">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <BarChart class="w-5 h-5 text-blue-500" />
+            月度采购金额统计
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="purchaseChartRef" class="h-80 w-full"></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <PieChart class="w-5 h-5 text-blue-500" />
+            供应商采购金额占比
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="supplierChartRef" class="h-80 w-full"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="mb-4">
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <LineChart class="w-5 h-5 text-blue-500" />
+          主要商品价格趋势
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div ref="priceTrendChartRef" class="h-96 w-full"></div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <TrendingUp class="w-5 h-5 text-blue-500" />
+          采购商品 Top 10
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-16">排名</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">商品名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-28">采购数量</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">采购金额</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(product, index) in stats?.topProducts || []" :key="index" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4">
+                  <Badge :class="index < 3 ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'">
+                    {{ index + 1 }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ product.name }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ product.purchaseCount }}</td>
+                <td class="py-3 px-4 text-sm font-medium text-red-600">{{ formatCurrency(product.amount) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        class="h-full bg-blue-500 rounded-full transition-all" 
+                        :style="{ width: `${stats?.monthPurchaseAmount ? (product.amount / stats.monthPurchaseAmount * 100) : 0}%` }"
+                      ></div>
+                    </div>
+                    <span class="text-xs text-gray-500 w-12 text-right">
+                      {{ stats?.monthPurchaseAmount ? (product.amount / stats.monthPurchaseAmount * 100).toFixed(1) : 0 }}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
 .purchase-report {
   padding: 0;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px;
-  height: 100%;
-}
-
-.stat-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon .el-icon {
-  font-size: 32px;
-  color: #fff;
-}
-
-.amount-icon {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-}
-
-.order-icon {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-}
-
-.avg-icon {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.growth-icon {
-  background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-content :deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.suffix-text {
-  font-size: 14px;
-  color: #909399;
-  margin-left: 4px;
-}
-
-.positive {
-  color: #67c23a;
-  font-weight: 600;
-}
-
-.negative {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.filter-row {
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-title .el-icon {
-  color: #409eff;
-}
-
-.export-buttons {
-  display: flex;
-  gap: 12px;
-}
-
-.chart-row {
-  margin-bottom: 16px;
-}
-
-.chart-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.chart {
-  height: 320px;
-  width: 100%;
-}
-
-.chart-large {
-  height: 400px;
-  width: 100%;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.amount-text {
-  color: #f56c6c;
-  font-weight: 600;
-  font-size: 15px;
 }
 </style>

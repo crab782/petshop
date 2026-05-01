@@ -1,6 +1,7 @@
 package com.petshop.service.bi.impl;
 
 import cn.hutool.core.date.DateUtil;
+import com.petshop.dto.bi.RealtimeMetricsDTO;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.User;
 import com.petshop.entity.bi.BiDataWarehouse;
@@ -38,6 +39,108 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
     private static final long CACHE_TTL_SECONDS = 5;
 
     @Override
+    public RealtimeMetricsDTO getAllMetrics() {
+        RealtimeMetricsDTO metrics = new RealtimeMetricsDTO();
+        metrics.setGmv(getRealtimeGmv(null, null));
+        
+        Map<String, Object> orderStats = getRealtimeOrderStats(null, null);
+        if (orderStats != null) {
+            metrics.setOrderCount((Integer) orderStats.getOrDefault("totalOrders", 0));
+            metrics.setNewOrderCount((Integer) orderStats.getOrDefault("newOrders", 0));
+        }
+        
+        Map<String, Object> merchantsData = getActiveMerchants(null);
+        if (merchantsData != null) {
+            metrics.setActiveMerchants((Integer) merchantsData.getOrDefault("activeMerchantCount", 0));
+        }
+        
+        Map<String, Object> retentionData = getUserRetention(null, null);
+        if (retentionData != null) {
+            metrics.setUserRetention((BigDecimal) retentionData.getOrDefault("nextDayRetentionRate", BigDecimal.ZERO));
+            metrics.setNewUserCount((Integer) retentionData.getOrDefault("todayNewUsers", 0));
+        }
+        
+        metrics.setTimestamp(System.currentTimeMillis());
+        return metrics;
+    }
+
+    @Override
+    public BigDecimal getRealtimeGmv(String startDate, String endDate) {
+        BigDecimal cached = (BigDecimal) redisTemplate.opsForValue().get(CACHE_KEY_GMV);
+        if (cached != null) {
+            return cached;
+        }
+
+        BigDecimal gmv = calculateGMV();
+        redisTemplate.opsForValue().set(CACHE_KEY_GMV, gmv, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        return gmv;
+    }
+
+    @Override
+    public List<Map<String, Object>> getRealtimeOrders(String startDate, String endDate) {
+        LocalDateTime start = startDate != null ? LocalDateTime.parse(startDate.replace(" ", "T")) : LocalDate.now().atStartOfDay();
+        LocalDateTime end = endDate != null ? LocalDateTime.parse(endDate.replace(" ", "T")) : LocalDateTime.now();
+        
+        List<ProductOrder> orders = productOrderMapper.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProductOrder>()
+                .ge(ProductOrder::getCreatedAt, start)
+                .le(ProductOrder::getCreatedAt, end)
+        );
+        
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (ProductOrder order : orders) {
+            Map<String, Object> orderMap = new HashMap<>();
+            orderMap.put("orderId", order.getId());
+            orderMap.put("status", order.getStatus());
+            orderMap.put("totalPrice", order.getTotalPrice());
+            orderMap.put("createdAt", order.getCreatedAt());
+            result.add(orderMap);
+        }
+        
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> getRealtimeOrderStats(String startDate, String endDate) {
+        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_ORDERS);
+        if (cached != null) {
+            return cached;
+        }
+
+        Map<String, Object> orders = calculateRealtimeOrdersData();
+        redisTemplate.opsForValue().set(CACHE_KEY_ORDERS, orders, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        return orders;
+    }
+
+    @Override
+    public Map<String, Object> getActiveMerchants(String date) {
+        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_MERCHANTS);
+        if (cached != null) {
+            return cached;
+        }
+
+        Map<String, Object> merchants = calculateActiveMerchantsData();
+        redisTemplate.opsForValue().set(CACHE_KEY_MERCHANTS, merchants, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        return merchants;
+    }
+
+    @Override
+    public Map<String, Object> getUserRetention(String startDate, String endDate) {
+        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_RETENTION);
+        if (cached != null) {
+            return cached;
+        }
+
+        Map<String, Object> retention = calculateUserRetentionData();
+        redisTemplate.opsForValue().set(CACHE_KEY_RETENTION, retention, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        return retention;
+    }
+
+    @Override
+    public void refreshCache() {
+        refreshRealtimeData();
+    }
+
     public Map<String, Object> getRealtimeMetrics(String metricType) {
         String cacheKey = "bi:realtime:metrics:" + metricType;
         Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(cacheKey);
@@ -68,54 +171,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
 
         redisTemplate.opsForValue().set(cacheKey, metrics, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
         return metrics;
-    }
-
-    @Override
-    public BigDecimal getRealtimeGMV() {
-        BigDecimal cached = (BigDecimal) redisTemplate.opsForValue().get(CACHE_KEY_GMV);
-        if (cached != null) {
-            return cached;
-        }
-
-        BigDecimal gmv = calculateGMV();
-        redisTemplate.opsForValue().set(CACHE_KEY_GMV, gmv, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
-        return gmv;
-    }
-
-    @Override
-    public Map<String, Object> getRealtimeOrders() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_ORDERS);
-        if (cached != null) {
-            return cached;
-        }
-
-        Map<String, Object> orders = calculateRealtimeOrdersData();
-        redisTemplate.opsForValue().set(CACHE_KEY_ORDERS, orders, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
-        return orders;
-    }
-
-    @Override
-    public Map<String, Object> getActiveMerchants() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_MERCHANTS);
-        if (cached != null) {
-            return cached;
-        }
-
-        Map<String, Object> merchants = calculateActiveMerchantsData();
-        redisTemplate.opsForValue().set(CACHE_KEY_MERCHANTS, merchants, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
-        return merchants;
-    }
-
-    @Override
-    public Map<String, Object> getUserRetention() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_RETENTION);
-        if (cached != null) {
-            return cached;
-        }
-
-        Map<String, Object> retention = calculateUserRetentionData();
-        redisTemplate.opsForValue().set(CACHE_KEY_RETENTION, retention, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
-        return retention;
     }
 
     @Scheduled(fixedRate = 5000)
@@ -227,7 +282,7 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
                 .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
         );
 
-        Set<Long> activeMerchantIds = orders.stream()
+        Set<Integer> activeMerchantIds = orders.stream()
             .map(ProductOrder::getMerchantId)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toSet());
@@ -297,7 +352,7 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
                 .le(User::getCreatedAt, endOfDay)
         );
 
-        return users.stream().filter(User::getIsActive).count();
+        return users.stream().filter(u -> "active".equals(u.getStatus())).count();
     }
 
     private BigDecimal calculateRetentionRate(long retainedUsers, long totalUsers) {

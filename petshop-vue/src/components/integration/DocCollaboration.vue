@@ -1,148 +1,171 @@
 <template>
-  <div class="doc-collaboration">
-    <el-card class="collaboration-card">
-      <template #header>
-        <div class="collaboration-header">
-          <span class="title">文档协作</span>
-          <div class="header-actions">
-            <el-button @click="createSession" type="primary" v-if="!sessionId">
-              创建协作会话
-            </el-button>
-            <el-button @click="showJoinDialog = true" v-if="!sessionId">
-              加入协作
-            </el-button>
-            <el-button @click="leaveSession" type="danger" v-if="sessionId">
-              离开会话
-            </el-button>
-          </div>
+  <div class="p-5">
+    <Card class="min-h-[600px]">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle>文档协作</CardTitle>
+        <div class="flex gap-2">
+          <Button v-if="!sessionId" @click="createSession">创建协作会话</Button>
+          <Button v-if="!sessionId" variant="outline" @click="showJoinDialog = true">加入协作</Button>
+          <Button v-if="sessionId" variant="destructive" @click="leaveSession">离开会话</Button>
         </div>
-      </template>
+      </CardHeader>
 
-      <div v-if="sessionId" class="collaboration-content">
-        <el-row :gutter="20">
-          <el-col :span="18">
-            <div class="editor-section">
-              <div class="document-info">
-                <h3>{{ documentTitle }}</h3>
-                <el-tag :type="getStatusType(sessionStatus)">
+      <CardContent v-if="sessionId">
+        <div class="grid grid-cols-12 gap-5">
+          <div class="col-span-9">
+            <div class="bg-white rounded p-5">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium">{{ documentTitle }}</h3>
+                <Badge :variant="getStatusVariant(sessionStatus)">
                   {{ sessionStatus }}
-                </el-tag>
+                </Badge>
               </div>
               
-              <el-input
+              <textarea
                 v-model="documentContent"
-                type="textarea"
-                :rows="20"
-                @input="handleContentChange"
+                rows="20"
                 placeholder="在此输入文档内容..."
-                class="collaborative-editor"
+                class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+                @input="handleContentChange"
               />
               
-              <div class="editor-toolbar">
-                <el-button @click="saveContent" type="success" :loading="saving">
-                  保存
-                </el-button>
-                <el-button @click="syncState" :loading="syncing">
-                  同步状态
-                </el-button>
+              <div class="mt-4 flex gap-2">
+                <Button :disabled="saving" @click="saveContent">
+                  {{ saving ? '保存中...' : '保存' }}
+                </Button>
+                <Button variant="outline" :disabled="syncing" @click="syncState">
+                  {{ syncing ? '同步中...' : '同步状态' }}
+                </Button>
               </div>
             </div>
-          </el-col>
+          </div>
           
-          <el-col :span="6">
-            <div class="sidebar">
-              <el-card class="participants-card">
-                <template #header>
-                  <span>参与者 ({{ participants.length }})</span>
-                </template>
+          <div class="col-span-3 space-y-4">
+            <Card>
+              <CardHeader class="py-3">
+                <span class="font-medium">参与者 ({{ participants.length }})</span>
+              </CardHeader>
+              <CardContent class="max-h-[300px] overflow-y-auto">
                 <div 
                   v-for="participant in participants" 
                   :key="participant.userId"
-                  class="participant-item"
+                  class="flex items-center gap-3 py-3 border-b last:border-b-0"
                 >
-                  <el-avatar :size="32">{{ participant.userName?.charAt(0) }}</el-avatar>
-                  <div class="participant-info">
-                    <div class="name">{{ participant.userName }}</div>
-                    <el-tag size="small" :type="getRoleType(participant.role)">
-                      {{ participant.role }}
-                    </el-tag>
-                    <el-tag 
-                      size="small" 
-                      :type="participant.online ? 'success' : 'info'"
-                    >
-                      {{ participant.online ? '在线' : '离线' }}
-                    </el-tag>
+                  <Avatar class="h-8 w-8">
+                    <span class="text-xs">{{ participant.userName?.charAt(0) }}</span>
+                  </Avatar>
+                  <div class="flex-1">
+                    <div class="text-sm font-medium">{{ participant.userName }}</div>
+                    <div class="flex gap-1 mt-1">
+                      <Badge size="sm" :variant="getRoleVariant(participant.role)">
+                        {{ participant.role }}
+                      </Badge>
+                      <Badge size="sm" :variant="participant.online ? 'success' : 'secondary'">
+                        {{ participant.online ? '在线' : '离线' }}
+                      </Badge>
+                    </div>
                   </div>
-                  <el-button
+                  <Button
                     v-if="currentUserRole === 'owner' && participant.role !== 'owner'"
-                    size="small"
+                    size="sm"
+                    variant="ghost"
                     @click="showPermissionDialog(participant)"
                   >
                     权限
-                  </el-button>
+                  </Button>
                 </div>
-              </el-card>
-              
-              <el-card class="history-card">
-                <template #header>
-                  <span>协作历史</span>
-                </template>
-                <el-timeline>
-                  <el-timeline-item
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader class="py-3">
+                <span class="font-medium">协作历史</span>
+              </CardHeader>
+              <CardContent class="max-h-[300px] overflow-y-auto">
+                <div class="space-y-4">
+                  <div
                     v-for="history in collaborationHistory"
                     :key="history.timestamp"
-                    :timestamp="history.timestamp"
-                    placement="top"
-                    size="small"
+                    class="relative pl-4 pb-2 border-l-2 border-muted last:border-l-0 last:pb-0"
                   >
-                    {{ history.details }}
-                  </el-timeline-item>
-                </el-timeline>
-              </el-card>
-            </div>
-          </el-col>
-        </el-row>
-      </div>
+                    <div class="absolute left-[-5px] top-0 w-2 h-2 bg-primary rounded-full" />
+                    <div class="text-xs text-muted-foreground">{{ history.timestamp }}</div>
+                    <div class="text-sm mt-1">{{ history.details }}</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </CardContent>
       
-      <div v-else class="no-session">
-        <el-empty description="暂无协作会话">
-          <el-button type="primary" @click="createSession">创建新会话</el-button>
-        </el-empty>
-      </div>
-    </el-card>
+      <CardContent v-else>
+        <div class="flex flex-col items-center justify-center min-h-[400px]">
+          <Users class="h-16 w-16 text-muted-foreground/50 mb-4" />
+          <p class="text-muted-foreground mb-4">暂无协作会话</p>
+          <Button @click="createSession">创建新会话</Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog v-model="showJoinDialog" title="加入协作会话" width="400px">
-      <el-form>
-        <el-form-item label="会话ID">
-          <el-input v-model="joinSessionId" placeholder="请输入会话ID" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="showJoinDialog = false">取消</el-button>
-        <el-button type="primary" @click="joinSession">加入</el-button>
-      </template>
-    </el-dialog>
+    <Dialog :open="showJoinDialog" @update:open="showJoinDialog = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>加入协作会话</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <div class="space-y-2">
+            <Label>会话ID</Label>
+            <Input v-model="joinSessionId" placeholder="请输入会话ID" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="showJoinDialog = false">取消</Button>
+          <Button @click="joinSession">加入</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="showPermissionDialogVisible" title="设置权限" width="400px">
-      <el-form>
-        <el-form-item label="用户角色">
-          <el-select v-model="selectedRole">
-            <el-option label="编辑者" value="editor" />
-            <el-option label="查看者" value="viewer" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="showPermissionDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="setPermission">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog :open="showPermissionDialogVisible" @update:open="showPermissionDialogVisible = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>设置权限</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <div class="space-y-2">
+            <Label>用户角色</Label>
+            <Select v-model="selectedRole">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="editor">编辑者</SelectItem>
+                <SelectItem value="viewer">查看者</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="showPermissionDialogVisible = false">取消</Button>
+          <Button @click="setPermission">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { toast } from 'sonner'
+import { Users } from 'lucide-vue-next'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Avatar } from '@/components/ui/avatar'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import axios from 'axios'
 
 const sessionId = ref('')
@@ -177,17 +200,17 @@ const createSession = async () => {
       sessionId.value = response.data.data.sessionId
       documentTitle.value = '新建协作文档'
       currentUserRole.value = 'owner'
-      ElMessage.success('协作会话创建成功')
+      toast.success('协作会话创建成功')
       startSync()
     }
   } catch (error: any) {
-    ElMessage.error('创建会话失败: ' + error.message)
+    toast.error('创建会话失败: ' + error.message)
   }
 }
 
 const joinSession = async () => {
   if (!joinSessionId.value) {
-    ElMessage.warning('请输入会话ID')
+    toast.warning('请输入会话ID')
     return
   }
   
@@ -206,11 +229,11 @@ const joinSession = async () => {
       participants.value = response.data.data.participants
       currentUserRole.value = response.data.data.role
       showJoinDialog.value = false
-      ElMessage.success('成功加入协作会话')
+      toast.success('成功加入协作会话')
       startSync()
     }
   } catch (error: any) {
-    ElMessage.error('加入会话失败: ' + error.message)
+    toast.error('加入会话失败: ' + error.message)
   }
 }
 
@@ -229,10 +252,10 @@ const leaveSession = async () => {
       sessionId.value = ''
       documentContent.value = ''
       participants.value = []
-      ElMessage.success('已离开会话')
+      toast.success('已离开会话')
     }
   } catch (error: any) {
-    ElMessage.error('离开会话失败: ' + error.message)
+    toast.error('离开会话失败: ' + error.message)
   }
 }
 
@@ -252,11 +275,11 @@ const saveContent = async () => {
     })
     
     if (response.data.success) {
-      ElMessage.success('保存成功')
+      toast.success('保存成功')
       loadHistory()
     }
   } catch (error: any) {
-    ElMessage.error('保存失败: ' + error.message)
+    toast.error('保存失败: ' + error.message)
   } finally {
     saving.value = false
   }
@@ -277,10 +300,10 @@ const syncState = async () => {
       documentContent.value = response.data.data.content
       participants.value = response.data.data.participants
       sessionStatus.value = response.data.data.status
-      ElMessage.success('同步成功')
+      toast.success('同步成功')
     }
   } catch (error: any) {
-    ElMessage.error('同步失败: ' + error.message)
+    toast.error('同步失败: ' + error.message)
   } finally {
     syncing.value = false
   }
@@ -307,12 +330,12 @@ const setPermission = async () => {
     })
     
     if (response.data.success) {
-      ElMessage.success('权限设置成功')
+      toast.success('权限设置成功')
       showPermissionDialogVisible.value = false
       syncState()
     }
   } catch (error: any) {
-    ElMessage.error('设置权限失败: ' + error.message)
+    toast.error('设置权限失败: ' + error.message)
   }
 }
 
@@ -350,22 +373,22 @@ const stopSync = () => {
   }
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    active: 'success',
-    inactive: 'info',
-    closed: 'danger'
+const getStatusVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    active: 'default',
+    inactive: 'secondary',
+    closed: 'destructive'
   }
-  return types[status] || 'info'
+  return variants[status] || 'secondary'
 }
 
-const getRoleType = (role: string) => {
-  const types: Record<string, string> = {
-    owner: 'danger',
-    editor: 'primary',
-    viewer: 'info'
+const getRoleVariant = (role: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    owner: 'destructive',
+    editor: 'default',
+    viewer: 'secondary'
   }
-  return types[role] || 'info'
+  return variants[role] || 'secondary'
 }
 
 onMounted(() => {
@@ -379,106 +402,3 @@ onUnmounted(() => {
   stopSync()
 })
 </script>
-
-<style scoped>
-.doc-collaboration {
-  padding: 20px;
-}
-
-.collaboration-card {
-  min-height: 600px;
-}
-
-.collaboration-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.collaboration-content {
-  margin-top: 20px;
-}
-
-.editor-section {
-  background: #fff;
-  padding: 20px;
-  border-radius: 4px;
-}
-
-.document-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.document-info h3 {
-  margin: 0;
-}
-
-.collaborative-editor {
-  font-size: 14px;
-}
-
-.editor-toolbar {
-  margin-top: 15px;
-  display: flex;
-  gap: 10px;
-}
-
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.participants-card {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.participant-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.participant-item:last-child {
-  border-bottom: none;
-}
-
-.participant-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.participant-info .name {
-  font-weight: 500;
-}
-
-.history-card {
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-.no-session {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 400px;
-}
-</style>

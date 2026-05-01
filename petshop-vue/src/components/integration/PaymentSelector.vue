@@ -1,75 +1,11 @@
-<template>
-  <div class="payment-selector">
-    <el-card class="payment-methods">
-      <template #header>
-        <div class="card-header">
-          <span>选择支付方式</span>
-        </div>
-      </template>
-
-      <div class="payment-options">
-        <div
-          v-for="method in enabledPaymentMethods"
-          :key="method.code"
-          class="payment-option"
-          :class="{ active: selectedMethod === method.code }"
-          @click="selectPaymentMethod(method.code)"
-        >
-          <div class="payment-icon">
-            <el-icon :size="32">
-              <component :is="getPaymentIcon(method.code)" />
-            </el-icon>
-          </div>
-          <div class="payment-info">
-            <div class="payment-name">{{ method.name }}</div>
-            <div class="payment-desc">{{ method.description }}</div>
-          </div>
-          <div class="payment-check" v-if="selectedMethod === method.code">
-            <el-icon color="#67C23A" :size="24">
-              <SuccessFilled />
-            </el-icon>
-          </div>
-        </div>
-      </div>
-
-      <div class="payment-type" v-if="selectedMethod">
-        <el-divider>支付类型</el-divider>
-        <el-radio-group v-model="selectedType" size="large">
-          <el-radio-button 
-            v-for="type in supportedPaymentTypes" 
-            :key="type.code" 
-            :label="type.code"
-          >
-            {{ type.name }}
-          </el-radio-button>
-        </el-radio-group>
-      </div>
-
-      <div class="payment-actions">
-        <el-button 
-          type="primary" 
-          size="large" 
-          :disabled="!selectedMethod"
-          @click="handleConfirm"
-          :loading="loading"
-        >
-          确认支付
-        </el-button>
-      </div>
-    </el-card>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { 
-  SuccessFilled, 
-  Wallet, 
-  CreditCard, 
-  Iphone,
-  Platform
-} from '@element-plus/icons-vue'
+import { Wallet, CreditCard, Smartphone, Monitor, Check } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import type { PaymentMethod, PaymentType } from '@/api/payment'
 
 interface Props {
@@ -93,11 +29,11 @@ const enabledPaymentMethods = ref<PaymentMethod[]>([])
 const supportedPaymentTypes = ref<PaymentType[]>([])
 
 const paymentMethods = [
-  { code: 'wechat', name: '微信支付', description: '使用微信扫码或APP支付', icon: 'ChatDotRound' },
-  { code: 'alipay', name: '支付宝', description: '使用支付宝扫码或APP支付', icon: 'Wallet' },
-  { code: 'unionpay', name: '银联支付', description: '使用银联卡支付', icon: 'CreditCard' },
-  { code: 'applepay', name: 'Apple Pay', description: '使用Apple Pay支付', icon: 'Iphone' },
-  { code: 'googlepay', name: 'Google Pay', description: '使用Google Pay支付', icon: 'Platform' }
+  { code: 'wechat', name: '微信支付', description: '使用微信扫码或APP支付', icon: Wallet },
+  { code: 'alipay', name: '支付宝', description: '使用支付宝扫码或APP支付', icon: Wallet },
+  { code: 'unionpay', name: '银联支付', description: '使用银联卡支付', icon: CreditCard },
+  { code: 'applepay', name: 'Apple Pay', description: '使用Apple Pay支付', icon: Smartphone },
+  { code: 'googlepay', name: 'Google Pay', description: '使用Google Pay支付', icon: Monitor }
 ]
 
 const paymentTypes = [
@@ -112,8 +48,8 @@ const getPaymentIcon = (code: string) => {
     wechat: Wallet,
     alipay: Wallet,
     unionpay: CreditCard,
-    applepay: Iphone,
-    googlepay: Platform
+    applepay: Smartphone,
+    googlepay: Monitor
   }
   return iconMap[code] || Wallet
 }
@@ -125,7 +61,7 @@ const selectPaymentMethod = (method: string) => {
 
 const handleConfirm = async () => {
   if (!selectedMethod.value) {
-    ElMessage.warning('请选择支付方式')
+    toast.warning('请选择支付方式')
     return
   }
 
@@ -136,7 +72,7 @@ const handleConfirm = async () => {
       type: selectedType.value
     })
   } catch (error) {
-    ElMessage.error('支付失败，请重试')
+    toast.error('支付失败，请重试')
   } finally {
     loading.value = false
   }
@@ -152,84 +88,66 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.payment-selector {
-  padding: 20px;
-}
+<template>
+  <div class="p-5">
+    <Card class="max-w-xl mx-auto">
+      <CardHeader>
+        <CardTitle class="text-lg">选择支付方式</CardTitle>
+      </CardHeader>
 
-.payment-methods {
-  max-width: 600px;
-  margin: 0 auto;
-}
+      <CardContent class="space-y-4">
+        <div class="flex flex-col gap-3">
+          <div
+            v-for="method in enabledPaymentMethods"
+            :key="method.code"
+            :class="cn(
+              'flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all duration-300',
+              selectedMethod === method.code 
+                ? 'border-primary bg-primary/5' 
+                : 'border-border hover:border-primary/50 hover:bg-muted/50'
+            )"
+            @click="selectPaymentMethod(method.code)"
+          >
+            <div class="mr-4 text-primary">
+              <component :is="getPaymentIcon(method.code)" class="h-8 w-8" />
+            </div>
+            <div class="flex-1">
+              <div class="text-base font-medium">{{ method.name }}</div>
+              <div class="text-sm text-muted-foreground">{{ method.description }}</div>
+            </div>
+            <div v-if="selectedMethod === method.code" class="ml-3">
+              <Check class="h-6 w-6 text-green-500" />
+            </div>
+          </div>
+        </div>
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 18px;
-  font-weight: bold;
-}
+        <div v-if="selectedMethod" class="pt-4 border-t">
+          <p class="text-sm font-medium mb-3">支付类型</p>
+          <div class="flex flex-wrap gap-2">
+            <Button
+              v-for="type in supportedPaymentTypes"
+              :key="type.code"
+              :variant="selectedType === type.code ? 'default' : 'outline'"
+              size="sm"
+              @click="selectedType = type.code"
+            >
+              {{ type.name }}
+            </Button>
+          </div>
+        </div>
 
-.payment-options {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.payment-option {
-  display: flex;
-  align-items: center;
-  padding: 16px;
-  border: 2px solid #e4e7ed;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.payment-option:hover {
-  border-color: #409eff;
-  background-color: #f5f7fa;
-}
-
-.payment-option.active {
-  border-color: #409eff;
-  background-color: #ecf5ff;
-}
-
-.payment-icon {
-  margin-right: 16px;
-  color: #409eff;
-}
-
-.payment-info {
-  flex: 1;
-}
-
-.payment-name {
-  font-size: 16px;
-  font-weight: 500;
-  margin-bottom: 4px;
-}
-
-.payment-desc {
-  font-size: 14px;
-  color: #909399;
-}
-
-.payment-check {
-  margin-left: 12px;
-}
-
-.payment-type {
-  margin-top: 20px;
-}
-
-.payment-actions {
-  margin-top: 30px;
-  text-align: center;
-}
-
-.payment-actions .el-button {
-  width: 200px;
-}
-</style>
+        <div class="pt-6 text-center">
+          <Button
+            size="lg"
+            class="w-48"
+            :disabled="!selectedMethod"
+            :loading="loading"
+            @click="handleConfirm"
+          >
+            确认支付
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

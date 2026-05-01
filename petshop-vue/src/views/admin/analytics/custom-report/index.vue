@@ -1,179 +1,252 @@
 <template>
-  <div class="custom-report-container">
-    <div class="page-header">
-      <h2>自定义报表</h2>
-      <div class="header-actions">
-        <el-button type="primary" @click="createNewReport">新建报表</el-button>
+  <div class="p-5">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="m-0 text-xl text-gray-800">自定义报表</h2>
+      <div class="flex gap-3">
+        <Button variant="default" @click="createNewReport">新建报表</Button>
       </div>
     </div>
 
-    <el-row :gutter="20">
-      <el-col :span="6">
-        <el-card class="report-list-card">
-          <template #header>
-            <span>报表列表</span>
-          </template>
-          <div class="report-list">
-            <div
-              v-for="report in reports"
-              :key="report.id"
-              class="report-item"
-              :class="{ active: selectedReport?.id === report.id }"
-              @click="selectReport(report)"
-            >
-              <div class="report-name">{{ report.reportName }}</div>
-              <div class="report-type">{{ report.reportType }}</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="18">
-        <el-card v-if="selectedReport" class="report-editor-card">
-          <template #header>
-            <div class="editor-header">
-              <span>{{ isNewReport ? '新建报表' : '编辑报表' }}</span>
-              <div class="editor-actions">
-                <el-button @click="previewReport">预览</el-button>
-                <el-button type="primary" @click="saveReport">保存</el-button>
-                <el-button type="success" @click="generateAndExport">生成并导出</el-button>
+    <div class="grid grid-cols-12 gap-5">
+      <div class="col-span-3">
+        <Card class="h-[calc(100vh-150px)] overflow-hidden">
+          <CardHeader>
+            <CardTitle class="text-lg">报表列表</CardTitle>
+          </CardHeader>
+          <CardContent class="p-0">
+            <div class="max-h-[calc(100vh-250px)] overflow-y-auto">
+              <div
+                v-for="report in reports"
+                :key="report.id"
+                class="p-3 cursor-pointer mb-2 transition-all hover:bg-gray-50"
+                :class="selectedReport?.id === report.id ? 'bg-blue-50 border-l-[3px] border-blue-500' : ''"
+                @click="selectReport(report)"
+              >
+                <div class="font-medium text-gray-800">{{ report.reportName }}</div>
+                <div class="text-xs text-gray-500 mt-1">{{ report.reportType }}</div>
               </div>
             </div>
-          </template>
+          </CardContent>
+        </Card>
+      </div>
 
-          <el-form :model="reportForm" label-width="100px">
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <el-form-item label="报表名称">
-                  <el-input v-model="reportForm.reportName" placeholder="请输入报表名称" />
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="报表类型">
-                  <el-select v-model="reportForm.reportType" placeholder="请选择报表类型">
-                    <el-option label="订单报表" value="order" />
-                    <el-option label="收入报表" value="revenue" />
-                    <el-option label="用户报表" value="user" />
-                    <el-option label="服务报表" value="service" />
-                    <el-option label="商品报表" value="product" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-
-            <el-row :gutter="20">
-              <el-col :span="12">
-                <el-form-item label="业务域">
-                  <el-select v-model="reportForm.businessDomain" placeholder="请选择业务域">
-                    <el-option label="电商" value="ecommerce" />
-                    <el-option label="服务" value="service" />
-                    <el-option label="用户" value="user" />
-                    <el-option label="财务" value="finance" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="图表类型">
-                  <el-select v-model="reportForm.chartType" placeholder="请选择图表类型">
-                    <el-option label="折线图" value="line" />
-                    <el-option label="柱状图" value="bar" />
-                    <el-option label="饼图" value="pie" />
-                    <el-option label="表格" value="table" />
-                    <el-option label="漏斗图" value="funnel" />
-                  </el-select>
-                </el-form-item>
-              </el-col>
-            </el-row>
-
-            <el-form-item label="描述">
-              <el-input v-model="reportForm.description" type="textarea" :rows="2" placeholder="请输入报表描述" />
-            </el-form-item>
-
-            <el-divider content-position="left">维度配置</el-divider>
-
-            <div class="dimension-config">
-              <div v-for="(dim, index) in reportForm.dimensions" :key="index" class="config-item">
-                <el-input v-model="dim.fieldName" placeholder="字段名" style="width: 150px" />
-                <el-input v-model="dim.fieldLabel" placeholder="字段标签" style="width: 150px" />
-                <el-select v-model="dim.dataType" placeholder="数据类型" style="width: 120px">
-                  <el-option label="字符串" value="string" />
-                  <el-option label="数字" value="number" />
-                  <el-option label="日期" value="date" />
-                </el-select>
-                <el-button type="danger" :icon="Delete" circle @click="removeDimension(index)" />
-              </div>
-              <el-button type="primary" link @click="addDimension">+ 添加维度</el-button>
-            </div>
-
-            <el-divider content-position="left">指标配置</el-divider>
-
-            <div class="metric-config">
-              <div v-for="(metric, index) in reportForm.metrics" :key="index" class="config-item">
-                <el-input v-model="metric.fieldName" placeholder="字段名" style="width: 150px" />
-                <el-input v-model="metric.fieldLabel" placeholder="字段标签" style="width: 150px" />
-                <el-select v-model="metric.aggregationType" placeholder="聚合类型" style="width: 120px">
-                  <el-option label="求和" value="sum" />
-                  <el-option label="平均" value="avg" />
-                  <el-option label="计数" value="count" />
-                  <el-option label="最大值" value="max" />
-                  <el-option label="最小值" value="min" />
-                </el-select>
-                <el-button type="danger" :icon="Delete" circle @click="removeMetric(index)" />
-              </div>
-              <el-button type="primary" link @click="addMetric">+ 添加指标</el-button>
-            </div>
-
-            <el-divider content-position="left">筛选条件</el-divider>
-
-            <div class="filter-config">
-              <div v-for="(filter, index) in reportForm.filters" :key="index" class="config-item">
-                <el-input v-model="filter.fieldName" placeholder="字段名" style="width: 150px" />
-                <el-select v-model="filter.operator" placeholder="操作符" style="width: 100px">
-                  <el-option label="=" value="eq" />
-                  <el-option label="!=" value="ne" />
-                  <el-option label=">" value="gt" />
-                  <el-option label="<" value="lt" />
-                  <el-option label=">=" value="gte" />
-                  <el-option label="<=" value="lte" />
-                  <el-option label="包含" value="like" />
-                </el-select>
-                <el-input v-model="filter.value" placeholder="值" style="width: 150px" />
-                <el-button type="danger" :icon="Delete" circle @click="removeFilter(index)" />
-              </div>
-              <el-button type="primary" link @click="addFilter">+ 添加筛选条件</el-button>
-            </div>
-          </el-form>
-        </el-card>
-
-        <el-card v-if="previewData" class="preview-card">
-          <template #header>
-            <div class="preview-header">
-              <span>报表预览</span>
-              <div class="export-actions">
-                <el-button size="small" @click="exportToExcel">导出Excel</el-button>
-                <el-button size="small" @click="exportToPdf">导出PDF</el-button>
-                <el-button size="small" @click="exportToCsv">导出CSV</el-button>
+      <div class="col-span-9">
+        <Card v-if="selectedReport">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <CardTitle class="text-lg">{{ isNewReport ? '新建报表' : '编辑报表' }}</CardTitle>
+              <div class="flex gap-2">
+                <Button variant="outline" @click="previewReport">预览</Button>
+                <Button variant="default" @click="saveReport">保存</Button>
+                <Button variant="secondary" @click="generateAndExport">生成并导出</Button>
               </div>
             </div>
-          </template>
-          <el-table :data="previewData.rows" stripe max-height="400">
-            <el-table-column
-              v-for="header in previewData.headers"
-              :key="header"
-              :prop="header"
-              :label="header"
-            />
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+          </CardHeader>
+
+          <CardContent>
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-5">
+                <div class="space-y-2">
+                  <Label>报表名称</Label>
+                  <Input v-model="reportForm.reportName" placeholder="请输入报表名称" />
+                </div>
+                <div class="space-y-2">
+                  <Label>报表类型</Label>
+                  <Select v-model="reportForm.reportType">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择报表类型" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="order">订单报表</SelectItem>
+                      <SelectItem value="revenue">收入报表</SelectItem>
+                      <SelectItem value="user">用户报表</SelectItem>
+                      <SelectItem value="service">服务报表</SelectItem>
+                      <SelectItem value="product">商品报表</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-5">
+                <div class="space-y-2">
+                  <Label>业务域</Label>
+                  <Select v-model="reportForm.businessDomain">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择业务域" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ecommerce">电商</SelectItem>
+                      <SelectItem value="service">服务</SelectItem>
+                      <SelectItem value="user">用户</SelectItem>
+                      <SelectItem value="finance">财务</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div class="space-y-2">
+                  <Label>图表类型</Label>
+                  <Select v-model="reportForm.chartType">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择图表类型" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="line">折线图</SelectItem>
+                      <SelectItem value="bar">柱状图</SelectItem>
+                      <SelectItem value="pie">饼图</SelectItem>
+                      <SelectItem value="table">表格</SelectItem>
+                      <SelectItem value="funnel">漏斗图</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <Label>描述</Label>
+                <textarea
+                  v-model="reportForm.description"
+                  class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  placeholder="请输入报表描述"
+                  :rows="2"
+                />
+              </div>
+
+              <div class="border-t pt-4">
+                <h4 class="text-sm font-medium mb-3 text-gray-600">维度配置</h4>
+                <div class="bg-gray-50 rounded-md p-3 space-y-2">
+                  <div v-for="(dim, index) in reportForm.dimensions" :key="index" class="flex gap-2 items-center">
+                    <Input v-model="dim.fieldName" placeholder="字段名" class="w-[150px]" />
+                    <Input v-model="dim.fieldLabel" placeholder="字段标签" class="w-[150px]" />
+                    <Select v-model="dim.dataType">
+                      <SelectTrigger class="w-[120px]">
+                        <SelectValue placeholder="数据类型" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="string">字符串</SelectItem>
+                        <SelectItem value="number">数字</SelectItem>
+                        <SelectItem value="date">日期</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button variant="destructive" size="icon" @click="removeDimension(index)">
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <Button variant="ghost" size="sm" @click="addDimension">+ 添加维度</Button>
+                </div>
+              </div>
+
+              <div class="border-t pt-4">
+                <h4 class="text-sm font-medium mb-3 text-gray-600">指标配置</h4>
+                <div class="bg-gray-50 rounded-md p-3 space-y-2">
+                  <div v-for="(metric, index) in reportForm.metrics" :key="index" class="flex gap-2 items-center">
+                    <Input v-model="metric.fieldName" placeholder="字段名" class="w-[150px]" />
+                    <Input v-model="metric.fieldLabel" placeholder="字段标签" class="w-[150px]" />
+                    <Select v-model="metric.aggregationType">
+                      <SelectTrigger class="w-[120px]">
+                        <SelectValue placeholder="聚合类型" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="sum">求和</SelectItem>
+                        <SelectItem value="avg">平均</SelectItem>
+                        <SelectItem value="count">计数</SelectItem>
+                        <SelectItem value="max">最大值</SelectItem>
+                        <SelectItem value="min">最小值</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button variant="destructive" size="icon" @click="removeMetric(index)">
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <Button variant="ghost" size="sm" @click="addMetric">+ 添加指标</Button>
+                </div>
+              </div>
+
+              <div class="border-t pt-4">
+                <h4 class="text-sm font-medium mb-3 text-gray-600">筛选条件</h4>
+                <div class="bg-gray-50 rounded-md p-3 space-y-2">
+                  <div v-for="(filter, index) in reportForm.filters" :key="index" class="flex gap-2 items-center">
+                    <Input v-model="filter.fieldName" placeholder="字段名" class="w-[150px]" />
+                    <Select v-model="filter.operator">
+                      <SelectTrigger class="w-[100px]">
+                        <SelectValue placeholder="操作符" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="eq">=</SelectItem>
+                        <SelectItem value="ne">!=</SelectItem>
+                        <SelectItem value="gt">&gt;</SelectItem>
+                        <SelectItem value="lt">&lt;</SelectItem>
+                        <SelectItem value="gte">&gt;=</SelectItem>
+                        <SelectItem value="lte">&lt;=</SelectItem>
+                        <SelectItem value="like">包含</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Input v-model="filter.value" placeholder="值" class="w-[150px]" />
+                    <Button variant="destructive" size="icon" @click="removeFilter(index)">
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <Button variant="ghost" size="sm" @click="addFilter">+ 添加筛选条件</Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card v-if="previewData" class="mt-5">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <CardTitle class="text-lg">报表预览</CardTitle>
+              <div class="flex gap-2">
+                <Button size="sm" variant="outline" @click="exportToExcel">导出Excel</Button>
+                <Button size="sm" variant="outline" @click="exportToPdf">导出PDF</Button>
+                <Button size="sm" variant="outline" @click="exportToCsv">导出CSV</Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div class="overflow-x-auto max-h-[400px]">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 border-b sticky top-0">
+                    <th
+                      v-for="header in previewData.headers"
+                      :key="header"
+                      class="px-4 py-3 text-left text-sm font-medium text-gray-600"
+                    >
+                      {{ header }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(row, index) in previewData.rows"
+                    :key="index"
+                    class="border-b hover:bg-gray-50"
+                  >
+                    <td
+                      v-for="header in previewData.headers"
+                      :key="header"
+                      class="px-4 py-3 text-sm"
+                    >
+                      {{ row[header] }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Delete } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { Trash2 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import {
   getReportConfigs,
   createReportConfig,
@@ -319,21 +392,25 @@ function removeFilter(index: number) {
   reportForm.value.filters.splice(index, 1)
 }
 
+function showToast(message: string, type: 'success' | 'error' = 'success') {
+  console.log(`[${type.toUpperCase()}] ${message}`)
+}
+
 async function saveReport() {
   try {
     if (isNewReport.value) {
       const response = await createReportConfig(reportForm.value as unknown as Partial<ReportConfig>)
       selectedReport.value = response.data
       isNewReport.value = false
-      ElMessage.success('报表创建成功')
+      showToast('报表创建成功', 'success')
     } else {
       await updateReportConfig(selectedReport.value!.id, reportForm.value as unknown as Partial<ReportConfig>)
-      ElMessage.success('报表更新成功')
+      showToast('报表更新成功', 'success')
     }
     fetchReports()
   } catch (error) {
     console.error('Failed to save report:', error)
-    ElMessage.error('保存失败')
+    showToast('保存失败', 'error')
   }
 }
 
@@ -348,7 +425,7 @@ async function previewReport() {
     previewData.value = response.data
   } catch (error) {
     console.error('Failed to preview report:', error)
-    ElMessage.error('预览失败')
+    showToast('预览失败', 'error')
   }
 }
 
@@ -366,7 +443,7 @@ async function exportToExcel() {
     downloadFile(blob.data, `${reportForm.value.reportName || 'report'}.xlsx`)
   } catch (error) {
     console.error('Failed to export to Excel:', error)
-    ElMessage.error('导出失败')
+    showToast('导出失败', 'error')
   }
 }
 
@@ -377,7 +454,7 @@ async function exportToPdf() {
     downloadFile(blob.data, `${reportForm.value.reportName || 'report'}.pdf`)
   } catch (error) {
     console.error('Failed to export to PDF:', error)
-    ElMessage.error('导出失败')
+    showToast('导出失败', 'error')
   }
 }
 
@@ -388,7 +465,7 @@ async function exportToCsv() {
     downloadFile(blob.data, `${reportForm.value.reportName || 'report'}.csv`)
   } catch (error) {
     console.error('Failed to export to CSV:', error)
-    ElMessage.error('导出失败')
+    showToast('导出失败', 'error')
   }
 }
 
@@ -396,101 +473,3 @@ onMounted(() => {
   fetchReports()
 })
 </script>
-
-<style scoped>
-.custom-report-container {
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.report-list-card {
-  height: calc(100vh - 150px);
-  overflow: hidden;
-}
-
-.report-list {
-  max-height: calc(100vh - 250px);
-  overflow-y: auto;
-}
-
-.report-item {
-  padding: 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-bottom: 8px;
-  transition: all 0.3s;
-}
-
-.report-item:hover {
-  background: #f5f7fa;
-}
-
-.report-item.active {
-  background: #ecf5ff;
-  border-left: 3px solid #409eff;
-}
-
-.report-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.report-type {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.editor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.editor-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.config-item {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: center;
-}
-
-.dimension-config,
-.metric-config,
-.filter-config {
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 4px;
-}
-
-.preview-card {
-  margin-top: 20px;
-}
-
-.preview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.export-actions {
-  display: flex;
-  gap: 8px;
-}
-</style>

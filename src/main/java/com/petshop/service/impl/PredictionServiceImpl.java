@@ -180,16 +180,17 @@ public class PredictionServiceImpl implements PredictionService {
         List<Product> products = productMapper.selectList(wrapper);
 
         for (Product product : products) {
-            BigDecimal avgDailySales = calculateAvgDailySales(merchantId, product.getId(), 30);
+            Long productId = product.getId().longValue();
+            BigDecimal avgDailySales = calculateAvgDailySales(merchantId, productId, 30);
             Integer currentStock = product.getStock() != null ? product.getStock() : 0;
-            Integer safetyStock = calculateSafetyStock(merchantId, product.getId(), avgDailySales);
+            Integer safetyStock = calculateSafetyStock(merchantId, productId, avgDailySales);
 
             if (currentStock <= safetyStock * 1.5) {
                 ReplenishmentSuggestion suggestion = new ReplenishmentSuggestion();
                 suggestion.setMerchantId(merchantId);
                 suggestion.setProductId(product.getId().longValue());
                 suggestion.setProductName(product.getName());
-                suggestion.setProductSku(product.getSku());
+                suggestion.setProductSku(null);
                 suggestion.setCurrentStock(currentStock);
                 suggestion.setSafetyStock(safetyStock);
                 suggestion.setAvgDailySales(avgDailySales);
@@ -215,7 +216,7 @@ public class PredictionServiceImpl implements PredictionService {
                 BigDecimal urgencyScore = calculateUrgencyScore(currentStock, safetyStock, daysUntilStockout);
                 suggestion.setUrgencyScore(urgencyScore);
 
-                String salesTrend = analyzeSalesTrend(merchantId, product.getId());
+                String salesTrend = analyzeSalesTrend(merchantId, productId);
                 suggestion.setSalesTrend(salesTrend);
 
                 String recommendation = generateSuggestionRecommendation(
@@ -225,7 +226,7 @@ public class PredictionServiceImpl implements PredictionService {
                 suggestion.setPredictionDate(LocalDateTime.now());
                 suggestion.setValidUntil(LocalDateTime.now().plusDays(7));
 
-                suggestion.setConfidenceLevel(calculateConfidenceLevel(merchantId, product.getId()));
+                suggestion.setConfidenceLevel(calculateConfidenceLevel(merchantId, productId));
 
                 suggestions.add(suggestion);
             }
@@ -273,18 +274,12 @@ public class PredictionServiceImpl implements PredictionService {
     }
 
     private BigDecimal calculateAvgDailySales(Long merchantId, Long productId, int days) {
-        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
-        LocalDateTime endDate = LocalDateTime.now();
-
         LambdaQueryWrapper<ProductOrderItem> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ProductOrderItem::getProductId, productId);
 
         List<ProductOrderItem> items = productOrderItemMapper.selectList(wrapper);
 
         int totalQuantity = items.stream()
-                .filter(item -> item.getCreatedAt() != null &&
-                        item.getCreatedAt().isAfter(startDate) &&
-                        item.getCreatedAt().isBefore(endDate))
                 .mapToInt(ProductOrderItem::getQuantity)
                 .sum();
 

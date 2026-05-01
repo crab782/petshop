@@ -1,7 +1,8 @@
-<script setup lang="tsx">
-import { ref, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, Delete, Plus, MoreFilled } from '@element-plus/icons-vue'
+<script setup lang="ts">
+import { ref, watch, computed } from 'vue'
+import { Edit, Delete, Plus, MoreHorizontal } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { useToast } from '@/composables/useToast'
 
 interface ServiceCategory {
   id: number
@@ -31,50 +32,42 @@ interface Emits {
 }
 
 const emit = defineEmits<Emits>()
+const toast = useToast()
 
-const treeRef = ref()
 const expandedKeys = ref<number[]>([])
 const contextMenuVisible = ref(false)
 const contextMenuPosition = ref({ x: 0, y: 0 })
 const currentNode = ref<ServiceCategory | null>(null)
 
-const defaultExpandedKeys = ref<number[]>([])
-
 const handleNodeClick = (data: ServiceCategory) => {
   console.log('Node clicked:', data)
 }
 
-const handleNodeExpand = (data: ServiceCategory) => {
-  if (!expandedKeys.value.includes(data.id)) {
-    expandedKeys.value.push(data.id)
-  }
-}
-
-const handleNodeCollapse = (data: ServiceCategory) => {
-  const index = expandedKeys.value.indexOf(data.id)
+const toggleExpand = (node: ServiceCategory) => {
+  const index = expandedKeys.value.indexOf(node.id)
   if (index > -1) {
     expandedKeys.value.splice(index, 1)
+  } else {
+    expandedKeys.value.push(node.id)
   }
 }
 
-const loadNode = async (node: any, resolve: (data: ServiceCategory[]) => void) => {
-  if (node.level === 0) {
-    resolve(props.data)
-    return
-  }
+const isExpanded = (nodeId: number) => {
+  return expandedKeys.value.includes(nodeId)
+}
 
-  if (!node.data.hasChildren) {
-    resolve([])
-    return
+const loadNode = async (node: ServiceCategory): Promise<ServiceCategory[]> => {
+  if (!node.hasChildren) {
+    return []
   }
 
   try {
     const { getServiceCategoryChildren } = await import('@/api/serviceCategory')
-    const data = await getServiceCategoryChildren(node.data.id)
-    resolve(data || [])
+    const data = await getServiceCategoryChildren(node.id)
+    return data || []
   } catch (error) {
-    ElMessage.error('加载子节点失败')
-    resolve([])
+    toast.error('加载子节点失败')
+    return []
   }
 }
 
@@ -146,205 +139,177 @@ const expandAllNodes = (nodes: ServiceCategory[]) => {
   })
 }
 
-const nodeLabel = (data: ServiceCategory) => {
-  return (
-    <div class="category-node">
-      {data.icon && <el-icon class="category-icon">{data.icon}</el-icon>}
-      <span class="category-name">{data.name}</span>
-      <span class="category-code">[{data.code}]</span>
-      <div class="node-actions">
-        <el-button link type="primary" size="small" onClick={() => handleEditClick(data)}>
-          <el-icon><Edit /></el-icon>
-        </el-button>
-        <el-button link type="success" size="small" onClick={() => handleAddChildClick(data)}>
-          <el-icon><Plus /></el-icon>
-        </el-button>
-        <el-button link type="danger" size="small" onClick={() => handleDeleteClick(data)}>
-          <el-icon><Delete /></el-icon>
-        </el-button>
-      </div>
-    </div>
-  )
+const localData = ref<ServiceCategory[]>([])
+
+watch(() => props.data, (newData) => {
+  localData.value = newData
+}, { immediate: true })
+
+const loadChildren = async (node: ServiceCategory) => {
+  if (!node.children && node.hasChildren) {
+    const children = await loadNode(node)
+    node.children = children
+  }
+  toggleExpand(node)
 }
 </script>
 
 <template>
-  <div class="category-tree-wrapper">
-    <el-tree
-      ref="treeRef"
-      :data="data"
-      :props="{
-        children: 'children',
-        label: 'name',
-        disabled: 'disabled'
-      }"
-      :load="loadNode"
-      lazy
-      :expand-on-click-node="false"
-      :expanded-keys="expandedKeys"
-      node-key="id"
-      v-loading="loading"
-      @node-click="handleNodeClick"
-      @node-expand="handleNodeExpand"
-      @node-collapse="handleNodeCollapse"
-    >
-      <template #default="{ node, data }">
+  <div class="relative">
+    <div v-if="loading" class="flex items-center justify-center py-8">
+      <div class="text-gray-500">加载中...</div>
+    </div>
+    
+    <div v-else class="tree-container">
+      <div v-for="node in localData" :key="node.id">
         <div
-          class="category-node-wrapper"
-          @contextmenu="handleContextMenu($event, data as ServiceCategory)"
+          class="flex items-center justify-between py-1 px-2 hover:bg-gray-100 rounded cursor-pointer group"
+          @click="handleNodeClick(node)"
+          @contextmenu="handleContextMenu($event, node)"
         >
-          <span class="category-node-content">
-            <el-icon v-if="data.icon" class="category-icon">
-              <component :is="data.icon" />
-            </el-icon>
-            <span class="category-name">{{ data.name }}</span>
-            <span class="category-code">[{{ data.code }}]</span>
-          </span>
-          <div class="node-actions">
-            <el-button link type="primary" size="small" @click="handleEdit(data as ServiceCategory)">
-              <el-icon><Edit /></el-icon>
-            </el-button>
-            <el-button link type="success" size="small" @click="handleAddChild(data as ServiceCategory)">
-              <el-icon><Plus /></el-icon>
-            </el-button>
-            <el-button link type="danger" size="small" @click="handleDelete(data as ServiceCategory)">
-              <el-icon><Delete /></el-icon>
-            </el-button>
-            <el-button
-              link
-              type="info"
-              size="small"
-              class="more-btn"
-              @click="handleContextMenu($event, data as ServiceCategory)"
+          <div class="flex items-center gap-2 flex-1">
+            <button
+              v-if="node.hasChildren"
+              @click.stop="loadChildren(node)"
+              class="w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600"
             >
-              <el-icon><MoreFilled /></el-icon>
-            </el-button>
+              <span v-if="isExpanded(node.id)">−</span>
+              <span v-else>+</span>
+            </button>
+            <span v-else class="w-4"></span>
+            
+            <span v-if="node.icon" class="text-blue-500">
+              <component :is="node.icon" />
+            </span>
+            <span class="font-medium text-gray-800">{{ node.name }}</span>
+            <span class="text-xs text-gray-400">[{{ node.code }}]</span>
+          </div>
+          
+          <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleEditClick(node)">
+              <Edit class="w-3 h-3" />
+            </Button>
+            <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-green-600" @click.stop="handleAddChildClick(node)">
+              <Plus class="w-3 h-3" />
+            </Button>
+            <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-red-600" @click.stop="handleDeleteClick(node)">
+              <Delete class="w-3 h-3" />
+            </Button>
+            <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleContextMenu($event, node)">
+              <MoreHorizontal class="w-3 h-3" />
+            </Button>
           </div>
         </div>
-      </template>
-    </el-tree>
+        
+        <div v-if="isExpanded(node.id) && node.children" class="ml-6">
+          <div v-for="child in node.children" :key="child.id">
+            <div
+              class="flex items-center justify-between py-1 px-2 hover:bg-gray-100 rounded cursor-pointer group"
+              @click="handleNodeClick(child)"
+              @contextmenu="handleContextMenu($event, child)"
+            >
+              <div class="flex items-center gap-2 flex-1">
+                <button
+                  v-if="child.hasChildren"
+                  @click.stop="loadChildren(child)"
+                  class="w-4 h-4 flex items-center justify-center text-gray-400 hover:text-gray-600"
+                >
+                  <span v-if="isExpanded(child.id)">−</span>
+                  <span v-else>+</span>
+                </button>
+                <span v-else class="w-4"></span>
+                
+                <span v-if="child.icon" class="text-blue-500">
+                  <component :is="child.icon" />
+                </span>
+                <span class="font-medium text-gray-800">{{ child.name }}</span>
+                <span class="text-xs text-gray-400">[{{ child.code }}]</span>
+              </div>
+              
+              <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleEditClick(child)">
+                  <Edit class="w-3 h-3" />
+                </Button>
+                <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-green-600" @click.stop="handleAddChildClick(child)">
+                  <Plus class="w-3 h-3" />
+                </Button>
+                <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-red-600" @click.stop="handleDeleteClick(child)">
+                  <Delete class="w-3 h-3" />
+                </Button>
+                <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleContextMenu($event, child)">
+                  <MoreHorizontal class="w-3 h-3" />
+                </Button>
+              </div>
+            </div>
+            
+            <div v-if="isExpanded(child.id) && child.children" class="ml-6">
+              <div v-for="grandChild in child.children" :key="grandChild.id">
+                <div
+                  class="flex items-center justify-between py-1 px-2 hover:bg-gray-100 rounded cursor-pointer group"
+                  @click="handleNodeClick(grandChild)"
+                  @contextmenu="handleContextMenu($event, grandChild)"
+                >
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="w-4"></span>
+                    <span v-if="grandChild.icon" class="text-blue-500">
+                      <component :is="grandChild.icon" />
+                    </span>
+                    <span class="font-medium text-gray-800">{{ grandChild.name }}</span>
+                    <span class="text-xs text-gray-400">[{{ grandChild.code }}]</span>
+                  </div>
+                  
+                  <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleEditClick(grandChild)">
+                      <Edit class="w-3 h-3" />
+                    </Button>
+                    <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-green-600" @click.stop="handleAddChildClick(grandChild)">
+                      <Plus class="w-3 h-3" />
+                    </Button>
+                    <Button variant="ghost" size="sm" class="h-6 w-6 p-0 text-red-600" @click.stop="handleDeleteClick(grandChild)">
+                      <Delete class="w-3 h-3" />
+                    </Button>
+                    <Button variant="ghost" size="sm" class="h-6 w-6 p-0" @click.stop="handleContextMenu($event, grandChild)">
+                      <MoreHorizontal class="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div
       v-if="contextMenuVisible"
-      class="context-menu"
+      class="fixed z-50 bg-white rounded-lg shadow-lg py-2 min-w-40"
       :style="{ left: contextMenuPosition.x + 'px', top: contextMenuPosition.y + 'px' }"
       @click.stop
     >
-      <el-menu class="context-menu-list">
-        <el-menu-item @click="handleEdit">
-          <el-icon><Edit /></el-icon>
-          <span>编辑</span>
-        </el-menu-item>
-        <el-menu-item @click="handleAddChild">
-          <el-icon><Plus /></el-icon>
-          <span>添加子类目</span>
-        </el-menu-item>
-        <el-menu-item divided @click="handleDelete">
-          <el-icon><Delete /></el-icon>
-          <span>删除</span>
-        </el-menu-item>
-      </el-menu>
+      <button
+        class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2"
+        @click="handleEdit"
+      >
+        <Edit class="w-4 h-4" />
+        编辑
+      </button>
+      <button
+        class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2"
+        @click="handleAddChild"
+      >
+        <Plus class="w-4 h-4" />
+        添加子类目
+      </button>
+      <div class="border-t my-1"></div>
+      <button
+        class="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2 text-red-600"
+        @click="handleDelete"
+      >
+        <Delete class="w-4 h-4" />
+        删除
+      </button>
     </div>
 
-    <div v-if="contextMenuVisible" class="context-menu-overlay" @click="closeContextMenu" />
+    <div v-if="contextMenuVisible" class="fixed inset-0 z-40" @click="closeContextMenu" />
   </div>
 </template>
-
-<style scoped>
-.category-tree-wrapper {
-  position: relative;
-}
-
-.category-node-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 4px 0;
-}
-
-.category-node-wrapper:hover {
-  background-color: #f5f7fa;
-}
-
-.category-node-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-}
-
-.category-icon {
-  font-size: 16px;
-  color: #409eff;
-}
-
-.category-name {
-  font-weight: 500;
-  color: #303133;
-}
-
-.category-code {
-  font-size: 12px;
-  color: #909399;
-}
-
-.node-actions {
-  display: flex;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.category-node-wrapper:hover .node-actions {
-  opacity: 1;
-}
-
-.more-btn {
-  display: none;
-}
-
-.context-menu {
-  position: fixed;
-  z-index: 3000;
-  background: #fff;
-  border-radius: 4px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  padding: 8px 0;
-}
-
-.context-menu-list {
-  border: none;
-  width: 160px;
-}
-
-.context-menu-list .el-menu-item {
-  padding: 8px 16px;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.context-menu-list .el-menu-item:hover {
-  background-color: #f5f7fa;
-}
-
-.context-menu-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2999;
-}
-
-:deep(.el-tree-node__content) {
-  height: auto;
-  padding: 4px 0;
-}
-
-:deep(.el-tree-node__content:hover) {
-  background-color: #f5f7fa;
-}
-</style>

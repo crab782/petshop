@@ -30,7 +30,7 @@ public interface UserMemberService extends IService<UserMember> {
     
     boolean updateMemberInfo(UserMember userMember);
     
-    int calculateLevelByPoints(Integer points);
+    Long calculateLevelByPoints(Integer points);
     
-    int calculateLevelByConsumption(BigDecimal consumption);
+    Long calculateLevelByConsumption(BigDecimal consumption);
 }

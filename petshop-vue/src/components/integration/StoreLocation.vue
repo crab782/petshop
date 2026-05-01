@@ -1,34 +1,34 @@
 <template>
-  <div class="store-location">
-    <div class="store-info" v-if="store">
-      <div class="store-header">
-        <img v-if="store.logo" :src="store.logo" :alt="store.name" class="store-logo" />
-        <div class="store-details">
-          <h3>{{ store.name }}</h3>
-          <p class="store-address">
-            <el-icon><Location /></el-icon>
+  <div>
+    <div v-if="store" class="p-4 bg-white rounded-lg mb-4">
+      <div class="flex gap-4 mb-4">
+        <img v-if="store.logo" :src="store.logo" :alt="store.name" class="w-20 h-20 rounded-lg object-cover" />
+        <div class="flex-1">
+          <h3 class="text-lg font-medium mb-1">{{ store.name }}</h3>
+          <p class="text-sm text-muted-foreground flex items-center gap-1">
+            <MapPin class="h-4 w-4" />
             {{ store.address }}
           </p>
-          <p v-if="store.phone" class="store-phone">
-            <el-icon><Phone /></el-icon>
+          <p v-if="store.phone" class="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+            <Phone class="h-4 w-4" />
             {{ store.phone }}
           </p>
         </div>
       </div>
       
-      <div class="store-actions">
-        <el-button type="primary" @click="navigateToStore">
-          <el-icon><Position /></el-icon>
+      <div class="flex gap-2 flex-wrap">
+        <Button @click="navigateToStore">
+          <Navigation class="h-4 w-4 mr-1" />
           导航到店
-        </el-button>
-        <el-button @click="copyAddress">
-          <el-icon><DocumentCopy /></el-icon>
+        </Button>
+        <Button variant="outline" @click="copyAddress">
+          <Copy class="h-4 w-4 mr-1" />
           复制地址
-        </el-button>
-        <el-button v-if="store.phone" @click="callStore">
-          <el-icon><Phone /></el-icon>
+        </Button>
+        <Button v-if="store.phone" variant="outline" @click="callStore">
+          <Phone class="h-4 w-4 mr-1" />
           拨打电话
-        </el-button>
+        </Button>
       </div>
     </div>
     
@@ -42,48 +42,63 @@
       @marker-click="handleMarkerClick"
     />
     
-    <div v-if="showNearby" class="nearby-section">
-      <el-divider>周边设施</el-divider>
+    <div v-if="showNearby" class="mt-4 p-4 bg-white rounded-lg">
+      <div class="border-b pb-3 mb-4">
+        <h4 class="font-medium text-center text-muted-foreground">周边设施</h4>
+      </div>
       
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <el-tab-pane label="停车场" name="parking" />
-        <el-tab-pane label="公交站" name="bus_station" />
-        <el-tab-pane label="地铁站" name="subway_station" />
-        <el-tab-pane label="宠物医院" name="pet_hospital" />
-        <el-tab-pane label="宠物店" name="pet_store" />
-      </el-tabs>
+      <div class="flex border-b mb-4">
+        <button
+          v-for="tab in nearbyTabs"
+          :key="tab.name"
+          :class="[
+            'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
+            activeTab === tab.name
+              ? 'border-primary text-primary'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
+          ]"
+          @click="handleTabChange(tab.name)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
       
-      <div v-if="nearbyLoading" class="nearby-loading">
-        <el-icon class="is-loading"><Loading /></el-icon>
+      <div v-if="nearbyLoading" class="flex items-center justify-center gap-2 py-10 text-muted-foreground">
+        <Loader2 class="h-5 w-5 animate-spin" />
         <span>加载中...</span>
       </div>
       
-      <div v-else-if="nearbyPlaces.length > 0" class="nearby-list">
+      <div v-else-if="nearbyPlaces.length > 0" class="space-y-0">
         <div 
           v-for="place in nearbyPlaces" 
           :key="place.id"
-          class="nearby-item"
+          class="flex gap-3 p-3 border-b last:border-b-0 cursor-pointer hover:bg-muted transition-colors"
           @click="showPlaceOnMap(place)"
         >
-          <div class="place-icon">
-            <el-icon><Location /></el-icon>
+          <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-primary">
+            <MapPin class="h-5 w-5" />
           </div>
-          <div class="place-info">
-            <div class="place-name">{{ place.name }}</div>
-            <div class="place-address">{{ place.address }}</div>
-            <div class="place-distance">{{ formatDistance(place.distance) }}</div>
+          <div class="flex-1">
+            <div class="font-medium">{{ place.name }}</div>
+            <div class="text-xs text-muted-foreground">{{ place.address }}</div>
+            <div class="text-xs text-primary mt-1">{{ formatDistance(place.distance) }}</div>
           </div>
         </div>
       </div>
       
-      <el-empty v-else description="暂无周边信息" />
+      <div v-else class="flex flex-col items-center justify-center py-10 text-muted-foreground">
+        <MapPin class="h-12 w-12 mb-2 text-muted-foreground/50" />
+        <p>暂无周边信息</p>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { MapPin, Phone, Navigation, Copy, Loader2 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
 import MapDisplay from './MapDisplay.vue'
 import { searchPlaces } from '@/api/map'
 
@@ -105,6 +120,14 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   showNearby: true
 })
+
+const nearbyTabs = [
+  { name: 'parking', label: '停车场' },
+  { name: 'bus_station', label: '公交站' },
+  { name: 'subway_station', label: '地铁站' },
+  { name: 'pet_hospital', label: '宠物医院' },
+  { name: 'pet_store', label: '宠物店' }
+]
 
 const mapRef = ref()
 const activeTab = ref('parking')
@@ -135,9 +158,9 @@ const navigateToStore = () => {
 
 const copyAddress = () => {
   navigator.clipboard.writeText(props.store.address).then(() => {
-    ElMessage.success('地址已复制到剪贴板')
+    toast.success('地址已复制到剪贴板')
   }).catch(() => {
-    ElMessage.error('复制失败')
+    toast.error('复制失败')
   })
 }
 
@@ -148,6 +171,7 @@ const callStore = () => {
 }
 
 const handleTabChange = async (tab: string) => {
+  activeTab.value = tab
   if (!props.showNearby) return
   
   nearbyLoading.value = true
@@ -164,7 +188,7 @@ const handleTabChange = async (tab: string) => {
     nearbyPlaces.value = results
   } catch (error) {
     console.error('获取周边信息失败:', error)
-    ElMessage.error('获取周边信息失败')
+    toast.error('获取周边信息失败')
     nearbyPlaces.value = []
   } finally {
     nearbyLoading.value = false
@@ -208,120 +232,3 @@ onMounted(() => {
   }
 })
 </script>
-
-<style scoped lang="scss">
-.store-location {
-  .store-info {
-    padding: 16px;
-    background: white;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    
-    .store-header {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 16px;
-      
-      .store-logo {
-        width: 80px;
-        height: 80px;
-        border-radius: 8px;
-        object-fit: cover;
-      }
-      
-      .store-details {
-        flex: 1;
-        
-        h3 {
-          margin: 0 0 8px 0;
-          font-size: 18px;
-          color: #333;
-        }
-        
-        p {
-          margin: 4px 0;
-          font-size: 14px;
-          color: #666;
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-      }
-    }
-    
-    .store-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-  }
-  
-  .nearby-section {
-    margin-top: 16px;
-    padding: 16px;
-    background: white;
-    border-radius: 8px;
-    
-    .nearby-loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 40px;
-      color: #999;
-    }
-    
-    .nearby-list {
-      .nearby-item {
-        display: flex;
-        gap: 12px;
-        padding: 12px;
-        border-bottom: 1px solid #f0f0f0;
-        cursor: pointer;
-        transition: background-color 0.3s;
-        
-        &:hover {
-          background-color: #f5f5f5;
-        }
-        
-        &:last-child {
-          border-bottom: none;
-        }
-        
-        .place-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: #f0f0f0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #409eff;
-        }
-        
-        .place-info {
-          flex: 1;
-          
-          .place-name {
-            font-size: 14px;
-            font-weight: 500;
-            color: #333;
-            margin-bottom: 4px;
-          }
-          
-          .place-address {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 2px;
-          }
-          
-          .place-distance {
-            font-size: 12px;
-            color: #409eff;
-          }
-        }
-      }
-    }
-  }
-}
-</style>

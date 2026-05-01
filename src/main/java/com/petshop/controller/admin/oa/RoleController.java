@@ -4,6 +4,7 @@ import com.petshop.dto.ApiResponse;
 import com.petshop.entity.Permission;
 import com.petshop.entity.Role;
 import com.petshop.service.RoleService;
+import com.petshop.mapper.PermissionMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,9 +28,11 @@ import java.util.Map;
 public class RoleController {
 
     private final RoleService roleService;
+    private final PermissionMapper permissionMapper;
 
-    public RoleController(RoleService roleService) {
+    public RoleController(RoleService roleService, PermissionMapper permissionMapper) {
         this.roleService = roleService;
+        this.permissionMapper = permissionMapper;
     }
 
     // ==================== 角色管理接口 ====================
@@ -50,7 +53,7 @@ public class RoleController {
         List<Integer> permissionIds = (List<Integer>) request.get("permissionIds");
         
         Role role = roleService.createRole(name, description, permissionIds);
-        return ResponseEntity.ok(ApiResponse.success(role.getId(), "角色创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色创建成功", role.getId()));
     }
 
     /**
@@ -72,7 +75,7 @@ public class RoleController {
         
         Role role = roleService.updateRole(id, name, description, permissionIds);
         if (role == null) {
-            return ResponseEntity.ok(ApiResponse.success(null, "角色不存在"));
+            return ResponseEntity.ok(ApiResponse.success("角色不存在", (Role) null));
         }
         return ResponseEntity.ok(ApiResponse.success(role));
     }
@@ -88,7 +91,7 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Boolean>> deleteRole(
             @PathVariable @Parameter(description = "角色 ID") Integer id) {
         roleService.deleteRole(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "角色删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色删除成功", true));
     }
 
     /**
@@ -143,7 +146,7 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Integer>> batchDeleteRoles(
             @RequestBody @Parameter(description = "角色 ID 列表", required = true) List<Integer> ids) {
         int count = roleService.batchDeleteRoles(ids);
-        return ResponseEntity.ok(ApiResponse.success(count, "批量删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量删除成功", count));
     }
 
     // ==================== 权限管理接口 ====================
@@ -171,10 +174,8 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Integer>> createPermission(
             @Valid @RequestBody @Parameter(description = "权限信息") Permission permission) {
         permission.setCreatedAt(java.time.LocalDateTime.now());
-        com.petshop.mapper.PermissionMapper permissionMapper = 
-            new com.petshop.mapper.PermissionMapper() {};
         permissionMapper.insert(permission);
-        return ResponseEntity.ok(ApiResponse.success(permission.getId(), "权限创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限创建成功", permission.getId()));
     }
 
     /**
@@ -189,15 +190,13 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Boolean>> updatePermission(
             @PathVariable @Parameter(description = "权限 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "权限信息") Permission permission) {
-        com.petshop.mapper.PermissionMapper permissionMapper = 
-            new com.petshop.mapper.PermissionMapper() {};
         Permission existing = permissionMapper.selectById(id);
         if (existing == null) {
-            return ResponseEntity.ok(ApiResponse.success(false, "权限不存在"));
+            return ResponseEntity.ok(ApiResponse.success("权限不存在", false));
         }
         permission.setId(id);
         int result = permissionMapper.updateById(permission);
-        return ResponseEntity.ok(ApiResponse.success(result > 0, "权限更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限更新成功", result > 0));
     }
 
     /**
@@ -210,10 +209,8 @@ public class RoleController {
     @DeleteMapping("/permission/{id}")
     public ResponseEntity<ApiResponse<Boolean>> deletePermission(
             @PathVariable @Parameter(description = "权限 ID") Integer id) {
-        com.petshop.mapper.PermissionMapper permissionMapper = 
-            new com.petshop.mapper.PermissionMapper() {};
         int result = permissionMapper.deleteById(id);
-        return ResponseEntity.ok(ApiResponse.success(result > 0, "权限删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("权限删除成功", result > 0));
     }
 
     // ==================== 角色统计接口 ====================

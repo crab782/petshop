@@ -35,6 +35,15 @@ public class ServiceCategory implements Serializable {
     @TableField("status")
     private String status;
 
+    @TableField("is_leaf")
+    private Integer isLeaf;
+
+    @TableField("level")
+    private Integer level;
+
+    @TableField("description")
+    private String description;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -56,6 +65,12 @@ public class ServiceCategory implements Serializable {
     public void setSortOrder(Integer sortOrder) { this.sortOrder = sortOrder; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Integer getIsLeaf() { return isLeaf; }
+    public void setIsLeaf(Integer isLeaf) { this.isLeaf = isLeaf; }
+    public Integer getLevel() { return level; }
+    public void setLevel(Integer level) { this.level = level; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

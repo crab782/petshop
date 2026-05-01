@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 public class PaymentCallbackHandler {
 
     private final StringRedisTemplate redisTemplate;
-    private static final String CALLBACK_IDEMPOTENT_KEY_PREFIX = "payment:callback:";
+    private static final String IDEMPOTENT_KEY_PREFIX = "payment:callback:idempotent:";
     private static final long IDEMPOTENT_EXPIRE_HOURS = 24;
 
     public void handleCallback(PaymentCallback callback) {

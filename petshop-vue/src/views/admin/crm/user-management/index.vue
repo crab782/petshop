@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Check, X, Eye, Edit, Trash2, Plus, Download } from 'lucide-vue-next'
+import { Search, Refresh, Check, X, Eye, Edit, Trash2, Plus, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import {
   getUsers,
@@ -12,6 +12,35 @@ import {
   createUserTag
 } from '@/api/admin/crm'
 import type { CRMUser, UserTag, UserListParams } from '@/api/admin/crm'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 const router = useRouter()
 
@@ -19,6 +48,7 @@ const loading = ref(false)
 const userList = ref<CRMUser[]>([])
 const allTags = ref<UserTag[]>([])
 const selectedUsers = ref<CRMUser[]>([])
+const selectedIds = ref<number[]>([])
 
 const searchForm = reactive({
   keyword: '',
@@ -86,8 +116,25 @@ const handlePageSizeChange = (size: number) => {
   loadUsers()
 }
 
-const handleSelectionChange = (selection: CRMUser[]) => {
-  selectedUsers.value = selection
+const toggleSelectAll = () => {
+  if (selectedIds.value.length === userList.value.length) {
+    selectedIds.value = []
+    selectedUsers.value = []
+  } else {
+    selectedIds.value = userList.value.map(u => u.id)
+    selectedUsers.value = [...userList.value]
+  }
+}
+
+const toggleSelect = (user: CRMUser) => {
+  const index = selectedIds.value.indexOf(user.id)
+  if (index > -1) {
+    selectedIds.value.splice(index, 1)
+    selectedUsers.value = selectedUsers.value.filter(u => u.id !== user.id)
+  } else {
+    selectedIds.value.push(user.id)
+    selectedUsers.value.push(user)
+  }
 }
 
 const loadUsers = async () => {
@@ -110,7 +157,7 @@ const loadUsers = async () => {
     userList.value = response.data
     pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载用户列表失败')
+    toast.error('加载用户列表失败')
     console.error('Error loading users:', error)
   } finally {
     loading.value = false
@@ -130,24 +177,12 @@ const handleStatusChange = async (user: CRMUser) => {
   const action = newStatus === 'frozen' ? '冻结' : '解封'
   
   try {
-    await ElMessageBox.confirm(
-      `确定要${action}用户 "${user.username}" 吗？`,
-      `${action}确认`,
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     await updateUserStatus(user.id, newStatus)
-    ElMessage.success(`${action}成功`)
+    toast.success(`${action}成功`)
     await loadUsers()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(`${action}失败`)
-      console.error(`Error ${action} user:`, error)
-    }
+    toast.error(`${action}失败`)
+    console.error(`Error ${action} user:`, error)
   }
 }
 
@@ -170,25 +205,23 @@ const handleSaveTags = async () => {
     
     const currentTagIds = user.tags?.map(t => t.id) || []
     
-    // 添加新标签
     for (const tagId of selectedTagIds.value) {
       if (!currentTagIds.includes(tagId)) {
         await addUserTag(currentUserId.value, tagId)
       }
     }
     
-    // 删除移除的标签
     for (const tagId of currentTagIds) {
       if (!selectedTagIds.value.includes(tagId)) {
         await removeUserTag(currentUserId.value, tagId)
       }
     }
     
-    ElMessage.success('标签更新成功')
+    toast.success('标签更新成功')
     tagDialogVisible.value = false
     await loadUsers()
   } catch (error) {
-    ElMessage.error('更新标签失败')
+    toast.error('更新标签失败')
     console.error('Error updating tags:', error)
   }
 }
@@ -201,88 +234,88 @@ const handleCreateTag = () => {
 
 const handleSaveNewTag = async () => {
   if (!newTagForm.name.trim()) {
-    ElMessage.warning('请输入标签名称')
+    toast.warning('请输入标签名称')
     return
   }
   
   try {
     await createUserTag(newTagForm)
-    ElMessage.success('标签创建成功')
+    toast.success('标签创建成功')
     tagFormVisible.value = false
     await loadTags()
   } catch (error) {
-    ElMessage.error('创建标签失败')
+    toast.error('创建标签失败')
     console.error('Error creating tag:', error)
   }
 }
 
 const handleBatchFreeze = async () => {
   if (selectedUsers.value.length === 0) {
-    ElMessage.warning('请先选择要冻结的用户')
+    toast.warning('请先选择要冻结的用户')
     return
   }
   
   try {
-    await ElMessageBox.confirm(
-      `确定要冻结选中的 ${selectedUsers.value.length} 个用户吗？`,
-      '批量冻结',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     const promises = selectedUsers.value
       .filter(u => u.status === 'active')
       .map(u => updateUserStatus(u.id, 'frozen'))
     
     await Promise.all(promises)
-    ElMessage.success('批量冻结成功')
+    toast.success('批量冻结成功')
+    selectedIds.value = []
+    selectedUsers.value = []
     await loadUsers()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量冻结失败')
-      console.error('Error batch freeze users:', error)
-    }
+    toast.error('批量冻结失败')
+    console.error('Error batch freeze users:', error)
   }
 }
 
 const handleBatchUnfreeze = async () => {
   if (selectedUsers.value.length === 0) {
-    ElMessage.warning('请先选择要解封的用户')
+    toast.warning('请先选择要解封的用户')
     return
   }
   
   try {
-    await ElMessageBox.confirm(
-      `确定要解封选中的 ${selectedUsers.value.length} 个用户吗？`,
-      '批量解封',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     const promises = selectedUsers.value
       .filter(u => u.status === 'frozen')
       .map(u => updateUserStatus(u.id, 'active'))
     
     await Promise.all(promises)
-    ElMessage.success('批量解封成功')
+    toast.success('批量解封成功')
+    selectedIds.value = []
+    selectedUsers.value = []
     await loadUsers()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量解封失败')
-      console.error('Error batch unfreeze users:', error)
-    }
+    toast.error('批量解封失败')
+    console.error('Error batch unfreeze users:', error)
   }
 }
 
 const handleExport = () => {
-  ElMessage.info('导出功能开发中')
+  toast.info('导出功能开发中')
 }
+
+const getStatusBadge = (status: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    active: { variant: 'default', label: '正常' },
+    frozen: { variant: 'destructive', label: '冻结' },
+    inactive: { variant: 'secondary', label: '不活跃' }
+  }
+  return map[status] || { variant: 'secondary', label: status }
+}
+
+const getRiskBadge = (level: string) => {
+  const map: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; label: string }> = {
+    high: { variant: 'destructive', label: '高' },
+    medium: { variant: 'outline', label: '中' },
+    low: { variant: 'default', label: '低' }
+  }
+  return map[level] || { variant: 'secondary', label: '-' }
+}
+
+const totalPages = () => Math.ceil(pagination.value.total / pagination.value.pageSize)
 
 onMounted(() => {
   loadUsers()
@@ -291,393 +324,381 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-management">
-    <el-breadcrumb separator="/">">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>CRM 管理</el-breadcrumb-item>
-      <el-breadcrumb-item>用户管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="user-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>CRM 管理</span>
+      <span>/</span>
+      <span class="text-foreground">用户管理</span>
+    </nav>
 
-    <!-- 搜索区域 -->
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="用户名/手机号/邮箱"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        
-        <el-form-item label="手机号">
-          <el-input
-            v-model="searchForm.phone"
-            placeholder="请输入手机号"
-            clearable
-            style="width: 150px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        
-        <el-form-item label="邮箱">
-          <el-input
-            v-model="searchForm.email"
-            placeholder="请输入邮箱"
-            clearable
-            style="width: 180px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="space-y-2">
+            <Label>关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="用户名/手机号/邮箱"
+                class="pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>手机号</Label>
+            <Input
+              v-model="searchForm.phone"
+              placeholder="请输入手机号"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="风险等级">
-          <el-select
-            v-model="searchForm.riskLevel"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="opt in riskLevelOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+          </div>
+          
+          <div class="space-y-2">
+            <Label>邮箱</Label>
+            <Input
+              v-model="searchForm.email"
+              placeholder="请输入邮箱"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </el-form-item>
-        
-        <el-form-item label="标签">
-          <el-select
-            v-model="searchForm.tagId"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="tag in allTags"
-              :key="tag.id"
-              :label="tag.name"
-              :value="tag.id"
+          </div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>风险等级</Label>
+            <Select v-model="searchForm.riskLevel">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in riskLevelOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>标签</Label>
+            <Select v-model="searchForm.tagId">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tag in allTags" :key="tag.id" :value="tag.id">
+                  {{ tag.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>开始日期</Label>
+            <Input
+              v-model="searchForm.startDate"
+              type="date"
             />
-          </el-select>
-        </el-form-item>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>结束日期</Label>
+            <Input
+              v-model="searchForm.endDate"
+              type="date"
+            />
+          </div>
+        </div>
         
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 140px"
-          />
-          <span class="date-separator">-</span>
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 140px"
-          />
-        </el-form-item>
-        
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+        <div class="flex gap-2 mt-4">
+          <Button @click="handleSearch">
+            <Search class="h-4 w-4 mr-2" /> 搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <Refresh class="h-4 w-4 mr-2" /> 重置
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <!-- 表格区域 -->
-    <el-card shadow="hover" class="table-card">
-      <div class="batch-actions">
-        <span class="selected-info">已选择 {{ selectedUsers.length }} 项</span>
-        <el-button
-          type="warning"
-          size="small"
-          :disabled="!selectedUsers.some(u => u.status === 'active')"
-          @click="handleBatchFreeze"
-        >
-          批量冻结
-        </el-button>
-        <el-button
-          type="success"
-          size="small"
-          :disabled="!selectedUsers.some(u => u.status === 'frozen')"
-          @click="handleBatchUnfreeze"
-        >
-          批量解封
-        </el-button>
-        <el-button
-          type="info"
-          size="small"
-          :icon="Download"
-          @click="handleExport"
-        >
-          导出
-        </el-button>
-      </div>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-4">
+            <span class="text-sm text-muted-foreground">已选择 {{ selectedUsers.length }} 项</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="!selectedUsers.some(u => u.status === 'active')"
+              @click="handleBatchFreeze"
+            >
+              批量冻结
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="!selectedUsers.some(u => u.status === 'frozen')"
+              @click="handleBatchUnfreeze"
+            >
+              批量解封
+            </Button>
+            <Button variant="outline" size="sm" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" /> 导出
+            </Button>
+          </div>
+        </div>
 
-      <el-table
-        :data="userList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="用户 ID" width="80" />
-        <el-table-column prop="username" label="用户名" min-width="120" />
-        
-        <el-table-column label="头像" width="80">
-          <template #default="{ row }">
-            <el-avatar :src="row.avatar" :size="40" v-if="row.avatar">
-              <img :src="row.avatar" alt="avatar" />
-            </el-avatar>
-            <el-avatar :size="40" v-else>
-              <el-icon><View /></el-icon>
-            </el-avatar>
-          </template>
-        </el-table-column>
-        
-        <el-table-column prop="phone" label="手机号" width="130">
-          <template #default="{ row }">
-            {{ row.phone || '-' }}
-          </template>
-        </el-table-column>
-        
-        <el-table-column prop="email" label="邮箱" min-width="180">
-          <template #default="{ row }">
-            {{ row.email || '-' }}
-          </template>
-        </el-table-column>
-        
-        <el-table-column label="标签" min-width="150">
-          <template #default="{ row }">
-            <el-tag
-              v-for="tag in row.tags"
-              :key="tag.id"
-              size="small"
-              :style="{ backgroundColor: tag.color, borderColor: tag.color, color: '#fff' }"
-              style="margin-right: 4px; margin-bottom: 4px;"
-            >
-              {{ tag.name }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.status === 'active'" type="success" size="small">
-              <el-icon><Check /></el-icon> 正常
-            </el-tag>
-            <el-tag v-else-if="row.status === 'frozen'" type="danger" size="small">
-              <el-icon><Close /></el-icon> 冻结
-            </el-tag>
-            <el-tag v-else type="info" size="small">不活跃</el-tag>
-          </template>
-        </el-table-column>
-        
-        <el-table-column label="风险等级" width="100">
-          <template #default="{ row }">
-            <el-tag
-              v-if="row.riskLevel === 'high'"
-              type="danger"
-              size="small"
-            >
-              高
-            </el-tag>
-            <el-tag
-              v-else-if="row.riskLevel === 'medium'"
-              type="warning"
-              size="small"
-            >
-              中
-            </el-tag>
-            <el-tag
-              v-else-if="row.riskLevel === 'low'"
-              type="success"
-              size="small"
-            >
-              低
-            </el-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        
-        <el-table-column label="消费统计" width="120">
-          <template #default="{ row }">
-            <div>订单：{{ row.orderCount || 0 }}</div>
-            <div>金额：¥{{ (row.totalConsumption || 0).toFixed(2) }}</div>
-          </template>
-        </el-table-column>
-        
-        <el-table-column prop="createTime" label="注册时间" width="180" />
-        
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              size="small"
-              @click="handleManageTags(row)"
-            >
-              标签
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="danger"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              冻结
-            </el-button>
-            <el-button
-              v-else
-              type="success"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              解封
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="w-12 px-4 py-3 text-left">
+                  <Checkbox
+                    :checked="selectedIds.length === userList.length && userList.length > 0"
+                    @update:checked="toggleSelectAll"
+                  />
+                </th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">用户名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">头像</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">手机号</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">邮箱</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">标签</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">风险等级</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">消费统计</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">注册时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-if="loading">
+                <td colspan="12" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="userList.length === 0">
+                <td colspan="12" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-for="user in userList" :key="user.id" class="hover:bg-muted/50">
+                <td class="px-4 py-3">
+                  <Checkbox
+                    :checked="selectedIds.includes(user.id)"
+                    @update:checked="toggleSelect(user)"
+                  />
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.username }}</td>
+                <td class="px-4 py-3">
+                  <Avatar class="h-10 w-10">
+                    <AvatarImage :src="user.avatar" />
+                    <AvatarFallback>{{ user.username?.charAt(0)?.toUpperCase() }}</AvatarFallback>
+                  </Avatar>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.phone || '-' }}</td>
+                <td class="px-4 py-3 text-sm">{{ user.email || '-' }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap gap-1">
+                    <Badge
+                      v-for="tag in user.tags"
+                      :key="tag.id"
+                      variant="outline"
+                      :style="{ borderColor: tag.color, color: tag.color }"
+                      class="text-xs"
+                    >
+                      {{ tag.name }}
+                    </Badge>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadge(user.status).variant">
+                    <Check v-if="user.status === 'active'" class="h-3 w-3 mr-1" />
+                    <X v-else-if="user.status === 'frozen'" class="h-3 w-3 mr-1" />
+                    {{ getStatusBadge(user.status).label }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge v-if="user.riskLevel" :variant="getRiskBadge(user.riskLevel).variant">
+                    {{ getRiskBadge(user.riskLevel).label }}
+                  </Badge>
+                  <span v-else class="text-muted-foreground">-</span>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <div>订单：{{ user.orderCount || 0 }}</div>
+                  <div>金额：¥{{ (user.totalConsumption || 0).toFixed(2) }}</div>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ user.createTime }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <Button size="sm" variant="outline" @click="handleViewDetail(user)">
+                      <Eye class="h-4 w-4 mr-1" /> 详情
+                    </Button>
+                    <Button size="sm" variant="outline" @click="handleManageTags(user)">
+                      标签
+                    </Button>
+                    <Button
+                      v-if="user.status === 'active'"
+                      size="sm"
+                      variant="destructive"
+                      @click="handleStatusChange(user)"
+                    >
+                      冻结
+                    </Button>
+                    <Button
+                      v-else
+                      size="sm"
+                      variant="default"
+                      @click="handleStatusChange(user)"
+                    >
+                      解封
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(1)"
+              >
+                <ChevronsLeft class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                <ChevronLeft class="h-4 w-4" />
+              </Button>
+              <span class="px-4 text-sm">
+                {{ pagination.current }} / {{ totalPages() }}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                <ChevronRight class="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                :disabled="pagination.current >= totalPages()"
+                @click="handlePageChange(totalPages())"
+              >
+                <ChevronsRight class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <!-- 标签管理弹窗 -->
-    <el-dialog
-      v-model="tagDialogVisible"
-      title="用户标签管理"
-      width="500px"
-    >
-      <el-form>
-        <el-form-item label="用户标签">
-          <el-checkbox-group v-model="selectedTagIds">
-            <el-checkbox
-              v-for="tag in allTags"
-              :key="tag.id"
-              :label="tag.id"
-              :style="{ color: tag.color }"
-            >
-              {{ tag.name }}
-            </el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="tagFormVisible = true">
-          <el-icon><Plus /></el-icon> 新建标签
-        </el-button>
-        <el-button @click="tagDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveTags">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="tagDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>用户标签管理</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>用户标签</Label>
+            <div class="flex flex-wrap gap-2">
+              <label
+                v-for="tag in allTags"
+                :key="tag.id"
+                class="flex items-center gap-2 cursor-pointer"
+              >
+                <Checkbox
+                  :checked="selectedTagIds.includes(tag.id)"
+                  @update:checked="(checked) => {
+                    if (checked) {
+                      selectedTagIds.push(tag.id)
+                    } else {
+                      selectedTagIds = selectedTagIds.filter(id => id !== tag.id)
+                    }
+                  }"
+                />
+                <Badge :style="{ backgroundColor: tag.color, color: '#fff' }">
+                  {{ tag.name }}
+                </Badge>
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleCreateTag">
+            <Plus class="h-4 w-4 mr-2" /> 新建标签
+          </Button>
+          <Button variant="outline" @click="tagDialogVisible = false">取消</Button>
+          <Button @click="handleSaveTags">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <!-- 新建标签弹窗 -->
-    <el-dialog
-      v-model="tagFormVisible"
-      title="新建标签"
-      width="400px"
-    >
-      <el-form>
-        <el-form-item label="标签名称" required>
-          <el-input v-model="newTagForm.name" placeholder="请输入标签名称" />
-        </el-form-item>
-        <el-form-item label="标签颜色" required>
-          <el-color-picker v-model="newTagForm.color" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="tagFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveNewTag">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="tagFormVisible">
+      <DialogContent class="sm:max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>新建标签</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>标签名称</Label>
+            <Input v-model="newTagForm.name" placeholder="请输入标签名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>标签颜色</Label>
+            <Input v-model="newTagForm.color" type="color" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="tagFormVisible = false">取消</Button>
+          <Button @click="handleSaveNewTag">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.user-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.date-separator {
-  margin: 0 8px;
-  color: #909399;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.batch-actions {
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.selected-info {
-  color: #909399;
-  font-size: 14px;
-  margin-right: 8px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

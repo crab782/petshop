@@ -456,13 +456,13 @@ public class DataExportServiceImpl implements DataExportService {
                 cell.setCellValue(headers[i]);
             }
 
-            LambdaQueryWrapper<Service> serviceWrapper = new LambdaQueryWrapper<>();
-            serviceWrapper.ge(Service::getCreatedAt, startDate.atStartOfDay())
-                         .le(Service::getCreatedAt, endDate.atTime(LocalTime.MAX));
-            List<Service> services = serviceMapper.selectList(serviceWrapper);
+            LambdaQueryWrapper<PetService> serviceWrapper = new LambdaQueryWrapper<>();
+            serviceWrapper.ge(PetService::getCreatedAt, startDate.atStartOfDay())
+                         .le(PetService::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<PetService> services = serviceMapper.selectList(serviceWrapper);
 
             int rowNum = 1;
-            for (Service service : services) {
+            for (PetService service : services) {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(service.getId());
                 row.createCell(1).setCellValue(service.getMerchantId());
@@ -639,12 +639,20 @@ public class DataExportServiceImpl implements DataExportService {
                 cell.setCellValue(merchantHeaders[i]);
             }
 
+            String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
+            Row statsHeaderRow = statsSheet.createRow(0);
+            for (int i = 0; i < statsHeaders.length; i++) {
+                Cell cell = statsHeaderRow.createCell(i);
+                cell.setCellValue(statsHeaders[i]);
+            }
+
             LambdaQueryWrapper<Merchant> merchantWrapper = new LambdaQueryWrapper<>();
             merchantWrapper.ge(Merchant::getCreatedAt, startDate.atStartOfDay())
                           .le(Merchant::getCreatedAt, endDate.atTime(LocalTime.MAX));
             List<Merchant> merchants = merchantMapper.selectList(merchantWrapper);
 
             int rowNum = 1;
+            int statsRowNum = 1;
             for (Merchant merchant : merchants) {
                 Row row = merchantSheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(merchant.getId());
@@ -657,10 +665,8 @@ public class DataExportServiceImpl implements DataExportService {
                 row.createCell(7).setCellValue(merchant.getCreatedAt() != null ? 
                         merchant.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
 
-                String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
-                
-                long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<Service>()
-                        .eq(Service::getMerchantId, merchant.getId()));
+                long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<PetService>()
+                        .eq(PetService::getMerchantId, merchant.getId()));
                 long productCount = productMapper.selectCount(new LambdaQueryWrapper<Product>()
                         .eq(Product::getMerchantId, merchant.getId()));
                 long appointmentCount = appointmentMapper.selectCount(new LambdaQueryWrapper<Appointment>()
@@ -679,14 +685,7 @@ public class DataExportServiceImpl implements DataExportService {
                         .average()
                         .orElse(0.0);
 
-                Row statsRow = statsSheet.createRow(statsSheet.getLastRowNum() + 1);
-                if (statsSheet.getLastRowNum() == 0) {
-                    for (int i = 0; i < statsHeaders.length; i++) {
-                        Cell cell = statsRow.createCell(i);
-                        cell.setCellValue(statsHeaders[i]);
-                    }
-                    statsRow = statsSheet.createRow(statsSheet.getLastRowNum() + 1);
-                }
+                Row statsRow = statsSheet.createRow(statsRowNum++);
                 statsRow.createCell(0).setCellValue(merchant.getId());
                 statsRow.createCell(1).setCellValue(merchant.getName() != null ? merchant.getName() : "");
                 statsRow.createCell(2).setCellValue(serviceCount);

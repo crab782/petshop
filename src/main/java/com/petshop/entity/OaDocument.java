@@ -3,7 +3,6 @@ package com.petshop.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.petshop.enums.DocumentStatus;
 import com.petshop.enums.DocumentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -30,6 +29,18 @@ public class OaDocument {
     @TableId(type = IdType.AUTO)
     @Schema(description = "主键 ID")
     private Integer id;
+
+    /**
+     * 商家 ID
+     */
+    @Schema(description = "商家 ID")
+    private Long merchantId;
+
+    /**
+     * 创建人 ID
+     */
+    @Schema(description = "创建人 ID")
+    private Long creatorId;
 
     /**
      * 公文标题
@@ -77,7 +88,7 @@ public class OaDocument {
      * 公文状态
      */
     @Schema(description = "公文状态")
-    private DocumentStatus status;
+    private String status;
 
     /**
      * 附件 URL

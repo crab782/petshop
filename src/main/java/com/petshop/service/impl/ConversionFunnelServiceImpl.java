@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -45,7 +46,8 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
             throw new RuntimeException("转化漏斗不存在");
         }
         
-        if (stepNumber < 1 || stepNumber > funnel.getTotalSteps()) {
+        int totalSteps = parseStepsCount(funnel.getSteps());
+        if (stepNumber < 1 || stepNumber > totalSteps) {
             throw new RuntimeException("步骤编号无效");
         }
         
@@ -79,8 +81,7 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
         
         FunnelStatisticsDTO statistics = new FunnelStatisticsDTO();
         statistics.setFunnelId(funnelId);
-        statistics.setFunnelName(funnel.getName());
-        statistics.setTotalSteps(funnel.getTotalSteps());
+        statistics.setFunnelName(funnel.getFunnelName());
         
         LambdaQueryWrapper<FunnelStep> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FunnelStep::getFunnelId, funnelId);
@@ -111,9 +112,14 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
         
         statistics.setTotalUsers((long) firstStepUsers.size());
         
-        List<FunnelStatisticsDTO.StepStatistics> stepStatisticsList = new ArrayList<>();
+        int maxStepNumber = allSteps.stream()
+                .mapToInt(FunnelStep::getStepNumber)
+                .max()
+                .orElse(0);
         
-        for (int i = 1; i <= funnel.getTotalSteps(); i++) {
+        List<FunnelStatisticsDTO.FunnelStage> stageList = new ArrayList<>();
+        
+        for (int i = 1; i <= maxStepNumber; i++) {
             final int stepNum = i;
             
             Set<Long> currentStepUsers = new HashSet<>();
@@ -123,35 +129,36 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
                 }
             }
             
-            FunnelStatisticsDTO.StepStatistics stepStats = new FunnelStatisticsDTO.StepStatistics();
-            stepStats.setStepNumber(stepNum);
-            stepStats.setStepName("Step " + stepNum);
-            stepStats.setUserCount((long) currentStepUsers.size());
+            FunnelStatisticsDTO.FunnelStage stageStats = FunnelStatisticsDTO.FunnelStage.builder()
+                    .stageName("Step " + stepNum)
+                    .stageOrder(stepNum)
+                    .userCount((long) currentStepUsers.size())
+                    .build();
             
             if (!firstStepUsers.isEmpty()) {
                 double conversionRate = (double) currentStepUsers.size() / firstStepUsers.size() * 100;
-                stepStats.setConversionRate(Math.round(conversionRate * 100.0) / 100.0);
+                stageStats.setConversionRate(BigDecimal.valueOf(Math.round(conversionRate * 100.0) / 100.0));
             } else {
-                stepStats.setConversionRate(0.0);
+                stageStats.setConversionRate(BigDecimal.ZERO);
             }
             
             if (i > 1) {
-                FunnelStatisticsDTO.StepStatistics prevStepStats = stepStatisticsList.get(i - 2);
-                if (prevStepStats.getUserCount() > 0) {
-                    double dropOffRate = (double) (prevStepStats.getUserCount() - currentStepUsers.size()) 
-                                        / prevStepStats.getUserCount() * 100;
-                    stepStats.setDropOffRate(Math.round(dropOffRate * 100.0) / 100.0);
+                FunnelStatisticsDTO.FunnelStage prevStageStats = stageList.get(i - 2);
+                if (prevStageStats.getUserCount() > 0) {
+                    double dropOffRate = (double) (prevStageStats.getUserCount() - currentStepUsers.size()) 
+                                        / prevStageStats.getUserCount() * 100;
+                    stageStats.setDropOffRate(BigDecimal.valueOf(Math.round(dropOffRate * 100.0) / 100.0));
                 } else {
-                    stepStats.setDropOffRate(0.0);
+                    stageStats.setDropOffRate(BigDecimal.ZERO);
                 }
             } else {
-                stepStats.setDropOffRate(0.0);
+                stageStats.setDropOffRate(BigDecimal.ZERO);
             }
             
-            stepStatisticsList.add(stepStats);
+            stageList.add(stageStats);
         }
         
-        statistics.setStepStatistics(stepStatisticsList);
+        statistics.setStages(stageList);
         return statistics;
     }
 
@@ -188,5 +195,21 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
                .eq(FunnelStep::getUserId, userId)
                .orderByAsc(FunnelStep::getStepNumber);
         return funnelStepMapper.selectList(wrapper);
+    }
+
+    private int parseStepsCount(String steps) {
+        if (steps == null || steps.isEmpty()) {
+            return 0;
+        }
+        if (steps.startsWith("[")) {
+            try {
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                java.util.List<?> stepList = mapper.readValue(steps, java.util.List.class);
+                return stepList.size();
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+        return steps.split(",").length;
     }
 }

@@ -165,4 +165,16 @@ public class AnnouncementService {
                 .publishTime(announcement.getCreatedAt())
                 .build();
     }
+
+    public Announcement getById(Integer id) {
+        return announcementMapper.selectById(id);
+    }
+
+    public boolean updateById(Announcement announcement) {
+        return announcementMapper.updateById(announcement) > 0;
+    }
+
+    public List<Announcement> list() {
+        return announcementMapper.selectList(new LambdaQueryWrapper<Announcement>());
+    }
 }

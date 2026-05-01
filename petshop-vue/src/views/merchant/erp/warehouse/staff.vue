@@ -1,645 +1,628 @@
-<template>
-  <div class="staff-page">
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span>仓储人员管理</span>
-          <el-button type="primary" @click="openAddDialog">
-            <el-icon><Plus /></el-icon>
-            添加人员
-          </el-button>
-        </div>
-      </template>
-
-      <!-- 搜索和筛选 -->
-      <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item label="姓名">
-          <el-input 
-            v-model="searchForm.name" 
-            placeholder="请输入姓名"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="岗位">
-          <el-select v-model="searchForm.position" placeholder="请选择岗位" clearable>
-            <el-option label="仓库管理员" value="admin" />
-            <el-option label="拣货员" value="picker" />
-            <el-option label="理货员" value="stocker" />
-            <el-option label="质检员" value="inspector" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="loadStaff">查询</el-button>
-          <el-button @click="resetSearch">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <!-- 人员列表 -->
-      <el-table 
-        :data="staffList" 
-        stripe 
-        style="width: 100%"
-        v-loading="loading"
-      >
-        <el-table-column prop="name" label="姓名" width="120" />
-        <el-table-column prop="employee_id" label="工号" width="120" />
-        <el-table-column prop="position" label="岗位" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getPositionTag(row.position)">
-              {{ getPositionLabel(row.position) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="responsible_area" label="负责区域" />
-        <el-table-column prop="phone" label="联系电话" width="130" />
-        <el-table-column prop="performance_score" label="绩效得分" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getScoreTag(row.performance_score)">
-              {{ row.performance_score }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="viewDetail(row)">
-              详情
-            </el-button>
-            <el-button type="primary" size="small" @click="openEditDialog(row)">
-              编辑
-            </el-button>
-            <el-button 
-              type="danger" 
-              size="small" 
-              @click="deleteStaff(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="loadStaff"
-        @current-change="loadStaff"
-        class="pagination"
-      />
-    </el-card>
-
-    <!-- 人员详情对话框 -->
-    <el-dialog 
-      v-model="detailVisible" 
-      title="人员详情" 
-      width="900px"
-      destroy-on-close
-    >
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="姓名">{{ currentStaff.name }}</el-descriptions-item>
-        <el-descriptions-item label="工号">{{ currentStaff.employee_id }}</el-descriptions-item>
-        <el-descriptions-item label="岗位">{{ getPositionLabel(currentStaff.position) }}</el-descriptions-item>
-        <el-descriptions-item label="负责区域">{{ currentStaff.responsible_area }}</el-descriptions-item>
-        <el-descriptions-item label="联系电话">{{ currentStaff.phone }}</el-descriptions-item>
-        <el-descriptions-item label="入职日期">{{ currentStaff.hire_date }}</el-descriptions-item>
-        <el-descriptions-item label="绩效得分">{{ currentStaff.performance_score }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="currentStaff.status === 'active' ? 'success' : 'danger'">
-            {{ currentStaff.status === 'active' ? '在职' : '离职' }}
-          </el-tag>
-        </el-descriptions-item>
-      </el-descriptions>
-
-      <el-tabs v-model="activeTab" style="margin-top: 20px">
-        <el-tab-pane label="工作统计" name="stats">
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-statistic title="今日拣货量" :value="currentStaff.stats?.today_picked" />
-            </el-col>
-            <el-col :span="8">
-              <el-statistic title="本周拣货量" :value="currentStaff.stats?.week_picked" />
-            </el-col>
-            <el-col :span="8">
-              <el-statistic title="本月拣货量" :value="currentStaff.stats?.month_picked" />
-            </el-col>
-          </el-row>
-          <el-divider />
-          <el-row :gutter="20">
-            <el-col :span="8">
-              <el-statistic title="拣货准确率" :value="currentStaff.stats?.accuracy_rate" :precision="2">
-                <template #suffix>%</template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="8">
-              <el-statistic title="工作效率" :value="currentStaff.stats?.efficiency" :precision="2">
-                <template #suffix>%</template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="8">
-              <el-statistic title="客户满意度" :value="currentStaff.stats?.satisfaction" :precision="2">
-                <template #suffix>%</template>
-              </el-statistic>
-            </el-col>
-          </el-row>
-        </el-tab-pane>
-        <el-tab-pane label="排班信息" name="schedule">
-          <el-table :data="currentStaff.schedule" stripe>
-            <el-table-column prop="date" label="日期" />
-            <el-table-column prop="shift" label="班次">
-              <template #default="{ row }">
-                <el-tag :type="row.shift === '早班' ? 'success' : row.shift === '中班' ? 'warning' : 'danger'">
-                  {{ row.shift }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="work_hours" label="工作时长 (小时)" />
-            <el-table-column prop="status" label="状态">
-              <template #default="{ row }">
-                <el-tag :type="row.status === 'completed' ? 'success' : 'primary'">
-                  {{ row.status === 'completed' ? '已完成' : '已安排' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-dialog>
-
-    <!-- 添加/编辑人员对话框 -->
-    <el-dialog 
-      v-model="formVisible" 
-      :title="isEdit ? '编辑人员' : '添加人员'" 
-      width="600px"
-      destroy-on-close
-    >
-      <el-form 
-        ref="formRef"
-        :model="staffForm" 
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="staffForm.name" placeholder="请输入姓名" />
-        </el-form-item>
-        <el-form-item label="工号" prop="employee_id">
-          <el-input v-model="staffForm.employee_id" placeholder="请输入工号" />
-        </el-form-item>
-        <el-form-item label="岗位" prop="position">
-          <el-select v-model="staffForm.position" placeholder="请选择岗位" style="width: 100%">
-            <el-option label="仓库管理员" value="admin" />
-            <el-option label="拣货员" value="picker" />
-            <el-option label="理货员" value="stocker" />
-            <el-option label="质检员" value="inspector" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="负责区域" prop="responsible_area">
-          <el-input v-model="staffForm.responsible_area" placeholder="请输入负责区域" />
-        </el-form-item>
-        <el-form-item label="联系电话" prop="phone">
-          <el-input v-model="staffForm.phone" placeholder="请输入联系电话" />
-        </el-form-item>
-        <el-form-item label="入职日期" prop="hire_date">
-          <el-date-picker 
-            v-model="staffForm.hire_date" 
-            type="date" 
-            placeholder="选择日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-switch 
-            v-model="staffForm.status" 
-            active-value="active"
-            inactive-value="inactive"
-            active-text="在职"
-            inactive-text="离职"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm" :loading="submitting">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 排班管理对话框 -->
-    <el-dialog 
-      v-model="scheduleDialogVisible" 
-      title="人员排班管理" 
-      width="800px"
-      destroy-on-close
-    >
-      <el-form :inline="true">
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="scheduleDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="loadScheduleData">查询</el-button>
-        </el-form-item>
-      </el-form>
-      
-      <el-table :data="scheduleData" stripe>
-        <el-table-column prop="employee_name" label="姓名" width="120" />
-        <el-table-column prop="date" label="日期" width="120" />
-        <el-table-column prop="shift" label="班次" width="100">
-          <template #default="{ row }">
-            <el-select v-model="row.shift" size="small" @change="saveSchedule(row)">
-              <el-option label="早班" value="早班" />
-              <el-option label="中班" value="中班" />
-              <el-option label="晚班" value="晚班" />
-              <el-option label="休息" value="休息" />
-            </el-select>
-          </template>
-        </el-table-column>
-        <el-table-column prop="work_hours" label="工作时长 (小时)" width="120">
-          <template #default="{ row }">
-            <el-input-number 
-              v-model="row.work_hours" 
-              :min="0" 
-              :max="24" 
-              size="small"
-              @change="saveSchedule(row)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'completed' ? 'success' : 'primary'">
-              {{ row.status === 'completed' ? '已完成' : '已安排' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ref, onMounted, watch } from 'vue'
+import { Plus, Edit, Trash2, Eye, Phone, Mail, User } from 'lucide-vue-next'
+import { usePagination } from '@/composables/usePagination'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 
-// 搜索表单
-const searchForm = reactive({
-  name: '',
-  position: ''
-})
+interface WarehouseStaff {
+  id: number
+  name: string
+  employeeId: string
+  phone: string
+  email: string
+  position: string
+  warehouseId: number
+  warehouseName: string
+  status: 'active' | 'inactive'
+  joinDate: string
+  workYears: number
+  responsibilities: string[]
+}
 
-// 分页
-const pagination = reactive({
-  page: 1,
-  pageSize: 10,
-  total: 0
-})
-
-// 人员列表
-const staffList = ref<any[]>([])
-const loading = ref(false)
-
-// 详情对话框
+const staffList = ref<WarehouseStaff[]>([])
+const dialogVisible = ref(false)
 const detailVisible = ref(false)
-const currentStaff = ref<any>({
-  stats: {},
-  schedule: []
-})
-const activeTab = ref('stats')
+const currentStaff = ref<WarehouseStaff | null>(null)
+const searchKeyword = ref('')
+const searchWarehouse = ref<string>('')
+const searchStatus = ref<string>('')
 
-// 表单对话框
-const formVisible = ref(false)
-const isEdit = ref(false)
-const formRef = ref<FormInstance>()
-const submitting = ref(false)
+const { page, pageSize, total, setPage, setTotal } = usePagination(1, 10)
 
-// 表单数据
-const staffForm = reactive({
-  id: null,
+const staffForm = ref({
   name: '',
-  employee_id: '',
-  position: '',
-  responsible_area: '',
+  employeeId: '',
   phone: '',
-  hire_date: '',
-  status: 'active'
+  email: '',
+  position: '',
+  warehouseId: '',
+  status: 'active' as 'active' | 'inactive',
+  responsibilities: [] as string[]
 })
 
-// 表单验证规则
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入姓名', trigger: 'blur' }
-  ],
-  employee_id: [
-    { required: true, message: '请输入工号', trigger: 'blur' }
-  ],
-  position: [
-    { required: true, message: '请选择岗位', trigger: 'change' }
-  ],
-  responsible_area: [
-    { required: true, message: '请输入负责区域', trigger: 'blur' }
-  ],
-  phone: [
-    { required: true, message: '请输入联系电话', trigger: 'blur' }
-  ],
-  hire_date: [
-    { required: true, message: '请选择入职日期', trigger: 'change' }
+const warehouseOptions = [
+  { id: 1, name: '主仓库' },
+  { id: 2, name: '冷库A' },
+  { id: 3, name: '冷库B' },
+  { id: 4, name: '临时仓库' }
+]
+
+const positionOptions = [
+  '仓库主管',
+  '仓库管理员',
+  '理货员',
+  '叉车司机',
+  '质检员',
+  '录入员'
+]
+
+const responsibilityOptions = [
+  '入库管理',
+  '出库管理',
+  '库存盘点',
+  '质量检验',
+  '设备维护',
+  '数据录入',
+  '安全管理',
+  '冷链监控'
+]
+
+const loadStaffList = async () => {
+  staffList.value = [
+    {
+      id: 1,
+      name: '张三',
+      employeeId: 'WH001',
+      phone: '13800138001',
+      email: 'zhangsan@petshop.com',
+      position: '仓库主管',
+      warehouseId: 1,
+      warehouseName: '主仓库',
+      status: 'active',
+      joinDate: '2020-03-15',
+      workYears: 4,
+      responsibilities: ['入库管理', '出库管理', '库存盘点', '安全管理']
+    },
+    {
+      id: 2,
+      name: '李四',
+      employeeId: 'WH002',
+      phone: '13900139002',
+      email: 'lisi@petshop.com',
+      position: '仓库管理员',
+      warehouseId: 1,
+      warehouseName: '主仓库',
+      status: 'active',
+      joinDate: '2021-06-20',
+      workYears: 3,
+      responsibilities: ['入库管理', '出库管理', '数据录入']
+    },
+    {
+      id: 3,
+      name: '王五',
+      employeeId: 'WH003',
+      phone: '13700137003',
+      email: 'wangwu@petshop.com',
+      position: '质检员',
+      warehouseId: 2,
+      warehouseName: '冷库A',
+      status: 'active',
+      joinDate: '2022-01-10',
+      workYears: 2,
+      responsibilities: ['质量检验', '冷链监控']
+    },
+    {
+      id: 4,
+      name: '赵六',
+      employeeId: 'WH004',
+      phone: '13600136004',
+      email: 'zhaoliu@petshop.com',
+      position: '叉车司机',
+      warehouseId: 1,
+      warehouseName: '主仓库',
+      status: 'active',
+      joinDate: '2022-08-05',
+      workYears: 2,
+      responsibilities: ['入库管理', '出库管理', '设备维护']
+    },
+    {
+      id: 5,
+      name: '孙七',
+      employeeId: 'WH005',
+      phone: '13500135005',
+      email: 'sunqi@petshop.com',
+      position: '理货员',
+      warehouseId: 3,
+      warehouseName: '冷库B',
+      status: 'inactive',
+      joinDate: '2023-02-28',
+      workYears: 1,
+      responsibilities: ['入库管理', '库存盘点']
+    }
   ]
+  setTotal(staffList.value.length)
 }
 
-// 排班对话框
-const scheduleDialogVisible = ref(false)
-const scheduleDateRange = ref<[string, string] | null>(null)
-const scheduleData = ref<any[]>([])
+const filteredStaff = ref<WarehouseStaff[]>([])
 
-// 获取岗位标签
-const getPositionLabel = (position: string) => {
-  const positionMap: Record<string, string> = {
-    admin: '仓库管理员',
-    picker: '拣货员',
-    stocker: '理货员',
-    inspector: '质检员'
+const handleSearch = () => {
+  filteredStaff.value = staffList.value.filter(staff => {
+    const matchKeyword = !searchKeyword.value || 
+      staff.name.includes(searchKeyword.value) ||
+      staff.employeeId.includes(searchKeyword.value) ||
+      staff.phone.includes(searchKeyword.value)
+    
+    const matchWarehouse = !searchWarehouse.value || staff.warehouseId.toString() === searchWarehouse.value
+    const matchStatus = !searchStatus.value || staff.status === searchStatus.value
+    
+    return matchKeyword && matchWarehouse && matchStatus
+  })
+  setTotal(filteredStaff.value.length)
+  setPage(1)
+}
+
+const handleReset = () => {
+  searchKeyword.value = ''
+  searchWarehouse.value = ''
+  searchStatus.value = ''
+  handleSearch()
+}
+
+const handleAdd = () => {
+  currentStaff.value = null
+  staffForm.value = {
+    name: '',
+    employeeId: '',
+    phone: '',
+    email: '',
+    position: '',
+    warehouseId: '',
+    status: 'active',
+    responsibilities: []
   }
-  return positionMap[position] || position
+  dialogVisible.value = true
 }
 
-const getPositionTag = (position: string) => {
-  const tagMap: Record<string, string> = {
-    admin: 'primary',
-    picker: 'success',
-    stocker: 'warning',
-    inspector: 'info'
+const handleEdit = (row: WarehouseStaff) => {
+  currentStaff.value = row
+  staffForm.value = {
+    name: row.name,
+    employeeId: row.employeeId,
+    phone: row.phone,
+    email: row.email,
+    position: row.position,
+    warehouseId: row.warehouseId.toString(),
+    status: row.status,
+    responsibilities: [...row.responsibilities]
   }
-  return tagMap[position] || ''
+  dialogVisible.value = true
 }
 
-// 获取分数标签
-const getScoreTag = (score: number) => {
-  if (score >= 90) return 'success'
-  if (score >= 80) return 'primary'
-  if (score >= 60) return 'warning'
-  return 'danger'
-}
-
-// 加载人员列表
-const loadStaff = async () => {
-  loading.value = true
-  try {
-    // 模拟数据
-    staffList.value = [
-      {
-        id: 1,
-        name: '张三',
-        employee_id: 'EMP001',
-        position: 'admin',
-        responsible_area: 'A 区、B 区',
-        phone: '13800138000',
-        performance_score: 95,
-        hire_date: '2023-01-15',
-        status: 'active',
-        stats: {
-          today_picked: 120,
-          week_picked: 850,
-          month_picked: 3500,
-          accuracy_rate: 99.5,
-          efficiency: 98.2,
-          satisfaction: 99.0
-        },
-        schedule: [
-          { date: '2024-01-15', shift: '早班', work_hours: 8, status: 'completed' },
-          { date: '2024-01-16', shift: '早班', work_hours: 8, status: 'completed' },
-          { date: '2024-01-17', shift: '中班', work_hours: 8, status: 'scheduled' }
-        ]
-      },
-      {
-        id: 2,
-        name: '李四',
-        employee_id: 'EMP002',
-        position: 'picker',
-        responsible_area: 'C 区',
-        phone: '13900139000',
-        performance_score: 88,
-        hire_date: '2023-03-20',
-        status: 'active',
-        stats: {
-          today_picked: 100,
-          week_picked: 700,
-          month_picked: 3000,
-          accuracy_rate: 98.0,
-          efficiency: 95.5,
-          satisfaction: 97.0
-        },
-        schedule: []
-      },
-      {
-        id: 3,
-        name: '王五',
-        employee_id: 'EMP003',
-        position: 'stocker',
-        responsible_area: 'D 区',
-        phone: '13700137000',
-        performance_score: 92,
-        hire_date: '2023-05-10',
-        status: 'active',
-        stats: {
-          today_picked: 0,
-          week_picked: 0,
-          month_picked: 0,
-          accuracy_rate: 99.0,
-          efficiency: 96.8,
-          satisfaction: 98.5
-        },
-        schedule: []
-      }
-    ]
-    pagination.total = staffList.value.length
-  } catch (error) {
-    console.error('加载人员列表失败:', error)
-    ElMessage.error('加载人员列表失败')
-  } finally {
-    loading.value = false
-  }
-}
-
-// 重置搜索
-const resetSearch = () => {
-  searchForm.name = ''
-  searchForm.position = ''
-  loadStaff()
-}
-
-// 查看详情
-const viewDetail = (row: any) => {
-  currentStaff.value = { ...row }
+const handleView = (row: WarehouseStaff) => {
+  currentStaff.value = row
   detailVisible.value = true
 }
 
-// 打开添加对话框
-const openAddDialog = () => {
-  isEdit.value = false
-  Object.assign(staffForm, {
-    id: null,
-    name: '',
-    employee_id: '',
-    position: '',
-    responsible_area: '',
-    phone: '',
-    hire_date: '',
-    status: 'active'
-  })
-  formVisible.value = true
+const handleDelete = (row: WarehouseStaff) => {
+  const index = staffList.value.findIndex(s => s.id === row.id)
+  if (index > -1) {
+    staffList.value.splice(index, 1)
+    handleSearch()
+  }
 }
 
-// 打开编辑对话框
-const openEditDialog = (row: any) => {
-  isEdit.value = true
-  Object.assign(staffForm, {
-    id: row.id,
-    name: row.name,
-    employee_id: row.employee_id,
-    position: row.position,
-    responsible_area: row.responsible_area,
-    phone: row.phone,
-    hire_date: row.hire_date,
-    status: row.status
-  })
-  formVisible.value = true
-}
+const handleSubmit = () => {
+  if (!staffForm.value.name || !staffForm.value.employeeId || !staffForm.value.phone) {
+    return
+  }
 
-// 提交表单
-const submitForm = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    
-    submitting.value = true
-    try {
-      // 模拟提交
-      await new Promise(resolve => setTimeout(resolve, 500))
-      ElMessage.success(isEdit.value ? '更新成功' : '添加成功')
-      formVisible.value = false
-      loadStaff()
-    } catch (error) {
-      console.error('提交失败:', error)
-      ElMessage.error('操作失败')
-    } finally {
-      submitting.value = false
-    }
-  })
-}
+  const warehouse = warehouseOptions.find(w => w.id.toString() === staffForm.value.warehouseId)
 
-// 删除人员
-const deleteStaff = (row: any) => {
-  ElMessageBox.confirm(
-    `确定要删除人员"${row.name}"吗？`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
-    try {
-      // 模拟删除
-      await new Promise(resolve => setTimeout(resolve, 500))
-      ElMessage.success('删除成功')
-      loadStaff()
-    } catch (error) {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败')
-    }
-  }).catch(() => {})
-}
-
-// 加载排班数据
-const loadScheduleData = async () => {
-  try {
-    // 模拟数据
-    scheduleData.value = [
-      {
-        employee_name: '张三',
-        date: '2024-01-15',
-        shift: '早班',
-        work_hours: 8,
-        status: 'completed'
-      },
-      {
-        employee_name: '李四',
-        date: '2024-01-15',
-        shift: '中班',
-        work_hours: 8,
-        status: 'completed'
-      },
-      {
-        employee_name: '王五',
-        date: '2024-01-15',
-        shift: '早班',
-        work_hours: 8,
-        status: 'completed'
+  if (currentStaff.value) {
+    const index = staffList.value.findIndex(s => s.id === currentStaff.value!.id)
+    if (index > -1) {
+      staffList.value[index] = {
+        ...staffList.value[index],
+        name: staffForm.value.name,
+        employeeId: staffForm.value.employeeId,
+        phone: staffForm.value.phone,
+        email: staffForm.value.email,
+        position: staffForm.value.position,
+        warehouseId: Number(staffForm.value.warehouseId),
+        warehouseName: warehouse?.name || '',
+        status: staffForm.value.status,
+        responsibilities: staffForm.value.responsibilities
       }
-    ]
-  } catch (error) {
-    console.error('加载排班数据失败:', error)
+    }
+  } else {
+    const newStaff: WarehouseStaff = {
+      id: staffList.value.length + 1,
+      name: staffForm.value.name,
+      employeeId: staffForm.value.employeeId,
+      phone: staffForm.value.phone,
+      email: staffForm.value.email,
+      position: staffForm.value.position,
+      warehouseId: Number(staffForm.value.warehouseId),
+      warehouseName: warehouse?.name || '',
+      status: staffForm.value.status,
+      joinDate: new Date().toLocaleDateString('zh-CN'),
+      workYears: 0,
+      responsibilities: staffForm.value.responsibilities
+    }
+    staffList.value.unshift(newStaff)
   }
+  
+  dialogVisible.value = false
+  handleSearch()
 }
 
-// 保存排班
-const saveSchedule = async (row: any) => {
-  try {
-    // 模拟保存
-    await new Promise(resolve => setTimeout(resolve, 300))
-    ElMessage.success('保存成功')
-  } catch (error) {
-    console.error('保存失败:', error)
-    ElMessage.error('保存失败')
+const getStatusLabel = (status: string) => {
+  const labels: Record<string, string> = {
+    active: '在职',
+    inactive: '离职'
   }
+  return labels[status] || status
 }
+
+const getStatusClass = (status: string) => {
+  const classes: Record<string, string> = {
+    active: 'bg-green-100 text-green-800',
+    inactive: 'bg-gray-100 text-gray-800'
+  }
+  return classes[status] || 'bg-gray-100 text-gray-800'
+}
+
+const paginatedData = ref<WarehouseStaff[]>([])
+const totalPages = ref(1)
 
 onMounted(() => {
-  loadStaff()
+  loadStaffList()
+  handleSearch()
 })
+
+watch([page, pageSize, filteredStaff], () => {
+  const start = (page.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  paginatedData.value = filteredStaff.value.slice(start, end)
+  totalPages.value = Math.ceil(filteredStaff.value.length / pageSize.value)
+}, { immediate: true })
 </script>
 
+<template>
+  <div class="warehouse-staff">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>仓库人员管理</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" />
+            新增人员
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">关键字</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="姓名/工号/电话"
+              class="w-56"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">所属仓库</label>
+            <Select v-model="searchWarehouse" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部仓库" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="warehouse in warehouseOptions" :key="warehouse.id" :value="warehouse.id.toString()">
+                  {{ warehouse.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="searchStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">在职</SelectItem>
+                <SelectItem value="inactive">离职</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">搜索</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">工号</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">姓名</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-28">职位</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-32">联系电话</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">所属仓库</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-20">工龄</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-52">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedData" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.employeeId }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                      <span class="text-sm font-semibold text-blue-800">{{ row.name.charAt(0) }}</span>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900">{{ row.name }}</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4">
+                  <Badge variant="outline">{{ row.position }}</Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.phone }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.warehouseName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.workYears }} 年</td>
+                <td class="py-3 px-4">
+                  <Badge :class="getStatusClass(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleView(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="w-4 h-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => { pageSize = Number(v); setPage(1) }">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="setPage(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="setPage(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ currentStaff ? '编辑人员' : '新增人员' }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">姓名 <span class="text-red-500">*</span></label>
+              <Input v-model="staffForm.name" placeholder="请输入姓名" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">工号 <span class="text-red-500">*</span></label>
+              <Input v-model="staffForm.employeeId" placeholder="请输入工号" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">联系电话 <span class="text-red-500">*</span></label>
+              <Input v-model="staffForm.phone" placeholder="请输入联系电话" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">邮箱</label>
+              <Input v-model="staffForm.email" placeholder="请输入邮箱" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">职位</label>
+              <Select v-model="staffForm.position">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择职位" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="position in positionOptions" :key="position" :value="position">
+                    {{ position }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">所属仓库</label>
+              <Select v-model="staffForm.warehouseId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择仓库" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="warehouse in warehouseOptions" :key="warehouse.id" :value="warehouse.id.toString()">
+                    {{ warehouse.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">状态</label>
+              <Select v-model="staffForm.status">
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">在职</SelectItem>
+                  <SelectItem value="inactive">离职</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">工作职责</label>
+            <div class="grid grid-cols-4 gap-2 p-3 border rounded-md">
+              <label v-for="resp in responsibilityOptions" :key="resp" class="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  :checked="staffForm.responsibilities.includes(resp)"
+                  @change="(e) => {
+                    if ((e.target as HTMLInputElement).checked) {
+                      staffForm.responsibilities.push(resp)
+                    } else {
+                      staffForm.responsibilities = staffForm.responsibilities.filter(r => r !== resp)
+                    }
+                  }"
+                  class="rounded border-gray-300"
+                />
+                <span class="text-sm">{{ resp }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>人员详情</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="currentStaff" class="space-y-4">
+          <div class="flex items-center gap-4 pb-4 border-b">
+            <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center">
+              <span class="text-2xl font-semibold text-blue-800">{{ currentStaff.name.charAt(0) }}</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold">{{ currentStaff.name }}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <Badge variant="outline">{{ currentStaff.position }}</Badge>
+                <Badge :class="getStatusClass(currentStaff.status)">{{ getStatusLabel(currentStaff.status) }}</Badge>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-3">
+              <User class="w-5 h-5 text-gray-400" />
+              <div>
+                <div class="text-sm text-gray-500">工号</div>
+                <div class="font-medium">{{ currentStaff.employeeId }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <Phone class="w-5 h-5 text-gray-400" />
+              <div>
+                <div class="text-sm text-gray-500">联系电话</div>
+                <div class="font-medium">{{ currentStaff.phone }}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <Mail class="w-5 h-5 text-gray-400" />
+              <div>
+                <div class="text-sm text-gray-500">邮箱</div>
+                <div class="font-medium">{{ currentStaff.email || '-' }}</div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">所属仓库</div>
+              <div class="font-medium">{{ currentStaff.warehouseName }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">入职日期</div>
+              <div class="font-medium">{{ currentStaff.joinDate }}</div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-sm text-gray-500">工龄</div>
+              <div class="font-medium">{{ currentStaff.workYears }} 年</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-sm text-gray-500">工作职责</div>
+            <div class="flex flex-wrap gap-2">
+              <Badge v-for="resp in currentStaff.responsibilities" :key="resp" variant="outline">
+                {{ resp }}
+              </Badge>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
+
 <style scoped>
-.staff-page {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.pagination {
-  margin-top: 20px;
-  justify-content: flex-end;
-}
-
-.el-statistic {
-  text-align: center;
-  padding: 15px 0;
-}
-
-:deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: bold;
-  color: #409eff;
+.warehouse-staff {
+  padding: 0;
 }
 </style>

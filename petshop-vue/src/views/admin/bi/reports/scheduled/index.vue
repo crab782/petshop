@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   Calendar,
   Clock,
-  Bell,
-  Document,
+  FileText,
   Download,
-  Delete,
-  Edit,
+  Trash2,
+  Pencil,
   Plus,
-  Refresh,
-  Setting,
-  View,
-} from '@element-plus/icons-vue'
+  RefreshCw,
+  Settings,
+  Eye,
+} from 'lucide-vue-next'
 import type { Report, ReportInstance } from '@/api/bi/reports'
 import {
   getReports,
@@ -24,6 +23,25 @@ import {
   updateReport,
 } from '@/api/bi/reports'
 import { useBiReportsStore } from '@/stores/bi/reports'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,7 +60,8 @@ const total = ref(0)
 const searchForm = reactive({
   reportId: route.query.reportId ? Number(route.query.reportId) : undefined,
   status: '',
-  dateRange: [] as string[],
+  startDate: '',
+  endDate: ''
 })
 
 const pagination = reactive({
@@ -65,11 +84,11 @@ const statusMap: Record<string, string> = {
   failed: '失败',
 }
 
-const statusTagMap: Record<string, string> = {
-  pending: 'info',
-  generating: 'warning',
-  completed: 'success',
-  failed: 'danger',
+const statusBadgeClass: Record<string, string> = {
+  pending: 'bg-gray-100 text-gray-700',
+  generating: 'bg-yellow-100 text-yellow-700',
+  completed: 'bg-green-100 text-green-700',
+  failed: 'bg-red-100 text-red-700',
 }
 
 const configForm = reactive({
@@ -104,7 +123,7 @@ const fetchReports = async () => {
     reportList.value = res.list || []
     total.value = res.total || 0
   } catch (error) {
-    ElMessage.error('获取报表列表失败')
+    toast.error('获取报表列表失败')
   } finally {
     loading.value = false
   }
@@ -118,11 +137,12 @@ const fetchInstances = async (reportId: number) => {
     })
     instanceList.value = res.list || []
   } catch (error) {
-    ElMessage.error('获取报表实例失败')
+    toast.error('获取报表实例失败')
   }
 }
 
-const handleTabChange = () => {
+const handleTabChange = (tab: string) => {
+  activeTab.value = tab
   pagination.page = 1
   fetchReports()
 }
@@ -141,36 +161,31 @@ const handleGenerateNow = async (row: Report) => {
       format: 'pdf',
       includeCharts: true,
     })
-    ElMessage.success('报表生成任务已提交')
+    toast.success('报表生成任务已提交')
     fetchReports()
   } catch (error: any) {
-    ElMessage.error(error.message || '生成失败')
+    toast.error(error.message || '生成失败')
   }
 }
 
 const handleDownload = async (report: Report, instance: ReportInstance) => {
   try {
     await reportsStore.downloadReportFile(report.id, instance.id)
-    ElMessage.success('下载成功')
+    toast.success('下载成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '下载失败')
+    toast.error(error.message || '下载失败')
   }
 }
 
 const handleDeleteInstance = async (report: Report, instance: ReportInstance) => {
+  if (!confirm('确定要删除该报表实例吗？')) return
+  
   try {
-    await ElMessageBox.confirm('确定要删除该报表实例吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    })
     await deleteReportInstance(report.id, instance.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchInstances(report.id)
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
@@ -201,11 +216,11 @@ const handleSaveConfig = async () => {
         recipients,
       },
     })
-    ElMessage.success('配置保存成功')
+    toast.success('配置保存成功')
     configDialogVisible.value = false
     fetchReports()
   } catch (error: any) {
-    ElMessage.error(error.message || '保存失败')
+    toast.error(error.message || '保存失败')
   }
 }
 
@@ -250,248 +265,212 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="scheduled-reports">
-    <div class="page-header">
-      <h2 class="page-title">定期报表</h2>
-    </div>
+  <div class="p-6">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">定期报表</h2>
 
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-            <el-tab-pane
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-4 border-b border-gray-200 -mb-4">
+            <button
               v-for="tab in tabs"
               :key="tab.value"
-              :label="tab.label"
-              :name="tab.value"
-            />
-          </el-tabs>
-          <div class="header-actions">
-            <el-button @click="fetchReports">
-              <el-icon><Refresh /></el-icon>
-              刷新
-            </el-button>
+              class="pb-3 px-1 text-sm font-medium transition-colors"
+              :class="activeTab === tab.value ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'"
+              @click="handleTabChange(tab.value)"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+          <Button variant="outline" @click="fetchReports">
+            <RefreshCw class="w-4 h-4 mr-2" />
+            刷新
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent class="pt-6">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-16">ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">报表名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">类别</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">生成周期</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-36">定时设置</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-40">最后生成时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-40">下次生成时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-72">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in reportList" :key="index" class="border-b last:border-0 hover:bg-gray-50">
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900 truncate max-w-[180px]">{{ row.name }}</td>
+                <td class="py-3 px-4">
+                  <Badge variant="outline">{{ row.category }}</Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ periodTypeMap[row.type] || row.type }}</td>
+                <td class="py-3 px-4">
+                  <div v-if="row.schedule?.enabled">
+                    <Badge class="bg-green-100 text-green-700">已启用</Badge>
+                    <div class="text-xs text-gray-500 mt-1">{{ formatCron(row.schedule.cron) }}</div>
+                  </div>
+                  <Badge v-else variant="secondary">未启用</Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-500">{{ formatDate(row.lastGeneratedAt) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-500">{{ formatDate(row.nextGenerateAt) }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-1 flex-wrap">
+                    <Button variant="ghost" size="sm" @click="handleViewReport(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      查看
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleEditReport(row)">
+                      <Pencil class="w-4 h-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="ghost" size="sm" class="text-green-600" @click="handleGenerateNow(row)">
+                      <FileText class="w-4 h-4 mr-1" />
+                      立即生成
+                    </Button>
+                    <Button variant="ghost" size="sm" class="text-yellow-600" @click="handleConfig(row)">
+                      <Settings class="w-4 h-4 mr-1" />
+                      配置
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleViewInstances(row)">
+                      <Calendar class="w-4 h-4 mr-1" />
+                      历史
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+          <span class="text-sm text-gray-500">共 {{ total }} 条</span>
+          <div class="flex gap-2 items-center">
+            <Select v-model="pagination.pageSize" @update:model-value="fetchReports">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-gray-500">条/页</span>
+            <div class="flex gap-1">
+              <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchReports()">上一页</Button>
+              <Button variant="outline" size="sm" :disabled="pagination.page * pagination.pageSize >= total" @click="pagination.page++; fetchReports()">下一页</Button>
+            </div>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table :data="reportList" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="ID" width="60" />
-        <el-table-column prop="name" label="报表名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="category" label="类别" width="80">
-          <template #default="{ row }">
-            <el-tag size="small">{{ row.category }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="生成周期" width="100">
-          <template #default="{ row }">
-            {{ periodTypeMap[row.type] || row.type }}
-          </template>
-        </el-table-column>
-        <el-table-column label="定时设置" width="150">
-          <template #default="{ row }">
-            <div v-if="row.schedule?.enabled">
-              <el-tag type="success" size="small">已启用</el-tag>
-              <div style="font-size: 12px; color: #999; margin-top: 4px">
-                {{ formatCron(row.schedule.cron) }}
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>报表历史</DialogTitle>
+        </DialogHeader>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">实例 ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-44">统计周期</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-24">文件大小</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-40">生成时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-500 w-20">下载次数</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-5 w-36">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in instanceList" :key="index" class="border-b last:border-0">
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ formatPeriod(row) }}</td>
+                <td class="py-3 px-4">
+                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium" :class="statusBadgeClass[row.status]">
+                    {{ statusMap[row.status] }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.fileSize ? (row.fileSize / 1024).toFixed(2) + ' KB' : '-' }}</td>
+                <td class="py-3 px-4 text-sm text-gray-500">{{ formatDate(row.generatedAt) }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900">{{ row.downloadedCount }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-1">
+                    <Button variant="ghost" size="sm" :disabled="row.status !== 'completed'" @click="handleDownload({ id: row.reportId } as Report, row)">
+                      <Download class="w-4 h-4 mr-1" />
+                      下载
+                    </Button>
+                    <Button variant="ghost" size="sm" class="text-red-600" @click="handleDeleteInstance({ id: row.reportId } as Report, row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="configDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>定期报表配置</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="flex items-center space-x-2">
+            <Checkbox id="enabled" v-model:checked="configForm.enabled" />
+            <Label for="enabled" class="cursor-pointer">启用定时生成</Label>
+          </div>
+          
+          <div v-if="configForm.enabled" class="space-y-4">
+            <div class="space-y-2">
+              <Label for="cron">生成时间</Label>
+              <Input id="cron" v-model="configForm.cron" placeholder="Cron 表达式，如：0 9 * * * (每天 9 点)" />
+              <div class="text-xs text-gray-500">
+                常用表达式：<br />
+                每天 9 点：0 9 * * *<br />
+                每周一 9 点：0 9 * * 1<br />
+                每月 1 日 9 点：0 9 1 * *
               </div>
             </div>
-            <el-tag v-else type="info" size="small">未启用</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="lastGeneratedAt" label="最后生成时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.lastGeneratedAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="nextGenerateAt" label="下次生成时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.nextGenerateAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" size="small" @click="handleViewReport(row)">
-              <el-icon><View /></el-icon>
-              查看
-            </el-button>
-            <el-button link type="primary" size="small" @click="handleEditReport(row)">
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-button link type="success" size="small" @click="handleGenerateNow(row)">
-              <el-icon><Document /></el-icon>
-              立即生成
-            </el-button>
-            <el-button link type="warning" size="small" @click="handleConfig(row)">
-              <el-icon><Setting /></el-icon>
-              配置
-            </el-button>
-            <el-button link type="info" size="small" @click="handleViewInstances(row)">
-              <el-icon><Calendar /></el-icon>
-              历史
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="(size) => { pagination.pageSize = size; fetchReports() }"
-          @current-change="fetchReports"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="报表历史"
-      width="900px"
-    >
-      <el-table :data="instanceList" style="width: 100%">
-        <el-table-column prop="id" label="实例 ID" width="80" />
-        <el-table-column prop="period" label="统计周期" width="180">
-          <template #default="{ row }">
-            {{ formatPeriod(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusTagMap[row.status]" size="small">
-              {{ statusMap[row.status] }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="fileSize" label="文件大小" width="100">
-          <template #default="{ row }">
-            {{ row.fileSize ? (row.fileSize / 1024).toFixed(2) + ' KB' : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="generatedAt" label="生成时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.generatedAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="downloadedCount" label="下载次数" width="80" />
-        <el-table-column label="操作" width="150">
-          <template #default="{ row }">
-            <el-button
-              link
-              type="primary"
-              size="small"
-              @click="handleDownload({ id: row.reportId } as Report, row)"
-              :disabled="row.status !== 'completed'"
-            >
-              <el-icon><Download /></el-icon>
-              下载
-            </el-button>
-            <el-button
-              link
-              type="danger"
-              size="small"
-              @click="handleDeleteInstance({ id: row.reportId } as Report, row)"
-            >
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
-
-    <el-dialog
-      v-model="configDialogVisible"
-      title="定期报表配置"
-      width="600px"
-    >
-      <el-form :model="configForm" label-width="120px">
-        <el-form-item label="启用定时生成">
-          <el-switch v-model="configForm.enabled" />
-        </el-form-item>
-        <el-form-item label="生成时间" v-if="configForm.enabled">
-          <el-input
-            v-model="configForm.cron"
-            placeholder="Cron 表达式，如：0 9 * * * (每天 9 点)"
-          />
-          <div class="form-tip">
-            常用表达式：
-            <br />
-            每天 9 点：0 9 * * *
-            <br />
-            每周一 9 点：0 9 * * 1
-            <br />
-            每月 1 日 9 点：0 9 1 * *
+            
+            <div class="flex items-center space-x-2">
+              <Checkbox id="emailEnabled" v-model:checked="configForm.emailEnabled" />
+              <Label for="emailEnabled" class="cursor-pointer">邮件通知</Label>
+            </div>
+            
+            <div v-if="configForm.emailEnabled" class="space-y-2">
+              <Label for="emails">接收邮箱</Label>
+              <Input id="emails" v-model="configForm.recipientEmails" placeholder="多个邮箱用逗号分隔" />
+            </div>
+            
+            <div class="flex items-center space-x-2">
+              <Checkbox id="smsEnabled" v-model:checked="configForm.smsEnabled" />
+              <Label for="smsEnabled" class="cursor-pointer">短信通知</Label>
+            </div>
+            
+            <div v-if="configForm.smsEnabled" class="space-y-2">
+              <Label for="phones">接收手机</Label>
+              <Input id="phones" v-model="configForm.recipientPhones" placeholder="多个手机号用逗号分隔" />
+            </div>
           </div>
-        </el-form-item>
-        <el-form-item label="邮件通知" v-if="configForm.enabled">
-          <el-switch v-model="configForm.emailEnabled" />
-        </el-form-item>
-        <el-form-item label="接收邮箱" v-if="configForm.enabled && configForm.emailEnabled">
-          <el-input
-            v-model="configForm.recipientEmails"
-            placeholder="多个邮箱用逗号分隔"
-          />
-        </el-form-item>
-        <el-form-item label="短信通知" v-if="configForm.enabled">
-          <el-switch v-model="configForm.smsEnabled" />
-        </el-form-item>
-        <el-form-item label="接收手机" v-if="configForm.enabled && configForm.smsEnabled">
-          <el-input
-            v-model="configForm.recipientPhones"
-            placeholder="多个手机号用逗号分隔"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="configDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveConfig">保存</el-button>
-      </template>
-    </el-dialog>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+          <Button variant="outline" @click="configDialogVisible = false">取消</Button>
+          <Button @click="handleSaveConfig">保存</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.scheduled-reports {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #999;
-  margin-top: 8px;
-  line-height: 1.5;
-}
-</style>

@@ -3,7 +3,6 @@ package com.petshop.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.petshop.enums.ApprovalStatus;
 import com.petshop.enums.ApprovalType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -44,6 +43,24 @@ public class OaApproval {
     private ApprovalType type;
 
     /**
+     * 标题
+     */
+    @Schema(description = "标题")
+    private String title;
+
+    /**
+     * 商家 ID
+     */
+    @Schema(description = "商家 ID")
+    private Long merchantId;
+
+    /**
+     * 创建人 ID
+     */
+    @Schema(description = "创建人 ID")
+    private Long creatorId;
+
+    /**
      * 申请人 ID（商家用户 ID）
      */
     @Schema(description = "申请人 ID")
@@ -80,10 +97,16 @@ public class OaApproval {
     private Integer currentNodeId;
 
     /**
+     * 当前节点
+     */
+    @Schema(description = "当前节点")
+    private int currentNode;
+
+    /**
      * 审批状态
      */
     @Schema(description = "审批状态")
-    private ApprovalStatus status;
+    private String status;
 
     /**
      * 紧急程度（1-普通，2-紧急，3-非常紧急）
@@ -114,4 +137,10 @@ public class OaApproval {
      */
     @Schema(description = "完成时间")
     private LocalDateTime finishedAt;
+
+    /**
+     * 结束时间
+     */
+    @Schema(description = "结束时间")
+    private LocalDateTime endTime;
 }

@@ -30,11 +30,11 @@ public class BiAuthInterceptor implements HandshakeInterceptor {
             String token = extractToken(servletRequest);
             
             if (token != null && jwtTokenProvider.validateToken(token)) {
-                String username = jwtTokenProvider.getUsernameFromToken(token);
-                String role = jwtTokenProvider.getUserRoleFromToken(token);
+                String username = jwtTokenProvider.extractUsername(token);
+                String role = jwtTokenProvider.extractClaim(token, claims -> (String) claims.get("role"));
                 
                 attributes.put("username", username);
-                attributes.put("role", role);
+                attributes.put("role", role != null ? role : "USER");
                 attributes.put("authenticated", true);
                 
                 log.info("WebSocket 认证成功，用户：{}, 角色：{}", username, role);

@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 财务报表实体类 (存根)
+ * 财务报表实体类
  */
 @Data
 @TableName("erp_finance_statement")
@@ -17,12 +17,23 @@ public class FinanceStatement {
     
     private String statementNo;
     
-    private String statementType;
+    private Integer statementType;
+    
+    private String statementName;
     
     private BigDecimal amount;
     
     private LocalDateTime statementDate;
     
+    private Integer status;
+    
+    private String exportPath;
+    
+    private LocalDateTime exportTime;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
+    
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updatedAt;
 }

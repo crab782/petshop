@@ -78,6 +78,12 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public PmsServiceStandard create(ServiceStandardUpdateRequest request, Integer merchantId) {
+        return create(null, request, merchantId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request, Integer merchantId) {
         PmsServiceStandard standard = findById(id);
         
@@ -107,6 +113,36 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
         standard.setUpdatedAt(LocalDateTime.now());
         serviceStandardMapper.updateById(standard);
         log.info("更新服务标准，standardId: {}", id);
+        return standard;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request) {
+        PmsServiceStandard standard = findById(id);
+        
+        if (request.getName() != null) {
+            standard.setName(request.getName());
+        }
+        if (request.getDescription() != null) {
+            standard.setDescription(request.getDescription());
+        }
+        if (request.getSteps() != null) {
+            standard.setSteps(request.getSteps());
+        }
+        if (request.getQualityRequirements() != null) {
+            standard.setQualityRequirements(request.getQualityRequirements());
+        }
+        if (request.getDuration() != null) {
+            standard.setDuration(request.getDuration());
+        }
+        if (request.getSort() != null) {
+            standard.setSort(request.getSort());
+        }
+        
+        standard.setUpdatedAt(LocalDateTime.now());
+        serviceStandardMapper.updateById(standard);
+        log.info("更新服务标准（无商家校验），standardId: {}", id);
         return standard;
     }
 

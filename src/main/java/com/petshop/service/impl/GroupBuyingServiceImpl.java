@@ -177,7 +177,7 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
         }
 
         GroupOrder groupOrder = new GroupOrder();
-        groupOrder.setGroupId(groupId);
+        groupOrder.setGroupId(String.valueOf(groupId));
         groupOrder.setUserId(userId);
         groupOrder.setMerchantId(groupBuying.getMerchantId());
         groupOrder.setOrderNo("GO" + System.currentTimeMillis());
@@ -277,7 +277,7 @@ public class GroupBuyingServiceImpl implements GroupBuyingService {
     private GroupOrderDTO convertOrderToDTO(GroupOrder order) {
         GroupOrderDTO dto = new GroupOrderDTO();
         dto.setId(order.getId());
-        dto.setGroupId(order.getGroupId());
+        dto.setGroupId(order.getGroupId() != null ? Integer.parseInt(order.getGroupId()) : null);
         dto.setUserId(order.getUserId());
         dto.setMerchantId(order.getMerchantId());
         dto.setOrderNo(order.getOrderNo());

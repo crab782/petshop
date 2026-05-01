@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ElCard, ElTag, ElIcon } from 'element-plus'
-import { TrendCharts } from '@element-plus/icons-vue'
+import { TrendingUp, TrendingDown, Minus } from 'lucide-vue-next'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 interface Props {
   title: string
@@ -34,14 +35,9 @@ const formattedChangeRate = computed(() => {
 })
 
 const trendColor = computed(() => {
-  if (props.changeRate > 0) return '#67C23A'
-  if (props.changeRate < 0) return '#F56C6C'
-  return '#909399'
-})
-
-const trendIconRotation = computed(() => {
-  if (props.trend === 'down') return 'rotate(180deg)'
-  return 'rotate(0deg)'
+  if (props.changeRate > 0) return 'text-green-600'
+  if (props.changeRate < 0) return 'text-red-600'
+  return 'text-gray-500'
 })
 
 const displayUnit = computed(() => {
@@ -55,100 +51,32 @@ const formattedUpdateTime = computed(() => {
 </script>
 
 <template>
-  <ElCard class="realtime-metric-card" shadow="hover">
-    <div class="metric-content">
-      <div class="metric-header">
-        <span class="metric-title">{{ title }}</span>
-        <ElTag
+  <Card class="realtime-metric-card transition-all hover:-translate-y-1 hover:shadow-lg">
+    <CardContent class="p-4">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-sm text-gray-500 font-medium">{{ title }}</span>
+        <Badge
           v-if="autoRefresh && lastUpdated"
-          type="success"
-          size="small"
-          effect="plain"
+          variant="outline"
+          class="text-xs"
         >
           {{ formattedUpdateTime }}
-        </ElTag>
+        </Badge>
       </div>
       
-      <div class="metric-value">
-        <span class="value-number">{{ formattedValue }}</span>
-        <span v-if="unit" class="value-unit">{{ displayUnit }}</span>
+      <div class="mb-3">
+        <span class="text-3xl font-bold text-gray-900 leading-none">{{ formattedValue }}</span>
+        <span v-if="unit" class="text-sm text-gray-400 ml-1">{{ displayUnit }}</span>
       </div>
       
-      <div class="metric-footer">
-        <div
-          class="trend-indicator"
-          :style="{ color: trendColor }"
-        >
-          <ElIcon :style="{ transform: trendIconRotation, transition: 'transform 0.3s' }">
-            <TrendCharts />
-          </ElIcon>
-          <span class="trend-text">{{ formattedChangeRate }}</span>
-        </div>
+      <div class="flex items-center gap-1">
+        <TrendingUp v-if="changeRate > 0" class="w-4 h-4" :class="trendColor" />
+        <TrendingDown v-else-if="changeRate < 0" class="w-4 h-4" :class="trendColor" />
+        <Minus v-else class="w-4 h-4 text-gray-400" />
+        <span class="text-sm font-medium" :class="trendColor">
+          {{ formattedChangeRate }}
+        </span>
       </div>
-    </div>
-  </ElCard>
+    </CardContent>
+  </Card>
 </template>
-
-<style scoped>
-.realtime-metric-card {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.realtime-metric-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.metric-content {
-  padding: 16px;
-}
-
-.metric-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.metric-title {
-  font-size: 14px;
-  color: #666;
-  font-weight: 500;
-}
-
-.metric-value {
-  margin-bottom: 12px;
-}
-
-.value-number {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333;
-  line-height: 1;
-}
-
-.value-unit {
-  font-size: 14px;
-  color: #909399;
-  margin-left: 4px;
-}
-
-.metric-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.trend-indicator {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.trend-text {
-  line-height: 1;
-}
-</style>
