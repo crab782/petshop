@@ -103,7 +103,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
 
         LambdaQueryWrapper<InventoryWarning> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(InventoryWarning::getMerchantId, merchantId)
-                .eq(InventoryWarning::getItemId, itemId);
+                .eq(InventoryWarning::getBusinessId, itemId);
         
         List<InventoryWarning> existing = this.list(wrapper);
         
@@ -141,7 +141,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
                 .collect(Collectors.groupingBy(InventoryWarning::getWarningType, Collectors.counting()));
         
         Map<String, Long> statusCount = warnings.stream()
-                .collect(Collectors.groupingBy(InventoryWarning::getStatus, Collectors.counting()));
+                .collect(Collectors.groupingBy(InventoryWarning::getHandleStatus, Collectors.counting()));
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("total", warnings.size());
