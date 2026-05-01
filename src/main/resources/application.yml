@@ -92,45 +92,6 @@ spring:
     servlet:
       content-type: text/html
 
-  # Redis Configuration
-  redis:
-    host: ${SPRING_REDIS_HOST:localhost}
-    port: ${SPRING_REDIS_PORT:6379}
-    password: ${SPRING_REDIS_PASSWORD:}
-    database: 0
-    timeout: 30000
-    lettuce:
-      pool:
-        max-active: 50
-        max-idle: 20
-        min-idle: 5
-        max-wait: -1ms
-      cluster:
-        refresh:
-          adaptive: true
-    
-    # BI Stream Configuration
-    streams:
-      order-stream: bi:stream:orders
-      payment-stream: bi:stream:payments
-      alert-stream: bi:stream:alerts
-    
-    # BI Cache TTL Settings
-    cache:
-      realtime-metrics: 60
-      region-heatmap: 300
-      merchant-weight: 600
-      alert-rules: 1800
-
-  # Cache Configuration
-  cache:
-    type: redis
-    redis:
-      time-to-live: 3600000
-      cache-null-values: false
-      allow-null-values: false
-      key-prefix: 'petshop:'
-
 # Server Configuration
 server:
   port: 8080
@@ -148,7 +109,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,caches,redis,env,beans,threaddump,heapdump,logfile,loggers,httpexchanges,scheduledtasks,startup,mappings,configprops
+        include: health,info,metrics,prometheus,caches,env,beans,threaddump,heapdump,logfile,loggers,httpexchanges,scheduledtasks,startup,mappings,configprops
       base-path: /actuator
     path-mapping:
       health: /health
@@ -166,7 +127,7 @@ management:
         liveness:
           include: livenessState
         readiness:
-          include: readinessState,db,redis
+          include: readinessState,db
     info:
       enabled: true
       env:
@@ -176,8 +137,6 @@ management:
     prometheus:
       enabled: true
     caches:
-      enabled: true
-    redis:
       enabled: true
     env:
       enabled: true
@@ -244,8 +203,6 @@ management:
   # 健康检查配置
   health:
     db:
-      enabled: true
-    redis:
       enabled: true
     diskspace:
       enabled: true
