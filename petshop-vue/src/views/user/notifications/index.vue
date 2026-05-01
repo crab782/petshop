@@ -253,347 +253,236 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="notifications">
-    <h1 class="page-title">消息通知</h1>
+  <div class="notifications max-w-[1100px] mx-auto p-5">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">消息通知</h1>
 
-    <el-card class="list-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-tabs v-model="activeTab" class="notification-tabs">
-              <el-tab-pane label="全部" name="all" />
-              <el-tab-pane label="系统通知" name="system" />
-              <el-tab-pane label="订单通知" name="order" />
-              <el-tab-pane label="预约通知" name="appointment" />
-              <el-tab-pane label="评价通知" name="review" />
-            </el-tabs>
-            <el-select v-model="readFilter" placeholder="阅读状态" style="width: 120px; margin-left: 16px;">
-              <el-option label="全部" value="all" />
-              <el-option label="未读" value="unread" />
-              <el-option label="已读" value="read" />
-            </el-select>
+    <Card>
+      <CardHeader class="border-b">
+        <div class="flex justify-between items-center flex-wrap gap-4">
+          <div class="flex items-center flex-wrap gap-4">
+            <div class="flex border-b border-gray-200">
+              <button
+                class="px-4 py-2 text-sm font-medium transition-colors relative"
+                :class="activeTab === 'all' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+                @click="handleTabChange('all')"
+              >
+                全部
+              </button>
+              <button
+                class="px-4 py-2 text-sm font-medium transition-colors relative"
+                :class="activeTab === 'system' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+                @click="handleTabChange('system')"
+              >
+                系统通知
+              </button>
+              <button
+                class="px-4 py-2 text-sm font-medium transition-colors relative"
+                :class="activeTab === 'order' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+                @click="handleTabChange('order')"
+              >
+                订单通知
+              </button>
+              <button
+                class="px-4 py-2 text-sm font-medium transition-colors relative"
+                :class="activeTab === 'appointment' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+                @click="handleTabChange('appointment')"
+              >
+                预约通知
+              </button>
+              <button
+                class="px-4 py-2 text-sm font-medium transition-colors relative"
+                :class="activeTab === 'review' ? 'text-primary border-b-2 border-primary' : 'text-gray-500 hover:text-gray-700'"
+                @click="handleTabChange('review')"
+              >
+                评价通知
+              </button>
+            </div>
+            <Select v-model="readFilter">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="阅读状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem value="unread">未读</SelectItem>
+                <SelectItem value="read">已读</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <div class="header-right">
-            <el-button
+          <div>
+            <Button
               v-if="unreadCount > 0"
-              type="primary"
-              plain
-              size="small"
+              variant="outline"
+              size="sm"
               @click="handleMarkAllAsRead"
             >
               全部标为已读
-            </el-button>
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
 
-      <div v-if="selectedIds.length > 0" class="batch-actions">
-        <span class="selected-count">已选择 {{ selectedIds.length }} 条</span>
-        <el-button type="primary" size="small" :icon="Check" @click="handleBatchMarkRead">
-          批量标记已读
-        </el-button>
-        <el-button type="danger" size="small" :icon="Delete" @click="handleBatchDelete">
-          批量删除
-        </el-button>
-      </div>
+      <CardContent class="pt-4">
+        <div v-if="selectedIds.length > 0" class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg mb-4">
+          <span class="text-sm text-gray-600">已选择 {{ selectedIds.length }} 条</span>
+          <Button variant="default" size="sm" @click="handleBatchMarkRead">
+            <Check class="h-4 w-4 mr-1" />
+            批量标记已读
+          </Button>
+          <Button variant="destructive" size="sm" @click="handleBatchDelete">
+            <Trash2 class="h-4 w-4 mr-1" />
+            批量删除
+          </Button>
+        </div>
 
-      <div v-loading="loading" class="notification-list">
-        <el-table
-          :data="filteredList"
-          style="width: 100%"
-          @selection-change="handleSelectionChange"
-        >
-          <el-table-column type="selection" width="50" />
-          <el-table-column label="类型" width="100" align="center">
-            <template #default="{ row }">
-              <el-tag :type="row.type === 'system' ? 'primary' : row.type === 'order' ? 'success' : row.type === 'appointment' ? 'warning' : 'danger'" size="small">
-                {{ getTypeLabel(row.type) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="通知内容" min-width="300">
-            <template #default="{ row }">
+        <div v-if="loading" class="min-h-[200px] flex items-center justify-center">
+          <div class="flex items-center gap-2 text-gray-500">
+            <Loader2 class="h-5 w-5 animate-spin" />
+            加载中...
+          </div>
+        </div>
+
+        <div v-else-if="filteredList.length === 0" class="min-h-[200px] flex flex-col items-center justify-center gap-4">
+          <Mail class="h-12 w-12 text-gray-300" />
+          <p class="text-gray-500">暂无通知</p>
+        </div>
+
+        <div v-else class="notification-list">
+          <div
+            v-for="row in filteredList"
+            :key="row.id"
+            class="notification-item border-b border-gray-100 last:border-b-0"
+          >
+            <div class="flex items-center p-3 hover:bg-gray-50 transition-colors rounded-lg">
+              <Checkbox
+                :model-value="selectedIds.includes(row.id)"
+                @update:model-value="handleCheckboxChange(row, $event)"
+                class="mr-3"
+              />
+
+              <div class="mr-3">
+                <span
+                  :class="['px-2 py-1 rounded-full text-xs font-medium', getTypeBadgeColor(row.type)]"
+                >
+                  {{ getTypeLabel(row.type) }}
+                </span>
+              </div>
+
               <div
-                class="notification-item-row"
-                :class="{ unread: !row.isRead }"
+                class="flex-1 cursor-pointer flex items-start gap-3"
                 @click="handleViewDetail(row)"
               >
-                <div class="notification-icon-wrapper">
-                  <div
-                    class="notification-icon"
-                    :style="{ backgroundColor: getNotificationIconColor(row.type) + '20', color: getNotificationIconColor(row.type) }"
-                  >
-                    <el-icon :size="20">
-                      <component :is="getNotificationIcon(row.type)" />
-                    </el-icon>
-                  </div>
+                <div
+                  class="notification-icon flex items-center justify-center w-10 h-10 rounded-lg flex-shrink-0"
+                  :style="{ backgroundColor: getNotificationIconColor(row.type) + '20', color: getNotificationIconColor(row.type) }"
+                >
+                  <component :is="getNotificationIcon(row.type)" class="h-5 w-5" />
                 </div>
-                <div class="notification-content-wrapper">
-                  <div class="notification-header">
-                    <span class="notification-title">{{ row.title }}</span>
-                    <el-tag v-if="!row.isRead" type="danger" size="small" effect="plain">未读</el-tag>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-sm font-medium text-gray-800">{{ row.title }}</span>
+                    <span
+                      v-if="!row.isRead"
+                      class="px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded-full"
+                    >
+                      未读
+                    </span>
                   </div>
-                  <div class="notification-summary">{{ row.summary }}</div>
-                  <div class="notification-time">{{ row.createTime }}</div>
+                  <p class="text-xs text-gray-600 truncate">{{ row.summary }}</p>
+                  <p class="text-xs text-gray-400 mt-1">{{ row.createTime }}</p>
                 </div>
               </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="80" align="center">
-            <template #default="{ row }">
-              <el-tag :type="row.isRead ? 'info' : 'danger'" size="small">
-                {{ row.isRead ? '已读' : '未读' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="180" align="center">
-            <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleViewDetail(row)">查看</el-button>
-              <el-button
-                v-if="!row.isRead"
-                type="success"
-                link
-                size="small"
-                @click="handleMarkAsRead(row)"
-              >
-                标记已读
-              </el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <el-empty description="暂无通知" />
-          </template>
-        </el-table>
-      </div>
-    </el-card>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="通知详情"
-      width="600px"
-    >
-      <div class="notification-detail">
-        <div class="detail-header">
-          <div
-            class="detail-icon"
-            :style="{ backgroundColor: getNotificationIconColor(currentNotification.type) + '20', color: getNotificationIconColor(currentNotification.type) }"
-          >
-            <el-icon :size="32">
-              <component :is="getNotificationIcon(currentNotification.type)" />
-            </el-icon>
-          </div>
-          <div class="detail-title-wrapper">
-            <h2 class="detail-title">{{ currentNotification.title }}</h2>
-            <div class="detail-meta">
-              <el-tag :type="currentNotification.type === 'system' ? 'primary' : currentNotification.type === 'order' ? 'success' : currentNotification.type === 'appointment' ? 'warning' : 'danger'" size="small">
-                {{ getTypeLabel(currentNotification.type) }}
-              </el-tag>
-              <span class="detail-time">{{ currentNotification.createTime }}</span>
+              <div class="ml-3 flex items-center gap-1">
+                <span
+                  :class="['px-2 py-1 rounded-full text-xs font-medium', row.isRead ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800']"
+                >
+                  {{ row.isRead ? '已读' : '未读' }}
+                </span>
+              </div>
+
+              <div class="ml-3 flex items-center gap-1">
+                <Button variant="ghost" size="sm" @click="handleViewDetail(row)">查看</Button>
+                <Button
+                  v-if="!row.isRead"
+                  variant="ghost"
+                  size="sm"
+                  class="text-green-600 hover:text-green-700 hover:bg-green-50"
+                  @click="handleMarkAsRead(row)"
+                >
+                  标记已读
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  class="text-red-500 hover:text-red-600 hover:bg-red-50"
+                  @click="handleDelete(row)"
+                >
+                  删除
+                </Button>
+              </div>
             </div>
           </div>
         </div>
-        <el-divider />
-        <div class="detail-content">{{ currentNotification.content }}</div>
-      </div>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>通知详情</DialogTitle>
+        </DialogHeader>
+        
+        <div class="py-4">
+          <div class="flex items-start gap-4 mb-4">
+            <div
+              class="detail-icon flex items-center justify-center w-14 h-14 rounded-xl flex-shrink-0"
+              :style="{ backgroundColor: getNotificationIconColor(currentNotification.type) + '20', color: getNotificationIconColor(currentNotification.type) }"
+            >
+              <component :is="getNotificationIcon(currentNotification.type)" class="h-8 w-8" />
+            </div>
+            <div class="flex-1">
+              <h2 class="text-xl font-bold text-gray-800 mb-2">{{ currentNotification.title }}</h2>
+              <div class="flex items-center gap-3">
+                <span
+                  :class="['px-2 py-1 rounded-full text-xs font-medium', getTypeBadgeColor(currentNotification.type)]"
+                >
+                  {{ getTypeLabel(currentNotification.type) }}
+                </span>
+                <span class="text-sm text-gray-500">{{ currentNotification.createTime }}</span>
+              </div>
+            </div>
+          </div>
+          <hr class="border-gray-200 my-4" />
+          <div class="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
+            {{ currentNotification.content }}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <p class="text-gray-600">{{ confirmDialogMessage }}</p>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAction">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.notifications {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 24px 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.notification-tabs {
-  flex: 1;
-}
-
-.notification-tabs :deep(.el-tabs__header) {
-  margin-bottom: 0;
-}
-
-.batch-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #f5f7fa;
-  border-radius: 4px;
-  margin-bottom: 16px;
-}
-
-.selected-count {
-  color: #606266;
-  font-size: 14px;
-}
-
-.notification-list {
-  min-height: 200px;
-}
-
-.notification-item-row {
-  display: flex;
-  align-items: flex-start;
-  padding: 12px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  border-radius: 4px;
-}
-
-.notification-item-row:hover {
-  background-color: #f5f7fa;
-}
-
-.notification-item-row.unread {
-  background-color: #ecf5ff;
-}
-
-.notification-item-row.unread:hover {
-  background-color: #e6f0ff;
-}
-
-.notification-icon-wrapper {
-  margin-right: 12px;
-}
-
-.notification-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-.notification-content-wrapper {
-  flex: 1;
-  min-width: 0;
-}
-
-.notification-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.notification-title {
-  font-size: 15px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.notification-summary {
-  font-size: 13px;
-  color: #606266;
-  margin-bottom: 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.notification-time {
-  font-size: 12px;
-  color: #909399;
-}
-
-.notification-detail {
-  padding: 10px 0;
-}
-
-.detail-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.detail-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.detail-title-wrapper {
-  flex: 1;
-}
-
-.detail-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 8px 0;
-}
-
-.detail-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.detail-time {
-  font-size: 14px;
-  color: #909399;
-}
-
-.detail-content {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-}
-
 @media (max-width: 768px) {
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .header-left {
-    width: 100%;
-  }
-
-  .notification-tabs {
-    width: 100%;
-  }
-
-  .header-right {
-    width: 100%;
-  }
-
-  .header-right .el-button {
-    width: 100%;
+  .notifications {
+    padding: 16px;
   }
 }
 </style>
