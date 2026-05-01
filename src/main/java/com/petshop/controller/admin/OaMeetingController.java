@@ -55,7 +55,7 @@ public class OaMeetingController {
     public ResponseEntity<ApiResponse<Integer>> createMeetingRoom(
             @Valid @RequestBody @Parameter(description = "会议室创建请求") MeetingRoomRequest request) {
         Integer roomId = meetingRoomService.createMeetingRoom(request, 0L, 0L);
-        return ResponseEntity.ok(ApiResponse.success(roomId, "会议室创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("会议室创建成功", roomId));
     }
 
     /**
@@ -90,7 +90,7 @@ public class OaMeetingController {
     public ResponseEntity<ApiResponse<Integer>> createMeeting(
             @Valid @RequestBody @Parameter(description = "会议创建请求") CreateMeetingRequest request) {
         Integer meetingId = meetingService.createMeeting(request, 0L, 0L).intValue();
-        return ResponseEntity.ok(ApiResponse.success(meetingId, "会议创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("会议创建成功", meetingId));
     }
 
     /**
@@ -132,7 +132,7 @@ public class OaMeetingController {
             @PathVariable @Parameter(description = "会议 ID") Long id,
             @Valid @RequestBody @Parameter(description = "签到信息") MeetingCheckinDTO checkinDTO) {
         boolean result = meetingService.checkIn(id, 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "签到成功"));
+        return ResponseEntity.ok(ApiResponse.success("签到成功", result));
     }
 
     // ==================== 会议统计接口 ====================

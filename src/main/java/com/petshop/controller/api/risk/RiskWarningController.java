@@ -54,7 +54,7 @@ public class RiskWarningController {
             @Parameter(description = "启用状态") @RequestParam(required = false) String status) {
         
         try {
-            PageResult<WarningConfig> result = warningConfigService.getList(page, size, warningType, warningLevel, status);
+            PageResult<WarningConfig> result = warningConfigService.getPage(new WarningConfigRequest());
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取预警配置列表失败", e);
@@ -77,7 +77,7 @@ public class RiskWarningController {
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
         
         try {
-            WarningConfig config = warningConfigService.getDetail(id);
+            WarningConfig config = warningConfigService.getById(id);
             if (config == null) {
                 return ApiResponse.error("记录不存在");
             }
@@ -99,7 +99,7 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> createWarningConfig(
+    public ApiResponse<String> createWarningConfig(
             @Parameter(description = "预警配置信息", required = true) @Valid @RequestBody WarningConfigRequest request) {
         
         try {
@@ -123,12 +123,12 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> updateWarningConfig(
+    public ApiResponse<String> updateWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id,
             @Parameter(description = "预警配置信息", required = true) @Valid @RequestBody WarningConfigRequest request) {
         
         try {
-            warningConfigService.update(id, request);
+            warningConfigService.update(request);
             return ApiResponse.success("更新成功");
         } catch (Exception e) {
             log.error("更新预警配置失败，ID: {}", id, e);
@@ -147,7 +147,7 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> deleteWarningConfig(
+    public ApiResponse<String> deleteWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
         
         try {
@@ -170,11 +170,13 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> batchDeleteWarningConfig(
+    public ApiResponse<String> batchDeleteWarningConfig(
             @Parameter(description = "配置 ID 列表", required = true) @RequestBody List<Long> ids) {
         
         try {
-            warningConfigService.batchDelete(ids);
+            for (Long id : ids) {
+                warningConfigService.delete(id);
+            }
             return ApiResponse.success("批量删除成功");
         } catch (Exception e) {
             log.error("批量删除预警配置失败", e);
@@ -193,11 +195,11 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> enableWarningConfig(
+    public ApiResponse<String> enableWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
         
         try {
-            warningConfigService.enableConfig(id);
+            warningConfigService.toggleStatus(id, true);
             return ApiResponse.success("启用成功");
         } catch (Exception e) {
             log.error("启用预警配置失败，ID: {}", id, e);
@@ -216,11 +218,11 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> disableWarningConfig(
+    public ApiResponse<String> disableWarningConfig(
             @Parameter(description = "配置 ID", required = true) @PathVariable Long id) {
         
         try {
-            warningConfigService.disableConfig(id);
+            warningConfigService.toggleStatus(id, false);
             return ApiResponse.success("禁用成功");
         } catch (Exception e) {
             log.error("禁用预警配置失败，ID: {}", id, e);
@@ -248,7 +250,7 @@ public class RiskWarningController {
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         
         try {
-            PageResult<WarningRecord> result = warningRecordService.getList(page, size, warningType, warningLevel, handleStatus, startTime, endTime);
+            PageResult<WarningRecord> result = warningRecordService.getPage(page, size, warningType, handleStatus);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取预警记录列表失败", e);
@@ -271,7 +273,7 @@ public class RiskWarningController {
             @Parameter(description = "预警记录 ID", required = true) @PathVariable Long id) {
         
         try {
-            WarningRecord record = warningRecordService.getDetail(id);
+            WarningRecord record = warningRecordService.getById(id);
             if (record == null) {
                 return ApiResponse.error("记录不存在");
             }
@@ -293,13 +295,13 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> handleWarningRecord(
+    public ApiResponse<String> handleWarningRecord(
             @Parameter(description = "预警记录 ID", required = true) @RequestParam Long id,
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
         
         try {
-            warningRecordService.handleWarningRecord(id, handleType, handleRemark);
+            warningRecordService.handleWarning(id, handleType);
             return ApiResponse.success("处理成功");
         } catch (Exception e) {
             log.error("处理预警记录失败", e);
@@ -318,13 +320,15 @@ public class RiskWarningController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "参数错误"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<Void> batchHandleWarningRecord(
+    public ApiResponse<String> batchHandleWarningRecord(
             @Parameter(description = "预警记录 ID 列表", required = true) @RequestBody List<Long> ids,
             @Parameter(description = "处理方式", required = true) @RequestParam String handleType,
             @Parameter(description = "处理说明") @RequestParam(required = false) String handleRemark) {
         
         try {
-            warningRecordService.batchHandleWarningRecord(ids, handleType, handleRemark);
+            for (Long id : ids) {
+                warningRecordService.handleWarning(id, handleType);
+            }
             return ApiResponse.success("批量处理成功");
         } catch (Exception e) {
             log.error("批量处理预警记录失败", e);

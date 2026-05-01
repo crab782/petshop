@@ -23,7 +23,7 @@ public class RedisLockController {
     public ApiResponse<Boolean> reduceStock(@RequestParam Long productId, @RequestParam int quantity) {
         try {
             boolean result = productService.reduceStock(productId, quantity);
-            return ApiResponse.success(result, "库存扣减成功");
+            return ApiResponse.success("库存扣减成功", result);
         } catch (Exception e) {
             return ApiResponse.error("库存扣减失败: " + e.getMessage());
         }

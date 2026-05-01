@@ -74,7 +74,7 @@ public class CrmUserRiskController {
 
         try {
             crmUserRiskService.recordViolation(userId, violationType, description);
-            return ApiResponse.success(true, "违规记录成功");
+            return ApiResponse.success("违规记录成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "记录违规失败：" + e.getMessage());
         }
@@ -123,7 +123,7 @@ public class CrmUserRiskController {
 
         try {
             crmUserRiskService.updateRiskLevel(userId, riskLevel, description);
-            return ApiResponse.success(true, "风险等级更新成功");
+            return ApiResponse.success("风险等级更新成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新风险等级失败：" + e.getMessage());
         }
@@ -142,7 +142,7 @@ public class CrmUserRiskController {
 
         try {
             crmUserRiskService.updateChurnProbability(userId, probability, reason);
-            return ApiResponse.success(true, "流失概率更新成功");
+            return ApiResponse.success("流失概率更新成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新流失概率失败：" + e.getMessage());
         }
@@ -161,7 +161,7 @@ public class CrmUserRiskController {
 
         try {
             crmUserRiskService.markUserAsWarning(userId, warningLevel, remark);
-            return ApiResponse.success(true, "用户预警标记成功");
+            return ApiResponse.success("用户预警标记成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "标记用户预警失败：" + e.getMessage());
         }

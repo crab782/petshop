@@ -89,7 +89,7 @@ public class PlatformInfoController {
     public ResponseEntity<ApiResponse<Boolean>> updatePlatformStatus(
             @RequestBody @Validated PlatformStatusUpdateRequest request) {
         platformInfoService.updatePlatformStatus(request.getPlatformStatus());
-        return ResponseEntity.ok(ApiResponse.success(true, "平台状态更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("平台状态更新成功", true));
     }
 
     @Operation(summary = "获取公告列表", description = "获取平台公告列表，可按状态筛选")
@@ -135,7 +135,7 @@ public class PlatformInfoController {
     @RequirePermission(roles = {"admin"})
     public ResponseEntity<ApiResponse<Boolean>> deleteAnnouncement(@PathVariable Integer id) {
         platformAnnouncementService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "公告删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告删除成功", true));
     }
 
     @Operation(summary = "置顶公告", description = "将指定公告设为置顶")

@@ -33,7 +33,7 @@ public class MerchantStatsController {
     @Operation(summary = "获取商家首页统计概览", description = "获取商家的核心经营数据概览")
     public ApiResponse<Map<String, Object>> getDashboard(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId) {
-        return ApiResponse.success(merchantStatsService.getDashboardStats(merchantId));
+        return merchantStatsService.getDashboardStats(merchantId);
     }
 
     /**
@@ -45,7 +45,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getRevenueStats(merchantId, startDate, endDate));
+        return merchantStatsService.getRevenueStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -57,7 +57,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getAppointmentStats(merchantId, startDate, endDate));
+        return merchantStatsService.getAppointmentStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -92,7 +92,7 @@ public class MerchantStatsController {
     public ApiResponse<Object> getRecentReviews(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
-        return ApiResponse.success(merchantStatsService.getRecentReviews(merchantId, limit));
+        return merchantStatsService.getRecentReviews(merchantId, limit);
     }
 
     /**
@@ -103,7 +103,7 @@ public class MerchantStatsController {
     public ApiResponse<Object> getRecentAppointments(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
-        return ApiResponse.success(merchantStatsService.getRecentAppointments(merchantId, limit));
+        return merchantStatsService.getRecentAppointments(merchantId, limit);
     }
 
     /**
@@ -114,7 +114,7 @@ public class MerchantStatsController {
     public ApiResponse<Object> getRecentOrders(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
-        return ApiResponse.success(merchantStatsService.getRecentOrders(merchantId, limit));
+        return merchantStatsService.getRecentOrders(merchantId, limit);
     }
 
     /**
@@ -126,7 +126,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getProductStats(merchantId, startDate, endDate));
+        return merchantStatsService.getProductStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -138,7 +138,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getServiceStats(merchantId, startDate, endDate));
+        return merchantStatsService.getServiceStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -150,7 +150,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getReviewStats(merchantId, startDate, endDate));
+        return merchantStatsService.getReviewStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -173,7 +173,7 @@ public class MerchantStatsController {
     public ApiResponse<Map<String, Object>> getMonthlyStats(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "月份") @RequestParam String month) {
-        return ApiResponse.success(merchantStatsService.getMonthlyStats(merchantId, month));
+        return merchantStatsService.getMonthlyStats(merchantId, month);
     }
 
     /**
@@ -184,7 +184,7 @@ public class MerchantStatsController {
     public ApiResponse<Map<String, Object>> getYearlyStats(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "年份") @RequestParam Integer year) {
-        return ApiResponse.success(merchantStatsService.getYearlyStats(merchantId, year));
+        return merchantStatsService.getYearlyStats(merchantId, year);
     }
 
     /**
@@ -197,7 +197,7 @@ public class MerchantStatsController {
             @Parameter(description = "返回数量") @RequestParam(defaultValue = "10") int limit,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getProductSalesRanking(merchantId, limit, startDate, endDate));
+        return merchantStatsService.getProductSalesRanking(merchantId, limit, startDate, endDate);
     }
 
     /**
@@ -210,7 +210,7 @@ public class MerchantStatsController {
             @Parameter(description = "返回数量") @RequestParam(defaultValue = "10") int limit,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getServiceBookingRanking(merchantId, limit, startDate, endDate));
+        return merchantStatsService.getServiceBookingRanking(merchantId, limit, startDate, endDate);
     }
 
     /**
@@ -222,7 +222,7 @@ public class MerchantStatsController {
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        return ApiResponse.success(merchantStatsService.getCustomerStats(merchantId, startDate, endDate));
+        return merchantStatsService.getCustomerStats(merchantId, startDate, endDate);
     }
 
     /**
@@ -235,7 +235,7 @@ public class MerchantStatsController {
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate,
             @Parameter(description = "分组方式：day/week/month") @RequestParam(defaultValue = "day") String groupBy) {
-        return ApiResponse.success(merchantStatsService.getOrderTrend(merchantId, startDate, endDate, groupBy));
+        return merchantStatsService.getOrderTrend(merchantId, startDate, endDate, groupBy);
     }
 
     /**

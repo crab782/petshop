@@ -71,7 +71,7 @@ public class ServiceCategoryController {
         log.info("创建服务类目，name: {}, parentId: {}", request.getName(), request.getParentId());
         try {
             ServiceCategoryDTO category = serviceCategoryService.createCategory(request);
-            return ResponseEntity.ok(ApiResponse.success(category, "服务类目创建成功"));
+            return ResponseEntity.ok(ApiResponse.success("服务类目创建成功", category));
         } catch (Exception e) {
             log.error("创建服务类目失败", e);
             return ResponseEntity.ok(ApiResponse.error("创建服务类目失败：" + e.getMessage()));
@@ -88,7 +88,7 @@ public class ServiceCategoryController {
         log.info("更新服务类目，id: {}, name: {}", id, request.getName());
         try {
             ServiceCategoryDTO category = serviceCategoryService.updateCategory(id, request);
-            return ResponseEntity.ok(ApiResponse.success(category, "服务类目更新成功"));
+            return ResponseEntity.ok(ApiResponse.success("服务类目更新成功", category));
         } catch (Exception e) {
             log.error("更新服务类目失败，id: {}", id, e);
             return ResponseEntity.ok(ApiResponse.error("更新服务类目失败：" + e.getMessage()));
@@ -104,7 +104,7 @@ public class ServiceCategoryController {
         log.info("删除服务类目，id: {}", id);
         try {
             serviceCategoryService.deleteCategory(id);
-            return ResponseEntity.ok(ApiResponse.success(true, "服务类目删除成功"));
+            return ResponseEntity.ok(ApiResponse.success("服务类目删除成功", true));
         } catch (Exception e) {
             log.error("删除服务类目失败，id: {}", id, e);
             return ResponseEntity.ok(ApiResponse.error("删除服务类目失败：" + e.getMessage()));
@@ -121,7 +121,7 @@ public class ServiceCategoryController {
         log.info("调整类目排序，id: {}, sortOrder: {}", id, sortOrder);
         try {
             serviceCategoryService.updateSort(id, sortOrder);
-            return ResponseEntity.ok(ApiResponse.success(true, "类目排序调整成功"));
+            return ResponseEntity.ok(ApiResponse.success("类目排序调整成功", true));
         } catch (Exception e) {
             log.error("调整类目排序失败，id: {}", id, e);
             return ResponseEntity.ok(ApiResponse.error("调整类目排序失败：" + e.getMessage()));
@@ -138,7 +138,7 @@ public class ServiceCategoryController {
         log.info("调整类目层级，id: {}, parentId: {}, sortOrder: {}", id, request.getParentId(), request.getSortOrder());
         try {
             serviceCategoryService.moveCategory(id, request.getParentId(), request.getSortOrder());
-            return ResponseEntity.ok(ApiResponse.success(true, "类目层级调整成功"));
+            return ResponseEntity.ok(ApiResponse.success("类目层级调整成功", true));
         } catch (Exception e) {
             log.error("调整类目层级失败，id: {}", id, e);
             return ResponseEntity.ok(ApiResponse.error("调整类目层级失败：" + e.getMessage()));

@@ -45,7 +45,7 @@ public class BiAlertController {
     public ApiResponse<BiAlertRule> createAlertRule(
             @Parameter(description = "告警规则 DTO", required = true) @RequestBody BiAlertRuleDTO ruleDTO) {
         BiAlertRule rule = biAlertService.createAlertRule(ruleDTO);
-        return ApiResponse.success(rule, "告警规则创建成功");
+        return ApiResponse.success("告警规则创建成功", rule);
     }
 
     @Operation(summary = "更新告警规则", description = "更新现有告警规则")
@@ -55,7 +55,7 @@ public class BiAlertController {
             @Parameter(description = "告警规则 ID", required = true) @PathVariable Long id,
             @Parameter(description = "告警规则 DTO", required = true) @RequestBody BiAlertRuleDTO ruleDTO) {
         BiAlertRule rule = biAlertService.updateAlertRule(id, ruleDTO);
-        return ApiResponse.success(rule, "告警规则更新成功");
+        return ApiResponse.success("告警规则更新成功", rule);
     }
 
     @Operation(summary = "删除告警规则", description = "删除指定的告警规则")
@@ -64,7 +64,7 @@ public class BiAlertController {
     public ApiResponse<Void> deleteAlertRule(
             @Parameter(description = "告警规则 ID", required = true) @PathVariable Long id) {
         biAlertService.deleteAlertRule(id);
-        return ApiResponse.success(null, "告警规则删除成功");
+        return ApiResponse.success("告警规则删除成功", null);
     }
 
     @Operation(summary = "测试告警规则", description = "测试告警规则是否能正常触发")
@@ -73,7 +73,7 @@ public class BiAlertController {
     public ApiResponse<Void> testAlertRule(
             @Parameter(description = "告警规则 ID", required = true) @PathVariable Long id) {
         biAlertService.testAlertRule(id);
-        return ApiResponse.success(null, "告警规则测试完成");
+        return ApiResponse.success("告警规则测试完成", null);
     }
 
     @Operation(summary = "获取告警日志列表", description = "获取告警日志列表，支持筛选")
@@ -112,7 +112,7 @@ public class BiAlertController {
         // 从安全上下文中获取当前用户 ID（实际应用中应该从 JWT token 中获取）
         Long currentUserId = getCurrentUserId();
         biAlertService.handleAlert(id, currentUserId, remark);
-        return ApiResponse.success(null, "告警已处理");
+        return ApiResponse.success("告警已处理", null);
     }
 
     @Operation(summary = "手动触发告警", description = "手动触发指定规则的告警")
@@ -123,7 +123,7 @@ public class BiAlertController {
             @Parameter(description = "告警内容", required = true) @RequestParam String alertContent,
             @Parameter(description = "告警数据") @RequestParam(required = false) String alertData) {
         biAlertService.triggerAlert(ruleId, alertContent, alertData);
-        return ApiResponse.success(null, "告警已触发");
+        return ApiResponse.success("告警已触发", null);
     }
 
     @Operation(summary = "获取告警统计", description = "获取告警统计数据")

@@ -92,7 +92,7 @@ public class CrmUserProfileController {
 
         try {
             crmUserProfileService.updateUserTags(userId, tags);
-            return ApiResponse.success(true, "用户标签更新成功");
+            return ApiResponse.success("用户标签更新成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新用户标签失败：" + e.getMessage());
         }
@@ -111,7 +111,7 @@ public class CrmUserProfileController {
         try {
             String reason = body != null ? body.get("reason") : "未提供原因";
             crmUserProfileService.freezeUser(userId, reason);
-            return ApiResponse.success(true, "用户已冻结");
+            return ApiResponse.success("用户已冻结", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "冻结用户失败：" + e.getMessage());
         }
@@ -128,7 +128,7 @@ public class CrmUserProfileController {
 
         try {
             crmUserProfileService.unfreezeUser(userId);
-            return ApiResponse.success(true, "用户已解封");
+            return ApiResponse.success("用户已解封", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "解封用户失败：" + e.getMessage());
         }

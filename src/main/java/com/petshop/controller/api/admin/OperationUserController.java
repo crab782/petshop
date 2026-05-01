@@ -71,7 +71,7 @@ public class OperationUserController {
             @PathVariable @Parameter(description = "运营人员 ID") Integer id) {
         OperationUser user = operationUserService.findById(id);
         if (user == null) {
-            return ResponseEntity.ok(ApiResponse.success(null, "用户不存在"));
+            return ResponseEntity.ok(ApiResponse.success("用户不存在", null));
         }
         
         OperationUserDTO dto = new OperationUserDTO();
@@ -102,7 +102,7 @@ public class OperationUserController {
         OperationUserDTO dto = new OperationUserDTO();
         BeanUtils.copyProperties(user, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "运营人员更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员更新成功", dto));
     }
 
     @Operation(summary = "删除运营人员", description = "删除运营人员")
@@ -111,7 +111,7 @@ public class OperationUserController {
     public ResponseEntity<ApiResponse<Boolean>> deleteUser(
             @PathVariable @Parameter(description = "运营人员 ID") Integer id) {
         operationUserService.deleteUser(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "运营人员删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员删除成功", true));
     }
 
     @Operation(summary = "更新运营人员状态", description = "更新运营人员状态（active/inactive/resigned）")
@@ -125,7 +125,7 @@ public class OperationUserController {
         OperationUserDTO dto = new OperationUserDTO();
         BeanUtils.copyProperties(user, dto);
         
-        return ResponseEntity.ok(ApiResponse.success(dto, "运营人员状态更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("运营人员状态更新成功", dto));
     }
 
     @Operation(summary = "获取当前登录用户信息", description = "获取当前登录的运营人员信息")
@@ -135,7 +135,7 @@ public class OperationUserController {
         OperationUser user = operationUserService.findById(currentAdminId);
         
         if (user == null) {
-            return ResponseEntity.ok(ApiResponse.success(null, "用户不存在"));
+            return ResponseEntity.ok(ApiResponse.success("用户不存在", null));
         }
         
         OperationUserDTO dto = new OperationUserDTO();

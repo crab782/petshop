@@ -151,7 +151,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             CrmCustomerServiceSatisfaction satisfaction = crmCustomerServiceSatisfactionService.replySatisfaction(satisfactionId, replyContent);
-            return ApiResponse.success(satisfaction, "回复成功");
+            return ApiResponse.success("回复成功", satisfaction);
         } catch (Exception e) {
             return ApiResponse.error(500, "回复失败：" + e.getMessage());
         }
@@ -168,7 +168,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             CrmCustomerServiceSatisfaction createdSatisfaction = crmCustomerServiceSatisfactionService.createSatisfaction(satisfaction);
-            return ApiResponse.success(createdSatisfaction, "满意度评价创建成功");
+            return ApiResponse.success("满意度评价创建成功", createdSatisfaction);
         } catch (Exception e) {
             return ApiResponse.error(500, "创建满意度评价失败：" + e.getMessage());
         }
@@ -185,7 +185,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             crmCustomerServiceSatisfactionService.deleteSatisfaction(satisfactionId);
-            return ApiResponse.success(true, "满意度评价删除成功");
+            return ApiResponse.success("满意度评价删除成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "删除满意度评价失败：" + e.getMessage());
         }
@@ -202,7 +202,7 @@ public class CrmCustomerServiceSatisfactionController {
 
         try {
             crmCustomerServiceSatisfactionService.batchDeleteSatisfactions(ids);
-            return ApiResponse.success(true, "批量删除满意度评价成功");
+            return ApiResponse.success("批量删除满意度评价成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "批量删除满意度评价失败：" + e.getMessage());
         }

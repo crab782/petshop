@@ -72,7 +72,7 @@ public class RoleController {
         
         Role role = roleService.updateRole(id, name, description, permissionIds);
         if (role == null) {
-            return ResponseEntity.ok(ApiResponse.success(null, "角色不存在"));
+            return ResponseEntity.ok(ApiResponse.success("角色不存在", null));
         }
         return ResponseEntity.ok(ApiResponse.success(role));
     }
@@ -88,7 +88,7 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Boolean>> deleteRole(
             @PathVariable @Parameter(description = "角色 ID") Integer id) {
         roleService.deleteRole(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "角色删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("角色删除成功", true));
     }
 
     /**
@@ -143,7 +143,7 @@ public class RoleController {
     public ResponseEntity<ApiResponse<Integer>> batchDeleteRoles(
             @RequestBody @Parameter(description = "角色 ID 列表", required = true) List<Integer> ids) {
         int count = roleService.batchDeleteRoles(ids);
-        return ResponseEntity.ok(ApiResponse.success(count, "批量删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量删除成功", count));
     }
 
     // ==================== 权限管理接口 ====================
@@ -193,7 +193,7 @@ public class RoleController {
             new com.petshop.mapper.PermissionMapper() {};
         Permission existing = permissionMapper.selectById(id);
         if (existing == null) {
-            return ResponseEntity.ok(ApiResponse.success(false, "权限不存在"));
+            return ResponseEntity.ok(ApiResponse.success("权限不存在", false));
         }
         permission.setId(id);
         int result = permissionMapper.updateById(permission);

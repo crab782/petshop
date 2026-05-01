@@ -51,7 +51,7 @@ public class OaDocumentController {
     public ResponseEntity<ApiResponse<Integer>> createDocument(
             @Valid @RequestBody @Parameter(description = "公文创建请求") OaDocumentRequest request) {
         Long documentId = documentService.createDocument(request, 0L, 0L);
-        return ResponseEntity.ok(ApiResponse.success(documentId, "公文创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("公文创建成功", documentId));
     }
 
     /**
@@ -67,7 +67,7 @@ public class OaDocumentController {
             @PathVariable @Parameter(description = "公文 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "公文更新请求") OaDocumentRequest request) {
         boolean result = documentService.updateDocument(id.longValue(), request, 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "公文更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("公文更新成功", result));
     }
 
     /**
@@ -81,7 +81,7 @@ public class OaDocumentController {
     public ResponseEntity<ApiResponse<Boolean>> deleteDocument(
             @PathVariable @Parameter(description = "公文 ID") Integer id) {
         boolean result = documentService.deleteDocument(id.longValue(), 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "公文删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("公文删除成功", result));
     }
 
     /**
@@ -95,7 +95,7 @@ public class OaDocumentController {
     public ResponseEntity<ApiResponse<Boolean>> publishDocument(
             @PathVariable @Parameter(description = "公文 ID") Integer id) {
         boolean result = documentService.publishDocument(id.longValue(), 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "公文发布成功"));
+        return ResponseEntity.ok(ApiResponse.success("公文发布成功", result));
     }
 
     /**
@@ -147,7 +147,7 @@ public class OaDocumentController {
     public ResponseEntity<ApiResponse<Boolean>> readDocument(
             @PathVariable @Parameter(description = "公文 ID") Integer id) {
         boolean result = documentService.readDocument(id.longValue(), 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "阅读成功"));
+        return ResponseEntity.ok(ApiResponse.success("阅读成功", result));
     }
 
     /**
@@ -161,7 +161,7 @@ public class OaDocumentController {
     public ResponseEntity<ApiResponse<Boolean>> confirmDocument(
             @PathVariable @Parameter(description = "公文 ID") Integer id) {
         boolean result = documentService.confirmDocument(id.longValue(), 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "确认成功"));
+        return ResponseEntity.ok(ApiResponse.success("确认成功", result));
     }
 
     /**

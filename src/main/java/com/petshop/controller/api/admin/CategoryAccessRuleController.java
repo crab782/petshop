@@ -74,7 +74,7 @@ public class CategoryAccessRuleController {
     @RequirePermission(roles = {"admin"})
     public ResponseEntity<ApiResponse<Boolean>> deleteRule(@PathVariable Integer id) {
         categoryAccessRuleService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "准入规则删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("准入规则删除成功", true));
     }
 
     @Operation(summary = "启用/禁用规则", description = "切换指定规则的状态")
@@ -91,7 +91,7 @@ public class CategoryAccessRuleController {
     @RequirePermission(roles = {"admin"})
     public ResponseEntity<ApiResponse<Boolean>> batchDelete(@RequestBody List<Integer> ids) {
         categoryAccessRuleService.batchDelete(ids);
-        return ResponseEntity.ok(ApiResponse.success(true, "批量删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量删除成功", true));
     }
 
     @Operation(summary = "批量启用规则", description = "批量启用多个准入规则")

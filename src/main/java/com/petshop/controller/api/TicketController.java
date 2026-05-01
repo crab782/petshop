@@ -49,7 +49,7 @@ public class TicketController {
         String userName = getCurrentUserName();
 
         Long ticketId = ticketService.createTicket(request, merchantId, userId, userName);
-        return ResponseEntity.ok(ApiResponse.success(ticketId, "创建工单成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建工单成功", ticketId));
     }
 
     @Operation(summary = "分配工单")
@@ -60,7 +60,7 @@ public class TicketController {
         Long userId = getCurrentUserId();
 
         boolean result = ticketService.assignTicket(id, request, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "分配工单成功"));
+        return ResponseEntity.ok(ApiResponse.success("分配工单成功", result));
     }
 
     @Operation(summary = "更新工单状态")
@@ -77,7 +77,7 @@ public class TicketController {
         }
 
         boolean result = ticketService.updateTicketStatus(id, status, solution, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新状态成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新状态成功", result));
     }
 
     @Operation(summary = "获取工单详情")
@@ -128,7 +128,7 @@ public class TicketController {
         Long userId = getCurrentUserId();
 
         boolean result = ticketService.updateTicket(id, request, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新工单成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新工单成功", result));
     }
 
     @Operation(summary = "删除工单")
@@ -138,7 +138,7 @@ public class TicketController {
         Long userId = getCurrentUserId();
 
         boolean result = ticketService.deleteTicket(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "删除工单成功"));
+        return ResponseEntity.ok(ApiResponse.success("删除工单成功", result));
     }
 
     @Operation(summary = "获取工单统计")

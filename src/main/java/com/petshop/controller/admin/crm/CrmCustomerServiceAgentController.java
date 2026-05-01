@@ -104,7 +104,7 @@ public class CrmCustomerServiceAgentController {
 
         try {
             CrmCustomerServiceAgent createdAgent = crmCustomerServiceAgentService.createAgent(agent);
-            return ApiResponse.success(createdAgent, "客服人员添加成功");
+            return ApiResponse.success("客服人员添加成功", createdAgent);
         } catch (Exception e) {
             return ApiResponse.error(500, "添加客服人员失败：" + e.getMessage());
         }
@@ -123,7 +123,7 @@ public class CrmCustomerServiceAgentController {
         agent.setId(agentId);
         try {
             CrmCustomerServiceAgent updatedAgent = crmCustomerServiceAgentService.updateAgent(agent);
-            return ApiResponse.success(updatedAgent, "客服人员信息更新成功");
+            return ApiResponse.success("客服人员信息更新成功", updatedAgent);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新客服人员失败：" + e.getMessage());
         }
@@ -140,7 +140,7 @@ public class CrmCustomerServiceAgentController {
 
         try {
             crmCustomerServiceAgentService.deleteAgent(agentId);
-            return ApiResponse.success(true, "客服人员删除成功");
+            return ApiResponse.success("客服人员删除成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "删除客服人员失败：" + e.getMessage());
         }
@@ -157,7 +157,7 @@ public class CrmCustomerServiceAgentController {
 
         try {
             crmCustomerServiceAgentService.batchDeleteAgents(ids);
-            return ApiResponse.success(true, "批量删除客服人员成功");
+            return ApiResponse.success("批量删除客服人员成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "批量删除客服人员失败：" + e.getMessage());
         }
@@ -175,7 +175,7 @@ public class CrmCustomerServiceAgentController {
 
         try {
             CrmCustomerServiceAgent agent = crmCustomerServiceAgentService.updateAgentStatus(agentId, status);
-            return ApiResponse.success(agent, "客服状态更新成功");
+            return ApiResponse.success("客服状态更新成功", agent);
         } catch (Exception e) {
             return ApiResponse.error(500, "更新客服状态失败：" + e.getMessage());
         }
@@ -215,7 +215,7 @@ public class CrmCustomerServiceAgentController {
 
         try {
             CrmCustomerServiceAgent agent = crmCustomerServiceAgentService.assignTicketToAgent(agentId, ticketId);
-            return ApiResponse.success(agent, "工单分配成功");
+            return ApiResponse.success("工单分配成功", agent);
         } catch (Exception e) {
             return ApiResponse.error(500, "分配工单失败：" + e.getMessage());
         }

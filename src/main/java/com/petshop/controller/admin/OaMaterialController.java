@@ -54,7 +54,7 @@ public class OaMaterialController {
         Integer categoryId = materialCategoryService.createCategory(
             dto.getName(), dto.getParentId(), dto.getIcon(), 
             dto.getDescription(), dto.getSortOrder()).intValue();
-        return ResponseEntity.ok(ApiResponse.success(categoryId, "资料分类创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("资料分类创建成功", categoryId));
     }
 
     /**
@@ -111,7 +111,7 @@ public class OaMaterialController {
         
         Long materialId = materialService.uploadMaterial(file, title, description, 
             isPublic ? "public" : "private", 0L, 0L);
-        return ResponseEntity.ok(ApiResponse.success(materialId, "资料上传成功"));
+        return ResponseEntity.ok(ApiResponse.success("资料上传成功", materialId));
     }
 
     // ==================== 资料查询接口 ====================

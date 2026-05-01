@@ -226,7 +226,7 @@ public class MerchantOaController {
         Integer userId = getCurrentUserId();
         
         Integer approvalId = approvalService.createApproval(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(approvalId, "创建审批成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建审批成功", approvalId));
     }
 
     @Operation(summary = "获取审批列表")
@@ -259,7 +259,7 @@ public class MerchantOaController {
         String comment = body.get("comment");
         
         boolean result = approvalService.approve(id, userId, comment);
-        return ResponseEntity.ok(ApiResponse.success(result, "审批通过"));
+        return ResponseEntity.ok(ApiResponse.success("审批通过", result));
     }
 
     @Operation(summary = "审批拒绝")
@@ -271,7 +271,7 @@ public class MerchantOaController {
         String reason = body.get("reason");
         
         boolean result = approvalService.reject(id, userId, reason);
-        return ResponseEntity.ok(ApiResponse.success(result, "审批拒绝"));
+        return ResponseEntity.ok(ApiResponse.success("审批拒绝", result));
     }
 
     @Operation(summary = "撤回审批")
@@ -281,7 +281,7 @@ public class MerchantOaController {
         Integer userId = getCurrentUserId();
         
         boolean result = approvalService.withdraw(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "撤回审批"));
+        return ResponseEntity.ok(ApiResponse.success("撤回审批", result));
     }
 
     @Operation(summary = "我的审批")
@@ -313,7 +313,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long documentId = documentService.createDocument(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(documentId, "创建公文成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建公文成功", documentId));
     }
 
     @Operation(summary = "获取公文列表")
@@ -345,7 +345,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.updateDocument(id, request, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新公文成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新公文成功", result));
     }
 
     @Operation(summary = "删除公文")
@@ -355,7 +355,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.deleteDocument(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "删除公文成功"));
+        return ResponseEntity.ok(ApiResponse.success("删除公文成功", result));
     }
 
     @Operation(summary = "发布公文")
@@ -365,7 +365,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.publishDocument(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "发布公文成功"));
+        return ResponseEntity.ok(ApiResponse.success("发布公文成功", result));
     }
 
     @Operation(summary = "阅读公文")
@@ -375,7 +375,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = documentService.readDocument(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "阅读成功"));
+        return ResponseEntity.ok(ApiResponse.success("阅读成功", result));
     }
 
     @Operation(summary = "我的公文")
@@ -397,7 +397,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long meetingId = meetingService.createMeeting(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(meetingId, "创建会议成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建会议成功", meetingId));
     }
 
     @Operation(summary = "获取会议列表")
@@ -429,7 +429,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = meetingService.updateMeeting(id, request, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新会议成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新会议成功", result));
     }
 
     @Operation(summary = "取消会议")
@@ -439,7 +439,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = meetingService.cancelMeeting(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "取消会议成功"));
+        return ResponseEntity.ok(ApiResponse.success("取消会议成功", result));
     }
 
     @Operation(summary = "添加会议纪要")
@@ -451,7 +451,7 @@ public class MerchantOaController {
         String content = body.get("content");
         
         boolean result = meetingService.addMinutes(id, content, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "添加纪要成功"));
+        return ResponseEntity.ok(ApiResponse.success("添加纪要成功", result));
     }
 
     @Operation(summary = "我的会议")
@@ -473,7 +473,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long taskId = taskService.createTask(request, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(taskId, "创建任务成功"));
+        return ResponseEntity.ok(ApiResponse.success("创建任务成功", taskId));
     }
 
     @Operation(summary = "获取任务列表")
@@ -509,7 +509,7 @@ public class MerchantOaController {
             success = taskService.assignTask(id, request.getAssigneeId(), userId);
         }
         
-        return ResponseEntity.ok(ApiResponse.success(success, "更新任务成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新任务成功", success));
     }
 
     @Operation(summary = "取消任务")
@@ -521,7 +521,7 @@ public class MerchantOaController {
         String reason = body != null ? body.get("reason") : null;
         
         boolean result = taskService.cancelTask(id, reason, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "取消任务成功"));
+        return ResponseEntity.ok(ApiResponse.success("取消任务成功", result));
     }
 
     @Operation(summary = "更新任务进度")
@@ -534,7 +534,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = taskService.updateProgress(id, progress, description, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新进度成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新进度成功", result));
     }
 
     @Operation(summary = "完成任务")
@@ -544,7 +544,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = taskService.completeTask(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "完成任务成功"));
+        return ResponseEntity.ok(ApiResponse.success("完成任务成功", result));
     }
 
     @Operation(summary = "我的任务")
@@ -569,7 +569,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         Long materialId = materialService.uploadMaterial(file, title, description, permission, merchantId, userId);
-        return ResponseEntity.ok(ApiResponse.success(materialId, "上传资料成功"));
+        return ResponseEntity.ok(ApiResponse.success("上传资料成功", materialId));
     }
 
     @Operation(summary = "获取资料列表")
@@ -605,7 +605,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.deleteMaterial(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "删除资料成功"));
+        return ResponseEntity.ok(ApiResponse.success("删除资料成功", result));
     }
 
     @Operation(summary = "下载资料")
@@ -615,7 +615,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.downloadMaterial(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "下载成功"));
+        return ResponseEntity.ok(ApiResponse.success("下载成功", result));
     }
 
     @Operation(summary = "更新资料权限")
@@ -627,7 +627,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = materialService.updatePermission(id, permission, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "更新权限成功"));
+        return ResponseEntity.ok(ApiResponse.success("更新权限成功", result));
     }
 
     @Operation(summary = "我的资料")
@@ -670,7 +670,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = reminderService.markAsRead(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "标记成功"));
+        return ResponseEntity.ok(ApiResponse.success("标记成功", result));
     }
 
     @Operation(summary = "清除已读提醒")
@@ -679,7 +679,7 @@ public class MerchantOaController {
         Long userId = getCurrentUserId().longValue();
         
         boolean result = reminderService.clearReadReminders(userId);
-        return ResponseEntity.ok(ApiResponse.success(result, "清除成功"));
+        return ResponseEntity.ok(ApiResponse.success("清除成功", result));
     }
 
     @Operation(summary = "生成测试提醒（开发环境使用）")

@@ -233,7 +233,7 @@ public class PlatformRevenueController {
         try {
             boolean deleted = platformRevenueService.deleteRevenue(id);
             if (deleted) {
-                return ResponseEntity.ok(ApiResponse.success(true, "营收记录删除成功"));
+                return ResponseEntity.ok(ApiResponse.success("营收记录删除成功", true));
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "营收记录不存在"));

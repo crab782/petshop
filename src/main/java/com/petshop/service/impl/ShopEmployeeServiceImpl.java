@@ -180,7 +180,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         ShopEmployeeAttendance attendance = new ShopEmployeeAttendance();
         attendance.setEmployeeId(employeeId);
-        attendance.setMerchantId(employee.getMerchantId());
+        attendance.setMerchantId(employee.getMerchantId() != null ? employee.getMerchantId().longValue() : null);
         attendance.setAttendanceDate(LocalDateTime.now());
         attendance.setClockInTime(clockInTime);
         attendance.setStatus("present");
@@ -267,7 +267,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         double totalWorkHours = records.stream()
                 .filter(r -> r.getWorkHours() != null)
-                .mapToDouble(Double::doubleValue)
+                .mapToDouble(r -> r.getWorkHours())
                 .sum();
         stats.put("totalWorkHours", totalWorkHours);
         
@@ -360,7 +360,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         ShopEmployeePerformance performance = new ShopEmployeePerformance();
         performance.setEmployeeId(employeeId);
-        performance.setMerchantId(employee.getMerchantId());
+        performance.setMerchantId(employee.getMerchantId() != null ? employee.getMerchantId().longValue() : null);
         performance.setAssessmentMonth(month);
         performance.setBaseSalary(employee.getBaseSalary());
         
@@ -391,7 +391,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         for (ShopEmployee employee : employees) {
             try {
-                ShopEmployeePerformance performance = calculatePerformance(employee.getId(), month);
+                ShopEmployeePerformance performance = calculatePerformance(employee.getId() != null ? employee.getId().longValue() : null, month);
                 results.add(performance);
             } catch (Exception e) {
                 continue;
@@ -417,7 +417,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         double avgWorkHours = attendances.stream()
             .filter(a -> a.getWorkHours() != null)
-            .mapToDouble(Double::doubleValue)
+            .mapToDouble(r -> r.getWorkHours())
             .average()
             .orElse(8.0);
         
@@ -482,7 +482,7 @@ public class ShopEmployeeServiceImpl implements ShopEmployeeService {
         
         for (ShopEmployee employee : employees) {
             try {
-                Map<String, Object> salaryDetail = getEmployeeSalaryDetail(employee.getId(), month);
+                Map<String, Object> salaryDetail = getEmployeeSalaryDetail(employee.getId() != null ? employee.getId().longValue() : null, month);
                 results.add(salaryDetail);
             } catch (Exception e) {
                 continue;

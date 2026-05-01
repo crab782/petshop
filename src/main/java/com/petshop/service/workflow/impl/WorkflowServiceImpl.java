@@ -205,14 +205,11 @@ public class WorkflowServiceImpl implements WorkflowService {
         ProcessDiagramGenerator diagramGenerator = new DefaultProcessDiagramGenerator();
         InputStream inputStream = diagramGenerator.generateDiagram(
                 bpmnModel,
-                "png",
                 activeActivityIds,
                 Collections.emptyList(),
                 "宋体",
                 "宋体",
                 "宋体",
-                null,
-                1.0,
                 true
         );
 
@@ -306,7 +303,12 @@ public class WorkflowServiceImpl implements WorkflowService {
                 })
                 .collect(Collectors.toList());
 
-        return new PageResult<>(dtos, pageResult.getTotal(), page, size);
+        return PageResult.<ProcessInstanceDTO>builder()
+                .list(dtos)
+                .total(pageResult.getTotal())
+                .pageNum(page)
+                .pageSize(size)
+                .build();
     }
 
     @Override
@@ -397,7 +399,12 @@ public class WorkflowServiceImpl implements WorkflowService {
                     .map(this::convertHistoricTaskToDTO)
                     .collect(Collectors.toList());
 
-            return new PageResult<>(dtos, total, page, size);
+            return PageResult.<TaskDTO>builder()
+                    .list(dtos)
+                    .total(total)
+                    .pageNum(page)
+                    .pageSize(size)
+                    .build();
         } else {
             tasks = taskService.createTaskQuery()
                     .taskAssignee(userId)
@@ -415,7 +422,12 @@ public class WorkflowServiceImpl implements WorkflowService {
                     .map(this::convertToTaskDTO)
                     .collect(Collectors.toList());
 
-            return new PageResult<>(dtos, total, page, size);
+            return PageResult.<TaskDTO>builder()
+                    .list(dtos)
+                    .total(total)
+                    .pageNum(page)
+                    .pageSize(size)
+                    .build();
         }
     }
 
@@ -451,7 +463,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         if (entity != null) {
             entity.setStatus("COMPLETED");
             entity.setEndTime(LocalDateTime.now());
-            entity.setUpdateTime(LocalDateTime.now());
+            entity.setUpdatedTime(LocalDateTime.now());
             taskMapper.updateById(entity);
         }
     }
@@ -469,7 +481,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         if (entity != null) {
             entity.setAssignee(userId);
             entity.setClaimTime(LocalDateTime.now());
-            entity.setUpdateTime(LocalDateTime.now());
+            entity.setUpdatedTime(LocalDateTime.now());
             taskMapper.updateById(entity);
         }
     }
@@ -496,7 +508,7 @@ public class WorkflowServiceImpl implements WorkflowService {
 
         if (entity != null) {
             entity.setAssignee(request.getTargetUserId());
-            entity.setUpdateTime(LocalDateTime.now());
+            entity.setUpdatedTime(LocalDateTime.now());
             taskMapper.updateById(entity);
         }
     }
@@ -514,7 +526,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         if (entity != null) {
             entity.setOwner(entity.getAssignee());
             entity.setAssignee(targetUserId);
-            entity.setUpdateTime(LocalDateTime.now());
+            entity.setUpdatedTime(LocalDateTime.now());
             taskMapper.updateById(entity);
         }
     }
@@ -649,7 +661,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         dto.setAssignee(task.getAssignee());
         dto.setOwner(task.getOwner());
         dto.setStatus("PENDING");
-        dto.setPriority(task.getPriority() != null ? task.getPriority().toString() : "50");
+        dto.setPriority(String.valueOf(task.getPriority()));
         dto.setDueDate(task.getDueDate() != null ? 
                 LocalDateTime.ofInstant(task.getDueDate().toInstant(), ZoneId.systemDefault()) : null);
         dto.setCreateTime(task.getCreateTime() != null ? 
@@ -679,7 +691,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         dto.setAssignee(task.getAssignee());
         dto.setOwner(task.getOwner());
         dto.setStatus("COMPLETED");
-        dto.setPriority(task.getPriority() != null ? task.getPriority().toString() : "50");
+        dto.setPriority(String.valueOf(task.getPriority()));
         dto.setDueDate(task.getDueDate() != null ? 
                 LocalDateTime.ofInstant(task.getDueDate().toInstant(), ZoneId.systemDefault()) : null);
         dto.setCreateTime(task.getCreateTime() != null ? 
@@ -697,7 +709,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         dto.setTaskId(comment.getTaskId());
         dto.setProcessInstanceId(comment.getProcessInstanceId());
         dto.setUserId(comment.getUserId());
-        dto.setMessage(comment.getMessage());
+        dto.setMessage(comment.getFullMessage());
         dto.setType(comment.getType());
         dto.setCreateTime(comment.getTime() != null ? 
                 LocalDateTime.ofInstant(comment.getTime().toInstant(), ZoneId.systemDefault()) : null);

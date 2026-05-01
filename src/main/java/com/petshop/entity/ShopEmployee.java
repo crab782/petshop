@@ -27,6 +27,18 @@ public class ShopEmployee implements Serializable {
     @TableField("merchant_id")
     private Integer merchantId;
 
+    @TableField("position")
+    private String position;
+
+    @TableField("department")
+    private String department;
+
+    @TableField("entry_date")
+    private LocalDateTime entryDate;
+
+    @TableField("leave_date")
+    private LocalDateTime leaveDate;
+
     @TableField("employee_name")
     private String employeeName;
 
@@ -81,6 +93,14 @@ public class ShopEmployee implements Serializable {
     public void setShopId(Integer shopId) { this.shopId = shopId; }
     public Integer getMerchantId() { return merchantId; }
     public void setMerchantId(Integer merchantId) { this.merchantId = merchantId; }
+    public String getPosition() { return position; }
+    public void setPosition(String position) { this.position = position; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+    public LocalDateTime getEntryDate() { return entryDate; }
+    public void setEntryDate(LocalDateTime entryDate) { this.entryDate = entryDate; }
+    public LocalDateTime getLeaveDate() { return leaveDate; }
+    public void setLeaveDate(LocalDateTime leaveDate) { this.leaveDate = leaveDate; }
     public String getEmployeeName() { return employeeName; }
     public void setEmployeeName(String employeeName) { this.employeeName = employeeName; }
     public String getGender() { return gender; }

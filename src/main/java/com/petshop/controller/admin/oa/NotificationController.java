@@ -72,7 +72,7 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Boolean>> deleteNotification(
             @PathVariable @Parameter(description = "通知 ID") Integer id) {
         notificationService.deleteNotification(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "通知删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("通知删除成功", true));
     }
 
     // ==================== 通知查询接口 ====================
@@ -114,7 +114,7 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Boolean>> markAsRead(
             @PathVariable @Parameter(description = "通知 ID") Integer id) {
         notificationService.markAsRead(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "标记已读成功"));
+        return ResponseEntity.ok(ApiResponse.success("标记已读成功", true));
     }
 
     /**
@@ -128,7 +128,7 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Boolean>> markBatchAsRead(
             @RequestBody @Parameter(description = "通知 ID 列表") List<Integer> ids) {
         notificationService.markBatchAsRead(ids, 0);
-        return ResponseEntity.ok(ApiResponse.success(true, "批量标记已读成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量标记已读成功", true));
     }
 
     /**
@@ -142,7 +142,7 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Boolean>> markAllAsRead(
             @RequestParam @Parameter(description = "用户 ID", required = true) Integer userId) {
         notificationService.markAllAsRead(userId);
-        return ResponseEntity.ok(ApiResponse.success(true, "全部标记已读成功"));
+        return ResponseEntity.ok(ApiResponse.success("全部标记已读成功", true));
     }
 
     // ==================== 通知统计接口 ====================

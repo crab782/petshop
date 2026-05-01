@@ -47,7 +47,7 @@ public class OaTaskController {
     public ResponseEntity<ApiResponse<Integer>> createTask(
             @Valid @RequestBody @Parameter(description = "任务创建请求") CreateTaskRequest request) {
         Integer taskId = taskService.createTask(request, 0L, 0L).intValue();
-        return ResponseEntity.ok(ApiResponse.success(taskId, "任务创建成功"));
+        return ResponseEntity.ok(ApiResponse.success("任务创建成功", taskId));
     }
 
     /**
@@ -63,7 +63,7 @@ public class OaTaskController {
             @PathVariable @Parameter(description = "任务 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "任务更新请求") CreateTaskRequest request) {
         boolean result = taskService.assignTask(id.longValue(), 0L, 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "任务更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("任务更新成功", result));
     }
 
     /**
@@ -98,7 +98,7 @@ public class OaTaskController {
             @Valid @RequestBody @Parameter(description = "进度更新请求") TaskProgressDTO progressDTO) {
         boolean result = taskService.updateProgress(id.longValue(), progressDTO.getProgress(), 
             progressDTO.getDescription(), 0L);
-        return ResponseEntity.ok(ApiResponse.success(result, "进度更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("进度更新成功", result));
     }
 
     // ==================== 我的任务接口 ====================

@@ -205,7 +205,7 @@ public interface HisSurgeryService {
      * @param record 消毒记录信息
      * @return 操作结果
      */
-    ApiResponse<HisDisinfectionRecord> createDisinfectionRecord(HisDisinfectionRecord record);
+    ApiResponse<Void> createDisinfectionRecord(HisDisinfectionRecord record);
 
     /**
      * 获取消毒记录列表

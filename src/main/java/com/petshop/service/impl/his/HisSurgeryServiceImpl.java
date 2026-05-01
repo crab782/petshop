@@ -191,7 +191,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
             surgeryRoomMapper.updateById(room);
         }
         
-        return ApiResponse.success("确认成功");
+        return ApiResponse.success();
     }
 
     @Override
@@ -219,7 +219,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
             surgeryRoomMapper.updateById(room);
         }
         
-        return ApiResponse.success("取消成功");
+        return ApiResponse.success();
     }
 
     @Override
@@ -291,7 +291,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
         record.setReviewedTime(LocalDateTime.now());
         recordMapper.updateById(record);
         
-        return ApiResponse.success("审核成功");
+        return ApiResponse.success();
     }
 
     @Override
@@ -319,7 +319,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
     @Transactional(rollbackFor = Exception.class)
     public ApiResponse<Void> createSurgeryInstrument(HisSurgeryInstrument instrument) {
         instrumentMapper.insert(instrument);
-        return ApiResponse.success("创建成功");
+        return ApiResponse.success();
     }
 
     @Override
@@ -331,19 +331,19 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
         }
         
         instrumentMapper.updateById(instrument);
-        return ApiResponse.success("更新成功");
+        return ApiResponse.success();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ApiResponse<Void> deleteSurgeryInstrument(Long id) {
         instrumentMapper.deleteById(id);
-        return ApiResponse.success("删除成功");
+        return ApiResponse.success();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ApiResponse<HisDisinfectionRecord> createDisinfectionRecord(HisDisinfectionRecord record) {
+    public ApiResponse<Void> createDisinfectionRecord(HisDisinfectionRecord record) {
         recordMapper.insert(record);
         
         // 更新手术室或器械的消毒时间
@@ -363,7 +363,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
             }
         }
         
-        return ApiResponse.success(record);
+        return ApiResponse.success();
     }
 
     @Override

@@ -63,7 +63,7 @@ public class AnnouncementController {
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
         announcement.setId(id);
         boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success(result, "公告更新成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告更新成功", result));
     }
 
     /**
@@ -77,7 +77,7 @@ public class AnnouncementController {
     public ResponseEntity<ApiResponse<Boolean>> deleteAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
         boolean result = announcementService.removeById(id);
-        return ResponseEntity.ok(ApiResponse.success(result, "公告删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告删除成功", result));
     }
 
     /**
@@ -92,11 +92,11 @@ public class AnnouncementController {
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
         Announcement announcement = announcementService.getById(id);
         if (announcement == null) {
-            return ResponseEntity.ok(ApiResponse.success(false, "公告不存在"));
+            return ResponseEntity.ok(ApiResponse.success("公告不存在", false));
         }
         announcement.setStatus("published");
         boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success(result, "公告发布成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告发布成功", result));
     }
 
     /**
@@ -111,11 +111,11 @@ public class AnnouncementController {
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
         Announcement announcement = announcementService.getById(id);
         if (announcement == null) {
-            return ResponseEntity.ok(ApiResponse.success(false, "公告不存在"));
+            return ResponseEntity.ok(ApiResponse.success("公告不存在", false));
         }
         announcement.setStatus("unpublished");
         boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success(result, "公告下架成功"));
+        return ResponseEntity.ok(ApiResponse.success("公告下架成功", result));
     }
 
     /**

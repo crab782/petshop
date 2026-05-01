@@ -75,7 +75,7 @@ public class BiAlertActionController {
             @Parameter(description = "确认备注") @RequestParam(required = false) String remark) {
         String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
         biAlertActionService.confirmAction(id, currentUsername);
-        return ApiResponse.success(null, "处置已确认");
+        return ApiResponse.success("处置已确认", null);
     }
 
     @Operation(summary = "撤销处置", description = "撤销已执行的预警处置操作")
@@ -85,7 +85,7 @@ public class BiAlertActionController {
             @Parameter(description = "处置记录 ID", required = true) @PathVariable Long id,
             @Parameter(description = "撤销原因", required = true) @RequestParam String reason) {
         biAlertActionService.undoAction(id, reason);
-        return ApiResponse.success(null, "处置已撤销");
+        return ApiResponse.success("处置已撤销", null);
     }
 
     @Operation(summary = "执行处置行动", description = "执行预警处置行动")
@@ -110,7 +110,7 @@ public class BiAlertActionController {
             @Parameter(description = "商家 ID", required = true) @RequestParam Long merchantId,
             @Parameter(description = "降权比例 (0-1)", required = true) @RequestParam BigDecimal demoteRate) {
         biAlertActionService.demoteMerchant(merchantId, demoteRate);
-        return ApiResponse.success(null, "商家降权成功");
+        return ApiResponse.success("商家降权成功", null);
     }
 
     @Operation(summary = "冻结商家", description = "冻结商家账号")
@@ -120,7 +120,7 @@ public class BiAlertActionController {
             @Parameter(description = "商家 ID", required = true) @RequestParam Long merchantId,
             @Parameter(description = "冻结原因", required = true) @RequestParam String reason) {
         biAlertActionService.freezeMerchant(merchantId, reason);
-        return ApiResponse.success(null, "商家已冻结");
+        return ApiResponse.success("商家已冻结", null);
     }
 
     @Operation(summary = "下架商品", description = "下架违规商品")
@@ -129,7 +129,7 @@ public class BiAlertActionController {
     public ApiResponse<Void> removeProduct(
             @Parameter(description = "商品 ID", required = true) @RequestParam Long productId) {
         biAlertActionService.removeProduct(productId);
-        return ApiResponse.success(null, "商品已下架");
+        return ApiResponse.success("商品已下架", null);
     }
 
     @Operation(summary = "获取处置统计", description = "获取处置记录统计数据")

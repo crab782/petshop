@@ -96,7 +96,7 @@ public class ConversionFunnelController {
     public ResponseEntity<ApiResponse<Boolean>> deleteFunnel(@PathVariable Long funnelId) {
         try {
             conversionFunnelService.deleteFunnel(funnelId);
-            return ResponseEntity.ok(ApiResponse.success(true, "转化漏斗删除成功"));
+            return ResponseEntity.ok(ApiResponse.success("转化漏斗删除成功", true));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, e.getMessage()));

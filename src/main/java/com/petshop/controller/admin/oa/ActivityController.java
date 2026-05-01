@@ -77,7 +77,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Boolean>> deleteActivity(
             @PathVariable @Parameter(description = "活动 ID") Integer id) {
         activityService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "活动删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("活动删除成功", true));
     }
 
     /**
@@ -150,7 +150,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Boolean>> enableActivity(
             @PathVariable @Parameter(description = "活动 ID") Integer id) {
         activityService.updateStatus(id, "enabled");
-        return ResponseEntity.ok(ApiResponse.success(true, "活动启用成功"));
+        return ResponseEntity.ok(ApiResponse.success("活动启用成功", true));
     }
 
     /**
@@ -164,7 +164,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Boolean>> disableActivity(
             @PathVariable @Parameter(description = "活动 ID") Integer id) {
         activityService.updateStatus(id, "disabled");
-        return ResponseEntity.ok(ApiResponse.success(true, "活动禁用成功"));
+        return ResponseEntity.ok(ApiResponse.success("活动禁用成功", true));
     }
 
     /**
@@ -178,7 +178,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Integer>> batchEnableActivities(
             @RequestBody @Parameter(description = "活动 ID 列表", required = true) List<Integer> ids) {
         int count = activityService.batchUpdateStatus(ids, "enabled");
-        return ResponseEntity.ok(ApiResponse.success(count, "批量启用成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量启用成功", count));
     }
 
     /**
@@ -192,7 +192,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Integer>> batchDisableActivities(
             @RequestBody @Parameter(description = "活动 ID 列表", required = true) List<Integer> ids) {
         int count = activityService.batchUpdateStatus(ids, "disabled");
-        return ResponseEntity.ok(ApiResponse.success(count, "批量禁用成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量禁用成功", count));
     }
 
     /**
@@ -206,7 +206,7 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<Integer>> batchDeleteActivities(
             @RequestBody @Parameter(description = "活动 ID 列表", required = true) List<Integer> ids) {
         int count = activityService.batchDelete(ids);
-        return ResponseEntity.ok(ApiResponse.success(count, "批量删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("批量删除成功", count));
     }
 
     // ==================== 活动统计接口 ====================

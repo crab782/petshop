@@ -45,7 +45,7 @@ public class CurrencyController {
             );
             
             if (result) {
-                return ApiResponse.success(true, "汇率更新成功");
+                return ApiResponse.success("汇率更新成功", true);
             } else {
                 return ApiResponse.error("汇率更新失败");
             }
@@ -182,7 +182,7 @@ public class CurrencyController {
         try {
             boolean result = currencyService.autoUpdateRates();
             if (result) {
-                return ApiResponse.success(true, "汇率自动更新成功");
+                return ApiResponse.success("汇率自动更新成功", true);
             } else {
                 return ApiResponse.error("汇率自动更新失败");
             }

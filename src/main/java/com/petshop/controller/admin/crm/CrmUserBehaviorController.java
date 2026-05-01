@@ -119,7 +119,7 @@ public class CrmUserBehaviorController {
 
         try {
             crmUserBehaviorService.recordBehavior(userId, behaviorType, behaviorContent, targetType, targetId);
-            return ApiResponse.success(true, "行为记录成功");
+            return ApiResponse.success("行为记录成功", true);
         } catch (Exception e) {
             return ApiResponse.error(500, "记录行为失败：" + e.getMessage());
         }

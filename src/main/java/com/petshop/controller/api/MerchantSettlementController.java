@@ -43,19 +43,19 @@ public class MerchantSettlementController {
                 request.getMerchantId(), 
                 request.getPeriod()
         );
-        return ResponseEntity.ok(ApiResponse.success(settlement, "结算单生成成功"));
+        return ResponseEntity.ok(ApiResponse.success(settlement));
     }
 
     @Operation(summary = "确认结算单")
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ApiResponse<MerchantSettlement>> confirmSettlement(
-            @PathVariable @Parameter(description = "结算单ID") Long id,
+            @PathVariable @Parameter(description = "结算单 ID") Long id,
             @Valid @RequestBody @Parameter(description = "确认请求") SettlementConfirmRequest request) {
         if (request.getConfirmBy() == null) {
             request.setConfirmBy(getCurrentUserId());
         }
         MerchantSettlement settlement = merchantSettlementService.confirmSettlement(id, request);
-        return ResponseEntity.ok(ApiResponse.success(settlement, "结算单确认成功"));
+        return ResponseEntity.ok(ApiResponse.success(settlement));
     }
 
     @Operation(summary = "提出异议")
@@ -68,7 +68,7 @@ public class MerchantSettlementController {
             return ResponseEntity.ok(ApiResponse.error(400, "异议原因不能为空"));
         }
         MerchantSettlement settlement = merchantSettlementService.raiseObjection(id, reason);
-        return ResponseEntity.ok(ApiResponse.success(settlement, "异议提交成功"));
+        return ResponseEntity.ok(ApiResponse.success(settlement));
     }
 
     @Operation(summary = "获取结算单详情")
@@ -113,7 +113,7 @@ public class MerchantSettlementController {
         }
 
         merchantSettlementService.handleObjection(id, status, result);
-        return ResponseEntity.ok(ApiResponse.success(true, "异议处理成功"));
+        return ResponseEntity.ok(ApiResponse.success(true));
     }
 
     @Operation(summary = "获取结算统计")

@@ -80,7 +80,7 @@ public class ServiceTemplateController {
             @PathVariable @Parameter(description = "模板 ID") Integer id) {
 
         serviceTemplateService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(true, "服务模板删除成功"));
+        return ResponseEntity.ok(ApiResponse.success("服务模板删除成功", true));
     }
 
     @Operation(summary = "复制服务模板", description = "复制现有服务模板创建新模板")

@@ -87,6 +87,6 @@ public class MembershipController {
     public ApiResponse<Void> deleteLevel(
             @Parameter(description = "会员等级ID", required = true) @PathVariable Integer id) {
         membershipService.deleteLevel(id);
-        return ApiResponse.success(null, "删除成功");
+        return ApiResponse.success("删除成功", null);
     }
 }
