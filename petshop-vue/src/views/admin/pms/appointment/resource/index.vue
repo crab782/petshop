@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Refresh,
+  RefreshCw,
   Plus,
-  Edit,
-  Delete,
+  Pencil,
+  Trash2,
   Search,
   Calendar,
   Clock,
   Check,
-  Close,
+  X,
   User,
-  OfficeBuilding,
-  Tools,
-  Monitor
-} from '@element-plus/icons-vue'
+  Building2,
+  Wrench,
+  Monitor,
+  AlertCircle
+} from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import VChart from 'vue-echarts'
 import type {
@@ -33,6 +33,27 @@ import {
   checkResourceConflict,
   getResourceAvailability
 } from '@/api/pms/appointment-control'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from '@/components/ui/dialog'
+import { toast } from 'sonner'
 
 // 资源列表
 const resourceList = ref<ResourceSchedule[]>([])
@@ -95,32 +116,22 @@ const form = reactive({
   status: 'available' as 'available' | 'booked' | 'unavailable'
 })
 
-// 表单验证规则
-const formRules = {
-  merchantId: [{ required: true, message: '请选择商家', trigger: 'change' }],
-  resourceType: [{ required: true, message: '请选择资源类型', trigger: 'change' }],
-  resourceId: [{ required: true, message: '请选择资源', trigger: 'change' }],
-  scheduleDate: [{ required: true, message: '请选择日期', trigger: 'change' }],
-  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
-  endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }]
-}
-
 // 表单引用
 const formRef = ref()
 
 // 资源类型选项
 const resourceTypeOptions = [
-  { label: '技师', value: 'staff', icon: User },
-  { label: '兽医', value: 'vet', icon: User },
-  { label: '房间', value: 'room', icon: OfficeBuilding },
-  { label: '设备', value: 'equipment', icon: Tools }
+  { label: '技师', value: 'staff' },
+  { label: '兽医', value: 'vet' },
+  { label: '房间', value: 'room' },
+  { label: '设备', value: 'equipment' }
 ]
 
 // 资源状态选项
 const statusOptions = [
-  { label: '可用', value: 'available', color: '#67C23A' },
-  { label: '已预订', value: 'booked', color: '#409EFF' },
-  { label: '不可用', value: 'unavailable', color: '#F56C6C' }
+  { label: '可用', value: 'available', color: 'bg-green-500' },
+  { label: '已预订', value: 'booked', color: 'bg-blue-500' },
+  { label: '不可用', value: 'unavailable', color: 'bg-red-500' }
 ]
 
 // 资源使用率图表
@@ -222,12 +233,12 @@ const resourceTypeChartData = ref<EChartsOption>({
 
 // 状态标签类型
 const getStatusType = (status: string) => {
-  const typeMap: Record<string, 'success' | 'primary' | 'danger'> = {
-    available: 'success',
-    booked: 'primary',
-    unavailable: 'danger'
+  const typeMap: Record<string, 'default' | 'secondary' | 'destructive'> = {
+    available: 'default',
+    booked: 'secondary',
+    unavailable: 'destructive'
   }
-  return typeMap[status] || 'info'
+  return typeMap[status] || 'default'
 }
 
 // 资源类型标签
@@ -257,7 +268,7 @@ const loadResourceList = async () => {
       pagination.total = res.data.length
     }
   } catch (error) {
-    ElMessage.error('加载资源列表失败')
+    toast.error('加载资源列表失败')
     console.error('加载资源列表失败:', error)
   } finally {
     loading.value = false
@@ -332,7 +343,7 @@ const openEditDialog = async (schedule: ResourceSchedule) => {
       dialogVisible.value = true
     }
   } catch (error) {
-    ElMessage.error('加载排班详情失败')
+    toast.error('加载排班详情失败')
     console.error('加载排班详情失败:', error)
   }
 }
@@ -347,7 +358,6 @@ const resetForm = () => {
   form.startTime = '09:00'
   form.endTime = '18:00'
   form.status = 'available'
-  formRef.value?.clearValidate()
 }
 
 // 冲突检测
@@ -364,16 +374,10 @@ const checkConflict = async () => {
 
     if (res.code === 200 && res.data) {
       if (res.data.hasConflict) {
-        ElMessageBox.confirm(
-          `检测到 ${res.data.conflicts.length} 个时间冲突，是否继续保存？`,
-          '冲突提醒',
-          {
-            confirmButtonText: '继续',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }
+        const confirmed = window.confirm(
+          `检测到 ${res.data.conflicts.length} 个时间冲突，是否继续保存？`
         )
-        return false
+        if (!confirmed) return false
       }
     }
     return true
@@ -386,8 +390,6 @@ const checkConflict = async () => {
 // 提交表单
 const submitForm = async () => {
   try {
-    await formRef.value?.validate()
-
     // 冲突检测
     const hasConflict = await checkConflict()
     if (!hasConflict) return
@@ -409,40 +411,34 @@ const submitForm = async () => {
         endTime: form.endTime
       }
       await updateResourceSchedule(editingId.value, updateData)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createResourceSchedule(data)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
 
     dialogVisible.value = false
     loadResourceList()
     loadUsageStatistics()
-  } catch (error: any) {
-    if (error !== false) {
-      ElMessage.error('操作失败')
-      console.error('操作失败:', error)
-    }
+  } catch (error) {
+    toast.error('操作失败')
+    console.error('操作失败:', error)
   }
 }
 
 // 删除排班
 const deleteSchedule = async (id: number) => {
-  try {
-    await ElMessageBox.confirm('确定要删除这条排班记录吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+  const confirmed = window.confirm('确定要删除这条排班记录吗？')
+  if (!confirmed) return
 
+  try {
     await deleteResourceSchedule(id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     loadResourceList()
     loadUsageStatistics()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  } catch (error) {
+    toast.error('删除失败')
+    console.error('删除失败:', error)
   }
 }
 
@@ -469,7 +465,7 @@ const resetFilter = () => {
 const refreshData = () => {
   loadResourceList()
   loadUsageStatistics()
-  ElMessage.success('数据已刷新')
+  toast.success('数据已刷新')
 }
 
 // 分页变化
@@ -492,7 +488,7 @@ const onCalendarViewChange = (view: 'day' | 'week' | 'month') => {
 // 查询资源可用性
 const checkAvailability = async () => {
   if (!queryParams.merchantId || !queryParams.resourceType || !queryParams.startDate) {
-    ElMessage.warning('请选择商家、资源类型和日期')
+    toast.warning('请选择商家、资源类型和日期')
     return
   }
 
@@ -505,10 +501,10 @@ const checkAvailability = async () => {
 
     if (res.code === 200 && res.data) {
       resourceList.value = res.data
-      ElMessage.success(`查询到 ${res.data.length} 个可用资源`)
+      toast.success(`查询到 ${res.data.length} 个可用资源`)
     }
   } catch (error) {
-    ElMessage.error('查询可用性失败')
+    toast.error('查询可用性失败')
     console.error('查询可用性失败:', error)
   }
 }
@@ -520,505 +516,364 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="appointment-resource">
+  <div class="appointment-resource min-h-screen bg-gray-50 p-6">
     <!-- 页面头部 -->
-    <div class="page-header">
+    <div class="page-header flex justify-between items-center mb-5">
       <div class="header-left">
-        <h2>
-          <el-icon :size="24"><Calendar /></el-icon>
+        <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2 mb-1">
+          <Calendar :size="24" class="text-blue-500" />
           资源统筹
         </h2>
-        <p>PMS 系统 - 资源排班管理与使用率分析</p>
+        <p class="text-gray-600">PMS 系统 - 资源排班管理与使用率分析</p>
       </div>
-      <div class="header-right">
-        <el-button
-          type="primary"
-          :icon="Refresh"
-          @click="refreshData"
-          :loading="loading"
-        >
+      <div class="header-right flex items-center gap-2">
+        <Button variant="outline" @click="refreshData" :disabled="loading">
+          <RefreshCw :size="16" class="mr-2" :class="{ 'animate-spin': loading }" />
           刷新
-        </el-button>
-        <el-button
-          type="success"
-          :icon="Plus"
-          @click="openCreateDialog"
-        >
+        </Button>
+        <Button @click="openCreateDialog">
+          <Plus :size="16" class="mr-2" />
           创建排班
-        </el-button>
+        </Button>
       </div>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card total-card">
-          <div class="stat-title">总排班数</div>
-          <div class="stat-value">{{ usageStatistics.totalSchedules }}</div>
-          <div class="stat-detail">所有资源</div>
-        </el-card>
-      </el-col>
+    <div class="stats-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <Card class="stat-card total-card hover:shadow-lg hover:-translate-y-1 transition-all">
+        <CardContent class="p-5">
+          <div class="stat-title text-sm text-gray-500 mb-2">总排班数</div>
+          <div class="stat-value text-3xl font-bold text-gray-900 mb-2">{{ usageStatistics.totalSchedules }}</div>
+          <div class="stat-detail text-xs text-gray-500">所有资源</div>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card available-card">
-          <div class="stat-title">可用资源</div>
-          <div class="stat-value">{{ usageStatistics.availableSchedules }}</div>
-          <div class="stat-detail">
+      <Card class="stat-card available-card hover:shadow-lg hover:-translate-y-1 transition-all">
+        <CardContent class="p-5">
+          <div class="stat-title text-sm text-gray-500 mb-2">可用资源</div>
+          <div class="stat-value text-3xl font-bold text-green-600 mb-2">{{ usageStatistics.availableSchedules }}</div>
+          <div class="stat-detail text-xs text-gray-500">
             占比：{{ usageStatistics.totalSchedules > 0 ? ((usageStatistics.availableSchedules / usageStatistics.totalSchedules) * 100).toFixed(1) : 0 }}%
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card booked-card">
-          <div class="stat-title">已预订</div>
-          <div class="stat-value">{{ usageStatistics.bookedSchedules }}</div>
-          <div class="stat-detail">
+      <Card class="stat-card booked-card hover:shadow-lg hover:-translate-y-1 transition-all">
+        <CardContent class="p-5">
+          <div class="stat-title text-sm text-gray-500 mb-2">已预订</div>
+          <div class="stat-value text-3xl font-bold text-blue-600 mb-2">{{ usageStatistics.bookedSchedules }}</div>
+          <div class="stat-detail text-xs text-gray-500">
             占比：{{ usageStatistics.totalSchedules > 0 ? ((usageStatistics.bookedSchedules / usageStatistics.totalSchedules) * 100).toFixed(1) : 0 }}%
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card usage-card">
-          <div class="stat-title">使用率</div>
-          <div class="stat-value">{{ usageStatistics.usageRate.toFixed(1) }}%</div>
-          <div class="stat-detail">
+      <Card class="stat-card usage-card hover:shadow-lg hover:-translate-y-1 transition-all">
+        <CardContent class="p-5">
+          <div class="stat-title text-sm text-gray-500 mb-2">使用率</div>
+          <div class="stat-value text-3xl font-bold text-purple-600 mb-2">{{ usageStatistics.usageRate.toFixed(1) }}%</div>
+          <div class="stat-detail text-xs text-gray-500">
             平均资源利用率
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- 筛选区域 -->
-    <el-card shadow="always" class="filter-card">
-      <el-form :inline="true" :model="queryParams">
-        <el-form-item label="资源类型">
-          <el-select
-            v-model="queryParams.resourceType"
-            placeholder="全部"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="option in resourceTypeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
+    <Card class="mb-5">
+      <CardContent class="p-5">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-gray-700">资源类型</label>
+            <Select v-model="queryParams.resourceType" class="w-36">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in resourceTypeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="状态">
-          <el-select
-            v-model="queryParams.status"
-            placeholder="全部"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-gray-700">状态</label>
+            <Select v-model="queryParams.status" class="w-32">
+              <SelectTrigger>
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="queryParams.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-gray-700">开始日期</label>
+            <Input v-model="queryParams.startDate" type="date" class="w-40" />
+          </div>
 
-        <el-form-item label="至">
-          <el-date-picker
-            v-model="queryParams.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
+          <div class="flex flex-col gap-1">
+            <label class="text-sm font-medium text-gray-700">结束日期</label>
+            <Input v-model="queryParams.endDate" type="date" class="w-40" />
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">
-            搜索
-          </el-button>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button :icon="Refresh" @click="resetFilter">
-            重置
-          </el-button>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="info" @click="checkAvailability">
-            查询可用性
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search :size="16" class="mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="resetFilter">
+              <RefreshCw :size="16" class="mr-2" />
+              重置
+            </Button>
+            <Button variant="secondary" @click="checkAvailability">
+              <AlertCircle :size="16" class="mr-2" />
+              查询可用性
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 图表区域 -->
-    <el-row :gutter="20" class="charts-row">
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Monitor /></el-icon>
-              <span>资源状态分布</span>
-            </div>
-          </template>
+    <div class="charts-row grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <Monitor :size="20" class="text-blue-500" />
+            资源状态分布
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <v-chart
             :option="usageChartData"
             autoresize
             style="height: 300px"
           />
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Tools /></el-icon>
-              <span>各类资源使用率</span>
-            </div>
-          </template>
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-lg">
+            <Wrench :size="20" class="text-green-500" />
+            各类资源使用率
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <v-chart
             :option="resourceTypeChartData"
             autoresize
             style="height: 300px"
           />
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- 资源列表表格 -->
-    <el-card shadow="always" class="table-card">
-      <div class="table-header">
-        <div class="view-switcher">
-          <el-button-group>
-            <el-button
-              :type="calendarView === 'day' ? 'primary' : ''"
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="flex items-center gap-2 text-lg">
+            资源列表
+          </CardTitle>
+          <div class="view-switcher flex gap-1">
+            <Button 
+              :variant="calendarView === 'day' ? 'default' : 'outline'" 
+              size="sm"
               @click="onCalendarViewChange('day')"
             >
               日视图
-            </el-button>
-            <el-button
-              :type="calendarView === 'week' ? 'primary' : ''"
+            </Button>
+            <Button 
+              :variant="calendarView === 'week' ? 'default' : 'outline'" 
+              size="sm"
               @click="onCalendarViewChange('week')"
             >
               周视图
-            </el-button>
-            <el-button
-              :type="calendarView === 'month' ? 'primary' : ''"
+            </Button>
+            <Button 
+              :variant="calendarView === 'month' ? 'default' : 'outline'" 
+              size="sm"
               @click="onCalendarViewChange('month')"
             >
               月视图
-            </el-button>
-          </el-button-group>
+            </Button>
+          </div>
         </div>
-      </div>
+      </CardHeader>
+      <CardContent>
+        <!-- 表格 -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-gray-50">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">排班 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">商家</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">资源类型</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">资源名称</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">排班日期</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">开始时间</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">结束时间</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="9" class="px-4 py-8 text-center text-gray-500">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="resourceList.length === 0">
+                <td colspan="9" class="px-4 py-8 text-center text-gray-500">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="row in resourceList" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">{{ row.id }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">{{ row.merchantName }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">
+                  <Badge variant="outline">{{ getResourceTypeLabel(row.resourceType) }}</Badge>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">{{ row.resourceName }}</td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">
+                  {{ new Date(row.scheduleDate).toLocaleDateString('zh-CN') }}
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1">
+                  <Clock :size="14" />
+                  {{ row.startTime }}
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b flex items-center gap-1">
+                  <Clock :size="14" />
+                  {{ row.endTime }}
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">
+                  <Badge :variant="getStatusType(row.status)">
+                    {{ statusOptions.find(s => s.value === row.status)?.label || row.status }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-900 border-b">
+                  <div class="flex gap-2">
+                    <Button variant="ghost" size="sm" @click="openEditDialog(row)">
+                      <Pencil :size="14" class="mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="deleteSchedule(row.id)">
+                      <Trash2 :size="14" class="mr-1 text-red-500" />
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <el-table
-        :data="resourceList"
-        :loading="loading"
-        stripe
-        border
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="排班 ID" width="80" />
-        
-        <el-table-column prop="merchantName" label="商家" width="150" />
-        
-        <el-table-column prop="resourceType" label="资源类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.resourceType)">
-              {{ getResourceTypeLabel(row.resourceType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="resourceName" label="资源名称" width="150" />
-        
-        <el-table-column prop="scheduleDate" label="排班日期" width="120">
-          <template #default="{ row }">
-            {{ new Date(row.scheduleDate).toLocaleDateString('zh-CN') }}
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="startTime" label="开始时间" width="100">
-          <template #default="{ row }">
-            <el-icon><Clock /></el-icon>
-            {{ row.startTime }}
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="endTime" label="结束时间" width="100">
-          <template #default="{ row }">
-            <el-icon><Clock /></el-icon>
-            {{ row.endTime }}
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ statusOptions.find(s => s.value === row.status)?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              link
-              type="primary"
-              :icon="Edit"
-              @click="openEditDialog(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              link
-              type="danger"
-              :icon="Delete"
-              @click="deleteSchedule(row.id)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="pagination.total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
+        <!-- 分页 -->
+        <div class="flex justify-end items-center mt-4 gap-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            :disabled="pagination.page === 1"
+            @click="handleCurrentChange(pagination.page - 1)"
+          >
+            上一页
+          </Button>
+          <span class="text-sm text-gray-600">
+            第 {{ pagination.page }} 页，共 {{ Math.ceil(pagination.total / pagination.pageSize) }} 页
+          </span>
+          <Button 
+            variant="outline" 
+            size="sm"
+            :disabled="pagination.page >= Math.ceil(pagination.total / pagination.pageSize)"
+            @click="handleCurrentChange(pagination.page + 1)"
+          >
+            下一页
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 创建/编辑对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="商家 ID" prop="merchantId">
-          <el-input-number
-            v-model="form.merchantId"
-            :min="1"
-            style="width: 100%"
-          />
-        </el-form-item>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+          <DialogDescription>
+            填写排班信息
+          </DialogDescription>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">商家 ID</label>
+            <Input v-model.number="form.merchantId" type="number" />
+          </div>
 
-        <el-form-item label="资源类型" prop="resourceType">
-          <el-radio-group v-model="form.resourceType">
-            <el-radio
-              v-for="option in resourceTypeOptions"
-              :key="option.value"
-              :label="option.value"
-            >
-              {{ option.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">资源类型</label>
+            <Select v-model="form.resourceType">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in resourceTypeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="资源 ID" prop="resourceId">
-          <el-input-number
-            v-model="form.resourceId"
-            :min="1"
-            style="width: 100%"
-          />
-        </el-form-item>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">资源 ID</label>
+            <Input v-model.number="form.resourceId" type="number" />
+          </div>
 
-        <el-form-item label="资源名称">
-          <el-input
-            v-model="form.resourceName"
-            placeholder="选填"
-          />
-        </el-form-item>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">资源名称</label>
+            <Input v-model="form.resourceName" placeholder="选填" />
+          </div>
 
-        <el-form-item label="排班日期" prop="scheduleDate">
-          <el-date-picker
-            v-model="form.scheduleDate"
-            type="date"
-            placeholder="选择日期"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">排班日期</label>
+            <Input v-model="form.scheduleDate" type="date" />
+          </div>
 
-        <el-form-item label="时间范围" prop="startTime">
-          <el-time-picker
-            v-model="form.startTime"
-            placeholder="开始时间"
-            format="HH:mm"
-            value-format="HH:mm"
-            style="width: 45%"
-          />
-          <span style="margin: 0 10px">至</span>
-          <el-time-picker
-            v-model="form.endTime"
-            placeholder="结束时间"
-            format="HH:mm"
-            value-format="HH:mm"
-            style="width: 45%"
-          />
-        </el-form-item>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">时间范围</label>
+            <div class="flex gap-2 items-center">
+              <Input v-model="form.startTime" type="time" class="flex-1" />
+              <span class="text-gray-500">至</span>
+              <Input v-model="form.endTime" type="time" class="flex-1" />
+            </div>
+          </div>
 
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.value"
-            >
-              <el-tag :type="getStatusType(option.value)" size="small">
-                {{ option.label }}
-              </el-tag>
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
-      </template>
-    </el-dialog>
+          <div class="grid gap-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="form.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="submitForm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped lang="scss">
-.appointment-resource {
-  padding: 20px;
-
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-
-    .header-left {
-      h2 {
-        margin: 0 0 5px 0;
-        font-size: 24px;
-        color: #303133;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      p {
-        margin: 0;
-        color: #909399;
-        font-size: 14px;
-      }
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      padding: 20px;
-      border-radius: 8px;
-      transition: all 0.3s;
-
-      &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      }
-
-      .stat-title {
-        font-size: 14px;
-        color: #909399;
-        margin-bottom: 10px;
-      }
-
-      .stat-value {
-        font-size: 32px;
-        font-weight: bold;
-        color: #303133;
-        margin-bottom: 8px;
-      }
-
-      .stat-detail {
-        font-size: 12px;
-        color: #909399;
-      }
-    }
-
-    .total-card {
-      background: linear-gradient(135deg, #f0f9ff 0%, #e6f4f1 100%);
-    }
-
-    .available-card {
-      background: linear-gradient(135deg, #f0f9ff 0%, #e8f5e9 100%);
-    }
-
-    .booked-card {
-      background: linear-gradient(135deg, #f0f9ff 0%, #e3f2fd 100%);
-    }
-
-    .usage-card {
-      background: linear-gradient(135deg, #f0f9ff 0%, #fff3e0 100%);
-    }
-  }
-
-  .filter-card {
-    margin-bottom: 20px;
-  }
-
-  .charts-row {
-    margin-bottom: 20px;
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: bold;
-      font-size: 16px;
-    }
-  }
-
-  .table-card {
-    .table-header {
-      margin-bottom: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .el-pagination {
-      display: flex;
-    }
-  }
-}
+/* 自定义样式补充 */
 </style>
