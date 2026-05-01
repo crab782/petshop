@@ -465,239 +465,13 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.user-appointments {
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 30px;
-  text-align: center;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.appointments-content {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.filter-card {
-  margin-bottom: 24px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.filter-section {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px 0;
-}
-
-.search-box {
-  flex: 1;
-  min-width: 300px;
-}
-
-.search-input {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.date-filter {
-  display: flex;
-  align-items: center;
-}
-
-.date-picker {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.status-filter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.filter-label {
-  font-size: 14px;
-  color: #666666;
-  font-weight: medium;
-}
-
-.filter-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filter-button {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.appointments-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-.appointments-table {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.service-name {
-  font-weight: medium;
-  color: #333333;
-}
-
-.pet-name {
-  font-size: 12px;
-  color: #999999;
-  margin-top: 4px;
-}
-
-.merchant-name {
-  color: #666666;
-  font-size: 14px;
-}
-
-.appointment-time {
-  font-weight: 500;
-  color: #333333;
-}
-
-.time-slot {
-  font-size: 12px;
-  color: #409eff;
-  margin-top: 4px;
-}
-
-.queue-number {
-  display: flex;
-  justify-content: center;
-}
-
-.text-muted {
-  color: #c0c4cc;
-}
-
-.status-tag {
-  border-radius: 12px;
-  padding: 2px 12px;
-}
-
-.countdown {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 6px;
-  color: #e6a23c;
-  font-size: 12px;
-}
-
-.countdown-icon {
-  margin-right: 4px;
-  animation: pulse 1s infinite;
-}
-
-.countdown-text {
-  font-weight: 600;
-  font-family: 'Courier New', monospace;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-}
-
-.pay-button,
-.checkin-button,
-.queue-button,
-.review-button,
-.detail-button,
-.cancel-button {
-  border-radius: 9999px;
-  transition: all 0.3s ease;
-}
-
-.pay-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(103, 194, 58, 0.3);
-}
-
-.checkin-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(64, 158, 255, 0.3);
-}
-
-.queue-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(144, 147, 153, 0.3);
-}
-
-.review-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(230, 162, 60, 0.3);
-}
-
-.detail-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(144, 147, 153, 0.3);
-}
-
-.cancel-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(245, 108, 108, 0.3);
-}
-
-.cancel-dialog-content {
-  padding: 10px 0;
-}
-
-.cancel-warning {
-  font-size: 16px;
-  color: #333333;
-  margin-bottom: 16px;
-}
-
-.refund-policy {
-  margin-bottom: 16px;
-}
-
-.cancel-note {
-  font-size: 14px;
-  color: #909399;
-  margin: 0;
-}
-
 @media (max-width: 768px) {
   .user-appointments {
     padding: 16px;
   }
 
   .page-title {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .filter-section {
@@ -710,27 +484,13 @@ onUnmounted(() => {
     width: 100%;
   }
 
-  .filter-button {
-    flex: 1;
-    min-width: 80px;
-  }
-
-  .el-table {
-    font-size: 14px;
-  }
-
-  .el-table-column {
-    min-width: 100px;
-  }
-
   .action-buttons {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .action-buttons .el-button {
+  .action-buttons button {
     width: 100%;
-    margin: 0;
   }
 }
 </style>

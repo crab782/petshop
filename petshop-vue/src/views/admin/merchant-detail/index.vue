@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getMerchantDetailById, updateMerchantStatus, type MerchantDetail } from '@/api/admin'
-import { ArrowLeft, Check, Close, View, Goods, Ticket } from '@element-plus/icons-vue'
+import { ArrowLeft, Check, X, Eye, Package, Ticket } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,7 +37,7 @@ const fetchMerchantDetail = async () => {
       rating: '-' 
     }
   } catch (error) {
-    ElMessage.error('获取店铺详情失败')
+    toast.error('获取店铺详情失败')
     console.error('Error fetching merchant detail:', error)
   } finally {
     loading.value = false
@@ -43,15 +46,7 @@ const fetchMerchantDetail = async () => {
 
 const handleDisableMerchant = async () => {
   try {
-    await ElMessageBox.confirm(
-      `确定要禁用店铺 "${merchantDetail.value?.name}" 吗？`,
-      '禁用确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+    if (!confirm(`确定要禁用店铺 "${merchantDetail.value?.name}" 吗？`)) return
     const response = await fetch(`/api/admin/merchants/${merchantId()}/status`, {
       method: 'PUT',
       headers: {
@@ -60,27 +55,17 @@ const handleDisableMerchant = async () => {
       body: JSON.stringify({ status: 'disabled' })
     })
     if (!response.ok) throw new Error('操作失败')
-    ElMessage.success('店铺已禁用')
+    toast.success('店铺已禁用')
     fetchMerchantDetail()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error disabling merchant:', error)
-    }
+    toast.error('操作失败')
+    console.error('Error disabling merchant:', error)
   }
 }
 
 const handleEnableMerchant = async () => {
   try {
-    await ElMessageBox.confirm(
-      `确定要启用店铺 "${merchantDetail.value?.name}" 吗？`,
-      '启用确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'success'
-      }
-    )
+    if (!confirm(`确定要启用店铺 "${merchantDetail.value?.name}" 吗？`)) return
     const response = await fetch(`/api/admin/merchants/${merchantId()}/status`, {
       method: 'PUT',
       headers: {
@@ -89,13 +74,11 @@ const handleEnableMerchant = async () => {
       body: JSON.stringify({ status: 'approved' })
     })
     if (!response.ok) throw new Error('操作失败')
-    ElMessage.success('店铺已启用')
+    toast.success('店铺已启用')
     fetchMerchantDetail()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error enabling merchant:', error)
-    }
+    toast.error('操作失败')
+    console.error('Error enabling merchant:', error)
   }
 }
 
@@ -117,217 +100,192 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="merchant-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/merchants' }">商家管理</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="merchant-detail space-y-6 p-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/merchants" class="flex items-center hover:text-foreground transition-colors">
+        商家管理
+      </router-link>
+      <span>/</span>
+      <span class="text-foreground font-medium">
+        店铺详情
+      </span>
+    </nav>
 
-    <el-card shadow="hover" class="back-card">
-      <el-button :icon="ArrowLeft" @click="handleBack">返回</el-button>
-    </el-card>
+    <Card>
+      <CardContent class="pt-6 pb-6">
+        <Button variant="outline" @click="handleBack">
+          <ArrowLeft class="h-4 w-4 mr-2" />
+          返回
+        </Button>
+      </CardContent>
+    </Card>
 
-    <el-card v-loading="loading" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="title">店铺详情</span>
-          <div class="action-buttons">
-            <el-button
+    <Card v-if="loading">
+      <CardContent class="pt-6 pb-6 flex items-center justify-center min-h-[200px]">
+        <div class="flex items-center gap-2">
+          <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <span class="text-sm text-muted-foreground">加载中...</span>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card v-else-if="merchantDetail">
+      <CardHeader class="pb-4">
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">店铺详情</CardTitle>
+          <div class="flex gap-2">
+            <Button
               v-if="merchantDetail?.status === 'approved'"
-              type="danger"
-              :icon="Close"
+              variant="destructive"
               @click="handleDisableMerchant"
             >
+              <X class="h-4 w-4 mr-2" />
               禁用店铺
-            </el-button>
-            <el-button
+            </Button>
+            <Button
               v-else-if="merchantDetail?.status === 'disabled'"
-              type="success"
-              :icon="Check"
+              variant="default"
+              class="bg-green-600 hover:bg-green-700"
               @click="handleEnableMerchant"
             >
+              <Check class="h-4 w-4 mr-2" />
               启用店铺
-            </el-button>
+            </Button>
           </div>
         </div>
-      </template>
-
-      <div v-if="merchantDetail">
-        <el-card class="info-card" shadow="never">
-          <template #header>
-            <span class="section-title">基本信息</span>
-          </template>
-          <div class="merchant-header">
-            <el-avatar :size="80" :src="merchantDetail.avatar || '/placeholder-merchant.png'" />
-            <div class="merchant-header-info">
-              <h2>{{ merchantDetail.name }}</h2>
-              <el-tag
-                :type="merchantDetail.status === 'approved' ? 'success' : merchantDetail.status === 'pending' ? 'warning' : 'danger'"
-                size="small"
-              >
-                {{ merchantDetail.status === 'approved' ? '营业中' : merchantDetail.status === 'pending' ? '待审核' : '已禁用' }}
-              </el-tag>
+      </CardHeader>
+      <CardContent class="space-y-6">
+        <Card>
+          <CardHeader class="pb-3">
+            <CardTitle class="text-base">基本信息</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex items-center gap-6 mb-6">
+              <img
+                :src="merchantDetail.avatar || '/placeholder-merchant.png'"
+                alt="Merchant avatar"
+                class="h-20 w-20 rounded-lg object-cover border"
+              />
+              <div class="flex flex-col gap-2">
+                <h2 class="text-xl font-semibold">{{ merchantDetail.name }}</h2>
+                <Badge
+                  v-if="merchantDetail.status === 'approved'"
+                  variant="default"
+                  class="w-fit bg-green-100 text-green-800 hover:bg-green-100"
+                >
+                  营业中
+                </Badge>
+                <Badge
+                  v-else-if="merchantDetail.status === 'pending'"
+                  variant="secondary"
+                  class="w-fit bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
+                >
+                  待审核
+                </Badge>
+                <Badge
+                  v-else
+                  variant="destructive"
+                  class="w-fit"
+                >
+                  已禁用
+                </Badge>
+              </div>
             </div>
-          </div>
-          <el-descriptions :column="2" border style="margin-top: 20px">
-            <el-descriptions-item label="店铺ID">{{ merchantDetail.id }}</el-descriptions-item>
-            <el-descriptions-item label="店铺名称">{{ merchantDetail.name }}</el-descriptions-item>
-            <el-descriptions-item label="联系人">{{ merchantDetail.contactPerson || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="联系电话">{{ merchantDetail.phone || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="店铺地址" :span="2">{{ merchantDetail.address || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="营业时间">{{ merchantDetail.businessHours || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ merchantDetail.createTime }}</el-descriptions-item>
-          </el-descriptions>
-        </el-card>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">店铺ID</span>
+                <span class="text-sm font-medium">{{ merchantDetail.id }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">店铺名称</span>
+                <span class="text-sm font-medium">{{ merchantDetail.name }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">联系人</span>
+                <span class="text-sm">{{ merchantDetail.contactPerson || '-' }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">联系电话</span>
+                <span class="text-sm">{{ merchantDetail.phone || '-' }}</span>
+              </div>
+              <div class="flex flex-col col-span-2">
+                <span class="text-sm text-muted-foreground mb-1">店铺地址</span>
+                <span class="text-sm">{{ merchantDetail.address || '-' }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">营业时间</span>
+                <span class="text-sm">{{ (merchantDetail as any).businessHours || '-' }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm text-muted-foreground mb-1">创建时间</span>
+                <span class="text-sm">{{ merchantDetail.createTime }}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-        <el-card class="info-card" shadow="never">
-          <template #header>
-            <span class="section-title">店铺统计</span>
-          </template>
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <div class="stat-item">
-                <el-icon class="stat-icon" color="#409EFF"><Ticket /></el-icon>
-                <div class="stat-content">
-                  <div class="stat-value">{{ merchantDetail.serviceCount || 0 }}</div>
-                  <div class="stat-label">服务数量</div>
+        <Card>
+          <CardHeader class="pb-3">
+            <CardTitle class="text-base">店铺统计</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="grid grid-cols-4 gap-4">
+              <div class="flex items-center gap-4 p-5 rounded-lg bg-muted">
+                <Ticket class="h-8 w-8 text-blue-500 flex-shrink-0" />
+                <div class="flex flex-col">
+                  <div class="text-2xl font-bold text-foreground">{{ merchantDetail.serviceCount || 0 }}</div>
+                  <div class="text-sm text-muted-foreground mt-1">服务数量</div>
                 </div>
               </div>
-            </el-col>
-            <el-col :span="6">
-              <div class="stat-item">
-                <el-icon class="stat-icon" color="#67C23A"><Goods /></el-icon>
-                <div class="stat-content">
-                  <div class="stat-value">{{ merchantDetail.productCount || 0 }}</div>
-                  <div class="stat-label">商品数量</div>
+              <div class="flex items-center gap-4 p-5 rounded-lg bg-muted">
+                <Package class="h-8 w-8 text-green-500 flex-shrink-0" />
+                <div class="flex flex-col">
+                  <div class="text-2xl font-bold text-foreground">{{ merchantDetail.productCount || 0 }}</div>
+                  <div class="text-sm text-muted-foreground mt-1">商品数量</div>
                 </div>
               </div>
-            </el-col>
-            <el-col :span="6">
-              <div class="stat-item">
-                <el-icon class="stat-icon" color="#E6A23C"><View /></el-icon>
-                <div class="stat-content">
-                  <div class="stat-value">{{ merchantDetail.orderCount || 0 }}</div>
-                  <div class="stat-label">订单数量</div>
+              <div class="flex items-center gap-4 p-5 rounded-lg bg-muted">
+                <Eye class="h-8 w-8 text-orange-500 flex-shrink-0" />
+                <div class="flex flex-col">
+                  <div class="text-2xl font-bold text-foreground">{{ merchantDetail.orderCount || 0 }}</div>
+                  <div class="text-sm text-muted-foreground mt-1">订单数量</div>
                 </div>
               </div>
-            </el-col>
-            <el-col :span="6">
-              <div class="stat-item">
-                <el-icon class="stat-icon" color="#F56C6C"><Check /></el-icon>
-                <div class="stat-content">
-                  <div class="stat-value">{{ merchantDetail.rating || '-' }}</div>
-                  <div class="stat-label">评分</div>
+              <div class="flex items-center gap-4 p-5 rounded-lg bg-muted">
+                <Check class="h-8 w-8 text-red-500 flex-shrink-0" />
+                <div class="flex flex-col">
+                  <div class="text-2xl font-bold text-foreground">{{ merchantDetail.rating || '-' }}</div>
+                  <div class="text-sm text-muted-foreground mt-1">评分</div>
                 </div>
               </div>
-            </el-col>
-          </el-row>
-        </el-card>
+            </div>
+          </CardContent>
+        </Card>
 
-        <el-card class="info-card" shadow="never">
-          <template #header>
-            <span class="section-title">快捷操作</span>
-          </template>
-          <div class="action-grid">
-            <el-button type="primary" :icon="Ticket" @click="handleViewServices">
-              查看服务列表
-            </el-button>
-            <el-button type="success" :icon="Goods" @click="handleViewProducts">
-              查看商品列表
-            </el-button>
-          </div>
-        </el-card>
-      </div>
+        <Card>
+          <CardHeader class="pb-3">
+            <CardTitle class="text-base">快捷操作</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex gap-4">
+              <Button variant="default" @click="handleViewServices">
+                <Ticket class="h-4 w-4 mr-2" />
+                查看服务列表
+              </Button>
+              <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="handleViewProducts">
+                <Package class="h-4 w-4 mr-2" />
+                查看商品列表
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </CardContent>
+    </Card>
 
-      <el-empty v-else description="店铺不存在" />
-    </el-card>
+    <Card v-else>
+      <CardContent class="pt-6 pb-6 flex items-center justify-center min-h-[200px]">
+        <span class="text-muted-foreground">店铺不存在</span>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.merchant-detail {
-  padding: 0;
-}
-
-.back-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 10px;
-}
-
-.info-card {
-  margin-bottom: 20px;
-}
-
-.section-title {
-  font-weight: bold;
-  font-size: 16px;
-}
-
-.merchant-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.merchant-header-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.merchant-header-info h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 20px;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.stat-icon {
-  font-size: 32px;
-}
-
-.stat-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.action-grid {
-  display: flex;
-  gap: 15px;
-}
-</style>

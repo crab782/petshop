@@ -714,3 +714,87 @@ onUnmounted(() => {
         color: white;
         
         &.gmv {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        &.orders {
+          background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        &.merchants {
+          background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        &.retention {
+          background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+      }
+      
+      .metric-info {
+        flex: 1;
+        
+        .metric-label {
+          font-size: 14px;
+          color: #666;
+          margin-bottom: 8px;
+        }
+        
+        .metric-value {
+          font-size: 28px;
+          font-weight: bold;
+          color: #333;
+          margin-bottom: 8px;
+        }
+        
+        .metric-trend {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          
+          &.trend-up {
+            color: #f56c6c;
+          }
+          
+          &.trend-down {
+            color: #67c23a;
+          }
+          
+          .trend-label {
+            color: #999;
+          }
+        }
+      }
+    }
+  }
+  
+  .charts-row {
+    margin-bottom: 20px;
+    
+    .chart-card,
+    .ranking-card {
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      
+      .chart-container {
+        height: 400px;
+        width: 100%;
+      }
+    }
+  }
+  
+  .orders-card {
+    margin-bottom: 20px;
+    
+    .orders-table-container {
+      .amount {
+        color: #f56c6c;
+        font-weight: 500;
+      }
+    }
+  }
+}
+</style>

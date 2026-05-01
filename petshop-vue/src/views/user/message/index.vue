@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { Search, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import messageApi, { type Message, type MessageStats } from '@/api/message'
 import { useUserStore } from '@/stores/user'
@@ -31,6 +31,10 @@ const loading = ref(false)
 const messages = ref<Message[]>([])
 const selectedIds = ref<number[]>([])
 const detailVisible = ref(false)
+const confirmDialogVisible = ref(false)
+const confirmDialogTitle = ref('')
+const confirmDialogMessage = ref('')
+const confirmDialogAction = ref<(() => Promise<void>) | null>(null)
 const currentMessage = ref<Message | null>(null)
 const searchKeyword = ref('')
 
@@ -57,6 +61,20 @@ const pagination = reactive({
 
 const totalPages = computed(() => Math.ceil(pagination.total / pagination.size))
 
+const showConfirmDialog = (title: string, message: string, action: () => Promise<void>) => {
+  confirmDialogTitle.value = title
+  confirmDialogMessage.value = message
+  confirmDialogAction.value = action
+  confirmDialogVisible.value = true
+}
+
+const handleConfirmAction = async () => {
+  if (confirmDialogAction.value) {
+    await confirmDialogAction.value()
+  }
+  confirmDialogVisible.value = false
+}
+
 const loadMessages = async () => {
   loading.value = true
   try {
@@ -73,7 +91,7 @@ const loadMessages = async () => {
     messages.value = data
     pagination.total = data.length
   } catch (error) {
-    ElMessage.error('加载消息失败')
+    toast.error('加载消息失败')
   } finally {
     loading.value = false
   }
@@ -108,7 +126,7 @@ const searchMessages = async () => {
     })
     messages.value = data
   } catch (error) {
-    ElMessage.error('搜索失败')
+    toast.error('搜索失败')
   } finally {
     loading.value = false
   }
