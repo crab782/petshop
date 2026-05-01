@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { MapPin, Calendar, Package, ArrowRight, Star, MessageSquare, List, Loader2, ShoppingCart, Info } from 'lucide-vue-next'
 import { getHomeStats, getRecentActivities, getRecommendedServices, getMerchantList, getProducts, type HomeStats, type Activity, type Service, type MerchantListItem, type Product } from '@/api/user'
 import RecommendProductsDialog from '../components/RecommendProductsDialog.vue'
@@ -51,7 +51,7 @@ const handleViewRecommendProducts = () => {
 }
 
 const handleAddToCart = (productIds: number[]) => {
-  ElMessage.success(`已添加 ${productIds.length} 件商品到购物车`)
+  toast.success(`已添加 ${productIds.length} 件商品到购物车`)
 }
 
 const loadHomeData = async () => {
