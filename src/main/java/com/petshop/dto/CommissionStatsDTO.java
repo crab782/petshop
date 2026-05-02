@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public class CommissionStatsDTO {
     private Integer distributorId;
     private String distributorName;
+    private BigDecimal totalSales;
     private BigDecimal totalOrderAmount;
     private Integer totalOrders;
     private BigDecimal totalCommission;
