@@ -116,4 +116,41 @@ public class CacheServiceImpl implements CacheService {
                 cache.estimatedSize()
         );
     }
+
+    @Override
+    public long increment(String key) {
+        return increment(key, 1);
+    }
+
+    @Override
+    public long increment(String key, long delta) {
+        log.debug("计数器增加: key={}, delta={}", key, delta);
+        Object value = cache.getIfPresent(key);
+        long currentValue = 0;
+        if (value instanceof Long) {
+            currentValue = (Long) value;
+        } else if (value instanceof Integer) {
+            currentValue = ((Integer) value).longValue();
+        } else if (value instanceof String) {
+            try {
+                currentValue = Long.parseLong((String) value);
+            } catch (NumberFormatException e) {
+                log.warn("无法将缓存值转换为数字: key={}, value={}", key, value);
+            }
+        }
+        long newValue = currentValue + delta;
+        cache.put(key, newValue);
+        return newValue;
+    }
+
+    @Override
+    public long decrement(String key) {
+        return decrement(key, 1);
+    }
+
+    @Override
+    public long decrement(String key, long delta) {
+        log.debug("计数器减少: key={}, delta={}", key, delta);
+        return increment(key, -delta);
+    }
 }
