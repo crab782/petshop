@@ -3,7 +3,7 @@ package com.petshop.service.erp.finance.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.erp.finance.FinanceStatement;
+import com.petshop.entity.FinancialStatement;
 import com.petshop.mapper.erp.finance.FinancialStatementMapper;
 import com.petshop.service.erp.finance.FinancialStatementService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,32 +15,29 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * 财务报表管理 Service 实现类
- */
 @Service
-public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatementMapper, FinanceStatement> implements FinancialStatementService {
+public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatementMapper, FinancialStatement> implements FinancialStatementService {
 
     @Autowired
     private FinancialStatementMapper financialStatementMapper;
 
     @Override
     public ApiResponse<Map<String, Object>> getFinancialStatementPage(Integer statementType, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize) {
-        Page<FinanceStatement> page = new Page<>(pageNum, pageSize);
-        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
+        Page<FinancialStatement> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<FinancialStatement> wrapper = new LambdaQueryWrapper<>();
         
         if (statementType != null) {
-            wrapper.eq(FinanceStatement::getStatementType, statementType);
+            wrapper.eq(FinancialStatement::getStatementType, statementType);
         }
         if (startDate != null) {
-            wrapper.ge(FinanceStatement::getStatementDate, startDate.atStartOfDay());
+            wrapper.ge(FinancialStatement::getStatementDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceStatement::getStatementDate, endDate.atTime(23, 59, 59));
+            wrapper.le(FinancialStatement::getStatementDate, endDate.atTime(23, 59, 59));
         }
-        wrapper.orderByDesc(FinanceStatement::getStatementDate);
+        wrapper.orderByDesc(FinancialStatement::getStatementDate);
         
-        Page<FinanceStatement> resultPage = this.page(page, wrapper);
+        Page<FinancialStatement> resultPage = this.page(page, wrapper);
         
         Map<String, Object> response = new HashMap<>();
         response.put("list", resultPage.getRecords());
@@ -52,25 +49,25 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
     }
 
     @Override
-    public ApiResponse<FinanceStatement> getFinancialStatementDetail(Long id) {
-        FinanceStatement financeStatement = this.getById(id);
-        if (financeStatement == null) {
+    public ApiResponse<FinancialStatement> getFinancialStatementDetail(Long id) {
+        FinancialStatement financialStatement = this.getById(id);
+        if (financialStatement == null) {
             return ApiResponse.error("财务报表不存在");
         }
-        return ApiResponse.success(financeStatement);
+        return ApiResponse.success(financialStatement);
     }
 
     @Override
-    public ApiResponse<FinanceStatement> createFinancialStatement(FinanceStatement financeStatement) {
-        financeStatement.setCreatedAt(LocalDateTime.now());
-        financeStatement.setUpdatedAt(LocalDateTime.now());
-        this.save(financeStatement);
-        return ApiResponse.success(financeStatement);
+    public ApiResponse<FinancialStatement> createFinancialStatement(FinancialStatement financialStatement) {
+        financialStatement.setCreatedAt(LocalDateTime.now());
+        financialStatement.setUpdatedAt(LocalDateTime.now());
+        this.save(financialStatement);
+        return ApiResponse.success(financialStatement);
     }
 
     @Override
     public ApiResponse<String> generateDailyReport(LocalDate date) {
-        FinanceStatement statement = new FinanceStatement();
+        FinancialStatement statement = new FinancialStatement();
         statement.setStatementType(1);
         statement.setStatementDate(date.atStartOfDay());
         statement.setStatementName("日报表-" + date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -86,7 +83,7 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
     @Override
     public ApiResponse<String> generateMonthlyReport(Integer year, Integer month) {
         LocalDate date = LocalDate.of(year, month, 1);
-        FinanceStatement statement = new FinanceStatement();
+        FinancialStatement statement = new FinancialStatement();
         statement.setStatementType(2);
         statement.setStatementDate(date.atStartOfDay());
         statement.setStatementName("月报表-" + year + "-" + String.format("%02d", month));
@@ -102,7 +99,7 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
     @Override
     public ApiResponse<String> generateYearlyReport(Integer year) {
         LocalDate date = LocalDate.of(year, 1, 1);
-        FinanceStatement statement = new FinanceStatement();
+        FinancialStatement statement = new FinancialStatement();
         statement.setStatementType(3);
         statement.setStatementDate(date.atStartOfDay());
         statement.setStatementName("年度报表-" + year);
@@ -117,25 +114,25 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
 
     @Override
     public ApiResponse<Map<String, Object>> getStatementStatistics(Integer statementType, LocalDate startDate, LocalDate endDate) {
-        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<FinancialStatement> wrapper = new LambdaQueryWrapper<>();
         
         if (statementType != null) {
-            wrapper.eq(FinanceStatement::getStatementType, statementType);
+            wrapper.eq(FinancialStatement::getStatementType, statementType);
         }
         if (startDate != null) {
-            wrapper.ge(FinanceStatement::getStatementDate, startDate.atStartOfDay());
+            wrapper.ge(FinancialStatement::getStatementDate, startDate.atStartOfDay());
         }
         if (endDate != null) {
-            wrapper.le(FinanceStatement::getStatementDate, endDate.atTime(23, 59, 59));
+            wrapper.le(FinancialStatement::getStatementDate, endDate.atTime(23, 59, 59));
         }
         
-        List<FinanceStatement> list = this.list(wrapper);
+        List<FinancialStatement> list = this.list(wrapper);
         
         Map<String, Object> statistics = new HashMap<>();
         statistics.put("totalCount", list.size());
         
         Map<Integer, Long> typeCount = new HashMap<>();
-        for (FinanceStatement statement : list) {
+        for (FinancialStatement statement : list) {
             typeCount.merge(statement.getStatementType(), 1L, Long::sum);
         }
         statistics.put("typeCount", typeCount);
@@ -145,27 +142,27 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
 
     @Override
     public ApiResponse<String> exportFinancialStatement(Long id) {
-        FinanceStatement financeStatement = this.getById(id);
-        if (financeStatement == null) {
+        FinancialStatement financialStatement = this.getById(id);
+        if (financialStatement == null) {
             return ApiResponse.error("财务报表不存在");
         }
         
         String filePath = "/exports/financial_statement_" + id + "_" + System.currentTimeMillis() + ".xlsx";
         
-        financeStatement.setExportPath(filePath);
-        financeStatement.setExportTime(LocalDateTime.now());
-        financeStatement.setUpdatedAt(LocalDateTime.now());
-        this.updateById(financeStatement);
+        financialStatement.setExportPath(filePath);
+        financialStatement.setExportTime(LocalDateTime.now());
+        financialStatement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(financialStatement);
         
         return ApiResponse.success(filePath);
     }
 
     @Override
-    public ApiResponse<FinanceStatement> getLatestStatement(Integer statementType) {
-        LambdaQueryWrapper<FinanceStatement> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(FinanceStatement::getStatementType, statementType)
-                .orderByDesc(FinanceStatement::getStatementDate);
-        FinanceStatement statement = this.getOne(wrapper);
+    public ApiResponse<FinancialStatement> getLatestStatement(Integer statementType) {
+        LambdaQueryWrapper<FinancialStatement> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FinancialStatement::getStatementType, statementType)
+                .orderByDesc(FinancialStatement::getStatementDate);
+        FinancialStatement statement = this.getOne(wrapper);
         
         return statement != null ? ApiResponse.success(statement) : ApiResponse.error("未找到报表");
     }
@@ -176,7 +173,7 @@ public class FinancialStatementServiceImpl extends ServiceImpl<FinancialStatemen
         LocalDate current = startDate;
         
         while (!current.isAfter(endDate)) {
-            FinanceStatement statement = new FinanceStatement();
+            FinancialStatement statement = new FinancialStatement();
             statement.setStatementType(type);
             statement.setStatementDate(current.atStartOfDay());
             
