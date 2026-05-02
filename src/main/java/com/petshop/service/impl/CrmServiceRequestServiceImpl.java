@@ -2,6 +2,7 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.ServiceRequestDTO;
 import com.petshop.dto.SurveyStatsDTO;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
@@ -275,11 +276,11 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
     @Transactional
     public CrmSatisfactionSurvey createSurvey(String title, String description, String questions, String status, Integer merchantId) {
         CrmSatisfactionSurvey survey = new CrmSatisfactionSurvey();
-        survey.setTitle(title);
-        survey.setDescription(description);
+        survey.setSurveyTitle(title);
+        survey.setSurveyDescription(description);
         survey.setQuestions(questions);
         survey.setStatus(status);
-        survey.setMerchantId(merchantId);
+        survey.setCreatedBy(merchantId);
         survey.setCreatedAt(LocalDateTime.now());
         crmSatisfactionSurveyMapper.insert(survey);
         return survey;
@@ -295,7 +296,7 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
         LambdaQueryWrapper<CrmSatisfactionSurvey> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CrmSatisfactionSurvey::getId, id);
         if (merchantId != null) {
-            wrapper.eq(CrmSatisfactionSurvey::getMerchantId, merchantId);
+            wrapper.eq(CrmSatisfactionSurvey::getCreatedBy, merchantId);
         }
         return crmSatisfactionSurveyMapper.selectOne(wrapper);
     }
@@ -359,11 +360,10 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
         
         SurveyStatsDTO stats = new SurveyStatsDTO();
         stats.setSurveyId(id);
-        stats.setTitle(survey.getSurveyTitle());
+        stats.setSurveyTitle(survey.getSurveyTitle());
         
-        // 统计参与人数
-        long totalResponses = survey.getTotalResponses() != null ? survey.getTotalResponses() : 0;
-        stats.setTotalParticipants((int) totalResponses);
+        long totalResponses = survey.getTotalResponses() != null ? survey.getTotalResponses().longValue() : 0L;
+        stats.setTotalResponses(totalResponses);
         
         return stats;
     }
@@ -732,5 +732,172 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
         stats.put("closedRequests", crmServiceRequestMapper.selectCount(wrapper));
         
         return stats;
+    }
+
+    @Override
+    public ServiceRequestDTO getServiceRequestById(Integer id, Integer merchantId) {
+        CrmServiceRequest request = getServiceRequestById(id);
+        if (request == null) {
+            return null;
+        }
+        return convertToDTO(request);
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<ServiceRequestDTO> getServiceRequests(
+            Integer merchantId, String type, String status, Integer customerId,
+            java.time.LocalDate startDate, java.time.LocalDate endDate, Pageable pageable) {
+        Page<CrmServiceRequest> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmServiceRequest> wrapper = new LambdaQueryWrapper<>();
+        
+        if (type != null && !type.isEmpty()) {
+            wrapper.eq(CrmServiceRequest::getRequestType, type);
+        }
+        
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(CrmServiceRequest::getStatus, status);
+        }
+        
+        if (customerId != null) {
+            wrapper.eq(CrmServiceRequest::getCustomerId, customerId);
+        }
+        
+        if (startDate != null) {
+            wrapper.ge(CrmServiceRequest::getCreatedAt, startDate.atStartOfDay());
+        }
+        
+        if (endDate != null) {
+            wrapper.le(CrmServiceRequest::getCreatedAt, endDate.atTime(23, 59, 59));
+        }
+        
+        wrapper.orderByDesc(CrmServiceRequest::getCreatedAt);
+        
+        Page<CrmServiceRequest> result = crmServiceRequestMapper.selectPage(page, wrapper);
+        result.getRecords().forEach(this::loadRelatedData);
+        
+        List<ServiceRequestDTO> dtoList = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        
+        return new PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
+    @Transactional
+    public ServiceRequestDTO updateServiceRequest(Integer id, String status, String handlerId, 
+            String response, String remark, Integer merchantId) {
+        CrmServiceRequest request = getServiceRequestById(id);
+        if (request == null) {
+            throw new RuntimeException("服务请求不存在");
+        }
+        
+        if (status != null && !status.isEmpty()) {
+            request.setStatus(status);
+        }
+        
+        if (handlerId != null && !handlerId.isEmpty()) {
+            request.setHandledBy(Integer.parseInt(handlerId));
+        }
+        
+        if (response != null && !response.isEmpty()) {
+            request.setSolution(response);
+        }
+        
+        request.setUpdatedAt(LocalDateTime.now());
+        crmServiceRequestMapper.updateById(request);
+        
+        return convertToDTO(getServiceRequestById(id));
+    }
+
+    @Override
+    @Transactional
+    public ServiceRequestDTO assignServiceRequest(Integer id, String handlerId, String remark, Integer merchantId) {
+        CrmServiceRequest request = getServiceRequestById(id);
+        if (request == null) {
+            throw new RuntimeException("服务请求不存在");
+        }
+        
+        if (handlerId != null && !handlerId.isEmpty()) {
+            request.setHandledBy(Integer.parseInt(handlerId));
+            request.setAssignedTo(Integer.parseInt(handlerId));
+            request.setStatus("assigned");
+        }
+        
+        request.setUpdatedAt(LocalDateTime.now());
+        crmServiceRequestMapper.updateById(request);
+        
+        return convertToDTO(getServiceRequestById(id));
+    }
+
+    @Override
+    @Transactional
+    public ServiceRequestDTO handleServiceRequest(Integer id, String response, String remark, Integer merchantId) {
+        CrmServiceRequest request = getServiceRequestById(id);
+        if (request == null) {
+            throw new RuntimeException("服务请求不存在");
+        }
+        
+        if (response != null && !response.isEmpty()) {
+            request.setSolution(response);
+        }
+        
+        request.setStatus("in_progress");
+        request.setResponseTime(LocalDateTime.now());
+        request.setUpdatedAt(LocalDateTime.now());
+        crmServiceRequestMapper.updateById(request);
+        
+        return convertToDTO(getServiceRequestById(id));
+    }
+
+    @Override
+    @Transactional
+    public ServiceRequestDTO closeServiceRequest(Integer id, String remark, Integer merchantId) {
+        CrmServiceRequest request = getServiceRequestById(id);
+        if (request == null) {
+            throw new RuntimeException("服务请求不存在");
+        }
+        
+        request.setStatus("closed");
+        request.setResolvedTime(LocalDateTime.now());
+        request.setUpdatedAt(LocalDateTime.now());
+        crmServiceRequestMapper.updateById(request);
+        
+        return convertToDTO(getServiceRequestById(id));
+    }
+
+    private ServiceRequestDTO convertToDTO(CrmServiceRequest request) {
+        if (request == null) {
+            return null;
+        }
+        
+        ServiceRequestDTO dto = new ServiceRequestDTO();
+        dto.setId(request.getId());
+        dto.setStatus(request.getStatus());
+        dto.setCreatedAt(request.getCreatedAt());
+        dto.setUpdatedAt(request.getUpdatedAt());
+        
+        if (request.getCustomerId() != null) {
+            dto.setCustomerId(request.getCustomerId());
+            if (request.getCustomer() != null) {
+                dto.setCustomerName(request.getCustomer().getName());
+                dto.setCustomerPhone(request.getCustomer().getPhone());
+            }
+        }
+        
+        if (request.getAssignedTo() != null) {
+            dto.setAssignedTo(request.getAssignedTo());
+            if (request.getAssignee() != null) {
+                dto.setAssignedToName(request.getAssignee().getUsername());
+            }
+        }
+        
+        dto.setServiceType(request.getRequestType());
+        dto.setServiceName(request.getTitle());
+        dto.setRequirements(request.getContent());
+        dto.setReview(request.getSolution());
+        dto.setRating(request.getSatisfactionRating());
+        dto.setCompletedTime(request.getResolvedTime());
+        
+        return dto;
     }
 }
