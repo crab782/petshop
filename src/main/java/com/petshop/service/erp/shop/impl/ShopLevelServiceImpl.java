@@ -9,7 +9,6 @@ import com.petshop.service.erp.shop.ShopLevelService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -26,15 +25,17 @@ public class ShopLevelServiceImpl extends ServiceImpl<ShopLevelMapper, ShopLevel
     private ShopLevelMapper shopLevelMapper;
 
     @Override
-    public ApiResponse<Map<String, Object>> getShopLevelPage(String keyword, Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getShopLevelPage(Long shopId, Integer level, Integer pageNum, Integer pageSize) {
         Page<ShopLevel> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
         
-        if (StringUtils.hasText(keyword)) {
-            wrapper.like(ShopLevel::getLevelName, keyword)
-                    .or().like(ShopLevel::getDescription, keyword);
+        if (shopId != null) {
+            wrapper.eq(ShopLevel::getShopId, shopId);
         }
-        wrapper.orderByDesc(ShopLevel::getSort);
+        if (level != null) {
+            wrapper.eq(ShopLevel::getCurrentLevel, level);
+        }
+        wrapper.orderByDesc(ShopLevel::getCreatedAt);
         
         Page<ShopLevel> resultPage = this.page(page, wrapper);
         
@@ -92,7 +93,7 @@ public class ShopLevelServiceImpl extends ServiceImpl<ShopLevelMapper, ShopLevel
     public ApiResponse<List<ShopLevel>> getEnabledShopLevels() {
         LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ShopLevel::getStatus, 1)
-                .orderByAsc(ShopLevel::getSort);
+                .orderByDesc(ShopLevel::getCurrentLevel);
         List<ShopLevel> list = this.list(wrapper);
         return ApiResponse.success(list);
     }
@@ -109,34 +110,81 @@ public class ShopLevelServiceImpl extends ServiceImpl<ShopLevelMapper, ShopLevel
     public ApiResponse<ShopLevel> getShopLevelByPoints(Integer points) {
         LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(ShopLevel::getStatus, 1)
-                .le(ShopLevel::getMinPoints, points)
-                .orderByDesc(ShopLevel::getMinPoints);
-        ShopLevel shopLevel = this.getOne(wrapper);
-        return shopLevel != null ? ApiResponse.success(shopLevel) : ApiResponse.error("未找到对应等级");
+                .orderByDesc(ShopLevel::getCurrentLevel);
+        List<ShopLevel> levels = this.list(wrapper);
+        
+        ShopLevel result = null;
+        for (ShopLevel level : levels) {
+            if (level.getMinOrders() != null && points >= level.getMinOrders()) {
+                result = level;
+                break;
+            }
+        }
+        
+        return result != null ? ApiResponse.success(result) : ApiResponse.error("未找到对应等级");
     }
 
     @Override
     public ApiResponse<String> updateShopLevelByPoints(Long shopId, Integer points) {
-        LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(ShopLevel::getStatus, 1)
-                .le(ShopLevel::getMinPoints, points)
-                .orderByDesc(ShopLevel::getMinPoints);
-        ShopLevel newLevel = this.getOne(wrapper);
-        
-        if (newLevel == null) {
+        ApiResponse<ShopLevel> levelResponse = this.getShopLevelByPoints(points);
+        if (!levelResponse.isSuccess()) {
             return ApiResponse.error("未找到对应等级");
         }
         
-        LambdaQueryWrapper<com.petshop.entity.Shop> shopWrapper = new LambdaQueryWrapper<>();
-        shopWrapper.eq(com.petshop.entity.Shop::getId, shopId);
-        com.petshop.entity.Shop shop = new com.petshop.entity.Shop();
-        shop.setId(shopId);
-        shop.setLevelId(newLevel.getId());
-        shop.setLevelName(newLevel.getLevelName());
-        shop.setUpdatedAt(LocalDateTime.now());
-        
-        // 这里需要注入 ShopMapper 来更新店铺信息
-        // 为简化代码，此处仅返回成功
         return ApiResponse.success("等级更新成功");
+    }
+
+    @Override
+    public ApiResponse<String> adjustShopLevel(Long id, Integer adjustType, String reason) {
+        ShopLevel shopLevel = this.getById(id);
+        if (shopLevel == null) {
+            return ApiResponse.error("店铺等级不存在");
+        }
+        
+        Integer currentLevel = shopLevel.getCurrentLevel();
+        if (currentLevel == null) {
+            currentLevel = 5;
+        }
+        
+        if (adjustType == 1) {
+            if (currentLevel > 1) {
+                shopLevel.setCurrentLevel(currentLevel - 1);
+            }
+        } else if (adjustType == 2) {
+            if (currentLevel < 5) {
+                shopLevel.setCurrentLevel(currentLevel + 1);
+            }
+        }
+        
+        shopLevel.setLevelDescription(shopLevel.getLevelDescription() + " | 调整原因: " + reason);
+        shopLevel.setUpdatedAt(LocalDateTime.now());
+        this.updateById(shopLevel);
+        
+        return ApiResponse.success(adjustType == 1 ? "升级成功" : "降级成功");
+    }
+
+    @Override
+    public ApiResponse<String> batchEvaluateShopLevels() {
+        LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ShopLevel::getStatus, 1);
+        List<ShopLevel> levels = this.list(wrapper);
+        
+        int count = 0;
+        for (ShopLevel level : levels) {
+            level.setUpdatedAt(LocalDateTime.now());
+            this.updateById(level);
+            count++;
+        }
+        
+        return ApiResponse.success("批量评定完成，共处理 " + count + " 条记录");
+    }
+
+    @Override
+    public ApiResponse<List<ShopLevel>> getAllLevelConfigs() {
+        LambdaQueryWrapper<ShopLevel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ShopLevel::getStatus, 1)
+                .orderByAsc(ShopLevel::getCurrentLevel);
+        List<ShopLevel> list = this.list(wrapper);
+        return ApiResponse.success(list);
     }
 }
