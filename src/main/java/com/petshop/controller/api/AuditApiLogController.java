@@ -29,7 +29,10 @@ public class AuditApiLogController {
     public ApiResponse<PageResult<AuditApiLogDTO>> pageQuery(AuditApiLogQuery query) {
         List<AuditApiLogDTO> list = auditApiLogService.pageQuery(query);
         Long total = auditApiLogService.countQuery(query);
-        PageResult<AuditApiLogDTO> pageResult = new PageResult<>(list, total);
+        int pageNum = query.getPageNum() != null ? query.getPageNum() : 1;
+        int pageSize = query.getPageSize() != null ? query.getPageSize() : 10;
+        int pages = (int) Math.ceil((double) total / pageSize);
+        PageResult<AuditApiLogDTO> pageResult = new PageResult<>(list, total, pageNum, pageSize, pages);
         return ApiResponse.success(pageResult);
     }
 
