@@ -16,12 +16,13 @@ public interface ShopLevelService extends IService<ShopLevel> {
     /**
      * 分页查询店铺等级列表
      *
-     * @param keyword    关键字
-     * @param pageNum    页码
-     * @param pageSize   每页大小
+     * @param shopId   店铺 ID
+     * @param level    等级
+     * @param pageNum  页码
+     * @param pageSize 每页大小
      * @return 店铺等级分页数据
      */
-    ApiResponse<Map<String, Object>> getShopLevelPage(String keyword, Integer pageNum, Integer pageSize);
+    ApiResponse<Map<String, Object>> getShopLevelPage(Long shopId, Integer level, Integer pageNum, Integer pageSize);
 
     /**
      * 查询店铺等级详情
@@ -86,4 +87,28 @@ public interface ShopLevelService extends IService<ShopLevel> {
      * @return 更新结果
      */
     ApiResponse<String> updateShopLevelByPoints(Long shopId, Integer points);
+
+    /**
+     * 调整店铺等级
+     *
+     * @param id         等级 ID
+     * @param adjustType 调整类型：1-升级，2-降级
+     * @param reason     调整原因
+     * @return 调整结果
+     */
+    ApiResponse<String> adjustShopLevel(Long id, Integer adjustType, String reason);
+
+    /**
+     * 批量评定店铺等级
+     *
+     * @return 评定结果
+     */
+    ApiResponse<String> batchEvaluateShopLevels();
+
+    /**
+     * 获取所有等级配置
+     *
+     * @return 等级配置列表
+     */
+    ApiResponse<List<ShopLevel>> getAllLevelConfigs();
 }
