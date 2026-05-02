@@ -90,7 +90,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         return gmv;
     }
 
-    @Override
     public Map<String, Object> getRealtimeOrders() {
         String cacheKey = "orders";
         
@@ -103,7 +102,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         return orders;
     }
 
-    @Override
     public Map<String, Object> getActiveMerchants() {
         String cacheKey = "merchants";
         
