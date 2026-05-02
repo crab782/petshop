@@ -164,6 +164,6 @@ public class SeckillActivityServiceImpl extends ServiceImpl<SeckillActivityMappe
         if (activity == null) {
             return 0;
         }
-        return activity.getTotalStock() - activity.getSoldQuantity();
+        return activity.getTotalQuantity() - activity.getSoldQuantity();
     }
 }

@@ -277,7 +277,7 @@ public class InventoryLockServiceImpl implements com.petshop.service.erp.invento
                 }
 
                 ApiResponse<Map<String, Object>> response = lockStock(merchantId, productId, quantity, orderNo, lockType);
-                if (!response.getSuccess()) {
+                if (!response.isSuccess()) {
                     return ApiResponse.error(400, "商品 " + productId + " 库存锁定失败：" + response.getMessage());
                 }
             }
@@ -333,9 +333,9 @@ public class InventoryLockServiceImpl implements com.petshop.service.erp.invento
         ledger.setInventoryType(inventory.getInventoryType());
         ledger.setChangeType(changeType);
         ledger.setChangeQuantity(changeQuantity);
-        ledger.setBeforeBalance(beforeBalance);
-        ledger.setAfterBalance(afterBalance);
-        ledger.setSourceNo(sourceNo);
+        ledger.setBeforeQuantity(beforeBalance);
+        ledger.setAfterQuantity(afterBalance);
+        ledger.setRelatedDocNumber(sourceNo);
         ledger.setRemark(remark);
         ledger.setCreatedAt(LocalDateTime.now());
         inventoryLedgerMapper.insert(ledger);
@@ -344,12 +344,12 @@ public class InventoryLockServiceImpl implements com.petshop.service.erp.invento
     private void recordInventoryOut(Integer merchantId, Integer productId, Integer quantity, 
                                      String outNo, String outType) {
         InventoryOutRecord outRecord = new InventoryOutRecord();
-        outRecord.setOutNo(outNo);
+        outRecord.setOutNumber(outNo);
         outRecord.setMerchantId(merchantId);
-        outRecord.setProductId(productId);
+        outRecord.setBusinessId(productId);
         outRecord.setOutType(outType);
         outRecord.setOutQuantity(quantity);
-        outRecord.setOutDate(LocalDateTime.now());
+        outRecord.setOutTime(LocalDateTime.now());
         outRecord.setStatus("completed");
         outRecord.setCreatedAt(LocalDateTime.now());
         inventoryOutRecordMapper.insert(outRecord);

@@ -2,6 +2,7 @@ package com.petshop.service.impl.pms;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.pms.OperationProjectDTO;
 import com.petshop.dto.pms.OperationProjectRequest;
 import com.petshop.entity.pms.PmsOperationProject;
@@ -25,7 +26,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class PmsOperationProjectServiceImpl implements PmsOperationProjectService {
+public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProjectMapper, PmsOperationProject> implements PmsOperationProjectService {
 
     private final PmsOperationProjectMapper projectMapper;
 
