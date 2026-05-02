@@ -45,7 +45,7 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
                 case "ADVICE":
                     return getMedicalAdvice(request);
                 default:
-                    return queryList(request);
+                    return (DataResult<Map<String, Object>>) (DataResult<?>) queryList(request);
             }
         } catch (Exception e) {
             log.error("Query failed for MedicalDataAdapter", e);
@@ -102,7 +102,8 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
             );
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                List<Map<String, Object>> data = response.getBody();
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> data = (List<Map<String, Object>>) response.getBody();
                 return DataResult.success(data, (long) data.size());
             }
             
