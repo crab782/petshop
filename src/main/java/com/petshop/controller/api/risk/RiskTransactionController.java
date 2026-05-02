@@ -3,7 +3,7 @@ package com.petshop.controller.api.risk;
 import com.petshop.dto.request.RiskTransactionHandleRequest;
 import com.petshop.dto.request.RiskTransactionQueryRequest;
 import com.petshop.dto.response.PageResult;
-import com.petshop.entity.risk.RiskTransaction;
+import com.petshop.entity.risk.RiskTransactionRecord;
 import com.petshop.service.risk.RiskTransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -44,7 +44,7 @@ public class RiskTransactionController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "禁止访问")
     })
-    public ApiResponse<PageResult<RiskTransaction>> getList(
+    public ApiResponse<PageResult<RiskTransactionRecord>> getList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "风险类型") @RequestParam(required = false) String riskType,
@@ -65,7 +65,7 @@ public class RiskTransactionController {
             queryRequest.setEndTime(endTime);
             queryRequest.setKeyword(keyword);
             
-            PageResult<RiskTransaction> result = riskTransactionService.getList(queryRequest);
+            PageResult<RiskTransactionRecord> result = riskTransactionService.getList(queryRequest);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取交易风险列表失败", e);
@@ -84,11 +84,11 @@ public class RiskTransactionController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<RiskTransaction> getDetail(
+    public ApiResponse<RiskTransactionRecord> getDetail(
             @Parameter(description = "交易风险 ID", required = true) @PathVariable Long id) {
         
         try {
-            RiskTransaction riskTransaction = riskTransactionService.getDetail(id);
+            RiskTransactionRecord riskTransaction = riskTransactionService.getDetail(id);
             if (riskTransaction == null) {
                 return ApiResponse.error("记录不存在");
             }
@@ -114,7 +114,7 @@ public class RiskTransactionController {
             @Parameter(description = "处理请求", required = true) @Valid @RequestBody RiskTransactionHandleRequest request) {
         
         try {
-            riskTransactionService.handleRisk(request);
+            riskTransactionService.handleRisk(request.getId(), request.getHandleType(), request.getHandleResult(), request.getHandleRemark(), request.getHandlerId());
             return ApiResponse.success("处理成功");
         } catch (Exception e) {
             log.error("处理交易风险失败", e);
@@ -132,7 +132,7 @@ public class RiskTransactionController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<RiskTransaction>> getBrushList(
+    public ApiResponse<PageResult<RiskTransactionRecord>> getBrushList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "检测状态") @RequestParam(required = false) String detectStatus,
@@ -140,7 +140,7 @@ public class RiskTransactionController {
             @Parameter(description = "结束时间") @RequestParam(required = false) String endTime) {
         
         try {
-            PageResult<RiskTransaction> result = riskTransactionService.getBrushList(page, size, detectStatus, startTime, endTime);
+            PageResult<RiskTransactionRecord> result = riskTransactionService.getBrushList(page, size, detectStatus, startTime, endTime);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取刷单检测列表失败", e);
@@ -158,14 +158,14 @@ public class RiskTransactionController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<RiskTransaction>> getMaliciousList(
+    public ApiResponse<PageResult<RiskTransactionRecord>> getMaliciousList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "恶意类型") @RequestParam(required = false) String maliciousType,
             @Parameter(description = "处理状态") @RequestParam(required = false) String handleStatus) {
         
         try {
-            PageResult<RiskTransaction> result = riskTransactionService.getMaliciousList(page, size, maliciousType, handleStatus);
+            PageResult<RiskTransactionRecord> result = riskTransactionService.getMaliciousList(page, size, maliciousType, handleStatus);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取恶意订单列表失败", e);
@@ -183,14 +183,14 @@ public class RiskTransactionController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<RiskTransaction>> getWarningList(
+    public ApiResponse<PageResult<RiskTransactionRecord>> getWarningList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "预警级别") @RequestParam(required = false) String warningLevel,
             @Parameter(description = "预警类型") @RequestParam(required = false) String warningType) {
         
         try {
-            PageResult<RiskTransaction> result = riskTransactionService.getWarningList(page, size, warningLevel, warningType);
+            PageResult<RiskTransactionRecord> result = riskTransactionService.getWarningList(page, size, warningLevel, warningType);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取交易预警列表失败", e);

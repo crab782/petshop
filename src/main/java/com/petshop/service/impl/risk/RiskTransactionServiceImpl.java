@@ -4,8 +4,10 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.dto.request.RiskTransactionQueryRequest;
 import com.petshop.dto.risk.TransactionRiskDTO;
 import com.petshop.dto.risk.TransactionStatisticsDTO;
+import com.petshop.dto.response.PageResult;
 import com.petshop.entity.risk.RiskTransactionRecord;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.risk.RiskTransactionRecordMapper;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,164 @@ public class RiskTransactionServiceImpl extends ServiceImpl<RiskTransactionRecor
 
     @Autowired
     private RiskTransactionRecordMapper riskTransactionRecordMapper;
+
+    @Override
+    public PageResult<RiskTransactionRecord> getList(RiskTransactionQueryRequest request) {
+        log.info("查询交易风险列表，request: {}", request);
+        
+        LambdaQueryWrapper<RiskTransactionRecord> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StrUtil.isNotBlank(request.getRiskType())) {
+            wrapper.eq(RiskTransactionRecord::getRiskType, request.getRiskType());
+        }
+        if (StrUtil.isNotBlank(request.getRiskLevel())) {
+            wrapper.eq(RiskTransactionRecord::getRiskLevel, request.getRiskLevel());
+        }
+        if (StrUtil.isNotBlank(request.getHandleStatus())) {
+            wrapper.eq(RiskTransactionRecord::getStatus, request.getHandleStatus());
+        }
+        if (StrUtil.isNotBlank(request.getStartTime())) {
+            wrapper.ge(RiskTransactionRecord::getCreatedAt, LocalDateTime.parse(request.getStartTime(), DateTimeFormatter.ISO_DATE_TIME));
+        }
+        if (StrUtil.isNotBlank(request.getEndTime())) {
+            wrapper.le(RiskTransactionRecord::getCreatedAt, LocalDateTime.parse(request.getEndTime(), DateTimeFormatter.ISO_DATE_TIME));
+        }
+        if (StrUtil.isNotBlank(request.getKeyword())) {
+            wrapper.like(RiskTransactionRecord::getDescription, request.getKeyword());
+        }
+        
+        wrapper.orderByDesc(RiskTransactionRecord::getCreatedAt);
+        
+        Page<RiskTransactionRecord> page = new Page<>(request.getPage(), request.getSize());
+        Page<RiskTransactionRecord> result = page(page, wrapper);
+        
+        return new PageResult<>(result.getRecords(), result.getTotal(), (long) request.getPage(), (long) request.getSize());
+    }
+
+    @Override
+    public RiskTransactionRecord getDetail(Long id) {
+        log.info("获取交易风险详情，id: {}", id);
+        return getById(id.intValue());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void handleRisk(Long id, String handleType, String handleResult, String handleRemark, Long handlerId) {
+        log.info("处理交易风险，id: {}, handleType: {}", id, handleType);
+        
+        RiskTransactionRecord record = getById(id.intValue());
+        if (record == null) {
+            throw new BusinessException("风险记录不存在");
+        }
+        
+        record.setStatus("resolved");
+        record.setHandlerId(handlerId != null ? handlerId.intValue() : null);
+        record.setHandleResult(handleResult);
+        updateById(record);
+    }
+
+    @Override
+    public PageResult<RiskTransactionRecord> getBrushList(Integer page, Integer size, String detectStatus, String startTime, String endTime) {
+        log.info("获取刷单检测列表");
+        
+        LambdaQueryWrapper<RiskTransactionRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RiskTransactionRecord::getRiskType, "brush_order");
+        
+        if (StrUtil.isNotBlank(detectStatus)) {
+            wrapper.eq(RiskTransactionRecord::getStatus, detectStatus);
+        }
+        if (StrUtil.isNotBlank(startTime)) {
+            wrapper.ge(RiskTransactionRecord::getCreatedAt, LocalDateTime.parse(startTime, DateTimeFormatter.ISO_DATE_TIME));
+        }
+        if (StrUtil.isNotBlank(endTime)) {
+            wrapper.le(RiskTransactionRecord::getCreatedAt, LocalDateTime.parse(endTime, DateTimeFormatter.ISO_DATE_TIME));
+        }
+        
+        wrapper.orderByDesc(RiskTransactionRecord::getCreatedAt);
+        
+        Page<RiskTransactionRecord> pageResult = new Page<>(page, size);
+        Page<RiskTransactionRecord> result = page(pageResult, wrapper);
+        
+        return new PageResult<>(result.getRecords(), result.getTotal(), page.longValue(), size.longValue());
+    }
+
+    @Override
+    public PageResult<RiskTransactionRecord> getMaliciousList(Integer page, Integer size, String maliciousType, String handleStatus) {
+        log.info("获取恶意订单列表");
+        
+        LambdaQueryWrapper<RiskTransactionRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(RiskTransactionRecord::getRiskType, "malicious_order");
+        
+        if (StrUtil.isNotBlank(maliciousType)) {
+            wrapper.eq(RiskTransactionRecord::getRiskType, maliciousType);
+        }
+        if (StrUtil.isNotBlank(handleStatus)) {
+            wrapper.eq(RiskTransactionRecord::getStatus, handleStatus);
+        }
+        
+        wrapper.orderByDesc(RiskTransactionRecord::getCreatedAt);
+        
+        Page<RiskTransactionRecord> pageResult = new Page<>(page, size);
+        Page<RiskTransactionRecord> result = page(pageResult, wrapper);
+        
+        return new PageResult<>(result.getRecords(), result.getTotal(), page.longValue(), size.longValue());
+    }
+
+    @Override
+    public PageResult<RiskTransactionRecord> getWarningList(Integer page, Integer size, String warningLevel, String warningType) {
+        log.info("获取交易预警列表");
+        
+        LambdaQueryWrapper<RiskTransactionRecord> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StrUtil.isNotBlank(warningLevel)) {
+            wrapper.eq(RiskTransactionRecord::getRiskLevel, warningLevel);
+        }
+        if (StrUtil.isNotBlank(warningType)) {
+            wrapper.eq(RiskTransactionRecord::getRiskType, warningType);
+        }
+        
+        wrapper.orderByDesc(RiskTransactionRecord::getCreatedAt);
+        
+        Page<RiskTransactionRecord> pageResult = new Page<>(page, size);
+        Page<RiskTransactionRecord> result = page(pageResult, wrapper);
+        
+        return new PageResult<>(result.getRecords(), result.getTotal(), page.longValue(), size.longValue());
+    }
+
+    @Override
+    public Map<String, Object> getStatistics(String startTime, String endTime) {
+        log.info("获取交易风险统计，startTime: {}, endTime: {}", startTime, endTime);
+        
+        LocalDateTime start = StrUtil.isNotBlank(startTime) ? LocalDateTime.parse(startTime, DateTimeFormatter.ISO_DATE_TIME) : LocalDateTime.now().minusDays(30);
+        LocalDateTime end = StrUtil.isNotBlank(endTime) ? LocalDateTime.parse(endTime, DateTimeFormatter.ISO_DATE_TIME) : LocalDateTime.now();
+        
+        TransactionStatisticsDTO dto = getRiskStatistics(start, end);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalTransactions", dto.getTotalTransactions());
+        result.put("highRiskCount", dto.getHighRiskCount());
+        result.put("mediumRiskCount", dto.getMediumRiskCount());
+        result.put("lowRiskCount", dto.getLowRiskCount());
+        result.put("pendingCount", dto.getPendingCount());
+        result.put("resolvedCount", dto.getResolvedCount());
+        result.put("averageRiskScore", dto.getAverageRiskScore());
+        
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchHandleRisk(List<Long> ids, String handleType, String handleRemark) {
+        log.info("批量处理交易风险，ids: {}, handleType: {}", ids, handleType);
+        
+        for (Long id : ids) {
+            try {
+                handleRisk(id, handleType, null, handleRemark, null);
+            } catch (Exception e) {
+                log.error("处理风险记录失败，id: {}", id, e);
+            }
+        }
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
