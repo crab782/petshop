@@ -2,6 +2,7 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.SurveyStatsDTO;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
 import com.petshop.service.CrmServiceRequestService;
@@ -273,19 +274,55 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
     }
 
     @Override
+    public CrmSatisfactionSurvey getSurveyById(Integer id, Integer merchantId) {
+        LambdaQueryWrapper<CrmSatisfactionSurvey> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CrmSatisfactionSurvey::getId, id);
+        if (merchantId != null) {
+            wrapper.eq(CrmSatisfactionSurvey::getMerchantId, merchantId);
+        }
+        return crmSatisfactionSurveyMapper.selectOne(wrapper);
+    }
+
+    @Override
     public List<CrmSatisfactionSurvey> getAllSurveys() {
         return crmSatisfactionSurveyMapper.selectList(null);
     }
 
     @Override
     @Transactional
-    public void closeSurvey(Integer surveyId) {
+    public CrmSatisfactionSurvey closeSurvey(Integer surveyId, Integer merchantId) {
         CrmSatisfactionSurvey survey = crmSatisfactionSurveyMapper.selectById(surveyId);
         if (survey != null) {
             survey.setStatus("closed");
             survey.setUpdatedAt(LocalDateTime.now());
             crmSatisfactionSurveyMapper.updateById(survey);
         }
+        return survey;
+    }
+
+    @Override
+    @Transactional
+    public CrmSatisfactionSurvey publishSurvey(Integer surveyId, Integer merchantId) {
+        CrmSatisfactionSurvey survey = crmSatisfactionSurveyMapper.selectById(surveyId);
+        if (survey != null) {
+            survey.setStatus("published");
+            crmSatisfactionSurveyMapper.updateById(survey);
+        }
+        return survey;
+    }
+
+    @Override
+    @Transactional
+    public CrmSatisfactionSurvey updateSurvey(Integer id, String title, String description, String questions, String status, Integer merchantId) {
+        CrmSatisfactionSurvey survey = crmSatisfactionSurveyMapper.selectById(id);
+        if (survey != null) {
+            survey.setSurveyTitle(title);
+            survey.setSurveyDescription(description);
+            survey.setQuestions(questions);
+            survey.setStatus(status);
+            crmSatisfactionSurveyMapper.updateById(survey);
+        }
+        return survey;
     }
 
     @Override
@@ -294,6 +331,41 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
         response.setCreatedAt(LocalDateTime.now());
         
         return response;
+    }
+
+    @Override
+    public SurveyStatsDTO getSurveyStats(Integer id, Integer merchantId) {
+        CrmSatisfactionSurvey survey = crmSatisfactionSurveyMapper.selectById(id);
+        if (survey == null) {
+            return null;
+        }
+        
+        SurveyStatsDTO stats = new SurveyStatsDTO();
+        stats.setSurveyId(id);
+        stats.setTitle(survey.getSurveyTitle());
+        
+        // 统计参与人数
+        long totalResponses = survey.getTotalResponses() != null ? survey.getTotalResponses() : 0;
+        stats.setTotalParticipants((int) totalResponses);
+        
+        return stats;
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<CrmSatisfactionSurvey> getSurveys(Integer merchantId, String keyword, String status, org.springframework.data.domain.Pageable pageable) {
+        Page<CrmSatisfactionSurvey> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmSatisfactionSurvey> wrapper = new LambdaQueryWrapper<>();
+        
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(CrmSatisfactionSurvey::getSurveyTitle, keyword);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(CrmSatisfactionSurvey::getStatus, status);
+        }
+        wrapper.orderByDesc(CrmSatisfactionSurvey::getCreatedAt);
+        
+        Page<CrmSatisfactionSurvey> result = crmSatisfactionSurveyMapper.selectPage(page, wrapper);
+        return new org.springframework.data.domain.PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 
     @Override
