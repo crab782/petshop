@@ -179,4 +179,9 @@ public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService 
     public List<PmsServiceCategory> listEnabledCategories() {
         return categoryMapper.selectEnabledCategories();
     }
+
+    @Override
+    public Class<PmsServiceCategory> getEntityClass() {
+        return PmsServiceCategory.class;
+    }
 }
