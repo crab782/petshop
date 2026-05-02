@@ -96,12 +96,6 @@ public class CsvExportUtil {
     }
 
     private static String getColumnName(Field field) {
-        if (field.isAnnotationPresent(org.apache.poi.ss.usermodel.ExcelColumn.class)) {
-            org.apache.poi.ss.usermodel.ExcelColumn annotation =
-                field.getAnnotation(org.apache.poi.ss.usermodel.ExcelColumn.class);
-            return annotation.value();
-        }
-
         String fieldName = field.getName();
         return camelToUnderline(fieldName);
     }
