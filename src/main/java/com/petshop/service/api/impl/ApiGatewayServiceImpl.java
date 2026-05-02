@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.entity.api.ApiKey;
 import com.petshop.entity.api.ApiPermission;
+import com.petshop.entity.ApiRateLimit;
+import com.petshop.entity.ApiAccessLog;
 import com.petshop.mapper.api.ApiKeyMapper;
 import com.petshop.mapper.api.ApiPermissionMapper;
+import com.petshop.mapper.ApiRateLimitMapper;
+import com.petshop.mapper.ApiAccessLogMapper;
 import com.petshop.service.api.ApiGatewayService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
-/**
- * API网关服务实现类
- */
 @Slf4j
 @Service
 @Transactional(rollbackFor = Exception.class)
@@ -29,19 +28,20 @@ public class ApiGatewayServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKey> imp
 
     private final ApiKeyMapper apiKeyMapper;
     private final ApiPermissionMapper apiPermissionMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final ApiRateLimitMapper apiRateLimitMapper;
+    private final ApiAccessLogMapper apiAccessLogMapper;
 
-    private static final String RATE_LIMIT_PREFIX = "api:rate_limit:";
-    private static final String API_ACCESS_LOG_PREFIX = "api:access_log:";
     private static final int DEFAULT_RATE_LIMIT = 100;
     private static final int RATE_LIMIT_WINDOW_SECONDS = 60;
 
     public ApiGatewayServiceImpl(ApiKeyMapper apiKeyMapper,
                                    ApiPermissionMapper apiPermissionMapper,
-                                   RedisTemplate<String, Object> redisTemplate) {
+                                   ApiRateLimitMapper apiRateLimitMapper,
+                                   ApiAccessLogMapper apiAccessLogMapper) {
         this.apiKeyMapper = apiKeyMapper;
         this.apiPermissionMapper = apiPermissionMapper;
-        this.redisTemplate = redisTemplate;
+        this.apiRateLimitMapper = apiRateLimitMapper;
+        this.apiAccessLogMapper = apiAccessLogMapper;
     }
 
     @Override
@@ -80,14 +80,51 @@ public class ApiGatewayServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKey> imp
     public boolean checkRateLimit(String accessKey, String apiPath) {
         log.debug("检查API限流: accessKey={}, apiPath={}", accessKey, apiPath);
         
-        String key = RATE_LIMIT_PREFIX + accessKey + ":" + apiPath;
-        Long currentCount = redisTemplate.opsForValue().increment(key);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime windowStart = now.minusSeconds(RATE_LIMIT_WINDOW_SECONDS);
         
-        if (currentCount != null && currentCount == 1) {
-            redisTemplate.expire(key, RATE_LIMIT_WINDOW_SECONDS, TimeUnit.SECONDS);
+        cleanExpiredRateLimits(accessKey, apiPath, now);
+        
+        LambdaQueryWrapper<ApiRateLimit> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ApiRateLimit::getAccessKey, accessKey)
+                .eq(ApiRateLimit::getApiPath, apiPath)
+                .ge(ApiRateLimit::getWindowEnd, now)
+                .orderByDesc(ApiRateLimit::getWindowStart)
+                .last("LIMIT 1");
+        
+        ApiRateLimit rateLimit = apiRateLimitMapper.selectOne(wrapper);
+        
+        if (rateLimit == null) {
+            rateLimit = new ApiRateLimit();
+            rateLimit.setAccessKey(accessKey);
+            rateLimit.setApiPath(apiPath);
+            rateLimit.setRequestCount(1);
+            rateLimit.setWindowStart(now);
+            rateLimit.setWindowEnd(now.plusSeconds(RATE_LIMIT_WINDOW_SECONDS));
+            rateLimit.setCreatedAt(now);
+            rateLimit.setUpdatedAt(now);
+            apiRateLimitMapper.insert(rateLimit);
+            return true;
         }
         
-        return currentCount == null || currentCount <= DEFAULT_RATE_LIMIT;
+        if (rateLimit.getRequestCount() >= DEFAULT_RATE_LIMIT) {
+            log.warn("API限流触发: accessKey={}, apiPath={}, count={}", accessKey, apiPath, rateLimit.getRequestCount());
+            return false;
+        }
+        
+        rateLimit.setRequestCount(rateLimit.getRequestCount() + 1);
+        rateLimit.setUpdatedAt(now);
+        apiRateLimitMapper.updateById(rateLimit);
+        
+        return true;
+    }
+
+    private void cleanExpiredRateLimits(String accessKey, String apiPath, LocalDateTime now) {
+        LambdaQueryWrapper<ApiRateLimit> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ApiRateLimit::getAccessKey, accessKey)
+                .eq(ApiRateLimit::getApiPath, apiPath)
+                .lt(ApiRateLimit::getWindowEnd, now);
+        apiRateLimitMapper.delete(wrapper);
     }
 
     @Override
@@ -96,18 +133,17 @@ public class ApiGatewayServiceImpl extends ServiceImpl<ApiKeyMapper, ApiKey> imp
         log.info("记录API访问日志: accessKey={}, apiPath={}, method={}, statusCode={}, responseTime={}ms, ip={}",
                 accessKey, apiPath, method, statusCode, responseTime, ipAddress);
         
-        Map<String, Object> logData = new HashMap<>();
-        logData.put("accessKey", accessKey);
-        logData.put("apiPath", apiPath);
-        logData.put("method", method);
-        logData.put("statusCode", statusCode);
-        logData.put("responseTime", responseTime);
-        logData.put("ipAddress", ipAddress);
-        logData.put("timestamp", System.currentTimeMillis());
+        ApiAccessLog accessLog = new ApiAccessLog();
+        accessLog.setAccessKey(accessKey);
+        accessLog.setApiPath(apiPath);
+        accessLog.setMethod(method);
+        accessLog.setStatusCode(statusCode);
+        accessLog.setResponseTime(responseTime);
+        accessLog.setIpAddress(ipAddress);
+        accessLog.setRequestTime(LocalDateTime.now());
+        accessLog.setCreatedAt(LocalDateTime.now());
         
-        String logKey = API_ACCESS_LOG_PREFIX + accessKey + ":" + System.currentTimeMillis();
-        redisTemplate.opsForHash().putAll(logKey, logData);
-        redisTemplate.expire(logKey, 7, TimeUnit.DAYS);
+        apiAccessLogMapper.insert(accessLog);
     }
 
     @Override
