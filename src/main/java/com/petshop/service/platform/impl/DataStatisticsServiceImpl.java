@@ -820,7 +820,7 @@ public class DataStatisticsServiceImpl implements DataStatisticsService {
         long retainedUsers = appointmentMapper.selectList(serviceWrapper)
                 .stream().map(Appointment::getUserId).distinct().count();
 
-        return Math.round(retainedUsers * 100.0 / baseUserIds.size());
+        return (double) Math.round(retainedUsers * 100.0 / baseUserIds.size());
     }
 
     private Double calculateWeeklyRetentionRate(LocalDate baseDate) {
@@ -846,7 +846,7 @@ public class DataStatisticsServiceImpl implements DataStatisticsService {
         long retainedUsers = appointmentMapper.selectList(serviceWrapper)
                 .stream().map(Appointment::getUserId).distinct().count();
 
-        return Math.round(retainedUsers * 100.0 / baseUserIds.size());
+        return (double) Math.round(retainedUsers * 100.0 / baseUserIds.size());
     }
 
     private Double calculateMonthlyRetentionRate(LocalDate baseDate) {
@@ -872,7 +872,7 @@ public class DataStatisticsServiceImpl implements DataStatisticsService {
         long retainedUsers = appointmentMapper.selectList(serviceWrapper)
                 .stream().map(Appointment::getUserId).distinct().count();
 
-        return Math.round(retainedUsers * 100.0 / baseUserIds.size());
+        return (int) Math.round(retainedUsers * 100.0 / baseUserIds.size());
     }
 
     private Integer countActiveShops() {

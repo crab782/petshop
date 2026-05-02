@@ -43,4 +43,13 @@ public class CategoryOperationLog implements Serializable {
 
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
+
+    public void warn(String message, String detail) {
+        this.operationType = "WARN";
+        if (this.operationDetail == null) {
+            this.operationDetail = new java.util.HashMap<>();
+        }
+        this.operationDetail.put("message", message);
+        this.operationDetail.put("detail", detail);
+    }
 }

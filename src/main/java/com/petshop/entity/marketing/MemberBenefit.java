@@ -78,6 +78,14 @@ public class MemberBenefit implements Serializable {
     @TableField("sort_order")
     private Integer sortOrder;
 
+    public Integer getSort() {
+        return this.sortOrder;
+    }
+
+    public void setSort(Integer sort) {
+        this.sortOrder = sort;
+    }
+
     @TableField(value = "created_by", fill = FieldFill.INSERT)
     private Long createdBy;
 

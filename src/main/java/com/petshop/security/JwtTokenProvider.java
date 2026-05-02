@@ -99,4 +99,15 @@ public class JwtTokenProvider {
         }
         return (Long) userId;
     }
+
+    public String resolveToken() {
+        org.springframework.web.context.request.RequestAttributes requestAttributes = 
+            org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        if (requestAttributes == null) {
+            return null;
+        }
+        jakarta.servlet.http.HttpServletRequest request = 
+            ((org.springframework.web.context.request.ServletRequestAttributes) requestAttributes).getRequest();
+        return request.getHeader("Authorization");
+    }
 }

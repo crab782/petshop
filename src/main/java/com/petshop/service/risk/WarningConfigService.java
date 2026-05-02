@@ -5,6 +5,7 @@ import com.petshop.dto.response.PageResult;
 import com.petshop.entity.risk.WarningConfig;
 
 import java.util.List;
+import java.util.Map;
 
 public interface WarningConfigService {
 
@@ -23,4 +24,6 @@ public interface WarningConfigService {
     List<WarningConfig> getByType(String warningType);
 
     void toggleStatus(Long id, Boolean enabled);
+
+    Map<String, Object> testConfig(Long id, Map<String, Object> testData);
 }

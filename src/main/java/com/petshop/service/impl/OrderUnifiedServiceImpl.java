@@ -134,10 +134,12 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
         appointment.setPetId(item.getPetId());
         appointment.setScheduleId(item.getScheduleId());
         appointment.setTimeSlotId(item.getTimeSlotId());
-        appointment.setAppointmentTime(item.getAppointmentTime());
+        if (item.getAppointmentTime() != null && !item.getAppointmentTime().isEmpty()) {
+            appointment.setAppointmentTime(LocalDateTime.parse(item.getAppointmentTime(), DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        }
         appointment.setTotalPrice(service.getPrice());
         appointment.setNotes(request.getRemark());
-        appointment.setServiceType(service.getType());
+        appointment.setServiceType(service.getServiceType());
         appointment.setServiceRequirements(service.getRequirements());
         appointment.setStatus(STATUS_PENDING_PAYMENT);
 
@@ -378,7 +380,9 @@ public class OrderUnifiedServiceImpl implements OrderUnifiedService {
                     appointment.setPetId(item.getPetId());
                     appointment.setScheduleId(item.getScheduleId());
                     appointment.setTimeSlotId(item.getTimeSlotId());
-                    appointment.setAppointmentTime(item.getAppointmentTime());
+                    if (item.getAppointmentTime() != null && !item.getAppointmentTime().isEmpty()) {
+                        appointment.setAppointmentTime(LocalDateTime.parse(item.getAppointmentTime(), DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                    }
                     appointment.setTotalPrice(service.getPrice());
                     appointment.setNotes(request.getRemark());
                     appointment.setStatus(STATUS_PENDING_PAYMENT);

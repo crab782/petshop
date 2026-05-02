@@ -70,7 +70,7 @@ public class PmsViolationRecordController {
             @Parameter(description = "违规 ID") @PathVariable Long id,
             @Validated @RequestBody ViolationHandleRequest request
     ) {
-        log.info("处理违规记录，id: {}, handleType: {}, reason: {}", id, request.getHandleType(), request.getReason());
+        log.info("处理违规记录，id: {}, handleResult: {}, penalty: {}", id, request.getHandleResult(), request.getPenalty());
         try {
             return ApiResponse.success("处理违规成功");
         } catch (Exception e) {

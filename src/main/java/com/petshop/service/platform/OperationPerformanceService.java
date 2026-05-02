@@ -226,5 +226,11 @@ public class OperationPerformanceService {
         private int cCount;
         private int dCount;
         private BigDecimal averageScore;
+        
+        public void setsCount(int sCount) { this.sCount = sCount; }
+        public void setaCount(int aCount) { this.aCount = aCount; }
+        public void setbCount(int bCount) { this.bCount = bCount; }
+        public void setcCount(int cCount) { this.cCount = cCount; }
+        public void setdCount(int dCount) { this.dCount = dCount; }
     }
 }

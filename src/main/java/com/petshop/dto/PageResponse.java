@@ -28,6 +28,14 @@ public class PageResponse<T> {
         this.data = data;
     }
 
+    public List<T> getList() {
+        return data;
+    }
+
+    public void setList(List<T> list) {
+        this.data = list;
+    }
+
     public Long getTotal() {
         return total;
     }

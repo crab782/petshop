@@ -82,4 +82,47 @@ public interface ProductQualityService extends IService<ProductQuality> {
      * @return 创建结果
      */
     ApiResponse<String> batchCreateQualityRecords(List<Long> productIds);
+
+    /**
+     * 更新商品质检记录
+     *
+     * @param productQuality 商品质检信息
+     * @return 更新结果
+     */
+    ApiResponse<ProductQuality> updateProductQuality(ProductQuality productQuality);
+
+    /**
+     * 删除商品质检记录
+     *
+     * @param id 质检记录 ID
+     * @return 删除结果
+     */
+    ApiResponse<String> deleteProductQuality(Long id);
+
+    /**
+     * 提交质检结果
+     *
+     * @param id          质检记录 ID
+     * @param passed      是否合格
+     * @param score       质检分数
+     * @param description 质检说明
+     * @param reportUrl   质检报告 URL
+     * @return 提交结果
+     */
+    ApiResponse<String> submitQualityResult(Long id, Boolean passed, Double score, String description, String reportUrl);
+
+    /**
+     * 查询质量统计
+     *
+     * @param productId 商品 ID
+     * @return 质量统计信息
+     */
+    ApiResponse<Map<String, Object>> getQualityStatistics(Long productId);
+
+    /**
+     * 获取不合格商品列表
+     *
+     * @return 不合格商品列表
+     */
+    ApiResponse<List<ProductQuality>> getUnqualifiedProducts();
 }

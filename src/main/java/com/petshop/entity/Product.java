@@ -153,6 +153,9 @@ public class Product implements Serializable {
     @TableField("crowdfunding_config")
     private String crowdfundingConfig;
 
+    @TableField("refundable")
+    private Boolean refundable = false;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -252,6 +255,8 @@ public class Product implements Serializable {
     public void setAuctionConfig(String auctionConfig) { this.auctionConfig = auctionConfig; }
     public String getCrowdfundingConfig() { return crowdfundingConfig; }
     public void setCrowdfundingConfig(String crowdfundingConfig) { this.crowdfundingConfig = crowdfundingConfig; }
+    public Boolean getRefundable() { return refundable; }
+    public void setRefundable(Boolean refundable) { this.refundable = refundable; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

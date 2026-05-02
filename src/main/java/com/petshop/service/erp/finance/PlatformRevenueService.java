@@ -2,7 +2,7 @@ package com.petshop.service.erp.finance;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.erp.finance.FinanceRevenue;
+import com.petshop.entity.PlatformRevenue;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.time.LocalDate;
@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 平台营收管理 Service 接口
  */
-public interface PlatformRevenueService extends IService<FinanceRevenue> {
+public interface PlatformRevenueService extends IService<PlatformRevenue> {
 
     /**
      * 分页查询平台营收记录
@@ -32,15 +32,15 @@ public interface PlatformRevenueService extends IService<FinanceRevenue> {
      * @param id 营收记录 ID
      * @return 平台营收详情
      */
-    ApiResponse<FinanceRevenue> getPlatformRevenueDetail(Long id);
+    ApiResponse<PlatformRevenue> getPlatformRevenueDetail(Long id);
 
     /**
      * 创建平台营收记录
      *
-     * @param financeRevenue 平台营收信息
+     * @param platformRevenue 平台营收信息
      * @return 创建的平台营收记录
      */
-    ApiResponse<FinanceRevenue> createPlatformRevenue(FinanceRevenue financeRevenue);
+    ApiResponse<PlatformRevenue> createPlatformRevenue(PlatformRevenue platformRevenue);
 
     /**
      * 统计总收入

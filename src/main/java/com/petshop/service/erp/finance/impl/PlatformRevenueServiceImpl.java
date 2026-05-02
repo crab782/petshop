@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
 import com.petshop.entity.PlatformRevenue;
+import com.petshop.entity.erp.finance.FinanceRevenue;
 import com.petshop.mapper.erp.finance.PlatformRevenueMapper;
 import com.petshop.service.erp.finance.PlatformRevenueService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

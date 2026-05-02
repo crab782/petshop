@@ -281,7 +281,8 @@ public class RefundController {
     private Integer getCurrentUserId() {
         String token = tokenProvider.resolveToken();
         if (token != null) {
-            return tokenProvider.getUserIdFromToken(token);
+            Long userId = tokenProvider.getUserIdFromToken(token);
+            return userId != null ? userId.intValue() : null;
         }
         return null;
     }

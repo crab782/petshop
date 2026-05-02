@@ -25,4 +25,11 @@ public interface WarningRecordService {
     Long countTotal();
 
     Long countUnhandled();
+
+    PageResult<Map<String, Object>> getNotificationList(Integer page, Integer size, String notificationType, 
+                                                        String sendStatus, String startTime, String endTime);
+
+    void resendNotification(Long id);
+
+    Map<String, Object> getStatistics(String startTime, String endTime);
 }

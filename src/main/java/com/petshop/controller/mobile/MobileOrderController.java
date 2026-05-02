@@ -95,7 +95,7 @@ public class MobileOrderController {
                 return ResponseEntity.status(404)
                         .body(ApiResponse.error(404, "订单不存在"));
             }
-            orderService.cancelOrder(order.getId(), reason);
+            orderService.cancelOrder(orderNo, reason);
             return ResponseEntity.ok(ApiResponse.success("取消成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)

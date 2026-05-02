@@ -11,6 +11,8 @@ public interface OaApprovalService extends IService<OaApproval> {
     
     Integer createApproval(CreateApprovalRequest request, Integer merchantId, Integer userId);
     
+    Integer createApproval(CreateApprovalRequest request, Integer userId);
+    
     boolean approve(Integer approvalId, Integer userId, String comment);
     
     boolean reject(Integer approvalId, Integer userId, String reason);
@@ -26,4 +28,6 @@ public interface OaApprovalService extends IService<OaApproval> {
     int getPendingCount(Integer merchantId, Integer userId);
     
     void generateReminders();
+
+    List<ApprovalDTO> getApprovals(String status, String type, Integer startTime, Integer endTime);
 }

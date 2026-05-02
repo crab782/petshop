@@ -17,6 +17,10 @@ public class NotificationService {
     @Autowired
     private NotificationMapper notificationMapper;
 
+    public void save(Notification notification) {
+        notificationMapper.insert(notification);
+    }
+
     public List<NotificationDTO> findByUserId(Integer userId, String type, Boolean isRead) {
         LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<Notification>()
                 .eq(Notification::getUserId, userId)
@@ -91,6 +95,19 @@ public class NotificationService {
     public Map<String, Object> getUnreadCountResponse(Integer userId) {
         long count = getUnreadCount(userId);
         return Map.of("count", count);
+    }
+
+    @Transactional
+    public void sendNotification(Long userId, String title, String content, String type) {
+        Notification notification = new Notification();
+        notification.setUserId(userId.intValue());
+        notification.setTitle(title);
+        notification.setContent(content);
+        notification.setType(type);
+        notification.setSummary(content.length() > 100 ? content.substring(0, 100) : content);
+        notification.setIsRead(false);
+        notification.setCreatedAt(java.time.LocalDateTime.now());
+        notificationMapper.insert(notification);
     }
 
     private NotificationDTO toDTO(Notification notification) {

@@ -35,6 +35,12 @@ public class TimeSlot implements Serializable {
     @TableField("available_slots")
     private Integer availableSlots;
 
+    @TableField("current_capacity")
+    private Integer currentCapacity = 0;
+
+    @TableField("max_capacity")
+    private Integer maxCapacity;
+
     @TableField("status")
     private String status = "available";
 
@@ -59,6 +65,10 @@ public class TimeSlot implements Serializable {
     public void setTotalSlots(Integer totalSlots) { this.totalSlots = totalSlots; }
     public Integer getAvailableSlots() { return availableSlots; }
     public void setAvailableSlots(Integer availableSlots) { this.availableSlots = availableSlots; }
+    public Integer getCurrentCapacity() { return currentCapacity; }
+    public void setCurrentCapacity(Integer currentCapacity) { this.currentCapacity = currentCapacity; }
+    public Integer getMaxCapacity() { return maxCapacity; }
+    public void setMaxCapacity(Integer maxCapacity) { this.maxCapacity = maxCapacity; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }

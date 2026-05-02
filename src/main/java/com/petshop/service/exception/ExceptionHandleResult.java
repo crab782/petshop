@@ -112,4 +112,8 @@ public class ExceptionHandleResult {
         result.setHandleTime(LocalDateTime.now());
         return result;
     }
+
+    public boolean isSuccess() {
+        return this.success != null && this.success;
+    }
 }

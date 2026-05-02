@@ -103,6 +103,15 @@ public class CreateOrderRequest {
     public static class OrderItemRequest {
         private Integer productId;
         private Integer quantity;
+        private Integer serviceId;
+        private Integer petId;
+        private Integer scheduleId;
+        private Integer timeSlotId;
+        private String appointmentTime;
+        private String address;
+        private Double distance;
+        private String emergencyContact;
+        private String type;
         
         public OrderItemRequest() {
         }
@@ -126,6 +135,78 @@ public class CreateOrderRequest {
         
         public void setQuantity(Integer quantity) {
             this.quantity = quantity;
+        }
+
+        public Integer getServiceId() {
+            return serviceId;
+        }
+
+        public void setServiceId(Integer serviceId) {
+            this.serviceId = serviceId;
+        }
+
+        public Integer getPetId() {
+            return petId;
+        }
+
+        public void setPetId(Integer petId) {
+            this.petId = petId;
+        }
+
+        public Integer getScheduleId() {
+            return scheduleId;
+        }
+
+        public void setScheduleId(Integer scheduleId) {
+            this.scheduleId = scheduleId;
+        }
+
+        public Integer getTimeSlotId() {
+            return timeSlotId;
+        }
+
+        public void setTimeSlotId(Integer timeSlotId) {
+            this.timeSlotId = timeSlotId;
+        }
+
+        public String getAppointmentTime() {
+            return appointmentTime;
+        }
+
+        public void setAppointmentTime(String appointmentTime) {
+            this.appointmentTime = appointmentTime;
+        }
+
+        public String getAddress() {
+            return address;
+        }
+
+        public void setAddress(String address) {
+            this.address = address;
+        }
+
+        public Double getDistance() {
+            return distance;
+        }
+
+        public void setDistance(Double distance) {
+            this.distance = distance;
+        }
+
+        public String getEmergencyContact() {
+            return emergencyContact;
+        }
+
+        public void setEmergencyContact(String emergencyContact) {
+            this.emergencyContact = emergencyContact;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
         }
     }
 }

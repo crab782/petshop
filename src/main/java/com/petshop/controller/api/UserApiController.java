@@ -23,6 +23,7 @@ import com.petshop.service.ScheduleService;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.UserMapper;
+import com.petshop.mapper.AppointmentMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -72,6 +73,8 @@ public class UserApiController {
     private QueueService queueService;
     @Autowired
     private MerchantService merchantService;
+    @Autowired
+    private AppointmentMapper appointmentMapper;
 
     @GetMapping("/profile")
     public ResponseEntity<User> getProfile() {

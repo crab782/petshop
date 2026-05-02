@@ -1,6 +1,9 @@
 package com.petshop.controller.operations;
 
 import com.petshop.dto.ApiResponse;
+import com.petshop.entity.Review;
+import com.petshop.entity.Appointment;
+import com.petshop.entity.ProductOrder;
 import com.petshop.service.MerchantStatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -89,7 +92,7 @@ public class MerchantStatsController {
      */
     @GetMapping("/reviews/recent")
     @Operation(summary = "获取最近评价", description = "获取商家最近的评价记录")
-    public ApiResponse<Object> getRecentReviews(
+    public ApiResponse<List<Review>> getRecentReviews(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
         return merchantStatsService.getRecentReviews(merchantId, limit);
@@ -100,7 +103,7 @@ public class MerchantStatsController {
      */
     @GetMapping("/appointments/recent")
     @Operation(summary = "获取最近预约", description = "获取商家最近的预约记录")
-    public ApiResponse<Object> getRecentAppointments(
+    public ApiResponse<List<Appointment>> getRecentAppointments(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
         return merchantStatsService.getRecentAppointments(merchantId, limit);
@@ -111,7 +114,7 @@ public class MerchantStatsController {
      */
     @GetMapping("/orders/recent")
     @Operation(summary = "获取最近订单", description = "获取商家最近的商品订单记录")
-    public ApiResponse<Object> getRecentOrders(
+    public ApiResponse<List<ProductOrder>> getRecentOrders(
             @Parameter(description = "商家 ID") @RequestParam Integer merchantId,
             @Parameter(description = "数量限制") @RequestParam(defaultValue = "10") int limit) {
         return merchantStatsService.getRecentOrders(merchantId, limit);
@@ -248,6 +251,6 @@ public class MerchantStatsController {
             @Parameter(description = "开始日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate,
             @Parameter(description = "分组方式：day/week/month") @RequestParam(defaultValue = "day") String groupBy) {
-        return ApiResponse.success(merchantStatsService.getRevenueTrend(merchantId, startDate, endDate, groupBy));
+        return merchantStatsService.getRevenueTrend(merchantId, startDate, endDate, groupBy);
     }
 }
