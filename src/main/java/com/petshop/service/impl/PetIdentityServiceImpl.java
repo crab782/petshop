@@ -44,7 +44,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         objectMapper.setDateFormat(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetIdentity createIdentity(PetIdentity petIdentity) {
         // 验证必填字段
@@ -97,7 +96,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return petIdentity;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetIdentity updateIdentity(PetIdentity petIdentity) {
         if (petIdentity.getId() == null) {
@@ -382,7 +380,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         }
     }
 
-    @Override
     public List<PetIdentity> findLostPets() {
         LambdaQueryWrapper<PetIdentity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PetIdentity::getIsLost, true)
@@ -390,7 +387,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return baseMapper.selectList(wrapper);
     }
 
-    @Override
     public PetIdentity getIdentityByChipId(Integer chipId) {
         if (chipId == null) {
             return null;
@@ -400,7 +396,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return baseMapper.selectOne(wrapper);
     }
 
-    @Override
     public long countByUserId(Integer userId) {
         if (userId == null) {
             return 0;
