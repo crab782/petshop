@@ -78,7 +78,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         return metrics;
     }
 
-    @Override
     public BigDecimal getRealtimeGMV() {
         String cacheKey = "gmv";
         
