@@ -1,7 +1,7 @@
 package com.petshop.mapper.erp.finance;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.FinancialStatement;
+import com.petshop.entity.erp.finance.FinanceStatement;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
