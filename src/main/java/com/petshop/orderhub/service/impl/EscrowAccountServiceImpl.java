@@ -487,7 +487,7 @@ public class EscrowAccountServiceImpl implements EscrowAccountService {
 
     private void updateEscrowStatus(Integer orderId, String escrowStatus) {
         if (orderId.toString().startsWith("AP")) {
-            com.petshop.entity.Appointment appointment = appointmentService.getById(orderId);
+            com.petshop.entity.pms.PmsAppointment appointment = appointmentService.getById(orderId);
             if (appointment != null) {
                 appointment.setEscrowStatus(escrowStatus);
                 appointment.setUpdatedAt(LocalDateTime.now());
