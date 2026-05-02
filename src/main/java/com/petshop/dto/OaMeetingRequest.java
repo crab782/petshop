@@ -45,6 +45,16 @@ public class OaMeetingRequest {
     private String minutes;
 
     /**
+     * 会议室 ID
+     */
+    private Integer meetingRoomId;
+
+    /**
+     * 参会人员 ID 列表
+     */
+    private List<Integer> participantIds;
+
+    /**
      * 会议状态
      */
     private String status;

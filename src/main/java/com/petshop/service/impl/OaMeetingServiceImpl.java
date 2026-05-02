@@ -41,18 +41,17 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         
         OaMeeting meeting = new OaMeeting();
         BeanUtils.copyProperties(request, meeting);
-        meeting.setMerchantId(merchantId);
-        meeting.setCreatorId(userId);
-        meeting.setStatus("scheduled");
+        meeting.setCreatorId(userId.intValue());
+        meeting.setStatus(1);
         
         if (request.getParticipantIds() != null && !request.getParticipantIds().isEmpty()) {
-            meeting.setParticipants(String.join(",", request.getParticipantIds().stream()
+            meeting.setAttendeeIds(String.join(",", request.getParticipantIds().stream()
                 .map(String::valueOf)
                 .toArray(String[]::new)));
         }
         
         save(meeting);
-        return meeting.getId();
+        return meeting.getId().longValue();
     }
 
     @Override
@@ -78,7 +77,7 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         
         BeanUtils.copyProperties(request, meeting);
         if (request.getParticipantIds() != null && !request.getParticipantIds().isEmpty()) {
-            meeting.setParticipants(String.join(",", request.getParticipantIds().stream()
+            meeting.setAttendeeIds(String.join(",", request.getParticipantIds().stream()
                 .map(String::valueOf)
                 .toArray(String[]::new)));
         }
@@ -94,11 +93,11 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         if (meeting == null) {
             throw new BusinessException("会议不存在");
         }
-        if (!userId.equals(meeting.getCreatorId())) {
+        if (!userId.intValue().equals(meeting.getCreatorId())) {
             throw new BusinessException("只有创建人可以取消会议");
         }
         
-        meeting.setStatus("cancelled");
+        meeting.setStatus(3);
         updateById(meeting);
         return true;
     }
@@ -111,11 +110,11 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
             throw new BusinessException("会议不存在");
         }
         
-        String existingMinutes = meeting.getMinutes();
+        String existingMinutes = meeting.getMeetingMinutes();
         if (existingMinutes == null || existingMinutes.isEmpty()) {
-            meeting.setMinutes(content);
+            meeting.setMeetingMinutes(content);
         } else {
-            meeting.setMinutes(existingMinutes + "\n\n" + content);
+            meeting.setMeetingMinutes(existingMinutes + "\n\n" + content);
         }
         updateById(meeting);
         return true;
@@ -141,11 +140,11 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         
         // 检查用户是否是参会人员
         boolean isParticipant = false;
-        if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-            List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                .map(Long::parseLong)
+        if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+            List<Integer> participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                .map(Integer::parseInt)
                 .toList();
-            isParticipant = participantIds.contains(userId) || userId.equals(meeting.getCreatorId());
+            isParticipant = participantIds.contains(userId.intValue()) || userId.intValue() == meeting.getCreatorId();
         }
         
         if (!isParticipant) {
