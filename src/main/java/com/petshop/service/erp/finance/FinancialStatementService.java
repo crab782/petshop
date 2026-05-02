@@ -91,7 +91,7 @@ public interface FinancialStatementService extends IService<FinanceStatement> {
      * @param statementType 报表类型
      * @return 最新报表
      */
-    ApiResponse<FinanceStatement> getLatestStatement(Integer statementType);
+    ApiResponse<FinancialStatement> getLatestStatement(Integer statementType);
 
     /**
      * 批量生成报表
