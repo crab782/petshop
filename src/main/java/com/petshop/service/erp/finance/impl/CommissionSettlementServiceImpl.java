@@ -154,4 +154,78 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
         List<CommissionSettlement> list = this.list(wrapper);
         return ApiResponse.success(list);
     }
+
+    @Override
+    public ApiResponse<CommissionSettlement> updateCommissionSettlement(CommissionSettlement commissionSettlement) {
+        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(commissionSettlement);
+        return ApiResponse.success(commissionSettlement);
+    }
+
+    @Override
+    public ApiResponse<String> deleteCommissionSettlement(Long id) {
+        CommissionSettlement commissionSettlement = this.getById(id);
+        if (commissionSettlement == null) {
+            return ApiResponse.error("佣金结算记录不存在");
+        }
+        this.removeById(id);
+        return ApiResponse.success("删除成功");
+    }
+
+    @Override
+    public ApiResponse<String> executeSettlement(Long id, String transferVoucher) {
+        CommissionSettlement commissionSettlement = this.getById(id);
+        if (commissionSettlement == null) {
+            return ApiResponse.error("佣金结算记录不存在");
+        }
+        
+        commissionSettlement.setStatus(3);
+        commissionSettlement.setTransactionNo(transferVoucher);
+        commissionSettlement.setPaymentTime(LocalDateTime.now());
+        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        
+        this.updateById(commissionSettlement);
+        
+        return ApiResponse.success("结算执行成功");
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getSettlementStatistics(Long merchantId, LocalDate startDate, LocalDate endDate) {
+        Map<String, Object> stats = new HashMap<>();
+        
+        LambdaQueryWrapper<CommissionSettlement> wrapper = new LambdaQueryWrapper<>();
+        if (merchantId != null) {
+            wrapper.eq(CommissionSettlement::getMerchantId, merchantId);
+        }
+        if (startDate != null) {
+            wrapper.ge(CommissionSettlement::getSettlementDate, startDate.atStartOfDay());
+        }
+        if (endDate != null) {
+            wrapper.le(CommissionSettlement::getSettlementDate, endDate.atTime(23, 59, 59));
+        }
+        
+        List<CommissionSettlement> list = this.list(wrapper);
+        
+        stats.put("totalCount", list.size());
+        
+        long pendingCount = list.stream().filter(c -> c.getStatus() == 0).count();
+        stats.put("pendingCount", pendingCount);
+        
+        long approvedCount = list.stream().filter(c -> c.getStatus() == 1).count();
+        stats.put("approvedCount", approvedCount);
+        
+        long rejectedCount = list.stream().filter(c -> c.getStatus() == 2).count();
+        stats.put("rejectedCount", rejectedCount);
+        
+        long paidCount = list.stream().filter(c -> c.getStatus() == 3).count();
+        stats.put("paidCount", paidCount);
+        
+        double totalAmount = list.stream()
+                .filter(c -> c.getStatus() == 3)
+                .mapToDouble(CommissionSettlement::getAmount)
+                .sum();
+        stats.put("totalAmount", totalAmount);
+        
+        return ApiResponse.success(stats);
+    }
 }
