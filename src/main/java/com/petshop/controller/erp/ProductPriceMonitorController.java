@@ -32,10 +32,9 @@ public class ProductPriceMonitorController {
     @Operation(summary = "分页查询价格监控列表", description = "支持按商品 ID、监控状态筛选")
     public ApiResponse<Map<String, Object>> getList(
             @Parameter(description = "商品 ID") @RequestParam(required = false) Long productId,
-            @Parameter(description = "监控状态：0-正常，1-价格偏高，2-价格偏低，3-价格异常") @RequestParam(required = false) Integer monitorStatus,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer pageSize) {
-        return productPriceMonitorService.getProductPriceMonitorPage(productId, monitorStatus, pageNum, pageSize);
+        return productPriceMonitorService.getProductPriceMonitorPage(productId, pageNum, pageSize);
     }
 
     /**
@@ -59,35 +58,16 @@ public class ProductPriceMonitorController {
     }
 
     /**
-     * 更新价格监控
-     */
-    @PutMapping("/update")
-    @Operation(summary = "更新价格监控", description = "修改商品价格监控信息")
-    public ApiResponse<ProductPriceMonitor> update(
-            @Parameter(description = "商品价格监控信息") @RequestBody ProductPriceMonitor productPriceMonitor) {
-        return productPriceMonitorService.updateProductPriceMonitor(productPriceMonitor);
-    }
-
-    /**
-     * 删除价格监控
-     */
-    @DeleteMapping("/{id}")
-    @Operation(summary = "删除价格监控", description = "删除指定的商品价格监控记录")
-    public ApiResponse<String> delete(
-            @Parameter(description = "监控 ID") @PathVariable Long id) {
-        return productPriceMonitorService.deleteProductPriceMonitor(id);
-    }
-
-    /**
-     * 记录价格变动
+     * 查询价格异常商品
      */
     @PostMapping("/{id}/record-change")
     @Operation(summary = "记录价格变动", description = "记录商品价格变动信息")
     public ApiResponse<String> recordPriceChange(
-            @Parameter(description = "监控 ID") @PathVariable Long id,
+            @Parameter(description = "商品 ID") @RequestParam Long productId,
+            @Parameter(description = "原价") @RequestParam Double oldPrice,
             @Parameter(description = "新价格") @RequestParam Double newPrice,
             @Parameter(description = "变动原因") @RequestParam String reason) {
-        return productPriceMonitorService.recordPriceChange(id, newPrice, reason);
+        return productPriceMonitorService.recordPriceChange(productId, oldPrice, newPrice, reason);
     }
 
     /**
@@ -95,8 +75,9 @@ public class ProductPriceMonitorController {
      */
     @GetMapping("/abnormal")
     @Operation(summary = "查询价格异常商品", description = "获取所有价格异常的商品")
-    public ApiResponse<List<ProductPriceMonitor>> getAbnormalProducts() {
-        return productPriceMonitorService.getAbnormalPriceProducts();
+    public ApiResponse<List<ProductPriceMonitor>> getAbnormalProducts(
+            @Parameter(description = "价格波动阈值") @RequestParam(defaultValue = "20.0") Double threshold) {
+        return productPriceMonitorService.getPriceAbnormalProducts(threshold);
     }
 
     /**
@@ -105,28 +86,28 @@ public class ProductPriceMonitorController {
     @GetMapping("/product/{productId}/history")
     @Operation(summary = "查询商品价格历史", description = "获取商品的历史价格记录")
     public ApiResponse<List<ProductPriceMonitor>> getPriceHistory(
+            @Parameter(description = "商品 ID") @PathVariable Long productId,
+            @Parameter(description = "天数") @RequestParam(defaultValue = "30") Integer days) {
+        return productPriceMonitorService.getPriceTrend(productId, days);
+    }
+
+    /**
+     * 查询最新价格
+     */
+    @GetMapping("/product/{productId}/current-price")
+    @Operation(summary = "查询最新价格", description = "获取商品的最新价格")
+    public ApiResponse<Double> getCurrentPrice(
             @Parameter(description = "商品 ID") @PathVariable Long productId) {
-        return productPriceMonitorService.getProductPriceHistory(productId);
+        return productPriceMonitorService.getCurrentPrice(productId);
     }
 
     /**
-     * 统计价格监控数据
+     * 批量记录价格
      */
-    @GetMapping("/statistics")
-    @Operation(summary = "统计价格监控数据", description = "统计商品价格监控数据")
-    public ApiResponse<Map<String, Object>> getStatistics() {
-        return productPriceMonitorService.getPriceMonitorStatistics();
-    }
-
-    /**
-     * 设置价格预警阈值
-     */
-    @PutMapping("/{id}/set-threshold")
-    @Operation(summary = "设置价格预警阈值", description = "设置商品价格预警的上下限")
-    public ApiResponse<String> setThreshold(
-            @Parameter(description = "监控 ID") @PathVariable Long id,
-            @Parameter(description = "价格上限") @RequestParam Double maxPrice,
-            @Parameter(description = "价格下限") @RequestParam Double minPrice) {
-        return productPriceMonitorService.setPriceThreshold(id, maxPrice, minPrice);
+    @PostMapping("/batch-record")
+    @Operation(summary = "批量记录价格", description = "批量记录商品价格")
+    public ApiResponse<String> batchRecord(
+            @Parameter(description = "价格记录列表") @RequestBody List<ProductPriceMonitor> priceRecords) {
+        return productPriceMonitorService.batchRecordPrices(priceRecords);
     }
 }
