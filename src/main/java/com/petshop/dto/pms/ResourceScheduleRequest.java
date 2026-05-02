@@ -51,6 +51,12 @@ public class ResourceScheduleRequest {
     @Schema(description = "优先级")
     private Integer priority;
 
+    @Schema(description = "商家 ID")
+    private Long merchantId;
+
+    @Schema(description = "排班日期")
+    private String scheduleDate;
+
     @Schema(description = "分页：页码")
     private Integer pageNum = 1;
 
