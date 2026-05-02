@@ -1,10 +1,11 @@
 package com.petshop.controller.api.risk;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.request.ContentAuditRequest;
-import com.petshop.dto.request.SensitiveWordRequest;
+import com.petshop.dto.risk.SensitiveWordRequest;
 import com.petshop.dto.response.PageResult;
 import com.petshop.entity.risk.RiskContent;
-import com.petshop.entity.risk.SensitiveWord;
+import com.petshop.entity.risk.RiskSensitiveWord;
 import com.petshop.service.risk.RiskContentService;
 import com.petshop.service.risk.SensitiveWordService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -176,7 +177,7 @@ public class RiskContentController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "成功"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<PageResult<SensitiveWord>> getSensitiveWordList(
+    public ApiResponse<PageResult<RiskSensitiveWord>> getSensitiveWordList(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") Integer size,
             @Parameter(description = "敏感词类型") @RequestParam(required = false) String wordType,
@@ -184,8 +185,15 @@ public class RiskContentController {
             @Parameter(description = "关键字搜索") @RequestParam(required = false) String keyword) {
         
         try {
-            PageResult<SensitiveWord> result = sensitiveWordService.getList(page, size, wordType, status, keyword);
-            return ApiResponse.success(result);
+            SensitiveWordRequest request = new SensitiveWordRequest();
+            request.setPageNum(page);
+            request.setPageSize(size);
+            request.setWordType(wordType);
+            request.setStatus(status);
+            request.setKeyword(keyword);
+            Page<RiskSensitiveWord> result = sensitiveWordService.getPage(request);
+            PageResult<RiskSensitiveWord> pageResult = new PageResult<>(result.getRecords(), result.getTotal(), page.longValue(), size.longValue());
+            return ApiResponse.success(pageResult);
         } catch (Exception e) {
             log.error("获取敏感词列表失败", e);
             return ApiResponse.error("获取敏感词列表失败：" + e.getMessage());
@@ -203,11 +211,11 @@ public class RiskContentController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "记录不存在"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
-    public ApiResponse<SensitiveWord> getSensitiveWordDetail(
+    public ApiResponse<RiskSensitiveWord> getSensitiveWordDetail(
             @Parameter(description = "敏感词 ID", required = true) @PathVariable Long id) {
         
         try {
-            SensitiveWord sensitiveWord = sensitiveWordService.getDetail(id);
+            RiskSensitiveWord sensitiveWord = sensitiveWordService.getById(id);
             if (sensitiveWord == null) {
                 return ApiResponse.error("记录不存在");
             }
@@ -230,7 +238,7 @@ public class RiskContentController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "未授权")
     })
     public ApiResponse<Void> createSensitiveWord(
-            @Parameter(description = "敏感词信息", required = true) @Valid @RequestBody SensitiveWordRequest request) {
+            @Parameter(description = "敏感词信息", required = true) @Valid @RequestBody SensitiveWordRequest.CreateRequest request) {
         
         try {
             sensitiveWordService.create(request);
@@ -255,10 +263,13 @@ public class RiskContentController {
     })
     public ApiResponse<Void> updateSensitiveWord(
             @Parameter(description = "敏感词 ID", required = true) @PathVariable Long id,
-            @Parameter(description = "敏感词信息", required = true) @Valid @RequestBody SensitiveWordRequest request) {
+            @Parameter(description = "敏感词信息", required = true) @Valid @RequestBody SensitiveWordRequest.UpdateRequest request) {
         
         try {
-            sensitiveWordService.update(id, request);
+            // 设置 ID 到 request 中
+            SensitiveWordRequest.UpdateRequest updateRequest = request;
+            updateRequest.setId(id);
+            sensitiveWordService.update(updateRequest);
             return ApiResponse.success("更新成功");
         } catch (Exception e) {
             log.error("更新敏感词失败，ID: {}", id, e);
@@ -304,7 +315,10 @@ public class RiskContentController {
             @Parameter(description = "敏感词 ID 列表", required = true) @RequestBody List<Long> ids) {
         
         try {
-            sensitiveWordService.batchDelete(ids);
+            SensitiveWordRequest.BatchOperationRequest request = new SensitiveWordRequest.BatchOperationRequest();
+            request.setIds(ids);
+            request.setOperation("delete");
+            sensitiveWordService.batchOperation(request);
             return ApiResponse.success("批量删除成功");
         } catch (Exception e) {
             log.error("批量删除敏感词失败", e);
