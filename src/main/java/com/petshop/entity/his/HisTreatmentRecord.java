@@ -110,6 +110,12 @@ public class HisTreatmentRecord {
     private Integer duration;
 
     /**
+     * 数量
+     */
+    @TableField("quantity")
+    private Integer quantity;
+
+    /**
      * 治疗过程记录
      */
     @TableField("process_record")
