@@ -34,6 +34,12 @@ public class ApiCallLog implements Serializable {
     @TableField("request_path")
     private String requestPath;
 
+    @TableField("api_path")
+    private String apiPath;
+
+    @TableField("method")
+    private String method;
+
     @TableField("request_params")
     private String requestParams;
 
@@ -43,11 +49,20 @@ public class ApiCallLog implements Serializable {
     @TableField("response_code")
     private Integer responseCode;
 
+    @TableField("status_code")
+    private Integer statusCode;
+
     @TableField("response_body")
     private String responseBody;
 
     @TableField("response_time")
     private Long responseTime;
+
+    @TableField("duration")
+    private Long duration;
+
+    @TableField("error_message")
+    private String errorMessage;
 
     @TableField("client_ip")
     private String clientIp;
