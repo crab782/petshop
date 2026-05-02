@@ -38,4 +38,8 @@ public interface PmsAppointmentService {
      * @return 订单列表
      */
     List<com.petshop.orderhub.entity.OrderUnified> getOrdersAutoReleaseFunds(LocalDateTime threshold);
+
+    PmsAppointment getById(Integer id);
+
+    void updateById(PmsAppointment appointment);
 }
