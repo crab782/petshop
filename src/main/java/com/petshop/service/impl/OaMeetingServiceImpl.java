@@ -277,25 +277,25 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
     @Transactional(rollbackFor = Exception.class)
     public void sendReminders() {
         List<OaMeeting> upcomingMeetings = list(new LambdaQueryWrapper<OaMeeting>()
-            .eq(OaMeeting::getStatus, "scheduled")
+            .eq(OaMeeting::getStatus, 1)
             .ge(OaMeeting::getStartTime, LocalDateTime.now()));
         
         for (OaMeeting meeting : upcomingMeetings) {
             Duration duration = Duration.between(LocalDateTime.now(), meeting.getStartTime());
             
             if (duration.toHours() <= 24 && duration.toHours() >= 1) {
-                List<Long> participantIds = new ArrayList<>();
-                if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-                    participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                        .map(Long::parseLong)
+                List<Integer> participantIds = new ArrayList<>();
+                if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+                    participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                        .map(Integer::parseInt)
                         .toList();
                 }
                 participantIds.add(meeting.getCreatorId());
                 
-                for (Long participantId : participantIds) {
+                for (Integer participantId : participantIds) {
                     OaReminder reminder = new OaReminder();
-                    reminder.setUserId(participantId);
-                    reminder.setReminderType("meeting");
+                    reminder.setReceiverId(participantId);
+                    reminder.setType(com.petshop.enums.ReminderType.MEETING);
                     reminder.setTitle("会议提醒");
                     reminder.setContent("您有一个会议即将开始：" + meeting.getTitle());
                     reminder.setRelatedId(meeting.getId());
