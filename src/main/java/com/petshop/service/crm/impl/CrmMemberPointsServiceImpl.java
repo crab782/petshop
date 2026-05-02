@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.Admin;
 import com.petshop.entity.crm.CrmMemberPoints;
-import com.petshop.entity.CrmMemberPointsLog;
+import com.petshop.entity.crm.CrmMemberPointsLog;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.AdminMapper;
