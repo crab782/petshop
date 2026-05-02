@@ -15,6 +15,25 @@ import java.time.LocalDateTime;
 @TableName("platform_distribution_order")
 public class DistributionOrder implements Serializable {
 
+    public String getStatus() {
+        return this.commissionStatus;
+    }
+
+    public void setStatus(String status) {
+        this.commissionStatus = status;
+    }
+
+    @TableField(exist = false)
+    private Integer level;
+
+    public Integer getLevel() {
+        return this.distributorLevel;
+    }
+
+    public void setLevel(Integer level) {
+        this.distributorLevel = level;
+    }
+
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "id", type = IdType.AUTO)
