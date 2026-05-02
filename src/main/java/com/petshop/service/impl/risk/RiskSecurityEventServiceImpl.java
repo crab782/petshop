@@ -9,15 +9,14 @@ import com.petshop.entity.risk.RiskSecurityEvent;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.risk.RiskSecurityEventMapper;
 import com.petshop.service.risk.RiskSecurityService;
+import com.petshop.service.CacheService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 安全风控 Service 实现类
@@ -33,8 +32,8 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     @Autowired
     private RiskSecurityEventMapper riskSecurityEventMapper;
 
-    @Autowired(required = false)
-    private RedisTemplate<String, Object> redisTemplate;
+    @Autowired
+    private CacheService cacheService;
 
     // IP 黑名单缓存（生产环境应该使用 Redis）
     private static final Map<String, Long> IP_BLACKLIST = new ConcurrentHashMap<>();
@@ -93,16 +92,11 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
         try {
             log.debug("记录登录尝试，userId: {}, ipAddress: {}, success: {}", userId, ipAddress, success);
             
-            if (redisTemplate != null) {
-                // 使用 Redis 记录登录失败次数
-                String key = "login:fail:" + userId + ":" + ipAddress;
-                if (!success) {
-                    redisTemplate.opsForValue().increment(key);
-                    redisTemplate.expire(key, 30, TimeUnit.MINUTES);
-                }
+            String key = "login:fail:" + userId + ":" + ipAddress;
+            if (!success) {
+                cacheService.increment(key);
             }
             
-            // 记录安全事件
             if (!success) {
                 recordSecurityEvent("login_fail", "low", "登录失败", ipAddress, userId);
             }
@@ -118,16 +112,12 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     public boolean detectBruteForce(Integer userId, int minutes, int threshold) {
         log.debug("检测暴力破解，userId: {}, minutes: {}, threshold: {}", userId, minutes, threshold);
         
-        if (redisTemplate != null) {
-            String key = "login:fail:" + userId;
-            Object value = redisTemplate.opsForValue().get(key);
-            if (value != null) {
-                int failCount = Integer.parseInt(value.toString());
-                return failCount >= threshold;
-            }
+        String key = "login:fail:" + userId;
+        Optional<Long> countOpt = cacheService.get(key, Long.class);
+        if (countOpt.isPresent()) {
+            return countOpt.get() >= threshold;
         }
         
-        // 降级处理：查询数据库
         LocalDateTime startTime = LocalDateTime.now().minusMinutes(minutes);
         LambdaQueryWrapper<RiskSecurityEvent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(RiskSecurityEvent::getUserId, userId)
@@ -287,11 +277,8 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
             
             IP_BLACKLIST.put(ipAddress, System.currentTimeMillis() + duration * 60 * 1000);
             
-            // 如果 Redis 可用，同步到 Redis
-            if (redisTemplate != null) {
-                String key = "ip:blacklist:" + ipAddress;
-                redisTemplate.opsForValue().set(key, reason, duration, TimeUnit.MINUTES);
-            }
+            String key = "ip:blacklist:" + ipAddress;
+            cacheService.put(key, reason, duration);
             
             return true;
         } catch (Exception e) {
@@ -302,7 +289,6 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
 
     @Override
     public boolean isIPBlacklisted(String ipAddress) {
-        // 1. 检查本地缓存
         Long expireTime = IP_BLACKLIST.get(ipAddress);
         if (expireTime != null) {
             if (System.currentTimeMillis() < expireTime) {
@@ -312,13 +298,8 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
             }
         }
         
-        // 2. 检查 Redis
-        if (redisTemplate != null) {
-            String key = "ip:blacklist:" + ipAddress;
-            return Boolean.TRUE.equals(redisTemplate.hasKey(key));
-        }
-        
-        return false;
+        String key = "ip:blacklist:" + ipAddress;
+        return cacheService.containsKey(key);
     }
 
     @Override
@@ -329,9 +310,8 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
             
             IP_BLACKLIST.remove(ipAddress);
             
-            if (redisTemplate != null) {
-                redisTemplate.delete("ip:blacklist:" + ipAddress);
-            }
+            String key = "ip:blacklist:" + ipAddress;
+            cacheService.evict(key);
             
             return true;
         } catch (Exception e) {
