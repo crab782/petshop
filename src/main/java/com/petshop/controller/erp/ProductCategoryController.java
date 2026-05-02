@@ -31,12 +31,12 @@ public class ProductCategoryController {
     @GetMapping("/list")
     @Operation(summary = "分页查询商品分类列表", description = "支持按分类名称、上级分类 ID 筛选")
     public ApiResponse<Map<String, Object>> getList(
-            @Parameter(description = "分类名称") @RequestParam(required = false) String categoryName,
+            @Parameter(description = "关键字") @RequestParam(required = false) String keyword,
             @Parameter(description = "上级分类 ID") @RequestParam(required = false) Long parentId,
             @Parameter(description = "状态：0-禁用，1-启用") @RequestParam(required = false) Integer status,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer pageSize) {
-        return productCategoryService.getProductCategoryPage(categoryName, parentId, status, pageNum, pageSize);
+        return productCategoryService.getProductCategoryPage(keyword, parentId, status, pageNum, pageSize);
     }
 
     /**
@@ -64,7 +64,7 @@ public class ProductCategoryController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新商品分类", description = "修改商品分类信息")
-    public ApiResponse<ProductCategory> update(
+    public ApiResponse<String> update(
             @Parameter(description = "商品分类信息") @RequestBody ProductCategory productCategory) {
         return productCategoryService.updateProductCategory(productCategory);
     }
@@ -84,7 +84,7 @@ public class ProductCategoryController {
      */
     @GetMapping("/tree")
     @Operation(summary = "查询分类树形结构", description = "获取商品分类的树形层级结构")
-    public ApiResponse<List<Map<String, Object>>> getCategoryTree() {
+    public ApiResponse<List<ProductCategory>> getCategoryTree() {
         return productCategoryService.getCategoryTree();
     }
 
@@ -95,8 +95,8 @@ public class ProductCategoryController {
     @Operation(summary = "调整分类排序", description = "调整商品分类的显示顺序")
     public ApiResponse<String> adjustSort(
             @Parameter(description = "分类 ID") @PathVariable Long id,
-            @Parameter(description = "排序值") @RequestParam Integer sortOrder) {
-        return productCategoryService.adjustCategorySort(id, sortOrder);
+            @Parameter(description = "排序值") @RequestParam Integer sort) {
+        return productCategoryService.updateCategorySort(id, sort);
     }
 
     /**
@@ -115,6 +115,6 @@ public class ProductCategoryController {
     @GetMapping("/active")
     @Operation(summary = "查询所有启用状态的分类", description = "获取所有启用状态的商品分类")
     public ApiResponse<List<ProductCategory>> getActiveCategories() {
-        return productCategoryService.getActiveCategories();
+        return productCategoryService.getEnabledCategories();
     }
 }
