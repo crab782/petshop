@@ -170,7 +170,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return existing;
     }
 
-    @Override
     public PetIdentity getIdentityById(Integer id) {
         if (id == null) {
             return null;
@@ -178,7 +177,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return baseMapper.selectById(id);
     }
 
-    @Override
     public List<PetIdentity> getIdentitiesByUserId(Integer userId) {
         if (userId == null) {
             return List.of();
@@ -189,7 +187,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         return baseMapper.selectList(wrapper);
     }
 
-    @Override
     public Page<PetIdentity> searchIdentities(Integer userId, String type, String breed,
                                                String name, Boolean isLost, int page, int size) {
         Page<PetIdentity> pageParam = new Page<>(page, size);

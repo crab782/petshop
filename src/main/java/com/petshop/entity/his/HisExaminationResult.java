@@ -25,10 +25,40 @@ public class HisExaminationResult {
     private Long applicationId;
 
     /**
+     * 申请单号
+     */
+    @TableField("application_no")
+    private String applicationNo;
+
+    /**
      * 检查项目 ID
      */
     @TableField("examination_item_id")
     private Long examinationItemId;
+
+    /**
+     * 项目名称
+     */
+    @TableField("item_name")
+    private String itemName;
+
+    /**
+     * 项目类型
+     */
+    @TableField("item_type")
+    private String itemType;
+
+    /**
+     * 宠物 ID
+     */
+    @TableField("pet_id")
+    private Long petId;
+
+    /**
+     * 宠物名称
+     */
+    @TableField("pet_name")
+    private String petName;
 
     /**
      * 检查医生 ID
@@ -61,46 +91,46 @@ public class HisExaminationResult {
     private String resultData;
 
     /**
-     * 检查结论
+     * 检查结果结论
      */
-    @TableField("conclusion")
-    private String conclusion;
+    @TableField("result_conclusion")
+    private String resultConclusion;
 
     /**
-     * 建议
+     * 检查结果状态
      */
-    @TableField("suggestions")
-    private String suggestions;
+    @TableField("result_status")
+    private String resultStatus;
 
     /**
-     * 危急值标志
+     * 危急值备注
+     */
+    @TableField("critical_value_note")
+    private String criticalValueNote;
+
+    /**
+     * 是否危急值
      */
     @TableField("is_critical")
-    private Boolean isCritical = false;
+    private Boolean isCritical;
 
     /**
-     * 危急值描述
+     * 审核医生 ID
      */
-    @TableField("critical_description")
-    private String criticalDescription;
+    @TableField("reviewer_id")
+    private Long reviewerId;
 
     /**
-     * 报告图片/附件路径（逗号分隔）
+     * 审核医生姓名
      */
-    @TableField("report_images")
-    private String reportImages;
+    @TableField("reviewer_name")
+    private String reviewerName;
 
     /**
      * 审核状态（pending-待审核，approved-已通过，rejected-已拒绝）
      */
     @TableField("review_status")
     private String reviewStatus;
-
-    /**
-     * 审核人 ID
-     */
-    @TableField("reviewer_id")
-    private Long reviewerId;
 
     /**
      * 审核时间
@@ -111,8 +141,26 @@ public class HisExaminationResult {
     /**
      * 审核意见
      */
-    @TableField("review_comment")
-    private String reviewComment;
+    @TableField("review_opinion")
+    private String reviewOpinion;
+
+    /**
+     * 结果记录时间
+     */
+    @TableField("result_record_time")
+    private LocalDateTime resultRecordTime;
+
+    /**
+     * 标本采集时间
+     */
+    @TableField("specimen_collection_time")
+    private LocalDateTime specimenCollectionTime;
+
+    /**
+     * 标本接收时间
+     */
+    @TableField("specimen_receive_time")
+    private LocalDateTime specimenReceiveTime;
 
     /**
      * 报告生成时间

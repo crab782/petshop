@@ -35,6 +35,9 @@ public class CrmMemberLevel implements Serializable {
     @TableField("discount_rate")
     private BigDecimal discountRate;
 
+    @TableField(exist = false)
+    private Integer discount;
+
     @TableField("description")
     private String description;
 

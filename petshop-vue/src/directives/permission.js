@@ -1,11 +1,6 @@
-import type { App, Directive } from 'vue'
 import { useUserStore } from '@/stores/user'
 
-interface PermissionDirectiveElement extends HTMLElement {
-  _permissionDisabled?: boolean
-}
-
-const permission: Directive<PermissionDirectiveElement, string | string[]> = {
+const permission = {
   mounted(el, binding) {
     const { value } = binding
     
@@ -15,7 +10,7 @@ const permission: Directive<PermissionDirectiveElement, string | string[]> = {
       
       const permissionValues = Array.isArray(value) ? value : [value]
       
-      const hasPermission = permissionValues.some((perm: string) => 
+      const hasPermission = permissionValues.some((perm) => 
         permissions.includes(perm) || permissions.includes('*:*:*')
       )
       
@@ -40,7 +35,7 @@ const permission: Directive<PermissionDirectiveElement, string | string[]> = {
         
         const permissionValues = Array.isArray(value) ? value : [value]
         
-        const hasPermission = permissionValues.some((perm: string) => 
+        const hasPermission = permissionValues.some((perm) => 
           permissions.includes(perm) || permissions.includes('*:*:*')
         )
         
@@ -53,7 +48,7 @@ const permission: Directive<PermissionDirectiveElement, string | string[]> = {
   }
 }
 
-export function setupPermissionDirective(app: App) {
+export function setupPermissionDirective(app) {
   app.directive('permission', permission)
 }
 

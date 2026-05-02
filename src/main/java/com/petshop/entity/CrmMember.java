@@ -24,6 +24,12 @@ public class CrmMember implements Serializable {
     @TableField("user_id")
     private Integer userId;
 
+    @TableField("member_name")
+    private String name;
+
+    @TableField("phone")
+    private String phone;
+
     @TableField("member_no")
     private String memberNo;
 

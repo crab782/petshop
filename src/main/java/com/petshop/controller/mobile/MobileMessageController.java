@@ -37,7 +37,7 @@ public class MobileMessageController {
             
             PageResponse<MessageDTO> response = new PageResponse<>();
             response.setList(messages);
-            response.setTotal(messages.size());
+            response.setTotal((long) messages.size());
             response.setPage(page);
             response.setPageSize(pageSize);
             response.setTotalPages(1);

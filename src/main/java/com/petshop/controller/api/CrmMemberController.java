@@ -105,7 +105,7 @@ public class CrmMemberController {
         try {
             CrmMember member = new CrmMember();
             member.setId(id);
-            member.setName(memberDTO.getName());
+            member.setName(memberDTO.getMemberName());
             member.setPhone(memberDTO.getPhone());
             CrmMember updatedMember = crmMemberService.updateMember(member);
             if (updatedMember == null) {
@@ -143,10 +143,10 @@ public class CrmMemberController {
             @Parameter(description = "会员等级信息") @Valid @RequestBody MemberLevelDTO levelDTO) {
         try {
             CrmMemberLevel level = new CrmMemberLevel();
-            level.setLevelName(levelDTO.getLevelName());
-            level.setMinPoints(levelDTO.getMinPoints());
-            level.setMaxPoints(levelDTO.getMaxPoints());
-            level.setDiscount(levelDTO.getDiscount());
+            level.setLevelName(levelDTO.getName());
+            level.setMinPoints(levelDTO.getRequiredPoints());
+            level.setMaxPoints(levelDTO.getRequiredPoints());
+            level.setDiscount(levelDTO.getDiscountRate());
             CrmMemberLevel createdLevel = crmMemberService.createMemberLevel(level);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(ApiResponse.success("会员等级创建成功", toMemberLevelDTO(createdLevel)));
@@ -167,10 +167,10 @@ public class CrmMemberController {
         try {
             CrmMemberLevel level = new CrmMemberLevel();
             level.setId(id);
-            level.setLevelName(levelDTO.getLevelName());
-            level.setMinPoints(levelDTO.getMinPoints());
-            level.setMaxPoints(levelDTO.getMaxPoints());
-            level.setDiscount(levelDTO.getDiscount());
+            level.setLevelName(levelDTO.getName());
+            level.setMinPoints(levelDTO.getRequiredPoints());
+            level.setMaxPoints(levelDTO.getRequiredPoints());
+            level.setDiscount(levelDTO.getDiscountRate());
             CrmMemberLevel updatedLevel = crmMemberService.updateMemberLevel(level);
             if (updatedLevel == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -339,10 +339,12 @@ public class CrmMemberController {
     private MemberLevelDTO toMemberLevelDTO(CrmMemberLevel level) {
         MemberLevelDTO dto = new MemberLevelDTO();
         dto.setId(level.getId());
-        dto.setLevelName(level.getLevelName());
-        dto.setMinPoints(level.getMinPoints());
-        dto.setMaxPoints(level.getMaxPoints());
-        dto.setDiscount(level.getDiscount());
+        dto.setName(level.getLevelName());
+        dto.setRequiredPoints(level.getMinPoints());
+        dto.setRequiredConsumption(level.getDiscountRate());
+        dto.setDiscountRate(level.getDiscountRate() != null ? level.getDiscountRate().multiply(java.math.BigDecimal.valueOf(10)).intValue() : null);
+        dto.setDescription(level.getDescription());
+        dto.setStatus(level.getStatus());
         return dto;
     }
 
@@ -350,9 +352,12 @@ public class CrmMemberController {
         PointsLogDTO dto = new PointsLogDTO();
         dto.setId(log.getId());
         dto.setMemberId(log.getMemberId());
-        dto.setPoints(log.getPoints());
-        dto.setType(log.getType());
-        dto.setDescription(log.getDescription());
+        dto.setPoints(log.getChangeAmount());
+        dto.setType(log.getChangeType());
+        dto.setBusinessDescription(log.getDescription());
+        dto.setBalanceBefore(log.getBalanceBefore());
+        dto.setBalanceAfter(log.getBalanceAfter());
+        dto.setCreatedAt(log.getCreatedAt());
         return dto;
     }
 }

@@ -224,6 +224,19 @@ public class FinancialStatement implements Serializable {
     private String statementFile;
 
     /**
+     * 导出文件路径
+     */
+    @TableField("export_path")
+    private String exportPath;
+
+    /**
+     * 导出时间
+     */
+    @TableField("export_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime exportTime;
+
+    /**
      * 备注
      */
     @TableField("remark")

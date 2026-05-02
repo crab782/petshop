@@ -21,7 +21,7 @@ public class ApiResponse<T> {
     private T data;
     
     public static <T> ApiResponse<T> success() {
-        return new ApiResponse<>(200, "success", null);
+        return success(null);
     }
     
     public static <T> ApiResponse<T> success(T data) {

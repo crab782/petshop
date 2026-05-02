@@ -51,6 +51,9 @@ public class PmsAppointment implements Serializable {
     @TableField("status")
     private String status = "pending";
 
+    @TableField("escrow_status")
+    private String escrowStatus;
+
     @TableField("source")
     private String source = "app";
 

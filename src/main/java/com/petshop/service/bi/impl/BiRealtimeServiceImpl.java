@@ -45,7 +45,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         cacheTimestamp.put(key, System.currentTimeMillis());
     }
 
-    @Override
     public Map<String, Object> getRealtimeMetrics(String metricType) {
         String cacheKey = "metrics:" + metricType;
         
@@ -114,7 +113,6 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         return merchants;
     }
 
-    @Override
     public Map<String, Object> getUserRetention() {
         String cacheKey = "retention";
         

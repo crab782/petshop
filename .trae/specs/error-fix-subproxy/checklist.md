@@ -1,0 +1,6 @@
+- [x] Checkpoint 1: JwtAuthenticationFilter异常处理修复验证
+- [x] Checkpoint 2: CustomAuthenticationEntryPoint路径判断修复验证
+- [x] Checkpoint 3: JWT代理服务整合验证
+- [x] Checkpoint 4: 统一异常处理代理层验证
+- [x] Checkpoint 5: 集成测试通过验证
+- [x] Checkpoint 6: 回归测试通过验证

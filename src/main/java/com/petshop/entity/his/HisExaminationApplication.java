@@ -3,6 +3,7 @@ package com.petshop.entity.his;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -20,6 +21,18 @@ public class HisExaminationApplication {
 
     /**
      * 申请单号
+     */
+    @TableField("application_no")
+    private String applicationNo;
+
+    /**
+     * 就诊 ID
+     */
+    @TableField("visit_id")
+    private Long visitId;
+
+    /**
+     * 申请编号
      */
     @TableField("application_number")
     private String applicationNumber;
@@ -49,6 +62,30 @@ public class HisExaminationApplication {
     private String petName;
 
     /**
+     * 宠物类型
+     */
+    @TableField("pet_type")
+    private String petType;
+
+    /**
+     * 宠物年龄
+     */
+    @TableField("pet_age")
+    private Integer petAge;
+
+    /**
+     * 宠物性别
+     */
+    @TableField("pet_gender")
+    private String petGender;
+
+    /**
+     * 宠物体重
+     */
+    @TableField("pet_weight")
+    private BigDecimal petWeight;
+
+    /**
      * 开单医生 ID
      */
     @TableField("doctor_id")
@@ -59,6 +96,18 @@ public class HisExaminationApplication {
      */
     @TableField("doctor_name")
     private String doctorName;
+
+    /**
+     * 科室 ID
+     */
+    @TableField("department_id")
+    private Long departmentId;
+
+    /**
+     * 科室名称
+     */
+    @TableField("department_name")
+    private String departmentName;
 
     /**
      * 检查项目 ID
@@ -85,10 +134,28 @@ public class HisExaminationApplication {
     private String clinicalSymptoms;
 
     /**
+     * 临床诊断
+     */
+    @TableField("clinical_diagnosis")
+    private String clinicalDiagnosis;
+
+    /**
      * 初步诊断
      */
     @TableField("preliminary_diagnosis")
     private String preliminaryDiagnosis;
+
+    /**
+     * 申请类型
+     */
+    @TableField("application_type")
+    private String applicationType;
+
+    /**
+     * 优先级
+     */
+    @TableField("priority")
+    private String priority;
 
     /**
      * 预约时间
@@ -101,6 +168,54 @@ public class HisExaminationApplication {
      */
     @TableField("application_status")
     private String applicationStatus;
+
+    /**
+     * 检查备注
+     */
+    @TableField("examination_notes")
+    private String examinationNotes;
+
+    /**
+     * 支付状态
+     */
+    @TableField("payment_status")
+    private String paymentStatus;
+
+    /**
+     * 总金额
+     */
+    @TableField("total_amount")
+    private BigDecimal totalAmount;
+
+    /**
+     * 取消原因
+     */
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    /**
+     * 取消时间
+     */
+    @TableField("cancel_time")
+    private LocalDateTime cancelTime;
+
+    /**
+     * 完成时间
+     */
+    @TableField("complete_time")
+    private LocalDateTime completeTime;
+
+    /**
+     * 标本采集时间
+     */
+    @TableField("specimen_collection_time")
+    private LocalDateTime specimenCollectionTime;
+
+    /**
+     * 标本接收时间
+     */
+    @TableField("specimen_receive_time")
+    private LocalDateTime specimenReceiveTime;
 
     /**
      * 备注
