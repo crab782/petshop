@@ -4,7 +4,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.HisExaminationApplicationDTO;
 import com.petshop.dto.HisExaminationReportGenerateDTO;
 import com.petshop.dto.HisExaminationResultDTO;
-import com.petshop.entity.*;
+import com.petshop.entity.HisExaminationApplicationItem;
+import com.petshop.entity.HisExaminationItem;
+import com.petshop.entity.HisExaminationReport;
+import com.petshop.entity.his.HisExaminationApplication;
+import com.petshop.entity.his.HisExaminationResult;
 
 import java.util.List;
 
