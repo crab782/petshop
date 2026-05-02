@@ -36,8 +36,16 @@ public class ApiResponse<T> {
         return new ApiResponse<>(200, message, null);
     }
     
+    public static ApiResponse<Boolean> success(boolean success, String message) {
+        return new ApiResponse<>(200, message, success);
+    }
+    
     public static <T> ApiResponse<T> error(String message) {
         return new ApiResponse<>(500, message, null);
+    }
+    
+    public static <T> ApiResponse<T> error(int code) {
+        return new ApiResponse<>(code, "error", null);
     }
     
     public static <T> ApiResponse<T> error(int code, String message) {
