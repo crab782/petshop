@@ -37,4 +37,10 @@ public class QualityMonitorDTO {
     private Integer status;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
+
+    private Integer totalRecords;
+    private BigDecimal avgRating;
+    private BigDecimal avgCompletionRate;
+    private Integer totalComplaints;
+    private Integer totalOrders;
 }
