@@ -49,6 +49,9 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
     @Resource
     private ReviewMapper reviewMapper;
 
+    @Resource
+    private CrmSurveyResponseMapper crmSurveyResponseMapper;
+
     @Override
     public CrmServiceRequest getServiceRequestById(Integer id) {
         CrmServiceRequest request = crmServiceRequestMapper.selectById(id);
@@ -269,6 +272,20 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
     }
 
     @Override
+    @Transactional
+    public CrmSatisfactionSurvey createSurvey(String title, String description, String questions, String status, Integer merchantId) {
+        CrmSatisfactionSurvey survey = new CrmSatisfactionSurvey();
+        survey.setTitle(title);
+        survey.setDescription(description);
+        survey.setQuestions(questions);
+        survey.setStatus(status);
+        survey.setMerchantId(merchantId);
+        survey.setCreatedAt(LocalDateTime.now());
+        crmSatisfactionSurveyMapper.insert(survey);
+        return survey;
+    }
+
+    @Override
     public CrmSatisfactionSurvey getSurveyById(Integer id) {
         return crmSatisfactionSurveyMapper.selectById(id);
     }
@@ -329,7 +346,7 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
     @Transactional
     public CrmSurveyResponse submitSurveyResponse(CrmSurveyResponse response) {
         response.setCreatedAt(LocalDateTime.now());
-        
+        crmSurveyResponseMapper.insert(response);
         return response;
     }
 
