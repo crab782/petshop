@@ -15,6 +15,28 @@ import java.time.LocalDateTime;
 @TableName("platform_distribution_withdrawal")
 public class DistributionWithdrawal implements Serializable {
 
+    public Integer getUserId() {
+        return this.distributorId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.distributorId = userId;
+    }
+
+    public BigDecimal getAmount() {
+        return this.withdrawalAmount;
+    }
+
+    public void setAmount(BigDecimal amount) {
+        this.withdrawalAmount = amount;
+    }
+
+    @TableField(exist = false)
+    private Integer processedBy;
+
+    @TableField(exist = false)
+    private LocalDateTime processedAt;
+
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "id", type = IdType.AUTO)
