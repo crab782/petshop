@@ -1,7 +1,7 @@
 package com.petshop.mapper.his;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.HisExaminationResult;
+import com.petshop.entity.his.HisExaminationResult;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
