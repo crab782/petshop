@@ -43,13 +43,12 @@ public class ToolIntegrationController {
                 return ResponseEntity.ok(ApiResponse.success(result));
             } else {
                 return ResponseEntity.ok(ApiResponse.error(
-                    result.getErrorCode() != null ? result.getErrorCode() : "TOOL_ERROR",
                     result.getErrorMessage() != null ? result.getErrorMessage() : "工具执行失败"
                 ));
             }
         } catch (Exception e) {
             log.error("执行工具操作失败: {}", e.getMessage(), e);
-            return ResponseEntity.ok(ApiResponse.error("EXECUTION_ERROR", "执行工具操作失败: " + e.getMessage()));
+            return ResponseEntity.ok(ApiResponse.error("执行工具操作失败: " + e.getMessage()));
         }
     }
     
@@ -61,7 +60,7 @@ public class ToolIntegrationController {
             return ResponseEntity.ok(ApiResponse.success(tools));
         } catch (Exception e) {
             log.error("获取可用工具列表失败: {}", e.getMessage(), e);
-            return ResponseEntity.ok(ApiResponse.error("GET_TOOLS_ERROR", "获取可用工具列表失败"));
+            return ResponseEntity.ok(ApiResponse.error("获取可用工具列表失败"));
         }
     }
     
@@ -74,7 +73,7 @@ public class ToolIntegrationController {
             return ResponseEntity.ok(ApiResponse.success(available));
         } catch (Exception e) {
             log.error("检查工具状态失败: {}", e.getMessage(), e);
-            return ResponseEntity.ok(ApiResponse.error("CHECK_STATUS_ERROR", "检查工具状态失败"));
+            return ResponseEntity.ok(ApiResponse.error("检查工具状态失败"));
         }
     }
     
@@ -108,7 +107,7 @@ public class ToolIntegrationController {
             return ResponseEntity.ok(ApiResponse.success(results));
         } catch (Exception e) {
             log.error("批量执行工具操作失败: {}", e.getMessage(), e);
-            return ResponseEntity.ok(ApiResponse.error("BATCH_ERROR", "批量执行工具操作失败"));
+            return ResponseEntity.ok(ApiResponse.error("批量执行工具操作失败"));
         }
     }
     
@@ -126,7 +125,7 @@ public class ToolIntegrationController {
             return ResponseEntity.ok(ApiResponse.success(config));
         } catch (Exception e) {
             log.error("获取工具配置失败: {}", e.getMessage(), e);
-            return ResponseEntity.ok(ApiResponse.error("GET_CONFIG_ERROR", "获取工具配置失败"));
+            return ResponseEntity.ok(ApiResponse.error("获取工具配置失败"));
         }
     }
     

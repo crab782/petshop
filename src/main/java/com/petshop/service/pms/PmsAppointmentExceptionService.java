@@ -3,6 +3,7 @@ package com.petshop.service.pms;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.pms.AppointmentExceptionDTO;
 import com.petshop.dto.pms.AppointmentExceptionRequest;
+import com.petshop.dto.pms.ExceptionInfoVO;
 import com.petshop.entity.pms.PmsAppointmentException;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.data.domain.Pageable;
@@ -127,4 +128,23 @@ public interface PmsAppointmentExceptionService extends IService<PmsAppointmentE
      * @return 异常处理概览数据
      */
     AppointmentExceptionDTO getExceptionOverview(Integer merchantId);
+
+    /**
+     * 获取异常列表（转换为 VO）
+     *
+     * @param merchantId 商家 ID
+     * @param status 状态
+     * @return 异常信息 VO 列表
+     */
+    List<ExceptionInfoVO> getExceptions(Integer merchantId, String status);
+
+    /**
+     * 上报异常（从 Controller 调用）
+     *
+     * @param merchantId 商家 ID
+     * @param appointmentId 预约 ID
+     * @param request 异常请求
+     * @return 异常实体
+     */
+    PmsAppointmentException reportException(Integer merchantId, Integer appointmentId, AppointmentExceptionRequest request);
 }

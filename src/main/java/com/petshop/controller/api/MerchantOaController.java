@@ -1,6 +1,13 @@
 package com.petshop.controller.api;
 
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.OaDocumentDTO;
+import com.petshop.dto.OaDocumentRequest;
+import com.petshop.dto.OaMaterialDTO;
+import com.petshop.dto.OaMeetingDTO;
+import com.petshop.dto.OaMeetingRequest;
+import com.petshop.dto.OaTaskDTO;
+import com.petshop.dto.OaTaskRequest;
 import com.petshop.dto.oa.*;
 import com.petshop.service.OaApprovalService;
 import com.petshop.service.OaDocumentService;
@@ -211,9 +218,9 @@ public class MerchantOaController {
         
         Map<String, Object> stats = new HashMap<>();
         stats.put("pendingApprovals", approvalService.getPendingCount(merchantId.intValue(), userId.intValue()));
-        stats.put("myTasks", taskService.getTaskStats(merchantId.intValue(), userId.intValue()));
+        stats.put("myTasks", taskService.getTaskStats(merchantId, userId));
         stats.put("unreadReminders", reminderService.getUnreadCount(userId));
-        stats.put("myMaterials", materialService.getMaterialCount(merchantId.intValue(), userId.intValue()));
+        stats.put("myMaterials", materialService.getMaterialCount(merchantId, userId));
         
         return ResponseEntity.ok(ApiResponse.success(stats));
     }

@@ -1,9 +1,9 @@
 package com.petshop.controller.admin;
 
 import com.petshop.dto.ApiResponse;
-import com.petshop.dto.oa.CreateMeetingRequest;
+import com.petshop.dto.OaMeetingDTO;
+import com.petshop.dto.OaMeetingRequest;
 import com.petshop.dto.oa.MeetingCheckinDTO;
-import com.petshop.dto.oa.MeetingDTO;
 import com.petshop.dto.oa.MeetingRoomDTO;
 import com.petshop.dto.oa.MeetingRoomRequest;
 import com.petshop.service.OaMeetingService;
@@ -88,7 +88,7 @@ public class OaMeetingController {
     @Operation(summary = "创建会议", description = "创建新的会议，包含会议主题、时间、地点、参会人员等信息")
     @PostMapping
     public ResponseEntity<ApiResponse<Integer>> createMeeting(
-            @Valid @RequestBody @Parameter(description = "会议创建请求") CreateMeetingRequest request) {
+            @Valid @RequestBody @Parameter(description = "会议创建请求") OaMeetingRequest request) {
         Integer meetingId = meetingService.createMeeting(request, 0L, 0L).intValue();
         return ResponseEntity.ok(ApiResponse.success("会议创建成功", meetingId));
     }
@@ -103,11 +103,11 @@ public class OaMeetingController {
      */
     @Operation(summary = "获取会议列表", description = "获取会议列表，支持按状态和日期范围筛选")
     @GetMapping("/list")
-    public ResponseEntity<ApiResponse<List<MeetingDTO>>> getMeetingList(
+    public ResponseEntity<ApiResponse<List<OaMeetingDTO>>> getMeetingList(
             @RequestParam(required = false) @Parameter(description = "会议状态") String status,
             @RequestParam(required = false) @Parameter(description = "开始日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @Parameter(description = "结束日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        List<MeetingDTO> meetings;
+        List<OaMeetingDTO> meetings;
         if (startDate != null && endDate != null) {
             meetings = meetingService.getMeetingsInRange(0L, 0L, 
                 startDate.atStartOfDay(), endDate.atTime(23, 59, 59));

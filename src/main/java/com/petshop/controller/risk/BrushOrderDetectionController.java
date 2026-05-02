@@ -1,5 +1,6 @@
 package com.petshop.controller.risk;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.response.ApiResponse;
 import com.petshop.dto.risk.BrushOrderDetectionDTO;
@@ -106,7 +107,7 @@ public class BrushOrderDetectionController {
     @Operation(summary = "分页查询刷单检测记录", description = "分页获取刷单检测记录列表，支持多种筛选条件")
     @GetMapping("/page")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Page<BrushOrderDetectionDTO>> getPage(
+    public ApiResponse<IPage<BrushOrderDetectionDTO>> getPage(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer pageSize,
             @Parameter(description = "订单 ID") @RequestParam(required = false) String orderId,
@@ -132,7 +133,7 @@ public class BrushOrderDetectionController {
                 .build();
 
         Page<RiskBrushOrderDetection> page = brushOrderDetectionService.getPage(request);
-        Page<BrushOrderDetectionDTO> dtoPage = page.convert(this::convertToDTO);
+        IPage<BrushOrderDetectionDTO> dtoPage = page.convert(this::convertToDTO);
 
         return ApiResponse.success(dtoPage);
     }

@@ -4,8 +4,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -15,6 +17,8 @@ public class AbnormalLoginDetectionService {
     private final Map<String, Long> lastFailTime = new ConcurrentHashMap<>();
     private final Map<String, Boolean> ipBlacklist = new ConcurrentHashMap<>();
     private final Map<String, LocalDateTime> blacklistTime = new ConcurrentHashMap<>();
+    private final Map<Integer, String> userLastLoginIp = new ConcurrentHashMap<>();
+    private final Map<Integer, List<String>> userLoginHistory = new ConcurrentHashMap<>();
 
     private static final int MAX_FAIL_COUNT = 5;
     private static final long FAIL_WINDOW_MS = 15 * 60 * 1000;
@@ -105,5 +109,20 @@ public class AbnormalLoginDetectionService {
         loginFailCount.remove(key);
         lastFailTime.remove(key);
         log.info("Login fail count cleared for: {}", key);
+    }
+
+    public boolean isAbnormalLogin(Integer userId, String currentIp) {
+        String lastIp = userLastLoginIp.get(userId);
+        if (lastIp != null && !lastIp.equals(currentIp)) {
+            log.warn("Abnormal login detected - user {} logged in from different IP: {} (was: {})", userId, currentIp, lastIp);
+            return true;
+        }
+        return false;
+    }
+
+    public void recordLoginLocation(Integer userId, String ipAddress, String location) {
+        userLastLoginIp.put(userId, ipAddress);
+        userLoginHistory.computeIfAbsent(userId, k -> new java.util.ArrayList<>()).add(ipAddress);
+        log.info("Login location recorded - user {} from {} at {}", userId, ipAddress, location);
     }
 }

@@ -1,8 +1,8 @@
 package com.petshop.controller.admin;
 
 import com.petshop.dto.ApiResponse;
+import com.petshop.dto.OaMaterialDTO;
 import com.petshop.dto.oa.MaterialCategoryDTO;
-import com.petshop.dto.oa.MaterialDTO;
 import com.petshop.dto.oa.MaterialUploadDTO;
 import com.petshop.dto.oa.UploadMaterialRequest;
 import com.petshop.service.OaMaterialCategoryService;
@@ -52,8 +52,8 @@ public class OaMaterialController {
     public ResponseEntity<ApiResponse<Integer>> createMaterialCategory(
             @Valid @RequestBody @Parameter(description = "分类创建请求") MaterialCategoryDTO dto) {
         Integer categoryId = materialCategoryService.createCategory(
-            dto.getName(), dto.getParentId(), dto.getIcon(), 
-            dto.getDescription(), dto.getSortOrder()).intValue();
+            dto.getCategoryName(), dto.getParentId(), dto.getIcon(), 
+            dto.getDescription(), dto.getSort()).intValue();
         return ResponseEntity.ok(ApiResponse.success("资料分类创建成功", categoryId));
     }
 
@@ -70,11 +70,11 @@ public class OaMaterialController {
             .map(category -> {
                 MaterialCategoryDTO dto = new MaterialCategoryDTO();
                 dto.setId(category.getId());
-                dto.setName(category.getName());
+                dto.setCategoryName(category.getName());
                 dto.setParentId(category.getParentId());
                 dto.setIcon(category.getIcon());
                 dto.setDescription(category.getDescription());
-                dto.setSortOrder(category.getSortOrder());
+                dto.setSort(category.getSortOrder());
                 return dto;
             })
             .toList();
@@ -103,11 +103,10 @@ public class OaMaterialController {
             @RequestParam(defaultValue = "false") @Parameter(description = "是否公开") Boolean isPublic) {
         
         MaterialUploadDTO uploadDTO = new MaterialUploadDTO();
-        uploadDTO.setFile(file);
         uploadDTO.setTitle(title);
         uploadDTO.setDescription(description);
-        uploadDTO.setCategory(category);
-        uploadDTO.setIsPublic(isPublic);
+        uploadDTO.setCategoryId(category);
+        uploadDTO.setVisibility(isPublic ? 2 : 0);
         
         Long materialId = materialService.uploadMaterial(file, title, description, 
             isPublic ? "public" : "private", 0L, 0L);
@@ -126,12 +125,12 @@ public class OaMaterialController {
      */
     @Operation(summary = "获取资料列表", description = "获取资料列表，支持按关键字、分类、公开状态筛选")
     @GetMapping("/list")
-    public ResponseEntity<ApiResponse<List<MaterialDTO>>> getMaterialList(
+    public ResponseEntity<ApiResponse<List<OaMaterialDTO>>> getMaterialList(
             @RequestParam(required = false) @Parameter(description = "搜索关键字") String keyword,
             @RequestParam(required = false) @Parameter(description = "资料分类") Integer category,
             @RequestParam(required = false) @Parameter(description = "是否只查询公开资料") Boolean isPublic) {
         
-        List<MaterialDTO> materials;
+        List<OaMaterialDTO> materials;
         if (keyword != null && !keyword.isEmpty()) {
             materials = materialService.searchMaterials(0L, 0L, keyword);
         } else {
@@ -148,9 +147,9 @@ public class OaMaterialController {
      */
     @Operation(summary = "获取资料详情", description = "根据资料 ID 获取资料详细信息")
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<MaterialDTO>> getMaterialDetail(
+    public ResponseEntity<ApiResponse<OaMaterialDTO>> getMaterialDetail(
             @PathVariable @Parameter(description = "资料 ID") Long id) {
-        MaterialDTO material = materialService.getMaterialDetail(id, 0L);
+        OaMaterialDTO material = materialService.getMaterialDetail(id, 0L);
         return ResponseEntity.ok(ApiResponse.success(material));
     }
 

@@ -173,9 +173,9 @@ public class MobileUserController {
 
     @Operation(summary = "获取收藏列表", description = "获取收藏的服务列表")
     @GetMapping("/favorites")
-    public ResponseEntity<ApiResponse<List<FavoriteServiceDTO>>> getFavorites() {
+    public ResponseEntity<ApiResponse<List<FavoriteDTO>>> getFavorites() {
         try {
-            List<FavoriteServiceDTO> favorites = userService.getFavorites();
+            List<FavoriteDTO> favorites = userService.getFavorites();
             return ResponseEntity.ok(ApiResponse.success("获取成功", favorites));
         } catch (Exception e) {
             return ResponseEntity.status(500)

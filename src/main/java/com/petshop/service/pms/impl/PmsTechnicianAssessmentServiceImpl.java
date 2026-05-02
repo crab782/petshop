@@ -79,7 +79,7 @@ public class PmsTechnicianAssessmentServiceImpl implements PmsTechnicianAssessme
             assessment.setAssessmentType(request.getAssessmentType());
             assessment.setAssessmentPeriod(request.getAssessmentPeriod());
             assessment.setAssessmentDate(request.getAssessmentDate());
-            assessment.setKpiScores(objectMapper.writeValueAsString(request.getKpiScores()));
+            assessment.setKpiScores(request.getKpiScores());
             assessment.setTotalScore(request.getTotalScore());
             assessment.setPerformanceLevel(request.getPerformanceLevel());
             assessment.setBonusAmount(request.getBonusAmount() != null ? request.getBonusAmount() : java.math.BigDecimal.ZERO);
@@ -130,7 +130,7 @@ public class PmsTechnicianAssessmentServiceImpl implements PmsTechnicianAssessme
 
         try {
             if (assessment.getKpiScores() != null) {
-                dto.setKpiScores(objectMapper.readValue(assessment.getKpiScores(), Object.class));
+                dto.setKpiScores(assessment.getKpiScores());
             }
         } catch (Exception e) {
             log.warn("解析 KPI 评分失败：{}", e.getMessage());

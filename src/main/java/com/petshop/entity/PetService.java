@@ -66,6 +66,27 @@ public class PetService implements Serializable {
     @TableField("equipment")
     private String equipment;
 
+    @TableField("cancellation_policy")
+    private String cancellationPolicy;
+
+    @TableField("cancellation_fee_rate")
+    private BigDecimal cancellationFeeRate;
+
+    @TableField("booking_rules")
+    private String bookingRules;
+
+    @TableField("base_price")
+    private BigDecimal basePrice;
+
+    @TableField("member_price")
+    private BigDecimal memberPrice;
+
+    @TableField("time_period_prices")
+    private String timePeriodPrices;
+
+    @TableField("advance_booking_hours")
+    private Integer advanceBookingHours;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
