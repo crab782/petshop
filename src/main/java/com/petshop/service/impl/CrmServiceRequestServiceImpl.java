@@ -591,4 +591,46 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
             logger.error("处理评价创建事件失败", e);
         }
     }
+
+    @Override
+    public Map<String, Object> getServiceRequestStats(Integer merchantId, java.time.LocalDate startDate, java.time.LocalDate endDate) {
+        Map<String, Object> stats = new HashMap<>();
+        
+        java.time.LocalDateTime startDateTime = startDate != null ? startDate.atStartOfDay() : null;
+        java.time.LocalDateTime endDateTime = endDate != null ? endDate.atTime(23, 59, 59) : null;
+        
+        LambdaQueryWrapper<CrmServiceRequest> wrapper = new LambdaQueryWrapper<>();
+        if (startDateTime != null && endDateTime != null) {
+            wrapper.between(CrmServiceRequest::getCreatedAt, startDateTime, endDateTime);
+        }
+        
+        long totalRequests = crmServiceRequestMapper.selectCount(wrapper);
+        stats.put("totalRequests", totalRequests);
+        
+        wrapper.eq(CrmServiceRequest::getStatus, "pending");
+        stats.put("pendingRequests", crmServiceRequestMapper.selectCount(wrapper));
+        
+        wrapper = new LambdaQueryWrapper<>();
+        if (startDateTime != null && endDateTime != null) {
+            wrapper.between(CrmServiceRequest::getCreatedAt, startDateTime, endDateTime);
+        }
+        wrapper.eq(CrmServiceRequest::getStatus, "in_progress");
+        stats.put("inProgressRequests", crmServiceRequestMapper.selectCount(wrapper));
+        
+        wrapper = new LambdaQueryWrapper<>();
+        if (startDateTime != null && endDateTime != null) {
+            wrapper.between(CrmServiceRequest::getCreatedAt, startDateTime, endDateTime);
+        }
+        wrapper.eq(CrmServiceRequest::getStatus, "resolved");
+        stats.put("resolvedRequests", crmServiceRequestMapper.selectCount(wrapper));
+        
+        wrapper = new LambdaQueryWrapper<>();
+        if (startDateTime != null && endDateTime != null) {
+            wrapper.between(CrmServiceRequest::getCreatedAt, startDateTime, endDateTime);
+        }
+        wrapper.eq(CrmServiceRequest::getStatus, "closed");
+        stats.put("closedRequests", crmServiceRequestMapper.selectCount(wrapper));
+        
+        return stats;
+    }
 }
