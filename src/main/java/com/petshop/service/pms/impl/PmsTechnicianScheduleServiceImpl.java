@@ -151,7 +151,6 @@ public class PmsTechnicianScheduleServiceImpl implements PmsTechnicianScheduleSe
         return false;
     }
 
-    @Override
     public TechnicianScheduleStatsDTO getStatistics(Integer merchantId, LocalDate startDate, LocalDate endDate) {
         log.info("获取排班统计：merchantId={}, startDate={}, endDate={}", merchantId, startDate, endDate);
 
