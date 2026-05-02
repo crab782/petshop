@@ -344,7 +344,7 @@ public class HisSurgeryServiceImpl implements HisSurgeryService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ApiResponse<Void> createDisinfectionRecord(HisDisinfectionRecord record) {
-        recordMapper.insert(record);
+        disinfectionRecordMapper.insert(record);
         
         // 更新手术室或器械的消毒时间
         if ("room".equals(record.getObjectType())) {
