@@ -115,7 +115,7 @@ public class PredictionServiceImpl implements PredictionService {
         Integer peakHourAppointments = (Integer) appointmentStats.get("peakHour");
         String peakHours = (String) appointmentStats.get("peakHours");
 
-        Integer predictedDemand = (int) (avgDailyAppointments * 1.2);
+        Integer predictedDemand = (int) ((avgDailyAppointments != null ? avgDailyAppointments : 0) * 1.2);
         result.setPredictedValue(predictedDemand);
 
         BigDecimal confidenceLevel = BigDecimal.valueOf(0.85);
@@ -180,11 +180,11 @@ public class PredictionServiceImpl implements PredictionService {
         List<Product> products = productMapper.selectList(wrapper);
 
         for (Product product : products) {
-            BigDecimal avgDailySales = calculateAvgDailySales(merchantId, product.getId(), 30);
+            BigDecimal avgDailySales = calculateAvgDailySales(merchantId, product.getId().longValue(), 30);
             Integer currentStock = product.getStock() != null ? product.getStock() : 0;
-            Integer safetyStock = calculateSafetyStock(merchantId, product.getId(), avgDailySales);
+            Integer safetyStock = calculateSafetyStock(merchantId, product.getId().longValue(), avgDailySales);
 
-            if (currentStock <= safetyStock * 1.5) {
+            if (currentStock <= (int)(safetyStock * 1.5)) {
                 ReplenishmentSuggestion suggestion = new ReplenishmentSuggestion();
                 suggestion.setMerchantId(merchantId);
                 suggestion.setProductId(product.getId().longValue());
@@ -215,7 +215,7 @@ public class PredictionServiceImpl implements PredictionService {
                 BigDecimal urgencyScore = calculateUrgencyScore(currentStock, safetyStock, daysUntilStockout);
                 suggestion.setUrgencyScore(urgencyScore);
 
-                String salesTrend = analyzeSalesTrend(merchantId, product.getId());
+                String salesTrend = analyzeSalesTrend(merchantId, product.getId().longValue());
                 suggestion.setSalesTrend(salesTrend);
 
                 String recommendation = generateSuggestionRecommendation(
@@ -225,7 +225,7 @@ public class PredictionServiceImpl implements PredictionService {
                 suggestion.setPredictionDate(LocalDateTime.now());
                 suggestion.setValidUntil(LocalDateTime.now().plusDays(7));
 
-                suggestion.setConfidenceLevel(calculateConfidenceLevel(merchantId, product.getId()));
+                suggestion.setConfidenceLevel(calculateConfidenceLevel(merchantId, product.getId().longValue()));
 
                 suggestions.add(suggestion);
             }
@@ -311,7 +311,7 @@ public class PredictionServiceImpl implements PredictionService {
     private Integer calculateReplenishmentPriority(Integer currentStock, Integer safetyStock, int daysUntilStockout) {
         if (currentStock <= 0) {
             return 1;
-        } else if (currentStock < safetyStock * 0.5) {
+        } else if (currentStock < (int)(safetyStock * 0.5)) {
             return 2;
         } else if (currentStock < safetyStock) {
             return 3;
