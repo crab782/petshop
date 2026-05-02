@@ -43,7 +43,11 @@ public class PetBreedDataAdapter implements DataAdapter<Map<String, Object>> {
                 case "DETAIL":
                     return queryById((String) request.getParam("id"));
                 default:
-                    return queryList(request);
+                    DataResult<List<Map<String, Object>>> listResult = queryList(request);
+                    if (!listResult.isSuccess() || listResult.getData() == null || listResult.getData().isEmpty()) {
+                        return DataResult.error("NOT_FOUND", "No data found");
+                    }
+                    return DataResult.success(listResult.getData().get(0), listResult.getTotal());
             }
         } catch (Exception e) {
             log.error("Query failed for PetBreedDataAdapter", e);
