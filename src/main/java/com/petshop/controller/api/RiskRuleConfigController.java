@@ -44,7 +44,7 @@ public class RiskRuleConfigController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<RiskRuleConfigDTO>>> getAllRules(
+    public ResponseEntity<?> getAllRules(
             @RequestParam(required = false) String ruleType,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
