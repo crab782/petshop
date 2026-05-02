@@ -49,6 +49,10 @@ public class ProductOrderService {
         return productOrderMapper.selectById(id);
     }
 
+    public ProductOrder getById(Integer id) {
+        return findById(id);
+    }
+
     /**
      * 根据ID查询订单，同时加载商家信息
      *
@@ -81,6 +85,10 @@ public class ProductOrderService {
     public ProductOrder update(ProductOrder order) {
         productOrderMapper.updateById(order);
         return order;
+    }
+
+    public void updateById(ProductOrder order) {
+        productOrderMapper.updateById(order);
     }
 
     /**
