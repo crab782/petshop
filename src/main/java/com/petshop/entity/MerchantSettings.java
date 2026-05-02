@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -37,6 +38,33 @@ public class MerchantSettings implements Serializable {
     @TableField("notification_type")
     private String notificationType = "email";
 
+    @TableField("discount_rate")
+    private Integer discountRate = 100;
+
+    @TableField("min_price")
+    private BigDecimal minPrice = BigDecimal.ZERO;
+
+    @TableField("max_price")
+    private BigDecimal maxPrice;
+
+    @TableField("price_range")
+    private String priceRange;
+
+    @TableField("appointment_advance_time")
+    private Integer appointmentAdvanceTime = 2;
+
+    @TableField("appointment_cancel_time")
+    private Integer appointmentCancelTime = 24;
+
+    @TableField("max_appointments_per_day")
+    private Integer maxAppointmentsPerDay = 20;
+
+    @TableField("auto_confirm")
+    private Boolean autoConfirm = false;
+
+    @TableField("refund_policy")
+    private String refundPolicy;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -57,6 +85,24 @@ public class MerchantSettings implements Serializable {
     public void setReviewNotification(Boolean reviewNotification) { this.reviewNotification = reviewNotification; }
     public String getNotificationType() { return notificationType; }
     public void setNotificationType(String notificationType) { this.notificationType = notificationType; }
+    public Integer getDiscountRate() { return discountRate; }
+    public void setDiscountRate(Integer discountRate) { this.discountRate = discountRate; }
+    public BigDecimal getMinPrice() { return minPrice; }
+    public void setMinPrice(BigDecimal minPrice) { this.minPrice = minPrice; }
+    public BigDecimal getMaxPrice() { return maxPrice; }
+    public void setMaxPrice(BigDecimal maxPrice) { this.maxPrice = maxPrice; }
+    public String getPriceRange() { return priceRange; }
+    public void setPriceRange(String priceRange) { this.priceRange = priceRange; }
+    public Integer getAppointmentAdvanceTime() { return appointmentAdvanceTime; }
+    public void setAppointmentAdvanceTime(Integer appointmentAdvanceTime) { this.appointmentAdvanceTime = appointmentAdvanceTime; }
+    public Integer getAppointmentCancelTime() { return appointmentCancelTime; }
+    public void setAppointmentCancelTime(Integer appointmentCancelTime) { this.appointmentCancelTime = appointmentCancelTime; }
+    public Integer getMaxAppointmentsPerDay() { return maxAppointmentsPerDay; }
+    public void setMaxAppointmentsPerDay(Integer maxAppointmentsPerDay) { this.maxAppointmentsPerDay = maxAppointmentsPerDay; }
+    public Boolean getAutoConfirm() { return autoConfirm; }
+    public void setAutoConfirm(Boolean autoConfirm) { this.autoConfirm = autoConfirm; }
+    public String getRefundPolicy() { return refundPolicy; }
+    public void setRefundPolicy(String refundPolicy) { this.refundPolicy = refundPolicy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
