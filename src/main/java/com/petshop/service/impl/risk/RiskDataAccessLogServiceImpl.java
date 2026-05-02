@@ -74,10 +74,10 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             log.info("批量记录数据访问日志，count: {}", logs.size());
             
             int count = 0;
-            for (RiskDataAccessLog log : logs) {
+            for (RiskDataAccessLog logEntry : logs) {
                 try {
-                    log.setAccessTime(LocalDateTime.now());
-                    save(log);
+                    logEntry.setAccessTime(LocalDateTime.now());
+                    save(logEntry);
                     count++;
                 } catch (Exception e) {
                     log.warn("记录单条日志失败", e);
@@ -242,7 +242,9 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
         
         wrapper.orderByDesc(RiskDataAccessLog::getAccessTime);
         
-        return page(page, wrapper);
+        Page<RiskDataAccessLog> typedPage = new Page<>(page.getCurrent(), page.getSize());
+        Page<RiskDataAccessLog> result = page(typedPage, wrapper);
+        return result;
     }
 
     @Override
