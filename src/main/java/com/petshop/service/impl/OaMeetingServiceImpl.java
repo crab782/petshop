@@ -191,13 +191,13 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         List<OaMeetingDTO> result = new ArrayList<>();
         
         for (OaMeeting meeting : meetings) {
-            if (status == null || status.isEmpty() || status.equals(meeting.getStatus())) {
+            if (status == null || status.isEmpty() || String.valueOf(meeting.getStatus()).equals(status)) {
                 OaMeetingDTO dto = new OaMeetingDTO();
                 BeanUtils.copyProperties(meeting, dto);
                 
-                if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-                    List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                        .map(Long::parseLong)
+                if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+                    List<Integer> participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                        .map(Integer::parseInt)
                         .toList();
                     dto.setParticipantIds(participantIds);
                 }
@@ -218,9 +218,9 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
             OaMeetingDTO dto = new OaMeetingDTO();
             BeanUtils.copyProperties(meeting, dto);
             
-            if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-                List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                    .map(Long::parseLong)
+            if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+                List<Integer> participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                    .map(Integer::parseInt)
                     .toList();
                 dto.setParticipantIds(participantIds);
             }
@@ -240,9 +240,9 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
             OaMeetingDTO dto = new OaMeetingDTO();
             BeanUtils.copyProperties(meeting, dto);
             
-            if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-                List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                    .map(Long::parseLong)
+            if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+                List<Integer> participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                    .map(Integer::parseInt)
                     .toList();
                 dto.setParticipantIds(participantIds);
             }
@@ -263,9 +263,9 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         OaMeetingDTO dto = new OaMeetingDTO();
         BeanUtils.copyProperties(meeting, dto);
         
-        if (meeting.getParticipants() != null && !meeting.getParticipants().isEmpty()) {
-            List<Long> participantIds = Arrays.stream(meeting.getParticipants().split(","))
-                .map(Long::parseLong)
+        if (meeting.getAttendeeIds() != null && !meeting.getAttendeeIds().isEmpty()) {
+            List<Integer> participantIds = Arrays.stream(meeting.getAttendeeIds().split(","))
+                .map(Integer::parseInt)
                 .toList();
             dto.setParticipantIds(participantIds);
         }

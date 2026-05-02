@@ -54,6 +54,11 @@ public class OaMeetingDTO {
     private String attendees;
 
     /**
+     * 参会人员 ID 列表
+     */
+    private java.util.List<Integer> participantIds;
+
+    /**
      * 会议纪要
      */
     private String minutes;
