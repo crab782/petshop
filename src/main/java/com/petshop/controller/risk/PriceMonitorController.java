@@ -82,8 +82,8 @@ public class PriceMonitorController {
                 .keyword(keyword)
                 .build();
         
-        Page<RiskPriceMonitor> page = priceMonitorService.getPage(request);
-        Page<PriceMonitorDTO> dtoPage = page.convert(this::convertToDTO);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<RiskPriceMonitor> page = priceMonitorService.getPage(request);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<PriceMonitorDTO> dtoPage = page.convert(this::convertToDTO);
         
         return ApiResponse.success(dtoPage);
     }
