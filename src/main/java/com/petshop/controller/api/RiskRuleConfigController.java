@@ -52,8 +52,9 @@ public class RiskRuleConfigController {
         List<RiskRuleConfigDTO> rules;
         if (ruleType != null && !ruleType.isEmpty()) {
             rules = riskRuleConfigService.getRulesByType(ruleType);
+            return ResponseEntity.ok(ApiResponse.success(rules));
         } else {
-            Page<RiskRuleConfigDTO> pageResult = riskRuleConfigService.getRulesByPage(page, size);
+            com.baomidou.mybatisplus.extension.plugins.pagination.Page<RiskRuleConfigDTO> pageResult = riskRuleConfigService.getRulesByPage(page, size);
             Map<String, Object> response = new HashMap<>();
             response.put("records", pageResult.getRecords());
             response.put("total", pageResult.getTotal());
@@ -61,7 +62,6 @@ public class RiskRuleConfigController {
             response.put("size", pageResult.getSize());
             return ResponseEntity.ok(ApiResponse.success(response));
         }
-        return ResponseEntity.ok(ApiResponse.success(rules));
     }
 
     @GetMapping("/enabled")
