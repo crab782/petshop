@@ -48,37 +48,38 @@ public class PdfExportUtil {
         }
     }
 
-    public static void supportChinese(Font font) {
+    public static Font createChineseFont(float size, int style) {
         BaseFont baseFont;
         try {
             baseFont = BaseFont.createFont(FONT_PATH, BaseFont.IDENTITY_H, BaseFont.NOT_EMBEDDED);
-            font.setBaseFont(baseFont);
+            return new Font(baseFont, size, style);
         } catch (Exception e) {
             try {
                 baseFont = BaseFont.createFont("STSong-Light", "UniGB-UCS2-H", BaseFont.NOT_EMBEDDED);
-                font.setBaseFont(baseFont);
+                return new Font(baseFont, size, style);
             } catch (Exception ex) {
-                font = new Font(Font.FontFamily.HELVETICA, 12, Font.NORMAL);
+                return new Font(Font.FontFamily.HELVETICA, size, style);
             }
         }
+    }
+
+    public static void supportChinese(Font font) {
     }
 
     private static void addTitle(Document document, Map<String, Object> reportData) throws DocumentException {
         String title = reportData.containsKey("title") ? reportData.get("title").toString() : "报表";
 
-        Font titleFont = new Font();
-        supportChinese(titleFont);
-        titleFont.setSize(18);
-        titleFont.setStyle(Font.BOLD);
+        Font titleFont = createChineseFont(18, Font.BOLD);
 
         Paragraph titleParagraph = new Paragraph(title, titleFont);
         titleParagraph.setAlignment(Element.ALIGN_CENTER);
         titleParagraph.setSpacingAfter(20);
         document.add(titleParagraph);
 
+        Font dateFont = createChineseFont(10, Font.NORMAL);
         Paragraph dateParagraph = new Paragraph(
             "生成时间：" + LocalDateTime.now().format(DATE_TIME_FORMATTER),
-            new Font(Font.FontFamily.HELVETICA, 10, Font.NORMAL)
+            dateFont
         );
         dateParagraph.setAlignment(Element.ALIGN_RIGHT);
         dateParagraph.setSpacingAfter(20);
@@ -93,14 +94,8 @@ public class PdfExportUtil {
         @SuppressWarnings("unchecked")
         Map<String, String> reportInfo = (Map<String, String>) reportData.get("reportInfo");
 
-        Font labelFont = new Font();
-        supportChinese(labelFont);
-        labelFont.setSize(10);
-        labelFont.setStyle(Font.BOLD);
-
-        Font valueFont = new Font();
-        supportChinese(valueFont);
-        valueFont.setSize(10);
+        Font labelFont = createChineseFont(10, Font.BOLD);
+        Font valueFont = createChineseFont(10, Font.NORMAL);
 
         PdfPTable table = new PdfPTable(2);
         table.setWidthPercentage(100);
@@ -139,14 +134,8 @@ public class PdfExportUtil {
         Class<?> clazz = dataList.get(0).getClass();
         Field[] fields = getExportFields(clazz);
 
-        Font headerFont = new Font();
-        supportChinese(headerFont);
-        headerFont.setSize(10);
-        headerFont.setStyle(Font.BOLD);
-
-        Font dataFont = new Font();
-        supportChinese(dataFont);
-        dataFont.setSize(9);
+        Font headerFont = createChineseFont(10, Font.BOLD);
+        Font dataFont = createChineseFont(9, Font.NORMAL);
 
         PdfPTable table = new PdfPTable(fields.length);
         table.setWidthPercentage(100);
@@ -183,9 +172,7 @@ public class PdfExportUtil {
     }
 
     private static void addFooter(Document document, Map<String, Object> reportData) throws DocumentException {
-        Font footerFont = new Font();
-        supportChinese(footerFont);
-        footerFont.setSize(9);
+        Font footerFont = createChineseFont(9, Font.NORMAL);
         footerFont.setColor(BaseColor.GRAY);
 
         Paragraph footer = new Paragraph(
@@ -215,10 +202,12 @@ public class PdfExportUtil {
     }
 
     private static String getColumnName(Field field) {
-        if (field.isAnnotationPresent(org.apache.poi.ss.usermodel.ExcelColumn.class)) {
-            org.apache.poi.ss.usermodel.ExcelColumn annotation =
-                field.getAnnotation(org.apache.poi.ss.usermodel.ExcelColumn.class);
-            return annotation.value();
+        if (field.isAnnotationPresent(io.swagger.v3.oas.annotations.media.Schema.class)) {
+            io.swagger.v3.oas.annotations.media.Schema annotation =
+                field.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
+            if (!annotation.description().isEmpty()) {
+                return annotation.description();
+            }
         }
 
         String fieldName = field.getName();
