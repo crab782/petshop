@@ -187,4 +187,77 @@ public interface RiskContentService extends IService<RiskContentAudit> {
      * @return 成功导入的数量
      */
     int importSensitiveWords(String csvContent);
+
+    /**
+     * 获取内容审核列表
+     *
+     * @param page        页码
+     * @param size        每页条数
+     * @param contentType 内容类型
+     * @param auditStatus 审核状态
+     * @param startTime   开始时间
+     * @param endTime     结束时间
+     * @param keyword     关键字搜索
+     * @return 审核列表
+     */
+    PageResult<RiskContent> getAuditList(Integer page, Integer size, String contentType, String auditStatus, String startTime, String endTime, String keyword);
+
+    /**
+     * 获取内容审核详情
+     *
+     * @param id 内容 ID
+     * @return 审核详情
+     */
+    RiskContent getAuditDetail(Long id);
+
+    /**
+     * 审核内容（使用请求对象）
+     *
+     * @param request 审核请求
+     */
+    void auditContent(Object request);
+
+    /**
+     * 获取内容举报列表
+     *
+     * @param page        页码
+     * @param size        每页条数
+     * @param reportType  举报类型
+     * @param handleStatus 处理状态
+     * @param startTime   开始时间
+     * @param endTime     结束时间
+     * @return 举报列表
+     */
+    PageResult<RiskContent> getReportList(Integer page, Integer size, String reportType, String handleStatus, String startTime, String endTime);
+
+    /**
+     * 处理内容举报
+     *
+     * @param reportId    举报 ID
+     * @param handleType  处理方式
+     * @param handleRemark 处理说明
+     */
+    void handleReport(Long reportId, String handleType, String handleRemark);
+
+    /**
+     * 获取审核日志列表
+     *
+     * @param page          页码
+     * @param size          每页条数
+     * @param operator      操作人
+     * @param operationType 操作类型
+     * @param startTime     开始时间
+     * @param endTime       结束时间
+     * @return 审核日志列表
+     */
+    PageResult<Map<String, Object>> getAuditLogList(Integer page, Integer size, String operator, String operationType, String startTime, String endTime);
+
+    /**
+     * 获取内容审核统计
+     *
+     * @param startTime 开始时间
+     * @param endTime   结束时间
+     * @return 统计数据
+     */
+    Map<String, Object> getStatistics(String startTime, String endTime);
 }
