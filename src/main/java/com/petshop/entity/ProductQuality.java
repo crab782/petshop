@@ -102,6 +102,37 @@ public class ProductQuality implements Serializable {
     @TableField("spot_check_record")
     private String spotCheckRecord;
 
+    @TableField("quality_type")
+    private Integer qualityType;
+
+    @TableField("result")
+    private Integer result;
+
+    @TableField("remark")
+    private String remark;
+
+    @TableField("inspector_id")
+    private Long inspectorId;
+
+    @TableField("status")
+    private Integer status;
+
+    @TableField("passed")
+    private Boolean passed;
+
+    @TableField("score")
+    private Double score;
+
+    @TableField("description")
+    private String description;
+
+    @TableField("report_url")
+    private String reportUrl;
+
+    @TableField("inspect_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime inspectTime;
+
     /**
      * 创建时间
      */

@@ -7,6 +7,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -33,6 +34,9 @@ public class ProductOrderItem implements Serializable {
     
     @TableField(exist = false)
     private Product product;
+
+    @TableField(value = "created_at", fill = FieldFill.INSERT)
+    private LocalDateTime createdAt;
     
     // Manual getter and setter methods
     public Integer getId() { return id; }
@@ -47,4 +51,6 @@ public class ProductOrderItem implements Serializable {
     public void setPrice(BigDecimal price) { this.price = price; }
     public Product getProduct() { return product; }
     public void setProduct(Product product) { this.product = product; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

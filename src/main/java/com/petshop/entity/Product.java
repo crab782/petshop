@@ -48,6 +48,9 @@ public class Product implements Serializable {
     @TableField("category")
     private String category;
 
+    @TableField("sku")
+    private String sku;
+
     @TableField("category_id")
     private Integer categoryId;
 

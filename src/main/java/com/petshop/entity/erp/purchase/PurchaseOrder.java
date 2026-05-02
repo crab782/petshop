@@ -33,6 +33,39 @@ public class PurchaseOrder implements Serializable {
     @TableField("order_number")
     private String orderNumber;
 
+    @TableField(exist = false)
+    private String orderNo;
+
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    @TableField("cancelled_time")
+    private LocalDateTime cancelledTime;
+
+    @TableField("reject_reason")
+    private String rejectReason;
+
+    @TableField("reject_time")
+    private LocalDateTime rejectTime;
+
+    @TableField("quality_status")
+    private String qualityStatus;
+
+    @TableField("receipt_time")
+    private LocalDateTime receiptTime;
+
+    @TableField("refund_status")
+    private String refundStatus;
+
+    @TableField("refund_reason")
+    private String refundReason;
+
+    @TableField("refund_amount")
+    private String refundAmount;
+
+    @TableField("refund_time")
+    private LocalDateTime refundTime;
+
     /**
      * 商家 ID
      */
