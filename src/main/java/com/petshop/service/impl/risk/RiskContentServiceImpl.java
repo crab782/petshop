@@ -4,13 +4,17 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.dto.request.ContentAuditRequest;
+import com.petshop.dto.response.PageResult;
 import com.petshop.dto.risk.ContentAuditDTO;
 import com.petshop.dto.risk.ContentReportDTO;
 import com.petshop.dto.risk.ContentStatisticsDTO;
+import com.petshop.entity.risk.RiskContent;
 import com.petshop.entity.risk.RiskContentAudit;
 import com.petshop.entity.risk.RiskSensitiveWord;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.risk.RiskContentAuditMapper;
+import com.petshop.mapper.risk.RiskContentMapper;
 import com.petshop.mapper.risk.RiskSensitiveWordMapper;
 import com.petshop.service.risk.RiskContentService;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +41,9 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
 
     @Autowired
     private RiskContentAuditMapper riskContentAuditMapper;
+
+    @Autowired
+    private RiskContentMapper riskContentMapper;
 
     @Autowired
     private RiskSensitiveWordMapper riskSensitiveWordMapper;
@@ -609,5 +616,204 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
         }
         
         log.info("敏感词加载完成，count: {}", SENSITIVE_WORD_CACHE.size());
+    }
+
+    @Override
+    public PageResult<RiskContent> getAuditList(Integer page, Integer size, String contentType, String auditStatus, String startTime, String endTime, String keyword) {
+        log.debug("查询内容审核列表，page: {}, size: {}", page, size);
+        
+        LambdaQueryWrapper<RiskContent> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StrUtil.isNotBlank(contentType)) {
+            wrapper.eq(RiskContent::getContentType, contentType);
+        }
+        
+        if (StrUtil.isNotBlank(auditStatus)) {
+            wrapper.eq(RiskContent::getAuditStatus, auditStatus);
+        }
+        
+        if (StrUtil.isNotBlank(startTime) && StrUtil.isNotBlank(endTime)) {
+            wrapper.between(RiskContent::getCreateTime, LocalDateTime.parse(startTime), LocalDateTime.parse(endTime));
+        }
+        
+        if (StrUtil.isNotBlank(keyword)) {
+            wrapper.and(w -> w.like(RiskContent::getContentText, keyword)
+                    .or().like(RiskContent::getContentUrl, keyword));
+        }
+        
+        wrapper.orderByDesc(RiskContent::getCreateTime);
+        
+        Page<RiskContent> mpPage = new Page<>(page, size);
+        Page<RiskContent> result = riskContentMapper.selectPage(mpPage, wrapper);
+        
+        return PageResult.<RiskContent>builder()
+                .list(result.getRecords())
+                .total(result.getTotal())
+                .current(result.getCurrent())
+                .size(result.getSize())
+                .build();
+    }
+
+    @Override
+    public RiskContent getAuditDetail(Long id) {
+        log.debug("查询内容审核详情，id: {}", id);
+        return riskContentMapper.selectById(id);
+    }
+
+    @Override
+    public void auditContent(Object request) {
+        if (!(request instanceof ContentAuditRequest)) {
+            throw new BusinessException("无效的审核请求类型");
+        }
+        
+        ContentAuditRequest auditRequest = (ContentAuditRequest) request;
+        log.info("审核内容，contentId: {}, auditResult: {}", auditRequest.getContentId(), auditRequest.getAuditResult());
+        
+        RiskContent content = riskContentMapper.selectById(auditRequest.getContentId());
+        if (content == null) {
+            throw new BusinessException("内容不存在");
+        }
+        
+        content.setAuditStatus(auditRequest.getAuditResult());
+        content.setAuditorId(auditRequest.getAuditorId());
+        content.setAuditTime(LocalDateTime.now());
+        
+        if ("rejected".equals(auditRequest.getAuditResult()) && StrUtil.isNotBlank(auditRequest.getRejectReason())) {
+            content.setRejectReason(auditRequest.getRejectReason());
+        }
+        
+        riskContentMapper.updateById(content);
+        log.info("内容审核完成，contentId: {}", auditRequest.getContentId());
+    }
+
+    @Override
+    public PageResult<RiskContent> getReportList(Integer page, Integer size, String reportType, String handleStatus, String startTime, String endTime) {
+        log.debug("查询内容举报列表，page: {}, size: {}", page, size);
+        
+        LambdaQueryWrapper<RiskContent> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StrUtil.isNotBlank(reportType)) {
+            wrapper.eq(RiskContent::getContentType, reportType);
+        }
+        
+        if (StrUtil.isNotBlank(handleStatus)) {
+            wrapper.eq(RiskContent::getAuditStatus, handleStatus);
+        }
+        
+        if (StrUtil.isNotBlank(startTime) && StrUtil.isNotBlank(endTime)) {
+            wrapper.between(RiskContent::getCreateTime, LocalDateTime.parse(startTime), LocalDateTime.parse(endTime));
+        }
+        
+        wrapper.orderByDesc(RiskContent::getCreateTime);
+        
+        Page<RiskContent> mpPage = new Page<>(page, size);
+        Page<RiskContent> result = riskContentMapper.selectPage(mpPage, wrapper);
+        
+        return PageResult.<RiskContent>builder()
+                .list(result.getRecords())
+                .total(result.getTotal())
+                .current(result.getCurrent())
+                .size(result.getSize())
+                .build();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void handleReport(Long reportId, String handleType, String handleRemark) {
+        log.info("处理内容举报，reportId: {}, handleType: {}", reportId, handleType);
+        
+        RiskContent content = riskContentMapper.selectById(reportId);
+        if (content == null) {
+            throw new BusinessException("举报内容不存在");
+        }
+        
+        if ("delete".equals(handleType)) {
+            riskContentMapper.deleteById(reportId);
+            log.info("已删除举报内容，id: {}", reportId);
+        } else if ("ignore".equals(handleType)) {
+            log.info("已忽略举报，id: {}", reportId);
+        } else if ("review".equals(handleType)) {
+            content.setAuditStatus("pending");
+            riskContentMapper.updateById(content);
+            log.info("已标记为待审核，id: {}", reportId);
+        } else {
+            throw new BusinessException("无效的处理类型：" + handleType);
+        }
+    }
+
+    @Override
+    public PageResult<Map<String, Object>> getAuditLogList(Integer page, Integer size, String operator, String operationType, String startTime, String endTime) {
+        log.debug("查询审核日志列表，page: {}, size: {}", page, size);
+        
+        LambdaQueryWrapper<RiskContentAudit> wrapper = new LambdaQueryWrapper<>();
+        
+        if (StrUtil.isNotBlank(operator)) {
+            wrapper.eq(RiskContentAudit::getAuditorId, Long.valueOf(operator));
+        }
+        
+        if (StrUtil.isNotBlank(operationType)) {
+            wrapper.eq(RiskContentAudit::getAuditStatus, operationType);
+        }
+        
+        if (StrUtil.isNotBlank(startTime) && StrUtil.isNotBlank(endTime)) {
+            wrapper.between(RiskContentAudit::getCreatedAt, LocalDateTime.parse(startTime), LocalDateTime.parse(endTime));
+        }
+        
+        wrapper.orderByDesc(RiskContentAudit::getCreatedAt);
+        
+        Page<RiskContentAudit> mpPage = new Page<>(page, size);
+        Page<RiskContentAudit> result = page(mpPage, wrapper);
+        
+        List<Map<String, Object>> logList = result.getRecords().stream()
+                .map(audit -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", audit.getId());
+                    map.put("contentType", audit.getContentType());
+                    map.put("contentId", audit.getContentId());
+                    map.put("auditStatus", audit.getAuditStatus());
+                    map.put("auditorId", audit.getAuditorId());
+                    map.put("createdAt", audit.getCreatedAt());
+                    return map;
+                })
+                .collect(Collectors.toList());
+        
+        return PageResult.<Map<String, Object>>builder()
+                .list(logList)
+                .total(result.getTotal())
+                .current(result.getCurrent())
+                .size(result.getSize())
+                .build();
+    }
+
+    @Override
+    public Map<String, Object> getStatistics(String startTime, String endTime) {
+        log.info("获取内容审核统计，startTime: {}, endTime: {}", startTime, endTime);
+        
+        Map<String, Object> statistics = new HashMap<>();
+        
+        LocalDateTime start = StrUtil.isNotBlank(startTime) ? LocalDateTime.parse(startTime) : LocalDateTime.now().minusDays(30);
+        LocalDateTime end = StrUtil.isNotBlank(endTime) ? LocalDateTime.parse(endTime) : LocalDateTime.now();
+        
+        LambdaQueryWrapper<RiskContentAudit> wrapper = new LambdaQueryWrapper<>();
+        wrapper.between(RiskContentAudit::getCreatedAt, start, end);
+        
+        List<RiskContentAudit> records = list(wrapper);
+        
+        long total = records.size();
+        long pending = records.stream().filter(r -> "pending".equals(r.getAuditStatus())).count();
+        long approved = records.stream().filter(r -> "approved".equals(r.getAuditStatus())).count();
+        long rejected = records.stream().filter(r -> "rejected".equals(r.getAuditStatus())).count();
+        
+        statistics.put("total", total);
+        statistics.put("pending", pending);
+        statistics.put("approved", approved);
+        statistics.put("rejected", rejected);
+        statistics.put("approvalRate", total > 0 ? (double) approved / total * 100 : 0);
+        
+        Map<String, Long> byType = records.stream()
+                .collect(Collectors.groupingBy(RiskContentAudit::getContentType, Collectors.counting()));
+        statistics.put("byContentType", byType);
+        
+        return statistics;
     }
 }
