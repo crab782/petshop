@@ -45,6 +45,29 @@ public class ApiRateLimiter {
         return true;
     }
 
+    public boolean isAllowed(String key, int limit) {
+        return allowRequest(key, limit);
+    }
+
+    public void recordCall(String key) {
+        long currentTime = System.currentTimeMillis();
+
+        Long lastReset = lastResetTime.get(key);
+        if (lastReset == null || currentTime - lastReset > RESET_INTERVAL_MS) {
+            requestCounts.put(key, new AtomicLong(0));
+            lastResetTime.put(key, currentTime);
+        }
+
+        AtomicLong count = requestCounts.get(key);
+        if (count == null) {
+            count = new AtomicLong(0);
+            requestCounts.put(key, count);
+        }
+
+        count.incrementAndGet();
+        log.debug("Recorded API call for key: {}, current count: {}", key, count.get());
+    }
+
     public long getCurrentCount(String key) {
         AtomicLong count = requestCounts.get(key);
         return count != null ? count.get() : 0;
