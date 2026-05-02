@@ -43,6 +43,9 @@ public class Pet implements Serializable {
     @TableField("description")
     private String description;
 
+    @TableField("weight")
+    private java.math.BigDecimal weight;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
