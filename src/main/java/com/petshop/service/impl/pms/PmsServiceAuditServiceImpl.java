@@ -61,12 +61,12 @@ public class PmsServiceAuditServiceImpl implements PmsServiceAuditService {
         PmsServiceAudit audit = new PmsServiceAudit();
         audit.setServiceId(request.getServiceId());
         audit.setMerchantId(merchantId);
-        audit.setAuditType(request.getAuditType());
+        audit.setAuditType("service");
         audit.setStatus("pending");
         audit.setCreatedAt(LocalDateTime.now());
         
         serviceAuditMapper.insert(audit);
-        log.info("创建服务审核记录，serviceId: {}, auditType: {}", request.getServiceId(), request.getAuditType());
+        log.info("创建服务审核记录，serviceId: {}", request.getServiceId());
         return audit;
     }
 

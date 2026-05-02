@@ -1,5 +1,6 @@
 package com.petshop.task;
 
+import com.petshop.entity.CrmMember;
 import com.petshop.service.CrmMemberService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

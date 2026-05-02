@@ -1,5 +1,6 @@
 package com.petshop.service.bi.impl;
 
+import com.petshop.dto.bi.RealtimeMetricsDTO;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.User;
 import com.petshop.mapper.ProductOrderMapper;
@@ -129,6 +130,71 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
         return retention;
     }
 
+    @Override
+    public RealtimeMetricsDTO getAllMetrics() {
+        String cacheKey = "allMetrics";
+        
+        if (isCacheValid(cacheKey)) {
+            return (RealtimeMetricsDTO) metricsCache.get(cacheKey);
+        }
+
+        RealtimeMetricsDTO metrics = new RealtimeMetricsDTO();
+        metrics.setGmv(getRealtimeGMV());
+        
+        Map<String, Object> ordersData = getRealtimeOrders();
+        metrics.setOrderCount((Integer) ordersData.getOrDefault("totalOrders", 0));
+        
+        Map<String, Object> merchantsData = getActiveMerchants();
+        metrics.setActiveMerchants((Integer) merchantsData.getOrDefault("activeMerchantCount", 0));
+        
+        Map<String, Object> retentionData = getUserRetention();
+        metrics.setUserRetention((BigDecimal) retentionData.getOrDefault("nextDayRetentionRate", BigDecimal.ZERO));
+        
+        metrics.setTimestamp(System.currentTimeMillis());
+        
+        updateCache(cacheKey, metrics);
+        return metrics;
+    }
+
+    @Override
+    public Map<String, Object> getRealtimeGmv(String startDate, String endDate) {
+        LocalDateTime start = LocalDateTime.parse(startDate, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        LocalDateTime end = LocalDateTime.parse(endDate, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        return calculateRealtimeGMV(start, end);
+    }
+
+    @Override
+    public List<Map<String, Object>> getRealtimeOrders(String startDate, String endDate) {
+        LocalDateTime start = LocalDateTime.parse(startDate, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        LocalDateTime end = LocalDateTime.parse(endDate, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        Map<String, Object> ordersData = calculateRealtimeOrders(start, end);
+        List<Map<String, Object>> result = new ArrayList<>();
+        result.add(ordersData);
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> getActiveMerchants(String date) {
+        LocalDate queryDate = LocalDate.parse(date, java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        LocalDateTime start = queryDate.atStartOfDay();
+        LocalDateTime end = queryDate.atTime(LocalTime.MAX);
+        return calculateActiveMerchants(start, end);
+    }
+
+    @Override
+    public Map<String, Object> getUserRetention(String startDate, String endDate) {
+        return calculateUserRetention();
+    }
+
+    @Override
+    public void refreshCache() {
+        log.info("手动刷新缓存...");
+        metricsCache.clear();
+        cacheTimestamp.clear();
+        refreshRealtimeData();
+        log.info("缓存刷新完成");
+    }
+
     @Scheduled(fixedRate = 5000)
     public void refreshRealtimeData() {
         log.debug("开始刷新实时数据...");
@@ -238,7 +304,7 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
                 .in(ProductOrder::getStatus, Arrays.asList("paid", "shipped", "completed"))
         );
 
-        Set<Long> activeMerchantIds = orders.stream()
+        Set<Integer> activeMerchantIds = orders.stream()
             .map(ProductOrder::getMerchantId)
             .filter(Objects::nonNull)
             .collect(java.util.stream.Collectors.toSet());
@@ -308,7 +374,7 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
                 .le(User::getCreatedAt, endOfDay)
         );
 
-        return users.stream().filter(User::getIsActive).count();
+        return users.stream().filter(u -> "active".equals(u.getStatus())).count();
     }
 
     private BigDecimal calculateRetentionRate(long retainedUsers, long totalUsers) {

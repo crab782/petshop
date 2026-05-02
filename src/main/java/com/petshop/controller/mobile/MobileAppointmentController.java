@@ -5,17 +5,15 @@ import com.petshop.service.AppointmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/mobile/appointment")
-@Tag(name = "移动端-预约管理", description = "移动端预约相关接口")
+@Tag(name = "移动端 - 预约管理", description = "移动端预约相关接口")
 public class MobileAppointmentController {
 
     @Autowired
@@ -48,37 +46,30 @@ public class MobileAppointmentController {
 
     @Operation(summary = "获取预约列表", description = "分页获取预约列表")
     @GetMapping("/list")
-    public ResponseEntity<ApiResponse<PageResponse<AppointmentDTO>>> getAppointmentList(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getAppointmentList(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int pageSize,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false) String status) {
         try {
-            Pageable pageable = PageRequest.of(page - 1, pageSize);
-            Page<AppointmentDTO> appointmentPage = appointmentService.getAppointmentList(pageable, status);
-            
-            PageResponse<AppointmentDTO> response = new PageResponse<>();
-            response.setList(appointmentPage.getContent());
-            response.setTotal(appointmentPage.getTotalElements());
-            response.setPage(page);
-            response.setPageSize(pageSize);
-            response.setTotalPages(appointmentPage.getTotalPages());
-            
-            return ResponseEntity.ok(ApiResponse.success("获取成功", response));
+            Integer userId = 1;
+            Map<String, Object> result = appointmentService.getUserAppointments(userId, status, page, pageSize);
+            return ResponseEntity.ok(ApiResponse.success("获取成功", result));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "获取预约列表失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "获取预约列表失败：" + e.getMessage()));
         }
     }
 
-    @Operation(summary = "获取预约详情", description = "根据ID获取预约详情")
+    @Operation(summary = "获取预约详情", description = "根据 ID 获取预约详情")
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<AppointmentDTO>> getAppointmentDetail(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getAppointmentDetail(@PathVariable Integer id) {
         try {
-            AppointmentDTO appointment = appointmentService.getAppointmentById(id);
-            return ResponseEntity.ok(ApiResponse.success("获取成功", appointment));
+            Integer userId = 1;
+            Map<String, Object> result = appointmentService.getAppointmentDetail(id, userId);
+            return ResponseEntity.ok(ApiResponse.success("获取成功", result));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "获取预约详情失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "获取预约详情失败：" + e.getMessage()));
         }
     }
 
@@ -86,10 +77,10 @@ public class MobileAppointmentController {
     @PostMapping("/cancel")
     public ResponseEntity<ApiResponse<Map<String, Object>>> cancelAppointment(@RequestBody Map<String, Object> request) {
         try {
-            Long id = Long.valueOf(request.get("id").toString());
+            Integer id = (Integer) request.get("id");
             Integer userId = 1;
             String reason = request.get("reason") != null ? request.get("reason").toString() : "";
-            Map<String, Object> result = appointmentService.cancelAppointment(id.intValue(), userId, reason);
+            Map<String, Object> result = appointmentService.cancelAppointment(id, userId, reason);
             return ResponseEntity.ok(ApiResponse.success("取消成功", result));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -100,14 +91,22 @@ public class MobileAppointmentController {
     @Operation(summary = "修改预约", description = "修改预约时间")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<AppointmentDTO>> updateAppointment(
-            @PathVariable Long id,
+            @PathVariable Integer id,
             @RequestBody AppointmentDTO appointmentDTO) {
         try {
-            AppointmentDTO result = appointmentService.updateAppointment(id, appointmentDTO);
-            return ResponseEntity.ok(ApiResponse.success("修改成功", result));
+            com.petshop.entity.Appointment appointment = appointmentService.findById(id);
+            if (appointment != null) {
+                appointment.setNotes(appointmentDTO.getRemark());
+                appointment.setStatus(appointmentDTO.getStatus());
+                appointmentService.update(appointment);
+                AppointmentDTO result = appointmentService.findByIdAndUserId(id, 1);
+                return ResponseEntity.ok(ApiResponse.success("修改成功", result));
+            }
+            return ResponseEntity.status(404)
+                    .body(ApiResponse.error(404, "预约不存在"));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "修改预约失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "修改预约失败：" + e.getMessage()));
         }
     }
 }

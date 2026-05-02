@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * HIS 诊疗服务实现类
@@ -36,6 +37,7 @@ public class HisTreatmentServiceImpl implements HisTreatmentService {
     private final HisConsultationRecordMapper consultationMapper;
     private final HisDiagnosisResultMapper diagnosisMapper;
     private final HisTreatmentPlanMapper treatmentPlanMapper;
+    private final HisTreatmentRecordMapper treatmentRecordMapper;
     private final HisPrescriptionMapper prescriptionMapper;
     private final HisPrescriptionItemMapper prescriptionItemMapper;
     private final HisTreatmentFeeMapper treatmentFeeMapper;

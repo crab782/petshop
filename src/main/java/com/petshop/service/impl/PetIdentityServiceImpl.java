@@ -219,22 +219,20 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
     }
 
     @Override
-    public String generateArchive(Integer id) {
-        if (id == null) {
+    public Map<String, Object> generateArchive(Integer petId) {
+        if (petId == null) {
             throw new IllegalArgumentException("身份档案 ID 不能为空");
         }
 
-        PetIdentity petIdentity = getIdentityById(id);
+        PetIdentity petIdentity = getIdentityById(petId);
         if (petIdentity == null) {
             throw new RuntimeException("宠物身份档案不存在");
         }
 
-        // 构建电子档案数据（使用 LinkedHashMap 保持顺序）
         Map<String, Object> archive = new LinkedHashMap<>();
         archive.put("archiveId", petIdentity.getId());
         archive.put("generatedTime", LocalDateTime.now().format(dateTimeFormatter));
         
-        // 基本信息
         Map<String, Object> basicInfo = new LinkedHashMap<>();
         basicInfo.put("name", petIdentity.getName());
         basicInfo.put("type", petIdentity.getType());
@@ -245,7 +243,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         basicInfo.put("weight", petIdentity.getWeight() != null ? petIdentity.getWeight() + "kg" : "未知");
         archive.put("basicInfo", basicInfo);
         
-        // 健康状况
         Map<String, Object> healthInfo = new LinkedHashMap<>();
         String healthStatusText = switch (petIdentity.getHealthStatus()) {
             case "healthy" -> "健康";
@@ -257,7 +254,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         healthInfo.put("sterilization", Boolean.TRUE.equals(petIdentity.getSterilizationStatus()) ? "已绝育" : "未绝育");
         archive.put("healthInfo", healthInfo);
         
-        // 芯片信息
         if (petIdentity.getChipId() != null) {
             PetChip chip = petChipService.getById(petIdentity.getChipId());
             if (chip != null) {
@@ -272,7 +268,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
             }
         }
         
-        // 走失状态
         Map<String, Object> lostInfo = new LinkedHashMap<>();
         lostInfo.put("isLost", Boolean.TRUE.equals(petIdentity.getIsLost()) ? "是" : "否");
         if (Boolean.TRUE.equals(petIdentity.getIsLost())) {
@@ -281,7 +276,6 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         }
         archive.put("lostInfo", lostInfo);
         
-        // 档案信息
         Map<String, Object> archiveInfo = new LinkedHashMap<>();
         archiveInfo.put("createdAt", petIdentity.getCreatedAt().format(dateTimeFormatter));
         archiveInfo.put("updatedAt", petIdentity.getUpdatedAt().format(dateTimeFormatter));
@@ -291,21 +285,17 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
         }
         archive.put("archiveInfo", archiveInfo);
 
-        try {
-            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(archive);
-        } catch (Exception e) {
-            throw new RuntimeException("生成电子档案失败", e);
-        }
+        return archive;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PetIdentity registerLost(Integer id, String lostLocation, String lostDescription) {
-        if (id == null) {
+    public boolean registerLost(Integer petId, LocalDateTime lostTime, String lostLocation, String description) {
+        if (petId == null) {
             throw new IllegalArgumentException("身份档案 ID 不能为空");
         }
 
-        PetIdentity petIdentity = getIdentityById(id);
+        PetIdentity petIdentity = getIdentityById(petId);
         if (petIdentity == null) {
             throw new RuntimeException("宠物身份档案不存在");
         }
@@ -314,18 +304,82 @@ public class PetIdentityServiceImpl extends ServiceImpl<PetIdentityMapper, PetId
             throw new RuntimeException("该宠物已登记为走失状态");
         }
 
-        // 更新走失状态
         petIdentity.setIsLost(true);
-        // 将走失信息追加到描述中
         String lostInfo = "\n【走失登记】\n地点：" + lostLocation + 
-                         "\n时间：" + LocalDateTime.now().format(dateTimeFormatter) +
-                         "\n说明：" + lostDescription;
+                         "\n时间：" + lostTime.format(dateTimeFormatter) +
+                         "\n说明：" + description;
         petIdentity.setDescription(petIdentity.getDescription() != null ? 
                 petIdentity.getDescription() + lostInfo : lostInfo);
         petIdentity.setUpdatedAt(LocalDateTime.now());
 
         baseMapper.updateById(petIdentity);
-        return petIdentity;
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean markFound(Integer petId) {
+        if (petId == null) {
+            throw new IllegalArgumentException("身份档案 ID 不能为空");
+        }
+
+        PetIdentity petIdentity = getIdentityById(petId);
+        if (petIdentity == null) {
+            throw new RuntimeException("宠物身份档案不存在");
+        }
+
+        if (!Boolean.TRUE.equals(petIdentity.getIsLost())) {
+            throw new RuntimeException("该宠物未登记为走失状态");
+        }
+
+        petIdentity.setIsLost(false);
+        String foundInfo = "\n【找回登记】\n时间：" + LocalDateTime.now().format(dateTimeFormatter);
+        petIdentity.setDescription(petIdentity.getDescription() != null ? 
+                petIdentity.getDescription() + foundInfo : foundInfo);
+        petIdentity.setUpdatedAt(LocalDateTime.now());
+
+        baseMapper.updateById(petIdentity);
+        return true;
+    }
+
+    @Override
+    public PetIdentity create(PetIdentity petIdentity) {
+        return createIdentity(petIdentity);
+    }
+
+    @Override
+    public PetIdentity findById(Integer id) {
+        return getIdentityById(id);
+    }
+
+    @Override
+    public List<PetIdentity> findByUserId(Integer userId) {
+        return getIdentitiesByUserId(userId);
+    }
+
+    @Override
+    public Map<String, Object> search(Integer userId, String name, String type, String healthStatus, Boolean isLost, int pageNum, int pageSize) {
+        Page<PetIdentity> pageResult = searchIdentities(userId, type, null, name, isLost, pageNum, pageSize);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", pageResult.getRecords());
+        result.put("total", pageResult.getTotal());
+        result.put("pageNum", pageNum);
+        result.put("pageSize", pageSize);
+        
+        return result;
+    }
+
+    @Override
+    public PetIdentity update(PetIdentity petIdentity) {
+        return updateIdentity(petIdentity);
+    }
+
+    @Override
+    public void delete(Integer id) {
+        if (id != null) {
+            baseMapper.deleteById(id);
+        }
     }
 
     @Override

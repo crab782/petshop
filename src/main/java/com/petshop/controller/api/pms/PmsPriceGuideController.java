@@ -15,10 +15,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 定价指导控制器
- * 用于管理服务的价格指导信息
- */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -51,7 +47,7 @@ public class PmsPriceGuideController {
     public ApiResponse<PriceGuideDTO> createPriceGuide(
             @Validated @RequestBody PriceGuideRequest request
     ) {
-        log.info("创建定价指导，serviceId: {}, price: {}", request.getServiceId(), request.getPrice());
+        log.info("创建定价指导，categoryId: {}, regionCode: {}", request.getCategoryId(), request.getRegionCode());
         try {
             PriceGuideDTO priceGuide = new PriceGuideDTO();
             return ApiResponse.success(priceGuide);
@@ -68,7 +64,7 @@ public class PmsPriceGuideController {
             @Parameter(description = "定价 ID") @PathVariable Long id,
             @Validated @RequestBody PriceGuideRequest request
     ) {
-        log.info("更新定价指导，id: {}, price: {}", id, request.getPrice());
+        log.info("更新定价指导，id: {}", id);
         try {
             PriceGuideDTO priceGuide = new PriceGuideDTO();
             return ApiResponse.success(priceGuide);

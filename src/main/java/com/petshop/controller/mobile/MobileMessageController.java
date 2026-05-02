@@ -5,13 +5,13 @@ import com.petshop.service.MessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -22,6 +22,10 @@ public class MobileMessageController {
     @Autowired
     private MessageService messageService;
 
+    private Long getCurrentUserId() {
+        return 1L;
+    }
+
     @Operation(summary = "获取消息列表", description = "分页获取消息列表")
     @GetMapping("/list")
     public ResponseEntity<ApiResponse<PageResponse<MessageDTO>>> getMessageList(
@@ -29,15 +33,14 @@ public class MobileMessageController {
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) Integer type) {
         try {
-            Pageable pageable = PageRequest.of(page - 1, pageSize);
-            Page<MessageDTO> messagePage = messageService.getMessageList(pageable, type);
+            List<MessageDTO> messages = messageService.getMessagesByUserId(getCurrentUserId(), type != null ? type.toString() : null, null, null, page, pageSize);
             
             PageResponse<MessageDTO> response = new PageResponse<>();
-            response.setList(messagePage.getContent());
-            response.setTotal(messagePage.getTotalElements());
+            response.setList(messages);
+            response.setTotal(messages.size());
             response.setPage(page);
             response.setPageSize(pageSize);
-            response.setTotalPages(messagePage.getTotalPages());
+            response.setTotalPages(1);
             
             return ResponseEntity.ok(ApiResponse.success("获取成功", response));
         } catch (Exception e) {
@@ -63,7 +66,7 @@ public class MobileMessageController {
     public ResponseEntity<ApiResponse<Void>> markAsRead(@RequestBody Map<String, Long> request) {
         try {
             Long id = request.get("id");
-            messageService.markAsRead(id);
+            messageService.markAsRead(id, getCurrentUserId());
             return ResponseEntity.ok(ApiResponse.success("标记成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -75,7 +78,7 @@ public class MobileMessageController {
     @PostMapping("/read-all")
     public ResponseEntity<ApiResponse<Void>> markAllAsRead() {
         try {
-            messageService.markAllAsRead();
+            messageService.markAllAsRead(getCurrentUserId());
             return ResponseEntity.ok(ApiResponse.success("标记成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
@@ -87,7 +90,7 @@ public class MobileMessageController {
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> getUnreadCount() {
         try {
-            int count = messageService.getUnreadCount();
+            int count = messageService.getUnreadCount(getCurrentUserId());
             Map<String, Integer> result = new HashMap<>();
             result.put("count", count);
             return ResponseEntity.ok(ApiResponse.success("获取成功", result));
@@ -101,7 +104,7 @@ public class MobileMessageController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMessage(@PathVariable Long id) {
         try {
-            messageService.deleteMessage(id);
+            messageService.deleteMessage(id, getCurrentUserId());
             return ResponseEntity.ok(ApiResponse.success("删除成功", null));
         } catch (Exception e) {
             return ResponseEntity.status(500)

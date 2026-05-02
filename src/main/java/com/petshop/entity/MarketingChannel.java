@@ -84,6 +84,15 @@ public class MarketingChannel implements Serializable {
     @TableField("total_conversions")
     private Integer totalConversions;
 
+    @TableField("budget")
+    private BigDecimal budget;
+
+    @TableField("actual_cost")
+    private BigDecimal actualCost;
+
+    @TableField("conversion_rate")
+    private BigDecimal conversionRate;
+
     @TableField("total_revenue")
     private BigDecimal totalRevenue;
 

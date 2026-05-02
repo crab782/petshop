@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Schema(description = "项目导出请求")
 public class ProjectExportRequest {
 
-    @Schema(description = "项目ID")
+    @Schema(description = "项目 ID")
     private Long projectId;
 
     @Schema(description = "导出格式：excel, pdf, csv")
@@ -27,4 +27,10 @@ public class ProjectExportRequest {
 
     @Schema(description = "结束时间")
     private java.time.LocalDateTime endTime;
+
+    @Schema(description = "日期范围")
+    private String dateRange;
+
+    @Schema(description = "项目 ID 列表")
+    private java.util.List<Long> projectIds;
 }

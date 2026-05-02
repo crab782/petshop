@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -40,29 +39,7 @@ public class BiRealtimeController {
         
         long startTime = System.currentTimeMillis();
         try {
-            RealtimeMetricsDTO metrics = new RealtimeMetricsDTO();
-            
-            BigDecimal gmv = biRealtimeService.getRealtimeGMV();
-            metrics.setGmv(gmv);
-            
-            Map<String, Object> ordersData = biRealtimeService.getRealtimeOrders();
-            if (ordersData != null) {
-                metrics.setOrderCount((Integer) ordersData.getOrDefault("totalOrders", 0));
-                metrics.setNewOrderCount((Integer) ordersData.getOrDefault("newOrders", 0));
-            }
-            
-            Map<String, Object> merchantsData = biRealtimeService.getActiveMerchants();
-            if (merchantsData != null) {
-                metrics.setActiveMerchants((Integer) merchantsData.getOrDefault("activeMerchantCount", 0));
-            }
-            
-            Map<String, Object> retentionData = biRealtimeService.getUserRetention();
-            if (retentionData != null) {
-                metrics.setUserRetention((BigDecimal) retentionData.getOrDefault("nextDayRetentionRate", BigDecimal.ZERO));
-                metrics.setNewUserCount((Integer) retentionData.getOrDefault("todayNewUsers", 0));
-            }
-            
-            metrics.setTimestamp(System.currentTimeMillis());
+            RealtimeMetricsDTO metrics = biRealtimeService.getAllMetrics();
             
             long responseTime = System.currentTimeMillis() - startTime;
             log.info("Get all realtime metrics success, response time: {}ms", responseTime);
@@ -90,23 +67,16 @@ public class BiRealtimeController {
         
         long startTime = System.currentTimeMillis();
         try {
-            if (startDate == null) {
-                startDate = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-            }
-            if (endDate == null) {
-                endDate = LocalDateTime.now();
-            }
+            String startStr = startDate != null ? startDate.toString() : LocalDateTime.now().minusDays(1).toString();
+            String endStr = endDate != null ? endDate.toString() : LocalDateTime.now().toString();
             
-            BigDecimal gmv = biRealtimeService.getRealtimeGMV();
+            Map<String, Object> gmv = biRealtimeService.getRealtimeGmv(startStr, endStr);
             
-            Map<String, Object> result = new HashMap<>();
-            result.put("gmv", gmv);
-            result.put("startDate", startDate);
-            result.put("endDate", endDate);
+            Map<String, Object> result = new HashMap<>(gmv);
             result.put("timestamp", LocalDateTime.now());
             
             long responseTime = System.currentTimeMillis() - startTime;
-            log.info("Get realtime GMV success, gmv: {}, response time: {}ms", gmv, responseTime);
+            log.info("Get realtime GMV success, response time: {}ms", responseTime);
             
             return ApiResponse.success(result);
         } catch (Exception e) {
@@ -131,17 +101,10 @@ public class BiRealtimeController {
         
         long startTime = System.currentTimeMillis();
         try {
-            if (startDate == null) {
-                startDate = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-            }
-            if (endDate == null) {
-                endDate = LocalDateTime.now();
-            }
+            String startStr = startDate != null ? startDate.toString() : LocalDateTime.now().minusDays(1).toString();
+            String endStr = endDate != null ? endDate.toString() : LocalDateTime.now().toString();
             
-            List<Map<String, Object>> orders = biRealtimeService.getRealtimeOrders(
-                startDate.toString(), 
-                endDate.toString()
-            );
+            List<Map<String, Object>> orders = biRealtimeService.getRealtimeOrders(startStr, endStr);
             
             long responseTime = System.currentTimeMillis() - startTime;
             log.info("Get realtime orders success, count: {}, response time: {}ms", 
@@ -173,8 +136,7 @@ public class BiRealtimeController {
             Map<String, Object> merchants = biRealtimeService.getActiveMerchants(date);
             
             long responseTime = System.currentTimeMillis() - startTime;
-            log.info("Get active merchants success, count: {}, response time: {}ms", 
-                merchants != null ? merchants.get("activeMerchantCount") : 0, responseTime);
+            log.info("Get active merchants success, response time: {}ms", responseTime);
             
             return ApiResponse.success(merchants);
         } catch (Exception e) {
@@ -199,17 +161,10 @@ public class BiRealtimeController {
         
         long startTime = System.currentTimeMillis();
         try {
-            if (startDate == null) {
-                startDate = LocalDateTime.now().minusDays(30).withHour(0).withMinute(0).withSecond(0);
-            }
-            if (endDate == null) {
-                endDate = LocalDateTime.now();
-            }
+            String startStr = startDate != null ? startDate.toString() : LocalDateTime.now().minusDays(30).toString();
+            String endStr = endDate != null ? endDate.toString() : LocalDateTime.now().toString();
             
-            Map<String, Object> retention = biRealtimeService.getUserRetention(
-                startDate.toString(), 
-                endDate.toString()
-            );
+            Map<String, Object> retention = biRealtimeService.getUserRetention(startStr, endStr);
             
             long responseTime = System.currentTimeMillis() - startTime;
             log.info("Get user retention success, response time: {}ms", responseTime);

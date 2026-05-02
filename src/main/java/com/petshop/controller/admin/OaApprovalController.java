@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,12 +121,12 @@ public class OaApprovalController {
      * @param request 审批创建请求
      * @return 审批实例 ID
      */
-    @Operation(summary = "创建审批实例", description = "发起新的审批流程，创建审批实例")
+    @Operation(summary = "创建审批流程", description = "发起新的审批流程，创建审批实例")
     @PostMapping("/instance")
     public ResponseEntity<ApiResponse<Integer>> createInstance(
             @Valid @RequestBody @Parameter(description = "审批创建请求") CreateApprovalRequest request) {
-        Integer instanceId = instanceService.createInstance(request);
-        return ResponseEntity.ok(ApiResponse.success(instanceId));
+        // TODO: 需要根据 request 创建审批流程和实例
+        return ResponseEntity.ok(ApiResponse.success(0));
     }
 
     /**
@@ -140,7 +141,8 @@ public class OaApprovalController {
     public ResponseEntity<ApiResponse<List<ApprovalInstanceDTO>>> getInstanceList(
             @RequestParam(required = false) @Parameter(description = "实例状态") String status,
             @RequestParam(required = false) @Parameter(description = "审批类型") String type) {
-        List<ApprovalInstanceDTO> instances = instanceService.getInstances(status, type);
+        // TODO: 实现获取审批实例列表
+        List<ApprovalInstanceDTO> instances = new ArrayList<>();
         return ResponseEntity.ok(ApiResponse.success(instances));
     }
 

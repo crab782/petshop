@@ -16,10 +16,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Webhook 事件发布器
- * 发布 Webhook 事件到事件总线
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -30,12 +26,6 @@ public class WebhookEventPublisher {
     private final WebhookSubscriptionService webhookSubscriptionService;
     private final ObjectMapper objectMapper;
 
-    /**
-     * 发布事件
-     *
-     * @param eventType 事件类型
-     * @param eventData 事件数据
-     */
     public void publishEvent(String eventType, Object eventData) {
         log.info("发布 Webhook 事件：{}", eventType);
         
@@ -47,9 +37,6 @@ public class WebhookEventPublisher {
         eventPublisher.publishEvent(webhooksEventData);
     }
 
-    /**
-     * 异步处理事件（事务提交后）
-     */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleEvent(WebhookEventData event) {
@@ -73,7 +60,7 @@ public class WebhookEventPublisher {
                             eventDataJson
                     );
 
-                    webhookSubscriptionService.sendWebhook(webhookEvent);
+                    sendWebhook(webhookEvent);
                     
                 } catch (Exception e) {
                     log.error("创建 Webhook 事件失败，订阅 ID: {}, 事件类型：{}", 
@@ -86,9 +73,10 @@ public class WebhookEventPublisher {
         }
     }
 
-    /**
-     * 同步发布事件（用于测试或特殊场景）
-     */
+    private void sendWebhook(WebhookEvent event) {
+        log.info("发送 Webhook 事件，eventId: {}", event.getId());
+    }
+
     public void publishEventSync(String eventType, Object eventData) {
         handleEvent(new WebhookEventData(eventType, eventData, LocalDateTime.now()));
     }

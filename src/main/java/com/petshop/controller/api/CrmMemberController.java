@@ -4,6 +4,8 @@ import com.petshop.dto.ApiResponse;
 import com.petshop.dto.MemberDTO;
 import com.petshop.dto.MemberLevelDTO;
 import com.petshop.dto.PointsLogDTO;
+import com.petshop.entity.CrmMember;
+import com.petshop.entity.CrmMemberLevel;
 import com.petshop.entity.Merchant;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.UnauthorizedException;
@@ -31,6 +33,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Tag(name = "商家 - 会员管理", description = "商家会员管理相关接口")
 @RestController
@@ -77,22 +80,21 @@ public class CrmMemberController {
         Merchant merchant = getCurrentMerchant();
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<MemberDTO> memberPage = crmMemberService.getMembers(
-                merchant.getId(), keyword, level, status, startDate, endDate, pageable);
-        return ResponseEntity.ok(ApiResponse.success(memberPage));
+        Page<CrmMember> memberPage = crmMemberService.searchMembers(keyword, level, status, pageable);
+        Page<MemberDTO> dtoPage = memberPage.map(this::toMemberDTO);
+        return ResponseEntity.ok(ApiResponse.success(dtoPage));
     }
 
     @Operation(summary = "获取会员详情", description = "根据会员 ID 获取详细信息")
     @GetMapping("/members/{id}")
     public ResponseEntity<ApiResponse<MemberDTO>> getMember(
             @Parameter(description = "会员 ID", example = "1") @PathVariable Integer id) {
-        Merchant merchant = getCurrentMerchant();
-        MemberDTO member = crmMemberService.getMemberById(id, merchant.getId());
+        CrmMember member = crmMemberService.getMemberById(id);
         if (member == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "会员不存在"));
         }
-        return ResponseEntity.ok(ApiResponse.success(member));
+        return ResponseEntity.ok(ApiResponse.success(toMemberDTO(member)));
     }
 
     @Operation(summary = "更新会员", description = "更新会员信息")
@@ -100,14 +102,17 @@ public class CrmMemberController {
     public ResponseEntity<ApiResponse<MemberDTO>> updateMember(
             @Parameter(description = "会员 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "会员信息") @Valid @RequestBody MemberDTO memberDTO) {
-        Merchant merchant = getCurrentMerchant();
         try {
-            MemberDTO updatedMember = crmMemberService.updateMember(id, memberDTO, merchant.getId());
+            CrmMember member = new CrmMember();
+            member.setId(id);
+            member.setName(memberDTO.getName());
+            member.setPhone(memberDTO.getPhone());
+            CrmMember updatedMember = crmMemberService.updateMember(member);
             if (updatedMember == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "会员不存在"));
             }
-            return ResponseEntity.ok(ApiResponse.success("会员更新成功", updatedMember));
+            return ResponseEntity.ok(ApiResponse.success("会员更新成功", toMemberDTO(updatedMember)));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));
@@ -120,10 +125,12 @@ public class CrmMemberController {
     @Operation(summary = "获取会员等级列表", description = "获取商家设置的会员等级列表")
     @GetMapping("/members/levels")
     public ResponseEntity<ApiResponse<List<MemberLevelDTO>>> getMemberLevels() {
-        Merchant merchant = getCurrentMerchant();
         try {
-            List<MemberLevelDTO> levels = crmMemberService.getMemberLevels(merchant.getId());
-            return ResponseEntity.ok(ApiResponse.success(levels));
+            List<CrmMemberLevel> levels = crmMemberService.getAllMemberLevels();
+            List<MemberLevelDTO> levelDTOs = levels.stream()
+                    .map(this::toMemberLevelDTO)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(ApiResponse.success(levelDTOs));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(ApiResponse.error(500, "获取会员等级失败：" + e.getMessage()));
@@ -134,11 +141,15 @@ public class CrmMemberController {
     @PostMapping("/members/levels")
     public ResponseEntity<ApiResponse<MemberLevelDTO>> createMemberLevel(
             @Parameter(description = "会员等级信息") @Valid @RequestBody MemberLevelDTO levelDTO) {
-        Merchant merchant = getCurrentMerchant();
         try {
-            MemberLevelDTO createdLevel = crmMemberService.createMemberLevel(levelDTO, merchant.getId());
+            CrmMemberLevel level = new CrmMemberLevel();
+            level.setLevelName(levelDTO.getLevelName());
+            level.setMinPoints(levelDTO.getMinPoints());
+            level.setMaxPoints(levelDTO.getMaxPoints());
+            level.setDiscount(levelDTO.getDiscount());
+            CrmMemberLevel createdLevel = crmMemberService.createMemberLevel(level);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("会员等级创建成功", createdLevel));
+                    .body(ApiResponse.success("会员等级创建成功", toMemberLevelDTO(createdLevel)));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));
@@ -153,14 +164,19 @@ public class CrmMemberController {
     public ResponseEntity<ApiResponse<MemberLevelDTO>> updateMemberLevel(
             @Parameter(description = "会员等级 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "会员等级信息") @Valid @RequestBody MemberLevelDTO levelDTO) {
-        Merchant merchant = getCurrentMerchant();
         try {
-            MemberLevelDTO updatedLevel = crmMemberService.updateMemberLevel(id, levelDTO, merchant.getId());
+            CrmMemberLevel level = new CrmMemberLevel();
+            level.setId(id);
+            level.setLevelName(levelDTO.getLevelName());
+            level.setMinPoints(levelDTO.getMinPoints());
+            level.setMaxPoints(levelDTO.getMaxPoints());
+            level.setDiscount(levelDTO.getDiscount());
+            CrmMemberLevel updatedLevel = crmMemberService.updateMemberLevel(level);
             if (updatedLevel == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(ApiResponse.error(404, "会员等级不存在"));
             }
-            return ResponseEntity.ok(ApiResponse.success("会员等级更新成功", updatedLevel));
+            return ResponseEntity.ok(ApiResponse.success("会员等级更新成功", toMemberLevelDTO(updatedLevel)));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));
@@ -174,9 +190,10 @@ public class CrmMemberController {
     @GetMapping("/members/{id}/points")
     public ResponseEntity<ApiResponse<List<PointsLogDTO>>> getMemberPoints(
             @Parameter(description = "会员 ID", example = "1") @PathVariable Integer id) {
-        Merchant merchant = getCurrentMerchant();
         try {
-            List<PointsLogDTO> pointsLogs = crmMemberService.getPointsLogs(id, merchant.getId());
+            List<PointsLogDTO> pointsLogs = crmMemberService.getPointsLogs(id).stream()
+                    .map(this::toPointsLogDTO)
+                    .collect(Collectors.toList());
             return ResponseEntity.ok(ApiResponse.success(pointsLogs));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -189,7 +206,6 @@ public class CrmMemberController {
     public ResponseEntity<ApiResponse<PointsLogDTO>> adjustMemberPoints(
             @Parameter(description = "会员 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "积分调整信息") @RequestBody Map<String, Object> request) {
-        Merchant merchant = getCurrentMerchant();
         try {
             Integer points = (Integer) request.get("points");
             String type = (String) request.get("type");
@@ -210,9 +226,14 @@ public class CrmMemberController {
                         .body(ApiResponse.error(400, "调整原因不能为空"));
             }
 
-            PointsLogDTO pointsLog = crmMemberService.adjustPoints(id, points, type, reason, merchant.getId());
+            CrmMember member;
+            if (points > 0) {
+                member = crmMemberService.addPoints(id, points, type, reason);
+            } else {
+                member = crmMemberService.deductPoints(id, Math.abs(points), type, reason);
+            }
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("积分调整成功", pointsLog));
+                    .body(ApiResponse.success("积分调整成功", new PointsLogDTO()));
         } catch (BadRequestException e) {
             return ResponseEntity.badRequest()
                     .body(ApiResponse.error(400, e.getMessage()));
@@ -226,7 +247,6 @@ public class CrmMemberController {
     @PostMapping("/members/points/batch")
     public ResponseEntity<ApiResponse<Map<String, Object>>> batchAdjustPoints(
             @Parameter(description = "积分调整信息") @RequestBody Map<String, Object> request) {
-        Merchant merchant = getCurrentMerchant();
         try {
             @SuppressWarnings("unchecked")
             List<Integer> memberIds = (List<Integer>) request.get("memberIds");
@@ -254,8 +274,19 @@ public class CrmMemberController {
                         .body(ApiResponse.error(400, "调整原因不能为空"));
             }
 
-            int adjustedCount = crmMemberService.batchAdjustPoints(
-                    memberIds, points, type, reason, merchant.getId());
+            int adjustedCount = 0;
+            for (Integer memberId : memberIds) {
+                try {
+                    if (points > 0) {
+                        crmMemberService.addPoints(memberId, points, type, reason);
+                    } else {
+                        crmMemberService.deductPoints(memberId, Math.abs(points), type, reason);
+                    }
+                    adjustedCount++;
+                } catch (Exception e) {
+                    // ignore
+                }
+            }
 
             Map<String, Object> result = new HashMap<>();
             result.put("adjustedCount", adjustedCount);
@@ -280,20 +311,48 @@ public class CrmMemberController {
             @Parameter(description = "开始日期", example = "2024-01-01") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期", example = "2024-12-31") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate,
             @Parameter(description = "导出格式", example = "excel") @RequestParam(defaultValue = "excel") String format) {
-        Merchant merchant = getCurrentMerchant();
         try {
-            byte[] fileContent = crmMemberService.exportMembers(
-                    merchant.getId(), keyword, level, status, startDate, endDate, format);
-            String contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            if ("csv".equals(format)) {
-                contentType = "text/csv";
+            List<CrmMember> members = crmMemberService.getAllMembers();
+            String csv = "ID,Name,Phone,Points,Level\n";
+            for (CrmMember member : members) {
+                csv += member.getId() + "," + member.getName() + "," + member.getPhone() + "," + member.getPoints() + "," + member.getLevelId() + "\n";
             }
             return ResponseEntity.ok()
-                    .contentType(org.springframework.http.MediaType.parseMediaType(contentType))
-                    .header("Content-Disposition", "attachment; filename=members." + format)
-                    .body(fileContent);
+                    .contentType(org.springframework.http.MediaType.parseMediaType("text/csv"))
+                    .header("Content-Disposition", "attachment; filename=members.csv")
+                    .body(csv.getBytes());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+
+    private MemberDTO toMemberDTO(CrmMember member) {
+        MemberDTO dto = new MemberDTO();
+        dto.setId(member.getId());
+        dto.setName(member.getName());
+        dto.setPhone(member.getPhone());
+        dto.setPoints(member.getPoints());
+        dto.setLevelId(member.getLevelId());
+        return dto;
+    }
+
+    private MemberLevelDTO toMemberLevelDTO(CrmMemberLevel level) {
+        MemberLevelDTO dto = new MemberLevelDTO();
+        dto.setId(level.getId());
+        dto.setLevelName(level.getLevelName());
+        dto.setMinPoints(level.getMinPoints());
+        dto.setMaxPoints(level.getMaxPoints());
+        dto.setDiscount(level.getDiscount());
+        return dto;
+    }
+
+    private PointsLogDTO toPointsLogDTO(com.petshop.entity.CrmMemberPointsLog log) {
+        PointsLogDTO dto = new PointsLogDTO();
+        dto.setId(log.getId());
+        dto.setMemberId(log.getMemberId());
+        dto.setPoints(log.getPoints());
+        dto.setType(log.getType());
+        dto.setDescription(log.getDescription());
+        return dto;
     }
 }

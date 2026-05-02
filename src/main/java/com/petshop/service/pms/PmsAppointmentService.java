@@ -5,6 +5,7 @@ import com.petshop.entity.pms.PmsAppointment;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,7 @@ public interface PmsAppointmentService {
     
     PmsAppointment allocateTechnician(Integer merchantId, Integer id, AppointmentAllocateRequest request);
     
-    boolean checkConflict(Integer merchantId, Integer technicianId, LocalDate date, LocalDate time, Integer excludeId);
+    boolean checkConflict(Integer merchantId, Integer technicianId, LocalDate date, LocalTime time, Integer excludeId);
     
     List<PmsAppointment> getCalendarData(Integer merchantId, AppointmentCalendarQuery query);
     

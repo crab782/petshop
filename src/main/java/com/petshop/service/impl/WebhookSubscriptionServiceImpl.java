@@ -188,12 +188,12 @@ public class WebhookSubscriptionServiceImpl extends ServiceImpl<WebhookSubscript
     public void retryFailedWebhooks() {
         LambdaQueryWrapper<WebhookEvent> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(WebhookEvent::getStatus, EVENT_STATUS_FAILED)
-                .lt(WebhookEvent::getRetryCount, WebhookEvent::getMaxRetries)
+                .lt(WebhookEvent::getRetryCount, 3)
                 .le(WebhookEvent::getNextRetryAt, LocalDateTime.now())
                 .orderByAsc(WebhookEvent::getCreatedAt);
 
         List<WebhookEvent> failedEvents = webhookEventService.list(queryWrapper);
-        log.info("找到 {} 个需要重试的Webhook事件", failedEvents.size());
+        log.info("找到 {} 个需要重试的 Webhook 事件", failedEvents.size());
 
         for (WebhookEvent event : failedEvents) {
             try {

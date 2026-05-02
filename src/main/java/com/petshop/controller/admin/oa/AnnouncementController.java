@@ -45,8 +45,8 @@ public class AnnouncementController {
     @PostMapping
     public ResponseEntity<ApiResponse<Integer>> createAnnouncement(
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
-        announcementService.save(announcement);
-        return ResponseEntity.ok(ApiResponse.success("公告创建成功", announcement.getId()));
+        Announcement created = announcementService.create(announcement);
+        return ResponseEntity.ok(ApiResponse.success("公告创建成功", created.getId()));
     }
 
     /**
@@ -61,9 +61,8 @@ public class AnnouncementController {
     public ResponseEntity<ApiResponse<Boolean>> updateAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "公告信息") Announcement announcement) {
-        announcement.setId(id);
-        boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success("公告更新成功", result));
+        announcementService.update(id, announcement);
+        return ResponseEntity.ok(ApiResponse.success("公告更新成功", true));
     }
 
     /**
@@ -76,8 +75,8 @@ public class AnnouncementController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Boolean>> deleteAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        boolean result = announcementService.removeById(id);
-        return ResponseEntity.ok(ApiResponse.success("公告删除成功", result));
+        announcementService.delete(id);
+        return ResponseEntity.ok(ApiResponse.success("公告删除成功", true));
     }
 
     /**
@@ -90,13 +89,12 @@ public class AnnouncementController {
     @PostMapping("/{id}/publish")
     public ResponseEntity<ApiResponse<Boolean>> publishAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        Announcement announcement = announcementService.getById(id);
+        Announcement announcement = announcementService.findEntityById(id);
         if (announcement == null) {
             return ResponseEntity.ok(ApiResponse.success("公告不存在", false));
         }
-        announcement.setStatus("published");
-        boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success("公告发布成功", result));
+        announcementService.publish(id);
+        return ResponseEntity.ok(ApiResponse.success("公告发布成功", true));
     }
 
     /**
@@ -109,13 +107,12 @@ public class AnnouncementController {
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<ApiResponse<Boolean>> unpublishAnnouncement(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        Announcement announcement = announcementService.getById(id);
+        Announcement announcement = announcementService.findEntityById(id);
         if (announcement == null) {
             return ResponseEntity.ok(ApiResponse.success("公告不存在", false));
         }
-        announcement.setStatus("unpublished");
-        boolean result = announcementService.updateById(announcement);
-        return ResponseEntity.ok(ApiResponse.success("公告下架成功", result));
+        announcementService.unpublish(id);
+        return ResponseEntity.ok(ApiResponse.success("公告下架成功", true));
     }
 
     /**
@@ -128,7 +125,7 @@ public class AnnouncementController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Announcement>> getAnnouncementDetail(
             @PathVariable @Parameter(description = "公告 ID") Integer id) {
-        Announcement announcement = announcementService.getById(id);
+        Announcement announcement = announcementService.findEntityById(id);
         return ResponseEntity.ok(ApiResponse.success(announcement));
     }
 
@@ -149,8 +146,8 @@ public class AnnouncementController {
             @RequestParam(required = false) @Parameter(description = "开始日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @Parameter(description = "结束日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
         
-        List<Announcement> announcements = announcementService.list();
-        return ResponseEntity.ok(ApiResponse.success(announcements));
+        org.springframework.data.domain.Page<Announcement> page = announcementService.findAll(org.springframework.data.domain.Pageable.unpaged());
+        return ResponseEntity.ok(ApiResponse.success(page.getContent()));
     }
 
     // ==================== 公告统计接口 ====================
@@ -164,7 +161,8 @@ public class AnnouncementController {
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getAnnouncementStats() {
         Map<String, Object> stats = new HashMap<>();
-        List<Announcement> all = announcementService.list();
+        org.springframework.data.domain.Page<Announcement> page = announcementService.findAll(org.springframework.data.domain.Pageable.unpaged());
+        List<Announcement> all = page.getContent();
         stats.put("totalCount", all.size());
         stats.put("publishedCount", all.stream().filter(a -> "published".equals(a.getStatus())).count());
         stats.put("draftCount", all.stream().filter(a -> "draft".equals(a.getStatus())).count());

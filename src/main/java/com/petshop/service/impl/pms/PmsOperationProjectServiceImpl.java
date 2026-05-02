@@ -20,9 +20,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 运营项目服务实现类
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -76,10 +73,8 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         project.setStartDate(request.getStartDate());
         project.setEndDate(request.getEndDate());
         project.setBudget(request.getBudget());
-        project.setTargetAudience(request.getTargetAudience());
-        project.setExpectedResult(request.getExpectedResult());
         project.setStatus("planning");
-        project.setManagerId(request.getManagerId());
+        project.setManagerId(request.getOwnerId());
         
         projectMapper.insert(project);
         log.info("创建运营项目成功，id: {}, name: {}", project.getId(), project.getProjectName());
@@ -97,15 +92,7 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
         project.setStartDate(request.getStartDate());
         project.setEndDate(request.getEndDate());
         project.setBudget(request.getBudget());
-        if (request.getTargetAudience() != null) {
-            project.setTargetAudience(request.getTargetAudience());
-        }
-        if (request.getExpectedResult() != null) {
-            project.setExpectedResult(request.getExpectedResult());
-        }
-        if (request.getManagerId() != null) {
-            project.setManagerId(request.getManagerId());
-        }
+        project.setManagerId(request.getOwnerId());
         
         projectMapper.updateById(project);
         log.info("更新运营项目成功，id: {}, name: {}", id, project.getProjectName());
@@ -173,7 +160,6 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
 
     @Override
     public Map<String, Long> countByProjectType() {
-        // 简化实现，实际应该使用 SQL GROUP BY
         return Map.of();
     }
 
@@ -203,10 +189,10 @@ public class PmsOperationProjectServiceImpl extends ServiceImpl<PmsOperationProj
     @Override
     public OperationProjectDTO getProjectOverview() {
         OperationProjectDTO dto = new OperationProjectDTO();
-        dto.setTotalCount(projectMapper.selectCount(new LambdaQueryWrapper<>()));
-        dto.setOngoingCount(countByStatus("ongoing"));
-        dto.setCompletedCount(countByStatus("completed"));
-        dto.setPlanningCount(countByStatus("planning"));
+        dto.setTotalTasks(Math.toIntExact(projectMapper.selectCount(new LambdaQueryWrapper<>())));
+        dto.setCompletedTasks(Math.toIntExact(countByStatus("completed")));
+        dto.setDelayedTasks(0);
+        dto.setCurrentPhase("ongoing");
         return dto;
     }
 

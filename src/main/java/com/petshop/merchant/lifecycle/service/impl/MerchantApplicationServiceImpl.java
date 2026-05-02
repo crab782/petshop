@@ -61,7 +61,7 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
         validateApplicationRequest(request);
 
         MerchantApplication application = new MerchantApplication();
-        application.setUserId(getCurrentUserId());
+        application.setUserId(getCurrentUserId().intValue());
         application.setMerchantType(request.getMerchantType());
         application.setMerchantName(request.getMerchantName());
         application.setStatus("pending");
@@ -99,10 +99,11 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
     public MerchantApplication updateApplication(MerchantApplicationRequest request) {
         validateApplicationRequest(request);
 
-        MerchantApplication application = getApplicationByUserId(getCurrentUserId());
-        if (application == null) {
+        List<MerchantApplication> applications = getApplicationByUserId(getCurrentUserId());
+        if (applications == null || applications.isEmpty()) {
             throw new BusinessException("申请不存在");
         }
+        MerchantApplication application = applications.get(0);
 
         if (!"pending".equals(application.getStatus())) {
             throw new BusinessException("已审核的申请不允许修改");
@@ -340,10 +341,6 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
     private void createMerchantForApplication(MerchantApplication application) {
         Merchant merchant = new Merchant();
         merchant.setName(application.getMerchantName());
-        merchant.setContactPerson(application.getContactPerson());
-        merchant.setPhone(application.getContactPhone());
-        merchant.setEmail(application.getEmail());
-        merchant.setAddress(application.getAddress());
         merchant.setPassword(generateRandomPassword());
         merchant.setStatus("approved");
         merchant.setCreatedAt(LocalDateTime.now());
@@ -389,8 +386,7 @@ public class MerchantApplicationServiceImpl extends ServiceImpl<MerchantApplicat
             String keyword = (String) params.get("keyword");
             if (StringUtils.hasText(keyword)) {
                 wrapper.and(w -> w.like(MerchantApplication::getMerchantName, keyword)
-                        .or().like(MerchantApplication::getContactPerson, keyword)
-                        .or().like(MerchantApplication::getContactPhone, keyword));
+                        .or().like(MerchantApplication::getApplicationNo, keyword));
             }
 
             LocalDate startDate = (LocalDate) params.get("startDate");

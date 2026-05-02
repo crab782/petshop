@@ -6,6 +6,7 @@ import org.apache.ibatis.executor.Executor;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.mapping.SqlCommandType;
+import org.apache.ibatis.plugin.Invocation;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.session.RowBounds;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,8 +23,13 @@ import java.util.Objects;
 public class DataPermissionInterceptor implements org.apache.ibatis.plugin.Interceptor {
     
     @Override
-    public Object intercept(Executor executor, MappedStatement ms, Object parameter,
-                           RowBounds rowBounds, ResultHandler resultHandler, BoundSql boundSql) throws Exception {
+    public Object intercept(Invocation invocation) throws Throwable {
+        Object[] args = invocation.getArgs();
+        MappedStatement ms = (MappedStatement) args[0];
+        Object parameter = args[1];
+        RowBounds rowBounds = (RowBounds) args[2];
+        ResultHandler<?> resultHandler = (ResultHandler<?>) args[3];
+        Executor executor = (Executor) invocation.getTarget();
         
         if (SqlCommandType.SELECT == ms.getSqlCommandType()) {
             Object currentUser = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -35,12 +41,12 @@ public class DataPermissionInterceptor implements org.apache.ibatis.plugin.Inter
                 log.debug("数据权限过滤 - 用户：{}, 商家 ID: {}", userDetails.getUsername(), merchantId);
                 
                 if (merchantId != null) {
-                    parameter = addMerchantIdParameter(parameter, merchantId);
+                    args[1] = addMerchantIdParameter(parameter, merchantId);
                 }
             }
         }
         
-        return executor.query(ms, parameter, rowBounds, resultHandler);
+        return invocation.proceed();
     }
     
     /**

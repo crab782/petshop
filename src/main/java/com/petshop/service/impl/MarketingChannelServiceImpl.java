@@ -107,8 +107,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         channel.setDescription(channelDTO.getDescription());
         channel.setBudget(channelDTO.getBudget());
         channel.setActualCost(channelDTO.getActualCost());
-        channel.setStartDate(channelDTO.getStartDate());
-        channel.setEndDate(channelDTO.getEndDate());
+        if (channelDTO.getStartDate() != null) {
+            channel.setStartDate(channelDTO.getStartDate().toLocalDate());
+        }
+        if (channelDTO.getEndDate() != null) {
+            channel.setEndDate(channelDTO.getEndDate().toLocalDate());
+        }
         channel.setStatus(channelDTO.getStatus() != null ? channelDTO.getStatus() : "active");
         channel.setConversionRate(channelDTO.getConversionRate());
         channel.setTotalClicks(channelDTO.getTotalClicks());
@@ -131,8 +135,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         channel.setDescription(channelDTO.getDescription());
         channel.setBudget(channelDTO.getBudget());
         channel.setActualCost(channelDTO.getActualCost());
-        channel.setStartDate(channelDTO.getStartDate());
-        channel.setEndDate(channelDTO.getEndDate());
+        if (channelDTO.getStartDate() != null) {
+            channel.setStartDate(channelDTO.getStartDate().toLocalDate());
+        }
+        if (channelDTO.getEndDate() != null) {
+            channel.setEndDate(channelDTO.getEndDate().toLocalDate());
+        }
         channel.setStatus(channelDTO.getStatus());
         channel.setConversionRate(channelDTO.getConversionRate());
         channel.setTotalClicks(channelDTO.getTotalClicks());
@@ -318,8 +326,12 @@ public class MarketingChannelServiceImpl implements MarketingChannelService {
         dto.setDescription(channel.getDescription());
         dto.setBudget(channel.getBudget());
         dto.setActualCost(channel.getActualCost());
-        dto.setStartDate(channel.getStartDate());
-        dto.setEndDate(channel.getEndDate());
+        if (channel.getStartDate() != null) {
+            dto.setStartDate(channel.getStartDate().atStartOfDay());
+        }
+        if (channel.getEndDate() != null) {
+            dto.setEndDate(channel.getEndDate().atStartOfDay());
+        }
         dto.setStatus(channel.getStatus());
         dto.setConversionRate(channel.getConversionRate());
         dto.setTotalClicks(channel.getTotalClicks());

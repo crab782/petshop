@@ -15,10 +15,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 优化建议控制器
- * 用于收集和处理服务质量优化建议
- */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -68,7 +64,7 @@ public class PmsImprovementSuggestionController {
             @Parameter(description = "建议 ID") @PathVariable Long id,
             @Validated @RequestBody SuggestionHandleRequest request
     ) {
-        log.info("处理优化建议，id: {}, handleType: {}, reason: {}", id, request.getHandleType(), request.getReason());
+        log.info("处理优化建议，id: {}, handleResult: {}", id, request.getHandleResult());
         try {
             return ApiResponse.success("处理建议成功");
         } catch (Exception e) {

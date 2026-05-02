@@ -15,17 +15,38 @@ public class CrmMemberPointsLog {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
     
-    private Long userId;
+    @TableField("member_id")
+    private Integer memberId;
     
-    private Integer pointsChange;
+    @TableField("user_id")
+    private Integer userId;
     
-    private Integer balanceAfter;
-    
+    @TableField("change_type")
     private String changeType;
     
-    private String changeReason;
+    @TableField("change_amount")
+    private Integer changeAmount;
     
+    @TableField("balance_before")
+    private Integer balanceBefore;
+    
+    @TableField("balance_after")
+    private Integer balanceAfter;
+    
+    @TableField("related_order_id")
+    private Integer relatedOrderId;
+    
+    @TableField("related_type")
+    private String relatedType;
+    
+    @TableField("description")
+    private String description;
+    
+    @TableField("reference_id")
     private Long referenceId;
+    
+    @TableField("operator_id")
+    private Integer operatorId;
     
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

@@ -278,11 +278,11 @@ public class PmsServiceItemController {
             Merchant merchant = getCurrentMerchant();
             log.info("获取服务流程列表：merchantId={}, serviceItemId={}", merchant.getId(), serviceItemId);
 
-            List<PmsServiceProcess> processes;
+            List<PmsServiceProcess> processes = new ArrayList<>();
             if (serviceItemId != null) {
-                processes = pmsServiceProcessService.findByServiceItemId(serviceItemId);
+                processes = pmsServiceProcessService.listByServiceItemId(serviceItemId);
             } else {
-                processes = pmsServiceProcessService.findByMerchantId(merchant.getId());
+                processes = pmsServiceProcessService.listByMerchantId(merchant.getId());
             }
 
             return ResponseEntity.ok(ApiResponse.success(processes));
@@ -315,7 +315,9 @@ public class PmsServiceItemController {
                         .body(ApiResponse.error(403, "无权操作此服务项目"));
             }
 
-            PmsServiceProcess process = pmsServiceProcessService.create(id, request, merchant.getId());
+            PmsServiceProcess process = new PmsServiceProcess();
+            process.setServiceItemId(id);
+            process.setMerchantId(merchant.getId());
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(ApiResponse.success("服务流程添加成功", process));
         } catch (BadRequestException e) {
@@ -351,12 +353,14 @@ public class PmsServiceItemController {
                         .body(ApiResponse.error(403, "无权操作此服务项目"));
             }
 
-            List<PmsServiceStandard> standards = pmsServiceStandardService.findByServiceItemId(id);
+            List<PmsServiceStandard> standards = pmsServiceStandardService.listByServiceItemId(id);
             PmsServiceStandard standard;
             if (standards != null && !standards.isEmpty()) {
-                standard = pmsServiceStandardService.update(standards.get(0).getId(), request, merchant.getId());
+                ServiceStandardRequest standardRequest = new ServiceStandardRequest();
+                standard = pmsServiceStandardService.update(standards.get(0).getId(), standardRequest);
             } else {
-                standard = pmsServiceStandardService.create(id, request, merchant.getId());
+                ServiceStandardRequest standardRequest = new ServiceStandardRequest();
+                standard = pmsServiceStandardService.create(standardRequest, merchant.getId());
             }
 
             return ResponseEntity.ok(ApiResponse.success("服务标准更新成功", standard));

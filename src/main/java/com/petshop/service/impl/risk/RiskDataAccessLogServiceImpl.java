@@ -428,10 +428,15 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             LambdaQueryWrapper<RiskDataAccessLog> wrapper = new LambdaQueryWrapper<>();
             wrapper.lt(RiskDataAccessLog::getAccessTime, cutoffDate);
             
-            int count = remove(wrapper);
+            long count = count(wrapper);
+            boolean success = remove(wrapper);
             
-            log.info("清理过期日志完成，清理：{} 条", count);
-            return count;
+            if (success) {
+                log.info("清理过期日志完成，清理：{} 条", count);
+                return (int) count;
+            } else {
+                return 0;
+            }
             
         } catch (Exception e) {
             log.error("清理过期日志失败", e);

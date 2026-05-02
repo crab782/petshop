@@ -48,10 +48,10 @@ public class OaDocumentController {
      */
     @Operation(summary = "创建公文", description = "创建新的公文，状态默认为草稿")
     @PostMapping
-    public ResponseEntity<ApiResponse<Integer>> createDocument(
+    public ResponseEntity<ApiResponse<Long>> createDocument(
             @Valid @RequestBody @Parameter(description = "公文创建请求") OaDocumentRequest request) {
         Long documentId = documentService.createDocument(request, 0L, 0L);
-        return ResponseEntity.ok(ApiResponse.success("公文创建成功", documentId));
+        return ResponseEntity.ok(ApiResponse.<Long>success("公文创建成功", documentId));
     }
 
     /**

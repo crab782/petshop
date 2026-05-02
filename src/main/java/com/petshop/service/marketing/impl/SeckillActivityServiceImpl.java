@@ -137,7 +137,7 @@ public class SeckillActivityServiceImpl extends ServiceImpl<SeckillActivityMappe
             return false;
         }
         
-        int remaining = activity.getTotalStock() - activity.getSoldQuantity();
+        int remaining = activity.getTotalQuantity() - activity.getSoldQuantity();
         if (remaining < quantity) {
             return false;
         }

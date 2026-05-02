@@ -21,7 +21,7 @@ public interface CrmReputationReviewMapper extends BaseMapper<CrmReputationRevie
     @Select("SELECT * FROM crm_reputation_review WHERE review_id = #{reviewId}")
     CrmReputationReview selectByReviewId(@Param("reviewId") Integer reviewId);
 
-    List<CrmReputationReview> selectPageList(Page<CrmReputationReview> page,
+    Page<CrmReputationReview> selectPageList(Page<CrmReputationReview> page,
                                              @Param("merchantId") Integer merchantId,
                                              @Param("userId") Integer userId,
                                              @Param("verifyStatus") String verifyStatus,

@@ -31,6 +31,9 @@ public class ConversionFunnel implements Serializable {
     @TableField("steps")
     private String steps;
 
+    @TableField("total_steps")
+    private Integer totalSteps;
+
     @TableField("status")
     private String status;
 

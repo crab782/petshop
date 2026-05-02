@@ -26,15 +26,15 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     private CommissionSettlementMapper commissionSettlementMapper;
 
     @Override
-    public ApiResponse<Map<String, Object>> getCommissionSettlementPage(Long merchantId, Integer status, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getCommissionSettlementPage(Long merchantId, Integer cycleType, Integer settlementStatus, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize) {
         Page<CommissionSettlement> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<CommissionSettlement> wrapper = new LambdaQueryWrapper<>();
         
         if (merchantId != null) {
             wrapper.eq(CommissionSettlement::getMerchantId, merchantId);
         }
-        if (status != null) {
-            wrapper.eq(CommissionSettlement::getStatus, status);
+        if (settlementStatus != null) {
+            wrapper.eq(CommissionSettlement::getStatus, settlementStatus.toString());
         }
         if (startDate != null) {
             wrapper.ge(CommissionSettlement::getSettlementDate, startDate.atStartOfDay());
@@ -67,7 +67,6 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     @Override
     public ApiResponse<CommissionSettlement> createCommissionSettlement(CommissionSettlement commissionSettlement) {
         commissionSettlement.setCreatedAt(LocalDateTime.now());
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
         this.save(commissionSettlement);
         return ApiResponse.success(commissionSettlement);
     }
@@ -76,13 +75,10 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     public ApiResponse<String> applySettlement(Long merchantId, Double amount, Integer orderCount, String remark) {
         CommissionSettlement commissionSettlement = new CommissionSettlement();
         commissionSettlement.setMerchantId(merchantId);
-        commissionSettlement.setAmount(amount);
-        commissionSettlement.setOrderCount(orderCount);
-        commissionSettlement.setStatus(0);
-        commissionSettlement.setRemark(remark);
+        commissionSettlement.setAmount(java.math.BigDecimal.valueOf(amount));
+        commissionSettlement.setStatus("pending");
         commissionSettlement.setSettlementDate(LocalDateTime.now());
         commissionSettlement.setCreatedAt(LocalDateTime.now());
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
         
         this.save(commissionSettlement);
         
@@ -96,27 +92,20 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
             return ApiResponse.error("佣金结算记录不存在");
         }
         
-        commissionSettlement.setStatus(approved ? 1 : 2);
-        commissionSettlement.setAuditOpinion(opinion);
-        commissionSettlement.setAuditTime(LocalDateTime.now());
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        commissionSettlement.setStatus(approved ? "approved" : "rejected");
         
         this.updateById(commissionSettlement);
         
         return ApiResponse.success(approved ? "审核通过" : "审核驳回");
     }
 
-    @Override
     public ApiResponse<String> confirmPayment(Long id, String transactionNo) {
         CommissionSettlement commissionSettlement = this.getById(id);
         if (commissionSettlement == null) {
             return ApiResponse.error("佣金结算记录不存在");
         }
         
-        commissionSettlement.setStatus(3);
-        commissionSettlement.setTransactionNo(transactionNo);
-        commissionSettlement.setPaymentTime(LocalDateTime.now());
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        commissionSettlement.setStatus("paid");
         
         this.updateById(commissionSettlement);
         
@@ -126,7 +115,7 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     @Override
     public ApiResponse<List<CommissionSettlement>> getPendingSettlements() {
         LambdaQueryWrapper<CommissionSettlement> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CommissionSettlement::getStatus, 0)
+        wrapper.eq(CommissionSettlement::getStatus, "pending")
                 .orderByAsc(CommissionSettlement::getCreatedAt);
         List<CommissionSettlement> list = this.list(wrapper);
         return ApiResponse.success(list);
@@ -136,11 +125,11 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
     public ApiResponse<Double> getPendingSettlementAmount(Long merchantId) {
         LambdaQueryWrapper<CommissionSettlement> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommissionSettlement::getMerchantId, merchantId)
-                .eq(CommissionSettlement::getStatus, 0);
+                .eq(CommissionSettlement::getStatus, "pending");
         List<CommissionSettlement> list = this.list(wrapper);
         
         double total = list.stream()
-                .mapToDouble(CommissionSettlement::getAmount)
+                .mapToDouble(c -> c.getAmount() != null ? c.getAmount().doubleValue() : 0.0)
                 .sum();
         
         return ApiResponse.success(Math.round(total * 100.0) / 100.0);
@@ -157,7 +146,6 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
 
     @Override
     public ApiResponse<CommissionSettlement> updateCommissionSettlement(CommissionSettlement commissionSettlement) {
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
         this.updateById(commissionSettlement);
         return ApiResponse.success(commissionSettlement);
     }
@@ -179,10 +167,7 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
             return ApiResponse.error("佣金结算记录不存在");
         }
         
-        commissionSettlement.setStatus(3);
-        commissionSettlement.setTransactionNo(transferVoucher);
-        commissionSettlement.setPaymentTime(LocalDateTime.now());
-        commissionSettlement.setUpdatedAt(LocalDateTime.now());
+        commissionSettlement.setStatus("paid");
         
         this.updateById(commissionSettlement);
         
@@ -208,21 +193,21 @@ public class CommissionSettlementServiceImpl extends ServiceImpl<CommissionSettl
         
         stats.put("totalCount", list.size());
         
-        long pendingCount = list.stream().filter(c -> c.getStatus() == 0).count();
+        long pendingCount = list.stream().filter(c -> "pending".equals(c.getStatus())).count();
         stats.put("pendingCount", pendingCount);
         
-        long approvedCount = list.stream().filter(c -> c.getStatus() == 1).count();
+        long approvedCount = list.stream().filter(c -> "approved".equals(c.getStatus())).count();
         stats.put("approvedCount", approvedCount);
         
-        long rejectedCount = list.stream().filter(c -> c.getStatus() == 2).count();
+        long rejectedCount = list.stream().filter(c -> "rejected".equals(c.getStatus())).count();
         stats.put("rejectedCount", rejectedCount);
         
-        long paidCount = list.stream().filter(c -> c.getStatus() == 3).count();
+        long paidCount = list.stream().filter(c -> "paid".equals(c.getStatus())).count();
         stats.put("paidCount", paidCount);
         
         double totalAmount = list.stream()
-                .filter(c -> c.getStatus() == 3)
-                .mapToDouble(CommissionSettlement::getAmount)
+                .filter(c -> "paid".equals(c.getStatus()))
+                .mapToDouble(c -> c.getAmount() != null ? c.getAmount().doubleValue() : 0.0)
                 .sum();
         stats.put("totalAmount", totalAmount);
         

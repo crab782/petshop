@@ -193,7 +193,7 @@ public class CrmCustomerServiceAgentServiceImpl implements CrmCustomerServiceAge
     public List<CrmCustomerServiceAgent> getAvailableAgents() {
         LambdaQueryWrapper<CrmCustomerServiceAgent> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CrmCustomerServiceAgent::getStatus, "active")
-                .and(w -> w.ltSql("current_tickets", "max_concurrent_tickets")
+                .and(w -> w.apply("current_tickets < max_concurrent_tickets")
                         .or().isNull(CrmCustomerServiceAgent::getCurrentTickets));
         return agentMapper.selectList(wrapper);
     }

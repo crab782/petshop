@@ -97,9 +97,9 @@ public class RiskRuleHitLogController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<RiskRuleHitLogDTO>> createLog(
-            @RequestBody RiskRuleHitLog log) {
+            @RequestBody RiskRuleHitLog hitLog) {
         try {
-            RiskRuleHitLog savedLog = riskRuleHitLogService.createLog(log);
+            RiskRuleHitLog savedLog = riskRuleHitLogService.createLog(hitLog);
             RiskRuleHitLogDTO dto = convertToDTO(savedLog);
             return ResponseEntity.ok(ApiResponse.success("创建成功", dto));
         } catch (Exception e) {

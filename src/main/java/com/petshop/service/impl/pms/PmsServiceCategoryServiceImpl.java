@@ -2,6 +2,7 @@ package com.petshop.service.impl.pms;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.pms.ServiceCategoryRequest;
 import com.petshop.entity.pms.PmsServiceCategory;
 import com.petshop.exception.BadRequestException;
@@ -23,7 +24,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class PmsServiceCategoryServiceImpl implements PmsServiceCategoryService {
+public class PmsServiceCategoryServiceImpl extends ServiceImpl<PmsServiceCategoryMapper, PmsServiceCategory> implements PmsServiceCategoryService {
 
     @Resource
     private PmsServiceCategoryMapper categoryMapper;

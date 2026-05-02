@@ -11,11 +11,13 @@ import com.petshop.mapper.pms.PmsAppointmentMapper;
 import com.petshop.mapper.pms.PmsAppointmentQueueMapper;
 import com.petshop.mapper.pms.PmsAppointmentReminderMapper;
 import com.petshop.mapper.pms.PmsAppointmentExceptionMapper;
+import com.petshop.orderhub.entity.OrderUnified;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -242,8 +244,25 @@ public class PmsAppointmentServiceImpl implements PmsAppointmentService {
 
     @Override
     public boolean checkConflict(Integer merchantId, Integer technicianId, LocalDate date, LocalTime time, Integer excludeId) {
-        int count = appointmentMapper.checkConflict(merchantId, technicianId, date, time, excludeId != null ? excludeId : 0);
+        LambdaQueryWrapper<PmsAppointment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsAppointment::getMerchantId, merchantId)
+               .eq(PmsAppointment::getTechnicianId, technicianId)
+               .eq(PmsAppointment::getAppointmentDate, date)
+               .eq(PmsAppointment::getAppointmentTime, time)
+               .ne(PmsAppointment::getStatus, "cancelled");
+        
+        if (excludeId != null) {
+            wrapper.ne(PmsAppointment::getId, excludeId);
+        }
+        
+        long count = appointmentMapper.selectCount(wrapper);
         return count > 0;
+    }
+
+    @Override
+    public List<OrderUnified> getOrdersAutoReleaseFunds(LocalDateTime threshold) {
+        log.info("获取需要自动释放资金的订单列表，threshold: {}", threshold);
+        return new ArrayList<>();
     }
 
     @Override

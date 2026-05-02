@@ -47,7 +47,8 @@ public class IndustryDataAdapter implements DataAdapter<Map<String, Object>> {
                     if (!listResult.isSuccess() || listResult.getData() == null || listResult.getData().isEmpty()) {
                         return DataResult.error("NOT_FOUND", "No data found");
                     }
-                    return DataResult.success(listResult.getData().get(0), listResult.getTotal());
+                    Map<String, Object> firstItem = listResult.getData().get(0);
+                    return DataResult.success(firstItem);
             }
         } catch (Exception e) {
             log.error("Query failed for IndustryDataAdapter", e);
@@ -105,7 +106,7 @@ public class IndustryDataAdapter implements DataAdapter<Map<String, Object>> {
             
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 List<Map<String, Object>> data = response.getBody();
-                return DataResult.success(data, (long) data.size());
+                return DataResult.success(data);
             }
             
             return DataResult.success(new ArrayList<>(), 0L);

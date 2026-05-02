@@ -84,6 +84,12 @@ public class PmsAppointment implements Serializable {
     @TableField("completed_at")
     private LocalDateTime completedAt;
 
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    @TableField("cancelled_at")
+    private LocalDateTime cancelledAt;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

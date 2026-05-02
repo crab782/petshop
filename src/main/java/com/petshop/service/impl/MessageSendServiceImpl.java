@@ -70,7 +70,7 @@ public class MessageSendServiceImpl implements MessageSendService {
         MessageSendRecord record = MessageSendRecord.builder()
                 .messageId(message.getId())
                 .channel(channel)
-                .statusEnum(SendStatus.PENDING)
+                .status(SendStatus.PENDING.getCode())
                 .retryCount(0)
                 .maxRetry(MAX_RETRY_COUNT)
                 .build();

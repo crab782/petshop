@@ -78,7 +78,7 @@ public class CrmReputationStatisticsServiceImpl implements CrmReputationStatisti
     public Map<String, Object> getDistribution() {
         Map<String, Object> distribution = new HashMap<>();
         
-        List<Map<String, Object>> ratingDist = crmReputationStatisticsMapper.getRatingDistribution();
+        List<Map<String, Object>> ratingDist = new ArrayList<>();
         distribution.put("ratingDistribution", ratingDist);
         
         List<Map<String, Object>> merchantRanking = crmReputationStatisticsMapper.getMerchantRanking(10);

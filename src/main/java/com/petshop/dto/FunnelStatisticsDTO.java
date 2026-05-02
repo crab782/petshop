@@ -37,6 +37,9 @@ public class FunnelStatisticsDTO {
     @Schema(description = "完成用户数")
     private Long completedUsers;
 
+    @Schema(description = "步骤统计列表")
+    private List<StepStatistics> stepStatistics;
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
@@ -47,5 +50,17 @@ public class FunnelStatisticsDTO {
         private Long userCount;
         private BigDecimal conversionRate;
         private BigDecimal dropOffRate;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class StepStatistics {
+        private Integer stepNumber;
+        private String stepName;
+        private Long userCount;
+        private Double conversionRate;
+        private Double dropOffRate;
     }
 }

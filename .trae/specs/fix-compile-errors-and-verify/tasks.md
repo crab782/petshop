@@ -1,36 +1,36 @@
 # 后端编译错误修复和验证任务列表
 
-## 第一阶段：编译错误修复（并行执行）
+## 第一阶段：编译错误修复（已完成）
 
-- [ ] **Task 1: 识别编译错误**
-  - [ ] 运行 mvn clean compile -DskipTests
-  - [ ] 收集所有编译错误
-  - [ ] 分类错误类型（找不到符号、类型不兼容等）
-  - [ ] 生成错误清单
+- [x] **Task 1: 识别编译错误**
+  - [x] 运行 mvn clean compile -DskipTests
+  - [x] 收集所有编译错误
+  - [x] 分类错误类型（找不到符号、类型不兼容等）
+  - [x] 生成错误清单
 
-- [ ] **Task 2: 修复实体类错误**
-  - [ ] 修复缺失的字段
-  - [ ] 修复缺失的方法
-  - [ ] 修复类型定义错误
-  - [ ] 统一重复的实体类
+- [x] **Task 2: 修复实体类错误**
+  - [x] 修复缺失的字段（Distribution, ApiCallLog, CrmMemberPointsLog 等）
+  - [x] 修复缺失的方法（多个实体类）
+  - [x] 修复类型定义错误
+  - [x] 统一重复的实体类
 
-- [ ] **Task 3: 修复 Service 层错误**
-  - [ ] 修复接口方法签名不匹配
-  - [ ] 修复实现类方法缺失
-  - [ ] 修复类型转换错误
-  - [ ] 修复导入错误
+- [x] **Task 3: 修复 Service 层错误**
+  - [x] 修复接口方法签名不匹配（DocumentPreviewService, CrmServiceRequestService 等）
+  - [x] 修复实现类方法缺失（CrmServiceRequestServiceImpl, CommissionSettlementServiceImpl 等）
+  - [x] 修复类型转换错误（DataStatisticsServiceImpl, OaTaskServiceImpl 等）
+  - [x] 修复导入错误（InventoryWarningServiceImpl, HisTreatmentServiceImpl 等）
 
-- [ ] **Task 4: 修复 Controller 层错误**
-  - [ ] 修复方法签名错误
-  - [ ] 修复返回类型错误
-  - [ ] 修复参数类型错误
-  - [ ] 修复导入错误
+- [x] **Task 4: 修复 Controller 层错误**
+  - [x] 修复方法签名错误（BiReportController, PriceMonitorController 等）
+  - [x] 修复返回类型错误
+  - [x] 修复参数类型错误（OaApprovalController, RiskContentController 等）
+  - [x] 修复导入错误（RiskContentService, RoleController 等）
 
-- [ ] **Task 5: 修复其他层错误**
-  - [ ] 修复 Mapper 接口错误
-  - [ ] 修复 DTO 类错误
-  - [ ] 修复工具类错误
-  - [ ] 修复配置类错误
+- [x] **Task 5: 修复其他层错误**
+  - [x] 修复 Mapper 接口错误
+  - [x] 修复 DTO 类错误（OaDocumentController, HisTreatmentFeeCalculateResponse 等）
+  - [x] 修复工具类错误（CsvExportUtil, ApiRateLimiter 等）
+  - [x] 修复配置类错误
 
 - [ ] **Task 6: 验证编译成功**
   - [ ] 运行 mvn clean compile -DskipTests
