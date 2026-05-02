@@ -9,6 +9,7 @@ import com.petshop.service.erp.inventory.InventoryWarningService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -110,7 +111,7 @@ public class InventoryWarningServiceImpl extends ServiceImpl<InventoryWarningMap
         if (existing.isEmpty()) {
             InventoryWarning warning = new InventoryWarning();
             warning.setMerchantId(merchantId);
-            warning.setItemId(itemId);
+            warning.setBusinessId(itemId);
             warning.setWarningThreshold(minStock);
             warning.setWarningValue(new BigDecimal(maxStock));
             warning.setWarningType("stock");
