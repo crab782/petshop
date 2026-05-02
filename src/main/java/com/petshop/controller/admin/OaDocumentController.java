@@ -1,10 +1,10 @@
 package com.petshop.controller.admin;
 
 import com.petshop.dto.ApiResponse;
-import com.petshop.dto.oa.DocumentDTO;
+import com.petshop.dto.OaDocumentDTO;
+import com.petshop.dto.OaDocumentRequest;
 import com.petshop.dto.oa.DocumentReadDTO;
 import com.petshop.dto.oa.DocumentStatsDTO;
-import com.petshop.dto.oa.OaDocumentRequest;
 import com.petshop.enums.DocumentStatus;
 import com.petshop.service.OaDocumentService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -106,9 +106,9 @@ public class OaDocumentController {
      */
     @Operation(summary = "获取公文详情", description = "根据公文 ID 获取公文详细信息")
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<DocumentDTO>> getDocumentDetail(
+    public ResponseEntity<ApiResponse<OaDocumentDTO>> getDocumentDetail(
             @PathVariable @Parameter(description = "公文 ID") Integer id) {
-        DocumentDTO document = documentService.getDocumentDetail(id.longValue(), 0L);
+        OaDocumentDTO document = documentService.getDocumentDetail(id.longValue(), 0L);
         return ResponseEntity.ok(ApiResponse.success(document));
     }
 
@@ -124,13 +124,13 @@ public class OaDocumentController {
      */
     @Operation(summary = "获取公文列表", description = "获取公文列表，支持状态、类型、关键字、日期范围筛选")
     @GetMapping("/list")
-    public ResponseEntity<ApiResponse<List<DocumentDTO>>> getDocumentList(
+    public ResponseEntity<ApiResponse<List<OaDocumentDTO>>> getDocumentList(
             @RequestParam(required = false) @Parameter(description = "公文状态") String status,
             @RequestParam(required = false) @Parameter(description = "公文类型") String type,
             @RequestParam(required = false) @Parameter(description = "搜索关键字") String keyword,
             @RequestParam(required = false) @Parameter(description = "开始日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @Parameter(description = "结束日期") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
-        List<DocumentDTO> documents = documentService.getDocumentList(status, type, keyword, startDate, endDate);
+        List<OaDocumentDTO> documents = documentService.getDocumentList(status, type, keyword, startDate, endDate);
         return ResponseEntity.ok(ApiResponse.success(documents));
     }
 
