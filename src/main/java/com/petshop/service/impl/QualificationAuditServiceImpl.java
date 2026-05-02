@@ -148,7 +148,8 @@ public class QualificationAuditServiceImpl extends ServiceImpl<QualificationAudi
         if (audit == null) {
             throw new RuntimeException("资质审核记录不存在");
         }
-        audit.setReminderSentAt(LocalDateTime.now());
+        audit.setReminderSent(true);
+        audit.setLastReminderDate(LocalDate.now());
         audit.setUpdatedAt(LocalDateTime.now());
         this.updateById(audit);
     }

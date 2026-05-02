@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
+import java.math.BigDecimal;`nimport java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
