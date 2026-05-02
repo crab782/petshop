@@ -15,6 +15,22 @@ import java.time.LocalDateTime;
 @TableName("platform_distribution")
 public class Distribution implements Serializable {
 
+    public Integer getParentId() {
+        return this.parentDistributorId;
+    }
+
+    public void setParentId(Integer parentId) {
+        this.parentDistributorId = parentId;
+    }
+
+    public Integer getLevel() {
+        return this.distributorLevel;
+    }
+
+    public void setLevel(Integer level) {
+        this.distributorLevel = level;
+    }
+
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "id", type = IdType.AUTO)
@@ -26,8 +42,14 @@ public class Distribution implements Serializable {
     @TableField("parent_distributor_id")
     private Integer parentDistributorId;
 
+    @TableField(exist = false)
+    private Integer parentId;
+
     @TableField("distributor_level")
     private Integer distributorLevel;
+
+    @TableField(exist = false)
+    private Integer level;
 
     @TableField("distributor_code")
     private String distributorCode;
@@ -58,6 +80,9 @@ public class Distribution implements Serializable {
 
     @TableField("pending_commission")
     private BigDecimal pendingCommission;
+
+    @TableField("available_commission")
+    private BigDecimal availableCommission;
 
     @TableField("total_referrals")
     private Integer totalReferrals;
