@@ -136,4 +136,8 @@ public class DataService {
         DataAdapter<?> adapter = adapters.get(adapterType);
         return adapter != null && adapter.isAvailable();
     }
+    
+    public DataAdapter<?> getAdapter(String adapterType) {
+        return adapters.get(adapterType);
+    }
 }

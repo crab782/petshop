@@ -4,6 +4,7 @@ import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map;
 
 @Getter
@@ -17,7 +18,7 @@ public class SecurityEvent extends ApplicationEvent {
     private final String sessionId;
     private final String description;
     private final Map<String, Object> evidence;
-    private final LocalDateTime timestamp;
+    private final LocalDateTime localDateTime;
 
     public SecurityEvent(Object source, String eventType, String eventLevel, String sourceIp, 
                          String targetUrl, Integer userId, String sessionId, String description, 
@@ -31,7 +32,7 @@ public class SecurityEvent extends ApplicationEvent {
         this.sessionId = sessionId;
         this.description = description;
         this.evidence = evidence;
-        this.timestamp = LocalDateTime.now();
+        this.localDateTime = LocalDateTime.now();
     }
 
     public static Builder builder() {

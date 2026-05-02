@@ -156,4 +156,9 @@ public class DataSyncHandler {
         
         return status;
     }
+    
+    public boolean isAdapterAvailable(String adapterType) {
+        DataAdapter<?> adapter = dataService.getAdapter(adapterType);
+        return adapter != null && adapter.isAvailable();
+    }
 }

@@ -23,14 +23,26 @@ public class MobileAppointmentController {
 
     @Operation(summary = "创建预约", description = "创建服务预约")
     @PostMapping("/create")
-    public ResponseEntity<ApiResponse<CreateAppointmentResultDTO>> createAppointment(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> createAppointment(
             @RequestBody CreateAppointmentRequest request) {
         try {
-            CreateAppointmentResultDTO result = appointmentService.createAppointment(request);
+            Integer userId = 1;
+            Map<String, Object> result = appointmentService.validateAndCreateAppointment(
+                userId,
+                request.getServiceId(),
+                request.getTimeSlotId(),
+                request.getPetId(),
+                request.getRemark(),
+                request.getServiceType(),
+                request.getServiceRequirements(),
+                request.getDistance(),
+                request.getAddress(),
+                request.getEmergencyContact()
+            );
             return ResponseEntity.ok(ApiResponse.success("预约成功", result));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "创建预约失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "创建预约失败：" + e.getMessage()));
         }
     }
 
@@ -72,15 +84,16 @@ public class MobileAppointmentController {
 
     @Operation(summary = "取消预约", description = "取消预约")
     @PostMapping("/cancel")
-    public ResponseEntity<ApiResponse<Void>> cancelAppointment(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> cancelAppointment(@RequestBody Map<String, Object> request) {
         try {
             Long id = Long.valueOf(request.get("id").toString());
-            String reason = request.get("reason").toString();
-            appointmentService.cancelAppointment(id, reason);
-            return ResponseEntity.ok(ApiResponse.success("取消成功", null));
+            Integer userId = 1;
+            String reason = request.get("reason") != null ? request.get("reason").toString() : "";
+            Map<String, Object> result = appointmentService.cancelAppointment(id.intValue(), userId, reason);
+            return ResponseEntity.ok(ApiResponse.success("取消成功", result));
         } catch (Exception e) {
             return ResponseEntity.status(500)
-                    .body(ApiResponse.error(500, "取消预约失败: " + e.getMessage()));
+                    .body(ApiResponse.error(500, "取消预约失败：" + e.getMessage()));
         }
     }
 
