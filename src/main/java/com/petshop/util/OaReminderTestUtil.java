@@ -22,8 +22,8 @@ public class OaReminderTestUtil {
      */
     public void generateApprovalReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
-        reminder.setUserId(userId);
-        reminder.setReminderType("APPROVAL");
+        reminder.setReceiverId(userId.intValue());
+        reminder.setType(com.petshop.enums.ReminderType.APPROVAL);
         reminder.setRelatedType("APPROVAL");
         reminder.setRelatedId(relatedId);
         reminder.setTitle(title);
@@ -39,8 +39,8 @@ public class OaReminderTestUtil {
      */
     public void generateMeetingReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
-        reminder.setUserId(userId);
-        reminder.setReminderType("MEETING");
+        reminder.setReceiverId(userId.intValue());
+        reminder.setType(com.petshop.enums.ReminderType.MEETING);
         reminder.setRelatedType("MEETING");
         reminder.setRelatedId(relatedId);
         reminder.setTitle(title);
@@ -56,8 +56,8 @@ public class OaReminderTestUtil {
      */
     public void generateTaskReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
-        reminder.setUserId(userId);
-        reminder.setReminderType("TASK");
+        reminder.setReceiverId(userId.intValue());
+        reminder.setType(com.petshop.enums.ReminderType.TASK);
         reminder.setRelatedType("TASK");
         reminder.setRelatedId(relatedId);
         reminder.setTitle(title);
@@ -73,8 +73,8 @@ public class OaReminderTestUtil {
      */
     public void generateDocumentReminder(Long userId, String title, Integer relatedId) {
         OaReminder reminder = new OaReminder();
-        reminder.setUserId(userId);
-        reminder.setReminderType("DOCUMENT");
+        reminder.setReceiverId(userId.intValue());
+        reminder.setType(com.petshop.enums.ReminderType.DOCUMENT);
         reminder.setRelatedType("DOCUMENT");
         reminder.setRelatedId(relatedId);
         reminder.setTitle(title);

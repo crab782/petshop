@@ -48,7 +48,7 @@ public class PmsServiceCategoryController {
     public ApiResponse<ServiceCategoryDTO> createCategory(
             @Validated @RequestBody ServiceCategoryRequest request
     ) {
-        log.info("创建服务分类，name: {}, parentId: {}", request.getName(), request.getParentId());
+        log.info("创建服务分类，categoryName: {}, parentId: {}", request.getCategoryName(), request.getParentId());
         try {
             ServiceCategoryDTO category = new ServiceCategoryDTO();
             return ApiResponse.success(category);
@@ -65,7 +65,7 @@ public class PmsServiceCategoryController {
             @Parameter(description = "分类 ID") @PathVariable Long id,
             @Validated @RequestBody ServiceCategoryRequest request
     ) {
-        log.info("更新服务分类，id: {}, name: {}", id, request.getName());
+        log.info("更新服务分类，id: {}, categoryName: {}", id, request.getCategoryName());
         try {
             ServiceCategoryDTO category = new ServiceCategoryDTO();
             return ApiResponse.success(category);

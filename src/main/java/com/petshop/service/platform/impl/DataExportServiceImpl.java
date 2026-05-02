@@ -645,6 +645,8 @@ public class DataExportServiceImpl implements DataExportService {
             List<Merchant> merchants = merchantMapper.selectList(merchantWrapper);
 
             int rowNum = 1;
+            String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
+            
             for (Merchant merchant : merchants) {
                 Row row = merchantSheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(merchant.getId());
@@ -657,8 +659,6 @@ public class DataExportServiceImpl implements DataExportService {
                 row.createCell(7).setCellValue(merchant.getCreatedAt() != null ? 
                         merchant.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "");
 
-                String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
-                
                 long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<PetService>()
                         .eq(PetService::getMerchantId, merchant.getId()));
                 long productCount = productMapper.selectCount(new LambdaQueryWrapper<Product>()
@@ -680,7 +680,7 @@ public class DataExportServiceImpl implements DataExportService {
                         .orElse(0.0);
 
                 Row statsRow = statsSheet.createRow(statsSheet.getLastRowNum() + 1);
-                if (statsSheet.getLastRowNum() == 0) {
+                if (statsSheet.getLastRowNum() == 1) {
                     for (int i = 0; i < statsHeaders.length; i++) {
                         Cell cell = statsRow.createCell(i);
                         cell.setCellValue(statsHeaders[i]);
