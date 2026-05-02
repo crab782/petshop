@@ -2,7 +2,7 @@ package com.petshop.service.erp.finance;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
-import com.petshop.entity.erp.finance.FinanceStatement;
+import com.petshop.entity.FinancialStatement;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.time.LocalDate;
@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * 财务报表管理 Service 接口
  */
-public interface FinancialStatementService extends IService<FinanceStatement> {
+public interface FinancialStatementService extends IService<FinancialStatement> {
 
     /**
      * 分页查询财务报表
@@ -32,15 +32,15 @@ public interface FinancialStatementService extends IService<FinanceStatement> {
      * @param id 报表 ID
      * @return 财务报表详情
      */
-    ApiResponse<FinanceStatement> getFinancialStatementDetail(Long id);
+    ApiResponse<FinancialStatement> getFinancialStatementDetail(Long id);
 
     /**
      * 创建财务报表
      *
-     * @param financeStatement 财务报表信息
+     * @param financialStatement 财务报表信息
      * @return 创建的财务报表
      */
-    ApiResponse<FinanceStatement> createFinancialStatement(FinanceStatement financeStatement);
+    ApiResponse<FinancialStatement> createFinancialStatement(FinancialStatement financialStatement);
 
     /**
      * 生成日报表
