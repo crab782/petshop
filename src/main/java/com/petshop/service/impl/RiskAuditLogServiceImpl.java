@@ -133,7 +133,7 @@ public class RiskAuditLogServiceImpl implements RiskAuditLogService {
         try {
             createLog(log);
         } catch (Exception e) {
-            log.error("记录风控审计日志失败：{}", e.getMessage(), e);
+            RiskAuditLogServiceImpl.log.error("记录风控审计日志失败：{}", e.getMessage(), e);
         }
     }
 
