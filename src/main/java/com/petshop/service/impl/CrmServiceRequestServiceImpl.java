@@ -279,6 +279,17 @@ public class CrmServiceRequestServiceImpl implements CrmServiceRequestService {
 
     @Override
     @Transactional
+    public void closeSurvey(Integer surveyId) {
+        CrmSatisfactionSurvey survey = crmSatisfactionSurveyMapper.selectById(surveyId);
+        if (survey != null) {
+            survey.setStatus("closed");
+            survey.setUpdatedAt(LocalDateTime.now());
+            crmSatisfactionSurveyMapper.updateById(survey);
+        }
+    }
+
+    @Override
+    @Transactional
     public CrmSurveyResponse submitSurveyResponse(CrmSurveyResponse response) {
         response.setCreatedAt(LocalDateTime.now());
         
