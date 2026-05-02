@@ -1,81 +1,109 @@
 package com.petshop.service.audit;
 
-import com.petshop.entity.audit.AuditLoginLog;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 异地登录检测服务
- */
+@Slf4j
 @Service
 public class AbnormalLoginDetectionService {
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private final Map<String, Integer> loginFailCount = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastFailTime = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> ipBlacklist = new ConcurrentHashMap<>();
+    private final Map<String, LocalDateTime> blacklistTime = new ConcurrentHashMap<>();
 
-    @Autowired
-    private IpLocationService ipLocationService;
+    private static final int MAX_FAIL_COUNT = 5;
+    private static final long FAIL_WINDOW_MS = 15 * 60 * 1000;
+    private static final long BLACKLIST_DURATION_MS = 30 * 60 * 1000;
 
-    private static final String LOGIN_HISTORY_KEY = "audit:login:history:";
-    private static final double EARTH_RADIUS_KM = 6371.0;
-
-    /**
-     * 检测是否为异常登录
-     */
-    public boolean isAbnormalLogin(Integer userId, String currentIp) {
-        if (userId == null || currentIp == null) {
+    public boolean isLoginAllowed(String username, String ipAddress) {
+        if (isIPBlacklisted(ipAddress)) {
+            log.warn("Login blocked - IP is blacklisted: {}", ipAddress);
             return false;
         }
 
-        try {
-            // 获取用户最近一次登录地点
-            String lastLoginLocation = getLastLoginLocation(userId);
-            String currentLocation = ipLocationService.parseIpLocation(currentIp);
+        String key = username + ":" + ipAddress;
+        Integer failCount = loginFailCount.get(key);
 
-            if (lastLoginLocation == null) {
-                // 首次登录，不判定为异常
+        if (failCount != null && failCount >= MAX_FAIL_COUNT) {
+            Long lastFail = lastFailTime.get(key);
+            if (lastFail != null && System.currentTimeMillis() - lastFail < FAIL_WINDOW_MS) {
+                log.warn("Login blocked - Too many failed attempts for: {}", key);
                 return false;
+            } else {
+                loginFailCount.remove(key);
+                lastFailTime.remove(key);
             }
+        }
 
-            // 如果地点不同，标记为异常
-            // TODO: 可以实现更复杂的距离计算算法
-            return !lastLoginLocation.equals(currentLocation);
-        } catch (Exception e) {
-            return false;
+        return true;
+    }
+
+    public void recordLoginSuccess(String username, String ipAddress) {
+        String key = username + ":" + ipAddress;
+        loginFailCount.remove(key);
+        lastFailTime.remove(key);
+        log.info("Login success recorded for: {}", key);
+    }
+
+    public void recordLoginFailure(String username, String ipAddress) {
+        String key = username + ":" + ipAddress;
+        loginFailCount.merge(key, 1, Integer::sum);
+        lastFailTime.put(key, System.currentTimeMillis());
+
+        Integer failCount = loginFailCount.get(key);
+        log.warn("Login failure recorded for: {}, count: {}", key, failCount);
+
+        if (failCount >= MAX_FAIL_COUNT) {
+            addToIPBlacklist(ipAddress, "Too many failed login attempts");
         }
     }
 
-    /**
-     * 记录登录地点
-     */
-    public void recordLoginLocation(Integer userId, String ip, String location) {
-        if (userId == null || ip == null) {
-            return;
+    public void addToIPBlacklist(String ipAddress, String reason) {
+        ipBlacklist.put(ipAddress, true);
+        blacklistTime.put(ipAddress, LocalDateTime.now());
+        log.warn("IP added to blacklist: {}, reason: {}", ipAddress, reason);
+    }
+
+    public void removeFromIPBlacklist(String ipAddress) {
+        ipBlacklist.remove(ipAddress);
+        blacklistTime.remove(ipAddress);
+        log.info("IP removed from blacklist: {}", ipAddress);
+    }
+
+    public boolean isIPBlacklisted(String ipAddress) {
+        Boolean blacklisted = ipBlacklist.get(ipAddress);
+        if (blacklisted != null && blacklisted) {
+            LocalDateTime blacklistedAt = blacklistTime.get(ipAddress);
+            if (blacklistedAt != null) {
+                long blacklistAgeMs = java.time.Duration.between(blacklistedAt, LocalDateTime.now()).toMillis();
+                if (blacklistAgeMs > BLACKLIST_DURATION_MS) {
+                    removeFromIPBlacklist(ipAddress);
+                    return false;
+                }
+            }
+            return true;
         }
-
-        String key = LOGIN_HISTORY_KEY + userId;
-        redisTemplate.opsForValue().set(key, location, 30, TimeUnit.DAYS);
+        return false;
     }
 
-    /**
-     * 获取最后一次登录地点
-     */
-    private String getLastLoginLocation(Integer userId) {
-        String key = LOGIN_HISTORY_KEY + userId;
-        Object location = redisTemplate.opsForValue().get(key);
-        return location != null ? (String) location : null;
+    public Map<String, Object> getLoginStats(String username, String ipAddress) {
+        Map<String, Object> stats = new ConcurrentHashMap<>();
+        String key = username + ":" + ipAddress;
+        stats.put("key", key);
+        stats.put("failCount", loginFailCount.getOrDefault(key, 0));
+        stats.put("isBlacklisted", isIPBlacklisted(ipAddress));
+        return stats;
     }
 
-    /**
-     * 计算两个地点之间的距离（简化版）
-     */
-    private double calculateDistance(String location1, String location2) {
-        // TODO: 实现基于经纬度的距离计算
-        // 这里简化处理，如果地点名称不同则认为距离很远
-        return location1.equals(location2) ? 0 : 1000;
+    public void clearLoginFailCount(String username, String ipAddress) {
+        String key = username + ":" + ipAddress;
+        loginFailCount.remove(key);
+        lastFailTime.remove(key);
+        log.info("Login fail count cleared for: {}", key);
     }
 }

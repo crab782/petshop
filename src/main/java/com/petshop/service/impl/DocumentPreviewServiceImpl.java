@@ -1,452 +1,235 @@
 package com.petshop.service.impl;
 
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.digest.DigestUtil;
-import com.petshop.config.DocumentPreviewConfig;
-import com.petshop.dto.*;
-import com.petshop.entity.DocumentPreview;
-import com.petshop.entity.DocumentPreviewRecord;
-import com.petshop.entity.DocumentThumbnail;
-import com.petshop.mapper.DocumentPreviewMapper;
-import com.petshop.mapper.DocumentPreviewRecordMapper;
-import com.petshop.mapper.DocumentThumbnailMapper;
 import com.petshop.service.DocumentPreviewService;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class DocumentPreviewServiceImpl implements DocumentPreviewService {
 
-    private final DocumentPreviewMapper previewMapper;
-    private final DocumentPreviewRecordMapper recordMapper;
-    private final DocumentThumbnailMapper thumbnailMapper;
-    private final DocumentPreviewConfig config;
-    private final StringRedisTemplate redisTemplate;
+    private final Map<String, byte[]> previewCache = new ConcurrentHashMap<>();
+    private final Map<String, Long> cacheTimestamp = new ConcurrentHashMap<>();
+    private static final long CACHE_TTL = 30 * 60 * 1000;
 
-    @Value("${jwt.secret:petshop-default-secret-key-for-jwt-token-generation-and-validation-must-be-at-least-256-bits}")
-    private String jwtSecret;
+    private final String uploadPath = System.getProperty("java.io.tmpdir") + File.separator + "petshop-uploads";
 
-    private static final String CACHE_PREFIX = "document:preview:";
-    private static final String TOKEN_PREFIX = "preview:token:";
-
-    @Override
-    @Transactional
-    public DocumentPreviewResponse createPreview(DocumentPreviewRequest request) {
-        String fileFormat = getFileFormat(request.getOriginalFileName());
-        validateFileFormat(fileFormat);
-        validateFileSize(request.getFilePath());
-
-        String cacheKey = generateCacheKey(request.getDocumentId(), request.getDocumentType(), request);
-        DocumentPreview cachedPreview = previewMapper.findByCacheKey(cacheKey);
-        if (cachedPreview != null && cachedPreview.getExpiredAt().isAfter(LocalDateTime.now())) {
-            return buildResponse(cachedPreview);
-        }
-
-        DocumentPreview preview = DocumentPreview.builder()
-                .documentId(request.getDocumentId())
-                .documentType(request.getDocumentType())
-                .originalFileName(request.getOriginalFileName())
-                .filePath(request.getFilePath())
-                .fileFormat(fileFormat)
-                .watermarkText(request.getWatermarkText() != null ? request.getWatermarkText() : config.getWatermark().getDefaultText())
-                .watermarkImageUrl(request.getWatermarkImageUrl() != null ? request.getWatermarkImageUrl() : config.getWatermark().getDefaultImageUrl())
-                .watermarkPosition(request.getWatermarkPosition() != null ? request.getWatermarkPosition() : config.getWatermark().getDefaultPosition())
-                .watermarkOpacity(request.getWatermarkOpacity() != null ? request.getWatermarkOpacity() : config.getWatermark().getDefaultOpacity())
-                .allowDownload(request.getAllowDownload() != null ? request.getAllowDownload() : false)
-                .allowPrint(request.getAllowPrint() != null ? request.getAllowPrint() : false)
-                .expireMinutes(request.getExpireMinutes() != null ? request.getExpireMinutes() : config.getDefaultExpireMinutes())
-                .cacheKey(cacheKey)
-                .convertStatus("pending")
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
-
-        preview.setExpiredAt(LocalDateTime.now().plusMinutes(preview.getExpireMinutes()));
-
-        String previewUrl = generateKkFileViewUrl(preview);
-        preview.setPreviewUrl(previewUrl);
-
-        preview.setConvertStatus("completed");
-        previewMapper.insert(preview);
-
-        if (Boolean.TRUE.equals(request.getGenerateThumbnail()) && config.getThumbnail().getEnabled()) {
-            generateThumbnails(preview, request.getThumbnailResolutions());
-        }
-
-        cachePreview(preview);
-
-        return buildResponse(preview);
-    }
-
-    @Override
-    public DocumentPreviewResponse getPreview(Long previewId, String previewToken) {
-        if (!validatePreviewToken(previewId, previewToken)) {
-            throw new RuntimeException("无效的预览令牌");
-        }
-
-        DocumentPreview preview = previewMapper.selectById(previewId);
-        if (preview == null) {
-            throw new RuntimeException("预览不存在");
-        }
-
-        if (preview.getExpiredAt() != null && preview.getExpiredAt().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("预览链接已过期");
-        }
-
-        return buildResponse(preview);
-    }
-
-    @Override
-    public DocumentPreviewDTO getPreviewInfo(Long previewId) {
-        DocumentPreview preview = previewMapper.selectById(previewId);
-        if (preview == null) {
-            return null;
-        }
-        return convertToDTO(preview);
-    }
-
-    @Override
-    @Transactional
-    public void deletePreview(Long previewId) {
-        List<DocumentThumbnail> thumbnails = thumbnailMapper.findByPreviewId(previewId);
-        for (DocumentThumbnail thumbnail : thumbnails) {
-            thumbnailMapper.deleteById(thumbnail.getId());
-        }
-
-        previewMapper.deleteById(previewId);
-
-        String cacheKey = CACHE_PREFIX + previewId;
-        redisTemplate.delete(cacheKey);
-    }
-
-    @Override
-    public List<DocumentThumbnail> getThumbnails(Long previewId, String resolution) {
-        if (StrUtil.isNotBlank(resolution)) {
-            return thumbnailMapper.findByPreviewIdAndResolution(previewId, resolution);
-        }
-        return thumbnailMapper.findByPreviewId(previewId);
-    }
-
-    @Override
-    public DocumentThumbnail getThumbnail(Long previewId, Integer pageNumber) {
-        return thumbnailMapper.findByPreviewIdAndPageNumber(previewId, pageNumber);
-    }
-
-    @Override
-    public DocumentSearchResponse searchInDocument(Long previewId, DocumentSearchRequest request) {
-        if (StrUtil.isBlank(request.getKeyword())) {
-            throw new RuntimeException("搜索关键词不能为空");
-        }
-
-        long startTime = System.currentTimeMillis();
-
-        DocumentSearchResponse response = DocumentSearchResponse.builder()
-                .keyword(request.getKeyword())
-                .matches(new ArrayList<>())
-                .build();
-
-        response.setSearchTime(System.currentTimeMillis() - startTime);
-        response.setTotalMatches(response.getMatches().size());
-
-        return response;
-    }
-
-    @Override
-    @Transactional
-    public DocumentPreviewRecord createPreviewRecord(Long previewId, Long userId, String userType, String userName, String ipAddress, String deviceInfo, String browserInfo) {
-        DocumentPreview preview = previewMapper.selectById(previewId);
-        if (preview == null) {
-            throw new RuntimeException("预览不存在");
-        }
-
-        DocumentPreviewRecord record = DocumentPreviewRecord.builder()
-                .previewId(previewId)
-                .documentId(preview.getDocumentId())
-                .userId(userId)
-                .userType(userType)
-                .userName(userName)
-                .ipAddress(ipAddress)
-                .deviceInfo(deviceInfo)
-                .browserInfo(browserInfo)
-                .duration(0)
-                .viewedPages(0)
-                .downloaded(false)
-                .printed(false)
-                .previewTime(LocalDateTime.now())
-                .createdAt(LocalDateTime.now())
-                .build();
-
-        recordMapper.insert(record);
-        return record;
-    }
-
-    @Override
-    @Transactional
-    public void updatePreviewRecord(Long recordId, Integer duration, Integer viewedPages, Boolean downloaded, Boolean printed) {
-        DocumentPreviewRecord record = recordMapper.selectById(recordId);
-        if (record == null) {
-            return;
-        }
-
-        if (duration != null) {
-            record.setDuration(duration);
-        }
-        if (viewedPages != null) {
-            record.setViewedPages(viewedPages);
-        }
-        if (downloaded != null) {
-            record.setDownloaded(downloaded);
-        }
-        if (printed != null) {
-            record.setPrinted(printed);
-        }
-
-        recordMapper.updateById(record);
-    }
-
-    @Override
-    public List<DocumentPreviewRecord> getPreviewRecords(Long documentId) {
-        return recordMapper.findByDocumentId(documentId);
-    }
-
-    @Override
-    public List<DocumentPreviewRecord> getUserPreviewHistory(Long userId, String userType) {
-        return recordMapper.findByUserId(userId, userType);
-    }
-
-    @Override
-    public DocumentPreview findByDocumentId(Long documentId, String documentType) {
-        return previewMapper.findLatestValidPreview(documentId, documentType);
-    }
-
-    @Override
-    @Transactional
-    public void cleanExpiredPreviews() {
-        List<DocumentPreview> expiredPreviews = previewMapper.findExpiredPreviews(LocalDateTime.now());
-        for (DocumentPreview preview : expiredPreviews) {
-            deletePreview(preview.getId());
-        }
-        log.info("Cleaned {} expired previews", expiredPreviews.size());
-    }
-
-    @Override
-    public String generatePreviewToken(Long previewId) {
-        String tokenId = IdUtil.fastSimpleUUID();
-        String token = Jwts.builder()
-                .subject(String.valueOf(previewId))
-                .id(tokenId)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 3600000))
-                .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)))
-                .compact();
-
-        String tokenKey = TOKEN_PREFIX + previewId;
-        redisTemplate.opsForValue().set(tokenKey, tokenId, 1, TimeUnit.HOURS);
-
-        return token;
-    }
-
-    @Override
-    public boolean validatePreviewToken(Long previewId, String token) {
-        if (StrUtil.isBlank(token)) {
-            return false;
-        }
-
+    public DocumentPreviewServiceImpl() {
         try {
-            String tokenKey = TOKEN_PREFIX + previewId;
-            String storedTokenId = redisTemplate.opsForValue().get(tokenKey);
-            if (storedTokenId == null) {
-                return false;
-            }
-
-            var claims = Jwts.parser()
-                    .verifyWith(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)))
-                    .build()
-                    .parseSignedClaims(token);
-
-            String tokenId = claims.getId();
-            String subject = claims.getSubject();
-
-            return tokenId.equals(storedTokenId) && subject.equals(String.valueOf(previewId));
-        } catch (Exception e) {
-            log.error("Token validation failed", e);
-            return false;
+            Files.createDirectories(Paths.get(uploadPath));
+        } catch (IOException e) {
+            log.warn("Failed to create upload directory", e);
         }
     }
 
     @Override
-    public boolean checkAccessPermission(Long documentId, Long userId, String userType) {
-        return true;
+    public Map<String, Object> previewPdf(String filePath, int page) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        result.put("message", "PDF preview requires pdfbox library");
+        result.put("filePath", filePath);
+        result.put("page", page);
+        return result;
     }
 
-    private String getFileFormat(String fileName) {
-        if (StrUtil.isBlank(fileName)) {
-            return "";
+    @Override
+    public Map<String, Object> previewExcel(String filePath) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        String cacheKey = "excel:" + filePath;
+
+        byte[] cachedData = previewCache.get(cacheKey);
+        if (cachedData != null && isCacheValid(cacheKey)) {
+            return parseExcelData(cachedData);
         }
-        int lastDot = fileName.lastIndexOf('.');
-        if (lastDot == -1) {
-            return "";
+
+        try (InputStream is = new FileInputStream(filePath);
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            workbook.write(baos);
+            byte[] data = baos.toByteArray();
+
+            previewCache.put(cacheKey, data);
+            cacheTimestamp.put(cacheKey, System.currentTimeMillis());
+
+            result = parseExcelData(data);
         }
-        return fileName.substring(lastDot + 1).toLowerCase();
+
+        return result;
     }
 
-    private void validateFileFormat(String format) {
-        if (StrUtil.isBlank(format)) {
-            throw new RuntimeException("无法识别文件格式");
+    private Map<String, Object> parseExcelData(byte[] data) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        try (InputStream is = new ByteArrayInputStream(data);
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            List<String> sheetNames = new ArrayList<>();
+            for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+                sheetNames.add(workbook.getSheetName(i));
+            }
+            result.put("sheets", sheetNames);
+            result.put("sheetCount", workbook.getNumberOfSheets());
         }
-        String[] allowedFormats = config.getAllowedFormats();
-        if (!Arrays.asList(allowedFormats).contains(format.toLowerCase())) {
-            throw new RuntimeException("不支持的文件格式: " + format);
-        }
+        return result;
     }
 
-    private void validateFileSize(String filePath) {
-        // TODO: 实际文件大小验证
+    @Override
+    public Map<String, Object> previewWord(String filePath) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        String cacheKey = "word:" + filePath;
+
+        byte[] cachedData = previewCache.get(cacheKey);
+        if (cachedData != null && isCacheValid(cacheKey)) {
+            return parseWordData(cachedData);
+        }
+
+        try (InputStream is = new FileInputStream(filePath);
+             XWPFDocument document = new XWPFDocument(is)) {
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            document.write(baos);
+            byte[] data = baos.toByteArray();
+
+            previewCache.put(cacheKey, data);
+            cacheTimestamp.put(cacheKey, System.currentTimeMillis());
+
+            result = parseWordData(data);
+        }
+
+        return result;
     }
 
-    private String generateCacheKey(Long documentId, String documentType, DocumentPreviewRequest request) {
-        String keyData = documentId + ":" + documentType + ":" + request.getWatermarkText() + ":" + request.getAllowDownload();
-        return DigestUtil.md5Hex(keyData);
+    private Map<String, Object> parseWordData(byte[] data) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        try (InputStream is = new ByteArrayInputStream(data);
+             XWPFDocument document = new XWPFDocument(is)) {
+
+            result.put("paragraphCount", document.getParagraphs().size());
+            result.put("tableCount", document.getTables().size());
+        }
+        return result;
     }
 
-    private String generateKkFileViewUrl(DocumentPreview preview) {
-        String baseUrl = config.getKkFileViewUrl();
-        String encodedUrl = URLEncoder.encode(preview.getFilePath(), StandardCharsets.UTF_8);
+    @Override
+    public Map<String, Object> previewImage(String filePath) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        String cacheKey = "image:" + filePath;
 
-        StringBuilder url = new StringBuilder(baseUrl);
-        url.append("/onlinePreview?url=").append(encodedUrl);
-
-        if (StrUtil.isNotBlank(preview.getWatermarkText())) {
-            url.append("&watermarkTxt=").append(URLEncoder.encode(preview.getWatermarkText(), StandardCharsets.UTF_8));
+        byte[] cachedImage = previewCache.get(cacheKey);
+        if (cachedImage != null && isCacheValid(cacheKey)) {
+            result.put("image", Base64.getEncoder().encodeToString(cachedImage));
+            return result;
         }
 
-        if (StrUtil.isNotBlank(preview.getWatermarkImageUrl())) {
-            url.append("&watermarkImg=").append(URLEncoder.encode(preview.getWatermarkImageUrl(), StandardCharsets.UTF_8));
-        }
+        Path path = Paths.get(filePath);
+        String contentType = Files.probeContentType(path);
+        byte[] imageBytes = Files.readAllBytes(path);
 
-        if (StrUtil.isNotBlank(preview.getWatermarkPosition())) {
-            url.append("&watermarkPosition=").append(preview.getWatermarkPosition());
-        }
+        previewCache.put(cacheKey, imageBytes);
+        cacheTimestamp.put(cacheKey, System.currentTimeMillis());
 
-        if (preview.getWatermarkOpacity() != null) {
-            url.append("&watermarkOpacity=").append(preview.getWatermarkOpacity());
-        }
+        result.put("image", Base64.getEncoder().encodeToString(imageBytes));
+        result.put("contentType", contentType);
+        result.put("size", imageBytes.length);
 
-        if (!Boolean.TRUE.equals(preview.getAllowDownload())) {
-            url.append("&hideDownload=1");
-        }
-
-        if (!Boolean.TRUE.equals(preview.getAllowPrint())) {
-            url.append("&disablePrint=1");
-        }
-
-        return url.toString();
+        return result;
     }
 
-    private void generateThumbnails(DocumentPreview preview, String[] resolutions) {
-        if (resolutions == null || resolutions.length == 0) {
-            resolutions = config.getThumbnail().getResolutions();
+    @Override
+    public Map<String, Object> previewText(String filePath) throws IOException {
+        Map<String, Object> result = new HashMap<>();
+        String cacheKey = "text:" + filePath;
+
+        byte[] cachedData = previewCache.get(cacheKey);
+        if (cachedData != null && isCacheValid(cacheKey)) {
+            result.put("content", new String(cachedData));
+            return result;
         }
 
-        for (String resolution : resolutions) {
-            int width = getThumbnailWidth(resolution);
-            DocumentThumbnail thumbnail = DocumentThumbnail.builder()
-                    .previewId(preview.getId())
-                    .documentId(preview.getDocumentId())
-                    .pageNumber(1)
-                    .thumbnailUrl(preview.getPreviewUrl() + "&thumbnail=" + resolution)
-                    .resolution(resolution)
-                    .width(width)
-                    .height((int) (width * 1.414))
-                    .createdAt(LocalDateTime.now())
-                    .build();
-            thumbnailMapper.insert(thumbnail);
-        }
+        String content = Files.readString(Paths.get(filePath));
+        byte[] data = content.getBytes();
+
+        previewCache.put(cacheKey, data);
+        cacheTimestamp.put(cacheKey, System.currentTimeMillis());
+
+        result.put("content", content);
+        result.put("size", data.length);
+
+        return result;
     }
 
-    private int getThumbnailWidth(String resolution) {
-        return switch (resolution) {
-            case "small" -> config.getThumbnail().getSmallWidth();
-            case "medium" -> config.getThumbnail().getMediumWidth();
-            case "large" -> config.getThumbnail().getLargeWidth();
-            default -> config.getThumbnail().getMediumWidth();
-        };
-    }
-
-    private void cachePreview(DocumentPreview preview) {
-        if (!config.getCache().getEnabled()) {
-            return;
+    @Override
+    public String saveFile(MultipartFile file, String category) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
 
-        String cacheKey = CACHE_PREFIX + preview.getId();
-        redisTemplate.opsForValue().set(cacheKey, preview.getPreviewUrl(),
-                preview.getExpireMinutes(), TimeUnit.MINUTES);
+        String fileName = UUID.randomUUID().toString() + extension;
+        String categoryPath = uploadPath + File.separator + category;
+        Files.createDirectories(Paths.get(categoryPath));
+
+        Path filePath = Paths.get(categoryPath, fileName);
+        file.transferTo(filePath.toFile());
+
+        log.info("File saved: {}", filePath.toString());
+        return filePath.toString();
     }
 
-    private DocumentPreviewResponse buildResponse(DocumentPreview preview) {
-        String previewToken = generatePreviewToken(preview.getId());
+    @Override
+    public void deleteFile(String filePath) throws IOException {
+        Files.deleteIfExists(Paths.get(filePath));
+        clearFileCache(filePath);
+        log.info("File deleted: {}", filePath);
+    }
 
-        List<DocumentThumbnail> thumbnails = thumbnailMapper.findByPreviewId(preview.getId());
-        List<DocumentPreviewResponse.ThumbnailInfo> thumbnailInfos = new ArrayList<>();
-        for (DocumentThumbnail thumbnail : thumbnails) {
-            thumbnailInfos.add(DocumentPreviewResponse.ThumbnailInfo.builder()
-                    .pageNumber(thumbnail.getPageNumber())
-                    .thumbnailUrl(thumbnail.getThumbnailUrl())
-                    .resolution(thumbnail.getResolution())
-                    .width(thumbnail.getWidth())
-                    .height(thumbnail.getHeight())
-                    .build());
+    @Override
+    public void clearFileCache(String filePath) {
+        previewCache.keySet().removeIf(key -> key.contains(filePath));
+        cacheTimestamp.keySet().removeIf(key -> key.contains(filePath));
+        log.info("Cache cleared for file: {}", filePath);
+    }
+
+    @Override
+    public void clearAllCache() {
+        previewCache.clear();
+        cacheTimestamp.clear();
+        log.info("All preview cache cleared");
+    }
+
+    @Override
+    public Map<String, Object> getFileInfo(String filePath) throws IOException {
+        Map<String, Object> info = new HashMap<>();
+        Path path = Paths.get(filePath);
+
+        if (!Files.exists(path)) {
+            throw new FileNotFoundException("File not found: " + filePath);
         }
 
-        return DocumentPreviewResponse.builder()
-                .previewId(preview.getId())
-                .documentId(preview.getDocumentId())
-                .originalFileName(preview.getOriginalFileName())
-                .fileFormat(preview.getFileFormat())
-                .fileSize(preview.getFileSize())
-                .previewUrl(preview.getPreviewUrl())
-                .thumbnailUrl(preview.getThumbnailUrl())
-                .totalPages(preview.getTotalPages())
-                .allowDownload(preview.getAllowDownload())
-                .allowPrint(preview.getAllowPrint())
-                .expiredAt(preview.getExpiredAt())
-                .previewToken(previewToken)
-                .thumbnails(thumbnailInfos)
-                .build();
+        info.put("name", path.getFileName().toString());
+        info.put("size", Files.size(path));
+        info.put("contentType", Files.probeContentType(path));
+        info.put("lastModified", Files.getLastModifiedTime(path).toString());
+
+        return info;
     }
 
-    private DocumentPreviewDTO convertToDTO(DocumentPreview preview) {
-        return DocumentPreviewDTO.builder()
-                .id(preview.getId())
-                .documentId(preview.getDocumentId())
-                .documentType(preview.getDocumentType())
-                .originalFileName(preview.getOriginalFileName())
-                .fileFormat(preview.getFileFormat())
-                .fileSize(preview.getFileSize())
-                .previewUrl(preview.getPreviewUrl())
-                .thumbnailUrl(preview.getThumbnailUrl())
-                .totalPages(preview.getTotalPages())
-                .watermarkText(preview.getWatermarkText())
-                .allowDownload(preview.getAllowDownload())
-                .allowPrint(preview.getAllowPrint())
-                .convertStatus(preview.getConvertStatus())
-                .createdAt(preview.getCreatedAt())
-                .expiredAt(preview.getExpiredAt())
-                .build();
+    private boolean isCacheValid(String cacheKey) {
+        Long timestamp = cacheTimestamp.get(cacheKey);
+        if (timestamp == null) {
+            return false;
+        }
+        return System.currentTimeMillis() - timestamp < CACHE_TTL;
     }
 }

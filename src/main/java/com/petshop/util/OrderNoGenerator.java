@@ -1,193 +1,67 @@
 package com.petshop.util;
 
-import org.springframework.data.redis.core.RedisTemplate;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
+@Slf4j
 @Component
 public class OrderNoGenerator {
 
-    @Resource
-    private RedisTemplate<String, Object> redisTemplate;
+    private final Map<String, AtomicLong> dailySequences = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastResetDate = new ConcurrentHashMap<>();
 
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final String DATE_FORMAT = "yyyyMMdd";
+    private static final String ORDER_PREFIX = "ORD";
+    private static final String PAYMENT_PREFIX = "PAY";
+    private static final String REFUND_PREFIX = "REF";
 
-    private static final String ORDER_TYPE_APPOINTMENT = "AP";
-    private static final String ORDER_TYPE_PRODUCT = "PR";
-
-    private static final int SEQUENCE_KEY_EXPIRE_DAYS = 30;
-
-    public enum OrderType {
-        APPOINTMENT("AP"),
-        PRODUCT("PR");
-
-        private final String code;
-
-        OrderType(String code) {
-            this.code = code;
-        }
-
-        public String getCode() {
-            return code;
-        }
+    public String generateOrderNo() {
+        return generateNo(ORDER_PREFIX);
     }
 
-    /**
-     * Generate appointment order number
-     * Format: AP + yyyyMMdd + timestamp(10) + random(4)
-     * Example: AP2026050112345678901234
-     */
-    public String generateAppointmentOrderNo() {
-        return generateOrderNo(OrderType.APPOINTMENT);
+    public String generatePaymentNo() {
+        return generateNo(PAYMENT_PREFIX);
     }
 
-    /**
-     * Generate product order number
-     * Format: PR + yyyyMMdd + timestamp(10) + random(4)
-     * Example: PR2026050112345678905678
-     */
-    public String generateProductOrderNo() {
-        return generateOrderNo(OrderType.PRODUCT);
+    public String generateRefundNo() {
+        return generateNo(REFUND_PREFIX);
     }
 
-    /**
-     * Generate order number with specified type
-     * @param orderType the type of order
-     * @return unique order number
-     */
-    public String generateOrderNo(OrderType orderType) {
-        String dateStr = LocalDateTime.now().format(DATE_FORMATTER);
-        String sequenceKey = "order:no:sequence:" + orderType.getCode() + ":" + dateStr;
+    public String generateNo(String prefix) {
+        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+        String key = prefix + ":" + dateStr;
 
-        long sequence;
-        try {
-            sequence = redisTemplate.opsForValue().increment(sequenceKey);
-            if (sequence == 1) {
-                redisTemplate.expire(sequenceKey, SEQUENCE_KEY_EXPIRE_DAYS, TimeUnit.DAYS);
-            }
-        } catch (Exception e) {
-            sequence = System.currentTimeMillis() % 1000000;
+        long currentDay = System.currentTimeMillis() / (24 * 60 * 60 * 1000);
+        Long lastReset = lastResetDate.get(prefix);
+
+        if (lastReset == null || lastReset != currentDay) {
+            dailySequences.put(key, new AtomicLong(0));
+            lastResetDate.put(prefix, currentDay);
         }
 
-        long timestamp = System.currentTimeMillis() / 100;
+        AtomicLong sequence = dailySequences.computeIfAbsent(key, k -> new AtomicLong(0));
+        long seq = sequence.incrementAndGet();
 
-        int random = (int) (Math.random() * 10000);
+        String sequenceStr = String.format("%06d", seq);
 
-        StringBuilder orderNo = new StringBuilder();
-        orderNo.append(orderType.getCode());
-        orderNo.append(dateStr);
-        orderNo.append(String.format("%010d", timestamp));
-        orderNo.append(String.format("%04d", random));
-
-        return orderNo.toString();
+        return prefix + dateStr + sequenceStr;
     }
 
-    /**
-     * Generate order number with custom type
-     * @param typePrefix 2-character type prefix
-     * @return unique order number
-     */
-    public String generateOrderNo(String typePrefix) {
-        if (typePrefix == null || typePrefix.length() != 2) {
-            throw new IllegalArgumentException("Type prefix must be exactly 2 characters");
-        }
-
-        String dateStr = LocalDateTime.now().format(DATE_FORMATTER);
-        String sequenceKey = "order:no:sequence:" + typePrefix.toUpperCase() + ":" + dateStr;
-
-        long sequence;
-        try {
-            sequence = redisTemplate.opsForValue().increment(sequenceKey);
-            if (sequence == 1) {
-                redisTemplate.expire(sequenceKey, SEQUENCE_KEY_EXPIRE_DAYS, TimeUnit.DAYS);
-            }
-        } catch (Exception e) {
-            sequence = System.currentTimeMillis() % 1000000;
-        }
-
-        long timestamp = System.currentTimeMillis() / 100;
-
-        int random = (int) (Math.random() * 10000);
-
-        StringBuilder orderNo = new StringBuilder();
-        orderNo.append(typePrefix.toUpperCase());
-        orderNo.append(dateStr);
-        orderNo.append(String.format("%010d", timestamp));
-        orderNo.append(String.format("%04d", random));
-
-        return orderNo.toString();
+    public void resetDailySequences() {
+        dailySequences.clear();
+        log.info("Daily sequences reset");
     }
 
-    /**
-     * Validate order number format
-     * @param orderNo the order number to validate
-     * @return true if valid
-     */
-    public boolean validateOrderNo(String orderNo) {
-        if (orderNo == null || orderNo.length() != 26) {
-            return false;
-        }
-
-        String typePrefix = orderNo.substring(0, 2);
-        String dateStr = orderNo.substring(2, 10);
-        String timestamp = orderNo.substring(10, 20);
-        String random = orderNo.substring(20, 24);
-
-        if (!typePrefix.matches("[A-Z]{2}")) {
-            return false;
-        }
-
-        if (!dateStr.matches("\\d{8}")) {
-            return false;
-        }
-
-        try {
-            LocalDateTime.parse(dateStr, DATE_FORMATTER);
-        } catch (Exception e) {
-            return false;
-        }
-
-        if (!timestamp.matches("\\d{10}")) {
-            return false;
-        }
-
-        if (!random.matches("\\d{4}")) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Extract order type from order number
-     * @param orderNo the order number
-     * @return order type code (2 characters)
-     */
-    public String extractOrderType(String orderNo) {
-        if (orderNo == null || orderNo.length() < 2) {
-            return null;
-        }
-        return orderNo.substring(0, 2);
-    }
-
-    /**
-     * Extract order date from order number
-     * @param orderNo the order number
-     * @return order date as LocalDateTime
-     */
-    public LocalDateTime extractOrderDate(String orderNo) {
-        if (orderNo == null || orderNo.length() < 10) {
-            return null;
-        }
-        String dateStr = orderNo.substring(2, 10);
-        try {
-            return LocalDateTime.parse(dateStr, DATE_FORMATTER);
-        } catch (Exception e) {
-            return null;
-        }
+    public long getCurrentSequence(String prefix) {
+        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+        String key = prefix + ":" + dateStr;
+        AtomicLong sequence = dailySequences.get(key);
+        return sequence != null ? sequence.get() : 0;
     }
 }

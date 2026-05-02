@@ -1,7 +1,6 @@
 package com.petshop.service.analytics.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petshop.dto.analytics.BusinessStatsDTO;
 import com.petshop.dto.analytics.DashboardStatsDTO;
@@ -10,7 +9,6 @@ import com.petshop.dto.analytics.UserAnalysisDTO;
 import com.petshop.entity.analytics.*;
 import com.petshop.mapper.analytics.*;
 import com.petshop.service.analytics.AnalyticsStatisticsService;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +18,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,11 +30,9 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
     private final AnalyticsBusinessMetricsMapper businessMetricsMapper;
     private final AnalyticsServiceStatsMapper serviceStatsMapper;
     private final AnalyticsFunnelStatsMapper funnelStatsMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
 
-    private static final String CACHE_PREFIX = "analytics:";
-    private static final long CACHE_TTL = 300;
+    private final Map<String, Object> localCache = new HashMap<>();
 
     public AnalyticsStatisticsServiceImpl(
             AnalyticsDailyStatsMapper dailyStatsMapper,
@@ -47,7 +42,6 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
             AnalyticsBusinessMetricsMapper businessMetricsMapper,
             AnalyticsServiceStatsMapper serviceStatsMapper,
             AnalyticsFunnelStatsMapper funnelStatsMapper,
-            RedisTemplate<String, Object> redisTemplate,
             ObjectMapper objectMapper) {
         this.dailyStatsMapper = dailyStatsMapper;
         this.hourlyStatsMapper = hourlyStatsMapper;
@@ -56,18 +50,11 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
         this.businessMetricsMapper = businessMetricsMapper;
         this.serviceStatsMapper = serviceStatsMapper;
         this.funnelStatsMapper = funnelStatsMapper;
-        this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public DashboardStatsDTO getDashboardStats(LocalDate startDate, LocalDate endDate) {
-        String cacheKey = CACHE_PREFIX + "dashboard:" + startDate + ":" + endDate;
-        DashboardStatsDTO cached = (DashboardStatsDTO) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
         DashboardStatsDTO stats = new DashboardStatsDTO();
         stats.setStatDate(LocalDate.now());
 
@@ -145,18 +132,11 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
 
         stats.setRealtimeMetrics(getRealtimeMetrics());
 
-        redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL, TimeUnit.SECONDS);
         return stats;
     }
 
     @Override
     public DashboardStatsDTO.RealtimeMetrics getRealtimeMetrics() {
-        String cacheKey = CACHE_PREFIX + "realtime:metrics";
-        DashboardStatsDTO.RealtimeMetrics cached = (DashboardStatsDTO.RealtimeMetrics) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
         DashboardStatsDTO.RealtimeMetrics metrics = new DashboardStatsDTO.RealtimeMetrics();
 
         LambdaQueryWrapper<AnalyticsRealtimeMetrics> wrapper = new LambdaQueryWrapper<>();
@@ -183,18 +163,11 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
             metrics.setActiveServices(metricsMap.get("active_services").getMetricValue().intValue());
         }
 
-        redisTemplate.opsForValue().set(cacheKey, metrics, 60, TimeUnit.SECONDS);
         return metrics;
     }
 
     @Override
     public BusinessStatsDTO getBusinessStats(LocalDate startDate, LocalDate endDate, String metricType, Long shopId) {
-        String cacheKey = CACHE_PREFIX + "business:" + startDate + ":" + endDate + ":" + metricType + ":" + shopId;
-        BusinessStatsDTO cached = (BusinessStatsDTO) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
         BusinessStatsDTO stats = new BusinessStatsDTO();
         stats.setStartDate(startDate);
         stats.setEndDate(endDate);
@@ -251,18 +224,11 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
                 .collect(Collectors.toList());
         stats.setShopStats(shopStats);
 
-        redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL, TimeUnit.SECONDS);
         return stats;
     }
 
     @Override
     public UserAnalysisDTO getUserAnalysis(LocalDate startDate, LocalDate endDate) {
-        String cacheKey = CACHE_PREFIX + "user:" + startDate + ":" + endDate;
-        UserAnalysisDTO cached = (UserAnalysisDTO) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
         UserAnalysisDTO analysis = new UserAnalysisDTO();
         analysis.setStartDate(startDate);
         analysis.setEndDate(endDate);
@@ -342,18 +308,11 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
             analysis.setFunnel(funnel);
         }
 
-        redisTemplate.opsForValue().set(cacheKey, analysis, CACHE_TTL, TimeUnit.SECONDS);
         return analysis;
     }
 
     @Override
     public ServiceAnalysisDTO getServiceAnalysis(LocalDate startDate, LocalDate endDate, Long shopId, Long categoryId) {
-        String cacheKey = CACHE_PREFIX + "service:" + startDate + ":" + endDate + ":" + shopId + ":" + categoryId;
-        ServiceAnalysisDTO cached = (ServiceAnalysisDTO) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
-        }
-
         ServiceAnalysisDTO analysis = new ServiceAnalysisDTO();
         analysis.setStartDate(startDate);
         analysis.setEndDate(endDate);
@@ -423,7 +382,6 @@ public class AnalyticsStatisticsServiceImpl implements AnalyticsStatisticsServic
                 .collect(Collectors.toList());
         analysis.setTopServices(topServices);
 
-        redisTemplate.opsForValue().set(cacheKey, analysis, CACHE_TTL, TimeUnit.SECONDS);
         return analysis;
     }
 

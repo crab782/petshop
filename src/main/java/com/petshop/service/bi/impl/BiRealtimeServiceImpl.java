@@ -1,16 +1,13 @@
 package com.petshop.service.bi.impl;
 
-import cn.hutool.core.date.DateUtil;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.User;
-import com.petshop.entity.bi.BiDataWarehouse;
 import com.petshop.mapper.ProductOrderMapper;
 import com.petshop.mapper.UserMapper;
 import com.petshop.mapper.bi.BiDataWarehouseMapper;
 import com.petshop.service.bi.BiRealtimeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
@@ -29,20 +26,30 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
     private final BiDataWarehouseMapper biDataWarehouseMapper;
     private final ProductOrderMapper productOrderMapper;
     private final UserMapper userMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
 
-    private static final String CACHE_KEY_GMV = "bi:realtime:gmv";
-    private static final String CACHE_KEY_ORDERS = "bi:realtime:orders";
-    private static final String CACHE_KEY_MERCHANTS = "bi:realtime:merchants";
-    private static final String CACHE_KEY_RETENTION = "bi:realtime:retention";
-    private static final long CACHE_TTL_SECONDS = 5;
+    private final Map<String, Object> metricsCache = new ConcurrentHashMap<>();
+    private final Map<String, Long> cacheTimestamp = new ConcurrentHashMap<>();
+    private static final long CACHE_TTL_MS = 5000;
+
+    private boolean isCacheValid(String key) {
+        Long timestamp = cacheTimestamp.get(key);
+        if (timestamp == null) {
+            return false;
+        }
+        return System.currentTimeMillis() - timestamp < CACHE_TTL_MS;
+    }
+
+    private void updateCache(String key, Object value) {
+        metricsCache.put(key, value);
+        cacheTimestamp.put(key, System.currentTimeMillis());
+    }
 
     @Override
     public Map<String, Object> getRealtimeMetrics(String metricType) {
-        String cacheKey = "bi:realtime:metrics:" + metricType;
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(cacheKey);
-        if (cached != null) {
-            return cached;
+        String cacheKey = "metrics:" + metricType;
+        
+        if (isCacheValid(cacheKey)) {
+            return (Map<String, Object>) metricsCache.get(cacheKey);
         }
 
         Map<String, Object> metrics = new HashMap<>();
@@ -66,55 +73,59 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
                 metrics.put("error", "Unsupported metric type: " + metricType);
         }
 
-        redisTemplate.opsForValue().set(cacheKey, metrics, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache(cacheKey, metrics);
         return metrics;
     }
 
     @Override
     public BigDecimal getRealtimeGMV() {
-        BigDecimal cached = (BigDecimal) redisTemplate.opsForValue().get(CACHE_KEY_GMV);
-        if (cached != null) {
-            return cached;
+        String cacheKey = "gmv";
+        
+        if (isCacheValid(cacheKey)) {
+            return (BigDecimal) metricsCache.get(cacheKey);
         }
 
         BigDecimal gmv = calculateGMV();
-        redisTemplate.opsForValue().set(CACHE_KEY_GMV, gmv, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache(cacheKey, gmv);
         return gmv;
     }
 
     @Override
     public Map<String, Object> getRealtimeOrders() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_ORDERS);
-        if (cached != null) {
-            return cached;
+        String cacheKey = "orders";
+        
+        if (isCacheValid(cacheKey)) {
+            return (Map<String, Object>) metricsCache.get(cacheKey);
         }
 
         Map<String, Object> orders = calculateRealtimeOrdersData();
-        redisTemplate.opsForValue().set(CACHE_KEY_ORDERS, orders, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache(cacheKey, orders);
         return orders;
     }
 
     @Override
     public Map<String, Object> getActiveMerchants() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_MERCHANTS);
-        if (cached != null) {
-            return cached;
+        String cacheKey = "merchants";
+        
+        if (isCacheValid(cacheKey)) {
+            return (Map<String, Object>) metricsCache.get(cacheKey);
         }
 
         Map<String, Object> merchants = calculateActiveMerchantsData();
-        redisTemplate.opsForValue().set(CACHE_KEY_MERCHANTS, merchants, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache(cacheKey, merchants);
         return merchants;
     }
 
     @Override
     public Map<String, Object> getUserRetention() {
-        Map<String, Object> cached = (Map<String, Object>) redisTemplate.opsForValue().get(CACHE_KEY_RETENTION);
-        if (cached != null) {
-            return cached;
+        String cacheKey = "retention";
+        
+        if (isCacheValid(cacheKey)) {
+            return (Map<String, Object>) metricsCache.get(cacheKey);
         }
 
         Map<String, Object> retention = calculateUserRetentionData();
-        redisTemplate.opsForValue().set(CACHE_KEY_RETENTION, retention, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache(cacheKey, retention);
         return retention;
     }
 
@@ -133,19 +144,19 @@ public class BiRealtimeServiceImpl implements BiRealtimeService {
 
     private void refreshGMV() {
         BigDecimal gmv = calculateGMV();
-        redisTemplate.opsForValue().set(CACHE_KEY_GMV, gmv, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache("gmv", gmv);
         log.debug("刷新 GMV 数据：{}", gmv);
     }
 
     private void refreshOrders() {
         Map<String, Object> orders = calculateRealtimeOrdersData();
-        redisTemplate.opsForValue().set(CACHE_KEY_ORDERS, orders, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache("orders", orders);
         log.debug("刷新订单数据");
     }
 
     private void refreshMerchants() {
         Map<String, Object> merchants = calculateActiveMerchantsData();
-        redisTemplate.opsForValue().set(CACHE_KEY_MERCHANTS, merchants, CACHE_TTL_SECONDS, TimeUnit.SECONDS);
+        updateCache("merchants", merchants);
         log.debug("刷新商户数据");
     }
 

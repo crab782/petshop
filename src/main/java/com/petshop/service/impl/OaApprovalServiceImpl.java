@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.petshop.dto.OaApprovalDTO;
 import com.petshop.dto.OaApprovalRequest;
-import com.petshop.entity.MerchantUser;
 import com.petshop.entity.OaApproval;
 import com.petshop.entity.OaApprovalNode;
 import com.petshop.entity.OaApprovalRecord;
@@ -15,8 +14,7 @@ import com.petshop.mapper.OaApprovalNodeMapper;
 import com.petshop.mapper.OaApprovalRecordMapper;
 import com.petshop.mapper.OaReminderMapper;
 import com.petshop.service.OaApprovalService;
-import com.petshop.util.CacheLock;
-import com.petshop.util.CacheUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -26,26 +24,24 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
+@Slf4j
 @Service
 public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaApproval> implements OaApprovalService {
 
     private final OaApprovalNodeMapper approvalNodeMapper;
     private final OaApprovalRecordMapper approvalRecordMapper;
     private final OaReminderMapper reminderMapper;
-    private final CacheUtil cacheUtil;
-    private final CacheLock cacheLock;
+
+    private final ReentrantLock approvalLock = new ReentrantLock();
 
     public OaApprovalServiceImpl(OaApprovalNodeMapper approvalNodeMapper, 
                                   OaApprovalRecordMapper approvalRecordMapper,
-                                  OaReminderMapper reminderMapper,
-                                  CacheUtil cacheUtil,
-                                  CacheLock cacheLock) {
+                                  OaReminderMapper reminderMapper) {
         this.approvalNodeMapper = approvalNodeMapper;
         this.approvalRecordMapper = approvalRecordMapper;
         this.reminderMapper = reminderMapper;
-        this.cacheUtil = cacheUtil;
-        this.cacheLock = cacheLock;
     }
 
     @Override
@@ -87,87 +83,97 @@ public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaAppro
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = "approval", key = "'detail:' + #approvalId")
     public boolean approve(Long approvalId, Long userId, String comment) {
-        OaApproval approval = getById(approvalId);
-        if (approval == null) {
-            throw new BusinessException("审批不存在");
-        }
-        if (!"pending".equals(approval.getStatus())) {
-            throw new BusinessException("审批已完成或已取消");
-        }
-        
-        OaApprovalNode currentNode = approvalNodeMapper.findCurrentNode(approvalId);
-        if (currentNode == null) {
-            approval.setStatus("approved");
-            updateById(approval);
-            return true;
-        }
-        
-        if (!userId.equals(currentNode.getNodeApprover())) {
-            throw new BusinessException("您不是当前节点的审批人");
-        }
-        
-        currentNode.setNodeStatus("approved");
-        currentNode.setApproveTime(LocalDateTime.now());
-        approvalNodeMapper.updateById(currentNode);
-        
-        OaApprovalRecord record = new OaApprovalRecord();
-        record.setApprovalId(approvalId);
-        record.setNodeId(currentNode.getId());
-        record.setAction("approve");
-        record.setOperatorId(userId);
-        record.setComment(comment);
-        approvalRecordMapper.insert(record);
-        
-        int nextNode = approval.getCurrentNode() + 1;
-        approval.setCurrentNode(nextNode);
-        
-        OaApprovalNode nextNodeObj = approvalNodeMapper.findByApprovalId(approvalId).stream()
-            .filter(n -> n.getNodeOrder() == nextNode)
-            .findFirst()
-            .orElse(null);
-        
-        if (nextNodeObj == null) {
-            approval.setStatus("approved");
-            approval.setEndTime(LocalDateTime.now());
-        }
-        
-        updateById(approval);
-        return true;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean reject(Long approvalId, Long userId, String reason) {
-        OaApproval approval = getById(approvalId);
-        if (approval == null) {
-            throw new BusinessException("审批不存在");
-        }
-        if (!"pending".equals(approval.getStatus())) {
-            throw new BusinessException("审批已完成或已取消");
-        }
-        
-        OaApprovalNode currentNode = approvalNodeMapper.findCurrentNode(approvalId);
-        if (currentNode != null && !userId.equals(currentNode.getNodeApprover())) {
-            throw new BusinessException("您不是当前节点的审批人");
-        }
-        
-        if (currentNode != null) {
-            currentNode.setNodeStatus("rejected");
+        approvalLock.lock();
+        try {
+            OaApproval approval = getById(approvalId);
+            if (approval == null) {
+                throw new BusinessException("审批不存在");
+            }
+            if (!"pending".equals(approval.getStatus())) {
+                throw new BusinessException("审批已完成或已取消");
+            }
+            
+            OaApprovalNode currentNode = approvalNodeMapper.findCurrentNode(approvalId);
+            if (currentNode == null) {
+                approval.setStatus("approved");
+                updateById(approval);
+                return true;
+            }
+            
+            if (!userId.equals(currentNode.getNodeApprover())) {
+                throw new BusinessException("您不是当前节点的审批人");
+            }
+            
+            currentNode.setNodeStatus("approved");
+            currentNode.setApproveTime(LocalDateTime.now());
             approvalNodeMapper.updateById(currentNode);
             
             OaApprovalRecord record = new OaApprovalRecord();
             record.setApprovalId(approvalId);
             record.setNodeId(currentNode.getId());
-            record.setAction("reject");
+            record.setAction("approve");
             record.setOperatorId(userId);
-            record.setComment(reason);
+            record.setComment(comment);
             approvalRecordMapper.insert(record);
+            
+            int nextNode = approval.getCurrentNode() + 1;
+            approval.setCurrentNode(nextNode);
+            
+            OaApprovalNode nextNodeObj = approvalNodeMapper.findByApprovalId(approvalId).stream()
+                .filter(n -> n.getNodeOrder() == nextNode)
+                .findFirst()
+                .orElse(null);
+            
+            if (nextNodeObj == null) {
+                approval.setStatus("approved");
+                approval.setEndTime(LocalDateTime.now());
+            }
+            
+            updateById(approval);
+            return true;
+        } finally {
+            approvalLock.unlock();
         }
-        
-        approval.setStatus("rejected");
-        approval.setEndTime(LocalDateTime.now());
-        updateById(approval);
-        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean reject(Long approvalId, Long userId, String reason) {
+        approvalLock.lock();
+        try {
+            OaApproval approval = getById(approvalId);
+            if (approval == null) {
+                throw new BusinessException("审批不存在");
+            }
+            if (!"pending".equals(approval.getStatus())) {
+                throw new BusinessException("审批已完成或已取消");
+            }
+            
+            OaApprovalNode currentNode = approvalNodeMapper.findCurrentNode(approvalId);
+            if (currentNode != null && !userId.equals(currentNode.getNodeApprover())) {
+                throw new BusinessException("您不是当前节点的审批人");
+            }
+            
+            if (currentNode != null) {
+                currentNode.setNodeStatus("rejected");
+                approvalNodeMapper.updateById(currentNode);
+                
+                OaApprovalRecord record = new OaApprovalRecord();
+                record.setApprovalId(approvalId);
+                record.setNodeId(currentNode.getId());
+                record.setAction("reject");
+                record.setOperatorId(userId);
+                record.setComment(reason);
+                approvalRecordMapper.insert(record);
+            }
+            
+            approval.setStatus("rejected");
+            approval.setEndTime(LocalDateTime.now());
+            updateById(approval);
+            return true;
+        } finally {
+            approvalLock.unlock();
+        }
     }
 
     @Override
@@ -262,7 +268,6 @@ public class OaApprovalServiceImpl extends ServiceImpl<OaApprovalMapper, OaAppro
         log.debug("从数据库加载审批详情：approvalId={}", approvalId);
         OaApproval approval = getById(approvalId);
         if (approval == null) {
-            cacheUtil.setNullCache("approval:detail:" + approvalId, 5, TimeUnit.MINUTES);
             throw new BusinessException("审批不存在");
         }
         

@@ -8,7 +8,6 @@ import com.petshop.mapper.bi.BiDataWarehouseMapper;
 import com.petshop.service.bi.BiRegionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +17,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,36 +26,35 @@ public class BiRegionServiceImpl implements BiRegionService {
 
     private final BiDataWarehouseMapper biDataWarehouseMapper;
     private final ProductOrderMapper productOrderMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final String CACHE_KEY_REGION_STATS = "bi:region:stats:";
-    private static final String CACHE_KEY_REGION_ANOMALIES = "bi:region:anomalies";
-    private static final long CACHE_TTL_MINUTES = 10;
+
+    private final Map<String, List<Map<String, Object>>> regionStatsCache = new HashMap<>();
+    private final Map<String, List<Map<String, Object>>> regionAnomaliesCache = new HashMap<>();
 
     @Override
     public List<Map<String, Object>> getRegionStats(String regionLevel, String metricType) {
-        String cacheKey = CACHE_KEY_REGION_STATS + regionLevel + ":" + metricType;
-        List<Map<String, Object>> cached = (List<Map<String, Object>>) redisTemplate.opsForValue().get(cacheKey);
+        String cacheKey = regionLevel + ":" + metricType;
+        List<Map<String, Object>> cached = regionStatsCache.get(cacheKey);
         if (cached != null) {
             return cached;
         }
 
         List<Map<String, Object>> stats = calculateRegionStats(regionLevel, metricType);
-        redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+        regionStatsCache.put(cacheKey, stats);
         return stats;
     }
 
     @Override
     public List<Map<String, Object>> getRegionAnomalies(String startDate, String endDate) {
-        String cacheKey = CACHE_KEY_REGION_ANOMALIES + ":" + startDate + ":" + endDate;
-        List<Map<String, Object>> cached = (List<Map<String, Object>>) redisTemplate.opsForValue().get(cacheKey);
+        String cacheKey = startDate + ":" + endDate;
+        List<Map<String, Object>> cached = regionAnomaliesCache.get(cacheKey);
         if (cached != null) {
             return cached;
         }
 
         List<Map<String, Object>> anomalies = detectRegionAnomalies(startDate, endDate);
-        redisTemplate.opsForValue().set(cacheKey, anomalies, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+        regionAnomaliesCache.put(cacheKey, anomalies);
         return anomalies;
     }
 
@@ -153,9 +150,9 @@ public class BiRegionServiceImpl implements BiRegionService {
 
         for (String level : regionLevels) {
             for (String metric : metricTypes) {
-                String cacheKey = CACHE_KEY_REGION_STATS + level + ":" + metric;
+                String cacheKey = level + ":" + metric;
                 List<Map<String, Object>> stats = calculateRegionStats(level, metric);
-                redisTemplate.opsForValue().set(cacheKey, stats, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+                regionStatsCache.put(cacheKey, stats);
             }
         }
         log.debug("刷新地域统计数据完成");

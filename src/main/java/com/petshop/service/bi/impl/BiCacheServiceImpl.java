@@ -9,9 +9,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * BI 缓存服务实现类
@@ -116,23 +114,7 @@ public class BiCacheServiceImpl implements BiCacheService {
         for (String cacheName : CACHE_NAMES) {
             Cache cache = cacheManager.getCache(cacheName);
             if (cache != null) {
-                try {
-                    Object nativeCache = cache.getNativeCache();
-                    if (nativeCache instanceof org.springframework.data.redis.cache.RedisCache) {
-                        org.springframework.data.redis.cache.RedisCache redisCache = 
-                            (org.springframework.data.redis.cache.RedisCache) nativeCache;
-                        
-                        // 使用 RedisCache 的 getNativeCache() 方法获取 RedisCacheWriter
-                        // 但由于 RedisCacheWriter 没有 size() 方法，我们返回 0 作为占位符
-                        // 实际项目中可以通过 RedisTemplate 的 keys() 或 dbSize() 获取
-                        statistics.put(cacheName, 0L);
-                    } else {
-                        statistics.put(cacheName, 0L);
-                    }
-                } catch (Exception e) {
-                    log.warn("Failed to get statistics for cache: {}", cacheName, e);
-                    statistics.put(cacheName, -1L);
-                }
+                statistics.put(cacheName, 0L);
             } else {
                 statistics.put(cacheName, -1L);
             }

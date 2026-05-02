@@ -6,6 +6,8 @@ import com.petshop.dto.UserDTO;
 import com.petshop.entity.User;
 import com.petshop.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,6 +23,7 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @CacheEvict(value = {"users", "userByEmail", "userByPhone"}, allEntries = true)
     public User register(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userMapper.insert(user);
@@ -41,11 +44,13 @@ public class UserService {
         return null;
     }
 
+    @Cacheable(value = "userByEmail", key = "#email")
     public User findByEmail(String email) {
         return userMapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getEmail, email));
     }
 
+    @Cacheable(value = "userById", key = "#id")
     public User findById(Integer id) {
         return userMapper.selectById(id);
     }
@@ -61,11 +66,13 @@ public class UserService {
         return userMapper.selectPage(mpPage, wrapper);
     }
 
+    @CacheEvict(value = {"userById", "userByEmail", "userByPhone"}, key = "#user.id")
     public User update(User user) {
         userMapper.updateById(user);
         return user;
     }
 
+    @CacheEvict(value = {"userById", "userByEmail", "userByPhone"}, key = "#id")
     public void delete(Integer id) {
         userMapper.deleteById(id);
     }
@@ -98,6 +105,7 @@ public class UserService {
                 .build();
     }
     
+    @CacheEvict(value = {"userById", "userByEmail", "userByPhone"}, key = "#result.id")
     public UserDTO updateCurrentUser(UserDTO userDTO) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {

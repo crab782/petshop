@@ -12,11 +12,7 @@ import com.petshop.mapper.analytics.AnalyticsReportConfigMapper;
 import com.petshop.mapper.analytics.AnalyticsReportFieldMapper;
 import com.petshop.mapper.analytics.AnalyticsReportLogMapper;
 import com.petshop.service.analytics.AnalyticsReportService;
-import com.petshop.util.csv.CsvExportUtil;
-import com.petshop.util.excel.ExcelExportUtil;
-import com.petshop.util.pdf.PdfExportUtil;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +23,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,22 +31,18 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
     private final AnalyticsReportConfigMapper reportConfigMapper;
     private final AnalyticsReportFieldMapper reportFieldMapper;
     private final AnalyticsReportLogMapper reportLogMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
 
-    private static final String REPORT_CACHE_PREFIX = "analytics:report:";
-    private static final long DEFAULT_CACHE_TTL = 300;
+    private final Map<String, ReportDataDTO> localCache = new HashMap<>();
 
     public AnalyticsReportServiceImpl(
             AnalyticsReportConfigMapper reportConfigMapper,
             AnalyticsReportFieldMapper reportFieldMapper,
             AnalyticsReportLogMapper reportLogMapper,
-            RedisTemplate<String, Object> redisTemplate,
             ObjectMapper objectMapper) {
         this.reportConfigMapper = reportConfigMapper;
         this.reportFieldMapper = reportFieldMapper;
         this.reportLogMapper = reportLogMapper;
-        this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
     }
 
@@ -172,10 +163,10 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
 
     @Override
     public ReportDataDTO generateReport(Long id, Map<String, Object> params) {
-        String cacheKey = REPORT_CACHE_PREFIX + "data:" + id + ":" + params.hashCode();
+        String cacheKey = "report:data:" + id + ":" + params.hashCode();
 
         if (Boolean.TRUE.equals(isCacheEnabled(id))) {
-            ReportDataDTO cached = (ReportDataDTO) redisTemplate.opsForValue().get(cacheKey);
+            ReportDataDTO cached = localCache.get(cacheKey);
             if (cached != null) {
                 return cached;
             }
@@ -197,8 +188,7 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
             reportLogMapper.insert(log);
 
             if (Boolean.TRUE.equals(config.getCacheEnabled())) {
-                long ttl = config.getCacheTtl() != null ? config.getCacheTtl() : DEFAULT_CACHE_TTL;
-                redisTemplate.opsForValue().set(cacheKey, reportData, ttl, TimeUnit.SECONDS);
+                localCache.put(cacheKey, reportData);
             }
 
             return reportData;
@@ -273,7 +263,7 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
         reportData.put("headers", headers);
         reportData.put("generatedAt", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
-        return PdfExportUtil.exportToPdf(reportData, null);
+        return com.petshop.util.pdf.PdfExportUtil.exportToPdf(reportData, null);
     }
 
     @Override
@@ -424,10 +414,8 @@ public class AnalyticsReportServiceImpl implements AnalyticsReportService {
     }
 
     private void clearReportCache(Long reportId) {
-        Set<String> keys = redisTemplate.keys(REPORT_CACHE_PREFIX + "data:" + reportId + ":*");
-        if (keys != null && !keys.isEmpty()) {
-            redisTemplate.delete(keys);
-        }
+        String prefix = "report:data:" + reportId + ":";
+        localCache.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
     private ReportConfigDTO convertToDTO(AnalyticsReportConfig config) {

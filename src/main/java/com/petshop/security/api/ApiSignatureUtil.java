@@ -6,137 +6,127 @@ import org.springframework.stereotype.Component;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Base64;
-import java.util.Formatter;
+import java.util.*;
 
-/**
- * API 签名工具类
- * 使用 HMAC-SHA256 算法生成和验证签名
- */
 @Slf4j
 @Component
 public class ApiSignatureUtil {
 
-    private static final String HMAC_SHA256_ALGORITHM = "HmacSHA256";
-    private static final long TIMESTAMP_TOLERANCE_MILLIS = 5 * 60 * 1000;
+    private static final String SIGNATURE_ALGORITHM = "HmacSHA256";
+    private static final long SIGNATURE_EXPIRE_TIME = 5 * 60 * 1000;
 
-    /**
-     * 生成签名
-     *
-     * @param secretKey 密钥
-     * @param timestamp 时间戳
-     * @param nonce 随机数
-     * @param method HTTP 方法
-     * @param path 请求路径
-     * @param body 请求体
-     * @return 签名（Base64 编码）
-     */
-    public String generateSignature(String secretKey, long timestamp, String nonce,
-                                     String method, String path, String body) {
+    private final Map<String, Long> usedNonces = new HashMap<>();
+    private static final long NONCE_EXPIRE_TIME = 10 * 60 * 1000;
+
+    public String generateSignature(String secretKey, String method, String path, 
+                                     Map<String, String> params, String timestamp, String nonce) {
         try {
-            String stringToSign = buildStringToSign(timestamp, nonce, method, path, body);
-            Mac sha256_HMAC = Mac.getInstance(HMAC_SHA256_ALGORITHM);
-            SecretKeySpec secret_key = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), HMAC_SHA256_ALGORITHM);
-            sha256_HMAC.init(secret_key);
-            byte[] hash = sha256_HMAC.doFinal(stringToSign.getBytes(StandardCharsets.UTF_8));
+            String stringToSign = buildStringToSign(method, path, params, timestamp, nonce);
+            
+            Mac mac = Mac.getInstance(SIGNATURE_ALGORITHM);
+            SecretKeySpec secretKeySpec = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), SIGNATURE_ALGORITHM);
+            mac.init(secretKeySpec);
+            
+            byte[] hash = mac.doFinal(stringToSign.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(hash);
-        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-            log.error("生成签名失败", e);
-            throw new RuntimeException("生成签名失败", e);
+        } catch (Exception e) {
+            log.error("Failed to generate signature", e);
+            throw new RuntimeException("Failed to generate signature", e);
         }
     }
 
-    /**
-     * 验证签名
-     *
-     * @param secretKey 密钥
-     * @param timestamp 时间戳
-     * @param nonce 随机数
-     * @param method HTTP 方法
-     * @param path 请求路径
-     * @param body 请求体
-     * @param signature 签名
-     * @return 签名有效返回 true
-     */
-    public boolean verifySignature(String secretKey, long timestamp, String nonce,
-                                    String method, String path, String body, String signature) {
+    public boolean verifySignature(String secretKey, String method, String path,
+                                    Map<String, String> params, String timestamp, 
+                                    String nonce, String signature) {
         try {
-            String expectedSignature = generateSignature(secretKey, timestamp, nonce, method, path, body);
-            return expectedSignature.equals(signature);
+            if (!verifyTimestamp(timestamp)) {
+                log.warn("Signature timestamp expired: {}", timestamp);
+                return false;
+            }
+
+            if (!verifyNonce(nonce)) {
+                log.warn("Signature nonce already used or expired: {}", nonce);
+                return false;
+            }
+
+            String expectedSignature = generateSignature(secretKey, method, path, params, timestamp, nonce);
+            
+            boolean valid = MessageDigest.isEqual(
+                    expectedSignature.getBytes(StandardCharsets.UTF_8),
+                    signature.getBytes(StandardCharsets.UTF_8)
+            );
+
+            if (valid) {
+                markNonceAsUsed(nonce);
+            }
+
+            return valid;
         } catch (Exception e) {
-            log.error("验证签名失败", e);
+            log.error("Failed to verify signature", e);
             return false;
         }
     }
 
-    /**
-     * 验证时间戳（防重放攻击）
-     *
-     * @param timestamp 时间戳
-     * @return 时间戳有效返回 true
-     */
-    public boolean validateTimestamp(long timestamp) {
-        long currentTime = System.currentTimeMillis();
-        long diff = Math.abs(currentTime - timestamp);
-        boolean valid = diff <= TIMESTAMP_TOLERANCE_MILLIS;
-        
-        if (!valid) {
-            log.warn("时间戳超限，请求时间：{}, 当前时间：{}, 差值：{}ms", 
-                    timestamp, currentTime, diff);
-        }
-        
-        return valid;
-    }
-
-    /**
-     * 验证随机数（防重放攻击）
-     * 需要配合 Redis 等缓存实现
-     *
-     * @param nonce 随机数
-     * @param cacheKey 缓存键前缀
-     * @param redisTemplate Redis 模板
-     * @return 随机数未使用过返回 true
-     */
-    public boolean validateNonce(String nonce, String cacheKey, 
-                                  org.springframework.data.redis.core.RedisTemplate<String, Object> redisTemplate) {
-        String key = cacheKey + ":nonce:" + nonce;
-        Boolean absent = redisTemplate.opsForValue().setIfAbsent(key, "1", TIMESTAMP_TOLERANCE_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS);
-        return Boolean.TRUE.equals(absent);
-    }
-
-    /**
-     * 将时间戳转换为 LocalDateTime
-     */
-    public LocalDateTime timestampToLocalDateTime(long timestamp) {
-        return Instant.ofEpochMilli(timestamp)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
-    }
-
-    private String buildStringToSign(long timestamp, String nonce, String method, String path, String body) {
+    private String buildStringToSign(String method, String path, 
+                                      Map<String, String> params, String timestamp, String nonce) {
         StringBuilder sb = new StringBuilder();
+        
         sb.append(method.toUpperCase()).append("\n");
-        sb.append(timestamp).append("\n");
-        sb.append(nonce).append("\n");
         sb.append(path).append("\n");
-        if (body != null && !body.isEmpty()) {
-            sb.append(body);
+        
+        if (params != null && !params.isEmpty()) {
+            List<String> sortedKeys = new ArrayList<>(params.keySet());
+            Collections.sort(sortedKeys);
+            
+            for (String key : sortedKeys) {
+                sb.append(key).append("=").append(params.get(key)).append("&");
+            }
         }
+        
+        sb.append("\n");
+        sb.append(timestamp).append("\n");
+        sb.append(nonce);
+        
         return sb.toString();
     }
 
-    private String toHexString(byte[] bytes) {
-        Formatter formatter = new Formatter();
-        for (byte b : bytes) {
-            formatter.format("%02x", b);
+    private boolean verifyTimestamp(String timestamp) {
+        try {
+            long requestTime = Long.parseLong(timestamp);
+            long currentTime = System.currentTimeMillis();
+            return Math.abs(currentTime - requestTime) <= SIGNATURE_EXPIRE_TIME;
+        } catch (NumberFormatException e) {
+            log.error("Invalid timestamp format: {}", timestamp);
+            return false;
         }
-        String result = formatter.toString();
-        formatter.close();
-        return result;
+    }
+
+    private boolean verifyNonce(String nonce) {
+        if (nonce == null || nonce.isEmpty()) {
+            return false;
+        }
+
+        cleanExpiredNonces();
+
+        return !usedNonces.containsKey(nonce);
+    }
+
+    private void markNonceAsUsed(String nonce) {
+        usedNonces.put(nonce, System.currentTimeMillis());
+    }
+
+    private void cleanExpiredNonces() {
+        long currentTime = System.currentTimeMillis();
+        usedNonces.entrySet().removeIf(entry -> currentTime - entry.getValue() > NONCE_EXPIRE_TIME);
+    }
+
+    public String generateNonce() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    public String generateTimestamp() {
+        return String.valueOf(System.currentTimeMillis());
     }
 }

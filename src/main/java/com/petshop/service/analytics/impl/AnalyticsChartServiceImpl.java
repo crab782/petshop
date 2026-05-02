@@ -10,13 +10,11 @@ import com.petshop.mapper.analytics.AnalyticsChartConfigMapper;
 import com.petshop.mapper.analytics.AnalyticsDashboardConfigMapper;
 import com.petshop.service.analytics.AnalyticsChartService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,28 +22,25 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
     private final AnalyticsChartConfigMapper chartConfigMapper;
     private final AnalyticsDashboardConfigMapper dashboardConfigMapper;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
 
-    private static final String CHART_CACHE_PREFIX = "analytics:chart:";
-    private static final String DASHBOARD_CACHE_PREFIX = "analytics:dashboard:";
+    private final Map<String, ChartDataDTO> chartCache = new HashMap<>();
+    private final Map<String, DashboardDTO> dashboardCache = new HashMap<>();
 
     public AnalyticsChartServiceImpl(
             AnalyticsChartConfigMapper chartConfigMapper,
             AnalyticsDashboardConfigMapper dashboardConfigMapper,
-            RedisTemplate<String, Object> redisTemplate,
             ObjectMapper objectMapper) {
         this.chartConfigMapper = chartConfigMapper;
         this.dashboardConfigMapper = dashboardConfigMapper;
-        this.redisTemplate = redisTemplate;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public ChartDataDTO getChartData(String chartCode, Map<String, Object> params) {
-        String cacheKey = CHART_CACHE_PREFIX + chartCode + ":" + params.hashCode();
+        String cacheKey = chartCode + ":" + params.hashCode();
 
-        ChartDataDTO cached = (ChartDataDTO) redisTemplate.opsForValue().get(cacheKey);
+        ChartDataDTO cached = chartCache.get(cacheKey);
         if (cached != null) {
             return cached;
         }
@@ -76,7 +71,7 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
         if (Boolean.TRUE.equals(config.getCacheEnabled())) {
             long ttl = config.getCacheTtl() != null ? config.getCacheTtl() : 300;
-            redisTemplate.opsForValue().set(cacheKey, chartData, ttl, TimeUnit.SECONDS);
+            chartCache.put(cacheKey, chartData);
             chartData.setCacheTtl(ttl);
         }
 
@@ -93,9 +88,7 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
     @Override
     public DashboardDTO getDashboard(String dashboardCode) {
-        String cacheKey = DASHBOARD_CACHE_PREFIX + dashboardCode;
-
-        DashboardDTO cached = (DashboardDTO) redisTemplate.opsForValue().get(cacheKey);
+        DashboardDTO cached = dashboardCache.get(dashboardCode);
         if (cached != null) {
             return cached;
         }
@@ -111,7 +104,7 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
         DashboardDTO dashboard = convertToDTO(config);
 
-        redisTemplate.opsForValue().set(cacheKey, dashboard, 300, TimeUnit.SECONDS);
+        dashboardCache.put(dashboardCode, dashboard);
         return dashboard;
     }
 
@@ -200,8 +193,8 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
         dashboardConfigMapper.updateById(config);
 
-        String cacheKey = DASHBOARD_CACHE_PREFIX + config.getDashboardCode();
-        redisTemplate.delete(cacheKey);
+        String cacheKey = config.getDashboardCode();
+        dashboardCache.remove(cacheKey);
 
         return convertToDTO(config);
     }
@@ -211,8 +204,8 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
     public void deleteDashboard(Long id) {
         AnalyticsDashboardConfig config = dashboardConfigMapper.selectById(id);
         if (config != null) {
-            String cacheKey = DASHBOARD_CACHE_PREFIX + config.getDashboardCode();
-            redisTemplate.delete(cacheKey);
+            String cacheKey = config.getDashboardCode();
+            dashboardCache.remove(cacheKey);
             dashboardConfigMapper.deleteById(id);
         }
     }
@@ -239,10 +232,8 @@ public class AnalyticsChartServiceImpl implements AnalyticsChartService {
 
     @Override
     public void clearChartCache(String chartCode) {
-        Set<String> keys = redisTemplate.keys(CHART_CACHE_PREFIX + chartCode + ":*");
-        if (keys != null && !keys.isEmpty()) {
-            redisTemplate.delete(keys);
-        }
+        String prefix = chartCode + ":";
+        chartCache.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
     private Object generateChartData(AnalyticsChartConfig config, Map<String, Object> params) {

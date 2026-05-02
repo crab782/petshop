@@ -1,6 +1,7 @@
 package com.petshop.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ReviewDTO;
@@ -8,7 +9,10 @@ import com.petshop.entity.Review;
 import com.petshop.exception.BadRequestException;
 import com.petshop.mapper.ReviewMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +35,7 @@ public class ReviewService {
         return review;
     }
     
+    @Cacheable(value = "reviewStats", key = "'review:' + #id")
     public Review findById(Integer id) {
         return reviewMapper.selectById(id);
     }
@@ -73,7 +79,6 @@ public class ReviewService {
         
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<Review> result = reviewMapper.selectPage(reviewPage, wrapper);
         
-        // 创建新的 Page 对象，用于存放转换后的 ReviewDTO
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<ReviewDTO> dtoPage = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page + 1, size);
         dtoPage.setTotal(result.getTotal());
         dtoPage.setRecords(result.getRecords().stream()
@@ -147,6 +152,7 @@ public class ReviewService {
     }
     
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public Review replyToReview(Integer reviewId, String replyContent) {
         Review review = reviewMapper.selectById(reviewId);
         if (review != null) {
@@ -159,46 +165,45 @@ public class ReviewService {
     }
     
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public Review update(Review review) {
         reviewMapper.updateById(review);
         return review;
     }
     
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public void delete(Integer id) {
         reviewMapper.deleteById(id);
     }
     
+    @Cacheable(value = "reviewStats", key = "'avgRating:' + #merchantId")
     public Double getAverageRating(Integer merchantId) {
-        LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Review::getMerchantId, merchantId);
-        List<Review> reviews = reviewMapper.selectList(wrapper);
-        
-        if (reviews.isEmpty()) {
+        Double avg = reviewMapper.getAverageRatingByMerchantId(merchantId);
+        if (avg == null) {
             return 0.0;
         }
-        
-        double sum = reviews.stream()
-                .mapToInt(Review::getRating)
-                .sum();
-        double avg = sum / reviews.size();
         return Math.round(avg * 10.0) / 10.0;
     }
     
+    @Cacheable(value = "reviewStats", key = "'ratingDist:' + #merchantId")
     public Map<Integer, Long> getRatingDistribution(Integer merchantId) {
         Map<Integer, Long> distribution = new HashMap<>();
-        
         for (int i = 1; i <= 5; i++) {
-            LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Review::getMerchantId, merchantId)
-                   .eq(Review::getRating, i);
-            Long count = (long) reviewMapper.selectCount(wrapper);
-            distribution.put(i, count);
+            distribution.put(i, 0L);
+        }
+        
+        List<Map<String, Object>> results = reviewMapper.getRatingDistributionByMerchantId(merchantId);
+        for (Map<String, Object> row : results) {
+            Integer rating = (Integer) row.get("rating");
+            Long count = ((Number) row.get("count")).longValue();
+            distribution.put(rating, count);
         }
         
         return distribution;
     }
     
+    @Cacheable(value = "reviewStats", key = "'stats:' + #merchantId")
     public Map<String, Object> getReviewStatistics(Integer merchantId) {
         Map<String, Object> statistics = new HashMap<>();
         
@@ -212,9 +217,7 @@ public class ReviewService {
         statistics.put("twoStarCount", distribution.getOrDefault(2, 0L));
         statistics.put("oneStarCount", distribution.getOrDefault(1, 0L));
         
-        LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Review::getMerchantId, merchantId);
-        long totalReviews = reviewMapper.selectCount(wrapper);
+        Long totalReviews = reviewMapper.countByMerchantId(merchantId);
         statistics.put("totalReviews", totalReviews);
         
         return statistics;
@@ -247,9 +250,8 @@ public class ReviewService {
         return reviewMapper.selectPage(reviewPage, wrapper);
     }
     
-
-    
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public Review auditReview(Integer id, String status, String reason) {
         Review review = reviewMapper.selectById(id);
         if (review != null) {
@@ -261,6 +263,7 @@ public class ReviewService {
     }
     
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public int batchUpdateStatus(List<Integer> ids, String status) {
         if (ids == null || ids.isEmpty()) {
             throw new BadRequestException("Review IDs cannot be empty");
@@ -269,30 +272,21 @@ public class ReviewService {
             throw new BadRequestException("Invalid status. Must be 'approved' or 'rejected'");
         }
         
-        int count = 0;
-        for (Integer id : ids) {
-            Review review = reviewMapper.selectById(id);
-            if (review != null) {
-                review.setStatus(status);
-                reviewMapper.updateById(review);
-                count++;
-            }
-        }
-        return count;
+        LambdaUpdateWrapper<Review> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.in(Review::getId, ids)
+                     .set(Review::getStatus, status);
+        
+        return reviewMapper.update(null, updateWrapper);
     }
     
     @Transactional
+    @CacheEvict(value = "reviewStats", allEntries = true)
     public int batchDelete(List<Integer> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new BadRequestException("Review IDs cannot be empty");
         }
         
-        int count = 0;
-        for (Integer id : ids) {
-            reviewMapper.deleteById(id);
-            count++;
-        }
-        return count;
+        return reviewMapper.deleteBatchIds(ids);
     }
     
     public com.baomidou.mybatisplus.extension.plugins.pagination.Page<Review> getAllReviews(int page, int pageSize) {
@@ -348,5 +342,11 @@ public class ReviewService {
         LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(Review::getCreatedAt);
         return reviewMapper.selectList(wrapper);
+    }
+    
+    @Async("taskExecutor")
+    public CompletableFuture<Void> asyncUpdateReviewStats(Integer merchantId) {
+        getReviewStatistics(merchantId);
+        return CompletableFuture.completedFuture(null);
     }
 }

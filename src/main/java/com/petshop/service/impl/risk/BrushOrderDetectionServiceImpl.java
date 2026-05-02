@@ -10,24 +10,15 @@ import com.petshop.mapper.risk.RiskBrushUserMapper;
 import com.petshop.service.risk.BrushOrderDetectionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 刷单检测服务实现类
- * 负责刷单检测记录管理、IP 监控、设备监控、下单频率监控、风险评分等功能
- *
- * @author PetShop
- * @since 2026-04-27
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,13 +26,18 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
 
     private final BrushOrderDetectionMapper brushOrderDetectionMapper;
     private final RiskBrushUserMapper riskBrushUserMapper;
-    private final RedisTemplate<String, String> redisTemplate;
 
     private static final BigDecimal THRESHOLD_IP_RISK = new BigDecimal("60");
     private static final BigDecimal THRESHOLD_DEVICE_RISK = new BigDecimal("70");
     private static final BigDecimal THRESHOLD_FREQUENCY_RISK = new BigDecimal("80");
     private static final BigDecimal THRESHOLD_HIGH_RISK = new BigDecimal("80");
     private static final BigDecimal THRESHOLD_CRITICAL_RISK = new BigDecimal("90");
+
+    private final Map<String, Set<String>> ipUserCache = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> ipOrderCache = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> deviceUserCache = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> deviceOrderCache = new ConcurrentHashMap<>();
+    private final Map<String, List<String>> userOrderCache = new ConcurrentHashMap<>();
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -224,7 +220,7 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
                 riskUser.setBlacklisted(true);
                 riskUser.setBlacklistedAt(LocalDateTime.now());
                 riskUser.setBlacklistReason("确认刷单行为：" + handleOpinion);
-                riskUserMapper.updateById(riskUser);
+                riskBrushUserMapper.updateById(riskUser);
             }
         }
 
@@ -266,20 +262,15 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
             return BigDecimal.ZERO;
         }
 
-        String redisKey = "brush_order:ip:" + ipAddress;
-        String userIdKey = redisKey + ":users";
-        String orderKey = redisKey + ":orders";
+        ipUserCache.computeIfAbsent(ipAddress, k -> new HashSet<>()).add(userId.toString());
+        ipOrderCache.computeIfAbsent(ipAddress, k -> new HashSet<>()).add(orderId);
 
-        redisTemplate.opsForSet().add(userIdKey, userId.toString());
-        redisTemplate.opsForSet().add(orderKey, orderId);
+        Set<String> users = ipUserCache.get(ipAddress);
+        int userCount = users.size();
 
-        Long userCount = redisTemplate.opsForSet().size(userIdKey);
-        redisTemplate.expire(userIdKey, 24, TimeUnit.HOURS);
-        redisTemplate.expire(orderKey, 24, TimeUnit.HOURS);
-
-        if (userCount != null && userCount >= 5) {
-            List<String> relatedUserIds = new ArrayList<>(redisTemplate.opsForSet().members(userIdKey));
-            List<String> relatedOrders = new ArrayList<>(redisTemplate.opsForSet().members(orderKey));
+        if (userCount >= 5) {
+            Set<String> orders = ipOrderCache.get(ipAddress);
+            List<String> relatedOrders = new ArrayList<>(orders);
 
             RiskBrushOrderDetection detection = new RiskBrushOrderDetection();
             detection.setOrderId(orderId);
@@ -287,7 +278,7 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
             detection.setIpAddress(ipAddress);
             detection.setDeviceId(deviceId);
             detection.setDetectionType("ip");
-            detection.setConfidenceScore(calculateIpConfidence(userCount));
+            detection.setConfidenceScore(calculateIpConfidence((long) userCount));
             detection.setRelatedOrders(String.join(",", relatedOrders));
             detection.setPatternDescription("同一 IP 地址下有 " + userCount + " 个不同用户下单");
             detection.setStatus("pending");
@@ -309,27 +300,22 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
             return BigDecimal.ZERO;
         }
 
-        String redisKey = "brush_order:device:" + deviceId;
-        String userIdKey = redisKey + ":users";
-        String orderKey = redisKey + ":orders";
+        deviceUserCache.computeIfAbsent(deviceId, k -> new HashSet<>()).add(userId.toString());
+        deviceOrderCache.computeIfAbsent(deviceId, k -> new HashSet<>()).add(orderId);
 
-        redisTemplate.opsForSet().add(userIdKey, userId.toString());
-        redisTemplate.opsForSet().add(orderKey, orderId);
+        Set<String> users = deviceUserCache.get(deviceId);
+        int userCount = users.size();
 
-        Long userCount = redisTemplate.opsForSet().size(userIdKey);
-        redisTemplate.expire(userIdKey, 24, TimeUnit.HOURS);
-        redisTemplate.expire(orderKey, 24, TimeUnit.HOURS);
-
-        if (userCount != null && userCount >= 3) {
-            List<String> relatedUserIds = new ArrayList<>(redisTemplate.opsForSet().members(userIdKey));
-            List<String> relatedOrders = new ArrayList<>(redisTemplate.opsForSet().members(orderKey));
+        if (userCount >= 3) {
+            Set<String> orders = deviceOrderCache.get(deviceId);
+            List<String> relatedOrders = new ArrayList<>(orders);
 
             RiskBrushOrderDetection detection = new RiskBrushOrderDetection();
             detection.setOrderId(orderId);
             detection.setUserId(userId);
             detection.setDeviceId(deviceId);
             detection.setDetectionType("device");
-            detection.setConfidenceScore(calculateDeviceConfidence(userCount));
+            detection.setConfidenceScore(calculateDeviceConfidence((long) userCount));
             detection.setRelatedOrders(String.join(",", relatedOrders));
             detection.setPatternDescription("同一设备 ID 下有 " + userCount + " 个不同用户下单");
             detection.setStatus("pending");
@@ -351,22 +337,20 @@ public class BrushOrderDetectionServiceImpl implements BrushOrderDetectionServic
             return BigDecimal.ZERO;
         }
 
-        String redisKey = "brush_order:user:" + userId + ":orders";
-        redisTemplate.opsForList().rightPush(redisKey, orderId);
-        redisTemplate.expire(redisKey, 5, TimeUnit.MINUTES);
+        String key = userId.toString();
+        userOrderCache.computeIfAbsent(key, k -> new ArrayList<>()).add(orderId);
 
-        Long orderCount = redisTemplate.opsForList().size(redisKey);
+        List<String> orders = userOrderCache.get(key);
+        int orderCount = orders.size();
 
-        if (orderCount != null && orderCount >= 10) {
-            List<String> relatedOrders = redisTemplate.opsForList().range(redisKey, 0, -1);
-
+        if (orderCount >= 10) {
             RiskBrushOrderDetection detection = new RiskBrushOrderDetection();
             detection.setOrderId(orderId);
             detection.setUserId(userId);
             detection.setDetectionType("frequency");
-            detection.setConfidenceScore(calculateFrequencyConfidence(orderCount));
-            detection.setRelatedOrders(String.join(",", relatedOrders));
-            detection.setPatternDescription("用户在 5 分钟内下单 " + orderCount + " 次");
+            detection.setConfidenceScore(calculateFrequencyConfidence((long) orderCount));
+            detection.setRelatedOrders(String.join(",", orders));
+            detection.setPatternDescription("用户在短时间内下单 " + orderCount + " 次");
             detection.setStatus("pending");
             brushOrderDetectionMapper.insert(detection);
 

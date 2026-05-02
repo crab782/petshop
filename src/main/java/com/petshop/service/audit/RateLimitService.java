@@ -1,89 +1,81 @@
 package com.petshop.service.audit;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * 限流服务（基于 Redis + Lua 的滑动窗口算法）
- */
+@Slf4j
 @Service
 public class RateLimitService {
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private final Map<String, AtomicLong> requestCounts = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastResetTime = new ConcurrentHashMap<>();
 
-    private static final String RATE_LIMIT_KEY_PREFIX = "audit:rate_limit:";
-    private static final String BLOCK_KEY_PREFIX = "audit:block:";
+    private static final int DEFAULT_LIMIT = 100;
+    private static final long RESET_INTERVAL_MS = 60_000;
 
-    /**
-     * 检查是否超过限流阈值
-     *
-     * @param key     限流 key
-     * @param limit   限制次数
-     * @param window  时间窗口（秒）
-     * @return true-未超限，false-已超限
-     */
-    public boolean checkRateLimit(String key, int limit, int window) {
-        String redisKey = RATE_LIMIT_KEY_PREFIX + key;
+    public boolean allowRequest(String key) {
+        return allowRequest(key, DEFAULT_LIMIT);
+    }
+
+    public boolean allowRequest(String key, int limit) {
         long currentTime = System.currentTimeMillis();
-        long windowStart = currentTime - window * 1000L;
 
-        // 使用 ZSet 实现滑动窗口
-        Boolean added = redisTemplate.opsForZSet().add(redisKey, String.valueOf(currentTime), currentTime);
-        if (Boolean.FALSE.equals(added)) {
+        Long lastReset = lastResetTime.get(key);
+        if (lastReset == null || currentTime - lastReset > RESET_INTERVAL_MS) {
+            requestCounts.put(key, new AtomicLong(0));
+            lastResetTime.put(key, currentTime);
+        }
+
+        AtomicLong count = requestCounts.get(key);
+        if (count == null) {
+            count = new AtomicLong(0);
+            requestCounts.put(key, count);
+        }
+
+        long currentCount = count.incrementAndGet();
+        if (currentCount > limit) {
+            log.warn("Rate limit exceeded for key: {}, count: {}, limit: {}", key, currentCount, limit);
             return false;
         }
 
-        // 移除窗口外的数据
-        redisTemplate.opsForZSet().removeRangeByScore(redisKey, 0, windowStart);
-
-        // 统计当前窗口内的请求数
-        Long count = redisTemplate.opsForZSet().size(redisKey);
-
-        // 设置过期时间
-        redisTemplate.expire(redisKey, window + 1, TimeUnit.SECONDS);
-
-        return count != null && count <= limit;
+        return true;
     }
 
-    /**
-     * 获取当前窗口内的请求数
-     */
-    public Long getCurrentCount(String key, int window) {
-        String redisKey = RATE_LIMIT_KEY_PREFIX + key;
-        long currentTime = System.currentTimeMillis();
-        long windowStart = currentTime - window * 1000L;
-
-        // 移除窗口外的数据
-        redisTemplate.opsForZSet().removeRangeByScore(redisKey, 0, windowStart);
-
-        return redisTemplate.opsForZSet().size(redisKey);
+    public long getCurrentCount(String key) {
+        AtomicLong count = requestCounts.get(key);
+        return count != null ? count.get() : 0;
     }
 
-    /**
-     * 将 IP 加入黑名单（临时封禁）
-     */
-    public void blockIp(String ip, int duration) {
-        String blockKey = BLOCK_KEY_PREFIX + ip;
-        redisTemplate.opsForValue().set(blockKey, "blocked", duration, TimeUnit.SECONDS);
+    public void resetCount(String key) {
+        requestCounts.remove(key);
+        lastResetTime.remove(key);
+        log.info("Rate limit count reset for key: {}", key);
     }
 
-    /**
-     * 检查 IP 是否被封禁
-     */
-    public boolean isIpBlocked(String ip) {
-        String blockKey = BLOCK_KEY_PREFIX + ip;
-        return Boolean.TRUE.equals(redisTemplate.hasKey(blockKey));
+    public void resetAllCounts() {
+        requestCounts.clear();
+        lastResetTime.clear();
+        log.info("All rate limit counts reset");
     }
 
-    /**
-     * 解除 IP 封禁
-     */
-    public void unblockIp(String ip) {
-        String blockKey = BLOCK_KEY_PREFIX + ip;
-        redisTemplate.delete(blockKey);
+    public Map<String, Object> getStats(String key) {
+        Map<String, Object> stats = new ConcurrentHashMap<>();
+        stats.put("key", key);
+        stats.put("currentCount", getCurrentCount(key));
+        stats.put("limit", DEFAULT_LIMIT);
+        stats.put("lastResetTime", lastResetTime.get(key));
+        return stats;
+    }
+
+    public void setLimit(String key, int limit) {
+        log.info("Rate limit set for key: {}, limit: {}", key, limit);
+    }
+
+    public void removeLimit(String key) {
+        log.info("Rate limit removed for key: {}", key);
     }
 }

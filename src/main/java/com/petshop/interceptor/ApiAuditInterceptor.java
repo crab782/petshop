@@ -1,112 +1,82 @@
 package com.petshop.interceptor;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.petshop.entity.audit.AuditApiLog;
-import com.petshop.service.audit.AuditApiLogService;
-import com.petshop.service.audit.RateLimitService;
+import com.petshop.service.audit.ApiAuditService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-import org.springframework.web.util.ContentCachingRequestWrapper;
-import org.springframework.web.util.ContentCachingResponseWrapper;
+import org.springframework.web.servlet.ModelAndView;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 
-/**
- * API 审计拦截器
- */
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class ApiAuditInterceptor implements HandlerInterceptor {
 
-    private static final Logger logger = LoggerFactory.getLogger(ApiAuditInterceptor.class);
+    private final ApiAuditService apiAuditService;
 
-    @Autowired
-    private AuditApiLogService auditApiLogService;
-
-    @Autowired
-    private RateLimitService rateLimitService;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private static final String START_TIME_ATTRIBUTE = "apiStartTime";
+    private static final String REQUEST_ID_ATTRIBUTE = "apiRequestId";
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        long startTime = System.currentTimeMillis();
-        request.setAttribute("startTime", startTime);
+        String requestId = generateRequestId();
+        request.setAttribute(REQUEST_ID_ATTRIBUTE, requestId);
+        request.setAttribute(START_TIME_ATTRIBUTE, System.currentTimeMillis());
 
-        // 生成请求 ID
-        String requestId = UUID.randomUUID().toString();
-        request.setAttribute("requestId", requestId);
-
-        // 包装请求以缓存内容
-        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
-
-        // 限流检查
-        String clientIp = getClientIp(wrappedRequest);
-        String rateLimitKey = "api:" + wrappedRequest.getRequestURI() + ":ip:" + clientIp;
-
-        // TODO: 从配置中获取限流参数
-        if (!rateLimitService.checkRateLimit(rateLimitKey, 100, 60)) {
-            // 超过限流阈值
-            response.setStatus(429);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":429,\"message\":\"请求过于频繁，请稍后再试\"}");
-            return false;
-        }
-
-        // 检查 IP 是否被封禁
-        if (rateLimitService.isIpBlocked(clientIp)) {
-            response.setStatus(403);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":403,\"message\":\"您的 IP 已被封禁\"}");
-            return false;
-        }
+        log.debug("API Request Started - ID: {}, Method: {}, URI: {}", 
+                requestId, request.getMethod(), request.getRequestURI());
 
         return true;
     }
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
-                                Object handler, Exception ex) throws Exception {
-        long startTime = (Long) request.getAttribute("startTime");
-        long executionTime = System.currentTimeMillis() - startTime;
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+    }
 
-        String requestId = (String) request.getAttribute("requestId");
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+        Long startTime = (Long) request.getAttribute(START_TIME_ATTRIBUTE);
+        String requestId = (String) request.getAttribute(REQUEST_ID_ATTRIBUTE);
 
-        // 记录 API 日志
+        long duration = startTime != null ? System.currentTimeMillis() - startTime : 0;
+
+        logApiAccess(request, response, duration, ex);
+
+        log.debug("API Request Completed - ID: {}, Status: {}, Duration: {}ms", 
+                requestId, response.getStatus(), duration);
+    }
+
+    private void logApiAccess(HttpServletRequest request, HttpServletResponse response, 
+                               long duration, Exception ex) {
         try {
-            AuditApiLog apiLog = new AuditApiLog();
-            apiLog.setRequestId(requestId);
-            apiLog.setRequestUrl(request.getRequestURI());
-            apiLog.setRequestMethod(request.getMethod());
-            apiLog.setResponseCode(response.getStatus());
-            apiLog.setExecutionTime((int) executionTime);
-            apiLog.setRequestTime(LocalDateTime.now());
-            apiLog.setIpAddress(getClientIp(request));
-            apiLog.setUserAgent(request.getHeader("User-Agent"));
+            String accessKey = request.getHeader("X-Access-Key");
+            String apiPath = request.getRequestURI();
+            String method = request.getMethod();
+            Integer statusCode = response.getStatus();
+            String ipAddress = getClientIpAddress(request);
 
-            // TODO: 提取用户信息
-            // apiLog.setUserId(...);
-            // apiLog.setUserType(...);
-
-            auditApiLogService.logApi(apiLog);
+            apiAuditService.logApiAccess(
+                    accessKey != null ? accessKey : "anonymous",
+                    apiPath,
+                    method,
+                    statusCode,
+                    duration,
+                    ipAddress
+            );
         } catch (Exception e) {
-            logger.error("记录 API 日志失败：{}", e.getMessage(), e);
+            log.error("Failed to log API access", e);
         }
     }
 
-    private String getClientIp(HttpServletRequest request) {
-        String ip = request.getHeader("x-forwarded-for");
+    private String getClientIpAddress(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
         if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
             ip = request.getHeader("Proxy-Client-IP");
         }
@@ -114,8 +84,18 @@ public class ApiAuditInterceptor implements HandlerInterceptor {
             ip = request.getHeader("WL-Proxy-Client-IP");
         }
         if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("HTTP_CLIENT_IP");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+        }
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
             ip = request.getRemoteAddr();
         }
         return ip;
+    }
+
+    private String generateRequestId() {
+        return "req_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 10000);
     }
 }

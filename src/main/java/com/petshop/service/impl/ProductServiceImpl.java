@@ -1,21 +1,26 @@
 package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.Product;
 import com.petshop.mapper.ProductMapper;
 import com.petshop.service.ProductService;
-import com.petshop.util.RedisLockUtil;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -23,27 +28,25 @@ public class ProductServiceImpl implements ProductService {
     @Resource
     private ProductMapper productMapper;
 
-    @Resource
-    private RedisLockUtil redisLockUtil;
+    private final ConcurrentHashMap<Long, ReentrantLock> stockLocks = new ConcurrentHashMap<>();
+
+    private ReentrantLock getLock(Long productId) {
+        return stockLocks.computeIfAbsent(productId, k -> new ReentrantLock());
+    }
 
     @Override
+    @Cacheable(value = "productById", key = "#id")
     public Product getProductById(Long id) {
         return productMapper.selectById(id);
     }
 
     @Override
     @Transactional
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public boolean reduceStock(Long productId, int quantity) {
-        String lockKey = "stock:lock:" + productId;
-        String requestId = UUID.randomUUID().toString();
-        long expireTime = 5000;
-        long timeout = 3000;
-
+        ReentrantLock lock = getLock(productId);
+        lock.lock();
         try {
-            if (!redisLockUtil.lock(lockKey, requestId, expireTime, timeout)) {
-                throw new RuntimeException("获取锁失败，可能有其他操作正在进行");
-            }
-
             Product product = productMapper.selectById(productId);
             if (product == null) {
                 throw new RuntimeException("商品不存在");
@@ -58,17 +61,19 @@ public class ProductServiceImpl implements ProductService {
 
             return true;
         } finally {
-            redisLockUtil.releaseLock(lockKey, requestId);
+            lock.unlock();
         }
     }
 
     @Override
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public Product create(Product product) {
         productMapper.insert(product);
         return product;
     }
 
     @Override
+    @Cacheable(value = "productById", key = "#id")
     public Product findById(Integer id) {
         return productMapper.selectById(id);
     }
@@ -79,6 +84,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Cacheable(value = "productsByMerchant", key = "'merchant:' + #merchantId")
     public List<Product> findByMerchantId(Integer merchantId) {
         return productMapper.selectList(new LambdaQueryWrapper<Product>()
                 .eq(Product::getMerchantId, merchantId));
@@ -190,33 +196,41 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public Product update(Product product) {
         productMapper.updateById(product);
         return product;
     }
 
     @Override
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public void delete(Integer id) {
         productMapper.deleteById(id);
     }
 
     @Override
+    @Transactional
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public void batchDelete(List<Integer> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
         productMapper.deleteBatchIds(ids);
     }
 
     @Override
+    @Transactional
+    @CacheEvict(value = {"productById", "productsByMerchant"}, allEntries = true)
     public int batchUpdateStatus(List<Integer> ids, String status) {
-        int count = 0;
-        for (Integer id : ids) {
-            Product product = productMapper.selectById(id);
-            if (product != null) {
-                product.setStatus(status);
-                productMapper.updateById(product);
-                count++;
-            }
+        if (ids == null || ids.isEmpty()) {
+            return 0;
         }
-        return count;
+        
+        LambdaUpdateWrapper<Product> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.in(Product::getId, ids)
+                     .set(Product::getStatus, status);
+        
+        return productMapper.update(null, updateWrapper);
     }
 
     @Override
@@ -233,6 +247,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @CacheEvict(value = "productById", key = "#id")
     public int updateStock(Integer id, Integer quantity) {
         Product product = productMapper.selectById(id);
         if (product != null) {
@@ -244,6 +259,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @CacheEvict(value = "productById", key = "#id")
     public Product setStock(Integer id, Integer stock) {
         Product product = productMapper.selectById(id);
         if (product != null) {
@@ -274,6 +290,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @CacheEvict(value = "productById", key = "#id")
     public Product enableProduct(Integer id) {
         Product product = productMapper.selectById(id);
         if (product != null) {
@@ -284,6 +301,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @CacheEvict(value = "productById", key = "#id")
     public Product disableProduct(Integer id) {
         Product product = productMapper.selectById(id);
         if (product != null) {
@@ -450,5 +468,10 @@ public class ProductServiceImpl implements ProductService {
         
         Page<Product> pageResult = productMapper.selectPage(new Page<>(page + 1, pageSize), wrapper);
         return pageResult.getRecords();
+    }
+    
+    @Async("taskExecutor")
+    public CompletableFuture<List<Product>> asyncFindLowStockProducts(Integer merchantId) {
+        return CompletableFuture.completedFuture(findLowStockProducts(merchantId));
     }
 }

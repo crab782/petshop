@@ -10,8 +10,7 @@ import com.petshop.exception.BusinessException;
 import com.petshop.mapper.OaMeetingMapper;
 import com.petshop.mapper.OaMeetingRoomMapper;
 import com.petshop.service.OaMeetingRoomService;
-import com.petshop.util.CacheLock;
-import com.petshop.util.CacheUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -23,24 +22,18 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * 会议室管理服务实现类
- * 功能：会议室管理、会议室查询、可用性检查
- */
+@Slf4j
 @Service
 public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, OaMeetingRoom> implements OaMeetingRoomService {
 
     private final OaMeetingMapper meetingMapper;
-    private final CacheUtil cacheUtil;
-    private final CacheLock cacheLock;
 
-    public OaMeetingRoomServiceImpl(OaMeetingMapper meetingMapper,
-                                     CacheUtil cacheUtil,
-                                     CacheLock cacheLock) {
+    private final ReentrantLock roomLock = new ReentrantLock();
+
+    public OaMeetingRoomServiceImpl(OaMeetingMapper meetingMapper) {
         this.meetingMapper = meetingMapper;
-        this.cacheUtil = cacheUtil;
-        this.cacheLock = cacheLock;
     }
 
     @Override
@@ -89,10 +82,9 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
             throw new BusinessException("会议室不存在");
         }
         
-        // 检查是否有进行中的会议
         List<OaMeeting> meetings = meetingMapper.selectList(new LambdaQueryWrapper<OaMeeting>()
                 .eq(OaMeeting::getMeetingRoomId, roomId)
-                .in(OaMeeting::getStatus, 0, 1)); // 未开始或进行中
+                .in(OaMeeting::getStatus, 0, 1));
         
         if (!meetings.isEmpty()) {
             throw new BusinessException("该会议室有待进行中的会议，无法删除");
@@ -143,7 +135,6 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
         log.debug("从数据库加载会议室详情：roomId={}", roomId);
         OaMeetingRoom room = baseMapper.getById(roomId);
         if (room == null) {
-            cacheUtil.setNullCache("meetingRoom:detail:" + roomId, 5, TimeUnit.MINUTES);
             throw new BusinessException("会议室不存在");
         }
         
@@ -181,30 +172,21 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
         return baseMapper.countBookings(roomId, startDate, endDate);
     }
 
-    /**
-     * 将实体转换为 DTO
-     */
     private MeetingRoomDTO convertToDTO(OaMeetingRoom room) {
         MeetingRoomDTO dto = new MeetingRoomDTO();
         BeanUtils.copyProperties(room, dto);
         
-        // 解析设备配置列表
         if (room.getFacilities() != null && !room.getFacilities().isEmpty()) {
             dto.setFacilitiesList(Arrays.asList(room.getFacilities().split(",")));
         }
         
-        // 设置状态描述
         dto.setStatusText(room.getStatus() == 1 ? "启用" : "禁用");
         
-        // 默认可用
         dto.setIsAvailable(room.getStatus() == 1);
         
         return dto;
     }
 
-    /**
-     * 将实体列表转换为 DTO 列表
-     */
     private List<MeetingRoomDTO> convertToDTOList(List<OaMeetingRoom> rooms) {
         List<MeetingRoomDTO> result = new ArrayList<>();
         for (OaMeetingRoom room : rooms) {
