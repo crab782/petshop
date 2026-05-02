@@ -2,12 +2,15 @@ package com.petshop.service.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.request.RiskTransactionQueryRequest;
 import com.petshop.dto.risk.TransactionRiskDTO;
 import com.petshop.dto.risk.TransactionStatisticsDTO;
+import com.petshop.dto.response.PageResult;
 import com.petshop.entity.risk.RiskTransactionRecord;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 交易风控 Service 接口
@@ -17,6 +20,85 @@ import java.util.List;
  * @since 2026-04-26
  */
 public interface RiskTransactionService extends IService<RiskTransactionRecord> {
+
+    /**
+     * 分页查询交易风险列表
+     *
+     * @param request 查询请求
+     * @return 分页结果
+     */
+    PageResult<RiskTransactionRecord> getList(RiskTransactionQueryRequest request);
+
+    /**
+     * 获取交易风险详情
+     *
+     * @param id 风险记录 ID
+     * @return 风险记录
+     */
+    RiskTransactionRecord getDetail(Long id);
+
+    /**
+     * 处理交易风险
+     *
+     * @param id           风险记录 ID
+     * @param handleType   处理方式
+     * @param handleResult 处理结果
+     * @param handleRemark 处理备注
+     * @param handlerId    处理人 ID
+     */
+    void handleRisk(Long id, String handleType, String handleResult, String handleRemark, Long handlerId);
+
+    /**
+     * 获取刷单检测列表
+     *
+     * @param page         页码
+     * @param size         每页数量
+     * @param detectStatus 检测状态
+     * @param startTime    开始时间
+     * @param endTime      结束时间
+     * @return 分页结果
+     */
+    PageResult<RiskTransactionRecord> getBrushList(Integer page, Integer size, String detectStatus, String startTime, String endTime);
+
+    /**
+     * 获取恶意订单列表
+     *
+     * @param page          页码
+     * @param size          每页数量
+     * @param maliciousType 恶意类型
+     * @param handleStatus  处理状态
+     * @return 分页结果
+     */
+    PageResult<RiskTransactionRecord> getMaliciousList(Integer page, Integer size, String maliciousType, String handleStatus);
+
+    /**
+     * 获取交易预警列表
+     *
+     * @param page         页码
+     * @param size         每页数量
+     * @param warningLevel 预警级别
+     * @param warningType  预警类型
+     * @return 分页结果
+     */
+    PageResult<RiskTransactionRecord> getWarningList(Integer page, Integer size, String warningLevel, String warningType);
+
+    /**
+     * 获取交易风险统计
+     *
+     * @param startTime 开始时间
+     * @param endTime   结束时间
+     * @return 统计数据
+     */
+    Map<String, Object> getStatistics(String startTime, String endTime);
+
+    /**
+     * 批量处理交易风险
+     *
+     * @param ids          风险记录 ID 列表
+     * @param handleType   处理方式
+     * @param handleRemark 处理备注
+     */
+    void batchHandleRisk(List<Long> ids, String handleType, String handleRemark);
 
     /**
      * 交易风险检测
@@ -115,7 +197,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 各等级风险数量
      */
-    java.util.Map<String, Long> countByRiskLevel(LocalDateTime startTime, LocalDateTime endTime);
+    Map<String, Long> countByRiskLevel(LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * 按风险类型统计
@@ -124,7 +206,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 各类型风险数量
      */
-    java.util.Map<String, Long> countByRiskType(LocalDateTime startTime, LocalDateTime endTime);
+    Map<String, Long> countByRiskType(LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * Top 风险用户统计
@@ -134,7 +216,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 风险用户列表
      */
-    List<java.util.Map<String, Object>> getTopRiskUsers(int limit, LocalDateTime startTime, LocalDateTime endTime);
+    List<Map<String, Object>> getTopRiskUsers(int limit, LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * Top 风险商家统计
@@ -144,7 +226,7 @@ public interface RiskTransactionService extends IService<RiskTransactionRecord> 
      * @param endTime   结束时间
      * @return 风险商家列表
      */
-    List<java.util.Map<String, Object>> getTopRiskMerchants(int limit, LocalDateTime startTime, LocalDateTime endTime);
+    List<Map<String, Object>> getTopRiskMerchants(int limit, LocalDateTime startTime, LocalDateTime endTime);
 
     /**
      * 创建交易预警

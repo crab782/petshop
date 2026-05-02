@@ -192,7 +192,13 @@ public class RiskContentController {
             request.setStatus(status);
             request.setKeyword(keyword);
             Page<RiskSensitiveWord> result = sensitiveWordService.getPage(request);
-            PageResult<RiskSensitiveWord> pageResult = new PageResult<>(result.getRecords(), result.getTotal(), page.longValue(), size.longValue());
+            PageResult<RiskSensitiveWord> pageResult = PageResult.<RiskSensitiveWord>builder()
+                    .list(result.getRecords())
+                    .total(result.getTotal())
+                    .pageNum(page)
+                    .pageSize(size)
+                    .pages((int) result.getPages())
+                    .build();
             return ApiResponse.success(pageResult);
         } catch (Exception e) {
             log.error("获取敏感词列表失败", e);
