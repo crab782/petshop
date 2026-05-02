@@ -25,12 +25,15 @@ public class ProductQualityServiceImpl extends ServiceImpl<ProductQualityMapper,
     private ProductQualityMapper productQualityMapper;
 
     @Override
-    public ApiResponse<Map<String, Object>> getProductQualityPage(Long productId, Integer status, Integer pageNum, Integer pageSize) {
+    public ApiResponse<Map<String, Object>> getProductQualityPage(Long productId, Integer qualityType, Integer status, Integer pageNum, Integer pageSize) {
         Page<ProductQuality> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<ProductQuality> wrapper = new LambdaQueryWrapper<>();
         
         if (productId != null) {
             wrapper.eq(ProductQuality::getProductId, productId);
+        }
+        if (qualityType != null) {
+            wrapper.eq(ProductQuality::getQualityType, qualityType);
         }
         if (status != null) {
             wrapper.eq(ProductQuality::getStatus, status);
@@ -134,5 +137,80 @@ public class ProductQualityServiceImpl extends ServiceImpl<ProductQualityMapper,
             this.save(productQuality);
         }
         return ApiResponse.success("批量创建质检记录成功");
+    }
+
+    @Override
+    public ApiResponse<ProductQuality> updateProductQuality(ProductQuality productQuality) {
+        if (productQuality == null || productQuality.getId() == null) {
+            return ApiResponse.error(400, "参数错误");
+        }
+        ProductQuality exist = this.getById(productQuality.getId());
+        if (exist == null) {
+            return ApiResponse.error(404, "商品质检记录不存在");
+        }
+        productQuality.setUpdatedAt(LocalDateTime.now());
+        this.updateById(productQuality);
+        return ApiResponse.success(productQuality);
+    }
+
+    @Override
+    public ApiResponse<String> deleteProductQuality(Long id) {
+        ProductQuality productQuality = this.getById(id);
+        if (productQuality == null) {
+            return ApiResponse.error(404, "商品质检记录不存在");
+        }
+        this.removeById(id);
+        return ApiResponse.success("删除成功");
+    }
+
+    @Override
+    public ApiResponse<String> submitQualityResult(Long id, Boolean passed, Double score, String description, String reportUrl) {
+        ProductQuality productQuality = this.getById(id);
+        if (productQuality == null) {
+            return ApiResponse.error(404, "商品质检记录不存在");
+        }
+        productQuality.setPassed(passed);
+        productQuality.setScore(score);
+        productQuality.setDescription(description);
+        productQuality.setReportUrl(reportUrl);
+        productQuality.setInspectTime(LocalDateTime.now());
+        productQuality.setStatus(1);
+        productQuality.setUpdatedAt(LocalDateTime.now());
+        this.updateById(productQuality);
+        return ApiResponse.success("质检结果已提交");
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getQualityStatistics(Long productId) {
+        LambdaQueryWrapper<ProductQuality> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductQuality::getProductId, productId);
+        Long total = this.count(wrapper);
+
+        LambdaQueryWrapper<ProductQuality> passWrapper = new LambdaQueryWrapper<>();
+        passWrapper.eq(ProductQuality::getProductId, productId).eq(ProductQuality::getPassed, true);
+        Long passCount = this.count(passWrapper);
+
+        LambdaQueryWrapper<ProductQuality> pendingWrapper = new LambdaQueryWrapper<>();
+        pendingWrapper.eq(ProductQuality::getProductId, productId).eq(ProductQuality::getStatus, 0);
+        Long pendingCount = this.count(pendingWrapper);
+
+        double passRate = total > 0 ? (double) passCount / total * 100 : 0;
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("total", total);
+        stats.put("passCount", passCount);
+        stats.put("pendingCount", pendingCount);
+        stats.put("passRate", Math.round(passRate * 100.0) / 100.0);
+        return ApiResponse.success(stats);
+    }
+
+    @Override
+    public ApiResponse<List<ProductQuality>> getUnqualifiedProducts() {
+        LambdaQueryWrapper<ProductQuality> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ProductQuality::getPassed, false)
+                .eq(ProductQuality::getStatus, 1)
+                .orderByDesc(ProductQuality::getCreatedAt);
+        List<ProductQuality> list = this.list(wrapper);
+        return ApiResponse.success(list);
     }
 }
