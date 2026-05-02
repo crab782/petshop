@@ -25,6 +25,14 @@ public interface CacheService {
 
     CacheStats getStats();
 
+    long increment(String key);
+
+    long increment(String key, long delta);
+
+    long decrement(String key);
+
+    long decrement(String key, long delta);
+
     record CacheStats(long hitCount, long missCount, long loadSuccessCount, long loadFailureCount,
                       double hitRate, long evictionCount, long size) {
     }
