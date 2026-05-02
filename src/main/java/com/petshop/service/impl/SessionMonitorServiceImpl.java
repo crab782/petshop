@@ -27,7 +27,6 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
         session.setSessionId(sessionId);
         session.setUserId(userId);
         session.setDeviceType(deviceType);
-        session.setStatus("active");
         session.setStartTime(LocalDateTime.now());
         session.setCreatedAt(LocalDateTime.now());
         session.setUpdatedAt(LocalDateTime.now());
@@ -40,8 +39,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
     @Transactional
     public UserSession endSession(String sessionId) {
         LambdaQueryWrapper<UserSession> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(UserSession::getSessionId, sessionId)
-               .eq(UserSession::getStatus, "active");
+        wrapper.eq(UserSession::getSessionId, sessionId);
         
         UserSession session = userSessionMapper.selectOne(wrapper);
         if (session == null) {
@@ -50,7 +48,6 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
         
         LocalDateTime endTime = LocalDateTime.now();
         session.setEndTime(endTime);
-        session.setStatus("ended");
         
         Long duration = ChronoUnit.SECONDS.between(session.getStartTime(), endTime);
         session.setDuration(duration);
@@ -74,7 +71,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
             return session.getDuration();
         }
         
-        if ("active".equals(session.getStatus()) && session.getStartTime() != null) {
+        if (session.getStartTime() != null && session.getEndTime() == null) {
             return ChronoUnit.SECONDS.between(session.getStartTime(), LocalDateTime.now());
         }
         
@@ -84,7 +81,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
     @Override
     public List<SessionInfoDTO> getActiveSessions() {
         LambdaQueryWrapper<UserSession> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(UserSession::getStatus, "active")
+        wrapper.isNull(UserSession::getEndTime)
                .orderByDesc(UserSession::getStartTime);
         
         List<UserSession> sessions = userSessionMapper.selectList(wrapper);
@@ -95,7 +92,6 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
             dto.setUserId(session.getUserId());
             dto.setDeviceType(session.getDeviceType());
             dto.setIpAddress(session.getIpAddress());
-            dto.setStatus(session.getStatus());
             dto.setStartTime(session.getStartTime());
             dto.setEndTime(session.getEndTime());
             
@@ -117,7 +113,7 @@ public class SessionMonitorServiceImpl implements SessionMonitorService {
     @Override
     public Long countActiveSessions() {
         LambdaQueryWrapper<UserSession> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(UserSession::getStatus, "active");
+        wrapper.isNull(UserSession::getEndTime);
         return userSessionMapper.selectCount(wrapper);
     }
 }
