@@ -47,4 +47,16 @@ public class SessionInfoDTO {
 
     @Schema(description = "会话过期时间")
     private LocalDateTime expireTime;
+
+    @Schema(description = "设备类型")
+    private String deviceType;
+
+    @Schema(description = "开始时间")
+    private LocalDateTime startTime;
+
+    @Schema(description = "结束时间")
+    private LocalDateTime endTime;
+
+    @Schema(description = "会话时长（秒）")
+    private Long duration;
 }

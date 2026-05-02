@@ -104,7 +104,7 @@ public class MedicalDataAdapter implements DataAdapter<Map<String, Object>> {
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 @SuppressWarnings("unchecked")
                 List<Map<String, Object>> data = (List<Map<String, Object>>) response.getBody();
-                return DataResult.success(data, (long) data.size());
+                return DataResult.success(data);
             }
             
             return DataResult.success(new ArrayList<>(), 0L);

@@ -41,7 +41,7 @@ public class BiReportController {
     @Operation(summary = "获取报表列表", description = "分页获取报表列表，支持筛选")
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Page<BiReport>> getReports(
+    public ApiResponse<com.baomidou.mybatisplus.core.metadata.IPage<BiReport>> getReports(
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") int current,
             @Parameter(description = "每页条数", example = "10") @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "报表类型") @RequestParam(required = false) String reportType,
@@ -49,7 +49,7 @@ public class BiReportController {
             @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword) {
 
         Page<BiReport> page = new Page<>(current, size);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<BiReport> result = biReportService.getReports(page, reportType, businessDomain, keyword);
+        com.baomidou.mybatisplus.core.metadata.IPage<BiReport> result = biReportService.getReports(page, reportType, businessDomain, keyword);
         return ApiResponse.success(result);
     }
 

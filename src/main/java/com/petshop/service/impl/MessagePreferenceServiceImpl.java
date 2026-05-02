@@ -52,9 +52,11 @@ public class MessagePreferenceServiceImpl implements MessagePreferenceService {
         MessagePreference preference = preferenceMapper.findByUserId(userId);
         if (preference == null) {
             preference = createDefaultPreference(userId);
+            preferenceMapper.insert(preference);
+        } else {
+            preference.setChannels(channels);
+            preferenceMapper.updateById(preference);
         }
-        preference.setChannels(channels);
-        preferenceMapper.insertOrUpdate(preference);
         return toDTO(preference);
     }
 
@@ -64,9 +66,11 @@ public class MessagePreferenceServiceImpl implements MessagePreferenceService {
         MessagePreference preference = preferenceMapper.findByUserId(userId);
         if (preference == null) {
             preference = createDefaultPreference(userId);
+            preferenceMapper.insert(preference);
+        } else {
+            preference.setTypes(types);
+            preferenceMapper.updateById(preference);
         }
-        preference.setTypes(types);
-        preferenceMapper.insertOrUpdate(preference);
         return toDTO(preference);
     }
 
@@ -76,10 +80,12 @@ public class MessagePreferenceServiceImpl implements MessagePreferenceService {
         MessagePreference preference = preferenceMapper.findByUserId(userId);
         if (preference == null) {
             preference = createDefaultPreference(userId);
+            preferenceMapper.insert(preference);
+        } else {
+            preference.setQuietModeStart(quietModeStart);
+            preference.setQuietModeEnd(quietModeEnd);
+            preferenceMapper.updateById(preference);
         }
-        preference.setQuietModeStart(quietModeStart);
-        preference.setQuietModeEnd(quietModeEnd);
-        preferenceMapper.insertOrUpdate(preference);
         return toDTO(preference);
     }
 

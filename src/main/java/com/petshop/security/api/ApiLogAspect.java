@@ -60,8 +60,8 @@ public class ApiLogAspect {
         ApiCallLog apiCallLog = new ApiCallLog();
         apiCallLog.setRequestId(requestId);
         apiCallLog.setAccessKey(accessKey);
-        apiCallLog.setApiPath(requestURI);
-        apiCallLog.setMethod(method);
+        apiCallLog.setRequestPath(requestURI);
+        apiCallLog.setRequestMethod(method);
         apiCallLog.setClientIp(clientIp);
         apiCallLog.setUserAgent(userAgent);
         apiCallLog.setRequestParams(request.getQueryString());
@@ -72,8 +72,8 @@ public class ApiLogAspect {
             Object result = joinPoint.proceed();
             long duration = System.currentTimeMillis() - startTime;
 
-            apiCallLog.setDuration(duration);
-            apiCallLog.setStatusCode(200);
+            apiCallLog.setResponseTime(duration);
+            apiCallLog.setResponseCode(200);
             apiCallLog.setResponseBody(objectMapper.writeValueAsString(result));
 
             saveLog(apiCallLog);
@@ -85,8 +85,8 @@ public class ApiLogAspect {
         } catch (Exception e) {
             long duration = System.currentTimeMillis() - startTime;
 
-            apiCallLog.setDuration(duration);
-            apiCallLog.setStatusCode(500);
+            apiCallLog.setResponseTime(duration);
+            apiCallLog.setResponseCode(500);
             apiCallLog.setErrorMessage(e.getMessage());
 
             saveLog(apiCallLog);

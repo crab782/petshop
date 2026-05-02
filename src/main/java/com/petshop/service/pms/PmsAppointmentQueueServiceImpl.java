@@ -76,7 +76,7 @@ public class PmsAppointmentQueueServiceImpl implements PmsAppointmentQueueServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void callNext(Integer merchantId) {
-        PmsAppointmentQueue queue = getCurrentQueue(merchantId);
+        QueueInfoVO queue = getCurrentQueue(merchantId);
         if (queue == null) {
             throw new BadRequestException("当前没有等待的预约");
         }

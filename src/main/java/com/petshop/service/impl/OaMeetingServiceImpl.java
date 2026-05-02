@@ -93,7 +93,7 @@ public class OaMeetingServiceImpl extends ServiceImpl<OaMeetingMapper, OaMeeting
         if (meeting == null) {
             throw new BusinessException("会议不存在");
         }
-        if (!userId.intValue().equals(meeting.getCreatorId())) {
+        if (!userId.equals(meeting.getCreatorId().longValue())) {
             throw new BusinessException("只有创建人可以取消会议");
         }
         

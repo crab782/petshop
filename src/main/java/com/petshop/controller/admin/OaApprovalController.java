@@ -124,7 +124,7 @@ public class OaApprovalController {
     @PostMapping("/instance")
     public ResponseEntity<ApiResponse<Integer>> createInstance(
             @Valid @RequestBody @Parameter(description = "审批创建请求") CreateApprovalRequest request) {
-        Integer instanceId = instanceService.createInstance(request, 0, "平台管理员");
+        Integer instanceId = instanceService.createInstance(request);
         return ResponseEntity.ok(ApiResponse.success(instanceId));
     }
 
@@ -140,7 +140,7 @@ public class OaApprovalController {
     public ResponseEntity<ApiResponse<List<ApprovalInstanceDTO>>> getInstanceList(
             @RequestParam(required = false) @Parameter(description = "实例状态") String status,
             @RequestParam(required = false) @Parameter(description = "审批类型") String type) {
-        List<ApprovalInstanceDTO> instances = instanceService.getInstances(status, type, null, null);
+        List<ApprovalInstanceDTO> instances = instanceService.getInstances(status, type);
         return ResponseEntity.ok(ApiResponse.success(instances));
     }
 

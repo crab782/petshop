@@ -279,7 +279,7 @@ public class DistributionServiceImpl implements DistributionService {
             distributionWithdrawalMapper.selectPage(page, wrapper);
         
         List<WithdrawalDTO> dtoList = result.getRecords().stream()
-                .map(this::getWithdrawalById).collect(Collectors.toList());
+                .map(this::convertToWithdrawalDTO).collect(Collectors.toList());
         return new PageImpl<>(dtoList, pageable, result.getTotal());
     }
 
@@ -298,7 +298,7 @@ public class DistributionServiceImpl implements DistributionService {
             distributionWithdrawalMapper.selectPage(page, wrapper);
         
         List<WithdrawalDTO> dtoList = result.getRecords().stream()
-                .map(this::getWithdrawalById).collect(Collectors.toList());
+                .map(this::convertToWithdrawalDTO).collect(Collectors.toList());
         return new PageImpl<>(dtoList, pageable, result.getTotal());
     }
 
@@ -467,6 +467,34 @@ public class DistributionServiceImpl implements DistributionService {
         DistributionWithdrawal withdrawal = distributionWithdrawalMapper.selectById(id);
         if (withdrawal == null) throw new BadRequestException("提现申请不存在");
 
+        WithdrawalDTO dto = new WithdrawalDTO();
+        dto.setId(withdrawal.getId());
+        dto.setUserId(withdrawal.getUserId());
+        dto.setAmount(withdrawal.getAmount());
+        dto.setBankName(withdrawal.getBankName());
+        dto.setBankAccount(withdrawal.getBankAccount());
+        dto.setAccountHolder(withdrawal.getAccountHolder());
+        dto.setStatus(withdrawal.getStatus());
+        dto.setRemark(withdrawal.getRemark());
+        dto.setProcessedBy(withdrawal.getProcessedBy());
+        dto.setProcessedAt(withdrawal.getProcessedAt());
+        dto.setCreatedAt(withdrawal.getCreatedAt());
+        dto.setUpdatedAt(withdrawal.getUpdatedAt());
+
+        if (withdrawal.getUserId() != null) {
+            User user = userMapper.selectById(withdrawal.getUserId());
+            if (user != null) dto.setUsername(user.getUsername());
+        }
+        
+        if (withdrawal.getProcessedBy() != null) {
+            Admin admin = adminMapper.selectById(withdrawal.getProcessedBy());
+            if (admin != null) dto.setProcessorName(admin.getUsername());
+        }
+        
+        return dto;
+    }
+
+    private WithdrawalDTO convertToWithdrawalDTO(DistributionWithdrawal withdrawal) {
         WithdrawalDTO dto = new WithdrawalDTO();
         dto.setId(withdrawal.getId());
         dto.setUserId(withdrawal.getUserId());

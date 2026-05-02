@@ -83,7 +83,12 @@ public class PriceMonitorController {
                 .build();
         
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<RiskPriceMonitor> page = priceMonitorService.getPage(request);
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<PriceMonitorDTO> dtoPage = page.convert(this::convertToDTO);
+        java.util.List<PriceMonitorDTO> dtoList = page.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(java.util.stream.Collectors.toList());
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<PriceMonitorDTO> dtoPage = 
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        dtoPage.setRecords(dtoList);
         
         return ApiResponse.success(dtoPage);
     }

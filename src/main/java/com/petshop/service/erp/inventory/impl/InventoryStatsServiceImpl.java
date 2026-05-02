@@ -386,7 +386,7 @@ public class InventoryStatsServiceImpl implements com.petshop.service.erp.invent
             
             Map<String, Long> abcCount = abcItems.stream()
                     .collect(Collectors.groupingBy(
-                            item -> item.get("abcClass"), 
+                            item -> (String) item.get("abcClass"), 
                             Collectors.counting()));
             
             Map<String, BigDecimal> abcValue = new HashMap<>();

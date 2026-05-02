@@ -81,6 +81,9 @@ public class PmsAppointment implements Serializable {
     @TableField("reminder_time")
     private LocalDateTime reminderTime;
 
+    @TableField("completed_at")
+    private LocalDateTime completedAt;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
