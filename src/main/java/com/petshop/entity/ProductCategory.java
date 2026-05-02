@@ -93,4 +93,7 @@ public class ProductCategory implements Serializable {
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
+
+    @TableField(exist = false)
+    private java.util.List<ProductCategory> children;
 }
