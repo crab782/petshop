@@ -31,7 +31,7 @@ import com.petshop.service.ReviewService;
 import com.petshop.service.OperationLogService;
 import com.petshop.service.AnnouncementService;
 import com.petshop.service.RoleService;
-import com.petshop.service.ScheduledTaskService;
+import com.petshop.service.ScheduledTaskManageService;
 import com.petshop.service.ActivityService;
 import com.petshop.service.PetServiceService;
 import com.petshop.service.SystemSettingsService;
@@ -100,7 +100,7 @@ public class AdminApiController {
     @Autowired
     private RoleService roleService;
     @Autowired
-    private ScheduledTaskService scheduledTaskService;
+    private ScheduledTaskManageService scheduledTaskService;
     @Autowired
     private ActivityService activityService;
     @Autowired
