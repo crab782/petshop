@@ -2,11 +2,14 @@ package com.petshop.service.risk;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.response.PageResult;
 import com.petshop.dto.risk.ContentAuditDTO;
 import com.petshop.dto.risk.ContentReportDTO;
+import com.petshop.entity.risk.RiskContent;
 import com.petshop.entity.risk.RiskContentAudit;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 内容风控 Service 接口
