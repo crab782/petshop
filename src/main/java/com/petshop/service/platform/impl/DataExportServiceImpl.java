@@ -456,13 +456,13 @@ public class DataExportServiceImpl implements DataExportService {
                 cell.setCellValue(headers[i]);
             }
 
-            LambdaQueryWrapper<Service> serviceWrapper = new LambdaQueryWrapper<>();
-            serviceWrapper.ge(Service::getCreatedAt, startDate.atStartOfDay())
-                         .le(Service::getCreatedAt, endDate.atTime(LocalTime.MAX));
-            List<Service> services = serviceMapper.selectList(serviceWrapper);
+            LambdaQueryWrapper<PetService> serviceWrapper = new LambdaQueryWrapper<>();
+            serviceWrapper.ge(PetService::getCreatedAt, startDate.atStartOfDay())
+                         .le(PetService::getCreatedAt, endDate.atTime(LocalTime.MAX));
+            List<PetService> services = serviceMapper.selectList(serviceWrapper);
 
             int rowNum = 1;
-            for (Service service : services) {
+            for (PetService service : services) {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(service.getId());
                 row.createCell(1).setCellValue(service.getMerchantId());
@@ -659,8 +659,8 @@ public class DataExportServiceImpl implements DataExportService {
 
                 String[] statsHeaders = {"商家 ID", "商家名称", "服务数量", "商品数量", "预约总数", "订单总数", "评价总数", "平均评分"};
                 
-                long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<Service>()
-                        .eq(Service::getMerchantId, merchant.getId()));
+                long serviceCount = serviceMapper.selectCount(new LambdaQueryWrapper<PetService>()
+                        .eq(PetService::getMerchantId, merchant.getId()));
                 long productCount = productMapper.selectCount(new LambdaQueryWrapper<Product>()
                         .eq(Product::getMerchantId, merchant.getId()));
                 long appointmentCount = appointmentMapper.selectCount(new LambdaQueryWrapper<Appointment>()
