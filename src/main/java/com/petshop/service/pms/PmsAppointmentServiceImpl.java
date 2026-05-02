@@ -319,4 +319,14 @@ public class PmsAppointmentServiceImpl implements PmsAppointmentService {
         String timeStr = LocalTime.now().format(TIME_FORMATTER);
         return "APT" + merchantId + dateStr + timeStr + (int)(Math.random() * 1000);
     }
+
+    @Override
+    public PmsAppointment getById(Integer id) {
+        return appointmentMapper.selectById(id);
+    }
+
+    @Override
+    public void updateById(PmsAppointment appointment) {
+        appointmentMapper.updateById(appointment);
+    }
 }
