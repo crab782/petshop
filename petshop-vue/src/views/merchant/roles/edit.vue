@@ -1,63 +1,10 @@
-<template>
-  <div class="role-edit-container">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span>{{ isEdit ? '编辑角色' : '创建角色' }}</span>
-          <el-button @click="handleBack">返回</el-button>
-        </div>
-      </template>
-
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="100px"
-        style="max-width: 600px"
-      >
-        <el-form-item label="角色名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入角色名称" maxlength="50" show-word-limit />
-        </el-form-item>
-
-        <el-form-item label="描述" prop="description">
-          <el-input
-            v-model="form.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入角色描述"
-            maxlength="255"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="权限选择" prop="permissions">
-          <el-tree
-            ref="treeRef"
-            :data="permissionTree"
-            :props="{ children: 'children', label: 'name', value: 'code' }"
-            show-checkbox
-            default-expand-all
-            node-key="code"
-            :default-checked-keys="form.permissions"
-            @check="handlePermissionCheck"
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            保存
-          </el-button>
-          <el-button @click="handleBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, type FormInstance, type FormRules, type ElTree } from 'element-plus'
+import { toast } from 'sonner'
+import { ArrowLeft } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { getRoleDetail, createRole, updateRole } from '@/api/merchantRole'
 import { getPermissionList } from '@/api/merchantPermission'
 
@@ -69,8 +16,6 @@ interface Permission {
 
 const router = useRouter()
 const route = useRoute()
-const formRef = ref<FormInstance>()
-const treeRef = ref<InstanceType<typeof ElTree>>()
 const submitLoading = ref(false)
 const permissionTree = ref<Permission[]>([])
 
@@ -82,26 +27,12 @@ const form = reactive({
 
 const isEdit = computed(() => !!route.query.id)
 
-const rules = reactive<FormRules>({
-  name: [
-    { required: true, message: '请输入角色名称', trigger: 'blur' },
-    { min: 2, message: '角色名称至少 2 个字符', trigger: 'blur' },
-    { max: 50, message: '角色名称不能超过 50 个字符', trigger: 'blur' }
-  ],
-  description: [
-    { max: 255, message: '描述不能超过 255 个字符', trigger: 'blur' }
-  ],
-  permissions: [
-    { required: true, message: '请至少选择一个权限', trigger: 'change' }
-  ]
-})
-
 const fetchPermissionList = async () => {
   try {
     const res = await getPermissionList()
     permissionTree.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取权限列表失败')
+    toast.error('获取权限列表失败')
   }
 }
 
@@ -113,54 +44,59 @@ const fetchRoleDetail = async (id: number) => {
     form.description = data.description
     form.permissions = data.permissions || []
   } catch (error) {
-    ElMessage.error('获取角色详情失败')
+    toast.error('获取角色详情失败')
   }
 }
 
-const handlePermissionCheck = () => {
-  if (treeRef.value) {
-    const checkedKeys = treeRef.value.getCheckedKeys() as string[]
-    const halfCheckedKeys = treeRef.value.getHalfCheckedKeys() as string[]
-    form.permissions = [...checkedKeys, ...halfCheckedKeys]
+const handleTogglePermission = (code: string) => {
+  const index = form.permissions.indexOf(code)
+  if (index > -1) {
+    form.permissions.splice(index, 1)
+  } else {
+    form.permissions.push(code)
   }
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!form.name) {
+    toast.error('请输入角色名称')
+    return
+  }
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
+  if (form.name.length < 2) {
+    toast.error('角色名称至少 2 个字符')
+    return
+  }
 
-    if (form.permissions.length === 0) {
-      ElMessage.warning('请至少选择一个权限')
-      return
+  if (form.permissions.length === 0) {
+    toast.warning('请至少选择一个权限')
+    return
+  }
+
+  submitLoading.value = true
+  try {
+    if (isEdit.value) {
+      const roleId = route.query.id as string
+      await updateRole(Number(roleId), {
+        name: form.name,
+        description: form.description,
+        permissionCodes: form.permissions
+      })
+      toast.success('更新成功')
+    } else {
+      await createRole({
+        name: form.name,
+        description: form.description,
+        permissionCodes: form.permissions
+      })
+      toast.success('创建成功')
     }
-
-    submitLoading.value = true
-    try {
-      if (isEdit.value) {
-        const roleId = route.query.id as string
-        await updateRole(Number(roleId), {
-          name: form.name,
-          description: form.description,
-          permissionCodes: form.permissions
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await createRole({
-          name: form.name,
-          description: form.description,
-          permissionCodes: form.permissions
-        })
-        ElMessage.success('创建成功')
-      }
-      handleBack()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
-    } finally {
-      submitLoading.value = false
-    }
-  })
+    handleBack()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新失败' : '创建失败')
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 const handleBack = () => {
@@ -175,22 +111,62 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.role-edit-container {
-  padding: 20px;
+<template>
+  <div class="role-edit-container max-w-2xl mx-auto">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">{{ isEdit ? '编辑角色' : '创建角色' }}</h2>
+          <Button variant="outline" @click="handleBack">返回</Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="space-y-6">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">角色名称 <span class="text-red-500">*</span></label>
+            <input
+              v-model="form.name"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="请输入角色名称"
+              maxlength="50"
+            />
+            <div class="text-xs text-muted-foreground text-right">{{ form.name.length }}/50</div>
+          </div>
 
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+          <div class="space-y-2">
+            <label class="text-sm font-medium">描述</label>
+            <textarea
+              v-model="form.description"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm min-h-[100px] focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="请输入角色描述"
+              maxlength="255"
+            ></textarea>
+            <div class="text-xs text-muted-foreground text-right">{{ form.description.length }}/255</div>
+          </div>
 
-  :deep(.el-tree) {
-    max-height: 400px;
-    overflow-y: auto;
-    border: 1px solid #ebeef5;
-    border-radius: 4px;
-    padding: 10px;
-  }
-}
-</style>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">权限选择 <span class="text-red-500">*</span></label>
+            <div class="border rounded-md p-4 max-h-80 overflow-y-auto space-y-1">
+              <template v-for="perm in permissionTree" :key="perm.code">
+                <div class="flex items-center gap-2 p-2 rounded hover:bg-muted">
+                  <input type="checkbox" :checked="form.permissions.includes(perm.code)" @change="handleTogglePermission(perm.code)" class="rounded" />
+                  <span class="text-sm font-medium">{{ perm.name }}</span>
+                </div>
+                <div v-if="perm.children" v-for="child in perm.children" :key="child.code" class="flex items-center gap-2 p-2 pl-8 rounded hover:bg-muted">
+                  <input type="checkbox" :checked="form.permissions.includes(child.code)" @change="handleTogglePermission(child.code)" class="rounded" />
+                  <span class="text-sm">{{ child.name }}</span>
+                </div>
+              </template>
+            </div>
+            <div v-if="form.permissions.length === 0" class="text-xs text-destructive mt-1">请至少选择一个权限</div>
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <Button @click="handleSubmit" :loading="submitLoading">保存</Button>
+            <Button variant="outline" @click="handleBack">取消</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

@@ -1,32 +1,28 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft, Check, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Check, Refresh } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import type { Task, TaskLog } from '@/api/oa'
 import { getTaskById, updateTaskProgress, completeTask, getTaskLogs } from '@/api/oa'
 
 const route = useRoute()
 const router = useRouter()
 
-// 加载状态
 const loading = ref(false)
 const submitting = ref(false)
 
-// 任务详情
 const task = ref<Task | null>(null)
-
-// 任务日志
 const logs = ref<TaskLog[]>([])
-
-// 进度值
 const progress = ref(0)
 
-// 获取任务详情
 const getTaskDetail = async () => {
   const id = route.query.id as string
   if (!id) {
-    ElMessage.error('任务 ID 不能为空')
+    toast.error('任务 ID 不能为空')
     router.back()
     return
   }
@@ -42,7 +38,6 @@ const getTaskDetail = async () => {
   }
 }
 
-// 获取任务日志
 const getLogs = async () => {
   const id = route.query.id as string
   if (!id) return
@@ -54,14 +49,13 @@ const getLogs = async () => {
   }
 }
 
-// 更新进度
 const updateProgress = async () => {
   if (!task.value) return
   
   submitting.value = true
   try {
     await updateTaskProgress(task.value.id, progress.value)
-    ElMessage.success('更新成功')
+    toast.success('更新成功')
     if (task.value) {
       task.value.progress = progress.value
     }
@@ -73,14 +67,13 @@ const updateProgress = async () => {
   }
 }
 
-// 完成任务
 const complete = async () => {
   if (!task.value) return
   
   submitting.value = true
   try {
     await completeTask(task.value.id)
-    ElMessage.success('任务已完成')
+    toast.success('任务已完成')
     getTaskDetail()
     getLogs()
   } catch (error) {
@@ -90,28 +83,24 @@ const complete = async () => {
   }
 }
 
-// 返回列表
 const goBack = () => {
   router.back()
 }
 
-// 格式化日期
 const formatDate = (date: string) => {
   return new Date(date).toLocaleString('zh-CN')
 }
 
-// 获取优先级名称和类型
 const getPriorityInfo = (priority: string) => {
-  const priorityMap: Record<string, { label: string; type: string }> = {
-    low: { label: '低', type: 'info' },
-    medium: { label: '中', type: 'warning' },
-    high: { label: '高', type: 'danger' },
-    urgent: { label: '紧急', type: 'danger' }
+  const priorityMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+    low: { label: '低', variant: 'outline' },
+    medium: { label: '中', variant: 'default' },
+    high: { label: '高', variant: 'destructive' },
+    urgent: { label: '紧急', variant: 'destructive' }
   }
-  return priorityMap[priority] || { label: priority, type: 'info' }
+  return priorityMap[priority] || { label: priority, variant: 'default' }
 }
 
-// 获取状态名称
 const getStatusName = (status: string) => {
   const statusMap: Record<string, string> = {
     todo: '待处理',
@@ -122,6 +111,22 @@ const getStatusName = (status: string) => {
   return statusMap[status] || status
 }
 
+const isOverdue = task.value && task.value.status !== 'completed' && new Date(task.value.dueDate) < new Date()
+const isUrgent = task.value && task.value.status !== 'completed' && !isOverdue && (() => {
+  const now = new Date()
+  const due = new Date(task.value.dueDate)
+  const diff = (due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+  return diff <= 3 && diff > 0
+})()
+
+const efficiencyMetrics = task.value ? {
+  totalDays: Math.floor((new Date().getTime() - new Date(task.value.createdAt).getTime()) / (1000 * 60 * 60 * 24)),
+  progressRate: task.value.progress > 0 ? (task.value.progress / Math.max(1, Math.floor((new Date().getTime() - new Date(task.value.createdAt).getTime()) / (1000 * 60 * 60 * 24)))).toFixed(1) : '0',
+  expectedDailyProgress: task.value.dueDate ? (100 / Math.max(1, Math.floor((new Date(task.value.dueDate).getTime() - new Date(task.value.createdAt).getTime()) / (1000 * 60 * 60 * 24)))).toFixed(1) : '0',
+} : null
+
+const remainingDays = task.value ? Math.floor((new Date(task.value.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) : 0
+
 onMounted(() => {
   getTaskDetail()
   getLogs()
@@ -129,189 +134,108 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="task-detail">
-    <el-card shadow="never" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <el-button :icon="ArrowLeft" link @click="goBack">
+  <div class="task-detail max-w-4xl mx-auto">
+    <Card v-loading="loading">
+      <CardHeader>
+        <div class="flex items-center gap-4">
+          <Button variant="ghost" @click="goBack" class="flex items-center gap-2">
+            <ArrowLeft class="w-4 h-4" />
             返回
-          </el-button>
-          <h2>任务详情</h2>
+          </Button>
+          <h2 class="text-xl font-semibold flex-1">任务详情</h2>
         </div>
-      </template>
-
-      <div v-if="task" class="detail-content">
-        <!-- 任务基本信息 -->
-        <el-descriptions title="任务信息" :column="2" border>
-          <el-descriptions-item label="任务 ID">{{ task.id }}</el-descriptions-item>
-          <el-descriptions-item label="任务状态">
-            <el-tag>
-              {{ getStatusName(task.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="任务标题" :span="2">{{ task.title }}</el-descriptions-item>
-          <el-descriptions-item label="任务描述" :span="2">
-            {{ task.description || '无' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="负责人">{{ task.assigneeName }}</el-descriptions-item>
-          <el-descriptions-item label="创建人">{{ task.creatorName }}</el-descriptions-item>
-          <el-descriptions-item label="优先级">
-            <el-tag :type="getPriorityInfo(task.priority).type">
-              {{ getPriorityInfo(task.priority).label }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="进度">
-            <el-progress :percentage="task.progress" :status="task.status === 'completed' ? 'success' : undefined" />
-          </el-descriptions-item>
-          <el-descriptions-item label="截止时间">
-            <span :style="{ color: isOverdue ? '#F56C6C' : isUrgent ? '#E6A23C' : '' }">
-              {{ formatDate(task.dueDate) }}
-            </span>
-            <el-tag v-if="isOverdue" type="danger" size="small" style="margin-left: 8px">已超期</el-tag>
-            <el-tag v-else-if="isUrgent" type="warning" size="small" style="margin-left: 8px">即将超期</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ formatDate(task.createdAt) }}</el-descriptions-item>
-        </el-descriptions>
-
-        <!-- 效率分析 -->
-        <div v-if="efficiencyMetrics" class="section">
-          <h3><el-icon><TrendCharts /></el-icon> 效率分析</h3>
-          <div class="metrics-cards">
-            <el-card shadow="hover" class="metric-card">
-              <div class="metric-label">已进行天数</div>
-              <div class="metric-value">{{ efficiencyMetrics.totalDays }}天</div>
-            </el-card>
-            <el-card shadow="hover" class="metric-card">
-              <div class="metric-label">实际日均进度</div>
-              <div class="metric-value">{{ efficiencyMetrics.progressRate }}%</div>
-            </el-card>
-            <el-card shadow="hover" class="metric-card">
-              <div class="metric-label">预期日均进度</div>
-              <div class="metric-value">{{ efficiencyMetrics.expectedDailyProgress }}%</div>
-            </el-card>
-            <el-card shadow="hover" class="metric-card">
-              <div class="metric-label">剩余天数</div>
-              <div class="metric-value" :style="{ color: remainingDays <= 3 ? '#F56C6C' : '#67C23A' }">
-                {{ remainingDays > 0 ? remainingDays + '天' : '已到期' }}
+      </CardHeader>
+      <CardContent v-if="task" class="space-y-8">
+        <div>
+          <CardTitle class="text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3">任务信息</CardTitle>
+          <div class="rounded-lg border overflow-hidden">
+            <div class="grid grid-cols-2">
+              <div class="flex border-b border-r p-3 bg-muted/50"><span class="font-medium w-24">任务 ID</span><span>{{ task.id }}</span></div>
+              <div class="flex border-b p-3 bg-muted/50"><span class="font-medium w-24">任务状态</span><Badge variant="outline">{{ getStatusName(task.status) }}</Badge></div>
+              <div class="flex border-b border-r p-3 col-span-2"><span class="font-medium w-24">任务标题</span><span class="flex-1">{{ task.title }}</span></div>
+              <div class="flex border-b border-r p-3 col-span-2"><span class="font-medium w-24">任务描述</span><span class="flex-1">{{ task.description || '无' }}</span></div>
+              <div class="flex border-b border-r p-3"><span class="font-medium w-24">负责人</span><span>{{ task.assigneeName }}</span></div>
+              <div class="flex border-b p-3"><span class="font-medium w-24">创建人</span><span>{{ task.creatorName }}</span></div>
+              <div class="flex border-b border-r p-3"><span class="font-medium w-24">优先级</span><Badge :variant="getPriorityInfo(task.priority).variant">{{ getPriorityInfo(task.priority).label }}</Badge></div>
+              <div class="flex border-b p-3"><span class="font-medium w-24">进度</span>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div class="h-2.5 rounded-full transition-all" :class="task.status === 'completed' ? 'bg-green-500' : 'bg-blue-500'" :style="{ width: `${task.progress}%` }"></div>
+                </div>
               </div>
-            </el-card>
+              <div class="flex border-r p-3"><span class="font-medium w-24">截止时间</span>
+                <span :class="{ 'text-red-500': isOverdue, 'text-yellow-500': isUrgent }">{{ formatDate(task.dueDate) }}</span>
+                <Badge v-if="isOverdue" variant="destructive" class="ml-2 text-xs">已超期</Badge>
+                <Badge v-else-if="isUrgent" variant="default" class="ml-2 text-xs">即将超期</Badge>
+              </div>
+              <div class="flex p-3"><span class="font-medium w-24">创建时间</span><span>{{ formatDate(task.createdAt) }}</span></div>
+            </div>
           </div>
         </div>
 
-        <!-- 进度更新 -->
-        <div v-if="task.status !== 'completed' && task.status !== 'cancelled'" class="section">
-          <h3><el-icon><Refresh /></el-icon> 更新进度</h3>
-          <div class="progress-control">
-            <el-slider v-model="progress" :min="0" :max="100" :step="5" style="flex: 1" />
-            <el-button type="primary" :icon="Refresh" :loading="submitting" @click="updateProgress">
+        <div v-if="efficiencyMetrics">
+          <CardTitle class="text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3">效率分析</CardTitle>
+          <div class="grid grid-cols-4 gap-4">
+            <Card class="text-center">
+              <CardContent class="pt-6">
+                <div class="text-sm text-muted-foreground mb-2">已进行天数</div>
+                <div class="text-2xl font-bold">{{ efficiencyMetrics.totalDays }}天</div>
+              </CardContent>
+            </Card>
+            <Card class="text-center">
+              <CardContent class="pt-6">
+                <div class="text-sm text-muted-foreground mb-2">实际日均进度</div>
+                <div class="text-2xl font-bold">{{ efficiencyMetrics.progressRate }}%</div>
+              </CardContent>
+            </Card>
+            <Card class="text-center">
+              <CardContent class="pt-6">
+                <div class="text-sm text-muted-foreground mb-2">预期日均进度</div>
+                <div class="text-2xl font-bold">{{ efficiencyMetrics.expectedDailyProgress }}%</div>
+              </CardContent>
+            </Card>
+            <Card class="text-center">
+              <CardContent class="pt-6">
+                <div class="text-sm text-muted-foreground mb-2">剩余天数</div>
+                <div class="text-2xl font-bold" :class="remainingDays <= 3 ? 'text-red-500' : 'text-green-500'">
+                  {{ remainingDays > 0 ? remainingDays + '天' : '已到期' }}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <div v-if="task.status !== 'completed' && task.status !== 'cancelled'">
+          <CardTitle class="text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3">更新进度</CardTitle>
+          <div class="flex items-center gap-5 p-5 bg-muted rounded-lg">
+            <input type="range" v-model="progress" min="0" max="100" step="5" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
+            <span class="text-sm font-medium w-12 text-center">{{ progress }}%</span>
+            <Button @click="updateProgress" :loading="submitting" class="flex items-center gap-2">
+              <Refresh class="w-4 h-4" />
               更新
-            </el-button>
-            <el-button type="success" :icon="Check" :loading="submitting" @click="complete" v-if="progress === 100">
+            </Button>
+            <Button v-if="progress === 100" variant="secondary" @click="complete" :loading="submitting" class="flex items-center gap-2">
+              <Check class="w-4 h-4" />
               完成任务
-            </el-button>
+            </Button>
           </div>
         </div>
 
-        <!-- 任务日志 -->
-        <div class="section">
-          <h3><el-icon><Timer /></el-icon> 任务日志</h3>
-          <el-timeline>
-            <el-timeline-item
-              v-for="log in logs"
-              :key="log.id"
-              :timestamp="formatDate(log.createdAt)"
-              placement="top"
-            >
-              <el-card>
-                <h4>{{ log.operatorName }}</h4>
-                <p>{{ log.action }}</p>
-                <p v-if="log.content">{{ log.content }}</p>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-          <div v-if="logs.length === 0" class="empty-text">
-            暂无日志记录
+        <div>
+          <CardTitle class="text-lg font-semibold mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3">任务日志</CardTitle>
+          <div v-if="logs.length > 0" class="space-y-4">
+            <div v-for="log in logs" :key="log.id" class="border-l-2 border-muted pl-4 pb-4 relative">
+              <div class="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-blue-500"></div>
+              <div class="rounded-lg border p-4 ml-2">
+                <h4 class="font-medium">{{ log.operatorName }}</h4>
+                <p class="text-sm text-muted-foreground mt-1">{{ log.action }}</p>
+                <p v-if="log.content" class="text-sm mt-1">{{ log.content }}</p>
+              </div>
+              <div class="text-xs text-muted-foreground mt-1">{{ formatDate(log.createdAt) }}</div>
+            </div>
           </div>
+          <div v-else class="text-center text-muted-foreground py-8">暂无日志记录</div>
         </div>
-      </div>
-    </el-card>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.task-detail {
-  padding: 0;
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-  flex: 1;
-}
-
-.detail-content {
-  margin-top: 20px;
-}
-
-.section {
-  margin-top: 30px;
-}
-
-.section h3 {
-  margin-bottom: 15px;
-  font-size: 16px;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-left: 4px solid #409EFF;
-  padding-left: 10px;
-}
-
-.metrics-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-}
-
-.metric-card {
-  text-align: center;
-}
-
-.metric-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.progress-control {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-}
-
-.empty-text {
-  color: #909399;
-  font-size: 14px;
-  text-align: center;
-  padding: 20px;
-}
-</style>
