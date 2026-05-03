@@ -1,178 +1,101 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getUserPets, addPet, updatePet, deletePet, type Pet } from '@/api/user'
-import Card from '@/components/Card.vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Plus, Edit, Trash2, Dog } from 'lucide-vue-next'
+import { getPets, deletePet } from '@/api/user'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog'
 
+interface Pet {
+  id: number
+  userId: number
+  name: string
+  type: string
+  breed: string
+  age: number
+  weight: number
+  birthday: string
+  avatar: string
+  medicalRecordsCount: number
+}
 
-
+const router = useRouter()
 const loading = ref(false)
 const pets = ref<Pet[]>([])
-const allPets = ref<Pet[]>([])
-const dialogVisible = ref(false)
-const dialogTitle = ref('添加宠物')
-const isEdit = ref(false)
-const currentPetId = ref<number | null>(null)
+const deleteDialogVisible = ref(false)
+const deletingPet = ref<Pet | null>(null)
+const deleteLoading = ref(false)
 
-const searchName = ref('')
-const filterType = ref('')
-
-const petForm = ref({
-  name: '',
-  type: '',
-  breed: '',
-  age: undefined as number | undefined,
-  gender: '',
-  weight: undefined as number | undefined,
-  size: '',
-  color: '',
-  personality: '',
-  avatar: '',
-  description: ''
+const paginatedPets = computed(() => {
+  return pets.value
 })
 
-const petTypes = ['狗', '猫', '鸟类', '小宠物']
-const genderOptions = [
-  { label: '公', value: '公' },
-  { label: '母', value: '母' }
-]
+const handleAddPet = () => {
+  router.push('/user/pets/add')
+}
 
-const filteredPets = computed(() => {
-  return allPets.value.filter(pet => {
-    const matchName = !searchName.value || pet.name.includes(searchName.value)
-    const matchType = !filterType.value || pet.type === filterType.value
-    return matchName && matchType
-  })
-})
+const handleEditPet = (row: Pet) => {
+  router.push(`/user/pets/${row.id}`)
+}
 
-const resetForm = () => {
-  petForm.value = {
-    name: '',
-    type: '',
-    breed: '',
-    age: undefined,
-    gender: '',
-    weight: undefined,
-    size: '',
-    color: '',
-    personality: '',
-    avatar: '',
-    description: ''
+const handleDeletePet = (row: Pet) => {
+  deletingPet.value = row
+  deleteDialogVisible.value = true
+}
+
+const handleDeleteConfirm = async () => {
+  if (!deletingPet.value) return
+
+  deleteLoading.value = true
+  try {
+    await deletePet(deletingPet.value.id)
+    toast.success('删除成功')
+    deleteDialogVisible.value = false
+    deletingPet.value = null
+    fetchPets()
+  } catch {
+    toast.error('删除失败')
+  } finally {
+    deleteLoading.value = false
   }
+}
+
+const handleViewMedicalRecords = (row: Pet) => {
+  router.push(`/user/pets/${row.id}/medical-records`)
+}
+
+const getPetTypeLabel = (type: string) => {
+  return type || '未知'
 }
 
 const fetchPets = async () => {
   loading.value = true
   try {
-    // 使用真实 API
-    const res = await getUserPets()
-    // request.ts拦截器已解包，res直接是数据数组
-    allPets.value = res || []
+    const res = await getPets()
     pets.value = res || []
   } catch {
-    ElMessage.error('获取宠物列表失败')
+    toast.error('获取宠物列表失败')
   } finally {
     loading.value = false
   }
-}
-
-const handleAdd = () => {
-  isEdit.value = false
-  dialogTitle.value = '添加宠物'
-  resetForm()
-  dialogVisible.value = true
-}
-
-const handleEdit = (row: Pet) => {
-  isEdit.value = true
-  dialogTitle.value = '编辑宠物'
-  currentPetId.value = row.id
-  petForm.value = {
-    name: row.name,
-    type: row.type,
-    breed: row.breed || '',
-    age: row.age,
-    gender: (row as any).gender || '',
-    weight: (row as any).weight,
-    size: (row as any).size || '',
-    color: (row as any).color || '',
-    personality: (row as any).personality || '',
-    avatar: row.avatar || '',
-    description: (row as any).description || ''
-  }
-  dialogVisible.value = true
-}
-
-const handleDelete = async (row: Pet) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该宠物吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deletePet(row.id)
-    ElMessage.success('删除成功')
-    fetchPets()
-  } catch (err: any) {
-    if (err !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
-  }
-}
-
-const handleSubmit = async () => {
-  if (!petForm.value.name || !petForm.value.type) {
-    ElMessage.warning('请填写必填项')
-    return
-  }
-  try {
-    const data: any = {
-      name: petForm.value.name,
-      type: petForm.value.type,
-      breed: petForm.value.breed,
-      age: petForm.value.age
-    }
-    if (petForm.value.avatar) {
-      data.avatar = petForm.value.avatar
-    }
-    if (petForm.value.gender) {
-      data.gender = petForm.value.gender
-    }
-    if (petForm.value.weight) {
-      data.weight = petForm.value.weight
-    }
-    if (petForm.value.size) {
-      data.size = petForm.value.size
-    }
-    if (petForm.value.color) {
-      data.color = petForm.value.color
-    }
-    if (petForm.value.personality) {
-      data.personality = petForm.value.personality
-    }
-    if (petForm.value.description) {
-      data.description = petForm.value.description
-    }
-
-    if (isEdit.value && currentPetId.value) {
-      await updatePet(currentPetId.value, data)
-      ElMessage.success('更新成功')
-    } else {
-      await addPet(data)
-      ElMessage.success('添加成功')
-    }
-    dialogVisible.value = false
-    fetchPets()
-  } catch {
-    ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-  }
-}
-
-const getPetImage = (pet: Pet) => {
-  if (pet.avatar) {
-    return pet.avatar
-  }
-  return 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20pet%20portrait%2C%20professional%20pet%20photography&image_size=square'
 }
 
 onMounted(() => {
@@ -181,235 +104,107 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="user-pets">
-    <div class="page-header">
-      <h1 class="page-title">我的宠物</h1>
-      <el-button type="primary" round @click="handleAdd">添加宠物</el-button>
-    </div>
-
-    <div class="filter-bar">
-      <el-input
-        v-model="searchName"
-        placeholder="搜索宠物名称"
-        style="width: 200px"
-        clearable
-      />
-      <el-select
-        v-model="filterType"
-        placeholder="选择类型"
-        style="width: 150px"
-        clearable
-      >
-        <el-option v-for="t in petTypes" :key="t" :label="t" :value="t" />
-      </el-select>
-    </div>
-
-    <div v-loading="loading" class="pets-content">
-      <el-empty v-if="filteredPets.length === 0 && !loading" description="暂无宠物数据" />
-
-      <template v-else>
-        <div class="container">
-          <div class="pets-grid">
-            <div
-              v-for="pet in filteredPets"
-              :key="pet.id"
-              class="pet-item card-hover"
-            >
-              <el-card shadow="hover" class="pet-card">
-                <div class="pet-image">
-                  <img :src="getPetImage(pet)" alt="宠物头像" class="pet-img">
-                </div>
-
-                <div class="pet-info">
-                  <h3 class="pet-name">{{ pet.name }}</h3>
-                  <p class="pet-details">{{ pet.type }} | {{ pet.breed || '未知品种' }} | {{ pet.age ? `${pet.age}岁` : '年龄未知' }}</p>
-                  <p class="pet-details" v-if="(pet as any).weight || (pet as any).size || (pet as any).color">
-                    {{ (pet as any).weight ? `${(pet as any).weight}kg` : '' }}
-                    {{ (pet as any).size ? `| ${(pet as any).size}` : '' }}
-                    {{ (pet as any).color ? `| ${(pet as any).color}` : '' }}
-                  </p>
-                  <p class="pet-personality" v-if="(pet as any).personality">
-                    <strong>性格：</strong>{{ (pet as any).personality }}
-                  </p>
-
-                  <div class="pet-actions">
-                    <el-button type="primary" size="small" @click="handleEdit(pet)">编辑</el-button>
-                    <el-button type="danger" size="small" @click="handleDelete(pet)">删除</el-button>
-                  </div>
-                </div>
-              </el-card>
-            </div>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div class="max-w-7xl mx-auto">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle class="text-2xl">我的宠物</CardTitle>
+            <Button @click="handleAddPet">
+              <Plus class="w-4 h-4 mr-2" />
+              添加宠物
+            </Button>
           </div>
-        </div>
-      </template>
-    </div>
+        </CardHeader>
+        <CardContent class="space-y-6">
+          <div v-if="loading" class="flex justify-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="500px" @closed="resetForm">
-      <el-form :model="petForm" label-width="80px">
-        <el-form-item label="宠物名称" required>
-          <el-input v-model="petForm.name" placeholder="请输入宠物名称" />
-        </el-form-item>
-        <el-form-item label="类型" required>
-          <el-select v-model="petForm.type" placeholder="请选择类型" style="width: 100%">
-            <el-option v-for="t in petTypes" :key="t" :label="t" :value="t" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="品种">
-          <el-input v-model="petForm.breed" placeholder="请输入品种" />
-        </el-form-item>
-        <el-form-item label="年龄">
-          <el-input-number v-model="petForm.age" :min="0" :max="30" placeholder="请输入年龄" />
-        </el-form-item>
-        <el-form-item label="性别">
-          <el-radio-group v-model="petForm.gender">
-            <el-radio v-for="g in genderOptions" :key="g.value" :value="g.value">
-              {{ g.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="体重(kg)">
-          <el-input-number v-model="petForm.weight" :min="0" :max="100" :step="0.1" placeholder="请输入体重" />
-        </el-form-item>
-        <el-form-item label="体型">
-          <el-select v-model="petForm.size" placeholder="请选择体型" style="width: 100%">
-            <el-option label="小型" value="小型" />
-            <el-option label="中型" value="中型" />
-            <el-option label="大型" value="大型" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="毛色">
-          <el-input v-model="petForm.color" placeholder="请输入毛色" />
-        </el-form-item>
-        <el-form-item label="性格">
-          <el-input v-model="petForm.personality" placeholder="请输入性格" />
-        </el-form-item>
-        <el-form-item label="头像">
-          <el-input v-model="petForm.avatar" placeholder="请输入头像URL" />
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="petForm.description" type="textarea" :rows="3" placeholder="请输入描述" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+          <Table v-else-if="pets.length > 0">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-16 text-center">宠物ID</TableHead>
+                <TableHead class="text-center">头像</TableHead>
+                <TableHead>宠物名称</TableHead>
+                <TableHead>宠物类型</TableHead>
+                <TableHead>品种</TableHead>
+                <TableHead class="w-20 text-center">年龄</TableHead>
+                <TableHead class="w-24 text-center">体重(kg)</TableHead>
+                <TableHead class="w-40 text-center">生日</TableHead>
+                <TableHead class="w-20 text-center">病历数</TableHead>
+                <TableHead class="w-64 text-center">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedPets" :key="row.id">
+                <TableCell class="text-center">{{ row.id }}</TableCell>
+                <TableCell class="text-center">
+                  <img
+                    v-if="row.avatar"
+                    :src="row.avatar"
+                    class="w-12 h-12 rounded-full mx-auto object-cover"
+                    alt="宠物头像"
+                  />
+                  <div v-else class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center mx-auto">
+                    <Dog class="w-6 h-6 text-gray-400" />
+                  </div>
+                </TableCell>
+                <TableCell class="font-medium">{{ row.name }}</TableCell>
+                <TableCell>{{ getPetTypeLabel(row.type) }}</TableCell>
+                <TableCell>{{ row.breed || '未知' }}</TableCell>
+                <TableCell class="text-center">{{ row.age }}</TableCell>
+                <TableCell class="text-center">{{ row.weight }}</TableCell>
+                <TableCell class="text-center text-sm text-gray-500">{{ row.birthday || '未设置' }}</TableCell>
+                <TableCell class="text-center">
+                  <span class="cursor-pointer" @click="handleViewMedicalRecords(row)">
+                    <Badge :variant="row.medicalRecordsCount > 0 ? 'default' : 'secondary'">
+                      {{ row.medicalRecordsCount || 0 }}
+                    </Badge>
+                  </span>
+                </TableCell>
+                <TableCell class="text-center">
+                  <div class="flex justify-center gap-2">
+                    <Button variant="outline" size="sm" @click="handleViewMedicalRecords(row)">
+                      查看病历
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleEditPet(row)">
+                      <Edit class="w-4 h-4 mr-1" />编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDeletePet(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />删除
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+
+          <div v-else class="flex flex-col items-center justify-center py-20">
+            <Dog class="w-16 h-16 text-gray-300 mb-4" />
+            <p class="text-gray-500 mb-4">暂无宠物信息</p>
+            <Button @click="handleAddPet">
+              <Plus class="w-4 h-4 mr-2" />
+              添加宠物
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog v-model:open="deleteDialogVisible">
+        <DialogContent class="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>确认删除</DialogTitle>
+            <DialogDescription>
+              确定要删除宠物 "{{ deletingPet?.name }}" 吗？删除后无法恢复，相关的病历记录也会被删除。
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" @click="deleteDialogVisible = false">取消</Button>
+            <Button variant="destructive" :loading="deleteLoading" @click="handleDeleteConfirm">确认删除</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.user-pets {
-  min-height: 100vh;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-  padding: 0 20px;
-}
-
-.filter-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  padding: 0 20px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.pets-content {
-  min-height: 400px;
-  padding-bottom: 40px;
-}
-
-.pets-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-}
-
-.pet-item {
-  transition: all 0.3s ease;
-}
-
-.pet-item:hover {
-  transform: translateY(-5px);
-}
-
-.pet-card {
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.pet-image {
-  height: 180px;
-  overflow: hidden;
-  background-color: #f5f5f5;
-}
-
-.pet-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.pet-card:hover .pet-img {
-  transform: scale(1.05);
-}
-
-.pet-info {
-  padding: 16px;
-}
-
-.pet-name {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 8px 0;
-}
-
-.pet-details {
-  font-size: 14px;
-  color: #666666;
-  margin: 0 0 8px 0;
-}
-
-.pet-personality {
-  font-size: 14px;
-  color: #666666;
-  margin: 0 0 16px 0;
-}
-
-.pet-actions {
-  display: flex;
-  gap: 8px;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .pets-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .page-title {
-    font-size: 24px;
-  }
-}
-</style>
