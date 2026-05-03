@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Eye, MessageSquare, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Search, RefreshCw, Eye, MessageSquare, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import {
   getReviews,
   replyReview
@@ -210,7 +210,7 @@ onMounted(() => {
               <Search class="h-4 w-4 mr-2" /> 搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-2" /> 重置
+              <RefreshCw class="h-4 w-4 mr-2" /> 重置
             </Button>
           </div>
         </div>

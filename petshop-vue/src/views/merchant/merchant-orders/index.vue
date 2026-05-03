@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Check, Close, Search, Refresh, AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Check, Close, Search, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import { getMerchantOrders, updateOrderStatus, type Order } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
@@ -381,7 +381,7 @@ onMounted(() => {
               </SelectContent>
             </Select>
             <Button variant="outline" size="icon" @click="handleReset">
-              <Refresh class="h-4 w-4" />
+              <RefreshCw class="h-4 w-4" />
             </Button>
           </div>
         </div>

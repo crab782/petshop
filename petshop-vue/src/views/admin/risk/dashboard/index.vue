@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { toast } from 'sonner'
 import { AlertTriangle, TrendingUp, FileCheck, Shield, Lock, ArrowUp, ArrowDown, Minus } from 'lucide-vue-next'

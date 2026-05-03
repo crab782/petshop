@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Eye, Check, X, Search, Truck, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Refresh, AlertCircle, Van } from 'lucide-vue-next'
+import { Eye, Check, X, Search, Truck, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw, AlertCircle, Van } from 'lucide-vue-next'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
 import VideoPlayer from '@/components/VideoPlayer.vue'
@@ -443,7 +443,7 @@ onMounted(() => {
               />
             </div>
             <Button variant="outline" size="icon" @click="handleReset">
-              <Refresh class="h-4 w-4" />
+              <RefreshCw class="h-4 w-4" />
             </Button>
           </div>
         </div>

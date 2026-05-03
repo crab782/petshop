@@ -1,9 +1,9 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
 import { getAllUsers, updateUserStatus, deleteUser, batchUpdateUserStatus, batchDeleteUsers } from '@/api/admin'
 import type { User } from '@/api/admin'
-import { Search, Refresh, Check, X, Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Home, Users } from 'lucide-vue-next'
+import { Search, RefreshCw, Check, X, Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Home, Users } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -325,7 +325,7 @@ onMounted(() => {
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>

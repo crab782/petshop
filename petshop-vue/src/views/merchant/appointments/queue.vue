@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { toast } from 'sonner'
-import { Bell, VideoPlay, Check, Skip, Refresh, User } from 'lucide-vue-next'
+import { Bell, VideoPlay, Check, Skip, RefreshCw, User } from 'lucide-vue-next'
 import { getAppointmentQueue, callNumber, completeService } from '@/api/merchant/pms/appointment'
 import Button from '@/components/ui/button/Button.vue'
 import Card from '@/components/ui/card/Card.vue'
@@ -161,7 +161,7 @@ onUnmounted(() => {
         <div class="flex justify-between items-center mb-4">
           <h3 class="text-lg font-semibold text-gray-900">排队叫号管理</h3>
           <Button variant="outline" size="sm" @click="fetchQueue">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>

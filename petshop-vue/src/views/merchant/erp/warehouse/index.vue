@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Refresh, Building2, Grid3X3, MapPin, Thermometer, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle, ArrowUp, ArrowDown } from 'lucide-vue-next'
+import { RefreshCw, Building2, Grid3X3, MapPin, Thermometer, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle, ArrowUp, ArrowDown } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
 import Badge from '@/components/ui/badge/Badge.vue'
 import Card from '@/components/ui/card/Card.vue'
@@ -198,7 +198,7 @@ import { reactive, computed } from 'vue'
         <div class="flex justify-between items-center">
           <CardTitle class="text-lg font-semibold">实时库存变动</CardTitle>
           <Button variant="outline" size="sm" @click="refreshData">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>

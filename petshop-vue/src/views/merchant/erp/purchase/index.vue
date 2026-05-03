@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
-import { Refresh, Plus, Search, Download, Upload, Eye, Edit, Delete, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { RefreshCw, Plus, Search, Download, Upload, Eye, Edit, Delete, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
 import Input from '@/components/ui/input/Input.vue'
 import Badge from '@/components/ui/badge/Badge.vue'
@@ -210,7 +210,7 @@ onMounted(() => {
               查询
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

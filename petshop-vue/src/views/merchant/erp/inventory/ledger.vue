@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Plus, Edit, Trash2, Refresh, FileText } from 'lucide-vue-next'
+import { Search, Plus, Edit, Trash2, RefreshCw, FileText } from 'lucide-vue-next'
 import { getInventoryLedgers, addInventoryLedger, updateInventoryLedger, deleteInventoryLedger } from '@/api/merchant/erp/inventory'
 import Card from '@/components/ui/card/Card.vue'
 import CardContent from '@/components/ui/card/CardContent.vue'
@@ -202,7 +202,7 @@ onMounted(() => {
           </Select>
           <Button variant="outline" @click="handleSearch">搜索</Button>
           <Button variant="outline" @click="fetchLedgerList">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>

@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Coins, TrendingUp, PieChart, FileText, ShoppingCart, Clock, ArrowUp, ArrowDown, Plus, Refresh } from 'lucide-vue-next'
+import { Coins, TrendingUp, PieChart, FileText, ShoppingCart, Clock, ArrowUp, ArrowDown, Plus, RefreshCw } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
 import Badge from '@/components/ui/badge/Badge.vue'
 import Card from '@/components/ui/card/Card.vue'

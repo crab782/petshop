@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Plus, Download } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, Download } from 'lucide-vue-next'
 import {
   getAttendanceList,
   getLeaveList,
@@ -464,7 +464,7 @@ onMounted(() => {
                   <Search class="mr-1 h-4 w-4" /> 搜索
                 </Button>
                 <Button variant="outline" @click="handleAttendanceReset">
-                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                  <RefreshCw class="mr-1 h-4 w-4" /> 重置
                 </Button>
                 <Button variant="secondary" @click="handleExportAttendance">
                   <Download class="mr-1 h-4 w-4" /> 导出报表
@@ -614,7 +614,7 @@ onMounted(() => {
                   <Search class="mr-1 h-4 w-4" /> 搜索
                 </Button>
                 <Button variant="outline" @click="handleLeaveReset">
-                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                  <RefreshCw class="mr-1 h-4 w-4" /> 重置
                 </Button>
               </div>
             </div>

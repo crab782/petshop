@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
 import { toast } from 'sonner'
 import * as echarts from 'echarts'
@@ -17,7 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Search, Refresh, AlertTriangle, Clock, Loader2, CheckCircle, TrendingUp, Hourglass, AlertCircle, PieChart, BarChart3, Calendar, CalendarDays, CalendarRange } from 'lucide-vue-next'
+import { Search, RefreshCw, AlertTriangle, Clock, Loader2, CheckCircle, TrendingUp, Hourglass, AlertCircle, PieChart, BarChart3, Calendar, CalendarDays, CalendarRange } from 'lucide-vue-next'
 
 const loading = ref(false)
 const statistics = ref<ExceptionStatistics | null>(null)
@@ -436,7 +436,7 @@ onUnmounted(() => {
               查询
             </Button>
             <Button variant="outline" @click="handleResetDate">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>

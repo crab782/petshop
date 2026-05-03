@@ -17,7 +17,7 @@
           />
         </div>
         <Button @click="refreshData">
-          <Refresh class="w-4 h-4 mr-2" />
+          <RefreshCw class="w-4 h-4 mr-2" />
           刷新
         </Button>
       </div>
@@ -168,7 +168,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Refresh } from 'lucide-vue-next'
+import { RefreshCw } from 'lucide-vue-next'
 import BaseChart from '@/components/charts/BaseChart.vue'
 import StatCard from '@/components/charts/StatCard.vue'
 import { Button } from '@/components/ui/button'

@@ -1,9 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
 import {
-  Search,
-  Refresh,
+  Search, RefreshCw,
   Star,
   MessageSquare,
   Check,
@@ -298,7 +297,7 @@ onMounted(() => {
         <div class="flex justify-between items-center mb-5">
           <h2 class="text-xl font-semibold text-gray-900">服务反馈管理</h2>
           <Button variant="outline" @click="fetchFeedbacks">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>

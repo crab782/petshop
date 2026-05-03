@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, ChevronRight, AlertCircle } from 'lucide-vue-next'
+import { Search, RefreshCw, ChevronRight, AlertCircle } from 'lucide-vue-next'
 import { getLoanProducts, getAvailableProducts, type MerchantLoanProduct } from '@/api/merchant-loan'
 import Button from '@/components/ui/button/Button.vue'
 import Input from '@/components/ui/input/Input.vue'
@@ -129,7 +129,7 @@ onMounted(() => {
               查询可用产品
             </Button>
             <Button variant="outline" @click="resetFilter">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

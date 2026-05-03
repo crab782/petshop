@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Plus, Edit, Trash2, Grid3X3, List, Upload, Download, Filter } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, Edit, Trash2, Grid3X3, List, Upload, Download, Filter } from 'lucide-vue-next'
 
 interface ServiceCategory {
   id: number
@@ -632,7 +632,7 @@ onMounted(() => {
             <el-icon><Search /></el-icon> 搜索
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><RefreshCw /></el-icon> 重置
           </el-button>
           <el-button-group>
             <el-button

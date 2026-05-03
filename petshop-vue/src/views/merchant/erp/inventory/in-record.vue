@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Plus, Edit, Trash2, Refresh, Download, Eye, Package, TrendingUp } from 'lucide-vue-next'
+import { Search, Plus, Edit, Trash2, RefreshCw, Download, Eye, Package, TrendingUp } from 'lucide-vue-next'
 import Card from '@/components/ui/card/Card.vue'
 import CardContent from '@/components/ui/card/CardContent.vue'
 import Button from '@/components/ui/button/Button.vue'

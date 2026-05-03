@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, Eye } from 'lucide-vue-next'
+import { Search, RefreshCw, Eye } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -167,7 +167,7 @@ onMounted(() => {
               查询
             </Button>
             <Button variant="outline" @click="handleReset" class="flex items-center gap-2">
-              <Refresh class="w-4 h-4" />
+              <RefreshCw class="w-4 h-4" />
               重置
             </Button>
           </div>

@@ -1,9 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
 import {
-  Search,
-  Refresh,
+  Search, RefreshCw,
   Plus,
   AlertTriangle,
   CheckCircle2,
@@ -421,7 +420,7 @@ onMounted(() => {
               上报异常
             </Button>
             <Button variant="outline" @click="fetchExceptions">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               刷新
             </Button>
           </div>

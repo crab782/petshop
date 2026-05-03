@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Refresh, Download, User, Timer, Check, X, Bell, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { RefreshCw, Download, User, Timer, Check, X, Bell, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import { getMerchantAppointments, updateAppointmentStatus, type Appointment } from '@/api/merchant'
 import { usePagination } from '@/composables/usePagination'
 import Button from '@/components/ui/button/Button.vue'
@@ -391,7 +391,7 @@ onMounted(() => {
               </Badge>
             </Button>
             <Button variant="default" @click="fetchAppointments">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               刷新
             </Button>
             <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="exportAppointments">

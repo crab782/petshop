@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Check, X, Eye, EyeOff, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertTriangle, CheckCircle, XCircle } from 'lucide-vue-next'
+import { Search, RefreshCw, Check, X, Eye, EyeOff, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertTriangle, CheckCircle, XCircle } from 'lucide-vue-next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -401,7 +401,7 @@ onMounted(() => {
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>

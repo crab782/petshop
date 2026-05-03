@@ -7,6 +7,6 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 商品分类 Mapper 接口
  */
-@Mapper
+@Mapper("erpProductCategoryMapper")
 public interface ProductCategoryMapper extends BaseMapper<ProductCategory> {
 }

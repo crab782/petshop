@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="p-5">
     <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
       <router-link to="/admin" class="hover:text-foreground">首页</router-link>

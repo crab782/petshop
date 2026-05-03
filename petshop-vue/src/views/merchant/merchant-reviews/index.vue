@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { Star, MessageSquare, User, FileText, Trash2, Search, RefreshCw, Reply } from 'lucide-vue-next'
 import {

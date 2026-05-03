@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, Plus, Edit, Trash2, Eye, Settings, Check, X, ArrowUp, ArrowDown } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, Edit, Trash2, Eye, Settings, Check, X, ArrowUp, ArrowDown } from 'lucide-vue-next'
 
 const router = useRouter()
 
@@ -457,7 +457,7 @@ onMounted(() => {
             <el-icon><Search /></el-icon> 搜索
           </el-button>
           <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
+            <el-icon><RefreshCw /></el-icon> 重置
           </el-button>
         </el-form-item>
       </el-form>

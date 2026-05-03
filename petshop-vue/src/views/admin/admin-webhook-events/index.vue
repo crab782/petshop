@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="app-container">
     <el-card>
       <template #header>
         <div class="card-header">
           <span>Webhook 事件监控</span>
           <el-button type="primary" @click="handleRefresh">
-            <el-icon><Refresh /></el-icon>
+            <el-icon><RefreshCw /></el-icon>
             刷新
           </el-button>
         </div>
@@ -84,7 +84,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, RotateCcw } from 'lucide-vue-next'
+import { Search, RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { getWebhookEvents, retryWebhookEvent, type WebhookEvent } from '@/api/open-api/webhook'
 
 const router = useRouter()

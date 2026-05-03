@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
 import {
@@ -8,7 +8,7 @@ import {
   type MeetingRoom,
   type TimeSlot
 } from '@/api/admin/oa/meeting'
-import { Search, Refresh, Calendar, Clock, User, Check } from 'lucide-vue-next'
+import { Search, RefreshCw, Calendar, Clock, User, Check } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()

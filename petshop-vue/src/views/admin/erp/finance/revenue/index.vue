@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="revenue-container p-5">
     <Card>
       <CardHeader class="flex flex-row items-center justify-between pb-6">

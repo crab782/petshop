@@ -1235,3 +1235,28 @@ export const getUserInsurances = (params?: {
     page: number
   }>('/api/medical/user/insurances', { params })
 }
+
+// ==================== 申请 ====================
+export interface Application {
+  id?: number
+  applicationNo?: string
+  type?: string
+  status?: 'pending' | 'approved' | 'rejected'
+  petName?: string
+  petType?: string
+  petAge?: number
+  petGender?: string
+  petBreed?: string
+  adopterName?: string
+  adopterPhone?: string
+  adopterAddress?: string
+  reason?: string
+  experience?: string
+  remarks?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export const submitApplication = (data: Omit<Application, 'id' | 'applicationNo' | 'status' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<Application>('/api/adoption/applications', data)
+}

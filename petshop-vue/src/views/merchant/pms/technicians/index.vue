@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Plus, User, CircleCheck, Star, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle, Edit, Trash2 } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, User, CircleCheck, Star, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle, Edit, Trash2 } from 'lucide-vue-next'
 import {
   getTechnicianList,
   deleteTechnician
@@ -331,7 +331,7 @@ import { computed } from 'vue'
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

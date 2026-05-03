@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { toast } from 'sonner'
-import { Refresh, TriangleAlert, Timer, Monitor, TrendingUp, PieChart, Gauge, CheckCircle } from 'lucide-vue-next'
+import { RefreshCw, TriangleAlert, Timer, Monitor, TrendingUp, PieChart, Gauge, CheckCircle } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import VChart from 'vue-echarts'
 import {
@@ -546,7 +546,7 @@ onBeforeUnmount(() => {
           :disabled="loading"
           @click="refreshAllData"
         >
-          <Refresh class="w-4 h-4 mr-1" />
+          <RefreshCw class="w-4 h-4 mr-1" />
           立即刷新
         </Button>
       </div>

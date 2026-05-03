@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Bell, Send } from 'lucide-vue-next'
+import { Search, RefreshCw, Bell, Send } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -54,7 +54,7 @@ onMounted(() => fetchReminders())
     <Card><CardContent class="pt-6"><div class="flex flex-wrap gap-4">
       <select v-model="queryParams.status" class="h-10 rounded-md border px-3 text-sm w-28"><option value="">全部状态</option><option value="pending">待发送</option><option value="sent">已发送</option><option value="ignored">已忽略</option></select>
       <select v-model="queryParams.daysUntilRepurchase" class="h-10 rounded-md border px-3 text-sm w-32"><option value="">全部</option><option value="0">今天</option><option value="3">3 天内</option><option value="7">7 天内</option><option value="15">15 天内</option></select>
-      <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><Refresh class="w-4 h-4 mr-2" />重置</Button></div>
+      <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><RefreshCw class="w-4 h-4 mr-2" />重置</Button></div>
     </div></CardContent></Card>
 
     <Card><CardContent class="pt-6">

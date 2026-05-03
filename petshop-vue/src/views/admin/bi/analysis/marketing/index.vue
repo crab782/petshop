@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive } from 'vue'
 import { toast } from 'sonner'
-import { Download, Refresh, Search } from 'lucide-vue-next'
+import { Download, RefreshCw, Search } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 

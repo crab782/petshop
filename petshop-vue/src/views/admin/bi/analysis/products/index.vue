@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, onUnmounted, reactive } from 'vue'
 import { toast } from 'sonner'
-import { Download, Refresh, Search } from 'lucide-vue-next'
+import { Download, RefreshCw, Search } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
 import { getProductAnalysis } from '@/api/bi/analysis'
@@ -498,7 +498,7 @@ onUnmounted(() => {
           </SelectContent>
         </Select>
         <Button @click="loadProductAnalysis" :disabled="loading">
-          <Refresh class="h-4 w-4 mr-2" />
+          <RefreshCw class="h-4 w-4 mr-2" />
           刷新
         </Button>
         <Button variant="outline" @click="handleExport">

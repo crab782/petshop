@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Plus, Edit, Trash2, Search, Refresh, Eye, Users, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { Plus, Edit, Trash2, Search, RefreshCw, Eye, Users, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getCustomers, deleteCustomer, type Customer, type CustomerListParams,
   getCustomerStats, type CustomerStats, addCustomerTag, removeCustomerTag
@@ -366,7 +366,7 @@ import { computed } from 'vue'
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Gift } from 'lucide-vue-next'
+import { Search, RefreshCw, Gift } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -54,7 +54,7 @@ onMounted(() => fetchReferrals())
       <input v-model="queryParams.startDate" type="date" class="h-10 rounded-md border px-3 text-sm" />
       <span class="self-center text-muted-foreground">至</span>
       <input v-model="queryParams.endDate" type="date" class="h-10 rounded-md border px-3 text-sm" />
-      <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><Refresh class="w-4 h-4 mr-2" />重置</Button></div>
+      <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><RefreshCw class="w-4 h-4 mr-2" />重置</Button></div>
     </div></CardContent></Card>
 
     <Card><CardContent class="pt-6">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { User, Lock, Mail, Phone, Shop, Upload } from 'lucide-vue-next'
+import { User, Lock, Mail, Phone, Store, Upload } from 'lucide-vue-next'
 import { useForm, useAsync } from '@/composables'
 import { merchantRegister, type MerchantRegisterData } from '@/api/auth'
 import { Button } from '@/components/ui/button'
@@ -207,7 +207,7 @@ const showTermsDialog = () => {
         <div class="mb-5">
           <label class="text-sm font-medium text-gray-700 mb-2 block">商家名称</label>
           <div class="relative">
-            <Shop class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Store class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               v-model="formData.name"
               type="text"
@@ -261,7 +261,7 @@ const showTermsDialog = () => {
               <div class="flex flex-col items-center gap-1">
                 <div class="w-[60px] h-[60px] rounded-full overflow-hidden bg-gray-100 flex items-center justify-center">
                   <img v-if="logoUrl" :src="logoUrl" class="w-full h-full object-cover" />
-                  <Shop v-else class="w-6 h-6 text-gray-400" />
+                  <Store v-else class="w-6 h-6 text-gray-400" />
                 </div>
               </div>
             </div>

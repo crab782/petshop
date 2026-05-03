@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { CircleCheck, Clock, X, Info, Truck, MapPin, Phone, User, Female, Male, Calendar, Scale, Ticket, Eye, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-vue-next'
+import { CircleCheck, Clock, X, Info, Truck, MapPin, Phone, User, Venus, Mars, Calendar, Scale, Ticket, Eye, RefreshCw, AlertTriangle, CheckCircle } from 'lucide-vue-next'
 import QRCode from 'qrcode.vue'
 import ProductTypeTag from '@/components/ProductTypeTag.vue'
 import ImageGallery from '@/components/ImageGallery.vue'
@@ -60,7 +60,7 @@ const deliveryMethodText = computed(() => {
 })
 
 const petGenderIcon = computed(() => {
-  return orderDetail.value?.petGender === 'female' ? Female : Male
+  return orderDetail.value?.petGender === 'female' ? Venus : Mars
 })
 
 const petGenderColor = computed(() => {

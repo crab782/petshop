@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { Bell, FileText, Calendar, Check, Trash2, Refresh, X } from 'lucide-vue-next'
+import { Bell, FileText, Calendar, Check, Trash2, RefreshCw, X } from 'lucide-vue-next'
 import { getReminderList, getUnreadCount, markAsRead, clearReadReminders, deleteReminder } from '@/api/merchant/oa/reminder'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -201,7 +201,7 @@ onUnmounted(() => {
           <Check class="w-4 h-4" />
         </Button>
         <Button variant="ghost" size="sm" @click="handleRefresh" title="刷新">
-          <Refresh class="w-4 h-4" />
+          <RefreshCw class="w-4 h-4" />
         </Button>
         <Button variant="ghost" size="sm" @click="handleClearRead" title="清除已读">
           <Trash2 class="w-4 h-4" />

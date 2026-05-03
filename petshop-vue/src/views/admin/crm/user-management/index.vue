@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Check, X, Eye, Edit, Trash2, Plus, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Search, RefreshCw, Check, X, Eye, Edit, Trash2, Plus, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import {
   getUsers,
@@ -434,7 +434,7 @@ onMounted(() => {
             <Search class="h-4 w-4 mr-2" /> 搜索
           </Button>
           <Button variant="outline" @click="handleReset">
-            <Refresh class="h-4 w-4 mr-2" /> 重置
+            <RefreshCw class="h-4 w-4 mr-2" /> 重置
           </Button>
         </div>
       </CardContent>

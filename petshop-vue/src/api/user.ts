@@ -757,6 +757,10 @@ export const getCurrentQueue = (merchantId: number) => {
   return request.get<CurrentQueue>('/api/user/queue/current', { params: { merchantId } })
 }
 
+export const getPetDetail = getPetById
+export const getPets = getUserPets
+export const createPet = addPet
+
 export const getTodayAppointment = () => {
   return request.get<AppointmentDetail>('/api/user/appointments/today')
 }

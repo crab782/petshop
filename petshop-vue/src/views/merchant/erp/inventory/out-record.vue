@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Plus, Edit, Trash2, Refresh, Package } from 'lucide-vue-next'
+import { Search, Plus, Edit, Trash2, RefreshCw, Package } from 'lucide-vue-next'
 import { getOutboundRecords, addOutboundRecord, updateOutboundRecord, deleteOutboundRecord } from '@/api/merchant/erp/inventory'
 import Card from '@/components/ui/card/Card.vue'
 import CardContent from '@/components/ui/card/CardContent.vue'

@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Download, Refresh, Calendar, TrendingUp, PieChart, BarChart3 } from 'lucide-vue-next'
+import { Download, RefreshCw, Calendar, TrendingUp, PieChart, BarChart3 } from 'lucide-vue-next'
 import type { EChartsOption } from 'echarts'
 import VChart from 'vue-echarts'
 import {
@@ -404,7 +404,7 @@ onMounted(() => {
           @click="refreshAllData"
           class="gap-2"
         >
-          <Refresh class="w-4 h-4" />
+          <RefreshCw class="w-4 h-4" />
           刷新
         </Button>
         <Button

@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Plus, Edit, Trash2, Search, Refresh, AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ImageOff } from 'lucide-vue-next'
+import { Plus, Edit, Trash2, Search, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ImageOff } from 'lucide-vue-next'
 import { getMerchantProductsPaged, deleteProduct, updateProductStatus, batchUpdateProductStatus, batchDeleteProducts, type Product, type ProductQuery, getCategories } from '@/api/merchant'
 import { useAsync } from '@/composables/useAsync'
 import { usePagination } from '@/composables/usePagination'
@@ -490,7 +490,7 @@ onMounted(async () => {
             搜索
           </Button>
           <Button variant="outline" @click="handleReset">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             重置
           </Button>
         </div>

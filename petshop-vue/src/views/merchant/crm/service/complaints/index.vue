@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, Eye, Check, X, Bell } from 'lucide-vue-next'
+import { Search, RefreshCw, Eye, Check, X, Bell } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -120,7 +120,7 @@ onMounted(() => fetchComplaints())
           <input v-model="queryParams.keyword" class="h-10 rounded-md border px-3 text-sm" placeholder="投诉编号/客户名称" />
           <select v-model="queryParams.status" class="h-10 rounded-md border px-3 text-sm w-28"><option value="">全部状态</option><option value="pending">待受理</option><option value="processing">处理中</option><option value="resolved">已解决</option><option value="closed">已关闭</option></select>
           <select v-model="queryParams.priority" class="h-10 rounded-md border px-3 text-sm w-24"><option value="">全部优先级</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="urgent">紧急</option></select>
-          <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><Refresh class="w-4 h-4 mr-2" />重置</Button></div>
+          <div class="flex gap-2"><Button @click="handleSearch"><Search class="w-4 h-4 mr-2" />查询</Button><Button variant="outline" @click="handleReset"><RefreshCw class="w-4 h-4 mr-2" />重置</Button></div>
         </div>
       </CardContent>
     </Card>

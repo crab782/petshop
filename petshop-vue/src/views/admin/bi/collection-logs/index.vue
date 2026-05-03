@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Download, FileText, Refresh } from 'lucide-vue-next'
+import { Download, FileText, RefreshCw } from 'lucide-vue-next'
 import type { CollectionRecord } from '@/api/bi/collection'
 import { getCollectionRecords, getCollectionStatistics, exportCollectionRecords } from '@/api/bi/collection'
 import * as echarts from 'echarts'
@@ -294,7 +294,7 @@ onMounted(() => {
             导出
           </el-button>
           <el-button @click="loadRecords">
-            <el-icon><Refresh /></el-icon>
+            <el-icon><RefreshCw /></el-icon>
             刷新
           </el-button>
         </div>

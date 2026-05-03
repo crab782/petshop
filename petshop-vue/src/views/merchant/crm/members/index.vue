@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Refresh, User, Edit, Eye, TrendingUp, Calendar, ShoppingBag, Star, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { Search, RefreshCw, User, Edit, Eye, TrendingUp, Calendar, ShoppingBag, Star, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getMembers,
   updateMember,
@@ -195,7 +195,7 @@ onMounted(() => {
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-lg font-semibold text-gray-900">会员管理</h2>
           <Button variant="outline" @click="fetchMembers">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>
@@ -246,7 +246,7 @@ onMounted(() => {
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

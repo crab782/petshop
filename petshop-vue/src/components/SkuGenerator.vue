@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { Plus, Delete, Refresh } from 'lucide-vue-next'
+import { Plus, Delete, RefreshCw } from 'lucide-vue-next'
 import {
   getProductSpecs,
   getSpecValues,
@@ -223,7 +223,7 @@ onMounted(() => {
 
     <div class="mt-5">
       <Button variant="primary" :disabled="loading" @click="handleGenerateSkus">
-        <Refresh v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
+        <RefreshCw v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
         生成 SKU 组合
       </Button>
     </div>

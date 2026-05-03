@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Search, Plus, Eye, Edit, Trash2, Refresh, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { Search, Plus, Eye, Edit, Trash2, RefreshCw, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import type { Document, DocumentQuery, DocumentListResponse } from '@/api/oa'
 import { getDocuments, deleteDocument, publishDocument } from '@/api/oa'
 import { usePagination } from '@/composables/usePagination'
@@ -201,7 +201,7 @@ onMounted(() => {
               查询
             </Button>
             <Button variant="outline" @click="resetQuery">
-              <Refresh class="h-4 w-4 mr-1" />
+              <RefreshCw class="h-4 w-4 mr-1" />
               重置
             </Button>
           </div>

@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Refresh, Plus, Eye, Edit, Check, X, Play } from 'lucide-vue-next'
+import { RefreshCw, Plus, Eye, Edit, Check, X, Play } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
 import Card from '@/components/ui/card/Card.vue'
 import CardContent from '@/components/ui/card/CardContent.vue'
@@ -198,7 +198,7 @@ onMounted(() => {
           <div class="flex gap-2">
             <Button @click="handleSearch">搜索</Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>
@@ -209,7 +209,7 @@ onMounted(() => {
     <Card>
       <CardContent class="p-0">
         <div v-if="tableLoading" class="flex items-center justify-center py-12">
-          <Refresh class="h-6 w-6 animate-spin text-gray-400" />
+          <RefreshCw class="h-6 w-6 animate-spin text-gray-400" />
           <span class="ml-2 text-gray-500">加载中...</span>
         </div>
         

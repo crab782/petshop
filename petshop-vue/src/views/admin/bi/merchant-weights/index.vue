@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="merchant-weights">
     <el-card class="header-card">
       <div class="header-content">
@@ -44,7 +44,7 @@
             查询
           </el-button>
           <el-button @click="resetFilter">
-            <el-icon><Refresh /></el-icon>
+            <el-icon><RefreshCw /></el-icon>
             重置
           </el-button>
         </el-form-item>
@@ -287,7 +287,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh } from 'lucide-vue-next'
+import { Search, RefreshCw } from 'lucide-vue-next'
 
 interface MerchantWeight {
   id: number

@@ -22,5 +22,8 @@ export default defineConfig({
         changeOrigin: true,
       }
     }
+  },
+  build: {
+    cssMinify: false
   }
 })

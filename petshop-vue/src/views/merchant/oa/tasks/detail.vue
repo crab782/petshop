@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { ArrowLeft, Check, Refresh } from 'lucide-vue-next'
+import { ArrowLeft, Check, RefreshCw } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -210,7 +210,7 @@ onMounted(() => {
             <input type="range" v-model="progress" min="0" max="100" step="5" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
             <span class="text-sm font-medium w-12 text-center">{{ progress }}%</span>
             <Button @click="updateProgress" :loading="submitting" class="flex items-center gap-2">
-              <Refresh class="w-4 h-4" />
+              <RefreshCw class="w-4 h-4" />
               更新
             </Button>
             <Button v-if="progress === 100" variant="secondary" @click="complete" :loading="submitting" class="flex items-center gap-2">

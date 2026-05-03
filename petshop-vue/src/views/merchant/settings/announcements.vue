@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Plus, Search, Refresh, Edit, Trash2, Eye } from 'lucide-vue-next'
+import { Plus, Search, RefreshCw, Edit, Trash2, Eye } from 'lucide-vue-next'
 import {
   getAnnouncementList,
   createAnnouncement,
@@ -324,7 +324,7 @@ onMounted(() => {
               <Search class="mr-1 h-4 w-4" /> 搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="mr-1 h-4 w-4" /> 重置
+              <RefreshCw class="mr-1 h-4 w-4" /> 重置
             </Button>
           </div>
         </div>

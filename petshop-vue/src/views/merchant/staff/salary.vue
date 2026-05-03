@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
-import { Search, Refresh, Plus, Download, Edit, DollarSign, Coins, TrendingUp, FileCheck } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, Download, Edit, DollarSign, Coins, TrendingUp, FileCheck } from 'lucide-vue-next'
 import {
   getSalaryList,
   getPerformanceList,
@@ -428,7 +428,7 @@ onMounted(() => {
                   <Search class="mr-1 h-4 w-4" /> 搜索
                 </Button>
                 <Button variant="outline" @click="handleSalaryReset">
-                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                  <RefreshCw class="mr-1 h-4 w-4" /> 重置
                 </Button>
                 <Button variant="secondary" @click="handleBatchCreateSalary">
                   <Plus class="mr-1 h-4 w-4" /> 批量生成
@@ -571,7 +571,7 @@ onMounted(() => {
                   <Search class="mr-1 h-4 w-4" /> 搜索
                 </Button>
                 <Button variant="outline" @click="handlePerformanceReset">
-                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                  <RefreshCw class="mr-1 h-4 w-4" /> 重置
                 </Button>
                 <Button @click="handleEvaluatePerformance">
                   <Edit class="mr-1 h-4 w-4" /> 绩效考核

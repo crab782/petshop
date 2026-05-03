@@ -1,7 +1,7 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
-import { Plus, Search, Refresh, Edit, Trash2, Eye, Copy, TrendingUp, Users, DollarSign, Target } from 'lucide-vue-next'
+import { Plus, Search, RefreshCw, Edit, Trash2, Eye, Copy, TrendingUp, Users, DollarSign, Target } from 'lucide-vue-next'
 import {
   getMarketingPromotionList,
   createMarketingPromotion,
@@ -430,7 +430,7 @@ onMounted(() => {
               <Search class="mr-1 h-4 w-4" /> 搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="mr-1 h-4 w-4" /> 重置
+              <RefreshCw class="mr-1 h-4 w-4" /> 重置
             </Button>
             <Button @click="handleCreate">
               <Plus class="mr-1 h-4 w-4" /> 新增活动

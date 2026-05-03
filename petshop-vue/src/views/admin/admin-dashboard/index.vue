@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Users, Building2, ShoppingCart, TrendingUp, Store, Bullhorn, Settings } from 'lucide-vue-next'
+import { Users, Building2, ShoppingCart, TrendingUp, Store, Megaphone, Settings } from 'lucide-vue-next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
@@ -24,7 +24,7 @@ const announcements = ref<any[]>([])
 const quickActions = [
   { title: '用户管理', icon: Users, color: 'text-blue-500', bg: 'bg-blue-50', path: '/admin/users', description: '管理注册用户' },
   { title: '商家审核', icon: Store, color: 'text-purple-500', bg: 'bg-purple-50', path: '/admin/merchants/audit', description: '审核商家入驻' },
-  { title: '发布公告', icon: Bullhorn, color: 'text-orange-500', bg: 'bg-orange-50', path: '/admin/announcements/edit', description: '发布系统公告' },
+  { title: '发布公告', icon: Megaphone, color: 'text-orange-500', bg: 'bg-orange-50', path: '/admin/announcements/edit', description: '发布系统公告' },
   { title: '系统设置', icon: Settings, color: 'text-gray-500', bg: 'bg-gray-50', path: '/admin/system', description: '系统参数配置' }
 ]
 
