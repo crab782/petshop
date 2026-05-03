@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { 
-  ElCard, ElButton, ElButtonGroup, ElDatePicker, ElTable, ElTableColumn, 
-  ElMessage, ElRow, ElCol, ElEmpty, ElTag, ElProgress
-} from 'element-plus'
-import { Download, TrendCharts, Fire, Calendar, Ranking, Money } from '@element-plus/icons-vue'
+import { Download, TrendCharts, Fire, Calendar, Ranking, Money } from 'lucide-vue-next'
 import { getPopularityAnalysis, exportAnalysisReport } from '@/api/pms/pmsAnalysis'
 import { useAsync } from '@/composables'
 import dayjs from 'dayjs'
-import type { EChartsOption } from 'echarts'
-import VChart from 'vue-echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 type TimeType = 'today' | 'week' | 'month' | 'year' | 'custom'
 
 const timeType = ref<TimeType>('month')
-const customDateRange = ref<[Date, Date] | null>(null)
+const customDateRange = ref<{ start: string; end: string } | null>(null)
 const exportLoading = ref(false)
 
 const timeButtons = [
@@ -28,23 +26,35 @@ const timeButtons = [
 const query = computed(() => {
   if (timeType.value === 'custom' && customDateRange.value) {
     return {
-      startDate: dayjs(customDateRange.value[0]).format('YYYY-MM-DD'),
-      endDate: dayjs(customDateRange.value[1]).format('YYYY-MM-DD')
+      startDate: customDateRange.value.start,
+      endDate: customDateRange.value.end
     }
   }
-  let startDate, endDate = dayjs()
+  let startDate
+  const endDate = dayjs()
   switch (timeType.value) {
-    case 'today': startDate = endDate; break
-    case 'week': startDate = endDate.subtract(7, 'day'); break
-    case 'year': startDate = endDate.subtract(1, 'year'); break
-    default: startDate = endDate.subtract(30, 'day')
+    case 'today':
+      startDate = endDate
+      break
+    case 'week':
+      startDate = endDate.subtract(7, 'day')
+      break
+    case 'year':
+      startDate = endDate.subtract(1, 'year')
+      break
+    default:
+      startDate = endDate.subtract(30, 'day')
   }
   return { startDate: startDate.format('YYYY-MM-DD'), endDate: endDate.format('YYYY-MM-DD') }
 })
 
 const { data: popularityData, loading, error, execute: fetchPopularity } = useAsync(() => getPopularityAnalysis(query.value))
 
-watch(error, () => { if (error.value) ElMessage.error('获取项目热度分析失败') })
+watch(error, (newError) => {
+  if (newError) {
+    toast.error('获取项目热度分析失败')
+  }
+})
 
 const handleTimeTypeChange = (val: TimeType) => {
   timeType.value = val
@@ -67,188 +77,204 @@ const handleExport = async () => {
     const link = document.createElement('a')
     link.href = url
     link.download = `项目热度_${dayjs().format('YYYY-MM-DD')}.txt`
-    document.body.appendChild(link); link.click(); document.body.removeChild(link)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   } finally {
     exportLoading.value = false
   }
 }
 
-const popularityChartOption = computed<EChartsOption>(() => {
-  if (!popularityData.value?.services?.length) return {}
-  const data = popularityData.value.services.slice(0, 10)
-  return {
-    tooltip: { trigger: 'item' },
-    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-    xAxis: { type: 'value', name: '热度评分' },
-    yAxis: { type: 'category', data: data.map(s => s.serviceName).reverse() },
-    series: [{
-      type: 'bar', barWidth: '60%',
-      data: data.map((item, index) => ({
-        value: item.popularityScore,
-        itemStyle: {
-          color: new (window as any).echarts.graphic.LinearGradient(0, 0, 1, 0, [
-            { offset: 0, color: '#f56c6c' },
-            { offset: 0.5, color: '#e6a23c' },
-            { offset: 1, color: '#409eff' }
-          ])
-        }
-      })).reverse(),
-      label: { show: true, position: 'right', formatter: '{c}分' }
-    }]
-  }
-})
-
-const appointmentChartOption = computed<EChartsOption>(() => {
-  if (!popularityData.value?.services?.length) return {}
-  const data = popularityData.value.services.slice(0, 8)
-  return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-    xAxis: { type: 'category', data: data.map(s => s.serviceName), axisLabel: { interval: 0, rotate: 30 } },
-    yAxis: { type: 'value' },
-    series: [{
-      name: '预约量', type: 'bar', barWidth: '50%',
-      data: data.map(s => s.appointmentCount),
-      itemStyle: { color: new (window as any).echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#409eff' }, { offset: 1, color: '#66b1ff' }]), borderRadius: [4, 4, 0, 0] }
-    }]
-  }
-})
+const getBarColor = (ranking: number) => {
+  if (ranking <= 3) return 'bg-red-500'
+  if (ranking <= 5) return 'bg-yellow-500'
+  return 'bg-blue-500'
+}
 
 onMounted(() => { fetchPopularity() })
 </script>
 
 <template>
-  <div class="popularity-analysis">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <div class="title-wrapper">
-            <el-icon class="title-icon"><Fire /></el-icon>
-            <span class="page-title">项目热度分析</span>
+  <div class="popularity-analysis p-0">
+    <Card class="title-card mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <Fire class="w-6 h-6 text-red-500" />
+            <span class="text-xl font-semibold">项目热度分析</span>
           </div>
-          <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">导出 Excel</el-button>
+          <Button variant="default" class="bg-green-500 hover:bg-green-600 text-white" :disabled="exportLoading" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            {{ exportLoading ? '导出中...' : '导出 Excel' }}
+          </Button>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-row">
-        <span class="filter-label">时间筛选：</span>
-        <el-button-group>
-          <el-button v-for="btn in timeButtons" :key="btn.value" :type="timeType === btn.value ? 'primary' : 'default'" size="small" @click="handleTimeTypeChange(btn.value as TimeType)">{{ btn.label }}</el-button>
-        </el-button-group>
-        <el-date-picker v-if="timeType === 'custom'" v-model="customDateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" size="small" @change="handleCustomDateChange" />
-      </div>
-    </el-card>
+    <Card class="filter-card mb-4">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-6 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600 font-medium">时间筛选：</span>
+            <div class="flex">
+              <button
+                v-for="btn in timeButtons"
+                :key="btn.value"
+                :class="[
+                  'px-3 py-1.5 text-xs border transition-colors',
+                  timeType === btn.value 
+                    ? 'bg-red-500 text-white border-red-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                ]"
+                @click="handleTimeTypeChange(btn.value as TimeType)"
+              >
+                {{ btn.label }}
+              </button>
+            </div>
+            <div v-if="timeType === 'custom'" class="flex gap-2 ml-2">
+              <input
+                type="date"
+                v-model="customDateRange.start"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
+              <span class="text-xs text-gray-500">至</span>
+              <input
+                type="date"
+                v-model="customDateRange.end"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="14">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><Fire /></el-icon>
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+    </div>
+
+    <div v-else-if="popularityData?.services?.length">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <Card class="chart-card">
+          <CardHeader>
+            <div class="flex items-center gap-2 text-base font-semibold">
+              <Fire class="w-5 h-5 text-red-500" />
               <span>服务项目热度排行</span>
             </div>
-          </template>
-          <div class="chart-container" v-loading="loading">
-            <v-chart v-if="popularityData?.services?.length" :option="popularityChartOption" autoresize :style="{ height: '350px' }" />
-            <el-empty v-else description="暂无数据" />
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="10">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><Ranking /></el-icon>
+          </CardHeader>
+          <CardContent class="p-4">
+            <div class="space-y-4">
+              <div v-for="service in popularityData.services.slice(0, 8)" :key="service.serviceName" class="flex items-center gap-4">
+                <span class="w-[60px] text-sm text-gray-600">{{ service.serviceName.slice(0, 8) }}</span>
+                <div class="flex-1 h-5 bg-gray-200 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all bg-gradient-to-r from-red-500 via-yellow-500 to-blue-500"
+                    :style="{ width: `${(service.popularityScore / 10) * 100}%` }"
+                  ></div>
+                </div>
+                <span class="text-sm font-semibold w-[60px] text-right">{{ service.popularityScore.toFixed(1) }}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="chart-card">
+          <CardHeader>
+            <div class="flex items-center gap-2 text-base font-semibold">
+              <Ranking class="w-5 h-5 text-red-500" />
               <span>预约量统计</span>
             </div>
-          </template>
-          <div class="chart-container" v-loading="loading">
-            <v-chart v-if="popularityData?.services?.length" :option="appointmentChartOption" autoresize :style="{ height: '350px' }" />
-            <el-empty v-else description="暂无数据" />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </CardHeader>
+          <CardContent class="p-4">
+            <div v-if="popularityData.services.length" class="flex items-end justify-around h-[200px] gap-4 py-5">
+              <div v-for="service in popularityData.services.slice(0, 8)" :key="service.serviceName" class="flex flex-col items-center flex-1">
+                <div class="w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center">
+                  <div
+                    class="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"
+                    :style="{ height: `${Math.min((service.appointmentCount / (popularityData.services[0]?.appointmentCount || 1)) * 150, 150)}px` }"
+                  />
+                </div>
+                <div class="mt-2 text-xs text-gray-500 text-center">{{ service.serviceName.slice(0, 6) }}</div>
+                <div class="text-sm font-semibold mt-1">{{ service.appointmentCount }}</div>
+              </div>
+            </div>
+            <div v-else class="flex justify-center items-center h-[200px] text-gray-500">暂无数据</div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-title">
-          <el-icon class="title-icon"><TrendCharts /></el-icon>
+    <Card class="table-card mb-4">
+      <CardHeader>
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <TrendCharts class="w-5 h-5 text-red-500" />
           <span>项目热度明细</span>
         </div>
-      </template>
-      <el-table :data="popularityData?.services" v-loading="loading" style="width: 100%">
-        <el-table-column type="index" label="热度排名" width="100">
-          <template #default="{ row, $index }">
-            <el-tag :type="row.ranking <= 3 ? 'danger' : 'info'" size="small">
-              NO.{{ row.ranking }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="serviceName" label="服务名称" min-width="150" />
-        <el-table-column prop="appointmentCount" label="预约量" width="100" />
-        <el-table-column label="收入" width="150">
-          <template #default="{ row }">
-            <span class="amount">¥{{ (Number(row.revenue) || 0).toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="repeatRate" label="复购率" width="100">
-          <template #default="{ row }">
-            {{ (row.repeatRate || 0).toFixed(1) }}%
-          </template>
-        </el-table-column>
-        <el-table-column prop="popularityScore" label="热度评分" width="100">
-          <template #default="{ row }">
-            <span class="score">{{ (row.popularityScore || 0).toFixed(1) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="热度进度" min-width="200">
-          <template #default="{ row, $index }">
-            <el-progress 
-              :percentage="(row.popularityScore || 0) * 10" 
-              :stroke-width="12"
-              :show-text="false"
-              :color="row.ranking <= 3 ? '#f56c6c' : row.ranking <= 5 ? '#e6a23c' : '#409eff'"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!popularityData?.services?.length" description="暂无数据" />
-    </el-card>
+      </CardHeader>
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">热度排名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[150px]">服务名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">预约量</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[150px]">收入</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">复购率</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">热度评分</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">热度进度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="service in popularityData?.services" :key="service.serviceName" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <Badge :variant="service.ranking <= 3 ? 'destructive' : 'secondary'" class="text-xs">
+                    NO.{{ service.ranking }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ service.serviceName }}</td>
+                <td class="px-4 py-3 text-sm">{{ service.appointmentCount }}</td>
+                <td class="px-4 py-3 text-sm font-semibold text-green-500">¥{{ (Number(service.revenue) || 0).toFixed(2) }}</td>
+                <td class="px-4 py-3 text-sm">{{ (service.repeatRate || 0).toFixed(1) }}%</td>
+                <td class="px-4 py-3 text-sm font-semibold text-red-500">{{ (service.popularityScore || 0).toFixed(1) }}</td>
+                <td class="px-4 py-3">
+                  <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all"
+                      :class="getBarColor(service.ranking)"
+                      :style="{ width: `${(service.popularityScore || 0) * 10}%` }"
+                    ></div>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="!popularityData?.services?.length">
+                <td colspan="7" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="update-card">
-      <div class="update-info">
-        <el-icon class="update-icon"><Calendar /></el-icon>
-        <span class="update-text">数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
-      </div>
-    </el-card>
+    <Card class="update-card">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-2 text-sm text-gray-600">
+          <Calendar class="w-4 h-4 text-green-500" />
+          <span>数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.popularity-analysis { padding: 0; }
-.title-card { border-radius: 12px; margin-bottom: 16px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.title-wrapper { display: flex; align-items: center; gap: 12px; }
-.title-icon { color: #f56c6c; font-size: 24px; }
-.page-title { font-size: 20px; font-weight: 600; color: #303133; }
-.filter-card { border-radius: 12px; margin-bottom: 16px; }
-.filter-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.filter-label { font-size: 14px; color: #606266; font-weight: 500; }
-.content-row { margin-bottom: 16px; }
-.chart-card { border-radius: 12px; height: 100%; }
-.card-title { font-size: 16px; font-weight: 600; color: #303133; display: flex; align-items: center; gap: 8px; }
-.chart-container { height: 350px; display: flex; align-items: center; justify-content: center; }
-.table-card { border-radius: 12px; margin-bottom: 16px; }
-.amount { font-weight: 600; color: #67c23a; }
-.score { font-weight: 600; color: #f56c6c; }
-.update-card { border-radius: 12px; }
-.update-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #606266; }
-.update-icon { color: #67c23a; }
+.title-card, .filter-card, .chart-card, .table-card, .update-card {
+  border-radius: 12px;
+}
 </style>
