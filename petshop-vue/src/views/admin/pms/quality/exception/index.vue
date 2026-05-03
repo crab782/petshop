@@ -107,7 +107,7 @@
             搜索
           </Button>
           <Button variant="outline" @click="handleReset">
-            <Refresh class="w-4 h-4 mr-1" />
+            <RefreshCw class="w-4 h-4 mr-1" />
             重置
           </Button>
         </div>
@@ -363,7 +363,7 @@ import {
   Clock,
   CircleCheck,
   Search,
-  Refresh,
+  RefreshCw,
   ArrowUpDown,
   Loader2
 } from 'lucide-vue-next'

@@ -6,7 +6,7 @@ import com.petshop.entity.Merchant;
 import com.petshop.entity.ShopQualification;
 import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.MerchantMapper;
-import com.petshop.mapper.ShopQualificationMapper;
+import com.petshop.mapper.erp.shop.ShopQualificationMapper;
 import com.petshop.service.MerchantShopService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

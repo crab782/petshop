@@ -1,11 +1,11 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Eye, User, MessageCircle, CheckCircle, XCircle, SwitchCamera, FileText } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
-import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import Input from '@/components/ui/input/Input.vue'
-import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/Select.vue'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import Label from '@/components/ui/label/Label.vue'
 import Badge from '@/components/ui/badge/Badge.vue'
 import Checkbox from '@/components/ui/checkbox/Checkbox.vue'

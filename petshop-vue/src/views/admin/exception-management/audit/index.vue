@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select'
 import {
   Search,
-  Refresh,
+  RefreshCw,
   Loader2,
   ChevronLeft,
   ChevronRight,
@@ -215,7 +215,7 @@ onMounted(() => {
               搜索
             </Button>
             <Button variant="outline" @click="handleReset">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>

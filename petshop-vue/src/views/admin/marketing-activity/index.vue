@@ -1,9 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { toast } from 'sonner'
 import { Search, RefreshCw, Plus, Edit, Trash2, Play, Square, BarChart3 } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
-import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import Input from '@/components/ui/input/Input.vue'
 import Label from '@/components/ui/label/Label.vue'
 import Badge from '@/components/ui/badge/Badge.vue'

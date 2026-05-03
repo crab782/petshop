@@ -16,6 +16,10 @@ export const getAnnouncementById = (id: number) => {
   return request.get<Announcement>(`/api/announcements/${id}`)
 }
 
+export const getAnnouncementDetail = (id: number) => {
+  return getAnnouncementById(id)
+}
+
 export const addAnnouncement = (data: { title: string; content: string }) => {
   return request.post<Announcement>('/api/admin/announcements', data)
 }

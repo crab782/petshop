@@ -6,7 +6,7 @@ import com.petshop.dto.category.UpdateServiceCategoryDTO;
 import com.petshop.dto.category.ImportServiceCategoryDTO;
 import com.petshop.dto.category.ServiceCategoryDTO;
 import com.petshop.entity.ServiceCategory;
-import com.petshop.mapper.ServiceCategoryMapper;
+import com.petshop.mapper.category.ServiceCategoryMapper;
 import com.petshop.service.ServiceCategoryService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;

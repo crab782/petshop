@@ -1,9 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Search, RefreshCw, Plus, Download, Upload, Expand, Fold } from 'lucide-vue-next'
+import { Search, RefreshCw, Plus, Download, Upload, Expand, FolderMinus } from 'lucide-vue-next'
 import Button from '@/components/ui/button/Button.vue'
-import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import Input from '@/components/ui/input/Input.vue'
 import {
   getServiceCategoryTree,

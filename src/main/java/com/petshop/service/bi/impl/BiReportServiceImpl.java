@@ -10,7 +10,7 @@ import com.petshop.entity.BiReport;
 import com.petshop.entity.BiReportTemplate;
 import com.petshop.entity.ScheduledTask;
 import com.petshop.exception.BusinessException;
-import com.petshop.mapper.BiReportMapper;
+import com.petshop.mapper.bi.BiReportMapper;
 import com.petshop.mapper.BiReportTemplateMapper;
 import com.petshop.mapper.ScheduledTaskMapper;
 import com.petshop.service.bi.BiReportService;

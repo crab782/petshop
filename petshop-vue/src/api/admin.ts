@@ -243,6 +243,10 @@ export const getAllProductsForAdmin = () => {
   return request.get<Product[]>('/api/admin/products')
 }
 
+export const getProducts = (params?: PaginationParams) => {
+  return request.get<Product[]>('/api/admin/products', { params })
+}
+
 export const updateProductStatus = (id: number, status: string) => {
   return request.put<Product>(`/api/admin/products/${id}/status`, { status })
 }

@@ -194,7 +194,7 @@ onMounted(() => {
           </div>
           <Button variant="outline" @click="handleSearch">搜索</Button>
           <Button variant="outline" @click="fetchRecords">
-            <Refresh class="h-4 w-4 mr-1" />
+            <RefreshCw class="h-4 w-4 mr-1" />
             刷新
           </Button>
         </div>

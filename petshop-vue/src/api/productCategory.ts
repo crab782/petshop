@@ -62,6 +62,23 @@ export function getProductCategoryTree() {
 }
 
 /**
+ * 获取商品类目列表
+ */
+export function getProductCategories(params?: ProductCategoryListParams) {
+  return request<{
+    total: number
+    data: ProductCategory[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>({
+    url: '/api/admin/product-categories',
+    method: 'get',
+    params
+  })
+}
+
+/**
  * 获取子类目
  */
 export function getProductCategoryChildren(id: number) {
@@ -144,6 +161,13 @@ export function getProductCategoryAttributes(categoryId: number) {
     url: `/api/admin/product-categories/${categoryId}/attributes`,
     method: 'get'
   })
+}
+
+/**
+ * 获取类目属性列表 (别名)
+ */
+export function getCategoryAttributes(categoryId: number) {
+  return getProductCategoryAttributes(categoryId)
 }
 
 /**
@@ -233,5 +257,25 @@ export function batchUpdateProductCategoryStatus(ids: number[], status: 'enabled
     url: '/api/admin/product-categories/batch/status',
     method: 'put',
     data: { ids, status }
+  })
+}
+
+/**
+ * 切换商品类目状态
+ */
+export function toggleProductCategory(id: number) {
+  return request<ProductCategory>({
+    url: `/api/admin/product-categories/${id}/toggle`,
+    method: 'put'
+  })
+}
+
+/**
+ * 切换类目属性状态
+ */
+export function toggleCategoryAttribute(id: number) {
+  return request<CategoryAttribute>({
+    url: `/api/admin/product-category-attributes/${id}/toggle`,
+    method: 'put'
   })
 }

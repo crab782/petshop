@@ -6,7 +6,7 @@ import { ArrowLeft, Search, Plus, Download, Folder, ChevronRight, Edit, Trash2, 
 import Button from '@/components/ui/button/Button.vue'
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
 import Input from '@/components/ui/input/Input.vue'
-import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/Select.vue'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   Table,
   TableBody,

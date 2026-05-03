@@ -28,7 +28,7 @@ import {
 import {
   Download,
   Search,
-  Refresh,
+  RefreshCw,
   Eye,
   Loader2,
   ChevronLeft,
@@ -322,7 +322,7 @@ onMounted(() => {
               查询
             </Button>
             <Button variant="outline" @click="resetQuery">
-              <Refresh class="h-4 w-4 mr-2" />
+              <RefreshCw class="h-4 w-4 mr-2" />
               重置
             </Button>
           </div>

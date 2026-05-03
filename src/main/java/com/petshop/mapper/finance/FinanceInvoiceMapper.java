@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * 发票 Mapper 接口
  */
-@Mapper("financeInvoiceMapper")
-public interface InvoiceMapper extends BaseMapper<Invoice> {
+@Mapper
+public interface FinanceInvoiceMapper extends BaseMapper<Invoice> {
 
     /**
      * 根据发票申请编号查询
