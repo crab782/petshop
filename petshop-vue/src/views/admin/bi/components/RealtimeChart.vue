@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted, onDeactivated } from 'vue'
-import { ElCard, ElLoading } from 'element-plus'
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
 
 interface ChartDataPoint {
   name?: string
@@ -246,53 +249,32 @@ defineExpose({
 </script>
 
 <template>
-  <ElCard class="realtime-chart-card" shadow="hover">
-    <template v-if="title" #header>
-      <div class="chart-header">
-        <span class="chart-title">{{ title }}</span>
+  <Card class="transition-shadow hover:shadow-lg">
+    <CardHeader v-if="title">
+      <div class="flex justify-between items-center">
+        <CardTitle class="text-base font-semibold text-gray-800">{{ title }}</CardTitle>
         <slot name="header-actions"></slot>
       </div>
-    </template>
+    </CardHeader>
     
-    <div ref="containerRef" class="chart-container" :style="{ height }">
-      <div ref="chartRef" class="chart-wrapper"></div>
-      <ElLoading v-if="loading" :visible="loading" />
-    </div>
-    
-    <slot name="footer"></slot>
-  </ElCard>
+    <CardContent>
+      <div ref="containerRef" class="relative w-full" :style="{ height }">
+        <div ref="chartRef" class="w-full h-full"></div>
+        <div
+          v-if="loading"
+          class="absolute inset-0 flex items-center justify-center bg-white/50"
+        >
+          <div class="flex items-center gap-2 text-muted-foreground">
+            <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>加载中...</span>
+          </div>
+        </div>
+      </div>
+      
+      <slot name="footer"></slot>
+    </CardContent>
+  </Card>
 </template>
-
-<style scoped>
-.realtime-chart-card {
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.realtime-chart-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.chart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chart-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-}
-
-.chart-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.chart-wrapper {
-  width: 100%;
-  height: 100%;
-}
-</style>
