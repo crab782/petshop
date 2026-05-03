@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Download, Document, Calendar, Check } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Download, FileText, Calendar, Check } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import * as echarts from 'echarts'
 import {
   getApprovalStats,
@@ -16,7 +18,6 @@ import {
   type MeetingStats
 } from '@/api/merchant/oa/stats'
 
-// 统计数据
 const approvalStats = ref<ApprovalStats>({
   total: 0,
   pending: 0,
@@ -51,13 +52,11 @@ const meetingStats = ref<MeetingStats>({
   dailyStats: []
 })
 
-// 日期范围
 const dateRange = ref<[string, string]>([
   new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
   new Date().toISOString().split('T')[0]
 ])
 
-// 图表实例
 let approvalChart: echarts.ECharts | null = null
 let taskChart: echarts.ECharts | null = null
 let meetingChart: echarts.ECharts | null = null
@@ -65,7 +64,6 @@ let approvalTrendChart: echarts.ECharts | null = null
 let taskTrendChart: echarts.ECharts | null = null
 let meetingTrendChart: echarts.ECharts | null = null
 
-// 加载统计数据
 const loadStats = async () => {
   try {
     const [approval, task, meeting] = await Promise.all([
@@ -91,11 +89,10 @@ const loadStats = async () => {
     initCharts()
   } catch (error) {
     console.error('加载统计数据失败:', error)
-    ElMessage.error('加载统计数据失败')
+    toast.error('加载统计数据失败')
   }
 }
 
-// 初始化图表
 const initCharts = () => {
   initApprovalPieChart()
   initTaskBarChart()
@@ -105,7 +102,6 @@ const initCharts = () => {
   initMeetingTrendChart()
 }
 
-// 审批统计饼图
 const initApprovalPieChart = () => {
   const chartDom = document.getElementById('approval-pie-chart')
   if (!chartDom) return
@@ -158,7 +154,6 @@ const initApprovalPieChart = () => {
   approvalChart.setOption(option)
 }
 
-// 任务统计柱状图
 const initTaskBarChart = () => {
   const chartDom = document.getElementById('task-bar-chart')
   if (!chartDom) return
@@ -202,25 +197,25 @@ const initTaskBarChart = () => {
         name: '待办',
         type: 'bar',
         data: [taskStats.value.todo],
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '进行中',
         type: 'bar',
         data: [taskStats.value.inProgress],
-        itemStyle: { color: '#E6A23C' }
+        itemStyle: { color: '#eab308' }
       },
       {
         name: '已完成',
         type: 'bar',
         data: [taskStats.value.completed],
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       },
       {
         name: '已延期',
         type: 'bar',
         data: [taskStats.value.overdue],
-        itemStyle: { color: '#F56C6C' }
+        itemStyle: { color: '#ef4444' }
       }
     ]
   }
@@ -228,7 +223,6 @@ const initTaskBarChart = () => {
   taskChart.setOption(option)
 }
 
-// 会议统计折线图
 const initMeetingLineChart = () => {
   const chartDom = document.getElementById('meeting-line-chart')
   if (!chartDom) return
@@ -280,7 +274,7 @@ const initMeetingLineChart = () => {
           meetingStats.value.total * 0.6
         ],
         smooth: true,
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已完成',
@@ -293,7 +287,7 @@ const initMeetingLineChart = () => {
           meetingStats.value.completed * 0.6
         ],
         smooth: true,
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       }
     ]
   }
@@ -301,7 +295,6 @@ const initMeetingLineChart = () => {
   meetingChart.setOption(option)
 }
 
-// 审批趋势图
 const initApprovalTrendChart = () => {
   const chartDom = document.getElementById('approval-trend-chart')
   if (!chartDom) return
@@ -346,21 +339,21 @@ const initApprovalTrendChart = () => {
         type: 'line',
         data: dailyData.map(item => item.total),
         smooth: true,
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已通过',
         type: 'line',
         data: dailyData.map(item => item.approved),
         smooth: true,
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       },
       {
         name: '已拒绝',
         type: 'line',
         data: dailyData.map(item => item.rejected),
         smooth: true,
-        itemStyle: { color: '#F56C6C' }
+        itemStyle: { color: '#ef4444' }
       }
     ]
   }
@@ -368,7 +361,6 @@ const initApprovalTrendChart = () => {
   approvalTrendChart.setOption(option)
 }
 
-// 任务趋势图
 const initTaskTrendChart = () => {
   const chartDom = document.getElementById('task-trend-chart')
   if (!chartDom) return
@@ -413,21 +405,21 @@ const initTaskTrendChart = () => {
         type: 'line',
         data: dailyData.map(item => item.total),
         smooth: true,
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已完成',
         type: 'line',
         data: dailyData.map(item => item.completed),
         smooth: true,
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       },
       {
         name: '已延期',
         type: 'line',
         data: dailyData.map(item => item.overdue),
         smooth: true,
-        itemStyle: { color: '#F56C6C' }
+        itemStyle: { color: '#ef4444' }
       }
     ]
   }
@@ -435,7 +427,6 @@ const initTaskTrendChart = () => {
   taskTrendChart.setOption(option)
 }
 
-// 会议趋势图
 const initMeetingTrendChart = () => {
   const chartDom = document.getElementById('meeting-trend-chart')
   if (!chartDom) return
@@ -480,14 +471,14 @@ const initMeetingTrendChart = () => {
         type: 'line',
         data: dailyData.map(item => item.total),
         smooth: true,
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已完成',
         type: 'line',
         data: dailyData.map(item => item.completed),
         smooth: true,
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       }
     ]
   }
@@ -495,7 +486,6 @@ const initMeetingTrendChart = () => {
   meetingTrendChart.setOption(option)
 }
 
-// 窗口大小改变时重新渲染图表
 const handleResize = () => {
   approvalChart?.resize()
   taskChart?.resize()
@@ -505,14 +495,9 @@ const handleResize = () => {
   meetingTrendChart?.resize()
 }
 
-// 导出报表
 const handleExport = async (type: 'approval' | 'task' | 'meeting' | 'comprehensive') => {
   try {
-    ElMessageBox.confirm('确定要导出报表吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info'
-    })
+    if (!confirm('确定要导出报表吗？')) return
 
     let blob: Blob | null = null
     let filename = ''
@@ -556,13 +541,11 @@ const handleExport = async (type: 'approval' | 'task' | 'meeting' | 'comprehensi
       link.click()
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
-      ElMessage.success('导出成功')
+      toast.success('导出成功')
     }
   } catch (error) {
-    if (error !== 'cancel') {
-      console.error('导出失败:', error)
-      ElMessage.error('导出失败')
-    }
+    console.error('导出失败:', error)
+    toast.error('导出失败')
   }
 }
 
@@ -571,7 +554,6 @@ onMounted(() => {
   window.addEventListener('resize', handleResize)
 })
 
-// 组件卸载时清理
 import { onUnmounted } from 'vue'
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
@@ -585,351 +567,203 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="oa-statistics">
-    <div class="oa-header">
-      <h2>OA 统计报表</h2>
-      <p class="subtitle">数据驱动决策，提升办公效率</p>
+  <div class="oa-statistics max-w-7xl mx-auto">
+    <div class="mb-6">
+      <h2 class="text-2xl font-semibold text-foreground mb-2">OA 统计报表</h2>
+      <p class="text-sm text-muted-foreground">数据驱动决策，提升办公效率</p>
     </div>
 
-    <!-- 日期范围选择 -->
-    <el-card shadow="never" class="filter-card">
-      <el-form :inline="true">
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            @change="loadStats"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="loadStats">
-            <el-icon><Check /></el-icon>
+    <Card class="mb-6">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">日期范围</label>
+            <input
+              v-model="dateRange[0]"
+              type="date"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              @change="loadStats"
+            />
+            <span class="text-muted-foreground">至</span>
+            <input
+              v-model="dateRange[1]"
+              type="date"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              @change="loadStats"
+            />
+          </div>
+          <Button @click="loadStats" class="flex items-center gap-2">
+            <Check class="w-4 h-4" />
             查询
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <!-- 统计概览卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #409EFF">
-              <el-icon :size="32"><Check /></el-icon>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+      <Card class="rounded-xl">
+        <CardContent class="p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0">
+            <Check class="w-8 h-8 text-white" />
+          </div>
+          <div class="flex-1">
+            <div class="text-2xl font-bold">{{ approvalStats.total }}</div>
+            <div class="text-sm text-muted-foreground">审批总数</div>
+            <div class="text-xs text-foreground/70">通过率：{{ approvalStats.passRate.toFixed(1) }}%</div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="rounded-xl">
+        <CardContent class="p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
+            <FileText class="w-8 h-8 text-white" />
+          </div>
+          <div class="flex-1">
+            <div class="text-2xl font-bold">{{ taskStats.total }}</div>
+            <div class="text-sm text-muted-foreground">任务总数</div>
+            <div class="text-xs text-foreground/70">完成率：{{ taskStats.completionRate.toFixed(1) }}%</div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="rounded-xl">
+        <CardContent class="p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-yellow-500 flex items-center justify-center flex-shrink-0">
+            <Calendar class="w-8 h-8 text-white" />
+          </div>
+          <div class="flex-1">
+            <div class="text-2xl font-bold">{{ meetingStats.total }}</div>
+            <div class="text-sm text-muted-foreground">会议总数</div>
+            <div class="text-xs text-foreground/70">签到率：{{ meetingStats.checkInRate.toFixed(1) }}%</div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="rounded-xl">
+        <CardContent class="p-5 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-red-500 flex items-center justify-center flex-shrink-0">
+            <Download class="w-8 h-8 text-white" />
+          </div>
+          <div class="flex-1">
+            <div class="text-2xl font-bold">4</div>
+            <div class="text-sm text-muted-foreground">报表类型</div>
+            <div class="text-xs text-foreground/70">支持 Excel/CSV</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3 mb-6">
+      <Card class="h-[400px]">
+        <CardHeader class="pb-2">
+          <div class="flex justify-between items-center">
+            <CardTitle class="text-base font-medium">审批统计</CardTitle>
+            <Button size="sm" @click="handleExport('approval')" class="flex items-center gap-2">
+              <Download class="w-3 h-3" />
+              导出
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div id="approval-pie-chart" class="w-full h-[260px]"></div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">平均时长</span>
+              <div class="font-medium">{{ approvalStats.avgDuration.toFixed(1) }} 小时</div>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ approvalStats.total }}</div>
-              <div class="stat-label">审批总数</div>
-              <div class="stat-extra">通过率：{{ approvalStats.passRate.toFixed(1) }}%</div>
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">通过率</span>
+              <div class="font-medium">{{ approvalStats.passRate.toFixed(1) }}%</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #67C23A">
-              <el-icon :size="32"><Document /></el-icon>
+      <Card class="h-[400px]">
+        <CardHeader class="pb-2">
+          <div class="flex justify-between items-center">
+            <CardTitle class="text-base font-medium">任务统计</CardTitle>
+            <Button size="sm" @click="handleExport('task')" class="flex items-center gap-2">
+              <Download class="w-3 h-3" />
+              导出
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div id="task-bar-chart" class="w-full h-[260px]"></div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">完成率</span>
+              <div class="font-medium">{{ taskStats.completionRate.toFixed(1) }}%</div>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ taskStats.total }}</div>
-              <div class="stat-label">任务总数</div>
-              <div class="stat-extra">完成率：{{ taskStats.completionRate.toFixed(1) }}%</div>
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">延期率</span>
+              <div class="font-medium">{{ taskStats.overdueRate.toFixed(1) }}%</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #E6A23C">
-              <el-icon :size="32"><Calendar /></el-icon>
+      <Card class="h-[400px]">
+        <CardHeader class="pb-2">
+          <div class="flex justify-between items-center">
+            <CardTitle class="text-base font-medium">会议统计</CardTitle>
+            <Button size="sm" @click="handleExport('meeting')" class="flex items-center gap-2">
+              <Download class="w-3 h-3" />
+              导出
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div id="meeting-line-chart" class="w-full h-[260px]"></div>
+          <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">场均人数</span>
+              <div class="font-medium">{{ meetingStats.avgAttendees.toFixed(1) }}</div>
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ meetingStats.total }}</div>
-              <div class="stat-label">会议总数</div>
-              <div class="stat-extra">签到率：{{ meetingStats.checkInRate.toFixed(1) }}%</div>
+            <div class="rounded-lg border p-2">
+              <span class="text-muted-foreground">签到率</span>
+              <div class="font-medium">{{ meetingStats.checkInRate.toFixed(1) }}%</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
+    </div>
 
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #F56C6C">
-              <el-icon :size="32"><Download /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">4</div>
-              <div class="stat-label">报表类型</div>
-              <div class="stat-extra">支持 Excel/CSV</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid gap-4 md:grid-cols-2 mb-6">
+      <Card class="h-[400px]">
+        <CardHeader class="pb-2">
+          <CardTitle class="text-base font-medium">审批趋势</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div id="approval-trend-chart" class="w-full h-[320px]"></div>
+        </CardContent>
+      </Card>
 
-    <!-- 统计图表 -->
-    <el-row :gutter="20" class="charts-row">
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>审批统计</span>
-              <el-button type="primary" size="small" @click="handleExport('approval')">
-                <el-icon><Download /></el-icon>
-                导出
-              </el-button>
-            </div>
-          </template>
-          <div id="approval-pie-chart" class="chart-container"></div>
-          <el-descriptions :column="2" border size="small" class="mt-4">
-            <el-descriptions-item label="平均时长">
-              {{ approvalStats.avgDuration.toFixed(1) }} 小时
-            </el-descriptions-item>
-            <el-descriptions-item label="通过率">
-              {{ approvalStats.passRate.toFixed(1) }}%
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
+      <Card class="h-[400px]">
+        <CardHeader class="pb-2">
+          <CardTitle class="text-base font-medium">任务趋势</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div id="task-trend-chart" class="w-full h-[320px]"></div>
+        </CardContent>
+      </Card>
+    </div>
 
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>任务统计</span>
-              <el-button type="primary" size="small" @click="handleExport('task')">
-                <el-icon><Download /></el-icon>
-                导出
-              </el-button>
-            </div>
-          </template>
-          <div id="task-bar-chart" class="chart-container"></div>
-          <el-descriptions :column="2" border size="small" class="mt-4">
-            <el-descriptions-item label="完成率">
-              {{ taskStats.completionRate.toFixed(1) }}%
-            </el-descriptions-item>
-            <el-descriptions-item label="延期率">
-              {{ taskStats.overdueRate.toFixed(1) }}%
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>会议统计</span>
-              <el-button type="primary" size="small" @click="handleExport('meeting')">
-                <el-icon><Download /></el-icon>
-                导出
-              </el-button>
-            </div>
-          </template>
-          <div id="meeting-line-chart" class="chart-container"></div>
-          <el-descriptions :column="2" border size="small" class="mt-4">
-            <el-descriptions-item label="场均人数">
-              {{ meetingStats.avgAttendees.toFixed(1) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="签到率">
-              {{ meetingStats.checkInRate.toFixed(1) }}%
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 趋势图表 -->
-    <el-row :gutter="20" class="trend-charts-row">
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>审批趋势</span>
-            </div>
-          </template>
-          <div id="approval-trend-chart" class="trend-chart-container"></div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>任务趋势</span>
-            </div>
-          </template>
-          <div id="task-trend-chart" class="trend-chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="trend-charts-row">
-      <el-col :xs="24">
-        <el-card shadow="never" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span>会议趋势</span>
-              <el-button type="primary" size="small" @click="handleExport('comprehensive')">
-                <el-icon><Download /></el-icon>
-                导出综合报表
-              </el-button>
-            </div>
-          </template>
-          <div id="meeting-trend-chart" class="trend-chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <Card class="mb-6">
+      <CardHeader class="pb-2">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-base font-medium">会议趋势</CardTitle>
+          <Button size="sm" @click="handleExport('comprehensive')" class="flex items-center gap-2">
+            <Download class="w-3 h-3" />
+            导出综合报表
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div id="meeting-trend-chart" class="w-full h-[320px]"></div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.oa-statistics {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.oa-header {
-  margin-bottom: 24px;
-}
-
-.oa-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  color: #909399;
-  font-size: 14px;
-}
-
-.filter-card {
-  margin-bottom: 24px;
-  border-radius: 8px;
-}
-
-.stats-row {
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.stat-card :deep(.el-card__body) {
-  padding: 20px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  flex-shrink: 0;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 4px;
-}
-
-.stat-extra {
-  font-size: 12px;
-  color: #606266;
-}
-
-.charts-row,
-.trend-charts-row {
-  margin-bottom: 24px;
-}
-
-.chart-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-  height: 400px;
-}
-
-.chart-container {
-  width: 100%;
-  height: 300px;
-}
-
-.trend-chart-container {
-  width: 100%;
-  height: 320px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 500;
-  font-size: 16px;
-}
-
-.mt-4 {
-  margin-top: 16px;
-}
-
-:deep(.el-descriptions__label) {
-  font-weight: 500;
-  width: 80px;
-}
-
-@media (max-width: 768px) {
-  .chart-card {
-    height: 350px;
-  }
-
-  .chart-container {
-    height: 250px;
-  }
-
-  .trend-chart-container {
-    height: 280px;
-  }
-
-  .stat-icon {
-    width: 50px;
-    height: 50px;
-  }
-
-  .stat-value {
-    font-size: 24px;
-  }
-}
-</style>
