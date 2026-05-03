@@ -1,8 +1,24 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, Phone, Location, Clock, Warning, WarningFilled } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import {
+  User,
+  Phone,
+  MapPin,
+  Clock,
+  AlertTriangle,
+  AlertCircle,
+  Flame,
+  ArrowLeft
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
 interface UrgentTransfer {
   id: number
@@ -60,7 +76,7 @@ const getDiscountRate = computed(() => {
 const fetchTransfer = async () => {
   const id = Number(route.params.id)
   if (isNaN(id)) {
-    ElMessage.error('无效转让 ID')
+    toast.error('无效转让 ID')
     return
   }
 
@@ -70,7 +86,7 @@ const fetchTransfer = async () => {
     const data = await res.json()
     transfer.value = data.data || data
   } catch {
-    ElMessage.error('获取转让详情失败')
+    toast.error('获取转让详情失败')
   } finally {
     loading.value = false
   }
@@ -80,7 +96,7 @@ const handleContact = () => {
   if (!transfer.value) return
   
   if (!canContact.value) {
-    ElMessage.warning('该转让已结束')
+    toast.warning('该转让已结束')
     return
   }
   
@@ -91,7 +107,7 @@ const handleSubmitContact = async () => {
   if (!transfer.value) return
 
   if (!contactForm.value.phone.trim()) {
-    ElMessage.warning('请填写联系电话')
+    toast.warning('请填写联系电话')
     return
   }
 
@@ -102,14 +118,14 @@ const handleSubmitContact = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(contactForm.value)
     })
-    ElMessage.success('联系信息已发送，卖家会尽快与您联系')
+    toast.success('联系信息已发送，卖家会尽快与您联系')
     contactDialogVisible.value = false
     
     if (transfer.value.contactPhone) {
       window.location.href = `tel:${transfer.value.contactPhone}`
     }
   } catch {
-    ElMessage.error('发送失败')
+    toast.error('发送失败')
   } finally {
     contactLoading.value = false
   }
@@ -117,7 +133,7 @@ const handleSubmitContact = async () => {
 
 const handleDirectCall = () => {
   if (!transfer.value?.contactPhone) {
-    ElMessage.warning('暂无联系方式')
+    toast.warning('暂无联系方式')
     return
   }
   window.location.href = `tel:${transfer.value.contactPhone}`
@@ -145,14 +161,14 @@ const getTypeIcon = () => {
   return icons[transfer.value.type] || '🐾'
 }
 
-const getUrgencyType = () => {
-  if (!transfer.value) return 'info'
-  const types: Record<string, string> = {
-    very_urgent: 'danger',
+const getUrgencyBadgeVariant = () => {
+  if (!transfer.value) return 'secondary'
+  const variants: Record<string, 'destructive' | 'warning' | 'secondary'> = {
+    very_urgent: 'destructive',
     urgent: 'warning',
-    normal: 'info'
+    normal: 'secondary'
   }
-  return types[transfer.value.urgency] || 'info'
+  return variants[transfer.value.urgency] || 'secondary'
 }
 
 const getUrgencyLabel = () => {
@@ -165,14 +181,14 @@ const getUrgencyLabel = () => {
   return labels[transfer.value.urgency] || transfer.value.urgency
 }
 
-const getStatusType = () => {
-  if (!transfer.value) return 'info'
-  const types: Record<string, string> = {
+const getStatusBadgeVariant = () => {
+  if (!transfer.value) return 'secondary'
+  const variants: Record<string, 'success' | 'secondary' | 'warning'> = {
     available: 'success',
-    sold: 'info',
+    sold: 'secondary',
     reserved: 'warning'
   }
-  return types[transfer.value.status] || 'info'
+  return variants[transfer.value.status] || 'secondary'
 }
 
 const getStatusLabel = () => {
@@ -196,545 +212,309 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="urgent-transfer-detail-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/user/urgent-transfers' }">紧急转让</el-breadcrumb-item>
-      <el-breadcrumb-item>转让详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+      <button @click="router.push('/user/urgent-transfers')" class="hover:text-primary flex items-center gap-1">
+        <ArrowLeft class="w-4 h-4" />
+        紧急转让
+      </button>
+      <span>/</span>
+      <span class="text-gray-900">转让详情</span>
+    </nav>
 
-    <el-card v-loading="loading" class="transfer-card">
-      <div v-if="transfer" class="transfer-content">
-        <el-row :gutter="40">
-          <el-col :xs="24" :sm="24" :md="12">
-            <el-image
-              :src="transfer.image || 'https://placeholder.com/400x400'"
-              fit="cover"
-              class="transfer-image"
-              :preview-src-list="[transfer.image || 'https://placeholder.com/400x400']"
-            />
-          </el-col>
-          <el-col :xs="24" :sm="24" :md="12">
-            <div class="transfer-info">
-              <h2 class="transfer-title">
-                {{ transfer.title }}
-                <el-tag :type="getUrgencyType()" size="large">
+    <div v-if="loading" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
+
+    <div v-else-if="transfer" class="space-y-6">
+      <Card>
+        <CardContent class="p-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <img
+                :src="transfer.image || 'https://placeholder.com/400x400'"
+                class="w-full h-80 object-cover rounded-lg"
+                alt="转让图片"
+              />
+            </div>
+            <div class="space-y-4">
+              <div class="flex items-center gap-3 flex-wrap">
+                <h2 class="text-2xl font-bold text-gray-900">
+                  {{ transfer.title }}
+                </h2>
+                <Badge :variant="getUrgencyBadgeVariant()" class="text-base px-3 py-1">
                   {{ getUrgencyLabel() }}
-                </el-tag>
-                <el-tag
+                </Badge>
+                <Badge
                   v-if="transfer.urgency === 'very_urgent'"
-                  type="danger"
-                  size="large"
-                  class="fire-tag"
+                  variant="destructive"
+                  class="text-base px-3 py-1 animate-pulse"
                 >
-                  <el-icon><Fire /></el-icon>
+                  <Flame class="w-4 h-4 mr-1" />
                   急售
-                </el-tag>
-              </h2>
+                </Badge>
+              </div>
 
-              <div class="status-row">
-                <el-tag :type="getStatusType()" size="large">
+              <div class="flex items-center gap-4">
+                <Badge :variant="getStatusBadgeVariant()" class="text-base px-3 py-1">
                   {{ getStatusLabel() }}
-                </el-tag>
-                <span class="publish-time">
-                  <el-icon><Clock /></el-icon>
+                </Badge>
+                <span class="text-sm text-gray-500 flex items-center gap-1">
+                  <Clock class="w-4 h-4" />
                   发布于：{{ new Date(transfer.createdAt).toLocaleDateString() }}
                 </span>
               </div>
 
-              <div class="basic-info">
-                <div class="info-item">
-                  <span class="info-label">类型</span>
-                  <span class="info-value">{{ getTypeLabel() }}</span>
+              <div class="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div class="flex flex-col gap-1">
+                  <span class="text-sm text-gray-500">类型</span>
+                  <span class="font-semibold text-gray-900">{{ getTypeLabel() }}</span>
                 </div>
-                <div v-if="transfer.breed" class="info-item">
-                  <span class="info-label">品种</span>
-                  <span class="info-value">{{ transfer.breed }}</span>
+                <div v-if="transfer.breed" class="flex flex-col gap-1">
+                  <span class="text-sm text-gray-500">品种</span>
+                  <span class="font-semibold text-gray-900">{{ transfer.breed }}</span>
                 </div>
-                <div v-if="transfer.age" class="info-item">
-                  <span class="info-label">年龄</span>
-                  <span class="info-value">{{ transfer.age }}岁</span>
+                <div v-if="transfer.age" class="flex flex-col gap-1">
+                  <span class="text-sm text-gray-500">年龄</span>
+                  <span class="font-semibold text-gray-900">{{ transfer.age }}岁</span>
                 </div>
-                <div v-if="transfer.gender" class="info-item">
-                  <span class="info-label">性别</span>
-                  <span class="info-value">{{ getGenderLabel() }}</span>
+                <div v-if="transfer.gender" class="flex flex-col gap-1">
+                  <span class="text-sm text-gray-500">性别</span>
+                  <span class="font-semibold text-gray-900">{{ getGenderLabel() }}</span>
                 </div>
-                <div class="info-item">
-                  <span class="info-label">位置</span>
-                  <span class="info-value">{{ transfer.location }}</span>
-                </div>
-              </div>
-
-              <div class="price-section">
-                <div class="original-price">
-                  <span class="price-label">原价</span>
-                  <span class="price-value original">¥{{ transfer.originalPrice }}</span>
-                </div>
-                <div class="transfer-price">
-                  <span class="price-label">转让价</span>
-                  <span class="price-value current">¥{{ transfer.transferPrice }}</span>
-                  <el-tag v-if="getDiscountRate > 0" type="danger" size="large">
-                    省{{ getDiscountRate }}%
-                  </el-tag>
+                <div class="flex flex-col gap-1">
+                  <span class="text-sm text-gray-500">位置</span>
+                  <span class="font-semibold text-gray-900">{{ transfer.location }}</span>
                 </div>
               </div>
 
-              <div class="reason-section">
-                <h3>
-                  <el-icon><WarningFilled /></el-icon>
+              <div class="bg-gradient-to-r from-red-500 to-orange-500 p-5 rounded-lg text-white">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-white/90">原价</span>
+                  <span class="text-xl line-through text-white/80">¥{{ transfer.originalPrice }}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-white/90">转让价</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-3xl font-bold">¥{{ transfer.transferPrice }}</span>
+                    <Badge v-if="getDiscountRate > 0" variant="destructive" class="text-base px-3 py-1">
+                      省{{ getDiscountRate }}%
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
+                <h3 class="text-red-500 font-semibold mb-2 flex items-center gap-2">
+                  <AlertTriangle class="w-5 h-5" />
                   转让原因
                 </h3>
-                <p>{{ transfer.reason }}</p>
+                <p class="text-gray-600 leading-relaxed">{{ transfer.reason }}</p>
               </div>
 
-              <div class="action-buttons">
-                <el-button
+              <div class="flex gap-3">
+                <Button
                   v-if="canContact"
-                  type="primary"
-                  size="large"
+                  size="lg"
+                  class="flex-1"
                   @click="handleContact"
                 >
                   立即联系
-                </el-button>
-                <el-button
+                </Button>
+                <Button
                   v-else
-                  type="info"
-                  size="large"
+                  size="lg"
+                  class="flex-1"
                   disabled
                 >
                   已结束
-                </el-button>
-                <el-button
-                  :icon="Phone"
-                  size="large"
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  class="flex-1"
                   @click="handleDirectCall"
                 >
+                  <Phone class="w-4 h-4 mr-2" />
                   拨打电话
-                </el-button>
+                </Button>
               </div>
             </div>
-          </el-col>
-        </el-row>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      <el-empty v-else description="转让信息不存在" />
-    </el-card>
-
-    <el-card class="detail-tabs">
-      <el-tabs>
-        <el-tab-pane label="详细描述">
-          <div class="detail-section">
-            <h3>商品介绍</h3>
-            <p>{{ transfer?.detailedDescription || transfer?.description || '暂无详细介绍' }}</p>
+      <Card>
+        <Tabs default-value="detail">
+          <div class="px-6 pt-4">
+            <TabsList class="grid w-full grid-cols-3">
+              <TabsTrigger value="detail">详细描述</TabsTrigger>
+              <TabsTrigger value="seller">卖家信息</TabsTrigger>
+              <TabsTrigger value="notice">转让须知</TabsTrigger>
+            </TabsList>
           </div>
 
-          <div v-if="transfer?.condition" class="detail-section">
-            <h3>新旧程度</h3>
-            <p>{{ transfer.condition }}</p>
-          </div>
+          <TabsContent value="detail" class="p-6 space-y-6">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">商品介绍</h3>
+              <p class="text-gray-600 leading-relaxed whitespace-pre-wrap">{{ transfer?.detailedDescription || transfer?.description || '暂无详细介绍' }}</p>
+            </div>
 
-          <div v-if="transfer?.purchaseTime" class="detail-section">
-            <h3>购买时间</h3>
-            <p>{{ transfer.purchaseTime }}</p>
-          </div>
+            <div v-if="transfer?.condition">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">新旧程度</h3>
+              <p class="text-gray-600 leading-relaxed">{{ transfer.condition }}</p>
+            </div>
 
-          <div v-if="transfer?.purchaseChannel" class="detail-section">
-            <h3>购买渠道</h3>
-            <p>{{ transfer.purchaseChannel }}</p>
-          </div>
+            <div v-if="transfer?.purchaseTime">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">购买时间</h3>
+              <p class="text-gray-600 leading-relaxed">{{ transfer.purchaseTime }}</p>
+            </div>
 
-          <div v-if="transfer?.warrantyInfo" class="detail-section">
-            <h3>保修信息</h3>
-            <p>{{ transfer.warrantyInfo }}</p>
-          </div>
+            <div v-if="transfer?.purchaseChannel">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">购买渠道</h3>
+              <p class="text-gray-600 leading-relaxed">{{ transfer.purchaseChannel }}</p>
+            </div>
 
-          <div v-if="transfer?.deliveryMethod" class="detail-section">
-            <h3>交付方式</h3>
-            <p>{{ transfer.deliveryMethod }}</p>
-          </div>
-        </el-tab-pane>
+            <div v-if="transfer?.warrantyInfo">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">保修信息</h3>
+              <p class="text-gray-600 leading-relaxed">{{ transfer.warrantyInfo }}</p>
+            </div>
 
-        <el-tab-pane label="卖家信息">
-          <div class="seller-section">
-            <div class="seller-info">
-              <div class="seller-avatar">
-                <el-avatar :size="60">
-                  {{ transfer?.userName?.charAt(0) || 'U' }}
-                </el-avatar>
-              </div>
-              <div class="seller-detail">
-                <h3>{{ transfer?.userName || '未知用户' }}</h3>
-                <div class="seller-meta">
-                  <div class="meta-item">
-                    <el-icon><User /></el-icon>
-                    <span>ID: {{ transfer?.userId }}</span>
-                  </div>
-                  <div class="meta-item">
-                    <el-icon><Location /></el-icon>
-                    <span>{{ transfer?.location }}</span>
+            <div v-if="transfer?.deliveryMethod">
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">交付方式</h3>
+              <p class="text-gray-600 leading-relaxed">{{ transfer.deliveryMethod }}</p>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="seller" class="p-6">
+            <div class="space-y-6">
+              <div class="flex items-center gap-5">
+                <div class="w-15 h-15 rounded-full bg-primary/20 flex items-center justify-center">
+                  <User class="w-8 h-8 text-primary" />
+                </div>
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900">{{ transfer?.userName || '未知用户' }}</h3>
+                  <div class="flex gap-4 mt-2">
+                    <div class="flex items-center gap-1 text-sm text-gray-500">
+                      <User class="w-4 h-4" />
+                      <span>ID: {{ transfer?.userId }}</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm text-gray-500">
+                      <MapPin class="w-4 h-4" />
+                      <span>{{ transfer?.location }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
+
+              <div class="border-t pt-4">
+                <h4 class="font-semibold text-gray-900 mb-3">联系方式</h4>
+                <p v-if="transfer?.contactPhone" class="flex items-center gap-2 text-gray-600 text-lg">
+                  <Phone class="w-5 h-5" />
+                  {{ transfer.contactPhone }}
+                </p>
+                <p v-else class="text-gray-500">
+                  请通过"立即联系"按钮获取联系方式
+                </p>
+              </div>
             </div>
+          </TabsContent>
 
-            <el-divider />
+          <TabsContent value="notice" class="p-6">
+            <div class="space-y-6">
+              <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <div class="flex gap-3">
+                  <AlertTriangle class="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 class="font-semibold text-yellow-800">交易安全提示</h4>
+                    <p class="text-yellow-700 mt-1">请仔细核实商品信息，建议选择线下当面交易。如遇诈骗请立即报警。</p>
+                  </div>
+                </div>
+              </div>
 
-            <div class="contact-info">
-              <h4>联系方式</h4>
-              <p v-if="transfer?.contactPhone">
-                <el-icon><Phone /></el-icon>
-                {{ transfer.contactPhone }}
-              </p>
-              <p v-else>
-                请通过"立即联系"按钮获取联系方式
-              </p>
+              <div class="space-y-4">
+                <div>
+                  <h4 class="font-semibold text-gray-900 mb-2">交易建议：</h4>
+                  <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                    <li>优先选择公共场所当面交易</li>
+                    <li>仔细检查商品质量和真伪</li>
+                    <li>不要轻易提前支付定金或全款</li>
+                    <li>保留好聊天记录和交易凭证</li>
+                    <li>如发现虚假信息请及时举报</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 class="font-semibold text-gray-900 mb-2">注意事项：</h4>
+                  <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                    <li>活体宠物请确认健康状况和疫苗接种情况</li>
+                    <li>贵重物品建议携带专业人士协助验货</li>
+                    <li>交易前确认商品与描述是否一致</li>
+                    <li>协商好运输方式和费用承担</li>
+                  </ul>
+                </div>
+              </div>
             </div>
-          </div>
-        </el-tab-pane>
+          </TabsContent>
+        </Tabs>
+      </Card>
+    </div>
 
-        <el-tab-pane label="转让须知">
-          <div class="notice-section">
-            <el-alert
-              title="交易安全提示"
-              description="请仔细核实商品信息，建议选择线下当面交易。如遇诈骗请立即报警。"
-              type="warning"
-              :closable="false"
-              show-icon
+    <div v-else class="flex flex-col items-center justify-center py-20">
+      <AlertCircle class="w-16 h-16 text-gray-300 mb-4" />
+      <p class="text-gray-500">转让信息不存在</p>
+    </div>
+
+    <Dialog v-model:open="contactDialogVisible">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>联系卖家</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label for="contact-name">您的称呼</Label>
+            <Input
+              id="contact-name"
+              v-model="contactForm.name"
+              placeholder="请输入您的称呼"
+              maxlength="20"
             />
-
-            <div class="notice-content">
-              <h4>交易建议：</h4>
-              <ul>
-                <li>优先选择公共场所当面交易</li>
-                <li>仔细检查商品质量和真伪</li>
-                <li>不要轻易提前支付定金或全款</li>
-                <li>保留好聊天记录和交易凭证</li>
-                <li>如发现虚假信息请及时举报</li>
-              </ul>
-
-              <h4>注意事项：</h4>
-              <ul>
-                <li>活体宠物请确认健康状况和疫苗接种情况</li>
-                <li>贵重物品建议携带专业人士协助验货</li>
-                <li>交易前确认商品与描述是否一致</li>
-                <li>协商好运输方式和费用承担</li>
-              </ul>
+          </div>
+          <div class="space-y-2">
+            <Label for="contact-phone">联系电话 <span class="text-red-500">*</span></Label>
+            <Input
+              id="contact-phone"
+              v-model="contactForm.phone"
+              placeholder="请输入您的联系电话"
+              maxlength="20"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label for="contact-message">留言</Label>
+            <Input
+              id="contact-message"
+              v-model="contactForm.message"
+              placeholder="请输入您想咨询的问题"
+              maxlength="500"
+            />
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <div class="flex gap-2">
+              <AlertCircle class="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p class="text-sm text-blue-800 font-medium">温馨提示</p>
+                <p class="text-sm text-blue-700 mt-1">提交后您将看到卖家的联系方式，同时卖家也会收到您的联系信息。</p>
+              </div>
             </div>
           </div>
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
-
-    <el-dialog v-model="contactDialogVisible" title="联系卖家" width="500px">
-      <el-form
-        :model="contactForm"
-        label-width="80px"
-        label-position="top"
-      >
-        <el-form-item label="您的称呼">
-          <el-input
-            v-model="contactForm.name"
-            placeholder="请输入您的称呼"
-            maxlength="20"
-          />
-        </el-form-item>
-
-        <el-form-item label="联系电话" required>
-          <el-input
-            v-model="contactForm.phone"
-            placeholder="请输入您的联系电话"
-            maxlength="20"
-          />
-        </el-form-item>
-
-        <el-form-item label="留言">
-          <el-input
-            v-model="contactForm.message"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入您想咨询的问题"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-alert
-          title="温馨提示"
-          description="提交后您将看到卖家的联系方式，同时卖家也会收到您的联系信息。"
-          type="info"
-          :closable="false"
-          show-icon
-        />
-      </el-form>
-      <template #footer>
-        <el-button @click="contactDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="contactLoading" @click="handleSubmitContact">
-          提交并查看联系方式
-        </el-button>
-      </template>
-    </el-dialog>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="contactDialogVisible = false">取消</Button>
+          <Button :loading="contactLoading" @click="handleSubmitContact">
+            提交并查看联系方式
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.urgent-transfer-detail-page {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.transfer-card {
-  margin-top: 20px;
-}
-
-.transfer-content {
-  padding: 20px;
-}
-
-.transfer-image {
-  width: 100%;
-  height: 400px;
-  border-radius: 8px;
-}
-
-.transfer-info {
-  padding: 10px 0;
-}
-
-.transfer-title {
-  margin: 0 0 16px 0;
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.fire-tag {
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.publish-time {
-  font-size: 13px;
-  color: #909399;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.basic-info {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-  padding: 20px;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.info-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.info-label {
-  font-size: 13px;
-  color: #909399;
-}
-
-.info-value {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.price-section {
-  background: linear-gradient(135deg, #f56c6c 0%, #ff8c00 100%);
-  padding: 20px;
-  border-radius: 8px;
-  color: white;
-  margin-bottom: 24px;
-}
-
-.original-price {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.price-label {
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.price-value.original {
-  font-size: 20px;
-  text-decoration: line-through;
-  opacity: 0.8;
-}
-
-.transfer-price {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.price-value.current {
-  font-size: 32px;
-  font-weight: bold;
-}
-
-.reason-section {
-  background: #fef0f0;
-  padding: 16px;
-  border-radius: 8px;
-  border-left: 4px solid #f56c6c;
-  margin-bottom: 24px;
-}
-
-.reason-section h3 {
-  margin: 0 0 12px 0;
-  color: #f56c6c;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.reason-section p {
-  margin: 0;
-  color: #606266;
-  line-height: 1.8;
-}
-
-.action-buttons {
-  display: flex;
-  gap: 12px;
-}
-
-.action-buttons .el-button {
-  flex: 1;
-}
-
-.detail-tabs {
-  margin-top: 20px;
-}
-
-.detail-section {
-  padding: 20px;
-}
-
-.detail-section h3 {
-  margin: 0 0 16px 0;
-  color: #303133;
-  font-size: 18px;
-}
-
-.detail-section p {
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-}
-
-.seller-section {
-  padding: 20px;
-}
-
-.seller-info {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.seller-detail h3 {
-  margin: 0 0 12px 0;
-  color: #303133;
-}
-
-.seller-meta {
-  display: flex;
-  gap: 16px;
-}
-
-.seller-meta .meta-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #909399;
-  font-size: 14px;
-}
-
-.contact-info h4 {
-  margin: 0 0 12px 0;
-  color: #303133;
-}
-
-.contact-info p {
-  margin: 0;
-  color: #606266;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-}
-
-.notice-section {
-  padding: 20px;
-}
-
-.notice-content {
-  margin-top: 20px;
-}
-
-.notice-content h4 {
-  margin: 16px 0 12px 0;
-  color: #303133;
-}
-
-.notice-content ul {
-  margin: 0;
-  padding-left: 20px;
-  color: #606266;
-}
-
-.notice-content li {
-  margin-bottom: 8px;
-  line-height: 1.6;
-}
-
-@media (max-width: 768px) {
-  .basic-info {
-    grid-template-columns: 1fr;
-  }
-  
-  .action-buttons {
-    flex-direction: column;
-  }
-  
-  .seller-info {
-    flex-direction: column;
-    text-align: center;
-  }
-  
-  .seller-meta {
-    justify-content: center;
-  }
-}
-</style>
