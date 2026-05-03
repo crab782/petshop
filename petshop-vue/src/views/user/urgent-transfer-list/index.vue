@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, WarningFilled, Clock, Warning } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { Search, Flame } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface UrgentTransfer {
   id: number
@@ -35,8 +40,8 @@ const pageSize = ref(8)
 const total = ref(0)
 
 const searchKeyword = ref('')
-const typeFilter = ref<'all' | 'cat' | 'dog' | 'supplies' | 'other'>('all')
-const urgencyFilter = ref<'all' | 'normal' | 'urgent' | 'very_urgent'>('all')
+const typeFilter = ref<string>('all')
+const urgencyFilter = ref<string>('all')
 const priceRange = ref<[number, number]>([0, 10000])
 const sortBy = ref('default')
 
@@ -75,7 +80,7 @@ const filteredAndSortedList = computed(() => {
       list.sort((a, b) => b.transferPrice - a.transferPrice)
       break
     case 'urgency':
-      const urgencyOrder = { very_urgent: 3, urgent: 2, normal: 1 }
+      const urgencyOrder: Record<string, number> = { very_urgent: 3, urgent: 2, normal: 1 }
       list.sort((a, b) => urgencyOrder[b.urgency] - urgencyOrder[a.urgency])
       break
     case 'latest':
@@ -102,7 +107,7 @@ const fetchTransfers = async () => {
     const data = await res.json()
     transferList.value = data.data || data || []
   } catch {
-    ElMessage.error('获取转让列表失败')
+    toast.error('获取转让列表失败')
     transferList.value = []
   } finally {
     loading.value = false
@@ -150,13 +155,13 @@ const getTypeIcon = (type: string) => {
   return icons[type] || '🐾'
 }
 
-const getUrgencyType = (urgency: string) => {
-  const types: Record<string, string> = {
-    very_urgent: 'danger',
+const getUrgencyBadgeVariant = (urgency: string): 'destructive' | 'warning' | 'secondary' => {
+  const variants: Record<string, 'destructive' | 'warning' | 'secondary'> = {
+    very_urgent: 'destructive',
     urgent: 'warning',
-    normal: 'info'
+    normal: 'secondary'
   }
-  return types[urgency] || 'info'
+  return variants[urgency] || 'secondary'
 }
 
 const getUrgencyLabel = (urgency: string) => {
@@ -168,13 +173,13 @@ const getUrgencyLabel = (urgency: string) => {
   return labels[urgency] || urgency
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
+const getStatusBadgeVariant = (status: string): 'success' | 'secondary' | 'warning' => {
+  const variants: Record<string, 'success' | 'secondary' | 'warning'> = {
     available: 'success',
-    sold: 'info',
+    sold: 'secondary',
     reserved: 'warning'
   }
-  return types[status] || 'info'
+  return variants[status] || 'secondary'
 }
 
 const getStatusLabel = (status: string) => {
@@ -221,446 +226,202 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="urgent-transfer-list-page">
-    <div class="page-header">
-      <h1 class="page-title">
-        <el-icon class="title-icon"><Fire /></el-icon>
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <Flame class="w-7 h-7 text-red-500" />
         紧急转让
       </h1>
-      <div class="header-actions">
-        <el-button
-          :type="showFilterPanel ? 'primary' : 'default'"
-          :icon="Search"
-          @click="showFilterPanel = !showFilterPanel"
-        >
-          {{ showFilterPanel ? '收起筛选' : '高级筛选' }}
-        </el-button>
-      </div>
+      <Button
+        :variant="showFilterPanel ? 'default' : 'outline'"
+        @click="showFilterPanel = !showFilterPanel"
+      >
+        <Search class="w-4 h-4 mr-2" />
+        {{ showFilterPanel ? '收起筛选' : '高级筛选' }}
+      </Button>
     </div>
 
-    <el-card v-if="showFilterPanel" class="filter-card">
-      <el-form label-width="80px" class="filter-form">
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="关键词">
-              <el-input
+    <Card v-if="showFilterPanel" class="mb-6">
+      <CardContent class="p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">关键词</label>
+            <div class="flex">
+              <Input
                 v-model="searchKeyword"
                 placeholder="搜索转让标题、描述"
-                clearable
                 @keyup.enter="handleSearch"
-              >
-                <template #append>
-                  <el-button :icon="Search" @click="handleSearch" />
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="类型">
-              <el-select v-model="typeFilter" placeholder="请选择类型" style="width: 100%">
-                <el-option
-                  v-for="opt in typeOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="紧急度">
-              <el-select v-model="urgencyFilter" placeholder="请选择紧急度" style="width: 100%">
-                <el-option
-                  v-for="opt in urgencyOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="价格区间">
-              <el-slider
-                v-model="priceRange"
-                range
-                :min="0"
-                :max="10000"
-                :step="100"
-                :format-tooltip="(val: number) => `¥${val}`"
               />
-            </el-form-item>
-          </el-col>
+              <Button variant="outline" class="ml-2" @click="handleSearch">
+                <Search class="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
 
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label="排序">
-              <el-select v-model="sortBy" placeholder="请选择排序" style="width: 100%">
-                <el-option
-                  v-for="opt in sortOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">类型</label>
+            <Select v-model="typeFilter">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-form-item label=" ">
-              <el-button @click="resetFilters">重置筛选</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-    </el-card>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">紧急度</label>
+            <Select v-model="urgencyFilter">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择紧急度" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in urgencyOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-    <div class="result-info">
-      <span>共找到 <strong>{{ total }}</strong> 个转让信息</span>
-      <el-select v-model="sortBy" placeholder="排序" style="width: 150px" size="small">
-        <el-option
-          v-for="opt in sortOptions"
-          :key="opt.value"
-          :label="opt.label"
-          :value="opt.value"
-        />
-      </el-select>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">价格区间</label>
+            <div class="flex items-center gap-2 px-2 py-3">
+              <Input type="number" v-model="priceRange[0]" class="w-full" min="0" />
+              <span class="text-gray-500">-</span>
+              <Input type="number" v-model="priceRange[1]" class="w-full" min="0" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">排序</label>
+            <Select v-model="sortBy">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择排序" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex items-end">
+            <Button variant="outline" @click="resetFilters">重置筛选</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+      <span class="text-sm text-gray-600">共找到 <strong class="text-primary">{{ total }}</strong> 个转让信息</span>
+      <Select v-model="sortBy" class="w-40">
+        <SelectTrigger>
+          <SelectValue placeholder="排序" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
+            {{ opt.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </div>
 
-    <div v-loading="loading" class="transfers-content">
-      <el-empty v-if="paginatedList.length === 0 && !loading" description="暂无转让信息" />
+    <div v-if="loading" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
 
-      <template v-else>
-        <el-row :gutter="20">
-          <el-col
-            v-for="item in paginatedList"
-            :key="item.id"
-            :xs="24"
-            :sm="12"
-            :md="8"
-            :lg="6"
-          >
-            <el-card class="transfer-card" shadow="hover">
-              <div class="transfer-image-wrapper">
-                <el-image
-                  :src="item.image || 'https://placeholder.com/300x300'"
-                  fit="cover"
-                  class="card-image"
-                />
-                <div class="type-badge">
-                  {{ getTypeIcon(item.type) }}
-                </div>
-                <el-tag
-                  :type="getUrgencyType(item.urgency)"
-                  size="small"
-                  class="urgency-tag"
-                >
-                  {{ getUrgencyLabel(item.urgency) }}
-                </el-tag>
-                <el-tag
-                  v-if="item.urgency === 'very_urgent'"
-                  type="danger"
-                  size="small"
-                  class="fire-tag"
-                >
-                  <el-icon><Fire /></el-icon>
-                  急售
-                </el-tag>
-              </div>
+    <div v-else-if="paginatedList.length === 0" class="flex flex-col items-center justify-center py-20">
+      <p class="text-gray-500">暂无转让信息</p>
+    </div>
 
-              <div class="transfer-info">
-                <h3 class="transfer-title">{{ item.title }}</h3>
-                <p class="user-name">
-                  <el-icon><User /></el-icon>
-                  {{ item.userName }}
-                </p>
-
-                <div class="transfer-meta">
-                  <div class="meta-item" v-if="item.breed">
-                    <span class="meta-label">品种</span>
-                    <span class="meta-value">{{ item.breed }}</span>
-                  </div>
-                  <div class="meta-item" v-if="item.age">
-                    <span class="meta-label">年龄</span>
-                    <span class="meta-value">{{ item.age }}岁</span>
-                  </div>
-                  <div class="meta-item">
-                    <span class="meta-label">位置</span>
-                    <span class="meta-value">{{ item.location }}</span>
-                  </div>
-                </div>
-
-                <p class="transfer-reason">{{ item.reason }}</p>
-
-                <div class="price-section">
-                  <div class="price-row">
-                    <span class="original-price">原价：¥{{ item.originalPrice }}</span>
-                    <el-tag v-if="getDiscountRate(item) > 0" type="danger" size="small">
-                      省{{ getDiscountRate(item) }}%
-                    </el-tag>
-                  </div>
-                  <div class="transfer-price-row">
-                    <span class="transfer-price-label">转让价</span>
-                    <span class="transfer-price">¥{{ item.transferPrice }}</span>
-                  </div>
-                </div>
-
-                <el-button
-                  type="primary"
-                  class="contact-button"
-                  :disabled="item.status !== 'available'"
-                  @click="handleViewDetail(item.id)"
-                >
-                  {{ item.status === 'available' ? '立即联系' : '查看详情' }}
-                </el-button>
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
-
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
-            :page-sizes="[8, 16, 24, 32]"
-            :total="total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @current-change="handlePageChange"
-            @size-change="currentPage = 1"
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <Card
+        v-for="item in paginatedList"
+        :key="item.id"
+        class="overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 cursor-pointer"
+        @click="handleViewDetail(item.id)"
+      >
+        <div class="relative h-48 overflow-hidden">
+          <img
+            :src="item.image || 'https://placeholder.com/300x300'"
+            class="w-full h-full object-cover"
+            alt="转让图片"
           />
+          <div class="absolute top-2 left-2 text-2xl bg-white/90 px-2 py-1 rounded">
+            {{ getTypeIcon(item.type) }}
+          </div>
+          <Badge
+            :variant="getUrgencyBadgeVariant(item.urgency)"
+            class="absolute top-2 right-2 text-xs px-2 py-0.5"
+          >
+            {{ getUrgencyLabel(item.urgency) }}
+          </Badge>
+          <Badge
+            v-if="item.urgency === 'very_urgent'"
+            variant="destructive"
+            class="absolute top-10 right-2 text-xs px-2 py-0.5 animate-pulse"
+          >
+            <Flame class="w-3 h-3 mr-1" />
+            急售
+          </Badge>
         </div>
-      </template>
+
+        <CardContent class="p-4 space-y-3">
+          <h3 class="font-semibold text-gray-900 truncate" :title="item.title">{{ item.title }}</h3>
+          <p class="text-sm text-gray-500 flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {{ item.userName }}
+          </p>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div v-if="item.breed">
+              <span class="text-gray-400">品种</span>
+              <p class="text-gray-700 truncate">{{ item.breed }}</p>
+            </div>
+            <div v-if="item.age">
+              <span class="text-gray-400">年龄</span>
+              <p class="text-gray-700">{{ item.age }}岁</p>
+            </div>
+            <div>
+              <span class="text-gray-400">位置</span>
+              <p class="text-gray-700 truncate">{{ item.location }}</p>
+            </div>
+          </div>
+
+          <p class="text-sm text-gray-600 line-clamp-2">{{ item.reason }}</p>
+
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-gray-400 line-through">原价：¥{{ item.originalPrice }}</span>
+              <Badge v-if="getDiscountRate(item) > 0" variant="destructive" class="text-xs">
+                省{{ getDiscountRate(item) }}%
+              </Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-gray-500">转让价</span>
+              <span class="text-xl font-bold text-red-500">¥{{ item.transferPrice }}</span>
+            </div>
+          </div>
+
+          <Button
+            :disabled="item.status !== 'available'"
+            class="w-full"
+            @click.stop="handleViewDetail(item.id)"
+          >
+            {{ item.status === 'available' ? '立即联系' : '查看详情' }}
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div v-if="total > pageSize" class="flex justify-center items-center gap-2 mt-8">
+      <Button variant="outline" :disabled="currentPage === 1" @click="currentPage--">上一页</Button>
+      <span class="text-sm text-gray-600">第 {{ currentPage }} 页 / 共 {{ Math.ceil(total / pageSize) }} 页</span>
+      <Button variant="outline" :disabled="currentPage >= Math.ceil(total / pageSize)" @click="currentPage++">下一页</Button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.urgent-transfer-list-page {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.title-icon {
-  color: #f56c6c;
-  font-size: 28px;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-}
-
-.filter-card {
-  margin-bottom: 20px;
-}
-
-.filter-form {
-  padding: 10px 0;
-}
-
-.result-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.result-info strong {
-  color: #409eff;
-}
-
-.transfers-content {
-  min-height: 400px;
-}
-
-.transfer-card {
-  margin-bottom: 20px;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.transfer-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.transfer-image-wrapper {
-  position: relative;
-  height: 200px;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-image {
-  width: 100%;
-  height: 100%;
-}
-
-.type-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 24px;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.urgency-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-
-.fire-tag {
-  position: absolute;
-  top: 40px;
-  right: 8px;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-.transfer-info {
-  padding: 0 4px;
-}
-
-.transfer-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 8px 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-name {
-  font-size: 13px;
-  color: #909399;
-  margin: 0 0 12px 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.transfer-meta {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.meta-label {
-  font-size: 11px;
-  color: #909399;
-}
-
-.meta-value {
-  font-size: 13px;
-  color: #303133;
-}
-
-.transfer-reason {
-  font-size: 13px;
-  color: #606266;
-  margin: 0 0 12px 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.price-section {
-  margin-bottom: 12px;
-}
-
-.price-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.original-price {
-  font-size: 13px;
-  color: #909399;
-  text-decoration: line-through;
-}
-
-.transfer-price-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.transfer-price-label {
-  font-size: 13px;
-  color: #909399;
-}
-
-.transfer-price {
-  font-size: 22px;
-  font-weight: bold;
-  color: #f56c6c;
-}
-
-.contact-button {
-  width: 100%;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-@media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .result-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-}
-</style>
