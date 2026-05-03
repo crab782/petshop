@@ -1,171 +1,169 @@
 <template>
-  <div class="queue-page">
-    <div class="header-section">
-      <div class="header-left">
-        <h1>排队叫号</h1>
-        <div class="datetime">{{ currentDateTime }}</div>
+  <div class="p-6 bg-gray-50 min-h-[calc(100vh-60px)]">
+    <div class="flex justify-between items-center mb-5 bg-white p-5 rounded-lg shadow">
+      <div>
+        <h1 class="text-2xl text-gray-800 mb-2">排队叫号</h1>
+        <div class="text-sm text-gray-500">{{ currentDateTime }}</div>
       </div>
-      <div class="header-right">
-        <el-button @click="refreshQueue" :loading="loading" circle>
-          <el-icon><Refresh /></el-icon>
-        </el-button>
+      <div>
+        <Button @click="refreshQueue" :disabled="loading" variant="outline" size="icon">
+          <RotateCcw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
+        </Button>
       </div>
     </div>
 
-    <div class="current-serving" v-if="currentCustomer">
-      <div class="serving-label">当前服务</div>
-      <div class="queue-number-large">{{ currentCustomer.queueNumber }}</div>
-      <div class="customer-info">
-        <div class="info-item">
-          <span class="label">顾客:</span>
+    <div v-if="currentCustomer" class="bg-white p-8 rounded-lg shadow mb-5 text-center">
+      <div class="text-sm text-gray-500 mb-2">当前服务</div>
+      <div class="text-6xl font-bold text-blue-500 mb-5">{{ currentCustomer.queueNumber }}</div>
+      <div class="flex justify-center gap-8 mb-5">
+        <div class="text-sm">
+          <span class="text-gray-500 mr-2">顾客:</span>
           <span>{{ currentCustomer.customerName || '顾客' }}</span>
         </div>
-        <div class="info-item">
-          <span class="label">宠物:</span>
+        <div class="text-sm">
+          <span class="text-gray-500 mr-2">宠物:</span>
           <span>{{ currentCustomer.petName }}</span>
         </div>
-        <div class="info-item">
-          <span class="label">预约时间:</span>
+        <div class="text-sm">
+          <span class="text-gray-500 mr-2">预约时间:</span>
           <span>{{ formatTime(currentCustomer.appointmentTime) }}</span>
         </div>
       </div>
-      <div class="action-buttons">
-        <el-button type="primary" size="large" @click="startService" v-if="currentCustomer.status === 'called'">
+      <div class="flex justify-center gap-4">
+        <Button 
+          v-if="currentCustomer.status === 'called'" 
+          @click="startService"
+          size="lg"
+        >
           开始服务
-        </el-button>
-        <el-button type="success" size="large" @click="completeService" v-if="currentCustomer.status === 'serving'">
+        </Button>
+        <Button 
+          v-if="currentCustomer.status === 'serving'" 
+          @click="completeService"
+          variant="success"
+          size="lg"
+        >
           完成服务
-        </el-button>
-        <el-button size="large" @click="skipCurrentCustomer">
+        </Button>
+        <Button 
+          @click="skipCurrentCustomer"
+          variant="outline"
+          size="lg"
+        >
           跳过
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <div class="current-serving empty" v-else>
-      <el-empty description="暂无服务中的顾客">
-        <el-button type="primary" @click="callNext">开始叫号</el-button>
-      </el-empty>
+    <div v-else class="bg-white p-12 rounded-lg shadow mb-5 text-center">
+      <div class="text-gray-500 mb-4">暂无服务中的顾客</div>
+      <Button @click="callNext">开始叫号</Button>
     </div>
 
-    <div class="call-next-section">
-      <el-button 
-        type="primary" 
-        size="large" 
-        class="call-next-btn"
+    <div class="mb-5 text-center">
+      <Button 
         @click="callNext"
-        :loading="calling"
         :disabled="waitingQueue.length === 0"
+        size="lg"
+        class="w-[200px] h-[60px] text-lg"
       >
-        <el-icon><Bell /></el-icon>
+        <Bell class="w-5 h-5 mr-2" />
         叫号
-      </el-button>
+      </Button>
     </div>
 
-    <div class="statistics-section">
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-value">{{ statistics.totalWaiting }}</div>
-            <div class="stat-label">等待中</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-value">{{ statistics.completedToday }}</div>
-            <div class="stat-label">今日完成</div>
-          </el-card>
-        </el-col>
-        <el-col :span="8">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-value">{{ statistics.avgWaitTime }}分钟</div>
-            <div class="stat-label">平均等待</div>
-          </el-card>
-        </el-col>
-      </el-row>
+    <div class="grid grid-cols-3 gap-5 mb-5">
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <div class="text-3xl font-bold text-blue-500 mb-2">{{ statistics.totalWaiting }}</div>
+        <div class="text-sm text-gray-500">等待中</div>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <div class="text-3xl font-bold text-blue-500 mb-2">{{ statistics.completedToday }}</div>
+        <div class="text-sm text-gray-500">今日完成</div>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <div class="text-3xl font-bold text-blue-500 mb-2">{{ statistics.avgWaitTime }}分钟</div>
+        <div class="text-sm text-gray-500">平均等待</div>
+      </div>
     </div>
 
-    <div class="waiting-queue-section">
-      <div class="section-header">
-        <h2>等待队列</h2>
-        <el-tag type="info">{{ waitingQueue.length }} 人等待</el-tag>
+    <div class="bg-white p-5 rounded-lg shadow">
+      <div class="flex justify-between items-center mb-5">
+        <h2 class="text-lg text-gray-800">等待队列</h2>
+        <Badge variant="outline">{{ waitingQueue.length }} 人等待</Badge>
       </div>
 
-      <el-table 
-        :data="waitingQueue" 
-        v-loading="loading"
-        style="width: 100%"
-        :empty-text="'暂无等待顾客'"
-      >
-        <el-table-column prop="queueNumber" label="排队号" width="100" align="center">
-          <template #default="{ row }">
-            <span class="queue-number">{{ row.queueNumber }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="customerName" label="顾客" width="120">
-          <template #default="{ row }">
-            {{ row.customerName || '顾客' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="petName" label="宠物" width="120" />
-        <el-table-column prop="appointmentTime" label="预约时间" width="160">
-          <template #default="{ row }">
-            {{ formatTime(row.appointmentTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="checkInTime" label="签到时间" width="160">
-          <template #default="{ row }">
-            {{ formatTime(row.checkInTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="checkInType" label="签到类型" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag 
-              :type="getCheckInTypeColor(row.checkInType)"
-              size="small"
-            >
-              {{ getCheckInTypeText(row.checkInType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag 
-              :type="row.status === 'waiting' ? 'warning' : 'success'"
-              size="small"
-            >
-              {{ row.status === 'waiting' ? '等待中' : '已叫号' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="180" align="center">
-          <template #default="{ row }">
-            <el-button 
-              type="primary" 
-              size="small" 
-              @click="completeQueueItem(row)"
-              v-if="row.status === 'called'"
-            >
-              完成
-            </el-button>
-            <el-button 
-              type="warning" 
-              size="small" 
-              @click="skipQueueItem(row)"
-            >
-              跳过
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div v-if="loading" class="flex justify-center items-center p-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+      </div>
+      
+      <div v-else-if="waitingQueue.length === 0" class="text-center text-gray-500 py-8">
+        暂无等待顾客
+      </div>
+
+      <table v-else class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-4 py-3 text-center text-sm font-medium">排队号</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">顾客</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">宠物</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">预约时间</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">签到时间</th>
+            <th class="px-4 py-3 text-center text-sm font-medium">签到类型</th>
+            <th class="px-4 py-3 text-center text-sm font-medium">状态</th>
+            <th class="px-4 py-3 text-center text-sm font-medium">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in waitingQueue" :key="row.id" class="border-b hover:bg-gray-50">
+            <td class="px-4 py-3 text-center">
+              <span class="text-lg font-bold text-blue-500">{{ row.queueNumber }}</span>
+            </td>
+            <td class="px-4 py-3">{{ row.customerName || '顾客' }}</td>
+            <td class="px-4 py-3">{{ row.petName }}</td>
+            <td class="px-4 py-3">{{ formatTime(row.appointmentTime) }}</td>
+            <td class="px-4 py-3">{{ formatTime(row.checkInTime) }}</td>
+            <td class="px-4 py-3 text-center">
+              <Badge :variant="getCheckInTypeVariant(row.checkInType)" size="sm">
+                {{ getCheckInTypeText(row.checkInType) }}
+              </Badge>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <Badge :variant="row.status === 'waiting' ? 'secondary' : 'default'" size="sm">
+                {{ row.status === 'waiting' ? '等待中' : '已叫号' }}
+              </Badge>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <div class="flex justify-center gap-2">
+                <Button 
+                  v-if="row.status === 'called'"
+                  size="sm"
+                  @click="completeQueueItem(row)"
+                >
+                  完成
+                </Button>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  @click="skipQueueItem(row)"
+                >
+                  跳过
+                </Button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { ElMessage, ElNotification } from 'element-plus'
-import { Refresh, Bell } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { RotateCcw, Bell } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { useMerchantStore } from '@/stores/merchant'
 import {
   getWaitingQueue,
@@ -233,16 +231,16 @@ const formatTime = (time: string) => {
   })
 }
 
-const getCheckInTypeColor = (type: string) => {
+const getCheckInTypeVariant = (type: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
   switch (type) {
     case 'early':
-      return 'success'
+      return 'default'
     case 'normal':
-      return 'info'
+      return 'outline'
     case 'late':
-      return 'danger'
+      return 'destructive'
     default:
-      return 'info'
+      return 'outline'
   }
 }
 
@@ -264,7 +262,7 @@ const fetchQueueData = async () => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
     
@@ -279,7 +277,7 @@ const fetchQueueData = async () => {
     }
   } catch (error) {
     console.error('获取排队数据失败:', error)
-    ElMessage.error('获取排队数据失败')
+    toast.error('获取排队数据失败')
   } finally {
     loading.value = false
   }
@@ -294,23 +292,18 @@ const callNext = async () => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
 
     const response = await callNextApi(merchantId)
     if (response.data) {
-      ElNotification({
-        title: '叫号成功',
-        message: `请 ${response.data.queueNumber} 号顾客到服务台`,
-        type: 'success',
-        duration: 5000
-      })
+      toast.success(`叫号成功，请 ${response.data.queueNumber} 号顾客到服务台`)
       await fetchQueueData()
     }
   } catch (error: any) {
     console.error('叫号失败:', error)
-    ElMessage.error(error.response?.data?.message || '叫号失败')
+    toast.error(error.response?.data?.message || '叫号失败')
   } finally {
     calling.value = false
   }
@@ -321,7 +314,7 @@ const startService = () => {
     const index = waitingQueue.value.findIndex(item => item.id === currentCustomer.value!.id)
     if (index !== -1) {
       waitingQueue.value[index].status = 'serving'
-      ElMessage.success('开始服务')
+      toast.success('开始服务')
     }
   }
 }
@@ -332,16 +325,16 @@ const completeService = async () => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
 
     await completeServiceApi(currentCustomer.value.id, merchantId)
-    ElMessage.success('服务完成')
+    toast.success('服务完成')
     await fetchQueueData()
   } catch (error: any) {
     console.error('完成服务失败:', error)
-    ElMessage.error(error.response?.data?.message || '完成服务失败')
+    toast.error(error.response?.data?.message || '完成服务失败')
   }
 }
 
@@ -351,16 +344,16 @@ const skipCurrentCustomer = async () => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
 
     await skipCustomerApi(currentCustomer.value.id, merchantId)
-    ElMessage.success('已跳过该顾客')
+    toast.success('已跳过该顾客')
     await fetchQueueData()
   } catch (error: any) {
     console.error('跳过失败:', error)
-    ElMessage.error(error.response?.data?.message || '跳过失败')
+    toast.error(error.response?.data?.message || '跳过失败')
   }
 }
 
@@ -368,16 +361,16 @@ const completeQueueItem = async (row: QueueItem) => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
 
     await completeServiceApi(row.id, merchantId)
-    ElMessage.success('服务完成')
+    toast.success('服务完成')
     await fetchQueueData()
   } catch (error: any) {
     console.error('完成服务失败:', error)
-    ElMessage.error(error.response?.data?.message || '完成服务失败')
+    toast.error(error.response?.data?.message || '完成服务失败')
   }
 }
 
@@ -385,16 +378,16 @@ const skipQueueItem = async (row: QueueItem) => {
   try {
     const merchantId = merchantStore.merchantInfo?.id
     if (!merchantId) {
-      ElMessage.warning('请先登录')
+      toast.warning('请先登录')
       return
     }
 
     await skipCustomerApi(row.id, merchantId)
-    ElMessage.success('已跳过该顾客')
+    toast.success('已跳过该顾客')
     await fetchQueueData()
   } catch (error: any) {
     console.error('跳过失败:', error)
-    ElMessage.error(error.response?.data?.message || '跳过失败')
+    toast.error(error.response?.data?.message || '跳过失败')
   }
 }
 
@@ -414,140 +407,3 @@ onUnmounted(() => {
   }
 })
 </script>
-
-<style scoped>
-.queue-page {
-  padding: 20px;
-  background-color: #f5f7fa;
-  min-height: calc(100vh - 60px);
-}
-
-.header-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.header-left h1 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  color: #303133;
-}
-
-.datetime {
-  color: #909399;
-  font-size: 14px;
-}
-
-.current-serving {
-  background: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.current-serving.empty {
-  padding: 60px 30px;
-}
-
-.serving-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 10px;
-}
-
-.queue-number-large {
-  font-size: 72px;
-  font-weight: bold;
-  color: #409eff;
-  margin-bottom: 20px;
-  line-height: 1;
-}
-
-.customer-info {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  margin-bottom: 20px;
-}
-
-.info-item {
-  font-size: 14px;
-}
-
-.info-item .label {
-  color: #909399;
-  margin-right: 8px;
-}
-
-.action-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-}
-
-.call-next-section {
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.call-next-btn {
-  width: 200px;
-  height: 60px;
-  font-size: 18px;
-}
-
-.statistics-section {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  text-align: center;
-  padding: 10px 0;
-}
-
-.stat-value {
-  font-size: 32px;
-  font-weight: bold;
-  color: #409eff;
-  margin-bottom: 8px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-}
-
-.waiting-queue-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.section-header h2 {
-  margin: 0;
-  font-size: 18px;
-  color: #303133;
-}
-
-.queue-number {
-  font-size: 18px;
-  font-weight: bold;
-  color: #409eff;
-}
-</style>
