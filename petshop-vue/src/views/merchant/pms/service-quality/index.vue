@@ -378,4 +378,134 @@ onMounted(() => {
                 <TableHead class="w-28">记录编号</TableHead>
                 <TableHead class="w-36">服务名称</TableHead>
                 <TableHead class="w-24">技师</TableHead>
-                <TableHead class="w-24">检查
+                <TableHead class="w-24">检查类型</TableHead>
+                <TableHead class="w-28">检查日期</TableHead>
+                <TableHead class="w-20">总分</TableHead>
+                <TableHead class="w-24">检查结果</TableHead>
+                <TableHead class="w-24">检查人 ID</TableHead>
+                <TableHead class="w-48">发现问题</TableHead>
+                <TableHead class="w-20">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedChecks" :key="row.id">
+                <TableCell>{{ row.recordNo }}</TableCell>
+                <TableCell>{{ row.serviceName }}</TableCell>
+                <TableCell>{{ row.technicianName }}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">{{ getCheckTypeText(row.checkType) }}</Badge>
+                </TableCell>
+                <TableCell>{{ row.checkDate ? dayjs(row.checkDate).format('YYYY-MM-DD') : '-' }}</TableCell>
+                <TableCell>
+                  <span :class="['font-bold', row.totalScore >= 80 ? 'text-green-600' : row.totalScore >= 60 ? 'text-yellow-600' : 'text-red-600']">
+                    {{ row.totalScore.toFixed(1) }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(row.passStatus)">
+                    {{ getStatusText(row.passStatus) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.inspectorId }}</TableCell>
+                <TableCell class="max-w-48 truncate">{{ row.issuesFound }}</TableCell>
+                <TableCell>
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="paginatedChecks.length === 0">
+                <TableCell colspan="10" class="text-center py-8 text-gray-500">暂无质量检查数据</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">共 {{ totalCount }} 条记录</div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pageSize" @update:model-value="handleSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10条/页</SelectItem>
+                <SelectItem :value="20">20条/页</SelectItem>
+                <SelectItem :value="50">50条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" :disabled="page <= 1" @click="page--; handlePageChange(page)">
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ page }} 页</span>
+            <Button variant="outline" size="sm" :disabled="page >= Math.ceil(totalCount / pageSize)" @click="page++; handlePageChange(page)">
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="addDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>添加质量检查</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>服务记录</Label>
+            <Input placeholder="请选择服务记录" />
+          </div>
+          <div class="space-y-2">
+            <Label>检查类型</Label>
+            <Select>
+              <SelectTrigger><SelectValue placeholder="选择检查类型" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="routine">常规检查</SelectItem>
+                <SelectItem value="spot">抽查</SelectItem>
+                <SelectItem value="complaint">投诉检查</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>检查项目</Label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2"><input type="checkbox" value="1" class="rounded" /> 服务流程规范</label>
+              <label class="flex items-center gap-2"><input type="checkbox" value="2" class="rounded" /> 服务质量</label>
+              <label class="flex items-center gap-2"><input type="checkbox" value="3" class="rounded" /> 客户满意度</label>
+              <label class="flex items-center gap-2"><input type="checkbox" value="4" class="rounded" /> 服务环境</label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>检查评分</Label>
+            <Input type="number" min="0" max="100" step="0.1" />
+          </div>
+          <div class="space-y-2">
+            <Label>检查结果</Label>
+            <Select>
+              <SelectTrigger><SelectValue placeholder="选择检查结果" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="1">通过</SelectItem>
+                <SelectItem :value="2">不通过</SelectItem>
+                <SelectItem :value="3">待复查</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>发现问题</Label>
+            <textarea rows="3" class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入发现的问题" />
+          </div>
+          <div class="space-y-2">
+            <Label>改进建议</Label>
+            <textarea rows="3" class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入改进建议" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="addDialogVisible = false">取消</Button>
+          <Button>提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
