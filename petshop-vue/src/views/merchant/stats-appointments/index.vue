@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { ElCard, ElRow, ElCol, ElStatistic, ElButton, ElButtonGroup, ElDatePicker, ElTable, ElTableColumn, ElProgress, ElTag, ElMessage, ElEmpty } from 'element-plus'
-import { Calendar, Clock, Check, Close, TrendCharts, PieChart, Star, Download, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
+import { Calendar, Clock, Check, X, TrendCharts, PieChart, Star, Download, ArrowUp, ArrowDown } from 'lucide-vue-next'
 import { useAsync } from '@/composables'
 import { getMerchantAppointmentStats, exportAppointmentStats, type AppointmentStats } from '@/api/merchant'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 type TimeType = 'today' | 'week' | 'month' | 'year' | 'custom'
 
 const timeType = ref<TimeType>('today')
-const customDateRange = ref<[Date, Date] | null>(null)
+const customDateRange = ref<{ start: string; end: string } | null>(null)
 const exporting = ref(false)
 
 const timeButtons = [
@@ -29,8 +32,8 @@ const {
 } = useAsync<AppointmentStats>(async () => {
   const params: { timeRange: string; startDate?: string; endDate?: string } = { timeRange: timeType.value }
   if (timeType.value === 'custom' && customDateRange.value) {
-    params.startDate = customDateRange.value[0].toISOString().split('T')[0]
-    params.endDate = customDateRange.value[1].toISOString().split('T')[0]
+    params.startDate = customDateRange.value.start
+    params.endDate = customDateRange.value.end
   }
   return getMerchantAppointmentStats(params.timeRange, params.startDate, params.endDate)
 })
@@ -50,7 +53,7 @@ const handleCustomDateChange = () => {
 
 watch(error, (newError) => {
   if (newError) {
-    ElMessage.error('获取统计数据失败，请稍后重试')
+    toast.error('获取统计数据失败，请稍后重试')
   }
 })
 
@@ -102,7 +105,7 @@ const getBarHeight = (count: number) => {
 
 const handleExport = async () => {
   if (!statsData.value) {
-    ElMessage.warning('暂无数据可导出')
+    toast.warning('暂无数据可导出')
     return
   }
 
@@ -110,8 +113,8 @@ const handleExport = async () => {
   try {
     const params: { timeRange: string; startDate?: string; endDate?: string } = { timeRange: timeType.value }
     if (timeType.value === 'custom' && customDateRange.value) {
-      params.startDate = customDateRange.value[0].toISOString().split('T')[0]
-      params.endDate = customDateRange.value[1].toISOString().split('T')[0]
+      params.startDate = customDateRange.value.start
+      params.endDate = customDateRange.value.end
     }
 
     const blob = await exportAppointmentStats(params.timeRange, params.startDate, params.endDate)
@@ -123,9 +126,9 @@ const handleExport = async () => {
     link.click()
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch {
-    ElMessage.error('导出失败，请稍后重试')
+    toast.error('导出失败，请稍后重试')
   } finally {
     exporting.value = false
   }
@@ -135,662 +138,385 @@ fetchStats()
 </script>
 
 <template>
-  <div class="stats-appointments">
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-bar">
-        <h2 class="page-title">预约统计</h2>
-        <div class="filter-controls">
-          <el-button-group>
-            <el-button
-              v-for="btn in timeButtons"
-              :key="btn.value"
-              :type="timeType === btn.value ? 'primary' : 'default'"
-              @click="handleTimeTypeChange(btn.value as TimeType)"
-            >
-              {{ btn.label }}
-            </el-button>
-          </el-button-group>
-          <el-date-picker
-            v-if="timeType === 'custom'"
-            v-model="customDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            @change="handleCustomDateChange"
-          />
-          <el-button type="success" :icon="Download" :loading="exporting" @click="handleExport">
-            导出数据
-          </el-button>
+  <div class="stats-appointments p-0">
+    <Card class="filter-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex justify-between items-center flex-wrap gap-4">
+          <h2 class="text-xl font-semibold m-0">预约统计</h2>
+          <div class="flex items-center gap-4 flex-wrap">
+            <div class="flex">
+              <button
+                v-for="btn in timeButtons"
+                :key="btn.value"
+                :class="[
+                  'px-4 py-2 text-sm border transition-colors',
+                  timeType === btn.value 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                ]"
+                @click="handleTimeTypeChange(btn.value as TimeType)"
+              >
+                {{ btn.label }}
+              </button>
+            </div>
+            <div v-if="timeType === 'custom'" class="flex gap-2">
+              <input
+                type="date"
+                v-model="customDateRange.start"
+                class="px-3 py-2 border rounded-md text-sm"
+                @change="handleCustomDateChange"
+              />
+              <span class="text-sm text-gray-500">至</span>
+              <input
+                type="date"
+                v-model="customDateRange.end"
+                class="px-3 py-2 border rounded-md text-sm"
+                @change="handleCustomDateChange"
+              />
+            </div>
+            <Button variant="default" class="bg-green-500 hover:bg-green-600 text-white" :disabled="exporting" @click="handleExport">
+              <Download class="w-4 h-4 mr-2" />
+              {{ exporting ? '导出中...' : '导出数据' }}
+            </Button>
+          </div>
         </div>
+      </CardContent>
+    </Card>
+
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+    </div>
+
+    <div v-else>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 mb-5">
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <Calendar class="w-7 h-7 text-blue-500" />
+              <div>
+                <div class="text-xs text-gray-500">总预约数</div>
+                <div class="text-2xl font-bold">{{ totalAppointments }}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <Clock class="w-7 h-7 text-yellow-500" />
+              <div>
+                <div class="text-xs text-gray-500">待处理数</div>
+                <div class="text-2xl font-bold">{{ pendingAppointments }}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <Check class="w-7 h-7 text-green-500" />
+              <div>
+                <div class="text-xs text-gray-500">已完成数</div>
+                <div class="text-2xl font-bold">{{ completedAppointments }}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <X class="w-7 h-7 text-gray-500" />
+              <div>
+                <div class="text-xs text-gray-500">取消数</div>
+                <div class="text-2xl font-bold">{{ cancelledAppointments }}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <Check class="w-7 h-7 text-green-500" />
+              <div>
+                <div class="text-xs text-gray-500">完成率</div>
+                <div class="text-2xl font-bold">{{ completionRate }}%</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="stat-card hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <X class="w-7 h-7 text-red-500" />
+              <div>
+                <div class="text-xs text-gray-500">取消率</div>
+                <div class="text-2xl font-bold">{{ cancellationRate }}%</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </el-card>
 
-    <el-row :gutter="20" class="statistics-row" v-loading="loading">
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card total-card">
-          <el-statistic title="总预约数" :value="totalAppointments">
-            <template #prefix>
-              <el-icon class="stat-icon"><Calendar /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card pending-card">
-          <el-statistic title="待处理数" :value="pendingAppointments">
-            <template #prefix>
-              <el-icon class="stat-icon"><Clock /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card completed-card">
-          <el-statistic title="已完成数" :value="completedAppointments">
-            <template #prefix>
-              <el-icon class="stat-icon"><Check /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card cancelled-card">
-          <el-statistic title="取消数" :value="cancelledAppointments">
-            <template #prefix>
-              <el-icon class="stat-icon"><Close /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="完成率" :value="completionRate" suffix="%">
-            <template #prefix>
-              <el-icon class="stat-icon" style="color: #67c23a"><Check /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="取消率" :value="cancellationRate" suffix="%">
-            <template #prefix>
-              <el-icon class="stat-icon" style="color: #f56c6c"><Close /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="statistics-row" v-loading="loading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card growth-card">
-          <el-statistic title="环比增长率" :value="growthRate" suffix="%">
-            <template #prefix>
-              <el-icon class="stat-icon" :style="{ color: growthRate >= 0 ? '#67c23a' : '#f56c6c' }">
-                <ArrowUp v-if="growthRate >= 0" />
-                <ArrowDown v-else />
-              </el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="content-row">
-      <el-col :span="14">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">预约趋势</span>
-              <el-icon class="header-icon"><TrendCharts /></el-icon>
+      <div class="grid grid-cols-1 md:grid-cols-7 gap-5 mb-5">
+        <Card class="stat-card md:col-span-1 hover:-translate-y-1 transition-all">
+          <CardContent class="p-4">
+            <div class="flex items-center gap-2">
+              <ArrowUp v-if="growthRate >= 0" class="w-7 h-7" :style="{ color: '#67c23a' }" />
+              <ArrowDown v-else class="w-7 h-7" :style="{ color: '#f56c6c' }" />
+              <div>
+                <div class="text-xs text-gray-500">环比增长率</div>
+                <div class="text-2xl font-bold" :style="{ color: growthRate >= 0 ? '#67c23a' : '#f56c6c' }">{{ growthRate }}%</div>
+              </div>
             </div>
-          </template>
-          <el-table
-            :data="statsData?.trendData || []"
-            style="width: 100%"
-            :show-header="true"
-            v-loading="loading"
-          >
-            <el-table-column prop="date" label="日期" width="150" />
-            <el-table-column prop="count" label="预约数量" />
-            <el-table-column label="完成数" width="100">
-              <template #default="{ row }">
-                {{ statsData?.dailyStats?.[row.date]?.completedCount || 0 }}
-              </template>
-            </el-table-column>
-            <el-table-column label="取消数" width="100">
-              <template #default="{ row }">
-                {{ statsData?.dailyStats?.[row.date]?.cancelledCount || 0 }}
-              </template>
-            </el-table-column>
-            <el-table-column label="完成率" width="120">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="row.count > 0 ? Math.round(((statsData?.dailyStats?.[row.date]?.completedCount || 0) / row.count) * 100) : 0"
-                  :stroke-width="10"
-                  :show-text="true"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="总金额" width="120">
-              <template #default="{ row }">
-                ¥{{ (statsData?.dailyStats?.[row.date]?.totalRevenue || 0).toFixed(2) }}
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无趋势数据" />
-            </template>
-          </el-table>
-        </el-card>
-      </el-col>
+          </CardContent>
+        </Card>
+      </div>
 
-      <el-col :span="10">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">预约来源分析</span>
-              <el-icon class="header-icon"><PieChart /></el-icon>
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-5">
+        <Card class="chart-card lg:col-span-3">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <span class="text-base font-semibold">预约趋势</span>
+              <TrendCharts class="w-5 h-5 text-blue-500" />
             </div>
-          </template>
-          <div class="source-analysis" v-loading="loading">
-            <template v-if="statsData?.sourceData?.length">
+          </CardHeader>
+          <CardContent class="p-0">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[150px]">日期</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">预约数量</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">完成数</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">取消数</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">完成率</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">总金额</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in (statsData?.trendData || [])" :key="row.date" class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">{{ row.date }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.count }}</td>
+                    <td class="px-4 py-3 text-sm">{{ statsData?.dailyStats?.[row.date]?.completedCount || 0 }}</td>
+                    <td class="px-4 py-3 text-sm">{{ statsData?.dailyStats?.[row.date]?.cancelledCount || 0 }}</td>
+                    <td class="px-4 py-3">
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1 h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                          <div 
+                            class="h-full bg-blue-500 rounded-full transition-all" 
+                            :style="{ width: `${row.count > 0 ? Math.round(((statsData?.dailyStats?.[row.date]?.completedCount || 0) / row.count) * 100) : 0}%` }"
+                          ></div>
+                        </div>
+                        <span class="text-xs">{{ row.count > 0 ? Math.round(((statsData?.dailyStats?.[row.date]?.completedCount || 0) / row.count) * 100) : 0 }}%</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm">¥{{ (statsData?.dailyStats?.[row.date]?.totalRevenue || 0).toFixed(2) }}</td>
+                  </tr>
+                  <tr v-if="!statsData?.trendData?.length">
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">暂无趋势数据</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="chart-card lg:col-span-2">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <span class="text-base font-semibold">预约来源分析</span>
+              <PieChart class="w-5 h-5 text-blue-500" />
+            </div>
+          </CardHeader>
+          <CardContent class="p-4">
+            <div v-if="statsData?.sourceData?.length">
               <div
                 v-for="(item, index) in statsData.sourceData"
                 :key="item.name"
-                class="source-item"
+                class="flex justify-between items-center py-3 border-b border-gray-100 last:border-b-0"
               >
-                <div class="source-label">
-                  <span class="source-dot" :style="{ backgroundColor: getSourceColor(index) }"></span>
-                  <span class="source-name">{{ item.name }}</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: getSourceColor(index) }"></span>
+                  <span class="text-sm text-gray-600">{{ item.name }}</span>
                 </div>
-                <div class="source-value">
-                  <span class="source-count">{{ item.value }}</span>
-                  <span class="source-percent">{{ getSourcePercent(item.value) }}%</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-base font-semibold">{{ item.value }}</span>
+                  <span class="text-sm text-gray-500 min-w-[40px] text-right">{{ getSourcePercent(item.value) }}%</span>
                 </div>
               </div>
-            </template>
-            <el-empty v-else description="暂无来源数据" />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="content-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">时段统计（预约高峰分析）</span>
-              <el-icon class="header-icon"><Clock /></el-icon>
             </div>
-          </template>
-          <div class="hour-stats" v-loading="loading">
+            <div v-else class="flex justify-center items-center h-40 text-gray-500">暂无来源数据</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+        <Card class="chart-card">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <span class="text-base font-semibold">时段统计（预约高峰分析）</span>
+              <Clock class="w-5 h-5 text-blue-500" />
+            </div>
+          </CardHeader>
+          <CardContent class="p-4">
             <template v-if="hourDistribution.length">
-              <div v-if="peakHour" class="peak-hour-tip">
-                <span class="peak-label">预约高峰时段：</span>
-                <span class="peak-value">{{ peakHour.hour }}:00 - {{ peakHour.hour + 1 }}:00</span>
-                <span class="peak-count">（{{ peakHour.count }}笔预约）</span>
+              <div v-if="peakHour" class="text-center p-3 bg-green-50 rounded-lg mb-4">
+                <span class="text-sm text-gray-600">预约高峰时段：</span>
+                <span class="text-base font-semibold text-green-500 mx-2">{{ peakHour.hour }}:00 - {{ peakHour.hour + 1 }}:00</span>
+                <span class="text-sm text-gray-500">（{{ peakHour.count }}笔预约）</span>
               </div>
-              <div class="hour-bars">
-                <div v-for="item in hourDistribution" :key="item.hour" class="hour-bar-item">
-                  <div class="hour-bar-container">
+              <div class="flex items-end justify-around h-40 py-2.5">
+                <div v-for="item in hourDistribution" :key="item.hour" class="flex flex-col items-center flex-1">
+                  <div class="w-6 h-[120px] bg-gray-100 rounded flex items-end overflow-hidden">
                     <div
-                      class="hour-bar"
+                      class="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded transition-all duration-300 min-h-1"
                       :style="{ height: `${getBarHeight(item.count)}%` }"
                     />
                   </div>
-                  <div class="hour-label">{{ item.hour }}时</div>
-                  <div class="hour-count">{{ item.count }}</div>
+                  <div class="mt-2 text-[11px] text-gray-500">{{ item.hour }}时</div>
+                  <div class="text-xs text-gray-600 font-medium">{{ item.count }}</div>
                 </div>
               </div>
             </template>
-            <el-empty v-else description="暂无时段数据" />
-          </div>
-        </el-card>
-      </el-col>
+            <div v-else class="flex justify-center items-center h-40 text-gray-500">暂无时段数据</div>
+          </CardContent>
+        </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">服务类型统计</span>
-              <el-icon class="header-icon"><Star /></el-icon>
+        <Card class="chart-card">
+          <CardHeader>
+            <div class="flex justify-between items-center">
+              <span class="text-base font-semibold">服务类型统计</span>
+              <Star class="w-5 h-5 text-blue-500" />
             </div>
-          </template>
-          <div class="service-stats" v-loading="loading">
+          </CardHeader>
+          <CardContent class="p-4">
             <template v-if="statsData?.sourceData?.length">
               <div
                 v-for="(item, index) in statsData.sourceData"
                 :key="item.name"
-                class="service-item"
+                class="flex items-center py-2.5 gap-3"
               >
-                <div class="service-info">
-                  <span class="service-dot" :style="{ backgroundColor: getSourceColor(index) }"></span>
-                  <span class="service-name">{{ item.name }}</span>
+                <div class="flex items-center gap-2 min-w-[120px]">
+                  <span class="w-2.5 h-2.5 rounded-full" :style="{ backgroundColor: getSourceColor(index) }"></span>
+                  <span class="text-sm">{{ item.name }}</span>
                 </div>
-                <div class="service-bar-container">
+                <div class="flex-1 h-4 bg-gray-100 rounded overflow-hidden">
                   <div
-                    class="service-bar"
-                    :style="{
-                      width: `${getSourcePercent(item.value)}%`,
-                      backgroundColor: getSourceColor(index)
-                    }"
+                    class="h-full rounded transition-all duration-300 min-w-1"
+                    :style="{ width: `${getSourcePercent(item.value)}%`, backgroundColor: getSourceColor(index) }"
                   />
                 </div>
-                <div class="service-count">{{ item.value }}次</div>
+                <div class="text-sm text-gray-600 min-w-[60px] text-right">{{ item.value }}次</div>
               </div>
             </template>
-            <el-empty v-else description="暂无服务数据" />
+            <div v-else class="flex justify-center items-center h-40 text-gray-500">暂无服务数据</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card class="hot-services-card mb-5">
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <span class="text-base font-semibold">热门服务统计</span>
+            <Star class="w-5 h-5 text-blue-500" />
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardHeader>
+        <CardContent class="p-0">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务名称</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[150px]">预约次数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[300px]">占比</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">热度</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in (statsData?.hotServices || [])" :key="row.name" class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3 text-sm">{{ row.name }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.count }}</td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                      <div class="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div 
+                          class="h-full rounded-full transition-all" 
+                          :style="{ width: `${Math.min((row.count / (statsData?.totalCount || 1)) * 100, 100)}%`, backgroundColor: sourceColors[Math.floor(Math.random() * sourceColors.length)] }"
+                        ></div>
+                      </div>
+                      <span class="text-xs">{{ Math.min((row.count / (statsData?.totalCount || 1)) * 100, 100).toFixed(1) }}%</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <Badge 
+                      :variant="row.count > 50 ? 'destructive' : row.count > 20 ? 'warning' : 'secondary'"
+                      class="text-xs"
+                    >
+                      {{ row.count > 50 ? '热门' : row.count > 20 ? '一般' : '冷门' }}
+                    </Badge>
+                  </td>
+                </tr>
+                <tr v-if="!statsData?.hotServices?.length">
+                  <td colspan="4" class="px-4 py-8 text-center text-gray-500">暂无热门服务数据</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
-    <el-card shadow="hover" class="hot-services-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">热门服务统计</span>
-          <el-icon class="header-icon"><Star /></el-icon>
-        </div>
-      </template>
-      <el-table
-        :data="statsData?.hotServices || []"
-        style="width: 100%"
-        :show-header="true"
-      >
-        <el-table-column prop="name" label="服务名称" min-width="200" />
-        <el-table-column prop="count" label="预约次数" width="150" />
-        <el-table-column label="占比" width="300">
-          <template #default="{ row }">
-            <el-progress
-              :percentage="Math.min((row.count / (statsData?.totalCount || 1)) * 100, 100)"
-              :stroke-width="10"
-              :show-text="true"
-              :color="sourceColors[Math.floor(Math.random() * sourceColors.length)]"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="热度" width="120">
-          <template #default="{ row }">
-            <el-tag
-              :type="row.count > 50 ? 'danger' : row.count > 20 ? 'warning' : 'info'"
-              size="small"
-            >
-              {{ row.count > 50 ? '热门' : row.count > 20 ? '一般' : '冷门' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无热门服务数据" />
-        </template>
-      </el-table>
-    </el-card>
-
-    <el-row :gutter="20" class="summary-row">
-      <el-col :span="24">
-        <el-card shadow="hover" class="summary-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">数据摘要</span>
-            </div>
-          </template>
-          <div class="summary-content" v-loading="loading">
-            <div class="summary-item">
-              <span class="summary-label">完成率</span>
-              <el-progress
-                type="circle"
-                :percentage="completionRate"
-                :width="100"
-                :stroke-width="12"
-              />
-            </div>
-            <div class="summary-item">
-              <span class="summary-label">本周趋势</span>
-              <div class="trend-indicator">
-                <span class="trend-value">{{ statsData?.trendData?.length || 0 }} 天有预约</span>
+      <Card class="summary-card">
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <span class="text-base font-semibold">数据摘要</span>
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="flex justify-around items-center py-5 flex-wrap gap-4">
+            <div class="flex flex-col items-center gap-3">
+              <span class="text-sm text-gray-600 font-medium">完成率</span>
+              <div class="relative w-[100px] h-[100px]">
+                <svg class="w-full h-full" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="12" />
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#67c23a" stroke-width="12" 
+                    :stroke-dasharray="`${completionRate * 2.83} 283`" 
+                    stroke-linecap="round"
+                    transform="rotate(-90 50 50)" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center text-xl font-bold">{{ completionRate }}%</div>
               </div>
             </div>
-            <div class="summary-item">
-              <span class="summary-label">最热服务</span>
-              <span class="hot-service-name">
+            <div class="flex flex-col items-center gap-3">
+              <span class="text-sm text-gray-600 font-medium">本周趋势</span>
+              <div class="text-2xl font-bold text-blue-500">{{ statsData?.trendData?.length || 0 }} 天有预约</div>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+              <span class="text-sm text-gray-600 font-medium">最热服务</span>
+              <span class="text-xl font-bold text-red-500">
                 {{ statsData?.hotServices?.[0]?.name || '暂无' }}
               </span>
             </div>
-            <div class="summary-item">
-              <span class="summary-label">高峰时段</span>
-              <span class="peak-time" v-if="peakHour">
+            <div class="flex flex-col items-center gap-3">
+              <span class="text-sm text-gray-600 font-medium">高峰时段</span>
+              <span class="text-xl font-bold text-blue-500" v-if="peakHour">
                 {{ peakHour.hour }}:00 - {{ peakHour.hour + 1 }}:00
               </span>
-              <span class="peak-time" v-else>暂无</span>
+              <span class="text-xl font-bold text-blue-500" v-else>暂无</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.stats-appointments {
-  padding: 0;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.filter-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.statistics-row {
-  margin-bottom: 20px;
-}
-
 .stat-card {
   border-radius: 12px;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-}
-
-.stat-icon {
-  font-size: 28px;
-  margin-right: 8px;
-}
-
-.total-card .stat-icon {
-  color: #409eff;
-}
-
-.pending-card .stat-icon {
-  color: #e6a23c;
-}
-
-.completed-card .stat-icon {
-  color: #67c23a;
-}
-
-.cancelled-card .stat-icon {
-  color: #909399;
-}
-
-.content-row {
-  margin-bottom: 20px;
-}
-
-.chart-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-icon {
-  font-size: 20px;
-  color: #409eff;
-}
-
-.source-analysis {
-  padding: 10px 0;
-}
-
-.source-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.source-item:last-child {
-  border-bottom: none;
-}
-
-.source-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.source-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.source-name {
-  font-size: 14px;
-  color: #606266;
-}
-
-.source-value {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.source-count {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.source-percent {
-  font-size: 14px;
-  color: #909399;
-  min-width: 40px;
-  text-align: right;
-}
-
-.hot-services-card {
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.summary-row {
-  margin-bottom: 20px;
-}
-
-.summary-card {
-  border-radius: 12px;
-}
-
-.summary-content {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 20px 0;
-}
-
-.summary-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.summary-label {
-  font-size: 14px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.trend-indicator {
-  font-size: 24px;
-  font-weight: 600;
-  color: #409eff;
-}
-
-.hot-service-name {
-  font-size: 20px;
-  font-weight: 600;
-  color: #f56c6c;
-}
-
-.filter-controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.hour-stats {
-  padding: 10px 0;
-}
-
-.peak-hour-tip {
-  text-align: center;
-  padding: 12px;
-  background: #f0f9eb;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.peak-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.peak-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: #67c23a;
-  margin: 0 8px;
-}
-
-.peak-count {
-  font-size: 14px;
-  color: #909399;
-}
-
-.hour-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 160px;
-  padding: 10px 0;
-}
-
-.hour-bar-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-}
-
-.hour-bar-container {
-  width: 24px;
-  height: 120px;
-  background: #f0f2f5;
-  border-radius: 4px;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-
-.hour-bar {
-  width: 100%;
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-  border-radius: 4px;
-  transition: height 0.3s ease;
-  min-height: 4px;
-}
-
-.hour-label {
-  margin-top: 8px;
-  font-size: 11px;
-  color: #909399;
-}
-
-.hour-count {
-  font-size: 12px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.service-stats {
-  padding: 10px 0;
-}
-
-.service-item {
-  display: flex;
-  align-items: center;
-  padding: 10px 0;
-  gap: 12px;
-}
-
-.service-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 120px;
-}
-
-.service-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.service-name {
-  font-size: 14px;
-  color: #303133;
-}
-
-.service-bar-container {
-  flex: 1;
-  height: 16px;
-  background: #f0f2f5;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.service-bar {
-  height: 100%;
-  border-radius: 8px;
-  transition: width 0.3s ease;
-  min-width: 4px;
-}
-
-.service-count {
-  font-size: 13px;
-  color: #606266;
-  min-width: 60px;
-  text-align: right;
-}
-
-.growth-card .stat-icon {
-  color: #409eff;
-}
-
-.peak-time {
-  font-size: 16px;
-  font-weight: 600;
-  color: #409eff;
 }
 </style>
