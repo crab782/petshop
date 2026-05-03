@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft } from 'lucide-vue-next'
 import type { Meeting, CreateMeetingData, Staff } from '@/api/oa'
 import { createMeeting, updateMeeting, getMeetingById, getStaffList } from '@/api/oa'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 
 const route = useRoute()
 const router = useRouter()
-const formRef = ref()
+const formRef = ref<HTMLFormElement>()
 
-// 加载状态
 const loading = ref(false)
 const submitting = ref(false)
 
-// 表单数据
 const formData = reactive<CreateMeetingData>({
   theme: '',
   content: '',
@@ -24,34 +26,10 @@ const formData = reactive<CreateMeetingData>({
   participantIds: []
 })
 
-// 表单验证规则
-const rules = {
-  theme: [
-    { required: true, message: '请输入会议主题', trigger: 'blur' },
-    { min: 2, max: 200, message: '长度在 2 到 200 个字符', trigger: 'blur' }
-  ],
-  location: [
-    { required: true, message: '请输入会议地点', trigger: 'blur' }
-  ],
-  startTime: [
-    { required: true, message: '请选择开始时间', trigger: 'change' }
-  ],
-  endTime: [
-    { required: true, message: '请选择结束时间', trigger: 'change' }
-  ],
-  participantIds: [
-    { required: true, message: '请选择参会人员', trigger: 'change', type: 'array' }
-  ]
-}
-
-// 员工列表
 const staffList = ref<Staff[]>([])
-
-// 是否为编辑模式
 const isEdit = ref(false)
 const meetingId = ref<number | undefined>()
 
-// 获取员工列表
 const getStaffListData = async () => {
   try {
     const res = await getStaffList()
@@ -61,7 +39,6 @@ const getStaffListData = async () => {
   }
 }
 
-// 获取会议详情（编辑模式）
 const getMeetingDetail = async (id: number) => {
   loading.value = true
   try {
@@ -79,53 +56,58 @@ const getMeetingDetail = async (id: number) => {
   }
 }
 
-// 验证结束时间
-const validateEndTime = (rule: any, value: string, callback: any) => {
-  if (!value) {
-    callback()
-    return
-  }
-  if (formData.startTime && new Date(value) <= new Date(formData.startTime)) {
-    callback(new Error('结束时间必须晚于开始时间'))
-  } else {
-    callback()
-  }
-}
-
-// 提交表单
 const submitForm = async () => {
   if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
-    submitting.value = true
-    try {
-      if (isEdit.value && meetingId.value) {
-        await updateMeeting(meetingId.value, formData as Partial<Meeting>)
-        ElMessage.success('更新成功')
-      } else {
-        await createMeeting(formData)
-        ElMessage.success('创建成功')
-      }
-      router.push('/merchant/oa/meetings')
-    } catch (error) {
-      console.error('提交会议失败:', error)
-    } finally {
-      submitting.value = false
+
+  if (!formData.theme || formData.theme.length < 2 || formData.theme.length > 200) {
+    toast.error('请输入2到200个字符的会议主题')
+    return
+  }
+  if (!formData.location) {
+    toast.error('请输入会议地点')
+    return
+  }
+  if (!formData.startTime) {
+    toast.error('请选择开始时间')
+    return
+  }
+  if (!formData.endTime) {
+    toast.error('请选择结束时间')
+    return
+  }
+  if (formData.startTime && formData.endTime && new Date(formData.endTime) <= new Date(formData.startTime)) {
+    toast.error('结束时间必须晚于开始时间')
+    return
+  }
+  if (!formData.participantIds || formData.participantIds.length === 0) {
+    toast.error('请选择参会人员')
+    return
+  }
+
+  submitting.value = true
+  try {
+    if (isEdit.value && meetingId.value) {
+      await updateMeeting(meetingId.value, formData as Partial<Meeting>)
+      toast.success('更新成功')
+    } else {
+      await createMeeting(formData)
+      toast.success('创建成功')
     }
-  })
+    router.push('/merchant/oa/meetings')
+  } catch (error) {
+    console.error('提交会议失败:', error)
+  } finally {
+    submitting.value = false
+  }
 }
 
-// 返回列表
 const goBack = () => {
   router.back()
 }
 
-// 初始化
 onMounted(async () => {
   await getStaffListData()
-  
+
   const id = route.query.id as string
   if (id) {
     isEdit.value = true
@@ -136,106 +118,91 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="meeting-create">
-    <el-card shadow="never" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <el-button :icon="ArrowLeft" link @click="goBack">
-            返回
-          </el-button>
-          <h2>{{ isEdit ? '编辑会议' : '创建会议' }}</h2>
-        </div>
-      </template>
-
-      <el-form ref="formRef" :model="formData" :rules="{ ...rules, endTime: [{ validator: validateEndTime, trigger: 'change' }] }" label-width="120px">
-        <el-form-item label="会议主题" prop="theme">
-          <el-input
-            v-model="formData.theme"
-            placeholder="请输入会议主题"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="会议内容" prop="content">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            :rows="6"
-            placeholder="请输入会议内容（选填）"
-          />
-        </el-form-item>
-
-        <el-form-item label="会议地点" prop="location">
-          <el-input
-            v-model="formData.location"
-            placeholder="请输入会议地点"
-          />
-        </el-form-item>
-
-        <el-form-item label="开始时间" prop="startTime">
-          <el-date-picker
-            v-model="formData.startTime"
-            type="datetime"
-            placeholder="选择开始时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-
-        <el-form-item label="结束时间" prop="endTime">
-          <el-date-picker
-            v-model="formData.endTime"
-            type="datetime"
-            placeholder="选择结束时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-
-        <el-form-item label="参会人员" prop="participantIds">
-          <el-select
-            v-model="formData.participantIds"
-            multiple
-            placeholder="请选择参会人员"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="staff in staffList"
-              :key="staff.id"
-              :label="staff.name"
-              :value="staff.id"
+  <div class="p-6 max-w-4xl mx-auto">
+    <Card v-if="!loading" class="shadow-sm">
+      <CardHeader class="flex flex-row items-center gap-4 pb-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回
+        </Button>
+        <CardTitle class="text-xl">{{ isEdit ? '编辑会议' : '创建会议' }}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form ref="formRef" class="space-y-6">
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">会议主题</label>
+            <Input
+              v-model="formData.theme"
+              placeholder="请输入会议主题"
+              maxlength="200"
             />
-          </el-select>
-        </el-form-item>
+            <p class="text-xs text-muted-foreground">{{ formData.theme.length }}/200</p>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="submitForm">
-            {{ isEdit ? '保存' : '创建' }}
-          </el-button>
-          <el-button @click="goBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px] align-top pt-2">会议内容</label>
+            <textarea
+              v-model="formData.content"
+              class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入会议内容（选填）"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">会议地点</label>
+            <Input
+              v-model="formData.location"
+              placeholder="请输入会议地点"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">开始时间</label>
+            <Input
+              v-model="formData.startTime"
+              type="datetime-local"
+              class="w-full"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">结束时间</label>
+            <Input
+              v-model="formData.endTime"
+              type="datetime-local"
+              class="w-full"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">参会人员</label>
+            <Select v-model:model-value="(formData.participantIds as any)">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择参会人员" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="staff in staffList"
+                  :key="staff.id"
+                  :value="(staff.id as any)"
+                >
+                  {{ staff.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex gap-3">
+            <Button type="button" variant="default" :loading="submitting" @click="submitForm">
+              {{ isEdit ? '保存' : '创建' }}
+            </Button>
+            <Button type="button" variant="outline" @click="goBack">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+    <div v-else class="flex items-center justify-center h-64">
+      <div class="text-muted-foreground">加载中...</div>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.meeting-create {
-  padding: 20px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-</style>
