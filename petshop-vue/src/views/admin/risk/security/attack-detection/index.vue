@@ -1,876 +1,529 @@
-<template>
-  <div class="attack-detection-container">
-    <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #F56C6C;">
-              <el-icon><WarningFilled /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.totalAttacks }}</div>
-              <div class="stat-label">攻击事件总数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #67C23A;">
-              <el-icon><CircleCheckFilled /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.intercepted }}</div>
-              <div class="stat-label">已拦截</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #E6A23C;">
-              <el-icon><Bell /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.pending }}</div>
-              <div class="stat-label">待处理</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #409EFF;">
-              <el-icon><Shield /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.interceptionRate }}%</div>
-              <div class="stat-label">拦截成功率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 攻击趋势和攻击来源地图 -->
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="16">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">攻击趋势分析</span>
-              <el-radio-group v-model="trendPeriod" size="small" @change="loadTrendData">
-                <el-radio-button label="day">今日</el-radio-button>
-                <el-radio-button label="week">近 7 天</el-radio-button>
-                <el-radio-button label="month">近 30 天</el-radio-button>
-              </el-radio-group>
-            </div>
-          </template>
-          <div ref="trendChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">攻击类型分布</span>
-          </template>
-          <div ref="typeChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 攻击事件列表 -->
-    <el-card class="attack-card" shadow="always">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">攻击事件列表</span>
-          <div class="card-actions">
-            <el-select v-model="filter.attackType" placeholder="攻击类型" clearable style="width: 150px; margin-right: 10px;">
-              <el-option label="SQL 注入" value="sql_injection" />
-              <el-option label="XSS 攻击" value="xss" />
-              <el-option label="DDoS 攻击" value="ddos" />
-              <el-option label="暴力破解" value="brute_force" />
-              <el-option label="CSRF 攻击" value="csrf" />
-            </el-select>
-            <el-select v-model="filter.severity" placeholder="严重程度" clearable style="width: 120px; margin-right: 10px;">
-              <el-option label="严重" value="critical" />
-              <el-option label="高危" value="high" />
-              <el-option label="中危" value="medium" />
-              <el-option label="低危" value="low" />
-            </el-select>
-            <el-select v-model="filter.status" placeholder="状态" clearable style="width: 120px; margin-right: 10px;">
-              <el-option label="已拦截" value="intercepted' />
-              <el-option label="待处理" value="pending" />
-              <el-option label="处理中" value="handling" />
-            </el-select>
-            <el-button type="primary" @click="loadAttacks">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button type="danger" @click="batchAddToBlacklist">
-              <el-icon><CircleCloseFilled /></el-icon>
-              批量拉黑
-            </el-button>
-          </div>
-        </div>
-      </template>
-
-      <el-table
-        :data="attacks"
-        v-loading="loading"
-        border
-        stripe
-        @selection-change="handleSelectionChange"
-        style="width: 100%"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column type="expand">
-          <template #default="{ row }">
-            <div class="attack-detail">
-              <h4>攻击详情</h4>
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="攻击 ID">{{ row.id }}</el-descriptions-item>
-                <el-descriptions-item label="攻击类型">{{ getAttackTypeText(row.attackType) }}</el-descriptions-item>
-                <el-descriptions-item label="来源 IP">{{ row.sourceIp }}</el-descriptions-item>
-                <el-descriptions-item label="IP 归属地">{{ row.sourceLocation }}</el-descriptions-item>
-                <el-descriptions-item label="目标 URL" :span="2">{{ row.targetUrl }}</el-descriptions-item>
-                <el-descriptions-item label="攻击时间" :span="2">{{ row.attackTime }}</el-descriptions-item>
-                <el-descriptions-item label="请求方法">{{ row.method }}</el-descriptions-item>
-                <el-descriptions-item label="User-Agent" :span="2">{{ row.userAgent }}</el-descriptions-item>
-                <el-descriptions-item label="攻击载荷" :span="2">
-                  <el-input
-                    type="textarea"
-                    :model-value="row.payload"
-                    readonly
-                    :rows="3"
-                  />
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="attackType" label="攻击类型" width="140">
-          <template #default="{ row }">
-            <el-tag :type="getAttackTypeTag(row.attackType)">
-              {{ getAttackTypeText(row.attackType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="sourceIp" label="来源 IP" width="140" />
-        <el-table-column prop="sourceLocation" label="来源地" width="120" />
-        <el-table-column prop="targetUrl" label="目标 URL" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="severity" label="严重程度" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getSeverityTag(row.severity)">
-              {{ getSeverityText(row.severity) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTag(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="attackTime" label="攻击时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="viewDetail(row)">
-              详情
-            </el-button>
-            <el-button type="danger" link size="small" @click="addToBlacklist(row)">
-              加入黑名单
-            </el-button>
-            <el-button type="warning" link size="small" @click="analyzeAttack(row)">
-              分析
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadAttacks"
-          @current-change="loadAttacks"
-        />
-      </div>
-    </el-card>
-
-    <!-- IP 黑名单管理 -->
-    <el-row :gutter="20" class="info-row">
-      <el-col :span="16">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">IP 黑名单管理</span>
-              <el-button type="primary" size="small" @click="showAddBlacklistDialog">
-                <el-icon><Plus /></el-icon>
-                添加黑名单
-              </el-button>
-            </div>
-          </template>
-          <el-table :data="blacklist" border stripe>
-            <el-table-column prop="ip" label="IP 地址" width="140" />
-            <el-table-column prop="reason" label="拉黑原因" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="operator" label="操作人" width="120" />
-            <el-table-column prop="blockTime" label="拉黑时间" width="180" />
-            <el-table-column prop="expireTime" label="过期时间" width="180" />
-            <el-table-column prop="status" label="状态" width="80">
-              <template #default="{ row }">
-                <el-tag :type="row.status === 'active' ? 'danger' : 'info'">
-                  {{ row.status === 'active' ? '生效中' : '已过期' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button type="danger" link size="small" @click="removeFromBlacklist(row)">
-                  移除
-                </el-button>
-                <el-button type="warning" link size="small" @click="editBlacklist(row)">
-                  编辑
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">拦截记录统计</span>
-          </template>
-          <div ref="interceptChartRef" class="chart-small"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Radar, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 import {
-  WarningFilled,
-  CircleCheckFilled,
-  Bell,
-  Shield,
-  Search,
-  CircleCloseFilled,
-  Plus
-} from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
-import { ElMessage, ElMessageBox, ElDialog } from 'element-plus'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-// 统计信息
-const stats = ref({
-  totalAttacks: 1256,
-  intercepted: 1198,
-  pending: 38,
-  interceptionRate: 95.4
-})
+interface AttackRecord {
+  id: number
+  recordNo: string
+  attackType: string
+  attackLevel: string
+  sourceIp: string
+  targetService: string
+  attackTime: string
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+  detail: string
+}
 
-// 趋势周期
-const trendPeriod = ref('week')
-
-// 图表引用
-const trendChartRef = ref<HTMLElement | null>(null)
-const typeChartRef = ref<HTMLElement | null>(null)
-const interceptChartRef = ref<HTMLElement | null>(null)
-let trendChart: echarts.ECharts | null = null
-let typeChart: echarts.ECharts | null = null
-let interceptChart: echarts.ECharts | null = null
-
-// 筛选条件
-const filter = reactive({
+const queryForm = reactive({
+  recordNo: '',
   attackType: '',
-  severity: '',
+  attackLevel: '',
   status: ''
 })
 
-// 分页
+const dateRange = ref<[string, string]>()
+
 const pagination = reactive({
-  currentPage: 1,
-  pageSize: 20,
+  page: 1,
+  pageSize: 10,
   total: 0
 })
 
-// 数据
-const attacks = ref([])
-const blacklist = ref([])
-const selectedAttacks = ref([])
+const tableData = ref<AttackRecord[]>([])
 const loading = ref(false)
 
-// 获取攻击类型标签颜色
-const getAttackTypeTag = (type: string) => {
-  const typeMap: Record<string, string> = {
-    sql_injection: 'danger',
-    xss: 'warning',
-    ddos: 'danger',
-    brute_force: 'warning',
-    csrf: 'danger'
-  }
-  return typeMap[type] || 'info'
-}
+const detailDialogVisible = ref(false)
+const currentRecord = ref<AttackRecord | null>(null)
 
-// 获取攻击类型文本
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
+  status: '',
+  handleResult: ''
+})
+
+const attackTypeOptions = [
+  { label: 'SQL注入', value: 'sql_injection' },
+  { label: 'XSS攻击', value: 'xss' },
+  { label: 'DDoS攻击', value: 'ddos' },
+  { label: '暴力破解', value: 'brute_force' },
+  { label: '端口扫描', value: 'port_scan' },
+  { label: '恶意爬虫', value: 'malicious_crawler' }
+]
+
+const attackLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
+]
+
+const statusOptions = [
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已处理', value: 'handled' },
+  { label: '已忽略', value: 'ignored' }
+]
+
 const getAttackTypeText = (type: string) => {
-  const typeMap: Record<string, string> = {
-    sql_injection: 'SQL 注入',
-    xss: 'XSS 攻击',
-    ddos: 'DDoS 攻击',
-    brute_force: '暴力破解',
-    csrf: 'CSRF 攻击'
-  }
-  return typeMap[type] || type
+  const option = attackTypeOptions.find(item => item.value === type)
+  return option?.label || type
 }
 
-// 获取严重程度标签颜色
-const getSeverityTag = (severity: string) => {
-  const severityMap: Record<string, string> = {
-    critical: 'danger',
-    high: 'danger',
-    medium: 'warning',
-    low: 'info'
-  }
-  return severityMap[severity] || 'info'
+const getAttackLevelText = (level: string) => {
+  const option = attackLevelOptions.find(item => item.value === level)
+  return option?.label || level
 }
 
-// 获取严重程度文本
-const getSeverityText = (severity: string) => {
-  const severityMap: Record<string, string> = {
-    critical: '严重',
-    high: '高危',
-    medium: '中危',
-    low: '低危'
+const getAttackLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return severityMap[severity] || severity
+  return tagMap[level] || 'default'
 }
 
-// 获取状态标签颜色
-const getStatusTag = (status: string) => {
-  const statusMap: Record<string, string> = {
-    intercepted: 'success',
-    pending: 'warning',
-    handling: 'primary'
-  }
-  return statusMap[status] || 'info'
-}
-
-// 获取状态文本
 const getStatusText = (status: string) => {
-  const statusMap: Record<string, string> = {
-    intercepted: '已拦截',
-    pending: '待处理',
-    handling: '处理中'
-  }
-  return statusMap[status] || status
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
 }
 
-// 初始化趋势图表
-const initTrendChart = () => {
-  if (!trendChartRef.value) return
-  
-  trendChart = echarts.init(trendChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    legend: {
-      data: ['SQL 注入', 'XSS 攻击', 'DDoS 攻击', '暴力破解']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: []
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: 'SQL 注入',
-        type: 'line',
-        smooth: true,
-        data: [],
-        itemStyle: { color: '#F56C6C' }
-      },
-      {
-        name: 'XSS 攻击',
-        type: 'line',
-        smooth: true,
-        data: [],
-        itemStyle: { color: '#E6A23C' }
-      },
-      {
-        name: 'DDoS 攻击',
-        type: 'line',
-        smooth: true,
-        data: [],
-        itemStyle: { color: '#409EFF' }
-      },
-      {
-        name: '暴力破解',
-        type: 'line',
-        smooth: true,
-        data: [],
-        itemStyle: { color: '#909399' }
-      }
-    ]
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    processing: 'default',
+    handled: 'secondary',
+    ignored: 'outline'
   }
-  
-  trendChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    trendChart?.resize()
-  })
+  return tagMap[status] || 'default'
 }
 
-// 初始化类型图表
-const initTypeChart = () => {
-  if (!typeChartRef.value) return
-  
-  typeChart = echarts.init(typeChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{a} <br/>{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '攻击类型',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          { value: 450, name: 'SQL 注入', itemStyle: { color: '#F56C6C' } },
-          { value: 320, name: 'XSS 攻击', itemStyle: { color: '#E6A23C' } },
-          { value: 180, name: 'DDoS 攻击', itemStyle: { color: '#409EFF' } },
-          { value: 256, name: '暴力破解', itemStyle: { color: '#909399' } },
-          { value: 50, name: 'CSRF 攻击', itemStyle: { color: '#67C23A' } }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  typeChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    typeChart?.resize()
-  })
-}
-
-// 初始化拦截图表
-const initInterceptChart = () => {
-  if (!interceptChartRef.value) return
-  
-  interceptChart = echarts.init(interceptChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: '拦截次数',
-        type: 'bar',
-        data: [
-          { value: 180, itemStyle: { color: '#67C23A' } },
-          { value: 195, itemStyle: { color: '#67C23A' } },
-          { value: 168, itemStyle: { color: '#67C23A' } },
-          { value: 210, itemStyle: { color: '#67C23A' } },
-          { value: 195, itemStyle: { color: '#67C23A' } },
-          { value: 150, itemStyle: { color: '#E6A23C' } },
-          { value: 165, itemStyle: { color: '#E6A23C' } }
-        ],
-        label: {
-          show: true,
-          position: 'top'
-        }
-      }
-    ]
-  }
-  
-  interceptChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    interceptChart?.resize()
-  })
-}
-
-// 加载趋势数据
-const loadTrendData = async () => {
-  try {
-    // TODO: 调用 API
-    const mockData = {
-      day: {
-        categories: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
-        sql: [20, 15, 45, 68, 52, 38],
-        xss: [15, 10, 35, 52, 42, 28],
-        ddos: [5, 3, 12, 25, 18, 12],
-        brute: [25, 18, 55, 78, 62, 45]
-      },
-      week: {
-        categories: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-        sql: [180, 195, 168, 210, 195, 150, 165],
-        xss: [150, 162, 141, 175, 165, 125, 138],
-        ddos: [45, 52, 38, 62, 55, 35, 42],
-        brute: [220, 235, 208, 255, 240, 195, 210]
-      },
-      month: {
-        categories: Array.from({ length: 30 }, (_, i) => `${i + 1}日`),
-        sql: Array.from({ length: 30 }, () => Math.floor(Math.random() * 100) + 150),
-        xss: Array.from({ length: 30 }, () => Math.floor(Math.random() * 80) + 120),
-        ddos: Array.from({ length: 30 }, () => Math.floor(Math.random() * 30) + 20),
-        brute: Array.from({ length: 30 }, () => Math.floor(Math.random() * 120) + 180)
-      }
-    }
-    
-    const data = mockData[trendPeriod.value as keyof typeof mockData]
-    
-    trendChart?.setOption({
-      xAxis: { data: data.categories },
-      series: [
-        { data: data.sql },
-        { data: data.xss },
-        { data: data.ddos },
-        { data: data.brute }
-      ]
-    })
-  } catch (error) {
-    ElMessage.error('加载趋势数据失败')
-  }
-}
-
-// 加载攻击事件
-const loadAttacks = async () => {
+const fetchData = async () => {
   loading.value = true
   try {
-    // TODO: 调用 API
-    attacks.value = Array.from({ length: pagination.pageSize }, (_, i) => ({
-      id: i + 1,
-      attackType: ['sql_injection', 'xss', 'ddos', 'brute_force', 'csrf'][Math.floor(Math.random() * 5)],
-      sourceIp: `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`,
-      sourceLocation: ['美国', '俄罗斯', '中国', '巴西', '印度'][Math.floor(Math.random() * 5)],
-      targetUrl: `/api/${['user', 'order', 'payment', 'product'][Math.floor(Math.random() * 4)]}`,
-      severity: ['critical', 'high', 'medium', 'low'][Math.floor(Math.random() * 4)],
-      status: ['intercepted', 'pending', 'handling'][Math.floor(Math.random() * 3)],
-      attackTime: new Date().toLocaleString(),
-      method: ['GET', 'POST', 'PUT'][Math.floor(Math.random() * 3)],
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-      payload: 'SELECT * FROM users WHERE id=1 OR 1=1'
-    }))
-    pagination.total = 1256
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        recordNo: 'ATK202401010001',
+        attackType: 'ddos',
+        attackLevel: 'critical',
+        sourceIp: '45.33.32.156',
+        targetService: 'API网关',
+        attackTime: '2024-01-01 10:30:00',
+        status: 'pending',
+        createTime: '2024-01-01 10:30:05',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        detail: '检测到大量异常请求，疑似DDoS攻击'
+      },
+      {
+        id: 2,
+        recordNo: 'ATK202401010002',
+        attackType: 'sql_injection',
+        attackLevel: 'high',
+        sourceIp: '192.168.1.100',
+        targetService: '用户服务',
+        attackTime: '2024-01-01 11:00:00',
+        status: 'processing',
+        createTime: '2024-01-01 11:00:05',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        detail: '检测到SQL注入攻击尝试'
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('加载攻击事件列表失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-// 加载黑名单
-const loadBlacklist = async () => {
-  blacklist.value = [
-    { ip: '192.168.1.100', reason: '多次 SQL 注入攻击', operator: '管理员', blockTime: '2024-01-10 10:00:00', expireTime: '2024-02-10 10:00:00', status: 'active' },
-    { ip: '192.168.1.101', reason: 'DDoS 攻击', operator: '系统', blockTime: '2024-01-12 15:30:00', expireTime: '2024-02-12 15:30:00', status: 'active' },
-    { ip: '192.168.1.102', reason: '暴力破解密码', operator: '管理员', blockTime: '2024-01-05 08:00:00', expireTime: '2024-01-15 08:00:00', status: 'expired' }
-  ]
+const handleSearch = () => {
+  pagination.page = 1
+  fetchData()
 }
 
-// 处理选择变化
-const handleSelectionChange = (selection: any[]) => {
-  selectedAttacks.value = selection
+const handleReset = () => {
+  queryForm.recordNo = ''
+  queryForm.attackType = ''
+  queryForm.attackLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
 }
 
-// 批量拉黑
-const batchAddToBlacklist = () => {
-  if (selectedAttacks.value.length === 0) {
-    ElMessage.warning('请选择要拉黑的 IP')
+const handleViewDetail = (row: AttackRecord) => {
+  currentRecord.value = row
+  detailDialogVisible.value = true
+}
+
+const handleProcess = (row: AttackRecord) => {
+  currentRecord.value = row
+  handleForm.status = 'handled'
+  handleForm.handleResult = ''
+  handleDialogVisible.value = true
+}
+
+const handleSubmitHandle = async () => {
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
     return
   }
   
-  ElMessageBox.confirm(`确定要将选中的 ${selectedAttacks.value.length} 个攻击来源 IP 加入黑名单吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    // TODO: 调用 API
-    ElMessage.success('批量拉黑成功')
-  }).catch(() => {})
+  handleLoading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
+    handleDialogVisible.value = false
+    fetchData()
+  } catch (error) {
+    toast.error('处理失败')
+  } finally {
+    handleLoading.value = false
+  }
 }
 
-// 查看详情
-const viewDetail = (row: any) => {
-  ElMessageBox.alert(`
-    <div style="text-align: left;">
-      <p><strong>攻击 ID：</strong>${row.id}</p>
-      <p><strong>攻击类型：</strong>${getAttackTypeText(row.attackType)}</p>
-      <p><strong>来源 IP：</strong>${row.sourceIp}</p>
-      <p><strong>来源地：</strong>${row.sourceLocation}</p>
-      <p><strong>目标 URL：</strong>${row.targetUrl}</p>
-      <p><strong>严重程度：</strong>${getSeverityText(row.severity)}</p>
-      <p><strong>状态：</strong>${getStatusText(row.status)}</p>
-      <p><strong>攻击时间：</strong>${row.attackTime}</p>
-    </div>
-  `, '攻击详情', {
-    dangerouslyUseHTMLString: true,
-    confirmButtonText: '关闭'
-  })
+const handleIgnore = async (row: AttackRecord) => {
+  if (confirm('确定要忽略该攻击记录吗？')) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已忽略')
+      fetchData()
+    } catch (error) {
+      toast.error('操作失败')
+    }
+  }
 }
 
-// 加入黑名单
-const addToBlacklist = (row: any) => {
-  ElMessageBox.prompt('请输入拉黑原因和过期时间（天）', '加入黑名单', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputPattern: /.+/,
-    inputErrorMessage: '请输入原因'
-  }).then(async ({ value }) => {
-    // TODO: 调用 API
-    ElMessage.success('已加入黑名单')
-    loadBlacklist()
-  }).catch(() => {})
-}
-
-// 分析攻击
-const analyzeAttack = (row: any) => {
-  ElMessageBox.alert(`
-    <div style="text-align: left;">
-      <h4>攻击分析报告</h4>
-      <p><strong>攻击类型：</strong>${getAttackTypeText(row.attackType)}</p>
-      <p><strong>攻击来源：</strong>${row.sourceIp} (${row.sourceLocation})</p>
-      <p><strong>攻击目标：</strong>${row.targetUrl}</p>
-      <p><strong>攻击载荷：</strong></p>
-      <pre style="background: #f5f7fa; padding: 10px; border-radius: 4px;">${row.payload}</pre>
-      <p><strong>建议措施：</strong></p>
-      <ul>
-        <li>将该 IP 加入黑名单</li>
-        <li>检查目标 URL 的安全漏洞</li>
-        <li>加强输入验证和过滤</li>
-      </ul>
-    </div>
-  `, '攻击分析', {
-    dangerouslyUseHTMLString: true,
-    confirmButtonText: '关闭',
-    customClass: 'attack-analysis-dialog'
-  })
-}
-
-// 显示添加黑名单对话框
-const showAddBlacklistDialog = () => {
-  ElMessageBox.prompt('请输入 IP 地址、拉黑原因和过期时间（天）', '添加黑名单', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputPattern: /.+/,
-    inputErrorMessage: '请输入完整信息'
-  }).then(async ({ value }) => {
-    // TODO: 调用 API
-    ElMessage.success('添加成功')
-    loadBlacklist()
-  }).catch(() => {})
-}
-
-// 移除黑名单
-const removeFromBlacklist = (row: any) => {
-  ElMessageBox.confirm(`确定要将 IP "${row.ip}" 从黑名单中移除吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    // TODO: 调用 API
-    ElMessage.success('移除成功')
-    loadBlacklist()
-  }).catch(() => {})
-}
-
-// 编辑黑名单
-const editBlacklist = (row: any) => {
-  ElMessageBox.prompt('请输入新的过期时间（天）', '编辑黑名单', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputValue: '30',
-    inputPattern: /^\d+$/,
-    inputErrorMessage: '请输入有效的天数'
-  }).then(async ({ value }) => {
-    // TODO: 调用 API
-    ElMessage.success('编辑成功')
-    loadBlacklist()
-  }).catch(() => {})
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
-  loadAttacks()
-  loadBlacklist()
-  nextTick(() => {
-    initTrendChart()
-    initTypeChart()
-    initInterceptChart()
-    loadTrendData()
-  })
+  fetchData()
 })
 </script>
 
-<style scoped lang="scss">
-.attack-detection-container {
-  padding: 20px;
-  
-  .stats-cards {
-    margin-bottom: 20px;
-    
-    .stat-card {
-      display: flex;
-      align-items: center;
-      
-      .stat-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 15px;
-        
-        .el-icon {
-          font-size: 30px;
-          color: white;
-        }
-      }
-      
-      .stat-content {
-        flex: 1;
-        
-        .stat-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #303133;
-        }
-        
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-          margin-top: 5px;
-        }
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart {
-      height: 350px;
-      width: 100%;
-    }
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-      }
-    }
-  }
-  
-  .attack-card {
-    margin-bottom: 20px;
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-      }
-      
-      .card-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-    }
-    
-    .attack-detail {
-      padding: 20px;
-      
-      h4 {
-        margin-bottom: 15px;
-        color: #303133;
-      }
-    }
-    
-    .pagination-container {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-  
-  .info-row {
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-      }
-    }
-    
-    .chart-small {
-      height: 250px;
-      width: 100%;
-    }
-  }
-}
-</style>
+<template>
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <Radar class="w-5 h-5 text-red-500" />
+          攻击检测管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">记录编号</label>
+            <Input
+              v-model="queryForm.recordNo"
+              placeholder="请输入记录编号"
+              class="w-48"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">攻击类型</label>
+            <Select v-model="queryForm.attackType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in attackTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">攻击级别</label>
+            <Select v-model="queryForm.attackLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in attackLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">记录编号</th>
+                <th class="p-3 text-left font-medium w-28">攻击类型</th>
+                <th class="p-3 text-left font-medium w-24">攻击级别</th>
+                <th class="p-3 text-left font-medium w-32">来源IP</th>
+                <th class="p-3 text-left font-medium w-28">目标服务</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">攻击时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-red-50': row.status === 'pending' }"
+              >
+                <td class="p-3 font-mono text-sm">{{ row.recordNo }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getAttackTypeText(row.attackType) }}</Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getAttackLevelTag(row.attackLevel)">
+                    {{ getAttackLevelText(row.attackLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3 font-mono text-sm">{{ row.sourceIp }}</td>
+                <td class="p-3">{{ row.targetService }}</td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.attackTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      处理
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleIgnore(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      忽略
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>攻击记录详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentRecord" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">记录编号</label>
+              <div class="font-mono">{{ currentRecord.recordNo }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">攻击类型</label>
+              <div>
+                <Badge variant="outline">{{ getAttackTypeText(currentRecord.attackType) }}</Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">攻击级别</label>
+              <div>
+                <Badge :variant="getAttackLevelTag(currentRecord.attackLevel)">
+                  {{ getAttackLevelText(currentRecord.attackLevel) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentRecord.status)">
+                  {{ getStatusText(currentRecord.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">来源IP</label>
+              <div class="font-mono">{{ currentRecord.sourceIp }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">目标服务</label>
+              <div>{{ currentRecord.targetService }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">攻击时间</label>
+              <div>{{ currentRecord.attackTime }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">攻击详情</label>
+              <div class="p-2 border rounded-md bg-muted">{{ currentRecord.detail }}</div>
+            </div>
+            <div v-if="currentRecord.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentRecord.handler }}</div>
+            </div>
+            <div v-if="currentRecord.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentRecord.handleTime }}</div>
+            </div>
+            <div v-if="currentRecord.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentRecord.handleResult }}</div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>处理攻击记录</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">记录编号</label>
+            <Input :model-value="currentRecord?.recordNo" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="handled">已处理</SelectItem>
+                <SelectItem value="ignored">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
