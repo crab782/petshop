@@ -28,6 +28,15 @@ const emit = defineEmits<{
 const isOpen = ref(false)
 const tempDate = ref<Date | null>(props.modelValue)
 
+const triggerClass = computed(() =>
+  cn(
+    'flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+    props.class
+  )
+)
+
+const triggerTextClass = computed(() => cn('text-muted-foreground', { 'text-foreground': props.modelValue }))
+
 const formatDate = (date: Date | null): string => {
   if (!date) return ''
   
@@ -148,13 +157,10 @@ const currentMonthLabel = computed(() => {
       type="button"
       :id="id"
       :disabled="disabled"
-      :class="cn(
-        'flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
-        class
-      )"
+      :class="triggerClass"
       @click="toggleOpen"
     >
-      <span :class="cn('text-muted-foreground', { 'text-foreground': modelValue })">
+      <span :class="triggerTextClass">
         {{ displayValue }}
       </span>
       <Calendar class="h-4 w-4 opacity-50" />
@@ -187,77 +193,42 @@ const currentMonthLabel = computed(() => {
         </button>
       </div>
 
-      <div class="grid grid-cols-7 gap-1 mb-2">
-        <div
-          v-for="day in weekDays"
-          :key="day"
-          class="h-8 w-8 text-center text-xs font-medium text-muted-foreground"
-        >
+      <div class="grid grid-cols-7 gap-1 text-center mb-2">
+        <div v-for="day in weekDays" :key="day" class="text-xs font-medium text-muted-foreground py-1">
           {{ day }}
         </div>
       </div>
 
       <div class="grid grid-cols-7 gap-1">
-        <template v-for="(day, index) in monthDays" :key="index">
-          <button
-            v-if="day"
-            type="button"
-            :class="cn(
-              'h-8 w-8 text-center text-sm rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              {
-                'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground': isSelected(day),
-                'text-muted-foreground': !isSelected(day) && !isToday(day),
-                'bg-accent text-accent-foreground': isToday(day) && !isSelected(day),
-              }
-            )"
-            @click="selectDay(day)"
-          >
-            {{ day.getDate() }}
-          </button>
-          <div v-else class="h-8 w-8" />
-        </template>
-      </div>
-
-      <div v-if="showTime" class="mt-4 pt-4 border-t">
-        <div class="flex items-center gap-2">
-          <input
-            type="time"
-            :value="modelValue ? `${String(modelValue.getHours()).padStart(2, '0')}:${String(modelValue.getMinutes()).padStart(2, '0')}` : ''"
-            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            @change="(e) => {
-              const [hours, minutes] = (e.target as HTMLInputElement).value.split(':').map(Number)
-              const newDate = modelValue || new Date()
-              newDate.setHours(hours)
-              newDate.setMinutes(minutes)
-              emit('update:modelValue', newDate)
-            }"
-          />
-        </div>
-      </div>
-
-      <div class="mt-4 pt-4 border-t flex justify-between">
         <button
+          v-for="(day, index) in monthDays"
+          :key="index"
           type="button"
-          class="text-xs text-muted-foreground hover:text-foreground"
-          @click="handleDateSelect(new Date())"
+          class="h-8 w-8 text-sm rounded-md inline-flex items-center justify-center transition-colors"
+          :class="[
+            day ? 'hover:bg-accent hover:text-accent-foreground' : '',
+            !day ? 'invisible' : '',
+            day && isToday(day) ? 'bg-accent text-accent-foreground font-bold' : '',
+            day && isSelected(day) ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : ''
+          ]"
+          @click="selectDay(day)"
         >
-          Today
+          {{ day?.getDate() }}
+        </button>
+      </div>
+
+      <div class="flex justify-between mt-4 pt-4 border-t">
+        <button type="button" class="text-sm text-muted-foreground hover:text-foreground" @click="clearDate">
+          Clear
         </button>
         <button
-          v-if="modelValue"
           type="button"
-          class="text-xs text-muted-foreground hover:text-destructive"
-          @click="clearDate"
+          class="text-sm text-primary hover:underline"
+          @click="isOpen = false"
         >
-          Clear
+          Close
         </button>
       </div>
     </div>
-
-    <div
-      v-if="isOpen"
-      class="fixed inset-0 z-40"
-      @click="isOpen = false"
-    />
   </div>
 </template>

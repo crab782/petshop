@@ -50,7 +50,7 @@ public class CsrfSecurityConfig {
     /**
      * CORS 配置
      */
-    @Bean
+    @Bean("csrfCorsConfigurationSource")
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
