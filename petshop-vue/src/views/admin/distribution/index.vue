@@ -4,7 +4,42 @@ defineOptions({
 })
 
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import {
+  Search,
+  RefreshCw,
+  Plus,
+  Edit,
+  Trash2,
+  Check,
+  X,
+  Eye,
+  DollarSign,
+  ChevronDown,
+  ChevronUp,
+  Users
+} from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import {
   getDistributions,
   createDistribution,
@@ -22,17 +57,6 @@ import {
   type Withdrawal,
   type DistributionTreeNode
 } from '@/api/platform-operations'
-import {
-  Search,
-  Refresh,
-  Plus,
-  Edit,
-  Delete,
-  Check,
-  Close,
-  View,
-  Money
-} from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const distributorList = ref<Distribution[]>([])
@@ -54,6 +78,7 @@ const dialogVisible = ref(false)
 const orderDialogVisible = ref(false)
 const withdrawalDialogVisible = ref(false)
 const treeDialogVisible = ref(false)
+const rejectDialogVisible = ref(false)
 const dialogTitle = computed(() => isEdit.value ? '编辑分销商' : '添加分销商')
 const isEdit = ref(false)
 
@@ -76,15 +101,27 @@ const selectedDistributor = ref<Distribution | null>(null)
 const currentWithdrawal = ref<Withdrawal | null>(null)
 const rejectReason = ref('')
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  active: { label: '激活', type: 'success' },
-  inactive: { label: '停用', type: 'info' }
+const statusMap: Record<string, { label: string; variant: string }> = {
+  active: { label: '激活', variant: 'success' },
+  inactive: { label: '停用', variant: 'secondary' }
 }
 
 const levelMap: Record<number, string> = {
   1: '一级分销商',
   2: '二级分销商',
   3: '三级分销商'
+}
+
+const levelBadgeMap: Record<number, string> = {
+  1: 'bg-green-100 text-green-800',
+  2: 'bg-yellow-100 text-yellow-800',
+  3: 'bg-red-100 text-red-800'
+}
+
+const orderStatusMap: Record<string, { label: string; variant: string }> = {
+  confirmed: { label: '已确认', variant: 'success' },
+  paid: { label: '已支付', variant: 'secondary' },
+  pending: { label: '待确认', variant: 'secondary' }
 }
 
 const filteredDistributors = computed(() => {
@@ -124,7 +161,7 @@ const fetchDistributors = async () => {
       distributorList.value = Array.isArray(response.data) ? response.data : []
     }
   } catch (error) {
-    ElMessage.error('获取分销商列表失败')
+    toast.error('获取分销商列表失败')
     console.error('Error fetching distributors:', error)
   } finally {
     loading.value = false
@@ -193,40 +230,30 @@ const handleSubmit = async () => {
   try {
     if (isEdit.value && distributorForm.value.id) {
       await updateDistribution(distributorForm.value.id, distributorForm.value)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createDistribution(distributorForm.value)
-      ElMessage.success('添加成功')
+      toast.success('添加成功')
     }
     dialogVisible.value = false
     fetchDistributors()
   } catch (error: any) {
-    ElMessage.error(error.message || '操作失败')
+    toast.error(error.message || '操作失败')
     console.error('Error submitting distributor:', error)
   }
 }
 
 const handleDelete = async (row: Distribution) => {
+  if (!confirm(`确定要删除分销商"${row.username}"吗？此操作不可恢复！`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要删除分销商"${row.username}"吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     if (row.id) {
       await deleteDistribution(row.id)
-      ElMessage.success('删除成功')
+      toast.success('删除成功')
       fetchDistributors()
     }
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting distributor:', error)
-    }
+    toast.error('删除失败')
+    console.error('Error deleting distributor:', error)
   }
 }
 
@@ -234,11 +261,11 @@ const handleActivate = async (row: Distribution) => {
   try {
     if (row.id) {
       await activateDistribution(row.id)
-      ElMessage.success('激活成功')
+      toast.success('激活成功')
       fetchDistributors()
     }
   } catch (error) {
-    ElMessage.error('激活失败')
+    toast.error('激活失败')
     console.error('Error activating distributor:', error)
   }
 }
@@ -247,11 +274,11 @@ const handleDeactivate = async (row: Distribution) => {
   try {
     if (row.id) {
       await deactivateDistribution(row.id)
-      ElMessage.success('停用成功')
+      toast.success('停用成功')
       fetchDistributors()
     }
   } catch (error) {
-    ElMessage.error('停用失败')
+    toast.error('停用失败')
     console.error('Error deactivating distributor:', error)
   }
 }
@@ -266,7 +293,7 @@ const handleViewOrders = async (row: Distribution) => {
       }
     }
   } catch (error) {
-    ElMessage.error('获取订单列表失败')
+    toast.error('获取订单列表失败')
     console.error('Error fetching orders:', error)
   }
 }
@@ -277,24 +304,16 @@ const handleViewWithdrawals = async () => {
 }
 
 const handleApproveWithdrawal = async (row: Withdrawal) => {
+  if (!confirm('确定要批准提现申请吗？')) return
   try {
-    await ElMessageBox.confirm(
-      `确定要批准提现申请吗？`,
-      '批准确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'success'
-      }
-    )
     if (row.id) {
       await approveWithdrawal(row.id)
-      ElMessage.success('批准成功')
+      toast.success('批准成功')
       fetchWithdrawals()
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
       console.error('Error approving withdrawal:', error)
     }
   }
@@ -304,22 +323,24 @@ const handleRejectWithdrawal = (row: Withdrawal) => {
   currentWithdrawal.value = row
   rejectReason.value = ''
   withdrawalDialogVisible.value = false
+  rejectDialogVisible.value = true
 }
 
 const confirmRejectWithdrawal = async () => {
   if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   try {
     if (currentWithdrawal.value?.id) {
       await rejectWithdrawal(currentWithdrawal.value.id, { reason: rejectReason.value })
-      ElMessage.success('已拒绝')
-      withdrawalDialogVisible.value = false
+      toast.success('已拒绝')
+      rejectDialogVisible.value = false
+      withdrawalDialogVisible.value = true
       fetchWithdrawals()
     }
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
     console.error('Error rejecting withdrawal:', error)
   }
 }
@@ -335,21 +356,39 @@ const handleViewTree = async (row: Distribution) => {
       }
     }
   } catch (error) {
-    ElMessage.error('获取分销树失败')
+    toast.error('获取分销树失败')
     console.error('Error fetching distribution tree:', error)
   }
 }
 
-const renderTree = (node: DistributionTreeNode, level: number = 0): any => {
-  return {
-    label: `${node.username} (L${node.level}) - ¥${node.totalEarnings?.toFixed(2)} - ${node.directInvites}人`,
-    children: node.children?.map(child => renderTree(child, level + 1))
+const expandedNodes = ref<Set<string>>(new Set())
+
+const toggleNode = (label: string) => {
+  if (expandedNodes.value.has(label)) {
+    expandedNodes.value.delete(label)
+  } else {
+    expandedNodes.value.add(label)
   }
 }
 
-const treeData = computed(() => {
+const renderTreeNode = (node: DistributionTreeNode, level: number = 0) => {
+  const label = `${node.username} (L${node.level}) - ¥${node.totalEarnings?.toFixed(2)} - ${node.directInvites}人`
+  const hasChildren = node.children && node.children.length > 0
+  const isExpanded = expandedNodes.value.has(label)
+  
+  return {
+    node,
+    label,
+    level,
+    hasChildren,
+    isExpanded,
+    children: node.children?.map(child => renderTreeNode(child, level + 1)) || []
+  }
+}
+
+const treeNodes = computed(() => {
   if (!distributionTree.value) return []
-  return [renderTree(distributionTree.value)]
+  return [renderTreeNode(distributionTree.value)]
 })
 
 onMounted(() => {
@@ -358,392 +397,430 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="distribution-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>营销运营</el-breadcrumb-item>
-      <el-breadcrumb-item>分销管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-gray-600">
+      <RouterLink to="/admin/dashboard" class="hover:text-blue-600 transition-colors">首页</RouterLink>
+      <span>/</span>
+      <span>营销运营</span>
+      <span>/</span>
+      <span class="text-gray-900 font-medium">分销管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入用户名"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="全部" value="" />
-            <el-option label="激活" value="active" />
-            <el-option label="停用" value="inactive" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="等级">
-          <el-select
-            v-model="searchForm.level"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="全部" :value="null" />
-            <el-option label="一级分销商" :value="1" />
-            <el-option label="二级分销商" :value="2" />
-            <el-option label="三级分销商" :value="3" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-          <el-button type="warning" @click="handleViewWithdrawals">
-            <el-icon><Money /></el-icon> 提现审核
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>筛选条件</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入用户名"
+                class="pl-10 w-[200px]"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="active">激活</SelectItem>
+                <SelectItem value="inactive">停用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="table-header">
-        <el-button type="primary" @click="handleAdd">
-          <el-icon><Plus /></el-icon> 添加分销商
-        </el-button>
-      </div>
+          <div class="space-y-2">
+            <Label>等级</Label>
+            <Select v-model="searchForm.level">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="null">全部</SelectItem>
+                <SelectItem :value="1">一级分销商</SelectItem>
+                <SelectItem :value="2">二级分销商</SelectItem>
+                <SelectItem :value="3">三级分销商</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      <el-table
-        :data="filteredDistributors"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="userId" label="用户 ID" width="100" />
-        <el-table-column prop="username" label="用户名" min-width="150" />
-        <el-table-column prop="level" label="等级" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.level === 1 ? 'success' : row.level === 2 ? 'warning' : 'danger'" size="small">
-              {{ levelMap[row.level] || `L${row.level}` }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="commissionRate" label="佣金比例" width="100">
-          <template #default="{ row }">
-            {{ (row.commissionRate * 100).toFixed(2) }}%
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalEarnings" label="总收益" width="100">
-          <template #default="{ row }">
-            ¥{{ row.totalEarnings?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="withdrawnAmount" label="已提现" width="100">
-          <template #default="{ row }">
-            ¥{{ row.withdrawnAmount?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="pendingAmount" label="待提现" width="100">
-          <template #default="{ row }">
-            ¥{{ row.pendingAmount?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type || 'info'" size="small">
-              {{ statusMap[row.status]?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="340" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'inactive'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleActivate(row)"
-            >
-              激活
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="warning"
-              size="small"
-              :icon="Close"
-              @click="handleDeactivate(row)"
-            >
-              停用
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewOrders(row)"
-            >
-              订单
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleViewTree(row)"
-            >
-              分销树
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" /> 重置
+            </Button>
+            <Button variant="warning" @click="handleViewWithdrawals">
+              <DollarSign class="w-4 h-4 mr-2" /> 提现审核
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>分销商列表</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" /> 添加分销商
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead class="w-[100px]">用户 ID</TableHead>
+              <TableHead>用户名</TableHead>
+              <TableHead class="w-[120px]">等级</TableHead>
+              <TableHead class="w-[100px]">佣金比例</TableHead>
+              <TableHead class="w-[100px]">总收益</TableHead>
+              <TableHead class="w-[100px]">已提现</TableHead>
+              <TableHead class="w-[100px]">待提现</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[340px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in filteredDistributors" :key="row.id">
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.userId }}</TableCell>
+              <TableCell>{{ row.username }}</TableCell>
+              <TableCell>
+                <Badge :class="levelBadgeMap[row.level] || 'bg-gray-100 text-gray-800'">
+                  {{ levelMap[row.level] || `L${row.level}` }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ (row.commissionRate * 100).toFixed(2) }}%</TableCell>
+              <TableCell>¥{{ row.totalEarnings?.toFixed(2) }}</TableCell>
+              <TableCell>¥{{ row.withdrawnAmount?.toFixed(2) }}</TableCell>
+              <TableCell>¥{{ row.pendingAmount?.toFixed(2) }}</TableCell>
+              <TableCell>
+                <Badge :variant="statusMap[row.status]?.variant as any || 'secondary'">
+                  {{ statusMap[row.status]?.label || row.status }}
+                </Badge>
+              </TableCell>
+              <TableCell class="text-right space-x-2">
+                <Button
+                  v-if="row.status === 'inactive'"
+                  size="sm"
+                  variant="success"
+                  @click="handleActivate(row)"
+                >
+                  <Check class="w-4 h-4" />
+                  <span class="ml-1">激活</span>
+                </Button>
+                <Button
+                  v-if="row.status === 'active'"
+                  size="sm"
+                  variant="warning"
+                  @click="handleDeactivate(row)"
+                >
+                  <X class="w-4 h-4" />
+                  <span class="ml-1">停用</span>
+                </Button>
+                <Button size="sm" @click="handleEdit(row)">
+                  <Edit class="w-4 h-4" />
+                  <span class="ml-1">编辑</span>
+                </Button>
+                <Button size="sm" @click="handleViewOrders(row)">
+                  <Eye class="w-4 h-4" />
+                  <span class="ml-1">订单</span>
+                </Button>
+                <Button size="sm" @click="handleViewTree(row)">
+                  <Users class="w-4 h-4" />
+                  <span class="ml-1">分销树</span>
+                </Button>
+                <Button size="sm" variant="destructive" @click="handleDelete(row)">
+                  <Trash2 class="w-4 h-4" />
+                  <span class="ml-1">删除</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
-      <el-form
-        :model="distributorForm"
-        label-width="100px"
-        :rules="{
-          userId: [{ required: true, message: '请输入用户 ID', trigger: 'blur' }],
-          level: [{ required: true, message: '请选择等级', trigger: 'change' }],
-          commissionRate: [{ required: true, message: '请输入佣金比例', trigger: 'blur' }]
-        }"
-      >
-        <el-form-item label="用户 ID" prop="userId">
-          <el-input-number
-            v-model="distributorForm.userId"
-            :min="0"
-            style="width: 100%"
-            placeholder="请输入用户 ID"
-          />
-        </el-form-item>
-        <el-form-item label="等级" prop="level">
-          <el-select v-model="distributorForm.level" placeholder="请选择等级" style="width: 100%">
-            <el-option label="一级分销商" :value="1" />
-            <el-option label="二级分销商" :value="2" />
-            <el-option label="三级分销商" :value="3" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="佣金比例" prop="commissionRate">
-          <el-input-number
-            v-model="distributorForm.commissionRate"
-            :min="0"
-            :max="1"
-            :step="0.01"
-            :precision="2"
-            style="width: 100%"
-          />
-          <div class="form-tip">范围：0-1，例如 0.1 表示 10%</div>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="distributorForm.status">
-            <el-radio label="active">激活</el-radio>
-            <el-radio label="inactive">停用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select :model-value="String(pagination.pageSize)" @update:model-value="handleSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <span class="text-sm">{{ pagination.current }}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog v-model="orderDialogVisible" title="分销订单" width="800px">
-      <el-table :data="distributionOrders" stripe>
-        <el-table-column prop="id" label="订单 ID" width="100" />
-        <el-table-column prop="orderId" label="商品订单 ID" width="120" />
-        <el-table-column prop="distributorId" label="分销商 ID" width="100" />
-        <el-table-column prop="amount" label="订单金额" width="100">
-          <template #default="{ row }">
-            ¥{{ row.amount?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="commission" label="佣金" width="100">
-          <template #default="{ row }">
-            ¥{{ row.commission?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'confirmed' ? 'success' : 'info'" size="small">
-              {{ row.status === 'confirmed' ? '已确认' : row.status === 'paid' ? '已支付' : '待确认' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-      </el-table>
-      <template #footer>
-        <el-button @click="orderDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>用户 ID</Label>
+            <Input
+              v-model="distributorForm.userId"
+              type="number"
+              :min="0"
+              placeholder="请输入用户 ID"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>等级</Label>
+            <Select v-model="distributorForm.level">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择等级" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="1">一级分销商</SelectItem>
+                <SelectItem :value="2">二级分销商</SelectItem>
+                <SelectItem :value="3">三级分销商</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>佣金比例</Label>
+            <Input
+              v-model="distributorForm.commissionRate"
+              type="number"
+              :min="0"
+              :max="1"
+              :step="0.01"
+            />
+            <p class="text-xs text-gray-500">范围：0-1，例如 0.1 表示 10%</p>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="distributorForm.status" value="active" class="w-4 h-4" />
+                <span>激活</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="distributorForm.status" value="inactive" class="w-4 h-4" />
+                <span>停用</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="withdrawalDialogVisible" title="提现审核" width="800px">
-      <el-table :data="withdrawals" stripe>
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="username" label="用户名" width="120" />
-        <el-table-column prop="amount" label="提现金额" width="100">
-          <template #default="{ row }">
-            <span class="price">¥{{ row.amount?.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="bankAccount" label="银行账号" width="150">
-          <template #default="{ row }">
-            {{ row.bankAccount || row.alipayAccount || row.wechatAccount || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'pending' ? 'warning' : 'info'" size="small">
-              {{ row.status === 'pending' ? '待审核' : row.status === 'approved' ? '已批准' : '已拒绝' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="申请时间" width="180" />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleApproveWithdrawal(row)"
-            >
-              批准
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleRejectWithdrawal(row)"
-            >
-              拒绝
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <template #footer>
-        <el-button @click="withdrawalDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="orderDialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>分销订单</DialogTitle>
+        </DialogHeader>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[100px]">订单 ID</TableHead>
+              <TableHead class="w-[120px]">商品订单 ID</TableHead>
+              <TableHead class="w-[100px]">分销商 ID</TableHead>
+              <TableHead class="w-[100px]">订单金额</TableHead>
+              <TableHead class="w-[100px]">佣金</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[180px]">创建时间</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="order in distributionOrders" :key="order.id">
+              <TableCell>{{ order.id }}</TableCell>
+              <TableCell>{{ order.orderId }}</TableCell>
+              <TableCell>{{ order.distributorId }}</TableCell>
+              <TableCell>¥{{ order.amount?.toFixed(2) }}</TableCell>
+              <TableCell>¥{{ order.commission?.toFixed(2) }}</TableCell>
+              <TableCell>
+                <Badge :variant="orderStatusMap[order.status]?.variant as any || 'secondary'">
+                  {{ orderStatusMap[order.status]?.label || order.status }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ order.createdAt }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <DialogFooter>
+          <Button @click="orderDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="treeDialogVisible" title="分销树" width="600px">
-      <div v-if="selectedDistributor" class="tree-info">
-        <p><strong>当前分销商：</strong>{{ selectedDistributor.username }}</p>
-        <p><strong>等级：</strong>{{ levelMap[selectedDistributor.level] }}</p>
-        <p><strong>总收益：</strong>¥{{ selectedDistributor.totalEarnings?.toFixed(2) }}</p>
-      </div>
-      <el-divider />
-      <el-tree
-        :data="treeData"
-        :props="{ label: 'label', children: 'children' }"
-        node-key="label"
-        default-expand-all
-      />
-      <template #footer>
-        <el-button @click="treeDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="withdrawalDialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>提现审核</DialogTitle>
+        </DialogHeader>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead class="w-[120px]">用户名</TableHead>
+              <TableHead class="w-[100px]">提现金额</TableHead>
+              <TableHead class="w-[150px]">银行账号</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[180px]">申请时间</TableHead>
+              <TableHead class="w-[180px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in withdrawals" :key="row.id">
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.username }}</TableCell>
+              <TableCell class="text-red-600 font-medium">¥{{ row.amount?.toFixed(2) }}</TableCell>
+              <TableCell>{{ row.bankAccount || row.alipayAccount || row.wechatAccount || '-' }}</TableCell>
+              <TableCell>
+                <Badge :variant="row.status === 'pending' ? 'warning' : 'secondary'">
+                  {{ row.status === 'pending' ? '待审核' : row.status === 'approved' ? '已批准' : '已拒绝' }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ row.createdAt }}</TableCell>
+              <TableCell class="text-right space-x-2">
+                <Button
+                  v-if="row.status === 'pending'"
+                  size="sm"
+                  variant="success"
+                  @click="handleApproveWithdrawal(row)"
+                >
+                  <Check class="w-4 h-4" />
+                  <span class="ml-1">批准</span>
+                </Button>
+                <Button
+                  v-if="row.status === 'pending'"
+                  size="sm"
+                  variant="destructive"
+                  @click="handleRejectWithdrawal(row)"
+                >
+                  <X class="w-4 h-4" />
+                  <span class="ml-1">拒绝</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <DialogFooter>
+          <Button @click="withdrawalDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="rejectReason !== ''" title="拒绝原因" width="400px" @close="rejectReason = ''">
-      <el-form label-position="top">
-        <el-form-item label="请填写拒绝原因">
-          <el-input
-            v-model="rejectReason"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入拒绝原因"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="withdrawalDialogVisible = true; rejectReason = ''">取消</el-button>
-        <el-button type="danger" @click="confirmRejectWithdrawal">确认拒绝</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="treeDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>分销树</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedDistributor" class="p-4 bg-gray-50 rounded-lg mb-4">
+          <p class="mb-2"><strong>当前分销商：</strong>{{ selectedDistributor.username }}</p>
+          <p class="mb-2"><strong>等级：</strong>{{ levelMap[selectedDistributor.level] }}</p>
+          <p><strong>总收益：</strong>¥{{ selectedDistributor.totalEarnings?.toFixed(2) }}</p>
+        </div>
+        <hr class="my-4" />
+        <div class="space-y-2">
+          <template v-for="treeNode in treeNodes" :key="treeNode.label">
+            <div class="space-y-2">
+              <div
+                class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 cursor-pointer"
+                :style="{ paddingLeft: `${treeNode.level * 20 + 8}px` }"
+                @click="toggleNode(treeNode.label)"
+              >
+                <ChevronDown v-if="treeNode.hasChildren && treeNode.isExpanded" class="w-4 h-4 text-gray-500" />
+                <ChevronUp v-else-if="treeNode.hasChildren" class="w-4 h-4 text-gray-500" />
+                <span v-else class="w-4"></span>
+                <span>{{ treeNode.label }}</span>
+              </div>
+              <template v-if="treeNode.isExpanded">
+                <div v-for="child in treeNode.children" :key="child.label">
+                  <div
+                    class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 cursor-pointer"
+                    :style="{ paddingLeft: `${child.level * 20 + 8}px` }"
+                    @click="toggleNode(child.label)"
+                  >
+                    <ChevronDown v-if="child.hasChildren && child.isExpanded" class="w-4 h-4 text-gray-500" />
+                    <ChevronUp v-else-if="child.hasChildren" class="w-4 h-4 text-gray-500" />
+                    <span v-else class="w-4"></span>
+                    <span>{{ child.label }}</span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+        <DialogFooter>
+          <Button @click="treeDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="rejectDialogVisible">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>拒绝原因</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>请填写拒绝原因</Label>
+            <textarea
+              v-model="rejectReason"
+              class="w-full min-h-[100px] p-2 border rounded-md resize-none"
+              rows="4"
+              placeholder="请输入拒绝原因"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="rejectDialogVisible = false; withdrawalDialogVisible = true">取消</Button>
+          <Button variant="destructive" @click="confirmRejectWithdrawal">确认拒绝</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.distribution-page {
-  padding: 0;
-}
-
-.filter-card {
-  margin-top: 20px;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.table-header {
-  margin-bottom: 16px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.price {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.tree-info {
-  margin-bottom: 16px;
-  padding: 12px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-}
-
-.tree-info p {
-  margin: 8px 0;
-}
-</style>
