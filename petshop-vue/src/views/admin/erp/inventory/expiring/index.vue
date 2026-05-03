@@ -1,118 +1,179 @@
 <template>
-  <div class="expiring-container">
-    <el-card shadow="never">
+  <div class="p-5">
+    <Card>
       <template #header>
-        <div class="card-header">
-          <span>临期商品管理</span>
-          <el-button type="primary" @click="handleClearance">
-            <el-icon><ShoppingCart /></el-icon>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-semibold">临期商品管理</span>
+          <Button @click="handleClearance">
+            <ShoppingCart class="w-4 h-4 mr-2" />
             批量清仓
-          </el-button>
+          </Button>
         </div>
       </template>
 
-      <!-- 统计卡片 -->
-      <el-row :gutter="20" class="mb-4">
-        <el-col :span="6">
-          <el-statistic title="临期商品数" :value="statistics.totalCount" value-style="color: #f56c6c">
-            <template #prefix>
-              <el-icon><Warning /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="即将过期 (7 天)" :value="statistics.expired7Count" value-style="color: #f56c6c">
-            <template #prefix>
-              <el-icon><Clock /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="即将过期 (30 天)" :value="statistics.expired30Count" value-style="color: #e6a23c">
-            <template #prefix>
-              <el-icon><Timer /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="临期商品价值" :value="statistics.totalValue" :precision="2" prefix="¥">
-            <template #prefix>
-              <el-icon><Wallet /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-      </el-row>
+      <div class="grid grid-cols-4 gap-5 mb-4">
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <AlertTriangle class="w-4 h-4" />
+            <span class="text-sm">临期商品数</span>
+          </div>
+          <div class="text-2xl font-bold text-red-500">{{ statistics.totalCount }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <Clock class="w-4 h-4" />
+            <span class="text-sm">即将过期 (7 天)</span>
+          </div>
+          <div class="text-2xl font-bold text-red-500">{{ statistics.expired7Count }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <Timer class="w-4 h-4" />
+            <span class="text-sm">即将过期 (30 天)</span>
+          </div>
+          <div class="text-2xl font-bold text-yellow-500">{{ statistics.expired30Count }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <Wallet class="w-4 h-4" />
+            <span class="text-sm">临期商品价值</span>
+          </div>
+          <div class="text-2xl font-bold">¥{{ statistics.totalValue.toFixed(2) }}</div>
+        </div>
+      </div>
 
-      <!-- 表格 -->
-      <el-table v-loading="loading" :data="tableData" border stripe style="width: 100%">
-        <el-table-column prop="productCode" label="商品编码" width="150" />
-        <el-table-column prop="productName" label="商品名称" min-width="200" />
-        <el-table-column prop="batchNo" label="生产批号" width="150" />
-        <el-table-column prop="productionDate" label="生产日期" width="120" />
-        <el-table-column prop="expiryDate" label="有效期至" width="120">
-          <template #default="{ row }">
-            <span :class="row.daysToExpiry <= 7 ? 'text-danger' : row.daysToExpiry <= 30 ? 'text-warning' : ''">
-              {{ row.expiryDate }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="daysToExpiry" label="剩余天数" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.daysToExpiry <= 7" type="danger">{{ row.daysToExpiry }}天</el-tag>
-            <el-tag v-else-if="row.daysToExpiry <= 30" type="warning">{{ row.daysToExpiry }}天</el-tag>
-            <el-tag v-else type="info">{{ row.daysToExpiry }}天</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="stockQuantity" label="库存数量" width="100" align="center" />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" size="small" @click="handleViewDetail(row)">详情</el-button>
-            <el-button link type="warning" size="small" @click="handleClearanceItem(row)">清仓</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-muted/50">
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品编码</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品名称</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">生产批号</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">生产日期</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">有效期至</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">剩余天数</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">库存数量</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                <div class="flex items-center justify-center">
+                  <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  加载中...
+                </div>
+              </td>
+            </tr>
+            <tr v-else-if="tableData.length === 0">
+              <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">暂无数据</td>
+            </tr>
+            <tr v-else v-for="row in tableData" :key="row.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 text-sm border-b">{{ row.productCode }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.productName }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.batchNo }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.productionDate }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <span :class="row.daysToExpiry <= 7 ? 'text-red-500 font-bold' : row.daysToExpiry <= 30 ? 'text-yellow-500 font-bold' : ''">
+                  {{ row.expiryDate }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm text-center border-b">
+                <Badge v-if="row.daysToExpiry <= 7" variant="destructive">{{ row.daysToExpiry }}天</Badge>
+                <Badge v-else-if="row.daysToExpiry <= 30" variant="secondary">{{ row.daysToExpiry }}天</Badge>
+                <Badge v-else variant="outline">{{ row.daysToExpiry }}天</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm text-center border-b">{{ row.stockQuantity }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <div class="flex gap-2">
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(row)">详情</Button>
+                  <Button variant="ghost" size="sm" class="text-yellow-600 hover:text-yellow-700" @click="handleClearanceItem(row)">清仓</Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.size"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="fetchData"
-        @current-change="fetchData"
-        class="mt-4"
-      />
-    </el-card>
+      <div class="flex items-center justify-between mt-4 pt-4 border-t">
+        <div class="text-sm text-muted-foreground">
+          共 {{ pagination.total }} 条记录
+        </div>
+        <div class="flex items-center gap-2">
+          <select v-model="pagination.size" class="h-9 rounded-md border border-input bg-background px-3 text-sm" @change="fetchData">
+            <option :value="10">10条/页</option>
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+            <option :value="100">100条/页</option>
+          </select>
+          <div class="flex gap-1">
+            <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchData()">上一页</Button>
+            <Button variant="outline" size="sm" :disabled="pagination.page * pagination.size >= pagination.total" @click="pagination.page++; fetchData()">下一页</Button>
+          </div>
+        </div>
+      </div>
+    </Card>
 
-    <el-dialog v-model="dialogVisible" title="临期商品详情" width="700px">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="商品编码">{{ currentProduct.productCode }}</el-descriptions-item>
-        <el-descriptions-item label="商品名称">{{ currentProduct.productName }}</el-descriptions-item>
-        <el-descriptions-item label="生产批号">{{ currentProduct.batchNo }}</el-descriptions-item>
-        <el-descriptions-item label="生产日期">{{ currentProduct.productionDate }}</el-descriptions-item>
-        <el-descriptions-item label="有效期至">
-          <span :class="currentProduct.daysToExpiry <= 7 ? 'text-danger' : 'text-warning'">
-            {{ currentProduct.expiryDate }}
-          </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="剩余天数">
-          <el-tag v-if="currentProduct.daysToExpiry <= 7" type="danger">{{ currentProduct.daysToExpiry }}天</el-tag>
-          <el-tag v-else type="warning">{{ currentProduct.daysToExpiry }}天</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="库存数量">{{ currentProduct.stockQuantity }}</el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>临期商品详情</DialogTitle>
+        </DialogHeader>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">商品编码</label>
+            <p class="text-sm font-medium">{{ currentProduct.productCode }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">商品名称</label>
+            <p class="text-sm font-medium">{{ currentProduct.productName }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">生产批号</label>
+            <p class="text-sm font-medium">{{ currentProduct.batchNo }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">生产日期</label>
+            <p class="text-sm font-medium">{{ currentProduct.productionDate }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">有效期至</label>
+            <p class="text-sm font-medium" :class="currentProduct.daysToExpiry <= 7 ? 'text-red-500' : 'text-yellow-500'">
+              {{ currentProduct.expiryDate }}
+            </p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">剩余天数</label>
+            <p>
+              <Badge v-if="currentProduct.daysToExpiry <= 7" variant="destructive">{{ currentProduct.daysToExpiry }}天</Badge>
+              <Badge v-else variant="secondary">{{ currentProduct.daysToExpiry }}天</Badge>
+            </p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">库存数量</label>
+            <p class="text-sm font-medium">{{ currentProduct.stockQuantity }}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Warning, Clock, Timer, Wallet, ShoppingCart } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { AlertTriangle, Clock, Timer, Wallet, ShoppingCart } from 'lucide-vue-next'
 import { getExpiringProductList } from '@/api/erp/inventory-expiring'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 
 const statistics = ref({ totalCount: 0, expired7Count: 0, expired30Count: 0, totalValue: 0 })
 const searchForm = reactive({ productName: '', daysRange: '' })
@@ -134,24 +195,15 @@ const fetchData = async () => {
       statistics.value.expired30Count = res.data.records.filter((item: any) => item.daysToExpiry <= 30 && item.daysToExpiry > 7).length
     }
   } catch (error) {
-    ElMessage.error('获取数据失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-const handleClearanceItem = (row: any) => { ElMessage.info('清仓功能待实现') }
-const handleClearance = () => { ElMessage.info('批量清仓功能待实现') }
+const handleClearanceItem = (row: any) => { toast.info('清仓功能待实现') }
+const handleClearance = () => { toast.info('批量清仓功能待实现') }
 const handleViewDetail = (row: any) => { currentProduct.value = { ...row }; dialogVisible.value = true }
 
 onMounted(() => { fetchData() })
 </script>
-
-<style scoped>
-.expiring-container { padding: 20px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.text-danger { color: #f56c6c; font-weight: bold; }
-.text-warning { color: #e6a23c; font-weight: bold; }
-.mb-4 { margin-bottom: 16px; }
-.mt-4 { margin-top: 16px; }
-</style>
