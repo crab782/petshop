@@ -1,24 +1,27 @@
 <template>
-  <div class="audit-dashboard">
-    <el-card shadow="hover" class="mb-4">
-      <div class="flex justify-between items-center">
+  <div class="p-5">
+    <Card class="mb-4">
+      <div class="flex justify-between items-center p-4">
         <h2 class="text-xl font-bold">安全审计概览</h2>
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="loadOverview"
-          class="w-64"
-        />
+        <div class="w-64">
+          <input
+            type="date"
+            v-model="startDate"
+            class="px-3 py-2 border rounded-md text-sm"
+          />
+          <span class="mx-2">至</span>
+          <input
+            type="date"
+            v-model="endDate"
+            class="px-3 py-2 border rounded-md text-sm"
+          />
+        </div>
       </div>
-    </el-card>
+    </Card>
 
-    <!-- 统计卡片 -->
-    <el-row :gutter="20" class="mb-6">
-      <el-col :span="6">
-        <el-card shadow="hover">
+    <div class="grid grid-cols-4 gap-5 mb-6">
+      <Card>
+        <CardContent class="p-4">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-500 text-sm">操作日志总数</p>
@@ -29,15 +32,13 @@
                 成功率：{{ overview.operationLog?.successRate || 0 }}%
               </p>
             </div>
-            <el-icon class="text-5xl text-blue-500">
-              <Document />
-            </el-icon>
+            <FileText class="w-12 h-12 text-blue-500" />
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover">
+      <Card>
+        <CardContent class="p-4">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-500 text-sm">登录日志总数</p>
@@ -48,15 +49,13 @@
                 异常登录：{{ overview.loginLog?.abnormalCount || 0 }}
               </p>
             </div>
-            <el-icon class="text-5xl text-green-500">
-              <User />
-            </el-icon>
+            <User class="w-12 h-12 text-green-500" />
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover">
+      <Card>
+        <CardContent class="p-4">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-500 text-sm">API 调用总数</p>
@@ -67,15 +66,13 @@
                 平均耗时：{{ overview.apiLog?.avgExecutionTime || 0 }}ms
               </p>
             </div>
-            <el-icon class="text-5xl text-purple-500">
-              <Connection />
-            </el-icon>
+            <Activity class="w-12 h-12 text-purple-500" />
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover">
+      <Card>
+        <CardContent class="p-4">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-gray-500 text-sm">安全告警</p>
@@ -86,137 +83,200 @@
                 待处理：{{ overview.securityAlert?.pendingCount || 0 }}
               </p>
             </div>
-            <el-icon class="text-5xl text-red-500">
-              <WarningFilled />
-            </el-icon>
+            <AlertTriangle class="w-12 h-12 text-red-500" />
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 图表区域 -->
-    <el-row :gutter="20" class="mb-6">
-      <el-col :span="12">
-        <el-card shadow="hover">
-          <template #header>
-            <div class="flex justify-between items-center">
-              <span class="font-bold">操作日志趋势</span>
-              <el-radio-group v-model="chartType" size="small" @change="loadCharts">
-                <el-radio-button label="operation">操作</el-radio-button>
-                <el-radio-button label="login">登录</el-radio-button>
-                <el-radio-button label="api">API</el-radio-button>
-              </el-radio-group>
+    <div class="grid grid-cols-2 gap-5 mb-6">
+      <Card>
+        <CardHeader>
+          <div class="flex justify-between items-center">
+            <CardTitle class="font-bold">操作日志趋势</CardTitle>
+            <div class="flex gap-2">
+              <Button
+                :variant="chartType === 'operation' ? 'default' : 'outline'"
+                size="sm"
+                @click="chartType = 'operation'; loadCharts()"
+              >
+                操作
+              </Button>
+              <Button
+                :variant="chartType === 'login' ? 'default' : 'outline'"
+                size="sm"
+                @click="chartType = 'login'; loadCharts()"
+              >
+                登录
+              </Button>
+              <Button
+                :variant="chartType === 'api' ? 'default' : 'outline'"
+                size="sm"
+                @click="chartType = 'api'; loadCharts()"
+              >
+                API
+              </Button>
             </div>
-          </template>
+          </div>
+        </CardHeader>
+        <CardContent>
           <div ref="trendChartRef" class="h-80"></div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover">
-          <template #header>
-            <span class="font-bold">安全告警分布</span>
-          </template>
+      <Card>
+        <CardHeader>
+          <CardTitle class="font-bold">安全告警分布</CardTitle>
+        </CardHeader>
+        <CardContent>
           <div ref="alertChartRef" class="h-80"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 最近告警 -->
-    <el-card shadow="hover">
-      <template #header>
+    <Card>
+      <CardHeader>
         <div class="flex justify-between items-center">
-          <span class="font-bold">最近安全告警</span>
-          <el-button type="primary" size="small" @click="$router.push('/admin/audit/alert')">
+          <CardTitle class="font-bold">最近安全告警</CardTitle>
+          <Button size="sm" @click="$router.push('/admin/audit/alert')">
             查看全部
-          </el-button>
+          </Button>
         </div>
-      </template>
-      <el-table :data="recentAlerts" style="width: 100%">
-        <el-table-column prop="alertType" label="告警类型" width="120" />
-        <el-table-column prop="alertLevel" label="级别" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getAlertLevelType(row.alertLevel)" size="small">
-              {{ row.alertLevel }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="alertTitle" label="标题" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getAlertStatusType(row.status)" size="small">
-              {{ row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="时间" width="180" />
-        <el-table-column label="操作" width="120">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="handleAlert(row)">
-              处理
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-28">告警类型</TableHead>
+                <TableHead class="w-20">级别</TableHead>
+                <TableHead>标题</TableHead>
+                <TableHead class="w-24">状态</TableHead>
+                <TableHead class="w-40">时间</TableHead>
+                <TableHead class="w-28">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in recentAlerts" :key="row.id">
+                <TableCell>{{ row.alertType }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getAlertLevelVariant(row.alertLevel)">
+                    {{ row.alertLevel }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.alertTitle }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getAlertStatusVariant(row.status)">
+                    {{ row.status }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.createdAt }}</TableCell>
+                <TableCell>
+                  <Button size="sm" variant="outline" @click="handleAlert(row)">处理</Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog :open="alertDialogOpen" @update:open="alertDialogOpen = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>处理安全告警</DialogTitle>
+          <DialogDescription>请输入处理结果</DialogDescription>
+        </DialogHeader>
+        <textarea
+          v-model="alertResult"
+          class="w-full h-24 p-2 border rounded-md resize-none"
+          placeholder="请输入处理结果..."
+        ></textarea>
+        <DialogFooter>
+          <Button variant="outline" @click="alertDialogOpen = false">取消</Button>
+          <Button @click="confirmHandleAlert">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue';
-import { Document, User, Connection, WarningFilled } from '@element-plus/icons-vue';
-import * as echarts from 'echarts';
-import type { ECharts } from 'echarts';
-import { getAuditOverview, getAuditStats, getSecurityAlertPage, handleSecurityAlert } from '@/api/audit';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ref, reactive, onMounted } from 'vue'
+import { FileText, User, Activity, AlertTriangle } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import * as echarts from 'echarts'
+import type { ECharts } from 'echarts'
+import { getAuditOverview, getAuditStats, getSecurityAlertPage, handleSecurityAlert } from '@/api/audit'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
-const dateRange = ref<[Date, Date] | null>(null);
-const chartType = ref('operation');
-const trendChartRef = ref<HTMLElement>();
-const alertChartRef = ref<HTMLElement>();
-let trendChart: ECharts | null = null;
-let alertChart: ECharts | null = null;
+const startDate = ref('')
+const endDate = ref('')
+const chartType = ref('operation')
+const trendChartRef = ref<HTMLElement>()
+const alertChartRef = ref<HTMLElement>()
+const alertDialogOpen = ref(false)
+const alertResult = ref('')
+const currentAlert = ref<any>(null)
+let trendChart: ECharts | null = null
+let alertChart: ECharts | null = null
 
 const overview = reactive({
   operationLog: null as any,
   loginLog: null as any,
   apiLog: null as any,
   securityAlert: null as any,
-});
+})
 
-const recentAlerts = ref<any[]>([]);
+const recentAlerts = ref<any[]>([])
 
-// 加载概览数据
 const loadOverview = async () => {
   try {
-    const res = await getAuditOverview();
+    const res = await getAuditOverview()
     if (res.code === 200) {
-      Object.assign(overview, res.data);
+      Object.assign(overview, res.data)
     }
   } catch (error) {
-    console.error('加载概览数据失败:', error);
+    console.error('加载概览数据失败:', error)
   }
-};
+}
 
-// 加载图表
 const loadCharts = async () => {
   try {
-    const res = await getAuditStats(chartType.value);
+    const res = await getAuditStats(chartType.value)
     if (res.code === 200) {
-      initTrendChart(res.data);
-      initAlertChart(res.data);
+      initTrendChart(res.data)
+      initAlertChart(res.data)
     }
   } catch (error) {
-    console.error('加载图表数据失败:', error);
+    console.error('加载图表数据失败:', error)
   }
-};
+}
 
-// 初始化趋势图表
 const initTrendChart = (data: any) => {
-  if (!trendChartRef.value) return;
+  if (!trendChartRef.value) return
   
   if (!trendChart) {
-    trendChart = echarts.init(trendChartRef.value);
+    trendChart = echarts.init(trendChartRef.value)
   }
 
   const option = {
@@ -238,17 +298,16 @@ const initTrendChart = (data: any) => {
         areaStyle: {},
       },
     ],
-  };
+  }
 
-  trendChart.setOption(option);
-};
+  trendChart.setOption(option)
+}
 
-// 初始化告警分布图
 const initAlertChart = (data: any) => {
-  if (!alertChartRef.value) return;
+  if (!alertChartRef.value) return
   
   if (!alertChart) {
-    alertChart = echarts.init(alertChartRef.value);
+    alertChart = echarts.init(alertChartRef.value)
   }
 
   const option = {
@@ -279,90 +338,68 @@ const initAlertChart = (data: any) => {
         },
       },
     ],
-  };
+  }
 
-  alertChart.setOption(option);
-};
+  alertChart.setOption(option)
+}
 
-// 加载最近告警
 const loadRecentAlerts = async () => {
   try {
-    const res = await getSecurityAlertPage({ pageNum: 1, pageSize: 10 });
+    const res = await getSecurityAlertPage({ pageNum: 1, pageSize: 10 })
     if (res.code === 200) {
-      recentAlerts.value = res.data.records || [];
+      recentAlerts.value = res.data.records || []
     }
   } catch (error) {
-    console.error('加载最近告警失败:', error);
+    console.error('加载最近告警失败:', error)
   }
-};
+}
 
-// 处理告警
-const handleAlert = async (row: any) => {
+const handleAlert = (row: any) => {
+  currentAlert.value = row
+  alertResult.value = ''
+  alertDialogOpen.value = true
+}
+
+const confirmHandleAlert = async () => {
+  if (!currentAlert.value) return
   try {
-    await ElMessageBox.prompt('请输入处理结果', '处理安全告警', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-    });
-    
-    await handleSecurityAlert(row.id, '已处理');
-    ElMessage.success('处理成功');
-    loadRecentAlerts();
+    await handleSecurityAlert(currentAlert.value.id, alertResult.value || '已处理')
+    toast.success('处理成功')
+    alertDialogOpen.value = false
+    loadRecentAlerts()
   } catch (error) {
-    if (error !== 'cancel') {
-      console.error('处理告警失败:', error);
-    }
+    toast.error('处理失败')
   }
-};
+}
 
-// 获取告警级别类型
-const getAlertLevelType = (level: string) => {
-  const typeMap: Record<string, any> = {
-    LOW: 'info',
+const getAlertLevelVariant = (level: string) => {
+  const map: Record<string, any> = {
+    LOW: 'secondary',
     MEDIUM: 'warning',
-    HIGH: 'danger',
-    CRITICAL: 'danger',
-  };
-  return typeMap[level] || 'info';
-};
+    HIGH: 'destructive',
+    CRITICAL: 'destructive',
+  }
+  return map[level] || 'secondary'
+}
 
-// 获取告警状态类型
-const getAlertStatusType = (status: string) => {
-  const typeMap: Record<string, any> = {
+const getAlertStatusVariant = (status: string) => {
+  const map: Record<string, any> = {
     PENDING: 'warning',
-    PROCESSING: 'primary',
+    PROCESSING: 'default',
     RESOLVED: 'success',
-    IGNORED: 'info',
-  };
-  return typeMap[status] || 'info';
-};
+    IGNORED: 'secondary',
+  }
+  return map[status] || 'secondary'
+}
 
-// 窗口大小变化时重新渲染图表
 window.addEventListener('resize', () => {
-  trendChart?.resize();
-  alertChart?.resize();
-});
+  trendChart?.resize()
+  alertChart?.resize()
+})
 
 onMounted(() => {
-  loadOverview();
-  loadCharts();
-  loadRecentAlerts();
-});
+  loadOverview()
+  loadCharts()
+  loadRecentAlerts()
+})
 </script>
-
-<style scoped>
-.audit-dashboard {
-  padding: 20px;
-}
-
-.mb-4 {
-  margin-bottom: 1rem;
-}
-
-.mb-6 {
-  margin-bottom: 1.5rem;
-}
-
-.h-80 {
-  height: 20rem;
-}
-</style>
