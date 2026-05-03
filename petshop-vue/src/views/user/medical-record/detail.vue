@@ -3,7 +3,12 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { toast } from 'sonner'
 import { getUserMedicalRecordDetail, type MedicalRecord } from '@/api/medical'
-import { ArrowLeft, Download, Printer, FileText, Clock, User, Home } from 'lucide-vue-next'
+import { ArrowLeft, Download, Printer, FileText, Clock, User, House, File, Calendar } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { Avatar } from '@/components/ui/avatar'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,7 +19,7 @@ const medicalRecord = ref<MedicalRecord | null>(null)
 const fetchMedicalRecordDetail = async () => {
   const id = Number(route.params.id)
   if (!id) {
-    ElMessage.error('无效的医疗记录 ID')
+    toast.error('无效的医疗记录 ID')
     router.back()
     return
   }
@@ -24,7 +29,7 @@ const fetchMedicalRecordDetail = async () => {
     const res = await getUserMedicalRecordDetail(id)
     medicalRecord.value = res
   } catch {
-    ElMessage.error('获取医疗记录详情失败')
+    toast.error('获取医疗记录详情失败')
   } finally {
     loading.value = false
   }
@@ -45,16 +50,16 @@ const handleDownload = (fileUrl: string, fileName: string) => {
   link.click()
 }
 
-const getStatusTagType = (status: string) => {
+const getStatusBadgeVariant = (status: string): 'success' | 'warning' | 'secondary' | 'destructive' => {
   switch (status) {
     case 'completed':
       return 'success'
     case 'pending':
       return 'warning'
     case 'cancelled':
-      return 'danger'
+      return 'destructive'
     default:
-      return 'info'
+      return 'secondary'
   }
 }
 
@@ -71,444 +76,265 @@ const getStatusText = (status: string) => {
   }
 }
 
+const attachments = ref<Array<{ id: number; fileName: string; fileType: string; fileSize: number; fileUrl: string; createdAt: string }>>([])
+
 onMounted(() => {
   fetchMedicalRecordDetail()
 })
 </script>
 
 <template>
-  <div class="medical-record-detail">
-    <div v-loading="loading" class="container">
-      <template v-if="medicalRecord">
-        <div class="page-header">
-          <div class="header-left">
-            <el-button :icon="ArrowLeft" circle @click="handleBack" />
-            <div class="header-title">
-              <h1 class="page-title">医疗记录详情</h1>
-              <p class="page-description">就诊编号：{{ medicalRecord.id }}</p>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div v-if="loading" class="max-w-7xl mx-auto flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
+
+    <template v-else-if="medicalRecord">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white rounded-lg p-6 shadow-sm">
+          <div class="flex items-center gap-4">
+            <Button variant="outline" size="icon" @click="handleBack">
+              <ArrowLeft class="w-5 h-5" />
+            </Button>
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900">医疗记录详情</h1>
+              <p class="text-sm text-gray-500 mt-1">就诊编号：{{ medicalRecord.id }}</p>
             </div>
           </div>
-          <div class="header-actions">
-            <el-button :icon="Printer" @click="handlePrint">打印</el-button>
+          <div class="flex gap-2">
+            <Button @click="handlePrint">
+              <Printer class="w-4 h-4 mr-2" />
+              打印
+            </Button>
           </div>
         </div>
 
-        <div class="content-grid">
-          <div class="main-content">
-            <el-card class="info-card">
-              <template #header>
-                <div class="card-header">
-                  <h3 class="card-title">基本信息</h3>
-                  <el-tag :type="getStatusTagType(medicalRecord.status)" size="large">
-                    {{ getStatusText(medicalRecord.status) }}
-                  </el-tag>
-                </div>
-              </template>
-
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="宠物名称">
-                  <div class="pet-info">
-                    <el-avatar :size="32" :src="medicalRecord.petName" />
-                    {{ medicalRecord.petName }}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader class="flex flex-row items-center justify-between pb-3">
+                <CardTitle class="text-lg">基本信息</CardTitle>
+                <Badge :variant="getStatusBadgeVariant(medicalRecord.status)" class="text-base px-3 py-1">
+                  {{ getStatusText(medicalRecord.status) }}
+                </Badge>
+              </CardHeader>
+              <CardContent>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <Avatar class="w-8 h-8" />
+                    <div>
+                      <span class="text-sm text-gray-500">宠物名称</span>
+                      <p class="font-medium text-gray-900">{{ medicalRecord.petName }}</p>
+                    </div>
                   </div>
-                </el-descriptions-item>
-                <el-descriptions-item label="就诊日期">
-                  <el-icon><Clock /></el-icon>
-                  {{ medicalRecord.visitDate }}
-                </el-descriptions-item>
-                <el-descriptions-item label="科室">
-                  <el-icon><House /></el-icon>
-                  {{ medicalRecord.departmentName }}
-                </el-descriptions-item>
-                <el-descriptions-item label="医生">
-                  <el-icon><User /></el-icon>
-                  {{ medicalRecord.doctorName }}
-                </el-descriptions-item>
-              </el-descriptions>
-            </el-card>
-
-            <el-card class="soap-card">
-              <template #header>
-                <h3 class="card-title">SOAP 病历记录</h3>
-              </template>
-
-              <div class="soap-content">
-                <div class="soap-section">
-                  <div class="soap-label">
-                    <span class="label-badge">S</span>
-                    <span>主观资料 (Subjective)</span>
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <Clock class="w-4 h-4 text-gray-400" />
+                    <div>
+                      <span class="text-sm text-gray-500">就诊日期</span>
+                      <p class="font-medium text-gray-900">{{ medicalRecord.visitDate }}</p>
+                    </div>
                   </div>
-                  <div class="soap-text">
-                    {{ medicalRecord.symptoms || '无' }}
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <House class="w-4 h-4 text-gray-400" />
+                    <div>
+                      <span class="text-sm text-gray-500">科室</span>
+                      <p class="font-medium text-gray-900">{{ medicalRecord.departmentName }}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <User class="w-4 h-4 text-gray-400" />
+                    <div>
+                      <span class="text-sm text-gray-500">医生</span>
+                      <p class="font-medium text-gray-900">{{ medicalRecord.doctorName }}</p>
+                    </div>
                   </div>
                 </div>
+              </CardContent>
+            </Card>
 
-                <div class="soap-section">
-                  <div class="soap-label">
-                    <span class="label-badge">O</span>
-                    <span>客观资料 (Objective)</span>
+            <Card>
+              <CardHeader>
+                <CardTitle class="text-lg">SOAP 病历记录</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-4">
+                <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-green-500">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="w-7 h-7 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold">S</span>
+                    <span class="font-medium text-gray-900">主观资料 (Subjective)</span>
                   </div>
-                  <div class="soap-text">
-                    {{ medicalRecord.diagnosis || '无' }}
-                  </div>
+                  <p class="text-sm text-gray-600 leading-relaxed">{{ medicalRecord.symptoms || '无' }}</p>
                 </div>
 
-                <div class="soap-section">
-                  <div class="soap-label">
-                    <span class="label-badge">A</span>
-                    <span>评估 (Assessment)</span>
+                <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">O</span>
+                    <span class="font-medium text-gray-900">客观资料 (Objective)</span>
                   </div>
-                  <div class="soap-text">
-                    {{ medicalRecord.diagnosis || '无' }}
-                  </div>
+                  <p class="text-sm text-gray-600 leading-relaxed">{{ medicalRecord.diagnosis || '无' }}</p>
                 </div>
 
-                <div class="soap-section">
-                  <div class="soap-label">
-                    <span class="label-badge">P</span>
-                    <span>计划 (Plan)</span>
+                <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-amber-500">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">A</span>
+                    <span class="font-medium text-gray-900">评估 (Assessment)</span>
                   </div>
-                  <div class="soap-text">
-                    {{ medicalRecord.treatment || '无' }}
-                  </div>
+                  <p class="text-sm text-gray-600 leading-relaxed">{{ medicalRecord.diagnosis || '无' }}</p>
                 </div>
-              </div>
-            </el-card>
 
-            <el-card class="attachments-card" v-if="medicalRecord.attachments && medicalRecord.attachments.length > 0">
-              <template #header>
-                <h3 class="card-title">
-                  <el-icon><Document /></el-icon>
+                <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-purple-500">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="w-7 h-7 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm font-bold">P</span>
+                    <span class="font-medium text-gray-900">计划 (Plan)</span>
+                  </div>
+                  <p class="text-sm text-gray-600 leading-relaxed">{{ medicalRecord.treatment || '无' }}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card v-if="attachments.length > 0">
+              <CardHeader>
+                <CardTitle class="text-lg flex items-center gap-2">
+                  <File class="w-5 h-5" />
                   附件列表
-                </h3>
-              </template>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>文件名</TableHead>
+                      <TableHead class="w-28">类型</TableHead>
+                      <TableHead class="w-24">大小</TableHead>
+                      <TableHead class="w-40">上传时间</TableHead>
+                      <TableHead class="w-28 text-center">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow v-for="row in attachments" :key="row.id">
+                      <TableCell class="font-medium">{{ row.fileName }}</TableCell>
+                      <TableCell>{{ row.fileType }}</TableCell>
+                      <TableCell>{{ (row.fileSize / 1024).toFixed(2) }} KB</TableCell>
+                      <TableCell class="text-sm text-gray-500">{{ row.createdAt }}</TableCell>
+                      <TableCell class="text-center">
+                        <Button variant="outline" size="sm" @click="handleDownload(row.fileUrl, row.fileName)">
+                          <Download class="w-4 h-4 mr-1" />
+                          下载
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
 
-              <el-table :data="medicalRecord.attachments" style="width: 100%">
-                <el-table-column prop="fileName" label="文件名" min-width="200" />
-                <el-table-column prop="fileType" label="类型" width="120" />
-                <el-table-column prop="fileSize" label="大小" width="100">
-                  <template #default="{ row }">
-                    {{ (row.fileSize / 1024).toFixed(2) }} KB
-                  </template>
-                </el-table-column>
-                <el-table-column prop="createdAt" label="上传时间" width="160" />
-                <el-table-column label="操作" width="120">
-                  <template #default="{ row }">
-                    <el-button
-                      type="primary"
-                      size="small"
-                      :icon="Download"
-                      @click="handleDownload(row.fileUrl, row.fileName)"
-                    >
-                      下载
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-card>
+            <Card>
+              <CardHeader>
+                <CardTitle class="text-lg">相关处方</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div v-if="!attachments.length" class="flex flex-col items-center justify-center py-10 text-gray-500">
+                  <FileText class="w-12 h-12 text-gray-300 mb-3" />
+                  <p>暂无处方记录</p>
+                </div>
+                <Table v-else>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>处方名称</TableHead>
+                      <TableHead class="w-28 text-center">操作</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow v-for="row in attachments" :key="row.id">
+                      <TableCell class="font-medium">{{ row.fileName }}</TableCell>
+                      <TableCell class="text-center">
+                        <Button variant="outline" size="sm" @click="handleDownload(row.fileUrl, row.fileName)">
+                          <Download class="w-4 h-4 mr-1" />
+                          下载
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
 
-            <el-card class="prescriptions-card">
-              <template #header>
-                <h3 class="card-title">相关处方</h3>
-              </template>
-
-              <el-empty v-if="!medicalRecord.attachments || medicalRecord.attachments.length === 0" description="暂无处方记录" />
-              
-              <el-table v-else :data="medicalRecord.attachments" style="width: 100%">
-                <el-table-column prop="fileName" label="处方名称" min-width="200" />
-                <el-table-column label="操作" width="120">
-                  <template #default="{ row }">
-                    <el-button
-                      type="primary"
-                      size="small"
-                      :icon="Download"
-                      @click="handleDownload(row.fileUrl, row.fileName)"
-                    >
-                      下载
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-card>
-
-            <el-card class="examinations-card">
-              <template #header>
-                <h3 class="card-title">相关检查</h3>
-              </template>
-
-              <el-empty description="暂无检查记录" />
-            </el-card>
+            <Card>
+              <CardHeader>
+                <CardTitle class="text-lg">相关检查</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div class="flex flex-col items-center justify-center py-10 text-gray-500">
+                  <FileText class="w-12 h-12 text-gray-300 mb-3" />
+                  <p>暂无检查记录</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <div class="sidebar">
-            <el-card class="summary-card">
-              <template #header>
-                <h3 class="card-title">就诊摘要</h3>
-              </template>
-
-              <div class="summary-content">
-                <div class="summary-item">
-                  <div class="summary-label">就诊日期</div>
-                  <div class="summary-value">{{ medicalRecord.visitDate }}</div>
+          <div class="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle class="text-lg">就诊摘要</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-4">
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <span class="text-sm text-gray-500">就诊日期</span>
+                  <p class="font-medium text-gray-900">{{ medicalRecord.visitDate }}</p>
                 </div>
-
-                <div class="summary-item">
-                  <div class="summary-label">科室</div>
-                  <div class="summary-value">{{ medicalRecord.departmentName }}</div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <span class="text-sm text-gray-500">科室</span>
+                  <p class="font-medium text-gray-900">{{ medicalRecord.departmentName }}</p>
                 </div>
-
-                <div class="summary-item">
-                  <div class="summary-label">医生</div>
-                  <div class="summary-value">{{ medicalRecord.doctorName }}</div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <span class="text-sm text-gray-500">医生</span>
+                  <p class="font-medium text-gray-900">{{ medicalRecord.doctorName }}</p>
                 </div>
-
-                <div class="summary-item">
-                  <div class="summary-label">状态</div>
-                  <div class="summary-value">
-                    <el-tag :type="getStatusTagType(medicalRecord.status)">
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <span class="text-sm text-gray-500">状态</span>
+                  <p class="mt-1">
+                    <Badge :variant="getStatusBadgeVariant(medicalRecord.status)">
                       {{ getStatusText(medicalRecord.status) }}
-                    </el-tag>
-                  </div>
+                    </Badge>
+                  </p>
                 </div>
-
-                <div class="summary-item" v-if="medicalRecord.followUpDate">
-                  <div class="summary-label">复诊日期</div>
-                  <div class="summary-value">{{ medicalRecord.followUpDate }}</div>
+                <div v-if="medicalRecord.followUpDate" class="p-3 bg-gray-50 rounded-lg">
+                  <span class="text-sm text-gray-500">复诊日期</span>
+                  <p class="font-medium text-gray-900">{{ medicalRecord.followUpDate }}</p>
                 </div>
-              </div>
-            </el-card>
+              </CardContent>
+            </Card>
 
-            <el-card class="actions-card">
-              <template #header>
-                <h3 class="card-title">快捷操作</h3>
-              </template>
-
-              <div class="actions-list">
-                <el-button type="primary" block @click="handlePrint">
+            <Card>
+              <CardHeader>
+                <CardTitle class="text-lg">快捷操作</CardTitle>
+              </CardHeader>
+              <CardContent class="space-y-3">
+                <Button block @click="handlePrint">
+                  <Printer class="w-4 h-4 mr-2" />
                   打印病历
-                </el-button>
-                <el-button block @click="handleBack">
+                </Button>
+                <Button variant="outline" block @click="handleBack">
+                  <ArrowLeft class="w-4 h-4 mr-2" />
                   返回列表
-                </el-button>
-              </div>
-            </el-card>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
-      </template>
+      </div>
+    </template>
 
-      <el-empty v-else-if="!loading" description="医疗记录不存在" />
+    <div v-else class="max-w-7xl mx-auto flex flex-col items-center justify-center py-20">
+      <FileText class="w-16 h-16 text-gray-300 mb-4" />
+      <p class="text-gray-500">医疗记录不存在</p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.medical-record-detail {
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.container {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.header-title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.page-description {
-  font-size: 14px;
-  color: #666666;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.content-grid {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 24px;
-}
-
-.main-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.info-card,
-.soap-card,
-.attachments-card,
-.prescriptions-card,
-.examinations-card,
-.summary-card,
-.actions-card {
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pet-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.soap-content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.soap-section {
-  padding: 16px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  border-left: 4px solid #4CAF50;
-}
-
-.soap-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  font-weight: 500;
-  color: #333333;
-}
-
-.label-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  background-color: #4CAF50;
-  color: white;
-  border-radius: 50%;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.soap-text {
-  font-size: 14px;
-  color: #666666;
-  line-height: 1.6;
-}
-
-.summary-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.summary-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-}
-
-.summary-label {
-  font-size: 13px;
-  color: #666666;
-}
-
-.summary-value {
-  font-size: 15px;
-  font-weight: 500;
-  color: #333333;
-}
-
-.actions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 @media print {
-  .page-header,
-  .header-actions,
-  .actions-card {
-    display: none;
-  }
-
-  .content-grid {
-    display: block;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .card {
-    break-inside: avoid;
-  }
-}
-
-@media (max-width: 768px) {
-  .medical-record-detail {
-    padding: 16px;
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .content-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .soap-section {
-    padding: 12px;
+  .min-h-screen {
+    background: white;
   }
 }
 </style>

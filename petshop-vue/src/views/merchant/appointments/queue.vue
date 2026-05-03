@@ -1,31 +1,14 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElCard,
-  ElEmpty,
-  ElMessage,
-  ElStatistic,
-  ElRow,
-  ElCol,
-  ElIcon,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput
-} from 'element-plus'
-import {
-  Bell,
-  VideoPlay,
-  Check,
-  Skip,
-  Refresh,
-  User
-} from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Bell, VideoPlay, Check, Skip, Refresh, User } from 'lucide-vue-next'
 import { getAppointmentQueue, callNumber, completeService } from '@/api/merchant/pms/appointment'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import Input from '@/components/ui/input/Input.vue'
 import dayjs from 'dayjs'
 
 interface QueueItem {
@@ -69,7 +52,7 @@ const fetchQueue = async () => {
     queueList.value = res || []
   } catch (error) {
     console.error('获取排队列表失败:', error)
-    ElMessage.error('获取排队列表失败，请稍后重试')
+    toast.error('获取排队列表失败，请稍后重试')
     queueList.value = []
   } finally {
     loading.value = false
@@ -79,22 +62,22 @@ const fetchQueue = async () => {
 const handleCallNumber = async (row: QueueItem) => {
   try {
     await callNumber(row.appointmentId)
-    ElMessage.success(`叫号成功，请${row.userName}的宠物${row.petName}开始服务`)
+    toast.success(`叫号成功，请${row.userName}的宠物${row.petName}开始服务`)
     fetchQueue()
   } catch (error) {
     console.error('叫号失败:', error)
-    ElMessage.error('叫号失败，请稍后重试')
+    toast.error('叫号失败，请稍后重试')
   }
 }
 
 const handleComplete = async (row: QueueItem) => {
   try {
     await completeService(row.appointmentId)
-    ElMessage.success('服务已完成')
+    toast.success('服务已完成')
     fetchQueue()
   } catch (error) {
     console.error('完成服务失败:', error)
-    ElMessage.error('操作失败，请稍后重试')
+    toast.error('操作失败，请稍后重试')
   }
 }
 
@@ -106,8 +89,7 @@ const handleSkip = (row: QueueItem) => {
 
 const confirmSkip = async () => {
   if (!currentAppointment.value) return
-  // 这里可以调用 API 记录跳过原因
-  ElMessage.success('已跳过该预约')
+  toast.success('已跳过该预约')
   dialogVisible.value = false
   currentAppointment.value = null
   fetchQueue()
@@ -143,189 +125,165 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="queue-management">
-    <el-row :gutter="20">
-      <el-col :span="8">
-        <el-card shadow="hover" class="stats-card">
-          <el-statistic title="今日排队总数" :value="todayCount">
-            <template #prefix>
-              <el-icon><User /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover" class="stats-card">
-          <el-statistic title="等待中" :value="waitingQueue.length">
-            <template #prefix>
-              <el-icon><Bell /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover" class="stats-card">
-          <el-statistic title="服务中" :value="inServiceQueue.length">
-            <template #prefix>
-              <el-icon><VideoPlay /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
+  <div class="p-6 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <Card>
+        <CardContent class="pt-6 text-center">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <User class="h-5 w-5 text-blue-500" />
+            <span class="text-sm text-gray-500">今日排队总数</span>
+          </div>
+          <p class="text-3xl font-semibold text-gray-900">{{ todayCount }}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6 text-center">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <Bell class="h-5 w-5 text-yellow-500" />
+            <span class="text-sm text-gray-500">等待中</span>
+          </div>
+          <p class="text-3xl font-semibold text-yellow-500">{{ waitingQueue.length }}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6 text-center">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <VideoPlay class="h-5 w-5 text-blue-500" />
+            <span class="text-sm text-gray-500">服务中</span>
+          </div>
+          <p class="text-3xl font-semibold text-blue-500">{{ inServiceQueue.length }}</p>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="queue-card" style="margin-top: 20px;">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">排队叫号管理</span>
-          <el-button type="primary" :icon="Refresh" @click="fetchQueue">刷新</el-button>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold text-gray-900">排队叫号管理</h3>
+          <Button variant="outline" size="sm" @click="fetchQueue">
+            <Refresh class="h-4 w-4 mr-1" />
+            刷新
+          </Button>
         </div>
-      </template>
 
-      <el-tabs>
-        <el-tab-pane label="等待队列">
-          <el-table :data="waitingQueue" v-loading="loading" style="width: 100%">
-            <el-table-column label="排队号" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag type="warning" size="large">{{ row.queueNumber }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="userName" label="用户名称" width="120" />
-            <el-table-column prop="petName" label="宠物名称" width="100" />
-            <el-table-column prop="serviceItemName" label="服务项目" min-width="150" />
-            <el-table-column label="预约时间" width="160">
-              <template #default="{ row }">
-                {{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}
-              </template>
-            </el-table-column>
-            <el-table-column label="技师" width="120">
-              <template #default="{ row }">
-                {{ row.technicianName || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="200" fixed="right">
-              <template #default="{ row }">
-                <el-button
-                  type="success"
-                  size="small"
-                  :icon="Bell"
-                  @click="handleCallNumber(row)"
-                >
-                  叫号
-                </el-button>
-                <el-button
-                  type="warning"
-                  size="small"
-                  :icon="Skip"
-                  @click="handleSkip(row)"
-                >
-                  跳过
-                </el-button>
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无等待叫号的预约" />
-            </template>
-          </el-table>
-        </el-tab-pane>
+        <Tabs default-value="waiting">
+          <TabsList class="mb-4">
+            <TabsTrigger value="waiting">等待队列</TabsTrigger>
+            <TabsTrigger value="in-service">服务中</TabsTrigger>
+          </TabsList>
 
-        <el-tab-pane label="服务中">
-          <el-table :data="inServiceQueue" v-loading="loading" style="width: 100%">
-            <el-table-column label="排队号" width="100" align="center">
-              <template #default="{ row }">
-                <el-tag type="primary" size="large">{{ row.queueNumber }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="userName" label="用户名称" width="120" />
-            <el-table-column prop="petName" label="宠物名称" width="100" />
-            <el-table-column prop="serviceItemName" label="服务项目" min-width="150" />
-            <el-table-column label="预约时间" width="160">
-              <template #default="{ row }">
-                {{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}
-              </template>
-            </el-table-column>
-            <el-table-column label="技师" width="120">
-              <template #default="{ row }">
-                {{ row.technicianName || '-' }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button
-                  type="primary"
-                  size="small"
-                  :icon="Check"
-                  @click="handleComplete(row)"
-                >
-                  完成服务
-                </el-button>
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无服务中的预约" />
-            </template>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
+          <TabsContent value="waiting">
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full">
+                <thead class="bg-gray-50 border-b">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">排队号</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">用户名称</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">宠物名称</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">服务项目</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-40">预约时间</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">技师</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-44">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="waitingQueue.length === 0 && !loading">
+                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">暂无等待叫号的预约</td>
+                  </tr>
+                  <tr v-for="row in waitingQueue" :key="row.appointmentId" class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                        {{ row.queueNumber }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">{{ row.userName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.petName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.serviceItemName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.technicianName || '-' }}</td>
+                    <td class="px-4 py-3">
+                      <div class="flex gap-2">
+                        <Button variant="default" size="sm" class="bg-green-500 hover:bg-green-600" @click="handleCallNumber(row)">
+                          <Bell class="h-4 w-4 mr-1" />
+                          叫号
+                        </Button>
+                        <Button variant="outline" size="sm" @click="handleSkip(row)">
+                          <Skip class="h-4 w-4 mr-1" />
+                          跳过
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
 
-    <el-dialog
-      v-model="dialogVisible"
-      title="跳过排队"
-      width="400px"
-      @close="closeDialog"
-    >
-      <el-form>
-        <el-form-item label="跳过原因">
-          <el-input
-            v-model="remark"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入跳过原因"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="closeDialog">取消</el-button>
-        <el-button type="warning" @click="confirmSkip">确认跳过</el-button>
-      </template>
-    </el-dialog>
+          <TabsContent value="in-service">
+            <div class="border rounded-lg overflow-hidden">
+              <table class="w-full">
+                <thead class="bg-gray-50 border-b">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">排队号</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">用户名称</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">宠物名称</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">服务项目</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-40">预约时间</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">技师</th>
+                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-32">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="inServiceQueue.length === 0 && !loading">
+                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">暂无服务中的预约</td>
+                  </tr>
+                  <tr v-for="row in inServiceQueue" :key="row.appointmentId" class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                        {{ row.queueNumber }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">{{ row.userName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.petName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.serviceItemName }}</td>
+                    <td class="px-4 py-3 text-sm">{{ dayjs(row.appointmentTime).format('YYYY-MM-DD HH:mm') }}</td>
+                    <td class="px-4 py-3 text-sm">{{ row.technicianName || '-' }}</td>
+                    <td class="px-4 py-3">
+                      <Button variant="default" size="sm" @click="handleComplete(row)">
+                        <Check class="h-4 w-4 mr-1" />
+                        完成服务
+                      </Button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>跳过排队</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">跳过原因</label>
+            <textarea
+              v-model="remark"
+              placeholder="请输入跳过原因"
+              rows="4"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="closeDialog">取消</Button>
+          <Button variant="default" class="bg-yellow-500 hover:bg-yellow-600" @click="confirmSkip">确认跳过</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.queue-management {
-  padding: 0;
-}
-
-.stats-card {
-  border-radius: 12px;
-  text-align: center;
-}
-
-.queue-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-:deep(.el-statistic__head) {
-  font-size: 14px;
-  color: #909399;
-}
-
-:deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-}
-</style>
