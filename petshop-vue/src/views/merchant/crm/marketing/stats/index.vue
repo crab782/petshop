@@ -1,34 +1,30 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import {
-  ElCard,
-  ElButton,
-  ElButtonGroup,
-  ElDatePicker,
-  ElTable,
-  ElTableColumn,
-  ElMessage,
-  ElRow,
-  ElCol,
-  ElProgress,
-  ElTag,
-  ElEmpty,
-  ElStatistic,
-  ElIcon
-} from 'element-plus'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
 import {
-  TrendCharts,
-  Promotion,
+  TrendingUp,
+  Megaphone,
   ShoppingBag,
-  Money,
+  DollarSign,
   ArrowUp,
   ArrowDown,
   Download,
   PieChart,
-  DataLine
-} from '@element-plus/icons-vue'
-import { getMarketingStats, getCampaigns, getCoupons, type MarketingStats, type MarketingCampaign, type Coupon } from '@/api/crm'
+  LineChart
+} from 'lucide-vue-next'
+import { getMarketingStats, type MarketingStats } from '@/api/crm'
 import { useAsync } from '@/composables'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
@@ -137,7 +133,7 @@ const initCampaignChart = () => {
     },
     xAxis: {
       type: 'category',
-      data: trendItems.value.map(item => dayjs(item.date).format('MM-DD'))
+      data: trendItems.value.map(item => dayjs.format(item.date, 'MM-DD'))
     },
     yAxis: [
       {
@@ -324,9 +320,9 @@ const handleCustomDateChange = () => {
 const handleExport = async () => {
   exportLoading.value = true
   try {
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败，请稍后重试')
+    toast.error('导出失败，请稍后重试')
   } finally {
     exportLoading.value = false
   }
@@ -351,359 +347,235 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="marketing-stats-page">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">营销效果统计</span>
-          <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">
-            导出 Excel
-          </el-button>
-        </div>
-      </template>
-    </el-card>
+  <div class="marketing-stats-page p-6">
+    <Card class="rounded-xl mb-4">
+      <CardHeader class="flex flex-row items-center justify-between pb-2">
+        <CardTitle class="text-xl">营销效果统计</CardTitle>
+        <Button variant="outline" :disabled="exportLoading" @click="handleExport">
+          <Download class="h-4 w-4 mr-1" />
+          {{ exportLoading ? '导出中...' : '导出 Excel' }}
+        </Button>
+      </CardHeader>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-row">
-        <el-button-group>
-          <el-button
+    <Card class="rounded-xl mb-4">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-2 flex-wrap">
+          <Button
             v-for="btn in timeButtons"
             :key="btn.value"
-            :type="timeType === btn.value ? 'primary' : 'default'"
+            :variant="timeType === btn.value ? 'default' : 'outline'"
+            size="sm"
             @click="handleTimeTypeChange(btn.value as TimeType)"
           >
             {{ btn.label }}
-          </el-button>
-        </el-button-group>
-        <el-date-picker
-          v-if="timeType === 'custom'"
-          v-model="customDateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="handleCustomDateChange"
-        />
-      </div>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-cards" v-loading="loading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper campaign-icon">
-            <el-icon class="stat-icon"><Promotion /></el-icon>
+          </Button>
+          <div v-if="timeType === 'custom'" class="flex items-center gap-2">
+            <input
+              v-model="customDateRange"
+              type="date"
+              class="px-2 py-1 border rounded text-sm"
+              @change="handleCustomDateChange"
+            />
+            <span class="text-sm text-gray-500">至</span>
+            <input
+              v-model="customDateRange"
+              type="date"
+              class="px-2 py-1 border rounded text-sm"
+              @change="handleCustomDateChange"
+            />
           </div>
-          <div class="stat-content">
-            <div class="stat-label">活动数量</div>
-            <div class="stat-value">
+        </div>
+      </CardContent>
+    </Card>
+
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 animate-pulse">
+      <div v-for="i in 4" :key="i" class="h-24 bg-gray-200 rounded-xl" />
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <Card class="rounded-xl">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 flex items-center justify-center flex-shrink-0">
+            <Megaphone class="h-7 w-7 text-white" />
+          </div>
+          <div class="flex-1">
+            <div class="text-sm text-gray-500 mb-1">活动数量</div>
+            <div class="text-2xl font-bold text-gray-900">
               {{ displayStats.totalCampaigns }}
-              <span class="stat-sub">/ {{ displayStats.activeCampaigns }} 进行中</span>
+              <span class="text-xs font-normal text-gray-400 ml-1">/ {{ displayStats.activeCampaigns }} 进行中</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper coupon-icon">
-            <el-icon class="stat-icon"><ShoppingBag /></el-icon>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500 to-green-400 flex items-center justify-center flex-shrink-0">
+            <ShoppingBag class="h-7 w-7 text-white" />
           </div>
-          <div class="stat-content">
-            <div class="stat-label">优惠券发放</div>
-            <div class="stat-value">
+          <div class="flex-1">
+            <div class="text-sm text-gray-500 mb-1">优惠券发放</div>
+            <div class="text-2xl font-bold text-gray-900">
               {{ displayStats.issuedCoupons }}
-              <span class="stat-sub">/ {{ displayStats.totalCoupons }} 总数量</span>
+              <span class="text-xs font-normal text-gray-400 ml-1">/ {{ displayStats.totalCoupons }} 总数量</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper usage-icon">
-            <el-icon class="stat-icon"><Money /></el-icon>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-orange-400 flex items-center justify-center flex-shrink-0">
+            <DollarSign class="h-7 w-7 text-white" />
           </div>
-          <div class="stat-content">
-            <div class="stat-label">核销数量</div>
-            <div class="stat-value">
+          <div class="flex-1">
+            <div class="text-sm text-gray-500 mb-1">核销数量</div>
+            <div class="text-2xl font-bold text-gray-900">
               {{ displayStats.usedCoupons }}
-              <span class="stat-sub">核销率 {{ couponUsageRate }}%</span>
+              <span class="text-xs font-normal text-gray-400 ml-1">核销率 {{ couponUsageRate }}%</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper roi-icon">
-            <el-icon class="stat-icon"><TrendCharts /></el-icon>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500 to-red-400 flex items-center justify-center flex-shrink-0">
+            <TrendingUp class="h-7 w-7 text-white" />
           </div>
-          <div class="stat-content">
-            <div class="stat-label">平均 ROI</div>
-            <div class="stat-value positive">
+          <div class="flex-1">
+            <div class="text-sm text-gray-500 mb-1">平均 ROI</div>
+            <div class="text-2xl font-bold text-green-600">
               {{ avgRoi }}
-              <span class="stat-sub">投入产出比</span>
+              <span class="text-xs font-normal text-gray-400 ml-1">投入产出比</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="16">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><DataLine /></el-icon>
-              活动效果趋势
-            </span>
-          </template>
-          <div ref="campaignChartRef" class="chart-container" style="height: 300px" />
-        </el-card>
-      </el-col>
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
+      <Card class="rounded-xl lg:col-span-3">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-base">
+            <LineChart class="h-4 w-4 text-blue-500" />
+            活动效果趋势
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="campaignChartRef" class="w-full" style="height: 300px" />
+        </CardContent>
+      </Card>
 
-      <el-col :span="8">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><PieChart /></el-icon>
-              优惠券核销率
-            </span>
-          </template>
-          <div ref="couponChartRef" class="chart-container" style="height: 300px" />
-        </el-card>
-      </el-col>
-    </el-row>
+      <Card class="rounded-xl">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-base">
+            <PieChart class="h-4 w-4 text-blue-500" />
+            优惠券核销率
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="couponChartRef" class="w-full" style="height: 300px" />
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="24">
-        <el-card shadow="hover" class="table-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
-              活动效果分析
-            </span>
-          </template>
-          <el-table :data="campaignStats" v-loading="chartLoading" style="width: 100%">
-            <el-table-column prop="name" label="活动名称" min-width="150" />
-            <el-table-column label="活动类型" width="120">
-              <template #default="{ row }">
-                <el-tag size="small">{{ row.type }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="participants" label="参与人数" width="120" />
-            <el-table-column label="收益" width="150">
-              <template #default="{ row }">
-                <span class="revenue">¥{{ row.revenue.toLocaleString() }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="ROI" width="100">
-              <template #default="{ row }">
-                <el-tag :type="row.roi >= 3 ? 'success' : row.roi >= 2 ? 'warning' : 'danger'">
+    <Card class="rounded-xl mb-4">
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2 text-base">
+          <TrendingUp class="h-4 w-4 text-blue-500" />
+          活动效果分析
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="min-w-[150px]">活动名称</TableHead>
+              <TableHead class="w-[120px]">活动类型</TableHead>
+              <TableHead class="w-[120px]">参与人数</TableHead>
+              <TableHead class="w-[150px]">收益</TableHead>
+              <TableHead class="w-[100px]">ROI</TableHead>
+              <TableHead class="w-[120px]">效果评估</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in campaignStats" :key="row.name">
+              <TableCell>{{ row.name }}</TableCell>
+              <TableCell>
+                <Badge variant="outline">{{ row.type }}</Badge>
+              </TableCell>
+              <TableCell>{{ row.participants }}</TableCell>
+              <TableCell>
+                <span class="text-green-600 font-semibold">¥{{ row.revenue.toLocaleString() }}</span>
+              </TableCell>
+              <TableCell>
+                <Badge :class="row.roi >= 3 ? 'bg-green-100 text-green-700' : row.roi >= 2 ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'">
                   {{ row.roi }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="效果评估" width="120">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="Math.min(row.roi / 5 * 100, 100)"
-                  :stroke-width="8"
-                  :show-text="false"
-                  :status="row.roi >= 3 ? 'success' : row.roi >= 2 ? 'warning' : ''"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    class="h-2 rounded-full"
+                    :class="row.roi >= 3 ? 'bg-green-500' : row.roi >= 2 ? 'bg-orange-500' : 'bg-red-500'"
+                    :style="{ width: `${Math.min(row.roi / 5 * 100, 100)}%` }"
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><Promotion /></el-icon>
-              优惠券核销统计
-            </span>
-          </template>
-          <el-table :data="couponStats" style="width: 100%">
-            <el-table-column prop="name" label="优惠券名称" min-width="120" show-overflow-tooltip />
-            <el-table-column label="类型" width="80">
-              <template #default="{ row }">
-                <el-tag size="small" type="info">{{ row.type }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="发放/核销" width="140">
-              <template #default="{ row }">
-                <div>{{ row.used }}/{{ row.issued }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="核销率" width="120">
-              <template #default="{ row }">
-                <el-tag :type="row.rate >= 80 ? 'success' : row.rate >= 60 ? 'warning' : 'danger'">
-                  {{ row.rate }}%
-                </el-tag>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <Card class="rounded-xl">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-base">
+            <Megaphone class="h-4 w-4 text-blue-500" />
+            优惠券核销统计
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="min-w-[120px]">优惠券名称</TableHead>
+                <TableHead class="w-[80px]">类型</TableHead>
+                <TableHead class="w-[140px]">发放/核销</TableHead>
+                <TableHead class="w-[120px]">核销率</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in couponStats" :key="row.name">
+                <TableCell class="truncate max-w-[120px]" :title="row.name">{{ row.name }}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{{ row.type }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.used }}/{{ row.issued }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :class="row.rate >= 80 ? 'bg-green-100 text-green-700' : row.rate >= 60 ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'">
+                    {{ row.rate }}%
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
-              ROI 分布
-            </span>
-          </template>
-          <div ref="roiChartRef" class="chart-container" style="height: 280px" />
-        </el-card>
-      </el-col>
-    </el-row>
+      <Card class="rounded-xl">
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2 text-base">
+            <TrendingUp class="h-4 w-4 text-blue-500" />
+            ROI 分布
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="roiChartRef" class="w-full" style="height: 280px" />
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.marketing-stats-page {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.stats-cards {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 8px;
-}
-
-.stat-icon-wrapper {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon {
-  font-size: 28px;
-  color: #fff;
-}
-
-.campaign-icon {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-}
-
-.coupon-icon {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-}
-
-.usage-icon {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.roi-icon {
-  background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-  line-height: 1.2;
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value.positive {
-  color: #67c23a;
-}
-
-.stat-sub {
-  font-size: 12px;
-  color: #909399;
-  font-weight: normal;
-  margin-top: 4px;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.chart-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-icon {
-  color: #409eff;
-}
-
-.chart-container {
-  width: 100%;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.revenue {
-  color: #67c23a;
-  font-weight: 600;
-  font-size: 14px;
-}
-</style>
