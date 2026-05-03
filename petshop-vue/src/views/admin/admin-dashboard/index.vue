@@ -1,40 +1,20 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import AdminCard from '@/components/AdminCard.vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Users, Building2, ShoppingCart, TrendingUp, Store, Bullhorn, Settings } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 
+const router = useRouter()
 const currentDate = ref('')
 const loading = ref(false)
 
 const stats = ref([
-  {
-    title: '总用户数',
-    value: '0',
-    subtitle: '位注册用户',
-    icon: 'fa fa-users',
-    iconColor: 'primary'
-  },
-  {
-    title: '总商家数',
-    value: '0',
-    subtitle: '家合作商家',
-    icon: 'fa fa-building',
-    iconColor: 'secondary'
-  },
-  {
-    title: '本月营收',
-    value: '¥ 0',
-    subtitle: '本月收入',
-    icon: 'fa fa-rmb',
-    iconColor: 'green-500'
-  },
-  {
-    title: '今日订单',
-    value: '0',
-    subtitle: '笔订单',
-    icon: 'fa fa-shopping-cart',
-    iconColor: 'blue-500'
-  }
+  { title: '总用户数', value: '0', subtitle: '位注册用户', icon: Users, color: 'text-blue-500', bg: 'bg-blue-50' },
+  { title: '总商家数', value: '0', subtitle: '家合作商家', icon: Building2, color: 'text-purple-500', bg: 'bg-purple-50' },
+  { title: '本月营收', value: '0', subtitle: '本月收入', icon: TrendingUp, color: 'text-green-500', bg: 'bg-green-50' },
+  { title: '今日订单', value: '0', subtitle: '笔订单', icon: ShoppingCart, color: 'text-orange-500', bg: 'bg-orange-50' }
 ])
 
 const recentUsers = ref<any[]>([])
@@ -42,34 +22,10 @@ const pendingMerchants = ref<any[]>([])
 const announcements = ref<any[]>([])
 
 const quickActions = [
-  {
-    title: '用户管理',
-    icon: 'fa fa-users',
-    iconColor: 'primary',
-    path: '/admin/users',
-    description: '管理注册用户'
-  },
-  {
-    title: '商家审核',
-    icon: 'fa fa-building',
-    iconColor: 'secondary',
-    path: '/admin/merchants/audit',
-    description: '审核商家入驻'
-  },
-  {
-    title: '发布公告',
-    icon: 'fa fa-bullhorn',
-    iconColor: 'orange-500',
-    path: '/admin/announcements/edit',
-    description: '发布系统公告'
-  },
-  {
-    title: '系统设置',
-    icon: 'fa fa-cog',
-    iconColor: 'gray-500',
-    path: '/admin/system',
-    description: '系统参数配置'
-  }
+  { title: '用户管理', icon: Users, color: 'text-blue-500', bg: 'bg-blue-50', path: '/admin/users', description: '管理注册用户' },
+  { title: '商家审核', icon: Store, color: 'text-purple-500', bg: 'bg-purple-50', path: '/admin/merchants/audit', description: '审核商家入驻' },
+  { title: '发布公告', icon: Bullhorn, color: 'text-orange-500', bg: 'bg-orange-50', path: '/admin/announcements/edit', description: '发布系统公告' },
+  { title: '系统设置', icon: Settings, color: 'text-gray-500', bg: 'bg-gray-50', path: '/admin/system', description: '系统参数配置' }
 ]
 
 const fetchDashboardStats = async () => {
@@ -78,39 +34,12 @@ const fetchDashboardStats = async () => {
     if (!response.ok) throw new Error('获取仪表盘数据失败')
     const data = await response.json()
     if (data.code === 200 && data.data) {
-      stats.value = [
-        {
-          title: '总用户数',
-          value: data.data.userCount.toString(),
-          subtitle: '位注册用户',
-          icon: 'fa fa-users',
-          iconColor: 'primary'
-        },
-        {
-          title: '总商家数',
-          value: data.data.merchantCount.toString(),
-          subtitle: '家合作商家',
-          icon: 'fa fa-building',
-          iconColor: 'secondary'
-        },
-        {
-          title: '本月营收',
-          value: '¥ 0',
-          subtitle: '本月收入',
-          icon: 'fa fa-rmb',
-          iconColor: 'green-500'
-        },
-        {
-          title: '今日订单',
-          value: data.data.orderCount.toString(),
-          subtitle: '笔订单',
-          icon: 'fa fa-shopping-cart',
-          iconColor: 'blue-500'
-        }
-      ]
+      stats.value[0].value = data.data.userCount.toString()
+      stats.value[1].value = data.data.merchantCount.toString()
+      stats.value[3].value = data.data.orderCount.toString()
     }
   } catch (error) {
-    ElMessage.error('获取仪表盘数据失败')
+    toast.error('获取仪表盘数据失败')
     console.error('Error fetching dashboard stats:', error)
   }
 }
@@ -131,7 +60,7 @@ const fetchRecentUsers = async () => {
       }))
     }
   } catch (error) {
-    ElMessage.error('获取最近用户数据失败')
+    toast.error('获取最近用户数据失败')
     console.error('Error fetching recent users:', error)
   }
 }
@@ -153,7 +82,7 @@ const fetchPendingMerchants = async () => {
       }))
     }
   } catch (error) {
-    ElMessage.error('获取待审核商家数据失败')
+    toast.error('获取待审核商家数据失败')
     console.error('Error fetching pending merchants:', error)
   }
 }
@@ -173,25 +102,13 @@ const fetchAnnouncements = async () => {
       }))
     }
   } catch (error) {
-    ElMessage.error('获取公告数据失败')
+    toast.error('获取公告数据失败')
     console.error('Error fetching announcements:', error)
   }
 }
 
-const handleUserClick = (user: any) => {
-  console.log('查看用户:', user)
-}
-
-const handleMerchantClick = (merchant: any) => {
-  console.log('审核商家:', merchant)
-}
-
-const handleAnnouncementClick = (announcement: any) => {
-  console.log('查看公告:', announcement)
-}
-
 const handleQuickAction = (action: any) => {
-  console.log('快捷操作:', action)
+  router.push(action.path)
 }
 
 const fetchAllData = async () => {
@@ -217,379 +134,170 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="admin-dashboard">
-    <div class="welcome-section">
-      <el-card shadow="hover" class="welcome-card">
-        <h1 class="welcome-title">欢迎回来，管理员！</h1>
-        <p class="welcome-text">今天是 {{ currentDate }}，祝您工作顺利！</p>
-      </el-card>
+  <div class="admin-dashboard p-6 space-y-6">
+    <nav class="text-sm text-muted-foreground mb-4">
+      <span class="text-foreground">仪表盘</span>
+    </nav>
+
+    <Card>
+      <CardContent class="pt-6">
+        <h1 class="text-2xl font-bold">欢迎回来，管理员！</h1>
+        <p class="text-sm text-muted-foreground mt-1">今天是 {{ currentDate }}，祝您工作顺利！</p>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card v-for="(stat, index) in stats" :key="index">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-4">
+            <div :class="`p-3 rounded-lg ${stat.bg}`">
+              <component :is="stat.icon" :class="`h-6 w-6 ${stat.color}`" />
+            </div>
+            <div>
+              <p class="text-sm text-muted-foreground">{{ stat.title }}</p>
+              <p class="text-2xl font-bold">{{ stat.value }}</p>
+              <p class="text-xs text-muted-foreground">{{ stat.subtitle }}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
 
-    <div class="stats-section" v-loading="loading">
-      <div class="stats-grid">
-        <div v-for="(stat, index) in stats" :key="index" class="stat-item">
-          <AdminCard
-            :title="stat.title"
-            :value="stat.value"
-            :subtitle="stat.subtitle"
-            :icon="stat.icon"
-            :icon-color="stat.iconColor"
-          />
-        </div>
-      </div>
-    </div>
-
-    <div class="main-content">
-      <div class="left-content">
-        <div class="users-section">
-          <el-card shadow="hover" class="users-card">
-            <template #header>
-              <div class="section-header">
-                <h2 class="section-title">最近注册用户</h2>
-                <el-button type="primary" link @click="handleQuickAction({ path: '/admin/users' })">
-                  查看全部
-                </el-button>
-              </div>
-            </template>
-            <div class="users-table">
-              <el-table :data="recentUsers" style="width: 100%" v-loading="loading">
-                <el-table-column prop="id" label="用户ID" width="80" />
-                <el-table-column prop="username" label="用户名" width="100" />
-                <el-table-column prop="phone" label="手机号" width="130" />
-                <el-table-column prop="email" label="邮箱" width="180" />
-                <el-table-column prop="registerTime" label="注册时间" width="160" />
-                <el-table-column label="操作" width="80">
-                  <template #default="{ row }">
-                    <el-button type="primary" link @click="handleUserClick(row)">
-                      详情
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-              <el-empty v-if="!loading && recentUsers.length === 0" description="暂无最近注册用户" />
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div class="xl:col-span-2 space-y-6">
+        <Card>
+          <CardHeader class="pb-3">
+            <div class="flex items-center justify-between">
+              <CardTitle class="text-base">最近注册用户</CardTitle>
+              <Button variant="link" size="sm" @click="handleQuickAction({ path: '/admin/users' })">查看全部</Button>
             </div>
-          </el-card>
-        </div>
-
-        <div class="merchants-section">
-          <el-card shadow="hover" class="merchants-card">
-            <template #header>
-              <div class="section-header">
-                <h2 class="section-title">待审核商家</h2>
-                <el-button type="primary" link @click="handleQuickAction({ path: '/admin/merchants/audit' })">
-                  查看全部
-                </el-button>
-              </div>
-            </template>
-            <div class="merchants-table">
-              <el-table :data="pendingMerchants" style="width: 100%" v-loading="loading">
-                <el-table-column prop="id" label="商家ID" width="80" />
-                <el-table-column prop="name" label="商家名称" width="120" />
-                <el-table-column prop="contact" label="联系人" width="100" />
-                <el-table-column prop="phone" label="联系电话" width="130" />
-                <el-table-column prop="address" label="地址" min-width="200" />
-                <el-table-column prop="registerTime" label="申请时间" width="160" />
-                <el-table-column label="操作" width="120">
-                  <template #default="{ row }">
-                    <el-button type="success" link size="small" @click="handleMerchantClick(row)">
-                      通过
-                    </el-button>
-                    <el-button type="danger" link size="small" @click="handleMerchantClick(row)">
-                      拒绝
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-              <el-empty v-if="!loading && pendingMerchants.length === 0" description="暂无待审核商家" />
+          </CardHeader>
+          <CardContent>
+            <div v-if="loading" class="flex justify-center py-8">
+              <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
             </div>
-          </el-card>
-        </div>
+            <div v-else class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="border-b bg-muted/50">
+                    <th class="p-3 text-left w-20">用户ID</th>
+                    <th class="p-3 text-left">用户名</th>
+                    <th class="p-3 text-left">手机号</th>
+                    <th class="p-3 text-left">邮箱</th>
+                    <th class="p-3 text-left">注册时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in recentUsers" :key="row.id" class="border-b hover:bg-muted/50">
+                    <td class="p-3 text-sm">{{ row.id }}</td>
+                    <td class="p-3 text-sm">{{ row.username }}</td>
+                    <td class="p-3 text-sm">{{ row.phone }}</td>
+                    <td class="p-3 text-sm">{{ row.email }}</td>
+                    <td class="p-3 text-sm">{{ row.registerTime }}</td>
+                  </tr>
+                  <tr v-if="recentUsers.length === 0">
+                    <td colspan="5" class="p-8 text-center text-muted-foreground">暂无最近注册用户</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader class="pb-3">
+            <div class="flex items-center justify-between">
+              <CardTitle class="text-base">待审核商家</CardTitle>
+              <Button variant="link" size="sm" @click="handleQuickAction({ path: '/admin/merchants/audit' })">查看全部</Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div v-if="loading" class="flex justify-center py-8">
+              <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+            </div>
+            <div v-else class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="border-b bg-muted/50">
+                    <th class="p-3 text-left w-20">商家ID</th>
+                    <th class="p-3 text-left">商家名称</th>
+                    <th class="p-3 text-left">联系人</th>
+                    <th class="p-3 text-left">联系电话</th>
+                    <th class="p-3 text-left">地址</th>
+                    <th class="p-3 text-left">申请时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in pendingMerchants" :key="row.id" class="border-b hover:bg-muted/50">
+                    <td class="p-3 text-sm">{{ row.id }}</td>
+                    <td class="p-3 text-sm">{{ row.name }}</td>
+                    <td class="p-3 text-sm">{{ row.contact }}</td>
+                    <td class="p-3 text-sm">{{ row.phone }}</td>
+                    <td class="p-3 text-sm truncate max-w-[150px]">{{ row.address }}</td>
+                    <td class="p-3 text-sm">{{ row.registerTime }}</td>
+                  </tr>
+                  <tr v-if="pendingMerchants.length === 0">
+                    <td colspan="6" class="p-8 text-center text-muted-foreground">暂无待审核商家</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      <div class="right-content">
-        <div class="quick-actions-section">
-          <el-card shadow="hover" class="quick-card">
-            <template #header>
-              <h2 class="section-title">快捷操作</h2>
-            </template>
-            <div class="quick-actions">
-              <div
-                v-for="(action, index) in quickActions"
+      <div class="space-y-6">
+        <Card>
+          <CardHeader class="pb-3">
+            <CardTitle class="text-base">快捷操作</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="grid grid-cols-2 gap-3">
+              <div 
+                v-for="(action, index) in quickActions" 
                 :key="index"
-                class="quick-action-item"
+                class="flex flex-col items-center p-4 border rounded-lg cursor-pointer hover:shadow-md hover:border-primary transition-all"
                 @click="handleQuickAction(action)"
               >
-                <div class="action-icon" :class="`bg-${action.iconColor}/20`">
-                  <i :class="`${action.icon} text-${action.iconColor} text-xl`"></i>
+                <div :class="`p-3 rounded-full mb-3 ${action.bg}`">
+                  <component :is="action.icon" :class="`h-5 w-5 ${action.color}`" />
                 </div>
-                <div class="action-info">
-                  <h3 class="action-title">{{ action.title }}</h3>
-                  <p class="action-desc">{{ action.description }}</p>
-                </div>
+                <h3 class="text-sm font-medium text-center">{{ action.title }}</h3>
+                <p class="text-xs text-muted-foreground text-center mt-1">{{ action.description }}</p>
               </div>
             </div>
-          </el-card>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div class="announcements-section">
-          <el-card shadow="hover" class="announcements-card">
-            <template #header>
-              <div class="section-header">
-                <h2 class="section-title">系统公告</h2>
-                <el-button type="primary" link @click="handleQuickAction({ path: '/admin/announcements' })">
-                  查看全部
-                </el-button>
-              </div>
-            </template>
-            <div class="announcements-list" v-loading="loading">
-              <div
-                v-for="(announcement, index) in announcements"
-                :key="index"
-                class="announcement-item"
-                @click="handleAnnouncementClick(announcement)"
-              >
-                <div class="announcement-header">
-                  <span class="announcement-title">{{ announcement.title }}</span>
-                  <span class="announcement-time">{{ announcement.publishTime }}</span>
-                </div>
-                <p class="announcement-content">{{ announcement.content }}</p>
-                <div class="announcement-footer">
-                  <span class="announcement-publisher">发布人：{{ announcement.publisher }}</span>
-                </div>
-              </div>
-              <el-empty v-if="!loading && announcements.length === 0" description="暂无系统公告" />
+        <Card>
+          <CardHeader class="pb-3">
+            <div class="flex items-center justify-between">
+              <CardTitle class="text-base">系统公告</CardTitle>
+              <Button variant="link" size="sm" @click="handleQuickAction({ path: '/admin/announcements' })">查看全部</Button>
             </div>
-          </el-card>
-        </div>
+          </CardHeader>
+          <CardContent>
+            <div v-if="loading" class="flex justify-center py-8">
+              <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+            </div>
+            <div v-else class="space-y-3">
+              <div 
+                v-for="(announcement, index) in announcements" 
+                :key="index"
+                class="p-3 border rounded-lg cursor-pointer hover:shadow-md hover:border-primary transition-all"
+              >
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium truncate flex-1">{{ announcement.title }}</span>
+                  <span class="text-xs text-muted-foreground whitespace-nowrap ml-2">{{ announcement.publishTime }}</span>
+                </div>
+                <p class="text-xs text-muted-foreground line-clamp-2">{{ announcement.content }}</p>
+                <div class="mt-2 text-xs text-muted-foreground text-right">发布人：{{ announcement.publisher }}</div>
+              </div>
+              <div v-if="announcements.length === 0" class="py-8 text-center text-muted-foreground text-sm">暂无系统公告</div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.admin-dashboard {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.welcome-section {
-  margin-bottom: 8px;
-}
-
-.welcome-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.welcome-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 8px 0;
-}
-
-.welcome-text {
-  font-size: 16px;
-  color: #666666;
-  margin: 0;
-}
-
-.stats-section {
-  margin-bottom: 8px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.main-content {
-  display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 24px;
-}
-
-.left-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.right-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.users-card,
-.merchants-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.users-table,
-.merchants-table {
-  margin-top: 16px;
-}
-
-.quick-card,
-.announcements-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.quick-action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.quick-action-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-  border-color: var(--el-color-primary);
-}
-
-.action-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.action-info {
-  text-align: center;
-}
-
-.action-title {
-  font-size: 14px;
-  font-weight: semibold;
-  color: #333333;
-  margin: 0 0 4px 0;
-}
-
-.action-desc {
-  font-size: 12px;
-  color: #999999;
-  margin: 0;
-}
-
-.announcements-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.announcement-item {
-  padding: 12px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.announcement-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-color: var(--el-color-primary);
-}
-
-.announcement-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.announcement-title {
-  font-size: 14px;
-  font-weight: semibold;
-  color: #333333;
-}
-
-.announcement-time {
-  font-size: 12px;
-  color: #999999;
-}
-
-.announcement-content {
-  font-size: 13px;
-  color: #666666;
-  margin: 0 0 8px 0;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.announcement-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.announcement-publisher {
-  font-size: 12px;
-  color: #999999;
-}
-
-@media (max-width: 1200px) {
-  .main-content {
-    grid-template-columns: 1fr;
-  }
-
-  .right-content {
-    flex-direction: row;
-  }
-
-  .quick-actions-section,
-  .announcements-section {
-    flex: 1;
-  }
-}
-
-@media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .right-content {
-    flex-direction: column;
-  }
-
-  .quick-actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>

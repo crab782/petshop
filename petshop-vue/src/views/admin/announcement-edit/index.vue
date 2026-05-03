@@ -1,185 +1,188 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import { getAnnouncementById, addAnnouncement, updateAnnouncement } from '@/api/announcement'
-import { ArrowLeft, Promotion } from '@element-plus/icons-vue'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  getAnnouncementDetail,
+  addAnnouncement,
+  updateAnnouncement,
+  publishAnnouncement,
+  type Announcement
+} from '@/api/announcement'
 
-const route = useRoute()
+defineOptions({
+  name: 'AnnouncementEdit'
+})
+
 const router = useRouter()
+const route = useRoute()
 
 const loading = ref(false)
-const submitting = ref(false)
-const formRef = ref<FormInstance>()
-
-const isEdit = computed(() => !!route.query.id)
-const pageTitle = computed(() => isEdit.value ? '编辑公告' : '发布公告')
+const isEdit = ref(false)
+const currentId = ref<number | null>(null)
 
 const formData = ref({
   title: '',
   content: '',
-  publishTime: ''
+  type: 'notice'
 })
 
-const rules: FormRules = {
-  title: [
-    { required: true, message: '请输入公告标题', trigger: 'blur' },
-    { min: 2, max: 100, message: '标题长度在 2 到 100 个字符', trigger: 'blur' }
-  ],
-  content: [
-    { required: true, message: '请输入公告内容', trigger: 'blur' },
-    { min: 5, max: 2000, message: '内容长度在 5 到 2000 个字符', trigger: 'blur' }
-  ],
-  publishTime: [
-    { required: true, message: '请选择发布时间', trigger: 'change' }
-  ]
+const formErrors = ref<Record<string, string>>({})
+
+const announcementTypes = [
+  { value: 'notice', label: '通知' },
+  { value: 'news', label: '新闻' },
+  { value: 'promotion', label: '促销' },
+  { value: 'system', label: '系统维护' }
+]
+
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  if (!formData.value.title.trim()) {
+    formErrors.value.title = '请输入公告标题'
+  }
+  if (!formData.value.content.trim()) {
+    formErrors.value.content = '请输入公告内容'
+  }
+  return Object.keys(formErrors.value).length === 0
 }
 
-const loadAnnouncement = async (id: number) => {
+const loadAnnouncement = async () => {
+  const id = route.query.id as string
+  if (!id) return
+
+  isEdit.value = true
+  currentId.value = parseInt(id)
+
   loading.value = true
   try {
-    const data = await getAnnouncementById(id)
+    const data = await getAnnouncementDetail(currentId.value)
     formData.value = {
       title: data.title,
       content: data.content,
-      publishTime: data.publishTime
+      type: data.type || 'notice'
     }
   } catch (error) {
-    ElMessage.error('加载公告详情失败')
+    toast.error('加载公告详情失败')
+    console.error('Error loading announcement:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleSubmit = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return
+const handleSave = async (status: 'draft' | 'published') => {
+  if (!validateForm()) return
 
-  await formEl.validate(async (valid) => {
-    if (!valid) return
-
-    submitting.value = true
-    try {
-      if (isEdit.value && route.query.id) {
-        await updateAnnouncement(Number(route.query.id), {
-          title: formData.value.title,
-          content: formData.value.content
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await addAnnouncement({
-          title: formData.value.title,
-          content: formData.value.content
-        })
-        ElMessage.success('发布成功')
+  loading.value = true
+  try {
+    if (isEdit.value && currentId.value) {
+      await updateAnnouncement(currentId.value, formData.value)
+      if (status === 'published') {
+        await publishAnnouncement(currentId.value)
       }
-      router.push('/admin/announcements')
-    } catch (error) {
-      ElMessage.error('操作失败')
-    } finally {
-      submitting.value = false
+      toast.success('更新成功')
+    } else {
+      const result = await addAnnouncement(formData.value)
+      if (status === 'published' && result?.id) {
+        await publishAnnouncement(result.id)
+      }
+      toast.success('添加成功')
     }
-  })
+    router.push('/admin/announcements')
+  } catch (error) {
+    toast.error('保存失败')
+    console.error('Error saving announcement:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 const handleBack = () => {
-  router.back()
+  router.push('/admin/announcements')
 }
 
 onMounted(() => {
-  if (isEdit.value && route.query.id) {
-    loadAnnouncement(Number(route.query.id))
-  } else {
-    formData.value.publishTime = new Date().toISOString().slice(0, 16).replace('T', ' ')
-  }
+  loadAnnouncement()
 })
 </script>
 
 <template>
-  <div class="announcement-edit">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/admin/announcements' }">公告管理</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ pageTitle }}</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="announcement-edit p-6 space-y-6">
+    <nav class="text-sm text-muted-foreground mb-4">
+      <button class="hover:underline inline-flex items-center gap-1" @click="handleBack">
+        <ArrowLeft class="h-3 w-3" />
+        公告管理
+      </button>
+      <span class="mx-2">/</span>
+      <span class="text-foreground">{{ isEdit ? '编辑公告' : '添加公告' }}</span>
+    </nav>
 
-    <el-card shadow="hover" class="form-card">
-      <template #header>
-        <div class="card-header">
-          <el-button @click="handleBack" text>
-            <el-icon><ArrowLeft /></el-icon> 返回
-          </el-button>
-          <span>{{ pageTitle }}</span>
+    <Card>
+      <CardHeader class="pb-3">
+        <CardTitle class="text-lg">{{ isEdit ? '编辑公告' : '添加公告' }}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
         </div>
-      </template>
 
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-        v-loading="loading"
-      >
-        <el-form-item label="公告标题" prop="title">
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入公告标题"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
+        <div v-else class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">公告标题</label>
+            <Input
+              v-model="formData.title"
+              placeholder="请输入公告标题"
+              :class="formErrors.title ? 'border-red-500' : ''"
+            />
+            <p v-if="formErrors.title" class="text-xs text-red-500">{{ formErrors.title }}</p>
+          </div>
 
-        <el-form-item label="公告内容" prop="content">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            placeholder="请输入公告内容"
-            :rows="10"
-            maxlength="2000"
-            show-word-limit
-          />
-        </el-form-item>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">公告类型</label>
+            <Select v-model="formData.type">
+              <SelectTrigger class="w-[200px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in announcementTypes" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="发布时间" prop="publishTime">
-          <el-date-picker
-            v-model="formData.publishTime"
-            type="datetime"
-            placeholder="选择发布时间"
-            format="YYYY-MM-DD HH:mm:ss"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :disabled="isEdit"
-          />
-        </el-form-item>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">公告内容</label>
+            <textarea
+              v-model="formData.content"
+              placeholder="请输入公告内容"
+              rows="12"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              :class="formErrors.content ? 'border-red-500' : ''"
+            />
+            <p v-if="formErrors.content" class="text-xs text-red-500">{{ formErrors.content }}</p>
+          </div>
 
-        <el-form-item>
-          <el-button @click="handleBack">取消</el-button>
-          <el-button type="primary" @click="handleSubmit(formRef)" :loading="submitting">
-            <el-icon v-if="!submitting"><Promotion /></el-icon>
-            {{ isEdit ? '保存' : '发布' }}
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-2 pt-4">
+            <Button variant="outline" @click="handleBack">返回</Button>
+            <Button variant="secondary" @click="handleSave('draft')" :disabled="loading">保存草稿</Button>
+            <Button @click="handleSave('published')" :disabled="loading">
+              {{ loading ? '发布中...' : '发布' }}
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.announcement-edit {
-  padding: 0;
-}
-
-.form-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.card-header span {
-  font-weight: 500;
-  font-size: 16px;
-}
-</style>
