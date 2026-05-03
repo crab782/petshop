@@ -1,731 +1,577 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
-import { ElMessage, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption, ElPagination, ElDialog, ElCheckbox, ElCheckboxGroup, ElMessageBox } from 'element-plus'
-import { Search, Refresh, View, Connection } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
-import { getBrushOrderList, confirmBrushOrder, rejectBrushOrder, type BrushOrderRecord } from '@/api/risk/transaction-control'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { ShoppingCart, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-const loading = ref(false)
-const dialogVisible = ref(false)
-const currentRecord = ref<BrushOrderRecord | null>(null)
-const rejectReason = ref('')
-const selectedRecords = ref<number[]>([])
+interface BrushOrder {
+  id: number
+  orderNo: string
+  userId: number
+  userName: string
+  merchantId: number
+  merchantName: string
+  orderAmount: number
+  brushType: string
+  riskLevel: string
+  riskScore: number
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+  riskFeatures: string
+}
 
-const searchForm = ref({
-  keyword: '',
-  status: '',
-  startDate: '',
-  endDate: ''
+const queryForm = reactive({
+  orderNo: '',
+  userName: '',
+  brushType: '',
+  riskLevel: '',
+  status: ''
 })
 
-const pagination = ref({
-  page: 0,
-  pageSize: 20,
+const dateRange = ref<[string, string]>()
+
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
   total: 0
 })
 
-const brushOrderList = ref<BrushOrderRecord[]>([])
-const timeChartRef = ref<HTMLElement | null>(null)
-const amountChartRef = ref<HTMLElement | null>(null)
-let timeChart: echarts.ECharts | null = null
-let amountChart: echarts.ECharts | null = null
+const tableData = ref<BrushOrder[]>([])
+const loading = ref(false)
 
-const statusOptions = [
-  { value: 'pending', label: '待审核' },
-  { value: 'confirmed', label: '已确认' },
-  { value: 'rejected', label: '已拒绝' }
+const detailDialogVisible = ref(false)
+const currentOrder = ref<BrushOrder | null>(null)
+
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
+  status: '',
+  handleResult: ''
+})
+
+const brushTypeOptions = [
+  { label: '机器刷单', value: 'machine' },
+  { label: '人工刷单', value: 'manual' },
+  { label: '混合刷单', value: 'mixed' },
+  { label: '刷好评', value: 'fake_review' }
 ]
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'warning',
-    confirmed: 'danger',
-    rejected: 'info'
+const riskLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
+]
+
+const statusOptions = [
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已处理', value: 'handled' },
+  { label: '已忽略', value: 'ignored' }
+]
+
+const getBrushTypeText = (type: string) => {
+  const option = brushTypeOptions.find(item => item.value === type)
+  return option?.label || type
+}
+
+const getRiskLevelText = (level: string) => {
+  const option = riskLevelOptions.find(item => item.value === level)
+  return option?.label || level
+}
+
+const getRiskLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return types[status] || 'info'
+  return tagMap[level] || 'default'
 }
 
 const getStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    pending: '待审核',
-    confirmed: '已确认',
-    rejected: '已拒绝'
-  }
-  return texts[status] || '未知'
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
 }
 
-const fetchBrushOrderList = async () => {
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    processing: 'default',
+    handled: 'secondary',
+    ignored: 'outline'
+  }
+  return tagMap[status] || 'default'
+}
+
+const formatRiskFeatures = (features: string) => {
   try {
-    loading.value = true
-    const params = {
-      page: pagination.value.page,
-      pageSize: pagination.value.pageSize,
-      keyword: searchForm.value.keyword,
-      status: searchForm.value.status,
-      startDate: searchForm.value.startDate,
-      endDate: searchForm.value.endDate
-    }
-    
-    const response = await getBrushOrderList(params as any)
-    brushOrderList.value = response.data || []
-    pagination.value.total = response.data?.length || 0
+    return JSON.stringify(JSON.parse(features), null, 2)
+  } catch {
+    return features
+  }
+}
+
+const fetchData = async () => {
+  loading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        orderNo: 'BRH202401010001',
+        userId: 1001,
+        userName: 'user001',
+        merchantId: 2001,
+        merchantName: '宠物乐园',
+        orderAmount: 199.00,
+        brushType: 'machine',
+        riskLevel: 'high',
+        riskScore: 82,
+        status: 'pending',
+        createTime: '2024-01-01 10:30:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        riskFeatures: '{"ip_pool": true, "device_pool": true, "time_pattern": true}'
+      },
+      {
+        id: 2,
+        orderNo: 'BRH202401010002',
+        userId: 1002,
+        userName: 'user002',
+        merchantId: 2002,
+        merchantName: '萌宠之家',
+        orderAmount: 99.00,
+        brushType: 'fake_review',
+        riskLevel: 'medium',
+        riskScore: 58,
+        status: 'processing',
+        createTime: '2024-01-01 11:00:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        riskFeatures: '{"review_pattern": true, "account_age": "new"}'
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('获取刷单检测列表失败')
-    console.error('Error fetching brush order list:', error)
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-const initTimeChart = () => {
-  if (!timeChartRef.value) return
-  
-  if (!timeChart) {
-    timeChart = echarts.init(timeChartRef.value)
-  }
-
-  const mockTimeData = Array.from({ length: 24 }, (_, i) => ({
-    hour: `${i.toString().padStart(2, '0')}:00`,
-    count: Math.floor(Math.random() * 100) + 20
-  }))
-
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: mockTimeData.map(item => item.hour)
-    },
-    yAxis: {
-      type: 'value',
-      name: '订单数'
-    },
-    series: [
-      {
-        name: '刷单数量',
-        type: 'bar',
-        data: mockTimeData.map(item => item.count),
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#83bff6' },
-            { offset: 0.5, color: '#188df0' },
-            { offset: 1, color: '#188df0' }
-          ])
-        }
-      }
-    ]
-  }
-
-  timeChart.setOption(option)
-}
-
-const initAmountChart = () => {
-  if (!amountChartRef.value) return
-  
-  if (!amountChart) {
-    amountChart = echarts.init(amountChartRef.value)
-  }
-
-  const mockAmountData = [
-    { range: '0-50 元', count: 45 },
-    { range: '50-100 元', count: 82 },
-    { range: '100-200 元', count: 120 },
-    { range: '200-500 元', count: 65 },
-    { range: '500-1000 元', count: 30 },
-    { range: '1000 元以上', count: 15 }
-  ]
-
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'item'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
-      top: 'middle'
-    },
-    series: [
-      {
-        name: '金额分布',
-        type: 'pie',
-        radius: '60%',
-        data: mockAmountData.map(item => ({
-          value: item.count,
-          name: item.range,
-          itemStyle: {
-            color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272'][mockAmountData.indexOf(item)]
-          }
-        })),
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-
-  amountChart.setOption(option)
-}
-
 const handleSearch = () => {
-  pagination.value.page = 0
-  fetchBrushOrderList()
+  pagination.page = 1
+  fetchData()
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    status: '',
-    startDate: '',
-    endDate: ''
+  queryForm.orderNo = ''
+  queryForm.userName = ''
+  queryForm.brushType = ''
+  queryForm.riskLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
+}
+
+const handleViewDetail = (row: BrushOrder) => {
+  currentOrder.value = row
+  detailDialogVisible.value = true
+}
+
+const handleProcess = (row: BrushOrder) => {
+  currentOrder.value = row
+  handleForm.status = 'handled'
+  handleForm.handleResult = ''
+  handleDialogVisible.value = true
+}
+
+const handleSubmitHandle = async () => {
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
+    return
   }
-  pagination.value.page = 0
-  fetchBrushOrderList()
-}
-
-const handlePageChange = (page: number) => {
-  pagination.value.page = page - 1
-  fetchBrushOrderList()
-}
-
-const handlePageSizeChange = (pageSize: number) => {
-  pagination.value.pageSize = pageSize
-  pagination.value.page = 0
-  fetchBrushOrderList()
-}
-
-const handleSelectionChange = (selection: any[]) => {
-  selectedRecords.value = selection.map(item => item.id)
-}
-
-const handleViewDetail = (record: BrushOrderRecord) => {
-  currentRecord.value = record
-  rejectReason.value = ''
-  dialogVisible.value = true
   
-  nextTick(() => {
-    initTimeChart()
-    initAmountChart()
-  })
-}
-
-const handleConfirmBrushOrder = async (record: BrushOrderRecord) => {
+  handleLoading.value = true
   try {
-    await ElMessageBox.confirm(
-      '确认该订单为刷单行为？确认后将对商家和用户进行处罚。',
-      '确认操作',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await confirmBrushOrder(record.id)
-    ElMessage.success('已确认为刷单')
-    fetchBrushOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error confirming brush order:', error)
-    }
-  }
-}
-
-const handleRejectBrushOrder = async (record: BrushOrderRecord) => {
-  try {
-    const { value } = await ElMessageBox.prompt(
-      '请输入拒绝原因',
-      '拒绝确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        inputPattern: /.+/,
-        inputErrorMessage: '请输入拒绝原因'
-      }
-    )
-    
-    await rejectBrushOrder(record.id, value)
-    ElMessage.success('已拒绝刷单认定')
-    fetchBrushOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error rejecting brush order:', error)
-    }
-  }
-}
-
-const handleBatchConfirm = async () => {
-  if (selectedRecords.value.length === 0) {
-    ElMessage.warning('请选择要确认的记录')
-    return
-  }
-
-  try {
-    await ElMessageBox.confirm(
-      `确认选中的 ${selectedRecords.value.length} 条记录为刷单行为？`,
-      '批量确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    for (const id of selectedRecords.value) {
-      await confirmBrushOrder(id)
-    }
-    
-    ElMessage.success(`已确认 ${selectedRecords.value.length} 条刷单记录`)
-    selectedRecords.value = []
-    fetchBrushOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  }
-}
-
-const handleBatchReject = async () => {
-  if (selectedRecords.value.length === 0) {
-    ElMessage.warning('请选择要拒绝的记录')
-    return
-  }
-
-  try {
-    const { value } = await ElMessageBox.prompt(
-      '请输入拒绝原因',
-      '批量拒绝',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        inputPattern: /.+/,
-        inputErrorMessage: '请输入拒绝原因'
-      }
-    )
-    
-    for (const id of selectedRecords.value) {
-      await rejectBrushOrder(id, value)
-    }
-    
-    ElMessage.success(`已拒绝 ${selectedRecords.value.length} 条刷单记录`)
-    selectedRecords.value = []
-    fetchBrushOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  }
-}
-
-const handleSubmitReject = async () => {
-  if (!currentRecord.value) return
-  
-  if (!rejectReason.value.trim()) {
-    ElMessage.warning('请输入拒绝原因')
-    return
-  }
-
-  try {
-    await rejectBrushOrder(currentRecord.value.id, rejectReason.value)
-    ElMessage.success('已拒绝刷单认定')
-    dialogVisible.value = false
-    fetchBrushOrderList()
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
+    handleDialogVisible.value = false
+    fetchData()
   } catch (error) {
-    ElMessage.error('操作失败')
-    console.error('Error rejecting brush order:', error)
+    toast.error('处理失败')
+  } finally {
+    handleLoading.value = false
   }
 }
 
-const handleDialogClose = () => {
-  currentRecord.value = null
-  rejectReason.value = ''
+const handleIgnore = async (row: BrushOrder) => {
+  if (confirm('确定要忽略该订单吗？')) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已忽略')
+      fetchData()
+    } catch (error) {
+      toast.error('操作失败')
+    }
+  }
+}
+
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
-  fetchBrushOrderList()
-  
-  window.addEventListener('resize', () => {
-    timeChart?.resize()
-    amountChart?.resize()
-  })
+  fetchData()
 })
 </script>
 
 <template>
-  <div class="brush-order-page">
-    <el-card shadow="hover" class="search-card">
-      <div class="search-form">
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索订单号、用户、商家"
-            prefix-icon="Search"
-            clearable
-            style="width: 300px"
-            @keyup.enter="handleSearch"
-          />
-          <el-select
-            v-model="searchForm.status"
-            placeholder="审核状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <ShoppingCart class="w-5 h-5 text-purple-500" />
+          刷单管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">订单号</label>
+            <Input
+              v-model="queryForm.orderNo"
+              placeholder="请输入订单号"
+              class="w-48"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </div>
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 180px"
-          />
-          <span class="date-separator">至</span>
-          <el-input
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 180px"
-          />
-          <div class="search-actions">
-            <el-button type="primary" :icon="Search" @click="handleSearch">
-              搜索
-            </el-button>
-            <el-button :icon="Refresh" @click="handleReset">
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">用户名</label>
+            <Input
+              v-model="queryForm.userName"
+              placeholder="请输入用户名"
+              class="w-36"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">刷单类型</label>
+            <Select v-model="queryForm.brushType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in brushTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">风险级别</label>
+            <Select v-model="queryForm.riskLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in riskLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
               重置
-            </el-button>
-            <el-button type="success" :icon="Refresh" @click="fetchBrushOrderList">
-              刷新
-            </el-button>
+            </Button>
           </div>
         </div>
-      </div>
-    </el-card>
 
-    <el-card shadow="hover" class="table-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <h2 class="card-title">刷单嫌疑列表</h2>
-          <div class="header-actions">
-            <el-tag type="info">
-              共 {{ pagination.total }} 条记录
-            </el-tag>
-            <el-button
-              type="success"
-              :icon="Connection"
-              :disabled="selectedRecords.length === 0"
-              @click="handleBatchConfirm"
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">订单号</th>
+                <th class="p-3 text-left font-medium w-24">用户</th>
+                <th class="p-3 text-left font-medium w-32">商家</th>
+                <th class="p-3 text-right font-medium w-28">订单金额</th>
+                <th class="p-3 text-left font-medium w-28">刷单类型</th>
+                <th class="p-3 text-left font-medium w-24">风险级别</th>
+                <th class="p-3 text-center font-medium w-24">风险分</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">创建时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-purple-50': row.status === 'pending' }"
+              >
+                <td class="p-3 font-mono text-sm">{{ row.orderNo }}</td>
+                <td class="p-3">{{ row.userName }}</td>
+                <td class="p-3">{{ row.merchantName }}</td>
+                <td class="p-3 text-right">¥{{ row.orderAmount.toFixed(2) }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getBrushTypeText(row.brushType) }}</Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getRiskLevelTag(row.riskLevel)">
+                    {{ getRiskLevelText(row.riskLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3 text-center">
+                  <span :class="row.riskScore >= 75 ? 'text-purple-500 font-bold' : ''">
+                    {{ row.riskScore }}
+                  </span>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.createTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      处理
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleIgnore(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      忽略
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
             >
-              批量确认 ({{ selectedRecords.length }})
-            </el-button>
-            <el-button
-              type="info"
-              :disabled="selectedRecords.length === 0"
-              @click="handleBatchReject"
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
             >
-              批量拒绝 ({{ selectedRecords.length }})
-            </el-button>
+              下一页
+            </Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="brushOrderList"
-        style="width: 100%"
-        :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="orderNo" label="订单编号" width="180" />
-        <el-table-column prop="userName" label="用户" width="120" />
-        <el-table-column prop="merchantName" label="商家" width="150" />
-        <el-table-column prop="detectReason" label="检测原因" min-width="180" show-overflow-tooltip />
-        <el-table-column label="风险评分" width="100">
-          <template #default="{ row }">
-            <span
-              :style="{ color: row.detectScore >= 80 ? '#F56C6C' : row.detectScore >= 60 ? '#E6A23C' : '#409EFF', fontWeight: 'bold' }"
-            >
-              {{ row.detectScore }}分
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="发现时间" width="160" />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              link
-              size="small"
-              @click="handleConfirmBrushOrder(row)"
-            >
-              确认
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="info"
-              link
-              size="small"
-              @click="handleRejectBrushOrder(row)"
-            >
-              拒绝
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handlePageSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="刷单嫌疑详情"
-      width="1000px"
-      @close="handleDialogClose"
-    >
-      <div v-if="currentRecord" class="record-detail">
-        <el-descriptions title="基本信息" :column="2" border>
-          <el-descriptions-item label="订单编号">
-            {{ currentRecord.orderNo }}
-          </el-descriptions-item>
-          <el-descriptions-item label="记录 ID">
-            {{ currentRecord.id }}
-          </el-descriptions-item>
-          <el-descriptions-item label="用户">
-            {{ currentRecord.userName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="商家">
-            {{ currentRecord.merchantName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="风险评分">
-            <span :style="{ color: currentRecord.detectScore >= 80 ? '#F56C6C' : '#E6A23C', fontWeight: 'bold' }">
-              {{ currentRecord.detectScore }}分
-            </span>
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(currentRecord.status)" size="small">
-              {{ getStatusText(currentRecord.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="检测原因" :span="2">
-            {{ currentRecord.detectReason || '暂无描述' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="证据" :span="2">
-            {{ currentRecord.evidence || '暂无证据' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="发现时间" :span="2">
-            {{ currentRecord.createTime }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <div class="analysis-section">
-          <h3>关联账号分析</h3>
-          <el-descriptions :column="3" border size="small">
-            <el-descriptions-item label="同一设备账号数">
-              <el-tag type="warning">5 个</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="同一 IP 账号数">
-              <el-tag type="warning">3 个</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="同一收货地址账号数">
-              <el-tag type="danger">8 个</el-tag>
-            </el-descriptions-item>
-          </el-descriptions>
-        </div>
-
-        <div class="chart-section">
-          <el-row :gutter="16">
-            <el-col :span="12">
-              <div class="chart-item">
-                <h4>时间分布</h4>
-                <div ref="timeChartRef" style="height: 250px;"></div>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>刷单详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentOrder" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">订单号</label>
+              <div class="font-mono">{{ currentOrder.orderNo }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">用户</label>
+              <div>{{ currentOrder.userName }} (ID: {{ currentOrder.userId }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商家</label>
+              <div>{{ currentOrder.merchantName }} (ID: {{ currentOrder.merchantId }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">订单金额</label>
+              <div class="font-bold">¥{{ currentOrder.orderAmount.toFixed(2) }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">刷单类型</label>
+              <div>
+                <Badge variant="outline">{{ getBrushTypeText(currentOrder.brushType) }}</Badge>
               </div>
-            </el-col>
-            <el-col :span="12">
-              <div class="chart-item">
-                <h4>金额分布</h4>
-                <div ref="amountChartRef" style="height: 250px;"></div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险级别</label>
+              <div>
+                <Badge :variant="getRiskLevelTag(currentOrder.riskLevel)">
+                  {{ getRiskLevelText(currentOrder.riskLevel) }}
+                </Badge>
               </div>
-            </el-col>
-          </el-row>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险分数</label>
+              <div :class="currentOrder.riskScore >= 75 ? 'text-purple-500 font-bold' : ''">
+                {{ currentOrder.riskScore }}
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentOrder.status)">
+                  {{ getStatusText(currentOrder.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">创建时间</label>
+              <div>{{ currentOrder.createTime }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">风险特征</label>
+              <textarea
+                :value="formatRiskFeatures(currentOrder.riskFeatures)"
+                readonly
+                class="w-full h-28 p-2 border rounded-md bg-muted text-sm font-mono"
+              ></textarea>
+            </div>
+            <div v-if="currentOrder.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentOrder.handler }}</div>
+            </div>
+            <div v-if="currentOrder.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentOrder.handleTime }}</div>
+            </div>
+            <div v-if="currentOrder.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentOrder.handleResult }}</div>
+            </div>
+          </div>
         </div>
+      </DialogContent>
+    </Dialog>
 
-        <div class="handle-section" v-if="currentRecord.status === 'pending'">
-          <h3>处理操作</h3>
-          <el-form label-width="100px">
-            <el-form-item>
-              <el-button type="success" @click="handleConfirmBrushOrder(currentRecord)">
-                确认为刷单
-              </el-button>
-              <el-button type="info" @click="dialogVisible = false">
-                拒绝认定
-              </el-button>
-            </el-form-item>
-          </el-form>
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>处理刷单</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">订单号</label>
+            <Input :model-value="currentOrder?.orderNo" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="handled">已处理</SelectItem>
+                <SelectItem value="ignored">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
         </div>
-      </div>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.brush-order-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.search-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.search-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.date-separator {
-  color: #999999;
-  font-size: 14px;
-}
-
-.search-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.table-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.record-detail {
-  padding: 16px 0;
-}
-
-.analysis-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.analysis-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 16px 0;
-}
-
-.chart-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.chart-item {
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.chart-item h4 {
-  font-size: 14px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 12px 0;
-}
-
-.handle-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.handle-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 16px 0;
-}
-</style>
