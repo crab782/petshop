@@ -1,39 +1,37 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Avatar } from '@/components/ui/avatar'
 import {
-  ElCard,
-  ElRow,
-  ElCol,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElMessage,
-  ElEmpty,
-  ElAvatar,
-  ElIcon,
-  ElTabs,
-  ElTabPane,
-  ElSkeleton,
-  ElStatistic,
-  ElDivider
-} from 'element-plus'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent
+} from '@/components/ui/tabs'
 import {
   User,
   Phone,
-  Email,
+  Mail,
   Calendar,
-  TrendCharts,
+  TrendingUp,
   ShoppingBag,
   Star,
   ArrowLeft,
   Wallet,
   Clock,
-  Document
-} from '@element-plus/icons-vue'
+  FileText
+} from 'lucide-vue-next'
 import {
   getMemberDetail,
   getMemberPoints,
@@ -42,6 +40,7 @@ import {
   type MemberLevel
 } from '@/api/crm'
 import { getMemberLevels } from '@/api/crm'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
 
 const router = useRouter()
@@ -55,17 +54,17 @@ const pointLogs = ref<MemberPointLog[]>([])
 const loading = ref(false)
 const pointsLoading = ref(false)
 
-const statusMap: Record<string, { text: string; type: 'success' | 'warning' | 'danger' }> = {
-  active: { text: '活跃', type: 'success' },
-  inactive: { text: '不活跃', type: 'warning' },
-  frozen: { text: '冻结', type: 'danger' }
+const statusMap: Record<string, { text: string; class: string }> = {
+  active: { text: '活跃', class: 'bg-green-100 text-green-700' },
+  inactive: { text: '不活跃', class: 'bg-orange-100 text-orange-700' },
+  frozen: { text: '冻结', class: 'bg-red-100 text-red-700' }
 }
 
-const typeMap: Record<string, { text: string; color: string }> = {
-  earn: { text: '获得积分', color: '#67c23a' },
-  spend: { text: '消耗积分', color: '#f56c6c' },
-  adjust: { text: '调整积分', color: '#409eff' },
-  expire: { text: '积分过期', color: '#909399' }
+const typeMap: Record<string, { text: string; class: string }> = {
+  earn: { text: '获得积分', class: 'bg-green-100 text-green-700' },
+  spend: { text: '消耗积分', class: 'bg-red-100 text-red-700' },
+  adjust: { text: '调整积分', class: 'bg-blue-100 text-blue-700' },
+  expire: { text: '积分过期', class: 'bg-gray-100 text-gray-700' }
 }
 
 const stats = computed(() => {
@@ -86,7 +85,7 @@ const fetchMemberDetail = async () => {
     member.value = res
   } catch (error) {
     console.error('获取会员详情失败:', error)
-    ElMessage.error('获取会员详情失败，请稍后重试')
+    toast.error('获取会员详情失败，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -108,7 +107,7 @@ const fetchPointLogs = async () => {
     pointLogs.value = res || []
   } catch (error) {
     console.error('获取积分流水失败:', error)
-    ElMessage.error('获取积分流水失败，请稍后重试')
+    toast.error('获取积分流水失败，请稍后重试')
     pointLogs.value = []
   } finally {
     pointsLoading.value = false
@@ -156,287 +155,188 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="member-detail">
-    <div class="page-header">
-      <el-button :icon="ArrowLeft" @click="handleBack">返回</el-button>
-      <span class="page-title">会员详情</span>
+  <div class="member-detail p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <Button variant="outline" size="sm" @click="handleBack">
+        <ArrowLeft class="h-4 w-4 mr-1" />
+        返回
+      </Button>
+      <h1 class="text-xl font-semibold text-gray-900">会员详情</h1>
     </div>
 
-    <el-skeleton :loading="loading" animated :rows="10">
-      <template #template>
-        <el-card shadow="hover" class="member-card">
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <div style="display: flex; gap: 16px; align-items: center;">
-                <el-skeleton-item variant="circle" style="width: 80px; height: 80px;" />
-                <div style="flex: 1;">
-                  <el-skeleton-item variant="text" style="width: 60%; height: 20px;" />
-                  <el-skeleton-item variant="text" style="width: 80%; height: 16px; margin-top: 8px;" />
-                </div>
-              </div>
-            </el-col>
-            <el-col :span="18">
-              <el-skeleton-item variant="text" style="width: 100%; height: 200px;" />
-            </el-col>
-          </el-row>
-        </el-card>
-      </template>
+    <div v-if="loading" class="animate-pulse space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div v-for="i in 4" :key="i" class="h-24 bg-gray-200 rounded-lg" />
+      </div>
+    </div>
 
-      <template v-if="member">
-        <el-row :gutter="20" class="stats-row">
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="总积分" :value="stats?.totalPoints || 0">
-                <template #prefix>
-                  <el-icon class="stat-icon"><Star /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="可用积分" :value="stats?.availablePoints || 0">
-                <template #prefix>
-                  <el-icon class="stat-icon points-icon"><Wallet /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="已消耗积分" :value="stats?.consumedPoints || 0">
-                <template #prefix>
-                  <el-icon class="stat-icon consumed-icon"><TrendCharts /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="消费金额" :value="stats?.consumedAmount || 0" precision="2" suffix="元">
-                <template #prefix>
-                  <el-icon class="stat-icon amount-icon"><ShoppingBag /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-        </el-row>
-
-        <el-card shadow="hover" class="member-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">基本信息</span>
-              <div class="header-actions">
-                <el-button type="primary" size="small" @click="handleEditMember">编辑</el-button>
-                <el-button type="success" size="small" @click="handleViewPoints">积分管理</el-button>
-              </div>
+    <template v-if="member && !loading">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-yellow-500 flex items-center justify-center">
+              <Star class="h-6 w-6 text-white" />
             </div>
-          </template>
-          
-          <div class="member-info">
-            <div class="member-avatar-section">
-              <el-avatar :src="member.avatar" :size="80">
-                <el-icon :size="40"><User /></el-icon>
-              </el-avatar>
-              <div class="member-level-section">
-                <h3 class="member-name">{{ member.username }}</h3>
-                <el-tag :color="getLevelColor(member.levelName)" size="large">
-                  {{ member.levelName || '普通会员' }}
-                </el-tag>
-                <el-tag :type="statusMap[member.status]?.type" size="large" style="margin-left: 8px;">
-                  {{ statusMap[member.status]?.text }}
-                </el-tag>
-              </div>
+            <div>
+              <div class="text-sm text-gray-500">总积分</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats?.totalPoints || 0 }}</div>
             </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-green-500 flex items-center justify-center">
+              <Wallet class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">可用积分</div>
+              <div class="text-2xl font-bold text-green-600">{{ stats?.availablePoints || 0 }}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-red-500 flex items-center justify-center">
+              <TrendingUp class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">已消耗积分</div>
+              <div class="text-2xl font-bold text-red-600">{{ stats?.consumedPoints || 0 }}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-blue-500 flex items-center justify-center">
+              <ShoppingBag class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">消费金额</div>
+              <div class="text-2xl font-bold text-blue-600">{{ stats?.consumedAmount?.toFixed(2) }}元</div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-            <el-divider />
-
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="会员 ID" label-class-name="label-cell">
-                {{ member.id }}
-              </el-descriptions-item>
-              <el-descriptions-item label="手机号" label-class-name="label-cell">
-                <el-icon><Phone /></el-icon>
-                {{ member.phone }}
-              </el-descriptions-item>
-              <el-descriptions-item label="邮箱" label-class-name="label-cell">
-                <el-icon><Email /></el-icon>
-                {{ member.email || '-' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="生日" label-class-name="label-cell">
-                <el-icon><Calendar /></el-icon>
-                {{ member.birthday ? formatDate(member.birthday) : '-' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="注册时间" label-class-name="label-cell">
-                <el-icon><Clock /></el-icon>
-                {{ formatDateTime(member.createTime) }}
-              </el-descriptions-item>
-              <el-descriptions-item label="最后消费" label-class-name="label-cell">
-                <el-icon><ShoppingBag /></el-icon>
-                {{ member.lastOrderTime ? formatDate(member.lastOrderTime) : '-' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="订单数量" label-class-name="label-cell" :span="2">
-                <el-icon><Document /></el-icon>
-                {{ member.orderCount }} 单
-              </el-descriptions-item>
-              <el-descriptions-item label="备注" label-class-name="label-cell" :span="2">
-                {{ member.remark || '-' }}
-              </el-descriptions-item>
-            </el-descriptions>
+      <Card class="rounded-xl mb-6">
+        <CardHeader class="flex flex-row items-center justify-between pb-2">
+          <CardTitle>基本信息</CardTitle>
+          <div class="flex gap-2">
+            <Button variant="default" size="sm" @click="handleEditMember">编辑</Button>
+            <Button variant="outline" size="sm" @click="handleViewPoints">积分管理</Button>
           </div>
-        </el-card>
-
-        <el-card shadow="hover" class="points-card" style="margin-top: 20px;">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">积分流水</span>
-              <el-button type="primary" size="small" @click="handleViewPoints">查看全部</el-button>
+        </CardHeader>
+        <CardContent>
+          <div class="flex items-center gap-6 mb-6 pb-6 border-b">
+            <Avatar class="h-20 w-20">
+              <img v-if="member.avatar" :src="member.avatar" :alt="member.username" />
+              <User v-else class="h-10 w-10 text-gray-500" />
+            </Avatar>
+            <div class="flex items-center gap-3">
+              <h3 class="text-2xl font-semibold text-gray-900">{{ member.username }}</h3>
+              <Badge :style="{ backgroundColor: getLevelColor(member.levelName) }" class="text-white">
+                {{ member.levelName || '普通会员' }}
+              </Badge>
+              <Badge :class="statusMap[member.status]?.class">
+                {{ statusMap[member.status]?.text }}
+              </Badge>
             </div>
-          </template>
+          </div>
 
-          <el-table :data="pointLogs" v-loading="pointsLoading" style="width: 100%" :max-height="400">
-            <el-table-column prop="id" label="流水 ID" width="90" />
-            <el-table-column prop="type" label="类型" width="120">
-              <template #default="{ row }">
-                <el-tag :color="typeMap[row.type]?.color" size="small">
-                  {{ typeMap[row.type]?.text }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="points" label="积分" width="100" align="right">
-              <template #default="{ row }">
-                <span :style="{ color: row.type === 'earn' ? '#67c23a' : '#f56c6c', fontWeight: 'bold' }">
-                  {{ row.type === 'earn' ? '+' : '-' }}{{ row.points }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="balance" label="余额" width="100" align="right">
-              <template #default="{ row }">
-                {{ row.balance }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="source" label="来源" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip />
-            <el-table-column prop="createTime" label="时间" width="160">
-              <template #default="{ row }">
-                {{ formatDateTime(row.createTime) }}
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无积分流水" height="200" />
-            </template>
-          </el-table>
-        </el-card>
-      </template>
-    </el-skeleton>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex items-center gap-3 text-sm">
+              <span class="text-gray-500 w-24">会员 ID：</span>
+              <span>{{ member.id }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <Phone class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">手机号：</span>
+              <span>{{ member.phone }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <Mail class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">邮箱：</span>
+              <span>{{ member.email || '-' }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <Calendar class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">生日：</span>
+              <span>{{ member.birthday ? formatDate(member.birthday) : '-' }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <Clock class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">注册时间：</span>
+              <span>{{ formatDateTime(member.createTime) }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <ShoppingBag class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">最后消费：</span>
+              <span>{{ member.lastOrderTime ? formatDate(member.lastOrderTime) : '-' }}</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm col-span-2">
+              <FileText class="h-4 w-4 text-gray-400" />
+              <span class="text-gray-500 w-24">订单数量：</span>
+              <span>{{ member.orderCount }} 单</span>
+            </div>
+            <div class="flex items-start gap-3 text-sm col-span-2">
+              <span class="text-gray-500 w-24">备注：</span>
+              <span>{{ member.remark || '-' }}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="rounded-xl">
+        <CardHeader class="flex flex-row items-center justify-between pb-2">
+          <CardTitle>积分流水</CardTitle>
+          <Button variant="default" size="sm" @click="handleViewPoints">查看全部</Button>
+        </CardHeader>
+        <CardContent>
+          <div v-if="pointsLoading" class="flex justify-center py-8">
+            <Clock class="h-8 w-8 animate-spin text-blue-500" />
+          </div>
+          <Table v-else>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[90px]">流水 ID</TableHead>
+                <TableHead class="w-[120px]">类型</TableHead>
+                <TableHead class="w-[100px] text-right">积分</TableHead>
+                <TableHead class="w-[100px] text-right">余额</TableHead>
+                <TableHead class="min-w-[150px]">来源</TableHead>
+                <TableHead class="min-w-[150px]">描述</TableHead>
+                <TableHead class="w-[160px]">时间</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in pointLogs" :key="row.id">
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>
+                  <Badge :class="typeMap[row.type]?.class">
+                    {{ typeMap[row.type]?.text }}
+                  </Badge>
+                </TableCell>
+                <TableCell class="text-right">
+                  <span
+                    class="font-bold"
+                    :class="row.type === 'earn' ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ row.type === 'earn' ? '+' : '-' }}{{ row.points }}
+                  </span>
+                </TableCell>
+                <TableCell class="text-right">{{ row.balance }}</TableCell>
+                <TableCell class="truncate max-w-[150px]" :title="row.source">{{ row.source }}</TableCell>
+                <TableCell class="truncate max-w-[150px]" :title="row.description">{{ row.description }}</TableCell>
+                <TableCell>{{ formatDateTime(row.createTime) }}</TableCell>
+              </TableRow>
+              <TableRow v-if="pointLogs.length === 0">
+                <TableCell colspan="7" class="text-center py-8 text-gray-500">
+                  暂无积分流水
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </template>
   </div>
 </template>
-
-<style scoped>
-.member-detail {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stats-row {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-}
-
-.stat-icon {
-  font-size: 24px;
-  margin-right: 8px;
-}
-
-.points-icon {
-  color: #67c23a;
-}
-
-.consumed-icon {
-  color: #f56c6c;
-}
-
-.amount-icon {
-  color: #409eff;
-}
-
-.member-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.member-info {
-  padding: 16px 0;
-}
-
-.member-avatar-section {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 20px;
-}
-
-.member-level-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.member-name {
-  margin: 0;
-  font-size: 24px;
-  color: #303133;
-  font-weight: 600;
-}
-
-.label-cell {
-  width: 120px;
-  font-weight: 500;
-  color: #606266;
-}
-
-:deep(.el-descriptions__label) {
-  width: 120px;
-}
-
-.points-card {
-  border-radius: 12px;
-}
-</style>
