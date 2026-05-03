@@ -1,322 +1,321 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import {
-  ElCalendar,
-  ElCard,
-  ElTag,
-  ElMessage,
-  ElDialog,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElButton,
-  ElRadioGroup,
-  ElRadioButton
-} from 'element-plus'
+import { toast } from 'sonner'
+import { Calendar, ChevronLeft, ChevronRight, MapPin } from 'lucide-vue-next'
 import { getCalendarData } from '@/api/merchant/pms/appointment'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
 import dayjs from 'dayjs'
 
-interface Appointment {
-  id: number
-  userName: string
-  petName: string
-  serviceItemName: string
-  appointmentTime: string
-  status: string
-  technicianName?: string
-}
-
-const router = useRouter()
-const appointments = ref<Appointment[]>([])
-const loading = ref(false)
-const dialogVisible = ref(false)
-const selectedDate = ref<Date | null>(null)
-const selectedAppointments = ref<Appointment[]>([])
-const viewMode = ref('month')
-
 const currentDate = ref(new Date())
+const loading = ref(false)
+const selectedDate = ref(dayjs().format('YYYY-MM-DD'))
+const monthData = ref<any[]>([])
 
-const calendarData = computed(() => {
-  const data: Record<string, Appointment[]> = {}
-  appointments.value.forEach(apt => {
-    const dateKey = dayjs(apt.appointmentTime).format('YYYY-MM-DD')
-    if (!data[dateKey]) {
-      data[dateKey] = []
-    }
-    data[dateKey].push(apt)
-  })
-  return data
+const monthName = computed(() => {
+  return dayjs(currentDate.value).format('YYYY年MM月')
 })
 
-const fetchCalendarData = async () => {
+const statusColors = {
+  pending: '#e6a23c',
+  confirmed: '#409eff',
+  checked_in: '#67c23a',
+  in_service: '#909399',
+  completed: '#409eff',
+  cancelled: '#f56c6c'
+}
+
+const appointmentCountByDate = computed(() => {
+  const countMap = {} as Record<string, number>
+  monthData.value.forEach(day => {
+    day.appointments?.forEach((apt: any) => {
+      const date = dayjs(apt.appointmentTime).format('YYYY-MM-DD')
+      countMap[date] = (countMap[date] || 0) + 1
+    })
+  })
+  return countMap
+})
+
+const hasAppointments = computed(() => (date: string) => {
+  return appointmentCountByDate.value[date] > 0
+})
+
+const fetchCalendar = async () => {
   loading.value = true
   try {
-    const start = dayjs(currentDate.value).startOf('month').format('YYYY-MM-DD')
-    const end = dayjs(currentDate.value).endOf('month').format('YYYY-MM-DD')
+    const startOfMonth = dayjs(currentDate.value).startOf('month').format('YYYY-MM-DD')
+    const endOfMonth = dayjs(currentDate.value).endOf('month').format('YYYY-MM-DD')
     
     const res = await getCalendarData({
-      startDate: start,
-      endDate: end
+      startDate: startOfMonth,
+      endDate: endOfMonth
     })
-    appointments.value = res || []
+    monthData.value = res || []
   } catch (error) {
     console.error('获取日历数据失败:', error)
-    ElMessage.error('获取日历数据失败')
-    appointments.value = []
+    toast.error('获取日历数据失败')
+    monthData.value = []
   } finally {
     loading.value = false
   }
 }
 
-const handleDateSelect = (date: Date) => {
-  selectedDate.value = date
-  const dateKey = dayjs(date).format('YYYY-MM-DD')
-  selectedAppointments.value = calendarData.value[dateKey] || []
-  dialogVisible.value = true
+const prevMonth = async () => {
+  currentDate.value = dayjs(currentDate.value).subtract(1, 'month').toDate()
+  await fetchCalendar()
 }
 
-const handleViewDetail = (appointmentId: number) => {
-  router.push(`/merchant/appointments/edit/${appointmentId}`)
+const nextMonth = async () => {
+  currentDate.value = dayjs(currentDate.value).add(1, 'month').toDate()
+  await fetchCalendar()
 }
 
-const closeDialog = () => {
-  dialogVisible.value = false
-  selectedDate.value = null
-  selectedAppointments.value = []
-}
-
-const getStatusType = (status: string): 'primary' | 'warning' | 'success' | 'info' => {
-  const map: Record<string, 'primary' | 'warning' | 'success' | 'info'> = {
-    pending: 'warning',
-    confirmed: 'primary',
-    checked_in: 'warning',
-    in_service: 'primary',
-    completed: 'success',
-    cancelled: 'info'
+const handleDateClick = (day: any) => {
+  if (day.isCurrentMonth) {
+    selectedDate.value = dayjs(day.date).format('YYYY-MM-DD')
   }
-  return map[status] || 'info'
 }
 
-const getStatusText = (status: string) => {
-  const map: Record<string, string> = {
-    pending: '待确认',
-    confirmed: '已确认',
-    checked_in: '排队中',
-    in_service: '服务中',
-    completed: '已完成',
-    cancelled: '已取消'
-  }
-  return map[status] || status
-}
-
-const renderCalendarContent = (data: { day: number, date: Date }) => {
-  const dateKey = dayjs(data.date).format('YYYY-MM-DD')
-  const dayAppointments = calendarData.value[dateKey] || []
-  
-  return `
-    <div class="calendar-cell">
-      <div class="calendar-day">${data.day}</div>
-      <div class="calendar-appointments">
-        ${dayAppointments.slice(0, 3).map((apt: Appointment) => `
-          <div class="calendar-appointment-item">
-            <span class="appointment-pet">${apt.petName}</span>
-            <span class="appointment-service">${apt.serviceItemName}</span>
-          </div>
-        `).join('')}
-        ${dayAppointments.length > 3 ? `<div class="calendar-more">+${dayAppointments.length - 3} 更多</div>` : ''}
-      </div>
-    </div>
-  `
-}
-
-const handlePrev = () => {
-  if (viewMode.value === 'month') {
-    currentDate.value = dayjs(currentDate.value).subtract(1, 'month').toDate()
-  } else if (viewMode.value === 'week') {
-    currentDate.value = dayjs(currentDate.value).subtract(1, 'week').toDate()
-  }
-  fetchCalendarData()
-}
-
-const handleNext = () => {
-  if (viewMode.value === 'month') {
-    currentDate.value = dayjs(currentDate.value).add(1, 'month').toDate()
-  } else if (viewMode.value === 'week') {
-    currentDate.value = dayjs(currentDate.value).add(1, 'week').toDate()
-  }
-  fetchCalendarData()
-}
-
-const handleToday = () => {
-  currentDate.value = new Date()
-  fetchCalendarData()
+const getDayAppointments = (day: any) => {
+  return day.appointments || []
 }
 
 onMounted(() => {
-  fetchCalendarData()
+  fetchCalendar()
 })
 </script>
 
 <template>
-  <div class="appointment-calendar">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">预约日历</span>
-          <div class="header-actions">
-            <el-radio-group v-model="viewMode" size="small">
-              <el-radio-button value="month">月</el-radio-button>
-              <el-radio-button value="week">周</el-radio-button>
-            </el-radio-group>
-            <el-button size="small" @click="handlePrev">上月</el-button>
-            <el-button size="small" @click="handleToday">今天</el-button>
-            <el-button size="small" @click="handleNext">下月</el-button>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-semibold text-gray-900">预约日历</h2>
+          <div class="flex items-center gap-2">
+            <button @click="prevMonth" class="p-2 hover:bg-gray-100 rounded-md">
+              <ChevronLeft class="h-5 w-5 text-gray-600" />
+            </button>
+            <span class="text-lg font-medium text-gray-900 w-40 text-center">{{ monthName }}</span>
+            <button @click="nextMonth" class="p-2 hover:bg-gray-100 rounded-md">
+              <ChevronRight class="h-5 w-5 text-gray-600" />
+            </button>
           </div>
         </div>
-      </template>
 
-      <el-calendar v-model="currentDate" @change="fetchCalendarData">
-        <template #date-cell="{ data }">
-          <div class="calendar-cell" @click="handleDateSelect(data.date)">
-            <div class="calendar-day">{{ data.day }}</div>
-            <div class="calendar-appointments">
-              <template v-if="calendarData[dayjs(data.date).format('YYYY-MM-DD')]">
-                <div
-                  v-for="apt in calendarData[dayjs(data.date).format('YYYY-MM-DD')].slice(0, 3)"
-                  :key="apt.id"
-                  class="calendar-appointment-item"
-                >
-                  <span class="appointment-pet">{{ apt.petName }}</span>
-                  <span class="appointment-service">{{ apt.serviceItemName }}</span>
-                </div>
-                <div
-                  v-if="calendarData[dayjs(data.date).format('YYYY-MM-DD')].length > 3"
-                  class="calendar-more"
-                >
-                  +{{ calendarData[dayjs(data.date).format('YYYY-MM-DD')].length - 3 }} 更多
-                </div>
-              </template>
+        <div class="calendar-grid">
+          <div class="calendar-header">
+            <div v-for="day in ['日', '一', '二', '三', '四', '五', '六']" :key="day" class="calendar-header-cell">
+              {{ day }}
             </div>
           </div>
-        </template>
-      </el-calendar>
-    </el-card>
+          <div class="calendar-body">
+            <div
+              v-for="(day, index) in monthData"
+              :key="index"
+              class="calendar-cell"
+              :class="{
+                'not-current-month': !day.isCurrentMonth,
+                'is-today': day.isToday,
+                'is-selected': dayjs(day.date).format('YYYY-MM-DD') === selectedDate
+              }"
+              @click="handleDateClick(day)"
+            >
+              <div class="calendar-day">{{ dayjs(day.date).format('D') }}</div>
+              <div v-if="hasAppointments(dayjs(day.date).format('YYYY-MM-DD'))" class="calendar-dots">
+                <span class="calendar-dot"></span>
+              </div>
+              <div class="calendar-tooltip" v-if="getDayAppointments(day).length > 0">
+                <div v-for="apt in getDayAppointments(day)" :key="apt.appointmentId" class="tooltip-item">
+                  <span class="tooltip-status" :style="{ backgroundColor: statusColors[apt.status as keyof typeof statusColors] }"></span>
+                  <span class="tooltip-time">{{ dayjs(apt.appointmentTime).format('HH:mm') }}</span>
+                  <span class="tooltip-name">{{ apt.userName }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="selectedDate ? dayjs(selectedDate).format('YYYY 年 MM 月 DD 日') : '预约详情'"
-      width="800px"
-      @close="closeDialog"
-    >
-      <div v-if="selectedAppointments.length > 0">
-        <el-table :data="selectedAppointments" style="width: 100%">
-          <el-table-column prop="id" label="预约编号" width="100" />
-          <el-table-column prop="userName" label="用户" width="120" />
-          <el-table-column prop="petName" label="宠物" width="100" />
-          <el-table-column prop="serviceItemName" label="服务" min-width="150" />
-          <el-table-column label="预约时间" width="160">
-            <template #default="{ row }">
-              {{ dayjs(row.appointmentTime).format('HH:mm') }}
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="getStatusType(row.status)" size="small">
-                {{ getStatusText(row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="100">
-            <template #default="{ row }">
-              <el-button type="primary" size="small" @click="handleViewDetail(row.id)">
-                详情
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-      <div v-else>
-        <el-empty description="当天暂无预约" />
-      </div>
-    </el-dialog>
+    <Card>
+      <CardContent class="pt-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+          <Calendar class="h-5 w-5 mr-2 inline" />
+          {{ selectedDate }} 预约列表
+        </h3>
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">用户</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">服务项目</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">状态</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-28">位置</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!loading && monthData.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate)[0]?.appointments?.length === 0">
+                <td colspan="5" class="px-4 py-8 text-center text-gray-500">该日期暂无预约</td>
+              </tr>
+              <tr v-for="apt in monthData.filter(d => dayjs(d.date).format('YYYY-MM-DD') === selectedDate)[0]?.appointments || []" :key="apt.appointmentId" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm">{{ dayjs(apt.appointmentTime).format('HH:mm') }}</td>
+                <td class="px-4 py-3 text-sm">{{ apt.userName }}</td>
+                <td class="px-4 py-3 text-sm">{{ apt.serviceItemName }}</td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" :style="{ backgroundColor: statusColors[apt.status as keyof typeof statusColors] + '20', color: statusColors[apt.status as keyof typeof statusColors] }">
+                    {{ apt.statusName }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <div class="flex items-center">
+                    <MapPin class="h-4 w-4 mr-1 text-gray-400" />
+                    {{ apt.location || '-' }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.appointment-calendar {
-  padding: 0;
+.calendar-grid {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+.calendar-header-cell {
+  padding: 12px;
+  text-align: center;
+  font-weight: 500;
+  color: #6b7280;
+  font-size: 14px;
 }
 
-.header-actions {
-  display: flex;
-  gap: 8px;
+.calendar-body {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  min-height: 600px;
 }
 
 .calendar-cell {
+  position: relative;
+  padding: 8px;
+  min-height: 100px;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
   cursor: pointer;
-  padding: 4px;
-  min-height: 80px;
+  transition: background-color 0.2s;
 }
 
 .calendar-cell:hover {
-  background-color: #f5f7fa;
+  background-color: #f9fafb;
+}
+
+.calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.not-current-month {
+  background-color: #fafafa;
+  color: #9ca3af;
+}
+
+.not-current-month .calendar-day {
+  color: #9ca3af;
+}
+
+.is-today {
+  background-color: #f0f9ff;
+}
+
+.is-today .calendar-day {
+  background-color: #3b82f6;
+  color: white;
+}
+
+.is-selected {
+  background-color: #dbeafe;
 }
 
 .calendar-day {
-  font-weight: 600;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
   margin-bottom: 4px;
 }
 
-.calendar-appointments {
+.calendar-dots {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
 }
 
-.calendar-appointment-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 4px;
-  background-color: #ecf5ff;
-  border-radius: 4px;
+.calendar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #3b82f6;
+}
+
+.calendar-tooltip {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1f2937;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
   font-size: 12px;
+  white-space: nowrap;
+  z-index: 10;
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.appointment-pet {
-  color: #409eff;
+.calendar-cell:hover .calendar-tooltip {
+  display: block;
+}
+
+.tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.tooltip-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tooltip-time {
   font-weight: 500;
 }
 
-.appointment-service {
-  color: #909399;
-  font-size: 11px;
-}
-
-.calendar-more {
-  color: #909399;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2px;
-}
-
-:deep(.el-calendar-table__today) {
-  font-weight: bold;
-}
-
-:deep(.el-calendar-table__current-month) {
-  color: #303133;
+.tooltip-name {
+  opacity: 0.8;
 }
 </style>
