@@ -1,10 +1,23 @@
 <script setup lang="ts">
-defineOptions({
-  name: 'ServiceDispute'
-})
-
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Eye, User, MessageCircle, CheckCircle, XCircle, SwitchCamera, FileText } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/Select.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import {
   getServiceDisputes,
   getServiceDispute,
@@ -19,17 +32,10 @@ import {
   type ServiceDispute,
   type DisputeHandlingRecord
 } from '@/api/platform-operations'
-import {
-  Search,
-  Refresh,
-  View,
-  User,
-  ChatLineRound,
-  CircleCheck,
-  CircleClose,
-  Switch,
-  Document
-} from '@element-plus/icons-vue'
+
+defineOptions({
+  name: 'ServiceDispute'
+})
 
 const loading = ref(false)
 const disputes = ref<ServiceDispute[]>([])
@@ -82,14 +88,14 @@ const statusMap: Record<string, string> = {
   closed: '已关闭'
 }
 
-const statusTagMap: Record<string, string> = {
-  pending: 'warning',
-  accepted: 'primary',
-  handling: 'info',
-  mediating: 'warning',
-  arbitrating: 'danger',
-  resolved: 'success',
-  closed: 'info'
+const statusBadgeMap: Record<string, string> = {
+  pending: 'bg-yellow-100 text-yellow-800',
+  accepted: 'bg-blue-100 text-blue-800',
+  handling: 'bg-gray-100 text-gray-800',
+  mediating: 'bg-orange-100 text-orange-800',
+  arbitrating: 'bg-red-100 text-red-800',
+  resolved: 'bg-green-100 text-green-800',
+  closed: 'bg-gray-100 text-gray-800'
 }
 
 const typeMap: Record<string, string> = {
@@ -105,10 +111,10 @@ const priorityMap: Record<string, string> = {
   high: '高'
 }
 
-const priorityTagMap: Record<string, string> = {
-  low: 'info',
-  medium: 'warning',
-  high: 'danger'
+const priorityBadgeMap: Record<string, string> = {
+  low: 'bg-gray-100 text-gray-800',
+  medium: 'bg-orange-100 text-orange-800',
+  high: 'bg-red-100 text-red-800'
 }
 
 const filteredDisputes = computed(() => {
@@ -159,7 +165,7 @@ const fetchDisputes = async () => {
     disputes.value = res.data || []
     total.value = res.data?.length || 0
   } catch {
-    ElMessage.error('获取纠纷列表失败')
+    toast.error('获取纠纷列表失败')
   } finally {
     loading.value = false
   }
@@ -202,17 +208,13 @@ const handleSizeChange = (size: number) => {
   fetchDisputes()
 }
 
-const handleSelectionChange = (rows: ServiceDispute[]) => {
-  selectedRows.value = rows
-}
-
 const handleViewDetail = async (row: ServiceDispute) => {
   try {
     const res = await getServiceDispute(row.id)
     selectedDispute.value = res.data
     detailDialogVisible.value = true
   } catch {
-    ElMessage.error('获取纠纷详情失败')
+    toast.error('获取纠纷详情失败')
   }
 }
 
@@ -224,7 +226,7 @@ const handleAssignHandler = (row: ServiceDispute) => {
 
 const handleConfirmAssign = async () => {
   if (!selectedDispute.value || !selectedHandlerId.value) {
-    ElMessage.warning('请选择处理人')
+    toast.warning('请选择处理人')
     return
   }
   try {
@@ -232,11 +234,11 @@ const handleConfirmAssign = async () => {
     await assignHandler(selectedDispute.value.id, {
       handlerId: selectedHandlerId.value
     })
-    ElMessage.success('分配处理人成功')
+    toast.success('分配处理人成功')
     fetchDisputes()
     handlerDialogVisible.value = false
   } catch {
-    ElMessage.error('分配失败')
+    toast.error('分配失败')
   } finally {
     handlerLoading.value = false
   }
@@ -250,7 +252,7 @@ const handleAudit = (row: ServiceDispute) => {
 
 const handleConfirmAudit = async () => {
   if (!selectedDispute.value || !auditResult.value.trim()) {
-    ElMessage.warning('请输入审核结果')
+    toast.warning('请输入审核结果')
     return
   }
   try {
@@ -258,11 +260,11 @@ const handleConfirmAudit = async () => {
     await auditDispute(selectedDispute.value.id, {
       result: auditResult.value
     })
-    ElMessage.success('审核成功')
+    toast.success('审核成功')
     fetchDisputes()
     auditDialogVisible.value = false
   } catch {
-    ElMessage.error('审核失败')
+    toast.error('审核失败')
   } finally {
     auditLoading.value = false
   }
@@ -276,7 +278,7 @@ const handleMediate = (row: ServiceDispute) => {
 
 const handleConfirmMediate = async () => {
   if (!selectedDispute.value || !mediationResult.value.trim()) {
-    ElMessage.warning('请输入协调结果')
+    toast.warning('请输入协调结果')
     return
   }
   try {
@@ -284,11 +286,11 @@ const handleConfirmMediate = async () => {
     await mediateDispute(selectedDispute.value.id, {
       mediationResult: mediationResult.value
     })
-    ElMessage.success('协调成功')
+    toast.success('协调成功')
     fetchDisputes()
     mediateDialogVisible.value = false
   } catch {
-    ElMessage.error('协调失败')
+    toast.error('协调失败')
   } finally {
     mediateLoading.value = false
   }
@@ -302,7 +304,7 @@ const handleArbitrate = (row: ServiceDispute) => {
 
 const handleConfirmArbitrate = async () => {
   if (!selectedDispute.value || !arbitrationResult.value.trim()) {
-    ElMessage.warning('请输入仲裁结果')
+    toast.warning('请输入仲裁结果')
     return
   }
   try {
@@ -310,11 +312,11 @@ const handleConfirmArbitrate = async () => {
     await arbitrateDispute(selectedDispute.value.id, {
       arbitrationResult: arbitrationResult.value
     })
-    ElMessage.success('仲裁成功')
+    toast.success('仲裁成功')
     fetchDisputes()
     arbitrateDialogVisible.value = false
   } catch {
-    ElMessage.error('仲裁失败')
+    toast.error('仲裁失败')
   } finally {
     arbitrateLoading.value = false
   }
@@ -328,7 +330,7 @@ const handleMerchantResponse = (row: ServiceDispute) => {
 
 const handleConfirmMerchantResponse = async () => {
   if (!selectedDispute.value || !merchantResponseText.value.trim()) {
-    ElMessage.warning('请输入回应内容')
+    toast.warning('请输入回应内容')
     return
   }
   try {
@@ -336,30 +338,24 @@ const handleConfirmMerchantResponse = async () => {
     await merchantResponseApi(selectedDispute.value.id, {
       response: merchantResponseText.value
     })
-    ElMessage.success('回应成功')
+    toast.success('回应成功')
     fetchDisputes()
     merchantResponseDialogVisible.value = false
   } catch {
-    ElMessage.error('回应失败')
+    toast.error('回应失败')
   } finally {
     merchantResponseLoading.value = false
   }
 }
 
 const handleConfirmResult = async (row: ServiceDispute) => {
+  if (!confirm('确认该处理结果吗？')) return
   try {
-    await ElMessageBox.confirm('确认该处理结果吗？', '确认提示', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await confirmResult(row.id)
-    ElMessage.success('确认成功')
+    toast.success('确认成功')
     fetchDisputes()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('确认失败')
-    }
+  } catch {
+    toast.error('确认失败')
   }
 }
 
@@ -376,11 +372,11 @@ const handleConfirmClose = async () => {
     await closeDispute(selectedDispute.value.id, {
       comment: closeComment.value
     })
-    ElMessage.success('关闭成功')
+    toast.success('关闭成功')
     fetchDisputes()
     closeDialogVisible.value = false
   } catch {
-    ElMessage.error('关闭失败')
+    toast.error('关闭失败')
   } finally {
     closeLoading.value = false
   }
@@ -405,584 +401,383 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="dispute-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>服务纠纷处理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="pt-6">
+          <div class="text-center">
+            <div v-if="statsLoading" class="animate-pulse h-10 bg-gray-200 rounded mb-2"></div>
+            <div v-else class="text-3xl font-bold text-blue-600">{{ disputeStats.total || 0 }}</div>
+            <p class="text-sm text-muted-foreground">纠纷总数</p>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="text-center">
+            <div v-if="statsLoading" class="animate-pulse h-10 bg-gray-200 rounded mb-2"></div>
+            <div v-else class="text-3xl font-bold text-yellow-600">{{ disputeStats.pending || 0 }}</div>
+            <p class="text-sm text-muted-foreground">待处理</p>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="text-center">
+            <div v-if="statsLoading" class="animate-pulse h-10 bg-gray-200 rounded mb-2"></div>
+            <div v-else class="text-3xl font-bold text-orange-600">{{ disputeStats.handling || 0 }}</div>
+            <p class="text-sm text-muted-foreground">处理中</p>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="pt-6">
+          <div class="text-center">
+            <div v-if="statsLoading" class="animate-pulse h-10 bg-gray-200 rounded mb-2"></div>
+            <div v-else class="text-3xl font-bold text-green-600">{{ disputeStats.resolved || 0 }}</div>
+            <p class="text-sm text-muted-foreground">已解决</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover" v-loading="statsLoading">
-          <div class="stat-card">
-            <div class="stat-value">{{ disputeStats.total || 0 }}</div>
-            <div class="stat-label">纠纷总数</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" v-loading="statsLoading">
-          <div class="stat-card">
-            <div class="stat-value">{{ disputeStats.pending || 0 }}</div>
-            <div class="stat-label">待处理</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" v-loading="statsLoading">
-          <div class="stat-card">
-            <div class="stat-value">{{ disputeStats.handling || 0 }}</div>
-            <div class="stat-label">处理中</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" v-loading="statsLoading">
-          <div class="stat-card">
-            <div class="stat-value">{{ disputeStats.resolved || 0 }}</div>
-            <div class="stat-label">已解决</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索纠纷编号、用户或商家"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        <el-select
-          v-model="statusFilter"
-          placeholder="处理状态"
-          clearable
-          style="width: 120px"
-        >
-          <el-option label="待处理" value="pending" />
-          <el-option label="已受理" value="accepted" />
-          <el-option label="处理中" value="handling" />
-          <el-option label="协调中" value="mediating" />
-          <el-option label="仲裁中" value="arbitrating" />
-          <el-option label="已解决" value="resolved" />
-          <el-option label="已关闭" value="closed" />
-        </el-select>
-        <el-select
-          v-model="typeFilter"
-          placeholder="纠纷类型"
-          clearable
-          style="width: 120px"
-        >
-          <el-option label="服务质量" value="service_quality" />
-          <el-option label="退款纠纷" value="refund" />
-          <el-option label="未履约" value="no_show" />
-          <el-option label="其他" value="other" />
-        </el-select>
-        <el-select
-          v-model="priorityFilter"
-          placeholder="优先级"
-          clearable
-          style="width: 100px"
-        >
-          <el-option label="低" value="low" />
-          <el-option label="中" value="medium" />
-          <el-option label="高" value="high" />
-        </el-select>
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-      </div>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">纠纷处理列表</span>
-          <el-button type="primary" @click="fetchDisputes" :loading="loading">
-            刷新列表
-          </el-button>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-3 items-center">
+          <Input
+            v-model="searchKeyword"
+            placeholder="搜索纠纷编号、用户或商家"
+            class="max-w-[300px]"
+            @keyup.enter="handleSearch"
+          />
+          <Select v-model="statusFilter">
+            <SelectTrigger class="w-[140px]">
+              <SelectValue placeholder="处理状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">全部状态</SelectItem>
+              <SelectItem value="pending">待处理</SelectItem>
+              <SelectItem value="accepted">已受理</SelectItem>
+              <SelectItem value="handling">处理中</SelectItem>
+              <SelectItem value="mediating">协调中</SelectItem>
+              <SelectItem value="arbitrating">仲裁中</SelectItem>
+              <SelectItem value="resolved">已解决</SelectItem>
+              <SelectItem value="closed">已关闭</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="typeFilter">
+            <SelectTrigger class="w-[140px]">
+              <SelectValue placeholder="纠纷类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">全部类型</SelectItem>
+              <SelectItem value="service_quality">服务质量</SelectItem>
+              <SelectItem value="refund">退款纠纷</SelectItem>
+              <SelectItem value="no_show">未履约</SelectItem>
+              <SelectItem value="other">其他</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="priorityFilter">
+            <SelectTrigger class="w-[120px]">
+              <SelectValue placeholder="优先级" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">全部级别</SelectItem>
+              <SelectItem value="low">低</SelectItem>
+              <SelectItem value="medium">中</SelectItem>
+              <SelectItem value="high">高</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button @click="handleSearch">
+            <Search class="w-4 h-4 mr-2" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RefreshCw class="w-4 h-4 mr-2" />
+            重置
+          </Button>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="filteredDisputes"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="纠纷 ID" width="80" />
-        <el-table-column prop="disputeNo" label="纠纷编号" min-width="150" />
-        <el-table-column prop="username" label="用户" min-width="120" />
-        <el-table-column prop="merchantName" label="商家" min-width="150" />
-        <el-table-column prop="type" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag size="small">
-              {{ typeMap[row.type] }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="priority" label="级别" width="80">
-          <template #default="{ row }">
-            <el-tag :type="priorityTagMap[row.priority]" size="small">
-              {{ priorityMap[row.priority] }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusTagMap[row.status]" size="small">
-              {{ statusMap[row.status] }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="380" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="!row.assignedHandlerId"
-              type="warning"
-              size="small"
-              :icon="User"
-              @click="handleAssignHandler(row)"
-            >
-              分配
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="CircleCheck"
-              @click="handleAudit(row)"
-            >
-              审核
-            </el-button>
-            <el-button
-              v-if="row.status === 'accepted' || row.status === 'handling'"
-              type="warning"
-              size="small"
-              :icon="ChatLineRound"
-              @click="handleMediate(row)"
-            >
-              协调
-            </el-button>
-            <el-button
-              v-if="row.status === 'mediating'"
-              type="danger"
-              size="small"
-              :icon="Switch"
-              @click="handleArbitrate(row)"
-            >
-              仲裁
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle>纠纷处理列表</CardTitle>
+        <Button @click="fetchDisputes" :loading="loading">
+          刷新列表
+        </Button>
+      </CardHeader>
+      <CardContent class="pt-0">
+        <div v-if="!loading && filteredDisputes.length === 0" class="flex justify-center py-12 text-muted-foreground">
+          暂无纠纷记录
+        </div>
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-12"><Checkbox /></TableHead>
+              <TableHead class="w-20">纠纷 ID</TableHead>
+              <TableHead>纠纷编号</TableHead>
+              <TableHead>用户</TableHead>
+              <TableHead>商家</TableHead>
+              <TableHead>类型</TableHead>
+              <TableHead>级别</TableHead>
+              <TableHead>状态</TableHead>
+              <TableHead>创建时间</TableHead>
+              <TableHead>操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in filteredDisputes" :key="row.id">
+              <TableCell><Checkbox /></TableCell>
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.disputeNo }}</TableCell>
+              <TableCell>{{ row.username }}</TableCell>
+              <TableCell>{{ row.merchantName }}</TableCell>
+              <TableCell>
+                <Badge variant="secondary">{{ typeMap[row.type] }}</Badge>
+              </TableCell>
+              <TableCell>
+                <Badge :class="priorityBadgeMap[row.priority]">{{ priorityMap[row.priority] }}</Badge>
+              </TableCell>
+              <TableCell>
+                <Badge :class="statusBadgeMap[row.status]">{{ statusMap[row.status] }}</Badge>
+              </TableCell>
+              <TableCell>{{ formatDate(row.createdAt) }}</TableCell>
+              <TableCell>
+                <div class="flex flex-wrap gap-1">
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                  <Button v-if="!row.assignedHandlerId" variant="ghost" size="sm" @click="handleAssignHandler(row)">
+                    <User class="w-4 h-4 mr-1" />
+                    分配
+                  </Button>
+                  <Button v-if="row.status === 'pending'" variant="ghost" size="sm" @click="handleAudit(row)">
+                    <CheckCircle class="w-4 h-4 mr-1" />
+                    审核
+                  </Button>
+                  <Button v-if="row.status === 'accepted' || row.status === 'handling'" variant="ghost" size="sm" @click="handleMediate(row)">
+                    <MessageCircle class="w-4 h-4 mr-1" />
+                    协调
+                  </Button>
+                  <Button v-if="row.status === 'mediating'" variant="ghost" size="sm" @click="handleArbitrate(row)">
+                    <SwitchCamera class="w-4 h-4 mr-1" />
+                    仲裁
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && filteredDisputes.length === 0" description="暂无纠纷记录" />
-    </el-card>
-
-    <el-dialog v-model="detailDialogVisible" title="纠纷详情" width="900px">
-      <div v-if="selectedDispute" class="dispute-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="纠纷编号">{{ selectedDispute.disputeNo }}</el-descriptions-item>
-          <el-descriptions-item label="纠纷 ID">{{ selectedDispute.id }}</el-descriptions-item>
-          <el-descriptions-item label="用户">{{ selectedDispute.username }}</el-descriptions-item>
-          <el-descriptions-item label="商家">{{ selectedDispute.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="纠纷类型">
-            <el-tag size="small">
-              {{ typeMap[selectedDispute.type] }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="优先级">
-            <el-tag :type="priorityTagMap[selectedDispute.priority]" size="small">
-              {{ priorityMap[selectedDispute.priority] }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="处理状态">
-            <el-tag :type="statusTagMap[selectedDispute.status]" size="small">
-              {{ statusMap[selectedDispute.status] }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="处理人">
-            {{ selectedDispute.assignedHandlerName || '未分配' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间" :span="2">{{ formatDate(selectedDispute.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="纠纷原因" :span="2">{{ selectedDispute.reason }}</el-descriptions-item>
-          <el-descriptions-item label="纠纷描述" :span="2">{{ selectedDispute.description }}</el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedDispute.images && selectedDispute.images.length > 0" class="images-section">
-          <h4>证据图片</h4>
-          <div class="image-grid">
-            <el-image
-              v-for="(image, index) in selectedDispute.images"
-              :key="index"
-              :src="image"
-              :preview-src-list="selectedDispute.images"
-              :initial-index="index"
-              fit="contain"
-              style="width: 150px; height: 150px; margin-right: 10px; margin-bottom: 10px;"
-            />
+        <div v-if="total > 0" class="flex justify-end items-center gap-4 mt-4">
+          <span class="text-sm text-muted-foreground">共 {{ total }} 条</span>
+          <select v-model.number="pageSize" @change="handleSizeChange(Number(pageSize))" class="border rounded px-2 py-1">
+            <option :value="10">10条/页</option>
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+          </select>
+          <div class="flex gap-2">
+            <Button variant="outline" size="sm" :disabled="currentPage <= 1" @click="handlePageChange(currentPage - 1)">上一页</Button>
+            <span class="px-3 py-2 text-sm">第 {{ currentPage }} 页</span>
+            <Button variant="outline" size="sm" :disabled="currentPage >= Math.ceil(total / pageSize)" @click="handlePageChange(currentPage + 1)">下一页</Button>
           </div>
         </div>
+      </CardContent>
+    </Card>
 
-        <div v-if="selectedDispute.merchantResponse" class="response-section">
-          <h4>商家回应</h4>
-          <el-alert
-            :title="selectedDispute.merchantResponse"
-            type="info"
-            :closable="false"
-          />
-          <div class="response-time">回应时间：{{ formatDate(selectedDispute.merchantResponseAt || '') }}</div>
-        </div>
+    <Dialog :open="detailDialogVisible" @update:open="detailDialogVisible = $event">
+      <DialogContent class="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>纠纷详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedDispute" class="space-y-6 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1"><Label class="text-muted-foreground">纠纷编号</Label><p>{{ selectedDispute.disputeNo }}</p></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">纠纷 ID</Label><p>{{ selectedDispute.id }}</p></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">用户</Label><p>{{ selectedDispute.username }}</p></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">商家</Label><p>{{ selectedDispute.merchantName }}</p></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">纠纷类型</Label><Badge variant="secondary">{{ typeMap[selectedDispute.type] }}</Badge></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">优先级</Label><Badge :class="priorityBadgeMap[selectedDispute.priority]">{{ priorityMap[selectedDispute.priority] }}</Badge></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">处理状态</Label><Badge :class="statusBadgeMap[selectedDispute.status]">{{ statusMap[selectedDispute.status] }}</Badge></div>
+            <div class="space-y-1"><Label class="text-muted-foreground">处理人</Label><p>{{ selectedDispute.assignedHandlerName || '未分配' }}</p></div>
+            <div class="col-span-2 space-y-1"><Label class="text-muted-foreground">创建时间</Label><p>{{ formatDate(selectedDispute.createdAt) }}</p></div>
+            <div class="col-span-2 space-y-1"><Label class="text-muted-foreground">纠纷原因</Label><p>{{ selectedDispute.reason }}</p></div>
+            <div class="col-span-2 space-y-1"><Label class="text-muted-foreground">纠纷描述</Label><p>{{ selectedDispute.description }}</p></div>
+          </div>
 
-        <div v-if="selectedDispute.platformResult" class="result-section">
-          <h4>平台处理结果</h4>
-          <el-alert
-            :title="selectedDispute.platformResult"
-            type="success"
-            :closable="false"
-          />
-          <div class="result-time">处理时间：{{ formatDate(selectedDispute.platformResultAt || '') }}</div>
-        </div>
+          <div v-if="selectedDispute.images && selectedDispute.images.length > 0">
+            <h4 class="text-sm font-medium mb-2">证据图片</h4>
+            <div class="flex flex-wrap gap-2">
+              <img v-for="(image, index) in selectedDispute.images" :key="index" :src="image" class="w-[150px] h-[150px] object-contain border rounded" />
+            </div>
+          </div>
 
-        <div class="action-buttons">
-          <el-button
-            v-if="!selectedDispute.assignedHandlerId"
-            type="warning"
-            :icon="User"
-            @click="handleAssignHandler(selectedDispute)"
-          >
-            分配处理人
-          </el-button>
-          <el-button
-            v-if="selectedDispute.status === 'pending'"
-            type="success"
-            :icon="CircleCheck"
-            @click="handleAudit(selectedDispute)"
-          >
-            审核纠纷
-          </el-button>
-          <el-button
-            v-if="selectedDispute.status === 'accepted' || selectedDispute.status === 'handling'"
-            type="warning"
-            :icon="ChatLineRound"
-            @click="handleMediate(selectedDispute)"
-          >
-            协调纠纷
-          </el-button>
-          <el-button
-            v-if="selectedDispute.status === 'mediating'"
-            type="danger"
-            :icon="Switch"
-            @click="handleArbitrate(selectedDispute)"
-          >
-            仲裁纠纷
-          </el-button>
-          <el-button
-            v-if="selectedDispute.status !== 'closed'"
-            type="info"
-            :icon="Document"
-            @click="handleMerchantResponse(selectedDispute)"
-          >
-            商家回应
-          </el-button>
-          <el-button
-            v-if="selectedDispute.platformResult && !selectedDispute.resolvedAt"
-            type="success"
-            :icon="CircleCheck"
-            @click="handleConfirmResult(selectedDispute)"
-          >
-            用户确认
-          </el-button>
-          <el-button
-            v-if="selectedDispute.status !== 'closed'"
-            type="danger"
-            :icon="CircleClose"
-            @click="handleClose(selectedDispute)"
-          >
-            关闭纠纷
-          </el-button>
-        </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
+          <div v-if="selectedDispute.merchantResponse">
+            <h4 class="text-sm font-medium mb-2">商家回应</h4>
+            <div class="bg-blue-50 p-4 rounded-lg">{{ selectedDispute.merchantResponse }}</div>
+            <p class="text-xs text-muted-foreground mt-1">回应时间：{{ formatDate(selectedDispute.merchantResponseAt || '') }}</p>
+          </div>
 
-    <el-dialog v-model="handlerDialogVisible" title="分配处理人" width="500px">
-      <el-form label-width="100px">
-        <el-form-item label="选择处理人">
-          <el-select v-model="selectedHandlerId" placeholder="请选择处理人" style="width: 100%">
-            <el-option label="管理员 A" :value="1" />
-            <el-option label="管理员 B" :value="2" />
-            <el-option label="客服主管" :value="3" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="handlerDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="handlerLoading"
-            @click="handleConfirmAssign"
-          >
-            确认分配
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          <div v-if="selectedDispute.platformResult">
+            <h4 class="text-sm font-medium mb-2">平台处理结果</h4>
+            <div class="bg-green-50 p-4 rounded-lg">{{ selectedDispute.platformResult }}</div>
+            <p class="text-xs text-muted-foreground mt-1">处理时间：{{ formatDate(selectedDispute.platformResultAt || '') }}</p>
+          </div>
 
-    <el-dialog v-model="auditDialogVisible" title="审核纠纷" width="600px">
-      <el-form label-width="100px">
-        <el-form-item label="审核结果">
-          <el-input
-            v-model="auditResult"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入审核结果"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="auditDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="auditLoading"
-            @click="handleConfirmAudit"
-          >
-            确认审核
-          </el-button>
+          <div class="flex flex-wrap gap-2">
+            <Button v-if="!selectedDispute.assignedHandlerId" variant="outline" @click="handleAssignHandler(selectedDispute)">
+              <User class="w-4 h-4 mr-2" />
+              分配处理人
+            </Button>
+            <Button v-if="selectedDispute.status === 'pending'" variant="outline" @click="handleAudit(selectedDispute)">
+              <CheckCircle class="w-4 h-4 mr-2" />
+              审核纠纷
+            </Button>
+            <Button v-if="selectedDispute.status === 'accepted' || selectedDispute.status === 'handling'" variant="outline" @click="handleMediate(selectedDispute)">
+              <MessageCircle class="w-4 h-4 mr-2" />
+              协调纠纷
+            </Button>
+            <Button v-if="selectedDispute.status === 'mediating'" variant="outline" @click="handleArbitrate(selectedDispute)">
+              <SwitchCamera class="w-4 h-4 mr-2" />
+              仲裁纠纷
+            </Button>
+            <Button v-if="selectedDispute.status !== 'closed'" variant="outline" @click="handleMerchantResponse(selectedDispute)">
+              <FileText class="w-4 h-4 mr-2" />
+              商家回应
+            </Button>
+            <Button v-if="selectedDispute.platformResult && !selectedDispute.resolvedAt" variant="outline" @click="handleConfirmResult(selectedDispute)">
+              <CheckCircle class="w-4 h-4 mr-2" />
+              用户确认
+            </Button>
+            <Button v-if="selectedDispute.status !== 'closed'" variant="outline" @click="handleClose(selectedDispute)">
+              <XCircle class="w-4 h-4 mr-2" />
+              关闭纠纷
+            </Button>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="mediateDialogVisible" title="协调纠纷" width="600px">
-      <el-form label-width="100px">
-        <el-form-item label="协调结果">
-          <el-input
-            v-model="mediationResult"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入协调结果"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="mediateDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="mediateLoading"
-            @click="handleConfirmMediate"
-          >
-            确认协调
-          </el-button>
+    <Dialog :open="handlerDialogVisible" @update:open="handlerDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>分配处理人</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>选择处理人</Label>
+            <Select v-model="selectedHandlerId">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理人" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="1">管理员 A</SelectItem>
+                <SelectItem :value="2">管理员 B</SelectItem>
+                <SelectItem :value="3">客服主管</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="handlerDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAssign" :loading="handlerLoading">确认分配</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="arbitrateDialogVisible" title="仲裁纠纷" width="600px">
-      <el-form label-width="100px">
-        <el-form-item label="仲裁结果">
-          <el-input
-            v-model="arbitrationResult"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入仲裁结果"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="arbitrateDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="arbitrateLoading"
-            @click="handleConfirmArbitrate"
-          >
-            确认仲裁
-          </el-button>
+    <Dialog :open="auditDialogVisible" @update:open="auditDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>审核纠纷</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>审核结果</Label>
+            <textarea v-model="auditResult" rows="4" class="w-full border rounded p-2" placeholder="请输入审核结果"></textarea>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="auditDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmAudit" :loading="auditLoading">确认审核</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="merchantResponseDialogVisible" title="商家回应" width="600px">
-      <el-form label-width="100px">
-        <el-form-item label="回应内容">
-          <el-input
-            v-model="merchantResponseText"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入回应内容"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="merchantResponseDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="merchantResponseLoading"
-            @click="handleConfirmMerchantResponse"
-          >
-            确认回应
-          </el-button>
+    <Dialog :open="mediateDialogVisible" @update:open="mediateDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>协调纠纷</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>协调结果</Label>
+            <textarea v-model="mediationResult" rows="4" class="w-full border rounded p-2" placeholder="请输入协调结果"></textarea>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="mediateDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmMediate" :loading="mediateLoading">确认协调</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="closeDialogVisible" title="关闭纠纷" width="600px">
-      <el-form label-width="100px">
-        <el-form-item label="关闭说明">
-          <el-input
-            v-model="closeComment"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入关闭说明（可选）"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="closeDialogVisible = false">取消</el-button>
-          <el-button
-            type="danger"
-            :loading="closeLoading"
-            @click="handleConfirmClose"
-          >
-            确认关闭
-          </el-button>
+    <Dialog :open="arbitrateDialogVisible" @update:open="arbitrateDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>仲裁纠纷</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>仲裁结果</Label>
+            <textarea v-model="arbitrationResult" rows="4" class="w-full border rounded p-2" placeholder="请输入仲裁结果"></textarea>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="arbitrateDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmArbitrate" :loading="arbitrateLoading">确认仲裁</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="merchantResponseDialogVisible" @update:open="merchantResponseDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>商家回应</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>回应内容</Label>
+            <textarea v-model="merchantResponseText" rows="4" class="w-full border rounded p-2" placeholder="请输入回应内容"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="merchantResponseDialogVisible = false">取消</Button>
+          <Button @click="handleConfirmMerchantResponse" :loading="merchantResponseLoading">确认回应</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="closeDialogVisible" @update:open="closeDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>关闭纠纷</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>关闭说明</Label>
+            <textarea v-model="closeComment" rows="3" class="w-full border rounded p-2" placeholder="请输入关闭说明（可选）"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="closeDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="handleConfirmClose" :loading="closeLoading">确认关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.dispute-page {
-  padding: 0;
-}
-
-.stats-cards {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.stat-value {
-  font-size: 32px;
-  font-weight: 600;
-  color: #409EFF;
-  margin-bottom: 10px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-}
-
-.search-card {
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.dispute-detail {
-  padding: 10px 0;
-}
-
-.images-section,
-.response-section,
-.result-section {
-  margin-top: 20px;
-}
-
-.images-section h4,
-.response-section h4,
-.result-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.image-grid {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.response-time,
-.result-time {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.action-buttons {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>

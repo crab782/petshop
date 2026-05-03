@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Plus, Download, Upload, Expand, Fold } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
 import {
   getServiceCategoryTree,
   deleteServiceCategory,
   exportServiceCategories
 } from '@/api/serviceCategory'
-import {
-  Search,
-  Refresh,
-  Plus,
-  Download,
-  Upload,
-  Expand,
-  Fold
-} from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import CategoryTree from './tree.vue'
 
@@ -43,7 +38,7 @@ const loadCategoryTree = async () => {
     const data = await getServiceCategoryTree()
     categoryTree.value = data || []
   } catch (error: any) {
-    ElMessage.error(error.message || '加载类目树失败')
+    toast.error(error.message || '加载类目树失败')
     console.error('Error loading category tree:', error)
   } finally {
     loading.value = false
@@ -78,30 +73,22 @@ const handleAddChild = (row: ServiceCategory) => {
   })
 }
 
-const handleDelete = (row: ServiceCategory) => {
+const handleDelete = async (row: ServiceCategory) => {
   if (row.hasChildren) {
-    ElMessage.warning('该类目下存在子类目，无法删除')
+    toast.warning('该类目下存在子类目，无法删除')
     return
   }
 
-  ElMessageBox.confirm(
-    `确定要删除类目"${row.name}"吗？此操作不可恢复！`,
-    '删除确认',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
-    try {
-      await deleteServiceCategory(row.id)
-      ElMessage.success('删除成功')
-      loadCategoryTree()
-    } catch (error: any) {
-      ElMessage.error(error.message || '删除失败，请重试')
-      console.error('Error deleting category:', error)
-    }
-  }).catch(() => {})
+  if (!confirm(`确定要删除类目"${row.name}"吗？此操作不可恢复！`)) return
+
+  try {
+    await deleteServiceCategory(row.id)
+    toast.success('删除成功')
+    loadCategoryTree()
+  } catch (error: any) {
+    toast.error(error.message || '删除失败，请重试')
+    console.error('Error deleting category:', error)
+  }
 }
 
 const handleExport = async () => {
@@ -113,9 +100,9 @@ const handleExport = async () => {
     link.download = `服务类目_${new Date().getTime()}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '导出失败')
+    toast.error(error.message || '导出失败')
     console.error('Error exporting categories:', error)
   }
 }
@@ -134,112 +121,70 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-categories-container">
-    <div class="page-header">
-      <h2 class="page-title">服务类目管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" @click="handleAddRoot">
-          <el-icon><Plus /></el-icon>
+  <div class="p-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-2xl font-bold">服务类目管理</h2>
+      <div class="flex flex-wrap gap-2">
+        <Button @click="handleAddRoot">
+          <Plus class="w-4 h-4 mr-2" />
           添加根类目
-        </el-button>
-        <el-button @click="handleImport">
-          <el-icon><Upload /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handleImport">
+          <Upload class="w-4 h-4 mr-2" />
           批量导入
-        </el-button>
-        <el-button @click="handleExport">
-          <el-icon><Download /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handleExport">
+          <Download class="w-4 h-4 mr-2" />
           批量导出
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form inline>
-        <el-form-item label="类目搜索">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="请输入类目名称或编码"
-            clearable
-            style="width: 300px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-          <el-button @click="handleToggleExpand">
-            <el-icon>
-              <Expand v-if="!isExpandAll" />
-              <Fold v-else />
-            </el-icon>
-            {{ isExpandAll ? '折叠全部' : '展开全部' }}
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="tree-card">
-      <template #header>
-        <div class="card-header">
-          <span>服务类目树</span>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-center">
+          <div class="flex-1 min-w-[250px] max-w-[400px]">
+            <Input
+              v-model="searchKeyword"
+              placeholder="请输入类目名称或编码"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+            <Button variant="outline" @click="handleToggleExpand">
+              <Expand v-if="!isExpandAll" class="w-4 h-4 mr-2" />
+              <Fold v-else class="w-4 h-4 mr-2" />
+              {{ isExpandAll ? '折叠全部' : '展开全部' }}
+            </Button>
+          </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <CategoryTree
-        ref="categoryTreeRef"
-        :data="categoryTree"
-        :loading="loading"
-        :expand-all="isExpandAll"
-        @edit="handleEdit"
-        @add-child="handleAddChild"
-        @delete="handleDelete"
-        @node-change="handleNodeChange"
-      />
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>服务类目树</CardTitle>
+      </CardHeader>
+      <CardContent class="pt-0">
+        <CategoryTree
+          ref="categoryTreeRef"
+          :data="categoryTree"
+          :loading="loading"
+          :expand-all="isExpandAll"
+          @edit="handleEdit"
+          @add-child="handleAddChild"
+          @delete="handleDelete"
+          @node-change="handleNodeChange"
+        />
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.service-categories-container {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.filter-card {
-  margin-bottom: 16px;
-}
-
-.tree-card {
-  background: #fff;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>

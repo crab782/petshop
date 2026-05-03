@@ -1,468 +1,508 @@
 <script setup lang="ts">
-defineOptions({
-  name: 'ProductCategory'
-})
-
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Search, Plus, Download, Folder, ChevronRight, Edit, Trash2, Upload, Eye, Save } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/Select.vue'
 import {
-  getProductCategoryTree,
-  createProductCategory,
-  updateProductCategory,
-  deleteProductCategory,
-  type ProductCategory
-} from '@/api/erp/product-category'
-import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import Label from '@/components/ui/label/Label.vue'
+import { getCategoryList, getCategoryTree, toggleCategoryStatus, deleteCategory, addCategory, updateCategory, importCategories, exportCategories, type CategoryData } from '@/api/admin/erp/productCategory'
 
-const loading = ref(false)
-const categories = ref<ProductCategory[]>([])
+const router = useRouter()
+
+const searchQuery = ref('')
+const filterStatus = ref<string>('')
+const selectedCategories = ref<number[]>([])
+const categoryTree = ref<CategoryData[]>([])
+const categoryList = ref<CategoryData[]>([])
+const pagination = ref({ page: 1, pageSize: 10, total: 0 })
+const expandedRows = ref<Set<number>>(new Set())
+
 const dialogVisible = ref(false)
-const dialogTitle = ref('新增分类')
-const selectedCategory = ref<ProductCategory | null>(null)
-const formLoading = ref(false)
-
-// 搜索关键词
-const searchKeyword = ref('')
-
-// 表单数据
-const formData = ref<Partial<ProductCategory>>({
-  categoryName: '',
-  parentId: undefined,
-  level: 1,
+const dialogTitle = ref('')
+const isEdit = ref(false)
+const categoryForm = ref({
+  id: 0,
+  name: '',
   icon: '',
-  description: '',
   sortOrder: 0,
-  status: 'enabled'
+  parentId: 0,
+  status: 1,
+  description: ''
 })
 
-// 表单验证规则
-const formRules = {
-  categoryName: [
-    { required: true, message: '请输入分类名称', trigger: 'blur' },
-    { max: 100, message: '分类名称不能超过 100 个字符', trigger: 'blur' }
-  ],
-  level: [
-    { required: true, message: '请选择层级', trigger: 'change' }
-  ],
-  sortOrder: [
-    { required: true, message: '请输入排序值', trigger: 'blur' }
-  ]
+const statusColor = (status: number) => {
+  return status === 1 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
 }
 
-// 表单引用
-const formRef = ref()
+const statusText = (status: number) => {
+  return status === 1 ? '启用' : '禁用'
+}
 
-// 获取分类树形结构
-const fetchCategoryTree = async () => {
-  loading.value = true
+const loadCategories = async () => {
   try {
-    const res = await getProductCategoryTree()
-    categories.value = res.data || []
-  } catch {
-    ElMessage.error('获取分类树失败')
-  } finally {
-    loading.value = false
+    const result = await getCategoryList({
+      name: searchQuery.value || undefined,
+      status: filterStatus.value || undefined,
+      page: pagination.value.page,
+      pageSize: pagination.value.pageSize
+    })
+    categoryList.value = result.list
+    pagination.value.total = result.total
+  } catch (error) {
+    toast.error('加载分类列表失败')
   }
 }
 
-// 搜索处理
+const loadCategoryTree = async () => {
+  try {
+    categoryTree.value = await getCategoryTree()
+  } catch (error) {
+    toast.error('加载分类树失败')
+  }
+}
+
 const handleSearch = () => {
-  fetchCategoryTree()
+  pagination.value.page = 1
+  loadCategories()
 }
 
-// 重置搜索
-const handleReset = () => {
-  searchKeyword.value = ''
-  fetchCategoryTree()
+const toggleStatus = async (id: number) => {
+  try {
+    await toggleCategoryStatus(id)
+    toast.success('状态更新成功')
+    loadCategories()
+  } catch (error) {
+    toast.error('状态更新失败')
+  }
 }
 
-// 打开新增对话框
-const handleAdd = (parent?: ProductCategory) => {
-  dialogTitle.value = parent ? '新增子分类' : '新增分类'
-  formData.value = {
-    categoryName: '',
-    parentId: parent ? parent.id : undefined,
-    parentName: parent ? parent.categoryName : undefined,
-    level: parent ? parent.level + 1 : 1,
+const handleDelete = async (id: number) => {
+  if (!confirm('确定要删除该分类吗？')) return
+  try {
+    await deleteCategory(id)
+    toast.success('删除成功')
+    loadCategories()
+    loadCategoryTree()
+  } catch (error) {
+    toast.error('删除失败')
+  }
+}
+
+const handleAdd = (parentId = 0) => {
+  isEdit.value = false
+  dialogTitle.value = parentId === 0 ? '添加分类' : '添加子分类'
+  categoryForm.value = {
+    id: 0,
+    name: '',
     icon: '',
-    description: '',
     sortOrder: 0,
-    status: 'enabled'
+    parentId,
+    status: 1,
+    description: ''
   }
   dialogVisible.value = true
 }
 
-// 打开编辑对话框
-const handleEdit = (row: ProductCategory) => {
+const handleEdit = (category: CategoryData) => {
+  isEdit.value = true
   dialogTitle.value = '编辑分类'
-  selectedCategory.value = row
-  formData.value = {
-    categoryName: row.categoryName,
-    parentId: row.parentId,
-    level: row.level,
-    icon: row.icon || '',
-    description: row.description || '',
-    sortOrder: row.sortOrder,
-    status: row.status
-  }
+  categoryForm.value = { ...category }
   dialogVisible.value = true
 }
 
-// 提交表单
 const handleSubmit = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
+  if (!categoryForm.value.name) {
+    toast.warning('请输入分类名称')
+    return
+  }
+  try {
+    if (isEdit.value) {
+      await updateCategory(categoryForm.value.id, categoryForm.value)
+    } else {
+      await addCategory(categoryForm.value)
+    }
+    toast.success(isEdit.value ? '更新成功' : '添加成功')
+    dialogVisible.value = false
+    loadCategories()
+    loadCategoryTree()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
+  }
+}
+
+const handleImport = async () => {
+  const fileInput = document.createElement('input')
+  fileInput.type = 'file'
+  fileInput.accept = '.xlsx,.xls'
+  fileInput.onchange = async (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0]
+    if (!file) return
     try {
-      formLoading.value = true
-      
-      if (selectedCategory.value) {
-        // 更新
-        await updateProductCategory(selectedCategory.value.id, formData.value)
-        ElMessage.success('分类更新成功')
-      } else {
-        // 新增
-        await createProductCategory(formData.value)
-        ElMessage.success('分类创建成功')
-      }
-      
-      dialogVisible.value = false
-      fetchCategoryTree()
-    } catch {
-      ElMessage.error('操作失败')
-    } finally {
-      formLoading.value = false
-    }
-  })
-}
-
-// 删除分类
-const handleDelete = async (row: ProductCategory) => {
-  try {
-    await ElMessageBox.confirm(
-      `确认删除分类"${row.categoryName}"？删除后无法恢复`,
-      '删除确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await deleteProductCategory(row.id)
-    ElMessage.success('删除成功')
-    fetchCategoryTree()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+      await importCategories(file)
+      toast.success('导入成功')
+      loadCategories()
+      loadCategoryTree()
+    } catch (error) {
+      toast.error('导入失败')
     }
   }
+  fileInput.click()
 }
 
-// 切换状态
-const handleToggleStatus = async (row: ProductCategory) => {
+const handleExport = async () => {
   try {
-    const newStatus = row.status === 'enabled' ? 'disabled' : 'enabled'
-    await updateProductCategory(row.id, { status: newStatus })
-    ElMessage.success('状态更新成功')
-    row.status = newStatus
-  } catch {
-    ElMessage.error('状态更新失败')
+    const blob = await exportCategories()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'product_categories.xlsx'
+    a.click()
+    URL.revokeObjectURL(url)
+    toast.success('导出成功')
+  } catch (error) {
+    toast.error('导出失败')
   }
 }
 
-// 关闭对话框时重置
-const handleDialogClose = () => {
-  selectedCategory.value = null
-  formData.value = {
-    categoryName: '',
-    parentId: undefined,
-    level: 1,
-    icon: '',
-    description: '',
-    sortOrder: 0,
-    status: 'enabled'
+const toggleExpand = (id: number) => {
+  const newSet = new Set(expandedRows.value)
+  if (newSet.has(id)) {
+    newSet.delete(id)
+  } else {
+    newSet.add(id)
   }
-  if (formRef.value) {
-    formRef.value.clearValidate()
+  expandedRows.value = newSet
+}
+
+const batchEnable = async () => {
+  if (selectedCategories.value.length === 0) {
+    toast.warning('请选择要操作的分类')
+    return
   }
+  for (const id of selectedCategories.value) {
+    await toggleCategoryStatus(id)
+  }
+  toast.success('批量启用成功')
+  selectedCategories.value = []
+  loadCategories()
 }
 
-// 状态标签类型
-const getStatusTagType = (status: string) => {
-  return status === 'enabled' ? 'success' : 'info'
-}
-
-// 状态文本转换
-const getStatusText = (status: string) => {
-  return status === 'enabled' ? '启用' : '禁用'
-}
-
-// 层级标签类型
-const getLevelTagType = (level: number) => {
-  const types = ['primary', 'success', 'warning', 'danger']
-  return types[level - 1] || 'info'
+const batchDisable = async () => {
+  if (selectedCategories.value.length === 0) {
+    toast.warning('请选择要操作的分类')
+    return
+  }
+  for (const id of selectedCategories.value) {
+    await toggleCategoryStatus(id)
+  }
+  toast.success('批量禁用成功')
+  selectedCategories.value = []
+  loadCategories()
 }
 
 onMounted(() => {
-  fetchCategoryTree()
+  loadCategories()
+  loadCategoryTree()
 })
 </script>
 
 <template>
-  <div class="category-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>商品管理</el-breadcrumb-item>
-      <el-breadcrumb-item>商品分类</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div>
+          <CardTitle class="text-2xl font-bold">商品分类管理</CardTitle>
+          <p class="text-sm text-muted-foreground mt-1">管理平台商品分类体系</p>
+        </div>
+        <Button variant="outline" @click="router.back()">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回
+        </Button>
+      </CardHeader>
+    </Card>
 
-    <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索分类名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        <el-button type="success" :icon="Plus" @click="handleAdd()">新增分类</el-button>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-white rounded-lg border p-4">
+        <div class="flex items-center gap-3">
+          <div class="p-3 bg-blue-100 rounded-lg">
+            <Folder class="w-6 h-6 text-blue-600" />
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">分类总数</p>
+            <p class="text-2xl font-bold">{{ pagination.total }}</p>
+          </div>
+        </div>
       </div>
-    </el-card>
-
-    <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">商品分类列表</span>
-          <el-button type="primary" @click="fetchCategoryTree" :loading="loading">
-            刷新列表
-          </el-button>
+      <div class="bg-white rounded-lg border p-4">
+        <div class="flex items-center gap-3">
+          <div class="p-3 bg-green-100 rounded-lg">
+            <Folder class="w-6 h-6 text-green-600" />
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">启用分类</p>
+            <p class="text-2xl font-bold">{{ categoryList.filter(c => c.status === 1).length }}</p>
+          </div>
         </div>
-      </template>
+      </div>
+      <div class="bg-white rounded-lg border p-4">
+        <div class="flex items-center gap-3">
+          <div class="p-3 bg-red-100 rounded-lg">
+            <Folder class="w-6 h-6 text-red-600" />
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">禁用分类</p>
+            <p class="text-2xl font-bold">{{ categoryList.filter(c => c.status === 0).length }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg border p-4">
+        <div class="flex items-center gap-3">
+          <div class="p-3 bg-purple-100 rounded-lg">
+            <Folder class="w-6 h-6 text-purple-600" />
+          </div>
+          <div>
+            <p class="text-sm text-muted-foreground">一级分类</p>
+            <p class="text-2xl font-bold">{{ categoryTree.length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <el-table
-        :data="categories"
-        v-loading="loading"
-        row-key="id"
-        border
-        style="width: 100%"
-        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-      >
-        <el-table-column prop="categoryName" label="分类名称" min-width="200">
-          <template #default="{ row }">
-            <span v-if="row.icon" style="margin-right: 8px;">{{ row.icon }}</span>
-            {{ row.categoryName }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="level" label="层级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getLevelTagType(row.level)" size="small">
-              {{ row.level }}级
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="parentName" label="父分类" min-width="150">
-          <template #default="{ row }">
-            {{ row.parentName || '顶级分类' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="sortOrder" label="排序" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="300" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Plus"
-              @click="handleAdd(row)"
-            >
-              新增子分类
-            </el-button>
-            <el-button
-              type="success"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              :type="row.status === 'enabled' ? 'warning' : 'success'"
-              size="small"
-              @click="handleToggleStatus(row)"
-            >
-              {{ row.status === 'enabled' ? '禁用' : '启用' }}
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-empty v-if="!loading && categories.length === 0" description="暂无商品分类" />
-    </el-card>
-
-    <!-- 新增/编辑对话框 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      @close="handleDialogClose"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="100px"
-      >
-        <el-form-item label="分类名称" prop="categoryName">
-          <el-input
-            v-model="formData.categoryName"
-            placeholder="请输入分类名称"
-            maxlength="100"
-            show-word-limit
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 mb-6">
+          <Input
+            v-model="searchQuery"
+            placeholder="搜索分类名称"
+            class="w-64"
+            @keyup.enter="handleSearch"
           />
-        </el-form-item>
+          <Select v-model="filterStatus">
+            <SelectTrigger class="w-40">
+              <SelectValue placeholder="全部状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">全部状态</SelectItem>
+              <SelectItem value="1">启用</SelectItem>
+              <SelectItem value="0">禁用</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button @click="handleSearch">
+            <Search class="w-4 h-4 mr-2" />
+            查询
+          </Button>
+          <div class="ml-auto flex gap-2">
+            <Button @click="handleAdd">
+              <Plus class="w-4 h-4 mr-2" />
+              添加分类
+            </Button>
+            <Button variant="outline" @click="handleImport">
+              <Upload class="w-4 h-4 mr-2" />
+              导入
+            </Button>
+            <Button variant="outline" @click="handleExport">
+              <Download class="w-4 h-4 mr-2" />
+              导出
+            </Button>
+          </div>
+        </div>
 
-        <el-form-item label="父分类" prop="parentId">
-          <el-select
-            v-model="formData.parentId"
-            placeholder="请选择父分类（不选则为顶级分类）"
-            clearable
-            style="width: 100%"
-            :disabled="formData.parentId !== undefined"
-          >
-            <el-option
-              v-for="item in categories"
-              :key="item.id"
-              :label="item.categoryName"
-              :value="item.id"
-              :disabled="selectedCategory?.id === item.id"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="层级" prop="level">
-          <el-input-number
-            v-model="formData.level"
-            :min="1"
-            :max="5"
-            :disabled="true"
-          />
-          <span style="margin-left: 10px; color: #909399;">
-            {{ formData.parentId ? '自动根据父分类计算' : '顶级分类为 1 级' }}
+        <div v-if="selectedCategories.length > 0" class="flex gap-2 mb-4">
+          <Button variant="outline" size="sm" @click="batchEnable">批量启用</Button>
+          <Button variant="outline" size="sm" @click="batchDisable">批量禁用</Button>
+          <span class="text-sm text-muted-foreground ml-2">
+            已选择 {{ selectedCategories.length }} 项
           </span>
-        </el-form-item>
-
-        <el-form-item label="分类图标" prop="icon">
-          <el-input
-            v-model="formData.icon"
-            placeholder="请输入图标（emoji 或图标类名）"
-            clearable
-          />
-        </el-form-item>
-
-        <el-form-item label="分类描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入分类描述（选填）"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="排序" prop="sortOrder">
-          <el-input-number
-            v-model="formData.sortOrder"
-            :min="0"
-            placeholder="请输入排序值（数字越小越靠前）"
-          />
-        </el-form-item>
-
-        <el-form-item label="状态" prop="status">
-          <el-switch
-            v-model="formData.status"
-            active-value="enabled"
-            inactive-value="disabled"
-            active-text="启用"
-            inactive-text="禁用"
-          />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="formLoading"
-            @click="handleSubmit"
-          >
-            确定
-          </el-button>
         </div>
-      </template>
-    </el-dialog>
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-12">
+                <Checkbox />
+              </TableHead>
+              <TableHead>名称</TableHead>
+              <TableHead>图标</TableHead>
+              <TableHead>排序</TableHead>
+              <TableHead>状态</TableHead>
+              <TableHead>创建时间</TableHead>
+              <TableHead>操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-for="category in categoryList" :key="category.id">
+              <TableRow>
+                <TableCell>
+                  <Checkbox
+                    :checked="selectedCategories.includes(category.id)"
+                    @update:checked="(checked: boolean) => {
+                      if (checked) selectedCategories.push(category.id)
+                      else selectedCategories = selectedCategories.filter(id => id !== category.id)
+                    }"
+                  />
+                </TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <button
+                      v-if="category.children && category.children.length > 0"
+                      @click="toggleExpand(category.id)"
+                      class="p-1 hover:bg-gray-100 rounded"
+                    >
+                      <ChevronRight
+                        :class="['w-4 h-4 transition-transform', expandedRows.has(category.id) ? 'rotate-90' : '']"
+                      />
+                    </button>
+                    <span v-else class="w-6"></span>
+                    {{ category.name }}
+                  </div>
+                </TableCell>
+                <TableCell>{{ category.icon || '-' }}</TableCell>
+                <TableCell>{{ category.sortOrder }}</TableCell>
+                <TableCell>
+                  <Badge :class="statusColor(category.status)">
+                    {{ statusText(category.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ new Date(category.createTime).toLocaleString('zh-CN') }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button variant="ghost" size="sm" @click="handleEdit(category)">
+                      <Edit class="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="toggleStatus(category.id)">
+                      {{ category.status === 1 ? '禁用' : '启用' }}
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleDelete(category.id)">
+                      <Trash2 class="w-4 h-4 text-red-600" />
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleAdd(category.id)">
+                      <Plus class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <template v-if="category.children && expandedRows.has(category.id)">
+                <TableRow
+                  v-for="child in category.children"
+                  :key="child.id"
+                  class="bg-gray-50"
+                >
+                  <TableCell>
+                    <Checkbox
+                      :checked="selectedCategories.includes(child.id)"
+                      @update:checked="(checked: boolean) => {
+                        if (checked) selectedCategories.push(child.id)
+                        else selectedCategories = selectedCategories.filter(id => id !== child.id)
+                      }"
+                    />
+                  </TableCell>
+                  <TableCell class="pl-12">{{ child.name }}</TableCell>
+                  <TableCell>{{ child.icon || '-' }}</TableCell>
+                  <TableCell>{{ child.sortOrder }}</TableCell>
+                  <TableCell>
+                    <Badge :class="statusColor(child.status)">
+                      {{ statusText(child.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ new Date(child.createTime).toLocaleString('zh-CN') }}</TableCell>
+                  <TableCell>
+                    <div class="flex gap-2">
+                      <Button variant="ghost" size="sm" @click="handleEdit(child)">
+                        <Edit class="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" @click="toggleStatus(child.id)">
+                        {{ child.status === 1 ? '禁用' : '启用' }}
+                      </Button>
+                      <Button variant="ghost" size="sm" @click="handleDelete(child.id)">
+                        <Trash2 class="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </template>
+            </template>
+          </TableBody>
+        </Table>
+
+        <div class="flex justify-end mt-4 gap-2">
+          <Button
+            variant="outline"
+            :disabled="pagination.page <= 1"
+            @click="pagination.page--; loadCategories()"
+          >
+            上一页
+          </Button>
+          <span class="px-3 py-2 text-sm">
+            第 {{ pagination.page }} / {{ Math.ceil(pagination.total / pagination.pageSize) }} 页
+          </span>
+          <Button
+            variant="outline"
+            :disabled="pagination.page >= Math.ceil(pagination.total / pagination.pageSize)"
+            @click="pagination.page++; loadCategories()"
+          >
+            下一页
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>分类名称</Label>
+            <Input v-model="categoryForm.name" placeholder="请输入分类名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>图标</Label>
+            <Input v-model="categoryForm.icon" placeholder="请输入图标 class" />
+          </div>
+          <div class="space-y-2">
+            <Label>排序</Label>
+            <Input v-model.number="categoryForm.sortOrder" type="number" placeholder="数值越小越靠前" />
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="categoryForm.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="1">启用</SelectItem>
+                <SelectItem :value="0">禁用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>描述</Label>
+            <Input v-model="categoryForm.description" placeholder="请输入分类描述" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">
+            <Save class="w-4 h-4 mr-2" />
+            保存
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.category-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>

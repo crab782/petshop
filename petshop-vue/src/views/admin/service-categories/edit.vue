@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { ArrowLeft, Folder, Hash, Tag, ArrowUpDown, Image, Save } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/Select.vue'
 import { getServiceCategoryDetail, createServiceCategory, updateServiceCategory, getServiceCategoryTree } from '@/api/serviceCategory'
-import { ArrowLeft } from '@element-plus/icons-vue'
 import { useRouter, useRoute } from 'vue-router'
 
 interface ServiceCategory {
@@ -26,10 +31,10 @@ interface TreeCategory {
 const router = useRouter()
 const route = useRoute()
 
-const formRef = ref<FormInstance>()
 const loading = ref(false)
 const submitLoading = ref(false)
 const categoryTree = ref<TreeCategory[]>([])
+const formErrors = ref<Record<string, string>>({})
 
 const isEdit = computed(() => !!route.query.id)
 const pageTitle = computed(() => isEdit.value ? '编辑服务类目' : '新增服务类目')
@@ -41,28 +46,6 @@ const form = ref<ServiceCategory>({
   parentId: undefined,
   level: 1,
   sort: 0
-})
-
-const rules = ref<FormRules>({
-  name: [
-    { required: true, message: '请输入类目名称', trigger: 'blur' },
-    { min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入类目编码', trigger: 'blur' },
-    {
-      pattern: /^[A-Z0-9_-]+$/,
-      message: '编码只能包含大写字母、数字、下划线和短横线',
-      trigger: 'blur'
-    }
-  ],
-  level: [
-    { required: true, message: '请选择类目层级', trigger: 'change' }
-  ],
-  sort: [
-    { required: true, message: '请输入排序值', trigger: 'blur' },
-    { type: 'number', message: '排序值必须为数字', trigger: 'blur' }
-  ]
 })
 
 const loadCategoryTree = async () => {
@@ -91,22 +74,24 @@ const loadCategoryDetail = async () => {
       sort: data.sort
     }
   } catch (error: any) {
-    ElMessage.error(error.message || '加载类目详情失败')
+    toast.error(error.message || '加载类目详情失败')
     console.error('Error loading category detail:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleParentChange = (value: number) => {
-  if (value) {
-    const parent = findCategoryById(categoryTree.value, value)
+const handleParentChange = (value: string) => {
+  const parentId = value ? parseInt(value) : undefined
+  if (parentId) {
+    const parent = findCategoryById(categoryTree.value, parentId)
     if (parent) {
       form.value.level = parent.level + 1
     }
   } else {
     form.value.level = 1
   }
+  form.value.parentId = parentId
 }
 
 const findCategoryById = (categories: TreeCategory[], id: number): TreeCategory | null => {
@@ -122,44 +107,60 @@ const findCategoryById = (categories: TreeCategory[], id: number): TreeCategory 
   return null
 }
 
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  
+  if (!form.value.name) {
+    formErrors.value.name = '请输入类目名称'
+  } else if (form.value.name.length < 2 || form.value.name.length > 100) {
+    formErrors.value.name = '长度在 2 到 100 个字符'
+  }
+
+  if (!form.value.code) {
+    formErrors.value.code = '请输入类目编码'
+  } else if (!/^[A-Z0-9_-]+$/.test(form.value.code)) {
+    formErrors.value.code = '编码只能包含大写字母、数字、下划线和短横线'
+  }
+
+  if (!form.value.sort && form.value.sort !== 0) {
+    formErrors.value.sort = '请输入排序值'
+  } else if (typeof form.value.sort !== 'number') {
+    formErrors.value.sort = '排序值必须为数字'
+  }
+
+  return Object.keys(formErrors.value).length === 0
+}
+
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validateForm()) return
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-
-    submitLoading.value = true
-    try {
-      if (isEdit.value && form.value.id) {
-        await updateServiceCategory(form.value.id, form.value)
-        ElMessage.success('更新成功')
-      } else {
-        await createServiceCategory(form.value)
-        ElMessage.success('创建成功')
-      }
-      router.push({ path: '/admin/service-categories' })
-    } catch (error: any) {
-      ElMessage.error(error.message || '操作失败，请重试')
-      console.error('Error saving category:', error)
-    } finally {
-      submitLoading.value = false
+  submitLoading.value = true
+  try {
+    if (isEdit.value && form.value.id) {
+      await updateServiceCategory(form.value.id, form.value)
+      toast.success('更新成功')
+    } else {
+      await createServiceCategory(form.value)
+      toast.success('创建成功')
     }
-  })
+    router.push({ path: '/admin/service-categories' })
+  } catch (error: any) {
+    toast.error(error.message || '操作失败，请重试')
+    console.error('Error saving category:', error)
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 const handleBack = () => {
   router.back()
 }
 
-const handleIconSelect = (icon: string) => {
-  form.value.icon = icon
-}
-
 onMounted(() => {
   loadCategoryTree()
   if (route.query.parentId) {
     form.value.parentId = parseInt(route.query.parentId as string)
-    handleParentChange(form.value.parentId)
+    handleParentChange(route.query.parentId as string)
   }
   if (route.query.id) {
     loadCategoryDetail()
@@ -168,153 +169,121 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="category-edit-container">
-    <div class="page-header">
-      <el-button link type="primary" @click="handleBack">
-        <el-icon><ArrowLeft /></el-icon>
+  <div class="p-6 space-y-6">
+    <div class="flex items-center gap-4">
+      <Button variant="outline" @click="handleBack">
+        <ArrowLeft class="w-4 h-4 mr-2" />
         返回
-      </el-button>
-      <h2 class="page-title">{{ pageTitle }}</h2>
+      </Button>
+      <h2 class="text-2xl font-bold">{{ pageTitle }}</h2>
     </div>
 
-    <el-card shadow="hover" class="form-card">
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="120px"
-        v-loading="loading"
-      >
-        <el-form-item label="类目名称" prop="name">
-          <el-input
-            v-model="form.name"
-            placeholder="请输入类目名称"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="类目编码" prop="code">
-          <el-input
-            v-model="form.code"
-            placeholder="请输入类目编码，如：PET_GROOMING"
-            maxlength="50"
-          />
-          <div class="form-tip">
-            编码只能包含大写字母、数字、下划线和短横线
+    <Card>
+      <CardHeader>
+        <CardTitle>基本信息</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form class="space-y-6 max-w-2xl" @submit.prevent="handleSubmit">
+          <div class="space-y-2">
+            <Label>类目名称 <span class="text-red-500">*</span></Label>
+            <div class="flex items-center gap-2">
+              <Folder class="w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="form.name"
+                placeholder="请输入类目名称"
+                maxlength="100"
+                :class="{ 'border-red-500': formErrors.name }"
+              />
+            </div>
+            <p v-if="formErrors.name" class="text-sm text-red-500">{{ formErrors.name }}</p>
+            <p class="text-xs text-muted-foreground">{{ form.name.length }}/100</p>
           </div>
-        </el-form-item>
 
-        <el-form-item label="类目图标" prop="icon">
-          <el-input
-            v-model="form.icon"
-            placeholder="请输入图标名称或使用图片上传"
-            clearable
-          />
-          <div class="icon-preview" v-if="form.icon">
-            <el-icon :size="32">
-              <component :is="form.icon" />
-            </el-icon>
-            <span class="icon-name">{{ form.icon }}</span>
+          <div class="space-y-2">
+            <Label>类目编码 <span class="text-red-500">*</span></Label>
+            <div class="flex items-center gap-2">
+              <Hash class="w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="form.code"
+                placeholder="请输入类目编码，如：PET_GROOMING"
+                maxlength="50"
+                :class="{ 'border-red-500': formErrors.code }"
+              />
+            </div>
+            <p v-if="formErrors.code" class="text-sm text-red-500">{{ formErrors.code }}</p>
+            <p class="text-xs text-muted-foreground">编码只能包含大写字母、数字、下划线和短横线</p>
           </div>
-        </el-form-item>
 
-        <el-form-item label="父级类目" prop="parentId">
-          <el-tree-select
-            v-model="form.parentId"
-            :data="categoryTree"
-            :props="{
-              label: 'name',
-              value: 'id',
-              children: 'children'
-            }"
-            placeholder="请选择父级类目，不选则为根类目"
-            clearable
-            check-strictly
-            @change="handleParentChange"
-            style="width: 100%"
-          />
-        </el-form-item>
-
-        <el-form-item label="类目层级" prop="level">
-          <el-input-number
-            v-model="form.level"
-            :min="1"
-            :max="10"
-            :disabled="true"
-            controls-position="right"
-          />
-          <div class="form-tip">
-            根据父级类目自动计算，根类目为 1 级
+          <div class="space-y-2">
+            <Label>类目图标</Label>
+            <div class="flex items-center gap-2">
+              <Image class="w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="form.icon"
+                placeholder="请输入图标名称"
+              />
+            </div>
+            <div v-if="form.icon" class="flex items-center gap-2 p-3 bg-muted rounded-lg mt-2">
+              <Tag class="w-6 h-6 text-primary" />
+              <span class="text-sm">{{ form.icon }}</span>
+            </div>
           </div>
-        </el-form-item>
 
-        <el-form-item label="排序" prop="sort">
-          <el-input-number
-            v-model="form.sort"
-            :min="0"
-            :max="9999"
-            controls-position="right"
-          />
-          <div class="form-tip">
-            数值越小越靠前
+          <div class="space-y-2">
+            <Label>父级类目</Label>
+            <Select :model-value="form.parentId?.toString() || ''" @update:model-value="handleParentChange">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择父级类目，不选则为根类目" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">根类目</SelectItem>
+                <template v-for="cat in categoryTree" :key="cat.id">
+                  <SelectItem :value="cat.id.toString()">{{ cat.name }}</SelectItem>
+                  <template v-if="cat.children">
+                    <template v-for="child in cat.children" :key="child.id">
+                      <SelectItem :value="child.id.toString()" class="pl-8">└─ {{ child.name }}</SelectItem>
+                    </template>
+                  </template>
+                </template>
+              </SelectContent>
+            </Select>
           </div>
-        </el-form-item>
 
-        <el-form-item>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            保存
-          </el-button>
-          <el-button @click="handleBack">
-            取消
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="space-y-2">
+            <Label>类目层级</Label>
+            <div class="flex items-center gap-2">
+              <ArrowUpDown class="w-4 h-4 text-muted-foreground" />
+              <Input :model-value="form.level" type="number" disabled />
+            </div>
+            <p class="text-xs text-muted-foreground">根据父级类目自动计算，根类目为 1 级</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label>排序 <span class="text-red-500">*</span></Label>
+            <div class="flex items-center gap-2">
+              <ArrowUpDown class="w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model.number="form.sort"
+                type="number"
+                placeholder="数值越小越靠前"
+                :class="{ 'border-red-500': formErrors.sort }"
+              />
+            </div>
+            <p v-if="formErrors.sort" class="text-sm text-red-500">{{ formErrors.sort }}</p>
+            <p class="text-xs text-muted-foreground">数值越小越靠前</p>
+          </div>
+
+          <div class="flex gap-3 pt-4">
+            <Button type="submit" :loading="submitLoading">
+              <Save class="w-4 h-4 mr-2" />
+              保存
+            </Button>
+            <Button type="button" variant="outline" @click="handleBack">
+              取消
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.category-edit-container {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.form-card {
-  background: #fff;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.icon-preview {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 8px;
-  background: #f5f7fa;
-  border-radius: 4px;
-}
-
-.icon-name {
-  font-size: 14px;
-  color: #606266;
-}
-</style>

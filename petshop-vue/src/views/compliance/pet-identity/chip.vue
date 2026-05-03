@@ -1,169 +1,23 @@
-<template>
-  <div class="chip-info-container">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h2 class="page-title">{{ isEdit ? '编辑芯片信息' : '录入芯片信息' }}</h2>
-      <el-button @click="handleBack">
-        <el-icon><ArrowLeft /></el-icon>
-        返回详情
-      </el-button>
-    </div>
-
-    <!-- 宠物信息概览 -->
-    <el-card class="pet-summary-card">
-      <div class="pet-summary">
-        <el-image
-          v-if="petInfo.avatar"
-          :src="petInfo.avatar"
-          style="width: 60px; height: 60px; border-radius: 8px"
-          fit="cover"
-        />
-        <el-icon v-else size="60" color="#dcdfe6">
-          <Avatar />
-        </el-icon>
-        <div class="pet-info">
-          <h3>{{ petInfo.name }}</h3>
-          <p>
-            <el-tag :type="getTypeTag(petInfo.type)" size="small">{{ petInfo.type }}</el-tag>
-            <span class="info-text">{{ petInfo.breed }}</span>
-            <el-tag :type="petInfo.gender === 'male' ? 'blue' : 'pink'" size="small" style="margin-left: 10px">
-              {{ petInfo.gender === 'male' ? '公' : '母' }}
-            </el-tag>
-          </p>
-        </div>
-      </div>
-    </el-card>
-
-    <!-- 芯片信息表单 -->
-    <el-card class="form-card" style="margin-top: 20px">
-      <template #header>
-        <span class="card-title">芯片信息</span>
-      </template>
-
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="120px"
-        status-icon
-      >
-        <el-form-item label="芯片编码" prop="chipCode">
-          <el-input
-            v-model="formData.chipCode"
-            placeholder="请输入 15 位数字芯片编码"
-            maxlength="15"
-            style="width: 300px"
-          >
-            <template #append>
-              <el-button @click="handleScanChip">
-                <el-icon><Scan /></el-icon>
-                扫码录入
-              </el-button>
-            </template>
-          </el-input>
-          <div class="form-tip">
-            <el-icon><InfoFilled /></el-icon>
-            芯片编码为 15 位数字，可通过扫描芯片二维码自动录入
-          </div>
-        </el-form-item>
-
-        <el-form-item label="芯片品牌" prop="brand">
-          <el-select
-            v-model="formData.brand"
-            placeholder="请选择芯片品牌"
-            style="width: 300px"
-            allow-create
-            filterable
-          >
-            <el-option label="瑞沃德" value="瑞沃德" />
-            <el-option label="英诺特" value="英诺特" />
-            <el-option label="达尔文" value="达尔文" />
-            <el-option label="其他" value="其他" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="植入时间" prop="implantTime">
-          <el-date-picker
-            v-model="formData.implantTime"
-            type="datetime"
-            placeholder="选择植入时间"
-            style="width: 300px"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-
-        <el-form-item label="植入位置" prop="implantLocation">
-          <el-select
-            v-model="formData.implantLocation"
-            placeholder="请选择植入位置"
-            style="width: 300px"
-            allow-create
-            filterable
-          >
-            <el-option label="颈部皮下" value="颈部皮下" />
-            <el-option label="背部皮下" value="背部皮下" />
-            <el-option label="左耳后" value="左耳后" />
-            <el-option label="右耳后" value="右耳后" />
-            <el-option label="其他位置" value="其他位置" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="备注说明">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注说明（可选）"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <!-- 表单操作按钮 -->
-        <el-form-item>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            {{ isEdit ? '保存修改' : '立即录入' }}
-          </el-button>
-          <el-button @click="handleBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <!-- 扫码录入对话框 -->
-    <el-dialog
-      v-model="scanDialogVisible"
-      title="扫描芯片二维码"
-      width="500px"
-    >
-      <div class="scan-container">
-        <el-result
-          icon="info"
-          title="扫码设备连接中"
-          sub-title="请使用扫码枪扫描芯片二维码，或手动输入芯片编码"
-        >
-          <template #extra>
-            <el-input
-              v-model="scanInput"
-              placeholder="或手动输入芯片编码"
-              maxlength="15"
-              @keyup.enter="handleScanConfirm"
-            />
-          </template>
-        </el-result>
-      </div>
-      <template #footer>
-        <el-button @click="scanDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleScanConfirm">确定</el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { ArrowLeft, Avatar, InfoFilled, Scan } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, CircleUser, Info, QrCode } from 'lucide-vue-next'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 import {
   getPetIdentityDetail,
   getChipInfo,
@@ -173,9 +27,6 @@ import {
 // 路由实例
 const router = useRouter()
 const route = useRoute()
-
-// 表单引用
-const formRef = ref<FormInstance>()
 
 // 提交加载状态
 const submitLoading = ref(false)
@@ -211,22 +62,8 @@ const formData = reactive({
   remark: ''
 })
 
-// 表单验证规则
-const formRules: FormRules = {
-  chipCode: [
-    { required: true, message: '请输入芯片编码', trigger: 'blur' },
-    { pattern: /^\d{15}$/, message: '芯片编码必须为 15 位数字', trigger: 'blur' }
-  ],
-  brand: [
-    { required: true, message: '请选择芯片品牌', trigger: 'change' }
-  ],
-  implantTime: [
-    { required: true, message: '请选择植入时间', trigger: 'change' }
-  ],
-  implantLocation: [
-    { required: true, message: '请选择植入位置', trigger: 'change' }
-  ]
-}
+// 表单错误
+const formErrors = reactive<Record<string, string>>({})
 
 // 扫码对话框
 const scanDialogVisible = ref(false)
@@ -235,13 +72,47 @@ const scanInput = ref('')
 /**
  * 获取宠物类型标签颜色
  */
-const getTypeTag = (type: string) => {
-  const typeMap: Record<string, string> = {
-    '猫': '',
+const getTypeVariant = (type: string): 'default' | 'warning' | 'secondary' => {
+  const typeMap: Record<string, 'default' | 'warning' | 'secondary'> = {
+    '猫': 'default',
     '狗': 'warning',
-    '其他': 'info'
+    '其他': 'secondary'
   }
-  return typeMap[type] || ''
+  return typeMap[type] || 'default'
+}
+
+/**
+ * 表单验证
+ */
+const validate = (): boolean => {
+  formErrors.chipCode = ''
+  formErrors.brand = ''
+  formErrors.implantTime = ''
+  formErrors.implantLocation = ''
+
+  let isValid = true
+
+  if (!formData.chipCode) {
+    formErrors.chipCode = '请输入芯片编码'
+    isValid = false
+  } else if (!/^\d{15}$/.test(formData.chipCode)) {
+    formErrors.chipCode = '芯片编码必须为15位数字'
+    isValid = false
+  }
+  if (!formData.brand) {
+    formErrors.brand = '请选择芯片品牌'
+    isValid = false
+  }
+  if (!formData.implantTime) {
+    formErrors.implantTime = '请选择植入时间'
+    isValid = false
+  }
+  if (!formData.implantLocation) {
+    formErrors.implantLocation = '请选择植入位置'
+    isValid = false
+  }
+
+  return isValid
 }
 
 /**
@@ -250,7 +121,7 @@ const getTypeTag = (type: string) => {
 const loadPetInfo = async () => {
   const petId = route.query.id
   if (!petId) {
-    ElMessage.error('宠物 ID 不能为空')
+    toast.error('宠物 ID 不能为空')
     return
   }
 
@@ -261,7 +132,7 @@ const loadPetInfo = async () => {
     }
   } catch (error) {
     console.error('获取宠物信息失败:', error)
-    ElMessage.error('获取宠物信息失败')
+    toast.error('获取宠物信息失败')
   }
 }
 
@@ -276,7 +147,6 @@ const loadChipInfo = async () => {
     const res = await getChipInfo(petId)
     if (res.code === 0 && res.data) {
       chipInfo.value = res.data
-      // 填充表单数据
       formData.chipCode = res.data.chipCode || ''
       formData.brand = res.data.brand || ''
       formData.implantTime = res.data.implantTime || ''
@@ -302,54 +172,50 @@ const handleScanChip = () => {
 const handleScanConfirm = () => {
   const code = scanInput.value.trim()
   if (!code) {
-    ElMessage.warning('请输入芯片编码')
+    toast.warning('请输入芯片编码')
     return
   }
 
   if (!/^\d{15}$/.test(code)) {
-    ElMessage.error('芯片编码必须为 15 位数字')
+    toast.error('芯片编码必须为15位数字')
     return
   }
 
   formData.chipCode = code
   scanDialogVisible.value = false
-  ElMessage.success('扫码成功')
+  toast.success('扫码成功')
 }
 
 /**
  * 提交表单
  */
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validate()) return
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-
-    submitLoading.value = true
-    try {
-      const petId = route.query.id
-      const data = {
-        chipCode: formData.chipCode,
-        brand: formData.brand,
-        implantTime: formData.implantTime,
-        implantLocation: formData.implantLocation,
-        remark: formData.remark
-      }
-
-      const res = await saveChipInfo(petId, data)
-      if (res.code === 0) {
-        ElMessage.success(isEdit.value ? '修改成功' : '录入成功')
-        handleBack()
-      } else {
-        ElMessage.error(res.message || (isEdit.value ? '修改失败' : '录入失败'))
-      }
-    } catch (error) {
-      console.error('提交失败:', error)
-      ElMessage.error(isEdit.value ? '修改失败' : '录入失败')
-    } finally {
-      submitLoading.value = false
+  submitLoading.value = true
+  try {
+    const petId = route.query.id
+    const data = {
+      chipCode: formData.chipCode,
+      brand: formData.brand,
+      implantTime: formData.implantTime,
+      implantLocation: formData.implantLocation,
+      remark: formData.remark
     }
-  })
+
+    const res = await saveChipInfo(petId, data)
+    if (res.code === 0) {
+      toast.success(isEdit.value ? '修改成功' : '录入成功')
+      handleBack()
+    } else {
+      toast.error(res.message || (isEdit.value ? '修改失败' : '录入失败'))
+    }
+  } catch (error) {
+    console.error('提交失败:', error)
+    toast.error(isEdit.value ? '修改失败' : '录入失败')
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 /**
@@ -366,65 +232,168 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.chip-info-container {
-  padding: 20px;
+<template>
+  <div class="p-6">
+    <!-- 页面标题 -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-semibold text-foreground">{{ isEdit ? '编辑芯片信息' : '录入芯片信息' }}</h2>
+      <Button variant="outline" @click="handleBack">
+        <ArrowLeft class="w-4 h-4 mr-2" />
+        返回详情
+      </Button>
+    </div>
 
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+    <!-- 宠物信息概览 -->
+    <Card class="mb-6">
+      <CardContent class="pt-6">
+        <div class="flex items-center gap-5">
+          <img
+            v-if="petInfo.avatar"
+            :src="petInfo.avatar"
+            class="w-[60px] h-[60px] rounded-lg object-cover"
+          />
+          <CircleUser v-else class="w-[60px] h-[60px] text-muted-foreground" />
+          <div>
+            <h3 class="text-lg font-semibold text-foreground">{{ petInfo.name }}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              <Badge :variant="getTypeVariant(petInfo.type)" class="text-xs">{{ petInfo.type }}</Badge>
+              <span class="text-sm text-muted-foreground">{{ petInfo.breed }}</span>
+              <Badge :variant="petInfo.gender === 'male' ? 'default' : 'secondary'" class="text-xs">
+                {{ petInfo.gender === 'male' ? '公' : '母' }}
+              </Badge>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    .page-title {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 600;
-      color: #303133;
-    }
-  }
+    <!-- 芯片信息表单 -->
+    <Card>
+      <CardHeader>
+        <CardTitle>芯片信息</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="max-w-lg space-y-6">
+          <!-- 芯片编码 -->
+          <div class="flex flex-col gap-1.5">
+            <Label>芯片编码 <span class="text-red-500">*</span></Label>
+            <div class="flex gap-2">
+              <Input
+                v-model="formData.chipCode"
+                placeholder="请输入15位数字芯片编码"
+                maxlength="15"
+                class="flex-1"
+                :class="{ 'border-red-500': formErrors.chipCode }"
+              />
+              <Button variant="outline" @click="handleScanChip">
+                <QrCode class="w-4 h-4 mr-2" />
+                扫码录入
+              </Button>
+            </div>
+            <span v-if="formErrors.chipCode" class="text-sm text-red-500">{{ formErrors.chipCode }}</span>
+            <div class="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+              <Info class="w-3 h-3" />
+              <span>芯片编码为15位数字，可通过扫描芯片二维码自动录入</span>
+            </div>
+          </div>
 
-  .pet-summary-card {
-    .pet-summary {
-      display: flex;
-      align-items: center;
-      gap: 20px;
+          <!-- 芯片品牌 -->
+          <div class="flex flex-col gap-1.5">
+            <Label>芯片品牌 <span class="text-red-500">*</span></Label>
+            <Select v-model="formData.brand">
+              <SelectTrigger :class="{ 'border-red-500': formErrors.brand }">
+                <SelectValue placeholder="请选择芯片品牌" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="瑞沃德">瑞沃德</SelectItem>
+                <SelectItem value="英诺特">英诺特</SelectItem>
+                <SelectItem value="达尔文">达尔文</SelectItem>
+                <SelectItem value="其他">其他</SelectItem>
+              </SelectContent>
+            </Select>
+            <span v-if="formErrors.brand" class="text-sm text-red-500">{{ formErrors.brand }}</span>
+          </div>
 
-      .pet-info {
-        h3 {
-          margin: 0 0 10px 0;
-          font-size: 18px;
-          color: #303133;
-        }
+          <!-- 植入时间 -->
+          <div class="flex flex-col gap-1.5">
+            <Label>植入时间 <span class="text-red-500">*</span></Label>
+            <Input
+              type="datetime-local"
+              v-model="formData.implantTime"
+              :class="{ 'border-red-500': formErrors.implantTime }"
+            />
+            <span v-if="formErrors.implantTime" class="text-sm text-red-500">{{ formErrors.implantTime }}</span>
+          </div>
 
-        .info-text {
-          margin-left: 10px;
-          color: #606266;
-          font-size: 14px;
-        }
-      }
-    }
-  }
+          <!-- 植入位置 -->
+          <div class="flex flex-col gap-1.5">
+            <Label>植入位置 <span class="text-red-500">*</span></Label>
+            <Select v-model="formData.implantLocation">
+              <SelectTrigger :class="{ 'border-red-500': formErrors.implantLocation }">
+                <SelectValue placeholder="请选择植入位置" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="颈部皮下">颈部皮下</SelectItem>
+                <SelectItem value="背部皮下">背部皮下</SelectItem>
+                <SelectItem value="左耳后">左耳后</SelectItem>
+                <SelectItem value="右耳后">右耳后</SelectItem>
+                <SelectItem value="其他位置">其他位置</SelectItem>
+              </SelectContent>
+            </Select>
+            <span v-if="formErrors.implantLocation" class="text-sm text-red-500">{{ formErrors.implantLocation }}</span>
+          </div>
 
-  .form-card {
-    .card-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #303133;
-    }
+          <!-- 备注说明 -->
+          <div class="flex flex-col gap-1.5">
+            <Label>备注说明</Label>
+            <textarea
+              v-model="formData.remark"
+              placeholder="请输入备注说明（可选）"
+              maxlength="200"
+              rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+            />
+            <span class="text-xs text-muted-foreground">{{ formData.remark.length }}/200</span>
+          </div>
 
-    .form-tip {
-      margin-top: 5px;
-      font-size: 12px;
-      color: #909399;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-  }
+          <!-- 表单操作按钮 -->
+          <div class="flex gap-4 pt-4">
+            <Button :loading="submitLoading" @click="handleSubmit">
+              {{ isEdit ? '保存修改' : '立即录入' }}
+            </Button>
+            <Button variant="outline" @click="handleBack">取消</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-  .scan-container {
-    padding: 20px;
-  }
-}
-</style>
+    <!-- 扫码录入对话框 -->
+    <Dialog :open="scanDialogVisible" @update:open="scanDialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>扫描芯片二维码</DialogTitle>
+        </DialogHeader>
+        <div class="py-6">
+          <div class="flex flex-col items-center gap-4 text-center">
+            <QrCode class="w-16 h-16 text-muted-foreground opacity-50" />
+            <div>
+              <p class="text-sm font-medium mb-1">扫码设备连接中</p>
+              <p class="text-xs text-muted-foreground">请使用扫码枪扫描芯片二维码，或手动输入芯片编码</p>
+            </div>
+            <Input
+              v-model="scanInput"
+              placeholder="或手动输入芯片编码"
+              maxlength="15"
+              @keyup.enter="handleScanConfirm"
+              class="w-full"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="scanDialogVisible = false">取消</Button>
+          <Button @click="handleScanConfirm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getDoneList,
   getInstanceRecords,
@@ -8,7 +8,14 @@ import {
   type ApprovalRecord,
   type DoneQuery
 } from '@/api/admin/oa'
-import { Search, Refresh, View } from '@element-plus/icons-vue'
+import { Search, RefreshCw, Eye, FileText, Check, X } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
 
 const loading = ref(false)
 const doneList = ref<ApprovalDone[]>([])
@@ -26,9 +33,9 @@ const detailDialogVisible = ref(false)
 const currentDone = ref<ApprovalDone | null>(null)
 const approvalRecords = ref<ApprovalRecord[]>([])
 
-const actionMap: Record<string, { label: string; type: string }> = {
-  approve: { label: '已同意', type: 'success' },
-  reject: { label: '已拒绝', type: 'danger' }
+const actionMap: Record<string, { label: string; variant: 'default' | 'destructive' | 'secondary' | 'outline' }> = {
+  approve: { label: '已同意', variant: 'default' },
+  reject: { label: '已拒绝', variant: 'destructive' }
 }
 
 const filteredDones = computed(() => {
@@ -81,7 +88,7 @@ const loadDones = async () => {
     doneList.value = response.data
     pagination.value.total = response.total
   } catch (error) {
-    ElMessage.error('加载已办审批失败')
+    toast.error('加载已办审批失败')
   } finally {
     loading.value = false
   }
@@ -118,7 +125,7 @@ const handleViewDetail = async (row: ApprovalDone) => {
     approvalRecords.value = records
     detailDialogVisible.value = true
   } catch (error) {
-    ElMessage.error('加载审批记录失败')
+    toast.error('加载审批记录失败')
   }
 }
 
@@ -128,166 +135,206 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="approval-done">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>我的已办审批</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardHeader>
+        <CardTitle class="text-xl">已办审批</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">关键词搜索</label>
+            <Input
+              v-model="searchQuery"
+              placeholder="请输入流程名称或申请人"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">审批操作</label>
+            <Select v-model="actionFilter">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部操作" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部操作</SelectItem>
+                <SelectItem value="approve">已同意</SelectItem>
+                <SelectItem value="reject">已拒绝</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">审批时间</label>
+            <input
+              v-model="dateRange"
+              type="date"
+              class="border rounded px-3 py-2 text-sm"
+              @change="handleSearch"
+            />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-1" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入流程名称或申请人"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="审批操作">
-          <el-select
-            v-model="actionFilter"
-            placeholder="全部操作"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="全部操作" value="" />
-            <el-option label="已同意" value="approve" />
-            <el-option label="已拒绝" value="reject" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="审批时间">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-            @change="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium">记录 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">流程名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">申请人</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">审批操作</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">审批意见</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">审批时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedDones" :key="row.id" class="border-b hover:bg-muted/50">
+                <td class="px-4 py-3 text-sm">{{ row.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.processName }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.applicantName }}</td>
+                <td class="px-4 py-3 text-sm">
+                  <Badge :variant="actionMap[row.action]?.variant || 'secondary'">
+                    {{ actionMap[row.action]?.label || row.action }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm max-w-[200px] truncate">{{ row.opinion || '-' }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.operatedAt }}</td>
+                <td class="px-4 py-3 text-sm">
+                  <Button variant="outline" size="sm" @click="handleViewDetail(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedDones"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        highlight-current-row
-      >
-        <el-table-column prop="id" label="记录 ID" width="80" />
-        <el-table-column prop="processName" label="流程名称" min-width="150" />
-        <el-table-column prop="applicantName" label="申请人" width="120" />
-        <el-table-column prop="action" label="审批操作" width="100">
-          <template #default="{ row }">
-            <el-tag :type="actionMap[row.action]?.type || 'info'" size="small">
-              {{ actionMap[row.action]?.label || row.action }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="opinion" label="审批意见" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="operatedAt" label="审批时间" width="180" />
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleViewDetail(row)"
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <select
+              v-model="pagination.pageSize"
+              class="border rounded px-2 py-1 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
             >
-              <el-icon><View /></el-icon> 详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current <= 1"
+              @click="handlePageChange(pagination.current - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.current }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current * pagination.pageSize >= pagination.total"
+              @click="handlePageChange(pagination.current + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
     <!-- 详情对话框 -->
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="审批详情"
-      width="800px"
-    >
-      <el-descriptions v-if="currentDone" :column="2" border>
-        <el-descriptions-item label="流程名称">{{ currentDone.processName }}</el-descriptions-item>
-        <el-descriptions-item label="申请人">{{ currentDone.applicantName }}</el-descriptions-item>
-        <el-descriptions-item label="审批操作">
-          <el-tag :type="actionMap[currentDone.action]?.type || 'info'" size="small">
-            {{ actionMap[currentDone.action]?.label || currentDone.action }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="审批时间">{{ currentDone.operatedAt }}</el-descriptions-item>
-        <el-descriptions-item label="审批意见" :span="2">{{ currentDone.opinion || '-' }}</el-descriptions-item>
-      </el-descriptions>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>审批详情</DialogTitle>
+        </DialogHeader>
 
-      <el-divider>完整审批记录</el-divider>
-      <el-timeline v-if="approvalRecords.length > 0">
-        <el-timeline-item
-          v-for="(record, index) in approvalRecords"
-          :key="record.id"
-          :timestamp="record.operatedAt"
-          placement="top"
-          :type="record.action === 'approve' ? 'success' : record.action === 'reject' ? 'danger' : 'info'"
-        >
-          <el-card>
-            <p><strong>{{ record.nodeName }}</strong> - {{ record.operatorName }}</p>
-            <p>{{ record.action === 'approve' ? '同意' : record.action === 'reject' ? '拒绝' : '转交' }}</p>
-            <p v-if="record.opinion">意见：{{ record.opinion }}</p>
-          </el-card>
-        </el-timeline-item>
-      </el-timeline>
-      <el-empty v-else description="暂无审批记录" />
-    </el-dialog>
+        <div v-if="currentDone" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-muted-foreground">流程名称</label>
+              <p class="text-sm">{{ currentDone.processName }}</p>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-muted-foreground">申请人</label>
+              <p class="text-sm">{{ currentDone.applicantName }}</p>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-muted-foreground">审批操作</label>
+              <Badge :variant="actionMap[currentDone.action]?.variant || 'secondary'">
+                {{ actionMap[currentDone.action]?.label || currentDone.action }}
+              </Badge>
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-muted-foreground">审批时间</label>
+              <p class="text-sm">{{ currentDone.operatedAt }}</p>
+            </div>
+            <div class="space-y-2 col-span-2">
+              <label class="text-sm font-medium text-muted-foreground">审批意见</label>
+              <p class="text-sm">{{ currentDone.opinion || '-' }}</p>
+            </div>
+          </div>
+
+          <Separator />
+
+          <div class="space-y-4">
+            <h3 class="text-lg font-medium">完整审批记录</h3>
+            <div v-if="approvalRecords.length > 0" class="space-y-3">
+              <div
+                v-for="record in approvalRecords"
+                :key="record.id"
+                class="border rounded-lg p-4 space-y-2"
+              >
+                <div class="flex justify-between">
+                  <span class="font-medium">{{ record.nodeName }}</span>
+                  <span class="text-sm text-muted-foreground">{{ record.operatedAt }}</span>
+                </div>
+                <p class="text-sm">{{ record.operatorName }}</p>
+                <p class="text-sm">
+                  {{ record.action === 'approve' ? '同意' : record.action === 'reject' ? '拒绝' : '转交' }}
+                </p>
+                <p v-if="record.opinion" class="text-sm text-muted-foreground">意见：{{ record.opinion }}</p>
+              </div>
+            </div>
+            <div v-else class="text-center py-8 text-muted-foreground">
+              <FileText class="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>暂无审批记录</p>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button @click="detailDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <style scoped>
-.approval-done {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
+/* Additional styles if needed */
 </style>

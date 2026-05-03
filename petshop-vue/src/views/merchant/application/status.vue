@@ -1,273 +1,308 @@
 <template>
-  <div class="application-status-container">
-    <el-card class="status-card">
-      <template #header>
-        <div class="card-header">
-          <h2>申请进度查询</h2>
-          <el-button type="primary" @click="goToApply">
-            <el-icon><Plus /></el-icon>
-            新的申请
-          </el-button>
-        </div>
-      </template>
-
-      <div class="filter-section">
-        <el-form :inline="true" :model="queryParams">
-          <el-form-item label="关键字">
-            <el-input
-              v-model="queryParams.keyword"
-              placeholder="商户名称/申请编号"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleSearch"
-            />
-          </el-form-item>
-
-          <el-form-item label="商户类型">
-            <el-select
-              v-model="queryParams.merchantType"
-              placeholder="全部"
-              clearable
-              style="width: 150px"
-            >
-              <el-option label="个体工商户" value="individual" />
-              <el-option label="企业商户" value="enterprise" />
-              <el-option label="连锁品牌" value="chain" />
-            </el-select>
-          </el-form-item>
-
-          <el-form-item label="申请状态">
-            <el-select
-              v-model="queryParams.status"
-              placeholder="全部"
-              clearable
-              style="width: 150px"
-            >
-              <el-option label="待审核" value="pending" />
-              <el-option label="审核中" value="reviewing" />
-              <el-option label="已通过" value="approved" />
-              <el-option label="已驳回" value="rejected" />
-              <el-option label="已撤回" value="withdrawn" />
-            </el-select>
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">查询</el-button>
-            <el-button @click="handleReset">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <el-table
-        v-loading="loading"
-        :data="tableData"
-        border
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="applicationNo" label="申请编号" width="160" />
-        <el-table-column prop="merchantType" label="商户类型" width="120">
-          <template #default="{ row }">
-            <span>
-              {{ getMerchantTypeText(row.merchantType) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="merchantName" label="商户名称" min-width="180" />
-        <el-table-column prop="contactPerson" label="联系人" width="100" />
-        <el-table-column prop="contactPhone" label="联系电话" width="120" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="rejectReason" label="驳回原因" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="createdAt" label="申请时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              link
-              type="primary"
-              size="small"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              link
-              type="warning"
-              size="small"
-              @click="handleWithdraw(row)"
-            >
-              撤回
-            </el-button>
-            <el-button
-              v-if="row.status === 'rejected'"
-              link
-              type="success"
-              size="small"
-              @click="handleReapply(row)"
-            >
-              重新申请
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-section">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :total="pagination.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="申请详情"
-      width="800px"
-      :close-on-click-modal="false"
-    >
-      <el-descriptions
-        v-if="currentApplication"
-        :column="2"
-        border
-      >
-        <el-descriptions-item label="申请编号">
-          {{ currentApplication.applicationNo }}
-        </el-descriptions-item>
-        <el-descriptions-item label="商户类型">
-          {{ getMerchantTypeText(currentApplication.merchantType) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="商户名称" :span="2">
-          {{ currentApplication.merchantName }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.brandName"
-          label="品牌名称"
-        >
-          {{ currentApplication.brandName }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.creditCode"
-          label="统一社会信用代码"
-          :span="2"
-        >
-          {{ currentApplication.creditCode }}
-        </el-descriptions-item>
-        <el-descriptions-item label="联系人">
-          {{ currentApplication.contactPerson }}
-        </el-descriptions-item>
-        <el-descriptions-item label="联系电话">
-          {{ currentApplication.contactPhone }}
-        </el-descriptions-item>
-        <el-descriptions-item label="邮箱" :span="2">
-          {{ currentApplication.contactEmail }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.businessAddress"
-          label="经营地址"
-          :span="2"
-        >
-          {{ currentApplication.businessAddress }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.businessScope"
-          label="经营范围"
-          :span="2"
-        >
-          {{ currentApplication.businessScope }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.chainStoreCount"
-          label="门店数量"
-        >
-          {{ currentApplication.chainStoreCount }}家
-        </el-descriptions-item>
-        <el-descriptions-item label="申请状态">
-          <el-tag :type="getStatusType(currentApplication.status)">
-            {{ getStatusText(currentApplication.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="申请时间">
-          {{ formatDate(currentApplication.createdAt) }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.rejectReason"
-          label="驳回原因"
-          :span="2"
-        >
-          {{ currentApplication.rejectReason }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.withdrawReason"
-          label="撤回原因"
-          :span="2"
-        >
-          {{ currentApplication.withdrawReason }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentApplication.remarks"
-          label="备注"
-          :span="2"
-        >
-          {{ currentApplication.remarks }}
-        </el-descriptions-item>
-      </el-descriptions>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-        <el-button
-          v-if="currentApplication?.status === 'pending'"
-          type="warning"
-          @click="handleWithdrawConfirm"
-        >
-          撤回申请
-        </el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog
-      v-model="withdrawDialogVisible"
-      title="撤回申请"
-      width="500px"
-    >
-      <el-form :model="withdrawForm" label-width="80px">
-        <el-form-item label="撤回原因" required>
-          <el-input
-            v-model="withdrawForm.reason"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入撤回原因"
-            maxlength="200"
-            show-word-limit
+  <div class="max-w-7xl mx-auto p-6 space-y-6">
+    <Card>
+      <CardHeader class="flex flex-row items-center justify-between pb-2">
+        <CardTitle class="text-xl font-semibold text-gray-900">申请进度查询</CardTitle>
+        <Button @click="goToApply">
+          <Plus class="w-4 h-4 mr-2" />
+          新的申请
+        </Button>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 mb-6">
+          <Input
+            v-model="queryParams.keyword"
+            placeholder="商户名称/申请编号"
+            class="w-48"
+            @keyup.enter="handleSearch"
           />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="withdrawDialogVisible = false">取消</el-button>
-        <el-button type="warning" @click="handleWithdrawSubmit">确认撤回</el-button>
-      </template>
-    </el-dialog>
+
+          <Select v-model="queryParams.merchantType">
+            <SelectTrigger class="w-36">
+              <SelectValue placeholder="商户类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectLabel>商户类型</SelectLabel>
+              <SelectItem value="individual">个体工商户</SelectItem>
+              <SelectItem value="enterprise">企业商户</SelectItem>
+              <SelectItem value="chain">连锁品牌</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select v-model="queryParams.status">
+            <SelectTrigger class="w-36">
+              <SelectValue placeholder="申请状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectLabel>申请状态</SelectLabel>
+              <SelectItem value="pending">待审核</SelectItem>
+              <SelectItem value="reviewing">审核中</SelectItem>
+              <SelectItem value="approved">已通过</SelectItem>
+              <SelectItem value="rejected">已驳回</SelectItem>
+              <SelectItem value="withdrawn">已撤回</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div class="flex gap-2">
+            <Button @click="handleSearch">查询</Button>
+            <Button variant="outline" @click="handleReset">重置</Button>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900" />
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-40">申请编号</TableHead>
+                <TableHead class="w-28">商户类型</TableHead>
+                <TableHead>商户名称</TableHead>
+                <TableHead class="w-24">联系人</TableHead>
+                <TableHead class="w-28">联系电话</TableHead>
+                <TableHead class="w-24">状态</TableHead>
+                <TableHead>驳回原因</TableHead>
+                <TableHead class="w-40">申请时间</TableHead>
+                <TableHead class="w-48 fixed right-0">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in tableData" :key="row.id">
+                <TableCell class="font-mono text-sm">{{ row.applicationNo }}</TableCell>
+                <TableCell>{{ getMerchantTypeText(row.merchantType) }}</TableCell>
+                <TableCell class="font-medium">{{ row.merchantName }}</TableCell>
+                <TableCell>{{ row.contactPerson }}</TableCell>
+                <TableCell>{{ row.contactPhone }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell class="max-w-40 truncate" :title="row.rejectReason">
+                  {{ row.rejectReason || '-' }}
+                </TableCell>
+                <TableCell class="text-sm text-gray-500">{{ formatDate(row.createdAt) }}</TableCell>
+                <TableCell class="flex gap-1 fixed right-0 bg-white">
+                  <Button
+                    variant="link"
+                    size="sm"
+                    @click="handleViewDetail(row)"
+                  >
+                    详情
+                  </Button>
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="link"
+                    size="sm"
+                    class="text-amber-600"
+                    @click="handleWithdraw(row)"
+                  >
+                    撤回
+                  </Button>
+                  <Button
+                    v-if="row.status === 'rejected'"
+                    variant="link"
+                    size="sm"
+                    class="text-green-600"
+                    @click="handleReapply(row)"
+                  >
+                    重新申请
+                  </Button>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="tableData.length === 0">
+                <TableCell colspan="9" class="text-center py-8 text-gray-500">
+                  暂无数据
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+
+        <div class="flex justify-end mt-6 gap-4 items-center">
+          <span class="text-sm text-gray-500">共 {{ pagination.total }} 条</span>
+          <Select v-model="pageSizeStr">
+            <SelectTrigger class="w-24">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10条/页</SelectItem>
+              <SelectItem value="20">20条/页</SelectItem>
+              <SelectItem value="50">50条/页</SelectItem>
+              <SelectItem value="100">100条/页</SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page <= 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              <ChevronLeft class="w-4 h-4" />
+            </Button>
+            <Button
+              v-for="page in visiblePages"
+              :key="page"
+              variant="outline"
+              size="sm"
+              :class="{ 'bg-gray-100': page === pagination.page }"
+              @click="handlePageChange(page)"
+            >
+              {{ page }}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              <ChevronRight class="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>申请详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentApplication" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4 border rounded-lg p-4">
+            <div class="space-y-3">
+              <div>
+                <span class="text-sm text-gray-500">申请编号</span>
+                <p class="font-mono text-sm">{{ currentApplication.applicationNo }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-gray-500">商户类型</span>
+                <p>{{ getMerchantTypeText(currentApplication.merchantType) }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-gray-500">联系人</span>
+                <p>{{ currentApplication.contactPerson }}</p>
+              </div>
+              <div v-if="currentApplication.brandName">
+                <span class="text-sm text-gray-500">品牌名称</span>
+                <p>{{ currentApplication.brandName }}</p>
+              </div>
+              <div v-if="currentApplication.creditCode">
+                <span class="text-sm text-gray-500">统一社会信用代码</span>
+                <p class="font-mono text-sm">{{ currentApplication.creditCode }}</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <span class="text-sm text-gray-500">商户名称</span>
+                <p class="font-medium">{{ currentApplication.merchantName }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-gray-500">联系电话</span>
+                <p>{{ currentApplication.contactPhone }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-gray-500">邮箱</span>
+                <p>{{ currentApplication.contactEmail }}</p>
+              </div>
+              <div v-if="currentApplication.businessAddress">
+                <span class="text-sm text-gray-500">经营地址</span>
+                <p>{{ currentApplication.businessAddress }}</p>
+              </div>
+            </div>
+          </div>
+          <div v-if="currentApplication.businessScope">
+            <span class="text-sm text-gray-500">经营范围</span>
+            <p>{{ currentApplication.businessScope }}</p>
+          </div>
+          <div v-if="currentApplication.chainStoreCount">
+            <span class="text-sm text-gray-500">门店数量</span>
+            <p>{{ currentApplication.chainStoreCount }}家</p>
+          </div>
+          <div class="flex gap-4">
+            <div>
+              <span class="text-sm text-gray-500">申请状态</span>
+              <div class="mt-1">
+                <Badge :variant="getStatusVariant(currentApplication.status)">
+                  {{ getStatusText(currentApplication.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div>
+              <span class="text-sm text-gray-500">申请时间</span>
+              <p>{{ formatDate(currentApplication.createdAt) }}</p>
+            </div>
+          </div>
+          <div v-if="currentApplication.rejectReason">
+            <span class="text-sm text-gray-500">驳回原因</span>
+            <p class="text-red-600">{{ currentApplication.rejectReason }}</p>
+          </div>
+          <div v-if="currentApplication.withdrawReason">
+            <span class="text-sm text-gray-500">撤回原因</span>
+            <p>{{ currentApplication.withdrawReason }}</p>
+          </div>
+          <div v-if="currentApplication.remarks">
+            <span class="text-sm text-gray-500">备注</span>
+            <p>{{ currentApplication.remarks }}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+          <Button
+            v-if="currentApplication?.status === 'pending'"
+            variant="warning"
+            @click="handleWithdrawConfirm"
+          >
+            撤回申请
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="withdrawDialogVisible">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>撤回申请</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div>
+            <Label for="reason" class="mb-2">撤回原因 <span class="text-red-500">*</span></Label>
+            <textarea
+              id="reason"
+              v-model="withdrawForm.reason"
+              rows="4"
+              placeholder="请输入撤回原因"
+              maxlength="200"
+              class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400"
+            />
+            <p class="text-xs text-gray-400 mt-1">{{ withdrawForm.reason.length }}/200</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="withdrawDialogVisible = false">取消</Button>
+          <Button variant="warning" @click="handleWithdrawSubmit">确认撤回</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Plus, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import {
   getMyApplications,
   withdrawApplication,
@@ -291,6 +326,37 @@ const pagination = reactive({
   page: 1,
   pageSize: 10,
   total: 0,
+})
+
+const pageSizeStr = computed({
+  get: () => String(pagination.pageSize),
+  set: (val) => {
+    pagination.pageSize = Number(val)
+    pagination.page = 1
+    loadData()
+  }
+})
+
+const totalPages = computed(() => Math.ceil(pagination.total / pagination.pageSize))
+
+const visiblePages = computed(() => {
+  const pages: number[] = []
+  const total = totalPages.value
+  const current = pagination.page
+  const maxVisible = 5
+  
+  let start = Math.max(1, current - Math.floor(maxVisible / 2))
+  const end = Math.min(total, start + maxVisible - 1)
+  
+  if (end - start < maxVisible - 1) {
+    start = Math.max(1, end - maxVisible + 1)
+  }
+  
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+  
+  return pages
 })
 
 const withdrawForm = reactive({
@@ -317,15 +383,15 @@ const getStatusText = (status: string) => {
   return statusMap[status] || status
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, any> = {
-    pending: 'warning',
-    reviewing: 'primary',
-    approved: 'success',
-    rejected: 'danger',
-    withdrawn: 'info',
+const getStatusVariant = (status: string) => {
+  const variantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    pending: 'secondary',
+    reviewing: 'default',
+    approved: 'default',
+    rejected: 'destructive',
+    withdrawn: 'outline',
   }
-  return typeMap[status] || 'info'
+  return variantMap[status] || 'outline'
 }
 
 const formatDate = (dateStr?: string) => {
@@ -348,7 +414,7 @@ const loadData = async () => {
     pagination.total = res.total || 0
   } catch (error) {
     console.error('加载数据失败:', error)
-    ElMessage.error('加载数据失败')
+    toast.error('加载数据失败')
   } finally {
     loading.value = false
   }
@@ -367,12 +433,11 @@ const handleReset = () => {
   loadData()
 }
 
-const handleSizeChange = () => {
-  loadData()
-}
-
-const handlePageChange = () => {
-  loadData()
+const handlePageChange = (page: number) => {
+  if (page >= 1 && page <= totalPages.value) {
+    pagination.page = page
+    loadData()
+  }
 }
 
 const handleViewDetail = (row: MerchantApplication) => {
@@ -388,7 +453,7 @@ const handleWithdraw = (row: MerchantApplication) => {
 
 const handleWithdrawConfirm = async () => {
   if (!withdrawForm.reason.trim()) {
-    ElMessage.warning('请输入撤回原因')
+    toast.warning('请输入撤回原因')
     return
   }
 
@@ -396,7 +461,7 @@ const handleWithdrawConfirm = async () => {
 
   try {
     await withdrawApplication(currentApplication.value.id, withdrawForm.reason)
-    ElMessage.success('撤回成功')
+    toast.success('撤回成功')
     withdrawDialogVisible.value = false
     dialogVisible.value = false
     loadData()
@@ -421,35 +486,3 @@ onMounted(() => {
   loadData()
 })
 </script>
-
-<style scoped lang="scss">
-.application-status-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px;
-
-  .status-card {
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      h2 {
-        margin: 0;
-        font-size: 20px;
-        color: #303133;
-      }
-    }
-
-    .filter-section {
-      margin-bottom: 16px;
-    }
-
-    .pagination-section {
-      margin-top: 24px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-}
-</style>

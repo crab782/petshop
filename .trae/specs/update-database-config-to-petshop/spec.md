@@ -1,19 +1,19 @@
-# 数据库配置更新规范
+# 数据库配置同步与表结构修复规范
 
 ## Why
 
-项目配置文件 application.yml 已使用 `petshop` 数据库，但 project_rules.md 文档中仍显示旧的数据库名称 `cg`，导致文档与实际配置不一致。需要同步更新文档并验证数据库表结构与实体类的一致性。
+项目配置文件 application.yml 已使用 `petshop` 数据库，但 project_rules.md 文档中仍显示旧的数据库名称 `cg`，导致文档与实际配置不一致。同时需要检查所有实体类与 `petshop` 数据库表结构的字段对应关系，修复不一致的表结构。
 
 ## What Changes
 
 - 更新 project_rules.md 中的数据库配置说明，将 `cg` 改为 `petshop`
-- 检查 MySQL `petshop` 数据库中的表结构与实体类是否一致
-- 如有不一致，生成必要的数据库迁移脚本或更新实体类
+- 检查 MySQL `petshop` 数据库中所有表结构与实体类字段是否一致
+- 对于不一致的表结构，执行 ALTER TABLE 语句修复数据库表
 
 ## Impact
 
-- Affected specs: 数据库配置文档
-- Affected code: project_rules.md, 可能涉及实体类和数据库迁移脚本
+- Affected specs: 数据库配置文档、数据库表结构
+- Affected code: project_rules.md, 数据库表结构
 
 ## ADDED Requirements
 
@@ -25,14 +25,18 @@
 - **WHEN** 开发者查看 project_rules.md
 - **THEN** 数据库配置应显示 `Database: petshop`
 
-### Requirement: 数据库表结构验证
+### Requirement: 数据库表结构修复
 
-系统 SHALL 确保数据库表结构与实体类定义一致。
+系统 SHALL 确保数据库表结构与实体类定义一致，如不一致则修复数据库表。
 
 #### Scenario: 表结构验证成功
 - **WHEN** 执行数据库表结构检查
 - **THEN** 所有实体类字段应与数据库表字段一一对应
 
-#### Scenario: 表结构不一致
-- **WHEN** 发现实体类与数据库表结构不一致
-- **THEN** 应生成修复脚本或更新实体类以保持一致
+#### Scenario: 表结构不一致需要修复
+- **WHEN** 发现实体类字段在数据库表中缺失
+- **THEN** 应执行 ALTER TABLE ADD COLUMN 语句添加缺失字段
+
+#### Scenario: 字段类型不一致
+- **WHEN** 发现实体类字段类型与数据库表字段类型不匹配
+- **THEN** 应执行 ALTER TABLE MODIFY COLUMN 语句修正字段类型

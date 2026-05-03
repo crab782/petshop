@@ -107,7 +107,7 @@ npm run lint
 **开发环境**:
 - Host: localhost
 - Port: 3306
-- Database: cg
+- Database: petshop
 - Username: root
 - Password: 123456
 
