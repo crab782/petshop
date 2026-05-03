@@ -1,6 +1,29 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Eye, Check, X, Bell, AlertTriangle, Clock } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import {
   getQualificationAudits,
   getPendingAudits,
@@ -9,16 +32,6 @@ import {
   sendReminder,
   type QualificationAudit
 } from '@/api/platform-operations'
-import {
-  Search,
-  Refresh,
-  View,
-  Check,
-  Close,
-  Bell,
-  Warning,
-  Clock
-} from '@element-plus/icons-vue'
 
 defineOptions({
   name: 'ComplianceAudit'
@@ -54,13 +67,6 @@ const qualificationTypeOptions = [
   { label: '消防验收合格证', value: 'fire_safety_cert' },
   { label: '环保审批文件', value: 'environmental_approval' },
   { label: '其他资质', value: 'other' }
-]
-
-const statusOptions = [
-  { label: '待审核', value: 'pending' },
-  { label: '已通过', value: 'approved' },
-  { label: '已拒绝', value: 'rejected' },
-  { label: '已过期', value: 'expired' }
 ]
 
 const currentList = computed(() => {
@@ -101,7 +107,7 @@ const loadPendingAudits = async () => {
       pagination.value.total = pendingAudits.value.length
     }
   } catch (error) {
-    ElMessage.error('加载待审核列表失败')
+    toast.error('加载待审核列表失败')
     console.error('Error loading pending audits:', error)
   } finally {
     loading.value = false
@@ -118,7 +124,7 @@ const loadExpiringAudits = async () => {
       pagination.value.total = expiringAudits.value.length
     }
   } catch (error) {
-    ElMessage.error('加载即将到期列表失败')
+    toast.error('加载即将到期列表失败')
     console.error('Error loading expiring audits:', error)
   } finally {
     loading.value = false
@@ -154,8 +160,26 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (selection: QualificationAudit[]) => {
-  selectedRows.value = selection
+const handleRowSelect = (row: QualificationAudit, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
+}
+
+const handleSelectAll = (checked: boolean) => {
+  if (checked) {
+    selectedRows.value = [...paginatedList.value]
+  } else {
+    selectedRows.value = []
+  }
+}
+
+const isRowSelected = (row: QualificationAudit) => {
+  return selectedRows.value.some(r => r.id === row.id)
 }
 
 const handleViewDetail = (row: QualificationAudit) => {
@@ -173,31 +197,21 @@ const handleAudit = (row: QualificationAudit) => {
 const handleApprove = async () => {
   if (!selectedAudit.value) return
   
+  if (!confirm('确认通过该资质审核？')) return
+  
   try {
-    await ElMessageBox.confirm(
-      '确认通过该资质审核？',
-      '审核确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'success'
-      }
-    )
-    
     auditLoading.value = true
     await auditQualification(selectedAudit.value.id, {
       status: 'approved'
     })
     
-    ElMessage.success('审核已通过')
+    toast.success('审核已通过')
     auditDialogVisible.value = false
     detailDialogVisible.value = false
     loadData()
   } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error approving audit:', err)
-    }
+    toast.error('操作失败')
+    console.error('Error approving audit:', err)
   } finally {
     auditLoading.value = false
   }
@@ -205,7 +219,7 @@ const handleApprove = async () => {
 
 const handleReject = async () => {
   if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   
@@ -218,12 +232,12 @@ const handleReject = async () => {
       reason: rejectReason.value
     })
     
-    ElMessage.success('已拒绝该资质')
+    toast.success('已拒绝该资质')
     auditDialogVisible.value = false
     detailDialogVisible.value = false
     loadData()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
     console.error('Error rejecting audit:', error)
   } finally {
     auditLoading.value = false
@@ -231,56 +245,36 @@ const handleReject = async () => {
 }
 
 const handleSendReminder = async (row: QualificationAudit) => {
+  if (!confirm(`确定要向商家 "${row.merchantName}" 发送资质到期提醒吗？`)) return
+  
   try {
-    await ElMessageBox.confirm(
-      `确定要向商家 "${row.merchantName}" 发送资质到期提醒吗？`,
-      '发送提醒',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     await sendReminder(row.id)
-    ElMessage.success('提醒已发送')
+    toast.success('提醒已发送')
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('发送提醒失败')
-      console.error('Error sending reminder:', error)
-    }
+    toast.error('发送提醒失败')
+    console.error('Error sending reminder:', error)
   }
 }
 
 const handleBatchApprove = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的资质')
+    toast.warning('请先选择要操作的资质')
     return
   }
   
+  if (!confirm(`确认通过选中的 ${selectedRows.value.length} 项资质审核？`)) return
+  
   try {
-    await ElMessageBox.confirm(
-      `确认通过选中的 ${selectedRows.value.length} 项资质审核？`,
-      '批量审核确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'success'
-      }
-    )
-    
     auditLoading.value = true
     for (const row of selectedRows.value) {
       await auditQualification(row.id, { status: 'approved' })
     }
     
-    ElMessage.success('批量审核已通过')
+    toast.success('批量审核已通过')
     loadData()
   } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error batch approving:', err)
-    }
+    toast.error('操作失败')
+    console.error('Error batch approving:', err)
   } finally {
     auditLoading.value = false
   }
@@ -288,33 +282,23 @@ const handleBatchApprove = async () => {
 
 const handleBatchReject = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的资质')
+    toast.warning('请先选择要操作的资质')
     return
   }
   
+  if (!confirm(`确认拒绝选中的 ${selectedRows.value.length} 项资质审核？`)) return
+  
   try {
-    await ElMessageBox.confirm(
-      `确认拒绝选中的 ${selectedRows.value.length} 项资质审核？`,
-      '批量审核确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     auditLoading.value = true
     for (const row of selectedRows.value) {
       await auditQualification(row.id, { status: 'rejected', reason: '批量审核拒绝' })
     }
     
-    ElMessage.success('批量已拒绝')
+    toast.success('批量已拒绝')
     loadData()
   } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error batch rejecting:', err)
-    }
+    toast.error('操作失败')
+    console.error('Error batch rejecting:', err)
   } finally {
     auditLoading.value = false
   }
@@ -322,6 +306,7 @@ const handleBatchReject = async () => {
 
 const handleTabChange = () => {
   pagination.value.current = 1
+  selectedRows.value = []
   loadData()
 }
 
@@ -335,14 +320,14 @@ const getStatusLabel = (status: string) => {
   return statusMap[status] || status
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    pending: 'warning',
-    approved: 'success',
-    rejected: 'danger',
-    expired: 'info'
+const getStatusBadgeClass = (status: string) => {
+  const classMap: Record<string, string> = {
+    pending: 'bg-yellow-100 text-yellow-800',
+    approved: 'bg-green-100 text-green-800',
+    rejected: 'bg-red-100 text-red-800',
+    expired: 'bg-gray-100 text-gray-800'
   }
-  return typeMap[status] || 'info'
+  return classMap[status] || 'bg-gray-100 text-gray-800'
 }
 
 const getQualificationTypeLabel = (type: string) => {
@@ -367,418 +352,386 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="compliance-audit-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>合规运营</el-breadcrumb-item>
-      <el-breadcrumb-item>合规审核</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-gray-600">
+      <RouterLink to="/admin/dashboard" class="hover:text-blue-600 transition-colors">首页</RouterLink>
+      <span>/</span>
+      <span>合规运营</span>
+      <span>/</span>
+      <span class="text-gray-900 font-medium">合规审核</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-        <el-tab-pane label="待审核列表" name="pending">
-          <template #label>
-            <span>
-              <el-icon><Clock /></el-icon>
-              待审核列表
-              <el-tag v-if="pendingAudits.length > 0" type="warning" size="small" style="margin-left: 8px">
-                {{ pendingAudits.length }}
-              </el-tag>
-            </span>
-          </template>
-        </el-tab-pane>
-        <el-tab-pane label="即将到期列表" name="expiring">
-          <template #label>
-            <span>
-              <el-icon><Warning /></el-icon>
-              即将到期
-              <el-tag v-if="expiringAudits.length > 0" type="danger" size="small" style="margin-left: 8px">
-                {{ expiringAudits.length }}
-              </el-tag>
-            </span>
-          </template>
-        </el-tab-pane>
-      </el-tabs>
-
-      <el-form :inline="true" class="search-form" style="margin-top: 20px">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="商家名称或资质名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
+    <Card>
+      <CardHeader>
+        <CardTitle>审核管理</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex gap-2 mb-4">
+          <Button
+            :variant="activeTab === 'pending' ? 'default' : 'outline'"
+            @click="activeTab = 'pending'; handleTabChange()"
           >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="资质类型">
-          <el-select
-            v-model="searchForm.qualificationType"
-            placeholder="请选择"
-            clearable
-            style="width: 180px"
+            <Clock class="w-4 h-4 mr-2" />
+            待审核列表
+            <Badge v-if="pendingAudits.length > 0" class="ml-2 bg-yellow-100 text-yellow-800">
+              {{ pendingAudits.length }}
+            </Badge>
+          </Button>
+          <Button
+            :variant="activeTab === 'expiring' ? 'default' : 'outline'"
+            @click="activeTab = 'expiring'; handleTabChange()"
           >
-            <el-option
-              v-for="opt in qualificationTypeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">
-            搜索
-          </el-button>
-          <el-button :icon="Refresh" @click="handleReset">
-            重置
-          </el-button>
-          <el-button :icon="Refresh" @click="loadData">
-            刷新
-          </el-button>
-        </el-form-item>
-      </el-form>
+            <AlertTriangle class="w-4 h-4 mr-2" />
+            即将到期
+            <Badge v-if="expiringAudits.length > 0" class="ml-2 bg-red-100 text-red-800">
+              {{ expiringAudits.length }}
+            </Badge>
+          </Button>
+        </div>
 
-      <div class="batch-actions" v-if="selectedRows.length > 0 && activeTab === 'pending'">
-        <span class="selected-info">已选择 {{ selectedRows.length }} 项</span>
-        <el-button
-          type="success"
-          size="small"
-          :disabled="selectedRows.length === 0"
-          :loading="auditLoading"
-          @click="handleBatchApprove"
-        >
-          批量通过
-        </el-button>
-        <el-button
-          type="danger"
-          size="small"
-          :disabled="selectedRows.length === 0"
-          :loading="auditLoading"
-          @click="handleBatchReject"
-        >
-          批量拒绝
-        </el-button>
-      </div>
-    </el-card>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>关键字</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="商家名称或资质名称"
+                class="pl-10 w-[200px]"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column
-          v-if="activeTab === 'pending'"
-          type="selection"
-          width="55"
-        />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="merchantName" label="商家名称" min-width="150" />
-        <el-table-column prop="qualificationType" label="资质类型" width="140">
-          <template #default="{ row }">
-            <el-tag size="small">{{ getQualificationTypeLabel(row.qualificationType) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="qualificationName" label="资质名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="certificateNumber" label="证书编号" width="150" />
-        <el-table-column label="有效期" width="200">
-          <template #default="{ row }">
-            {{ formatDate(row.validFrom) }} 至 {{ formatDate(row.validTo) }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          v-if="activeTab === 'expiring'"
-          label="剩余天数"
-          width="100"
-        >
-          <template #default="{ row }">
-            <el-tag :type="getDaysUntilExpiry(row.validTo) <= 7 ? 'danger' : 'warning'" size="small">
-              {{ getDaysUntilExpiry(row.validTo) }}天
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="提交时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="activeTab === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleAudit(row)"
-            >
-              通过
-            </el-button>
-            <el-button
-              v-if="activeTab === 'pending'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleAudit(row)"
-            >
-              拒绝
-            </el-button>
-            <el-button
-              v-if="activeTab === 'expiring'"
-              type="warning"
-              size="small"
-              :icon="Bell"
-              @click="handleSendReminder(row)"
-            >
-              发送提醒
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="space-y-2">
+            <Label>资质类型</Label>
+            <Select v-model="searchForm.qualificationType">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in qualificationTypeOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-
-      <el-empty
-        v-if="!loading && paginatedList.length === 0"
-        :description="activeTab === 'pending' ? '暂无待审核资质' : '暂无即将到期资质'"
-      />
-    </el-card>
-
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="资质详情"
-      width="800px"
-    >
-      <div v-if="selectedAudit" class="audit-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="ID">{{ selectedAudit.id }}</el-descriptions-item>
-          <el-descriptions-item label="商家 ID">{{ selectedAudit.merchantId }}</el-descriptions-item>
-          <el-descriptions-item label="商家名称">{{ selectedAudit.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="资质类型">{{ getQualificationTypeLabel(selectedAudit.qualificationType) }}</el-descriptions-item>
-          <el-descriptions-item label="资质名称" :span="2">{{ selectedAudit.qualificationName }}</el-descriptions-item>
-          <el-descriptions-item label="证书编号" :span="2">{{ selectedAudit.certificateNumber }}</el-descriptions-item>
-          <el-descriptions-item label="有效期" :span="2">
-            {{ formatDate(selectedAudit.validFrom) }} 至 {{ formatDate(selectedAudit.validTo) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(selectedAudit.status)">
-              {{ getStatusLabel(selectedAudit.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="提交时间">{{ formatDate(selectedAudit.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item
-            v-if="selectedAudit.auditReason"
-            label="拒绝原因"
-            :span="2"
-          >
-            {{ selectedAudit.auditReason }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedAudit.images && selectedAudit.images.length > 0" class="image-section">
-          <h4>资质图片</h4>
-          <div class="image-list">
-            <el-image
-              v-for="(img, index) in selectedAudit.images"
-              :key="index"
-              :src="img"
-              :preview-src-list="selectedAudit.images!"
-              fit="contain"
-              style="width: 150px; height: 150px; margin-right: 10px; margin-bottom: 10px;"
-            />
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" /> 重置
+            </Button>
+            <Button variant="outline" @click="loadData">
+              <RefreshCw class="w-4 h-4 mr-2" /> 刷新
+            </Button>
           </div>
         </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-          <el-button
+
+        <div v-if="selectedRows.length > 0 && activeTab === 'pending'" class="mt-4 pt-4 border-t flex items-center gap-3">
+          <span class="text-sm text-gray-500">已选择 {{ selectedRows.length }} 项</span>
+          <Button size="sm" variant="success" :disabled="auditLoading" @click="handleBatchApprove">
+            批量通过
+          </Button>
+          <Button size="sm" variant="destructive" :disabled="auditLoading" @click="handleBatchReject">
+            批量拒绝
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="activeTab === 'pending'" class="w-[55px]">
+                <Checkbox
+                  :checked="paginatedList.length > 0 && paginatedList.every(r => isRowSelected(r))"
+                  @update:checked="handleSelectAll($event)"
+                />
+              </TableHead>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead>商家名称</TableHead>
+              <TableHead class="w-[140px]">资质类型</TableHead>
+              <TableHead>资质名称</TableHead>
+              <TableHead class="w-[150px]">证书编号</TableHead>
+              <TableHead class="w-[200px]">有效期</TableHead>
+              <TableHead v-if="activeTab === 'expiring'" class="w-[100px]">剩余天数</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[180px]">提交时间</TableHead>
+              <TableHead class="w-[280px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in paginatedList" :key="row.id">
+              <TableHead v-if="activeTab === 'pending'" class="w-[55px]">
+                <Checkbox
+                  :checked="isRowSelected(row)"
+                  @update:checked="handleRowSelect(row, $event)"
+                />
+              </TableHead>
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.merchantName }}</TableCell>
+              <TableCell>
+                <Badge variant="outline">{{ getQualificationTypeLabel(row.qualificationType) }}</Badge>
+              </TableCell>
+              <TableCell>{{ row.qualificationName }}</TableCell>
+              <TableCell>{{ row.certificateNumber }}</TableCell>
+              <TableCell>{{ formatDate(row.validFrom) }} 至 {{ formatDate(row.validTo) }}</TableCell>
+              <TableCell v-if="activeTab === 'expiring'">
+                <Badge :class="getDaysUntilExpiry(row.validTo) <= 7 ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'">
+                  {{ getDaysUntilExpiry(row.validTo) }}天
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Badge :class="getStatusBadgeClass(row.status)">
+                  {{ getStatusLabel(row.status) }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ row.createdAt }}</TableCell>
+              <TableCell class="text-right space-x-2">
+                <Button
+                  v-if="activeTab === 'pending'"
+                  size="sm"
+                  variant="success"
+                  @click="handleAudit(row)"
+                >
+                  <Check class="w-4 h-4" />
+                  <span class="ml-1">通过</span>
+                </Button>
+                <Button
+                  v-if="activeTab === 'pending'"
+                  size="sm"
+                  variant="destructive"
+                  @click="handleAudit(row)"
+                >
+                  <X class="w-4 h-4" />
+                  <span class="ml-1">拒绝</span>
+                </Button>
+                <Button
+                  v-if="activeTab === 'expiring'"
+                  size="sm"
+                  variant="warning"
+                  @click="handleSendReminder(row)"
+                >
+                  <Bell class="w-4 h-4" />
+                  <span class="ml-1">发送提醒</span>
+                </Button>
+                <Button size="sm" @click="handleViewDetail(row)">
+                  <Eye class="w-4 h-4" />
+                  <span class="ml-1">详情</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <div v-if="!loading && paginatedList.length === 0" class="text-center py-8 text-gray-500">
+          {{ activeTab === 'pending' ? '暂无待审核资质' : '暂无即将到期资质' }}
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select :model-value="String(pagination.pageSize)" @update:model-value="handlePageSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <span class="text-sm">{{ pagination.current }}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[800px] max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>资质详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedAudit" class="py-4 space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">ID</span>
+              <p class="font-medium">{{ selectedAudit.id }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">商家 ID</span>
+              <p class="font-medium">{{ selectedAudit.merchantId }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">商家名称</span>
+              <p class="font-medium">{{ selectedAudit.merchantName }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">资质类型</span>
+              <p class="font-medium">{{ getQualificationTypeLabel(selectedAudit.qualificationType) }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">资质名称</span>
+              <p class="font-medium">{{ selectedAudit.qualificationName }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">证书编号</span>
+              <p class="font-medium">{{ selectedAudit.certificateNumber }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">有效期</span>
+              <p class="font-medium">{{ formatDate(selectedAudit.validFrom) }} 至 {{ formatDate(selectedAudit.validTo) }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">状态</span>
+              <p><Badge :class="getStatusBadgeClass(selectedAudit.status)">{{ getStatusLabel(selectedAudit.status) }}</Badge></p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">提交时间</span>
+              <p class="font-medium">{{ formatDate(selectedAudit.createdAt) }}</p>
+            </div>
+            <div v-if="selectedAudit.auditReason" class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">拒绝原因</span>
+              <p class="font-medium">{{ selectedAudit.auditReason }}</p>
+            </div>
+          </div>
+
+          <div v-if="selectedAudit.images && selectedAudit.images.length > 0">
+            <h4 class="text-sm font-medium text-gray-700 mb-2">资质图片</h4>
+            <div class="flex flex-wrap gap-3">
+              <img
+                v-for="(img, index) in selectedAudit.images"
+                :key="index"
+                :src="img"
+                class="w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"
+                @click="window.open(img, '_blank')"
+              />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+          <Button
             v-if="activeTab === 'pending' && selectedAudit?.status === 'pending'"
-            type="success"
-            :loading="auditLoading"
+            variant="success"
+            :disabled="auditLoading"
             @click="handleAudit(selectedAudit!)"
           >
             审核通过
-          </el-button>
-          <el-button
+          </Button>
+          <Button
             v-if="activeTab === 'pending' && selectedAudit?.status === 'pending'"
-            type="danger"
-            :loading="auditLoading"
+            variant="destructive"
+            :disabled="auditLoading"
             @click="handleAudit(selectedAudit!)"
           >
             审核拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="auditDialogVisible"
-      title="资质审核"
-      width="700px"
-    >
-      <div v-if="selectedAudit" class="audit-content">
-        <el-alert
-          title="审核提示"
-          type="info"
-          :closable="false"
-          style="margin-bottom: 20px"
-        >
-          <p>请仔细核对商家提交的资质信息，确保真实有效。</p>
-          <p>审核通过后资质将生效，审核拒绝请说明原因。</p>
-        </el-alert>
+    <Dialog v-model:open="auditDialogVisible">
+      <DialogContent class="max-w-[700px] max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>资质审核</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedAudit" class="py-4 space-y-4">
+          <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <p class="text-sm font-medium text-blue-800">审核提示</p>
+            <p class="text-sm text-blue-600 mt-1">请仔细核对商家提交的资质信息，确保真实有效。</p>
+            <p class="text-sm text-blue-600">审核通过后资质将生效，审核拒绝请说明原因。</p>
+          </div>
 
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="商家名称">{{ selectedAudit.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="资质类型">{{ getQualificationTypeLabel(selectedAudit.qualificationType) }}</el-descriptions-item>
-          <el-descriptions-item label="资质名称" :span="2">{{ selectedAudit.qualificationName }}</el-descriptions-item>
-          <el-descriptions-item label="证书编号" :span="2">{{ selectedAudit.certificateNumber }}</el-descriptions-item>
-          <el-descriptions-item label="有效期" :span="2">
-            {{ formatDate(selectedAudit.validFrom) }} 至 {{ formatDate(selectedAudit.validTo) }}
-          </el-descriptions-item>
-        </el-descriptions>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">商家名称</span>
+              <p class="font-medium">{{ selectedAudit.merchantName }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded">
+              <span class="text-sm text-gray-500">资质类型</span>
+              <p class="font-medium">{{ getQualificationTypeLabel(selectedAudit.qualificationType) }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">资质名称</span>
+              <p class="font-medium">{{ selectedAudit.qualificationName }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">证书编号</span>
+              <p class="font-medium">{{ selectedAudit.certificateNumber }}</p>
+            </div>
+            <div class="p-3 bg-gray-50 rounded col-span-2">
+              <span class="text-sm text-gray-500">有效期</span>
+              <p class="font-medium">{{ formatDate(selectedAudit.validFrom) }} 至 {{ formatDate(selectedAudit.validTo) }}</p>
+            </div>
+          </div>
 
-        <div v-if="selectedAudit.images && selectedAudit.images.length > 0" class="image-section">
-          <h4>资质图片</h4>
-          <div class="image-list">
-            <el-image
-              v-for="(img, index) in selectedAudit.images"
-              :key="index"
-              :src="img"
-              :preview-src-list="selectedAudit.images!"
-              fit="contain"
-              style="width: 150px; height: 150px; margin-right: 10px; margin-bottom: 10px;"
-            />
+          <div v-if="selectedAudit.images && selectedAudit.images.length > 0">
+            <h4 class="text-sm font-medium text-gray-700 mb-2">资质图片</h4>
+            <div class="flex flex-wrap gap-3">
+              <img
+                v-for="(img, index) in selectedAudit.images"
+                :key="index"
+                :src="img"
+                class="w-[150px] h-[150px] object-contain border rounded cursor-pointer hover:opacity-80 transition-opacity"
+                @click="window.open(img, '_blank')"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <Label>拒绝原因</Label>
+            <textarea
+              v-model="rejectReason"
+              class="w-full min-h-[80px] p-2 border rounded-md resize-none"
+              rows="3"
+              placeholder="请输入拒绝原因（审核拒绝时必填）"
+            ></textarea>
           </div>
         </div>
-
-        <el-form label-position="top" class="reject-form" style="margin-top: 20px">
-          <el-form-item label="拒绝原因">
-            <el-input
-              v-model="rejectReason"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入拒绝原因（审核拒绝时必填）"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="auditDialogVisible = false">取消</el-button>
-          <el-button
-            type="success"
-            :loading="auditLoading"
-            @click="handleApprove"
-          >
+        <DialogFooter>
+          <Button variant="outline" @click="auditDialogVisible = false">取消</Button>
+          <Button variant="success" :disabled="auditLoading" @click="handleApprove">
             通过
-          </el-button>
-          <el-button
-            type="danger"
-            :loading="auditLoading"
-            @click="handleReject"
-          >
+          </Button>
+          <Button variant="destructive" :disabled="auditLoading" @click="handleReject">
             拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.compliance-audit-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.batch-actions {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.selected-info {
-  color: #909399;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.audit-detail {
-  padding: 10px 0;
-}
-
-.image-section {
-  margin-top: 20px;
-}
-
-.image-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.image-list {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.audit-content {
-  padding: 10px 0;
-}
-
-.reject-form {
-  margin-top: 20px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
