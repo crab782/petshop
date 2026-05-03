@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElUpload, type UploadUserFile, type UploadProps } from 'element-plus'
+import { toast } from 'sonner'
 import { useAsync, useForm } from '@/composables'
 import {
   createMerchantMedicalRecord,
@@ -16,8 +16,17 @@ import {
   getDepartments as getDepartmentList,
   type Department
 } from '@/api/medical'
-import type { FormInstance, FormRules } from 'element-plus'
-import { Upload, Download, Delete, Plus, Loading } from '@element-plus/icons-vue'
+import { Upload, Download, Trash2, Plus, Loader2 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+
+interface MedicalRecordTemplate {
+  id: number
+  name: string
+  content: string
+  departmentName?: string
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -29,7 +38,7 @@ const recordId = computed(() => {
 const isEdit = computed(() => !!recordId.value)
 const pageTitle = computed(() => isEdit.value ? '编辑病历' : '新建病历')
 
-const formRef = ref<FormInstance>()
+const formErrors = ref<Record<string, string>>({})
 
 const initialFormData = {
   petId: 0,
@@ -48,46 +57,23 @@ const initialFormData = {
   status: 'pending' as 'pending' | 'completed' | 'cancelled'
 }
 
-const rules = reactive<FormRules>({
-  petId: [
-    { required: true, message: '请选择宠物', trigger: 'change' }
-  ],
-  departmentId: [
-    { required: true, message: '请选择科室', trigger: 'change' }
-  ],
-  chiefComplaint: [
-    { required: true, message: '请输入主诉', trigger: 'blur' }
-  ],
-  assessment: [
-    { required: true, message: '请输入评估诊断', trigger: 'blur' }
-  ],
-  visitDate: [
-    { required: true, message: '请选择就诊日期', trigger: 'change' }
-  ]
-})
-
 const { formData, isSubmitting, reset: resetForm } = useForm(initialFormData)
 
-// 科室列表
 const departments = ref<Department[]>([])
 const loadingDepartments = ref(false)
 
-// 病历模板列表
 const templates = ref<MedicalRecordTemplate[]>([])
 const loadingTemplates = ref(false)
 const templateDialogVisible = ref(false)
 const selectedTemplate = ref<MedicalRecordTemplate | null>(null)
 
-// 附件上传
-const fileList = ref<UploadUserFile[]>([])
+const fileList = ref<{ name: string, url: string }[]>([])
 const uploading = ref(false)
 
-// 获取科室列表
 const fetchDepartments = async () => {
   loadingDepartments.value = true
   try {
     const res = await getDepartmentList({ status: 'enabled' })
-    // request.ts拦截器已解包，res直接是数据数组
     departments.value = res || []
   } catch (error) {
     console.error('获取科室列表失败:', error)
@@ -96,12 +82,10 @@ const fetchDepartments = async () => {
   }
 }
 
-// 获取病历模板列表
 const fetchTemplates = async () => {
   loadingTemplates.value = true
   try {
     const res = await getMedicalRecordTemplateList({ status: 'enabled' })
-    // request.ts拦截器已解包，res直接是数据数组
     templates.value = res || []
   } catch (error) {
     console.error('获取病历模板列表失败:', error)
@@ -110,7 +94,6 @@ const fetchTemplates = async () => {
   }
 }
 
-// 获取病历详情
 const fetchMedicalRecord = async () => {
   if (!recordId.value) return
 
@@ -134,7 +117,6 @@ const fetchMedicalRecord = async () => {
         status: result.status
       })
 
-      // 加载附件列表
       if (result.attachments && result.attachments.length > 0) {
         fileList.value = result.attachments.map(att => ({
           name: att.fileName,
@@ -142,17 +124,16 @@ const fetchMedicalRecord = async () => {
         }))
       }
     } else {
-      ElMessage.error('获取病历信息失败')
+      toast.error('获取病历信息失败')
       router.push('/merchant/medical-record')
     }
   } catch (error) {
     console.error('获取病历信息失败:', error)
-    ElMessage.error('获取病历信息失败')
+    toast.error('获取病历信息失败')
     router.push('/merchant/medical-record')
   }
 }
 
-// 选择模板
 const handleSelectTemplate = (template: MedicalRecordTemplate) => {
   selectedTemplate.value = template
   try {
@@ -165,65 +146,82 @@ const handleSelectTemplate = (template: MedicalRecordTemplate) => {
       assessment: content.assessment || '',
       plan: content.plan || ''
     })
-    ElMessage.success('模板加载成功')
+    toast.success('模板加载成功')
     templateDialogVisible.value = false
   } catch (error) {
-    ElMessage.error('模板内容解析失败')
+    toast.error('模板内容解析失败')
     console.error('模板内容解析失败:', error)
   }
 }
 
-// 上传附件
-const handleUpload: UploadProps['on-change'] = async (uploadFile) => {
+const handleFileChange = async (event: Event) => {
   if (!recordId.value) {
-    ElMessage.warning('请先保存病历后再上传附件')
+    toast.warning('请先保存病历后再上传附件')
     return
   }
 
+  const target = event.target as HTMLInputElement
+  if (!target.files || target.files.length === 0) return
+
   uploading.value = true
   try {
-    const fd = new FormData()
-    fd.append('file', uploadFile.raw as File)
+    for (const file of target.files) {
+      const fd = new FormData()
+      fd.append('file', file)
 
-    const result = await uploadMedicalRecordAttachment(recordId.value, fd)
-    if (result) {
-      ElMessage.success('上传成功')
-      fetchMedicalRecord()
+      const result = await uploadMedicalRecordAttachment(recordId.value, fd)
+      if (result) {
+        toast.success('上传成功')
+      }
     }
+    fetchMedicalRecord()
   } catch (error) {
-    ElMessage.error('上传失败')
+    toast.error('上传失败')
     console.error('上传失败:', error)
   } finally {
     uploading.value = false
+    target.value = ''
   }
 }
 
-// 删除附件
-const handleRemove = async (file: UploadUserFile) => {
+const handleRemoveFile = async (index: number) => {
   if (!recordId.value) return
 
   try {
-    // 从 URL 中提取附件 ID（实际项目中应该有更好的方式）
-    const attachmentId = Number(file.uid)
+    const attachmentId = Number(fileList.value[index].url.split('/').pop())
     await deleteMedicalRecordAttachment(recordId.value, attachmentId)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchMedicalRecord()
   } catch (error) {
-    ElMessage.error('删除失败')
+    toast.error('删除失败')
     console.error('删除失败:', error)
   }
 }
 
-// 提交表单
-const handleSubmit = async (complete: boolean = false) => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
-    return
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  
+  if (!formData.petId) {
+    formErrors.value.petId = '请选择宠物'
   }
+  if (!formData.departmentId) {
+    formErrors.value.departmentId = '请选择科室'
+  }
+  if (!formData.chiefComplaint) {
+    formErrors.value.chiefComplaint = '请输入主诉'
+  }
+  if (!formData.assessment) {
+    formErrors.value.assessment = '请输入评估诊断'
+  }
+  if (!formData.visitDate) {
+    formErrors.value.visitDate = '请选择就诊日期'
+  }
+
+  return Object.keys(formErrors.value).length === 0
+}
+
+const handleSubmit = async (complete: boolean = false) => {
+  if (!validateForm()) return
 
   const data: any = {
     petId: formData.petId,
@@ -240,19 +238,18 @@ const handleSubmit = async (complete: boolean = false) => {
   try {
     if (isEdit.value && recordId.value) {
       await updateMerchantMedicalRecord(recordId.value, data)
-      ElMessage.success(complete ? '标记完成成功' : '保存成功')
+      toast.success(complete ? '标记完成成功' : '保存成功')
     } else {
       const result = await createMerchantMedicalRecord(data)
       if (result) {
-        ElMessage.success('创建成功')
-        // 跳转到编辑页面以允许上传附件
+        toast.success('创建成功')
         router.push(`/merchant/medical-record/edit?id=${result.id}`)
         return
       }
     }
     router.push('/merchant/medical-record')
   } catch (error) {
-    ElMessage.error('保存失败')
+    toast.error('保存失败')
     console.error('保存失败:', error)
   }
 }
@@ -269,13 +266,11 @@ const handleCancel = () => {
   router.push('/merchant/medical-record')
 }
 
-// 打开模板选择弹窗
 const handleOpenTemplateDialog = () => {
   fetchTemplates()
   templateDialogVisible.value = true
 }
 
-// 监听 recordId 变化
 watch(recordId, (newId) => {
   if (newId) {
     fetchMedicalRecord()
@@ -293,272 +288,237 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="medical-record-edit">
+  <div class="p-6">
     <div class="bg-white rounded-lg shadow-md p-6">
-      <h1 class="text-2xl font-bold text-dark mb-6">{{ pageTitle }}</h1>
+      <h1 class="text-2xl font-bold mb-6">{{ pageTitle }}</h1>
 
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-        class="medical-record-form"
-      >
-        <!-- 基本信息 -->
-        <el-divider content-position="left">基本信息</el-divider>
+      <form class="max-w-[900px]" @submit.prevent>
+        <div class="border-b pb-4 mb-6">
+          <h2 class="text-lg font-semibold">基本信息</h2>
+        </div>
 
-        <el-form-item label="选择宠物" prop="petId">
-          <el-select
-            v-model="formData.petId"
-            placeholder="请选择宠物"
-            style="width: 300px"
-            :disabled="isSubmitting"
-          >
-            <el-option label="宠物 1" :value="1" />
-            <el-option label="宠物 2" :value="2" />
-          </el-select>
-        </el-form-item>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">选择宠物 <span class="text-red-500">*</span></label>
+            <select
+              v-model="formData.petId"
+              class="w-[300px] px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+              :class="{ 'border-red-500': formErrors.petId }"
+            >
+              <option value="0" disabled>请选择宠物</option>
+              <option :value="1">宠物 1</option>
+              <option :value="2">宠物 2</option>
+            </select>
+            <p v-if="formErrors.petId" class="text-red-500 text-sm mt-1">{{ formErrors.petId }}</p>
+          </div>
 
-        <el-form-item label="选择科室" prop="departmentId">
-          <el-select
-            v-model="formData.departmentId"
-            placeholder="请选择科室"
-            style="width: 300px"
-            :loading="loadingDepartments"
-            :disabled="isSubmitting"
-          >
-            <el-option
-              v-for="dept in departments"
-              :key="dept.id"
-              :label="dept.name"
-              :value="dept.id"
+          <div>
+            <label class="block text-sm font-medium mb-1">选择科室 <span class="text-red-500">*</span></label>
+            <select
+              v-model="formData.departmentId"
+              class="w-[300px] px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+              :class="{ 'border-red-500': formErrors.departmentId }"
+            >
+              <option value="0" disabled>请选择科室</option>
+              <option
+                v-for="dept in departments"
+                :key="dept.id"
+                :value="dept.id"
+              >
+                {{ dept.name }}
+              </option>
+            </select>
+            <p v-if="formErrors.departmentId" class="text-red-500 text-sm mt-1">{{ formErrors.departmentId }}</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">就诊日期 <span class="text-red-500">*</span></label>
+            <input
+              v-model="formData.visitDate"
+              type="date"
+              class="w-[300px] px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+              :class="{ 'border-red-500': formErrors.visitDate }"
             />
-          </el-select>
-        </el-form-item>
+            <p v-if="formErrors.visitDate" class="text-red-500 text-sm mt-1">{{ formErrors.visitDate }}</p>
+          </div>
 
-        <el-form-item label="就诊日期" prop="visitDate">
-          <el-date-picker
-            v-model="formData.visitDate"
-            type="date"
-            placeholder="选择就诊日期"
-            style="width: 300px"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">复诊日期</label>
+            <input
+              v-model="formData.followUpDate"
+              type="date"
+              class="w-[300px] px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+            />
+          </div>
 
-        <el-form-item label="复诊日期" prop="followUpDate">
-          <el-date-picker
-            v-model="formData.followUpDate"
-            type="date"
-            placeholder="选择复诊日期"
-            style="width: 300px"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">医生姓名</label>
+            <input
+              v-model="formData.doctorName"
+              type="text"
+              placeholder="请输入医生姓名"
+              class="w-[300px] px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+            />
+          </div>
+        </div>
 
-        <el-form-item label="医生姓名" prop="doctorName">
-          <el-input
-            v-model="formData.doctorName"
-            placeholder="请输入医生姓名"
-            style="width: 300px"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
-
-        <!-- SOAP 格式病历 -->
-        <el-divider content-position="left">
-          SOAP 病历
-          <el-button type="primary" link :icon="Plus" @click="handleOpenTemplateDialog" size="small">
+        <div class="border-b pb-4 mb-6 flex items-center justify-between">
+          <h2 class="text-lg font-semibold">SOAP 病历</h2>
+          <Button variant="link" size="sm" @click="handleOpenTemplateDialog">
+            <Plus class="w-4 h-4 mr-1" />
             选择模板
-          </el-button>
-        </el-divider>
+          </Button>
+        </div>
 
-        <el-form-item label="主诉 (Chief Complaint)" prop="chiefComplaint">
-          <el-input
-            v-model="formData.chiefComplaint"
-            type="textarea"
-            :rows="3"
-            placeholder="宠物主人的主要诉求"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+        <div class="space-y-4 mb-6">
+          <div>
+            <label class="block text-sm font-medium mb-1">主诉 (Chief Complaint) <span class="text-red-500">*</span></label>
+            <textarea
+              v-model="formData.chiefComplaint"
+              rows="3"
+              placeholder="宠物主人的主要诉求"
+              class="w-full px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+              :class="{ 'border-red-500': formErrors.chiefComplaint }"
+            />
+            <p v-if="formErrors.chiefComplaint" class="text-red-500 text-sm mt-1">{{ formErrors.chiefComplaint }}</p>
+          </div>
 
-        <el-form-item label="主观症状 (Subjective)" prop="subjective">
-          <el-input
-            v-model="formData.subjective"
-            type="textarea"
-            :rows="4"
-            placeholder="病史、症状描述、行为变化等"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">主观症状 (Subjective)</label>
+            <textarea
+              v-model="formData.subjective"
+              rows="4"
+              placeholder="病史、症状描述、行为变化等"
+              class="w-full px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+            />
+          </div>
 
-        <el-form-item label="客观检查 (Objective)" prop="objective">
-          <el-input
-            v-model="formData.objective"
-            type="textarea"
-            :rows="4"
-            placeholder="体格检查、实验室检查结果等"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">客观检查 (Objective)</label>
+            <textarea
+              v-model="formData.objective"
+              rows="4"
+              placeholder="体格检查、实验室检查结果等"
+              class="w-full px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+            />
+          </div>
 
-        <el-form-item label="评估诊断 (Assessment)" prop="assessment">
-          <el-input
-            v-model="formData.assessment"
-            type="textarea"
-            :rows="4"
-            placeholder="诊断结果、鉴别诊断等"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">评估诊断 (Assessment) <span class="text-red-500">*</span></label>
+            <textarea
+              v-model="formData.assessment"
+              rows="4"
+              placeholder="诊断结果、鉴别诊断等"
+              class="w-full px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+              :class="{ 'border-red-500': formErrors.assessment }"
+            />
+            <p v-if="formErrors.assessment" class="text-red-500 text-sm mt-1">{{ formErrors.assessment }}</p>
+          </div>
 
-        <el-form-item label="治疗计划 (Plan)" prop="plan">
-          <el-input
-            v-model="formData.plan"
-            type="textarea"
-            :rows="4"
-            placeholder="治疗方案、用药指导、随访计划等"
-            :disabled="isSubmitting"
-          />
-        </el-form-item>
+          <div>
+            <label class="block text-sm font-medium mb-1">治疗计划 (Plan)</label>
+            <textarea
+              v-model="formData.plan"
+              rows="4"
+              placeholder="治疗方案、用药指导、随访计划等"
+              class="w-full px-3 py-2 border rounded-md"
+              :disabled="isSubmitting"
+            />
+          </div>
+        </div>
 
-        <!-- 附件上传 -->
-        <el-divider content-position="left">附件</el-divider>
+        <div class="border-b pb-4 mb-6">
+          <h2 class="text-lg font-semibold">附件</h2>
+        </div>
 
-        <el-form-item label="检查报告">
-          <el-upload
-            v-model:file-list="fileList"
-            drag
-            :on-change="handleUpload"
-            :on-remove="handleRemove"
-            multiple
-            :disabled="isSubmitting || !recordId"
+        <div class="mb-6">
+          <label class="block text-sm font-medium mb-1">检查报告</label>
+          <div 
+            class="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-blue-500 transition-colors"
+            :class="{ 'opacity-50 cursor-not-allowed': isSubmitting || !recordId }"
+            @click="!isSubmitting && recordId && $refs.fileInput?.click()"
           >
-            <el-icon class="el-icon--upload"><Upload /></el-icon>
-            <div class="el-upload__text">
-              将文件拖到此处，或<em>点击上传</em>
+            <Upload class="w-16 h-16 mx-auto text-gray-400 mb-4" />
+            <p class="text-gray-600">
+              将文件拖到此处，或<em class="text-blue-500 font-semibold">点击上传</em>
+            </p>
+            <p class="text-gray-400 text-sm mt-2">
+              支持 jpg/png/pdf 等格式文件，文件大小不超过 10MB
+            </p>
+            <input 
+              ref="fileInput"
+              type="file" 
+              multiple 
+              accept=".jpg,.jpeg,.png,.pdf"
+              class="hidden"
+              @change="handleFileChange"
+              :disabled="isSubmitting || !recordId"
+            />
+          </div>
+
+          <div v-if="fileList.length > 0" class="mt-4 space-y-2">
+            <div v-for="(file, index) in fileList" :key="index" class="flex items-center justify-between p-2 bg-gray-50 rounded">
+              <span class="text-sm">{{ file.name }}</span>
+              <Button variant="ghost" size="sm" @click="handleRemoveFile(index)">
+                <Trash2 class="w-4 h-4" />
+              </Button>
             </div>
-            <template #tip>
-              <div class="el-upload__tip">
-                支持 jpg/png/pdf 等格式文件，文件大小不超过 10MB
-              </div>
-            </template>
-          </el-upload>
-        </el-form-item>
+          </div>
+        </div>
 
-        <!-- 表单操作 -->
-        <el-form-item class="form-actions">
-          <el-button @click="handleCancel" :disabled="isSubmitting">
+        <div class="flex justify-end gap-3 mt-8">
+          <Button variant="outline" @click="handleCancel" :disabled="isSubmitting">
             取消
-          </el-button>
-          <el-button
-            type="primary"
-            :loading="isSubmitting"
+          </Button>
+          <Button
             @click="handleSaveDraft"
+            :disabled="isSubmitting"
           >
+            <Loader2 v-if="isSubmitting" class="w-4 h-4 mr-2 animate-spin" />
             保存草稿
-          </el-button>
-          <el-button
-            type="success"
-            :loading="isSubmitting"
+          </Button>
+          <Button
+            variant="default"
             @click="handleComplete"
+            :disabled="isSubmitting"
           >
+            <Loader2 v-if="isSubmitting" class="w-4 h-4 mr-2 animate-spin" />
             完成病历
-          </el-button>
-        </el-form-item>
-      </el-form>
+          </Button>
+        </div>
+      </form>
     </div>
 
-    <!-- 模板选择弹窗 -->
-    <el-dialog
-      v-model="templateDialogVisible"
-      title="选择病历模板"
-      width="600px"
-    >
-      <el-table
-        :data="templates"
-        v-loading="loadingTemplates"
-        @row-click="handleSelectTemplate"
-        style="cursor: pointer"
-      >
-        <el-table-column prop="name" label="模板名称" />
-        <el-table-column prop="departmentName" label="科室" />
-      </el-table>
-    </el-dialog>
+    <Dialog v-model:open="templateDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>选择病历模板</DialogTitle>
+        </DialogHeader>
+        <div v-if="loadingTemplates" class="flex justify-center p-8">
+          <Loader2 class="w-8 h-8 animate-spin" />
+        </div>
+        <div v-else class="space-y-2">
+          <div 
+            v-for="template in templates" 
+            :key="template.id"
+            class="p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+            @click="handleSelectTemplate(template)"
+          >
+            <div class="font-medium">{{ template.name }}</div>
+            <div v-if="template.departmentName" class="text-sm text-gray-500">{{ template.departmentName }}</div>
+          </div>
+          <p v-if="templates.length === 0" class="text-center text-gray-500 py-4">暂无模板</p>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.medical-record-edit {
-  font-family: Arial, sans-serif;
-}
-
-.bg-white {
-  background-color: #ffffff;
-}
-
-.rounded-lg {
-  border-radius: 0.5rem;
-}
-
-.shadow-md {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
-.p-6 {
-  padding: 1.5rem;
-}
-
-.text-2xl {
-  font-size: 1.5rem;
-}
-
-.font-bold {
-  font-weight: 700;
-}
-
-.text-dark {
-  color: #333333;
-}
-
-.mb-6 {
-  margin-bottom: 1.5rem;
-}
-
-.medical-record-form {
-  max-width: 900px;
-}
-
-.form-actions {
-  margin-top: 32px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.el-icon--upload {
-  font-size: 67px;
-  color: #8c939d;
-  margin: 40px 0 16px;
-}
-
-.el-upload__text {
-  color: #606266;
-  font-size: 14px;
-  text-align: center;
-}
-
-.el-upload__text em {
-  color: #409eff;
-  font-style: normal;
-  font-weight: bold;
-}
-
-.el-upload__tip {
-  text-align: center;
-  color: #909399;
-  font-size: 12px;
-  margin-top: 8px;
-}
-</style>
