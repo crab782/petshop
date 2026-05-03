@@ -1,5 +1,7 @@
 # Database Configuration
 spring:
+  main:
+    allow-bean-definition-overriding: true
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/petshop?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&createDatabaseIfNotExist=true}
     username: ${SPRING_DATASOURCE_USERNAME:root}

@@ -285,3 +285,11 @@ export const deleteTransactionRule = (id: number) => {
 export const toggleTransactionRule = (id: number) => {
   return request.put<TransactionRule>(`/api/admin/transaction-rules/${id}/toggle`)
 }
+
+export const updatePlatformSetting = (data: Partial<PlatformSettings>) => {
+  return request.put<PlatformSettings>('/api/admin/platform/settings', data)
+}
+
+export const resetPlatformSetting = () => {
+  return request.post('/api/admin/platform/settings/reset')
+}

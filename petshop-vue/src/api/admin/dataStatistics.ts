@@ -548,3 +548,36 @@ export function toggleWarningRule(id: number, enabled: boolean) {
     data: { enabled }
   })
 }
+
+/**
+ * 获取收入来源分布
+ */
+export function getRevenueSourceDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/revenue/source-distribution',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取退款统计
+ */
+export function getRefundStatistics(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/refund/statistics',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取收入详情
+ */
+export function getRevenueDetails(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/revenue/details',
+    method: 'get',
+    params
+  })
+}

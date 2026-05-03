@@ -41,3 +41,29 @@ export function deleteOutboundRecord(id: number) {
     method: 'delete'
   })
 }
+
+export interface InventoryLedger {
+  id: number
+  productName: string
+  quantity: number
+  unit: string
+  location: string
+  batchNo: string
+  expiryDate: string
+  status: string
+  createTime: string
+}
+
+export function getInventoryLedgers(params?: any) {
+  return request<{
+    total: number
+    data: InventoryLedger[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>({
+    url: '/api/merchant/erp/inventory/ledgers',
+    method: 'get',
+    params
+  })
+}

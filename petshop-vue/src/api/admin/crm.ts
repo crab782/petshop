@@ -552,3 +552,53 @@ export const getUserRecalls = (userId: number) => {
 export const updateWarningStatus = (warningId: number, status: 'contacted' | 'recalled' | 'ignored') => {
   return request.put(`/api/admin/crm/churn/warnings/${warningId}/status`, { status })
 }
+
+/**
+ * 获取流失用户列表
+ * @param params 查询参数
+ * @returns 流失用户列表和分页信息
+ */
+export const getChurnUsers = (params?: {
+  page?: number
+  pageSize?: number
+  level?: string
+  status?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: CRMUser[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/churn/users', { params })
+}
+
+/**
+ * 发送留存消息
+ * @param data 消息信息
+ * @returns 发送结果
+ */
+export const sendRetentionMessage = (data: {
+  userIds: number[]
+  title: string
+  content: string
+  channel?: 'sms' | 'email' | 'wechat'
+}) => {
+  return request.post('/api/admin/crm/churn/retention/send', data)
+}
+
+/**
+ * 创建留存优惠券
+ * @param data 优惠券信息
+ * @returns 创建的优惠券
+ */
+export const createRetentionCoupon = (data: {
+  name: string
+  discountType: 'fixed' | 'percent'
+  discountValue: number
+  minAmount: number
+  validDays: number
+}) => {
+  return request.post('/api/admin/crm/churn/retention/coupons', data)
+}

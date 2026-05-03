@@ -253,3 +253,11 @@ export const deleteKPI = (id: number) => {
 export const getPerformanceStats = (params?: any) => {
   return request.get<any>('/api/admin/performances/stats', { params })
 }
+
+export const updateOperationUserStatus = (id: number, status: 'active' | 'disabled') => {
+  return request.put<OperationUser>(`/api/admin/operation-users/${id}/status`, { status })
+}
+
+export const resetOperationUserPassword = (id: number, newPassword?: string) => {
+  return request.post(`/api/admin/operation-users/${id}/reset-password`, { newPassword })
+}

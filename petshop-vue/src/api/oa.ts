@@ -400,3 +400,71 @@ export interface Staff {
 export const getStaffList = () => {
   return request.get<Staff[]>('/api/merchant/oa/staff')
 }
+
+// ==================== 审批流程管理 ====================
+
+export interface ApprovalProcess {
+  id: number
+  name: string
+  code: string
+  type: string
+  typeName: string
+  description?: string
+  status: 'active' | 'inactive'
+  nodes: ApprovalProcessNode[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ApprovalProcessNode {
+  id?: number
+  nodeId: number
+  name: string
+  type: 'start' | 'approver' | 'cc' | 'end'
+  approverType?: 'user' | 'role' | 'department' | 'manager'
+  approverIds?: number[]
+  approverNames?: string[]
+  roleId?: number
+  roleName?: string
+  departmentId?: number
+  departmentName?: string
+  sort: number
+  allowSelfApprove?: boolean
+  serial?: boolean
+}
+
+export interface ApprovalProcessQuery {
+  page?: number
+  pageSize?: number
+  type?: string
+  status?: string
+  keyword?: string
+}
+
+export interface CreateApprovalProcessData {
+  name: string
+  code: string
+  type: string
+  description?: string
+  nodes: ApprovalProcessNode[]
+}
+
+export const getApprovalProcesses = (params?: ApprovalProcessQuery) => {
+  return request.get<{ total: number; data: ApprovalProcess[]; page: number; pageSize: number; totalPages: number }>('/api/merchant/oa/approval/processes', { params })
+}
+
+export const getApprovalProcessById = (id: number) => {
+  return request.get<ApprovalProcess>(`/api/merchant/oa/approval/processes/${id}`)
+}
+
+export const createApprovalProcess = (data: CreateApprovalProcessData) => {
+  return request.post<ApprovalProcess>('/api/merchant/oa/approval/processes', data)
+}
+
+export const updateApprovalProcess = (id: number, data: Partial<ApprovalProcess>) => {
+  return request.put<ApprovalProcess>(`/api/merchant/oa/approval/processes/${id}`, data)
+}
+
+export const deleteApprovalProcess = (id: number) => {
+  return request.delete(`/api/merchant/oa/approval/processes/${id}`)
+}

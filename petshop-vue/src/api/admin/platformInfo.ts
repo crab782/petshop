@@ -104,3 +104,11 @@ export const publishPlatformAnnouncement = (id: number) => {
 export const archivePlatformAnnouncement = (id: number) => {
   return request.put<PlatformAnnouncement>(`/api/admin/platform/announcements/${id}/archive`, {})
 }
+
+export const getPlatformInfos = (params?: any) => {
+  return request.get<{ total: number; data: PlatformInfo[]; page: number; pageSize: number; totalPages: number }>('/api/admin/platform/infos', { params })
+}
+
+export const getPlatformInfoById = (id: number) => {
+  return request.get<PlatformInfo>(`/api/admin/platform/infos/${id}`)
+}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { toast } from 'sonner'
-import { ArrowLeft, User, ShoppingBag, Clock, TrendingUp, DataLine, Eye } from 'lucide-vue-next'
+import { ArrowLeft, User, ShoppingBag, Clock, TrendingUp, ChartLine, Eye } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
@@ -452,7 +452,7 @@ onBeforeUnmount(() => {
       <Card v-if="portrait">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
-            <DataLine class="h-5 w-5" /> 用户画像
+            <ChartLine class="h-5 w-5" /> 用户画像
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -563,7 +563,7 @@ onBeforeUnmount(() => {
       <Card>
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
-            <DataLine class="h-5 w-5" /> 用户行为记录
+            <ChartLine class="h-5 w-5" /> 用户行为记录
           </CardTitle>
         </CardHeader>
         <CardContent>
