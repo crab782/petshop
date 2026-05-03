@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getPlatformAnnouncements,
   addPlatformAnnouncement,
@@ -11,7 +11,17 @@ import {
   archivePlatformAnnouncement
 } from '@/api/admin/platformInfo'
 import type { PlatformAnnouncement } from '@/api/admin/platformInfo'
-import { Plus, Edit, Delete, Search, Refresh, Top, Bottom } from '@element-plus/icons-vue'
+import { Plus, Edit, Trash2, Search, RefreshCw, ArrowUp, ArrowDown } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const loading = ref(false)
 const announcementList = ref<PlatformAnnouncement[]>([])
@@ -37,17 +47,17 @@ const formData = ref({
   isTop: false
 })
 
-const typeMap: Record<string, { label: string; type: string }> = {
-  system: { label: '系统公告', type: 'danger' },
-  activity: { label: '活动公告', type: 'success' },
-  notice: { label: '普通通知', type: 'info' },
-  update: { label: '更新公告', type: 'warning' }
+const typeMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  system: { label: '系统公告', variant: 'destructive' },
+  activity: { label: '活动公告', variant: 'default' },
+  notice: { label: '普通通知', variant: 'outline' },
+  update: { label: '更新公告', variant: 'outline' }
 }
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  published: { label: '已发布', type: 'success' },
-  draft: { label: '草稿', type: 'info' },
-  archived: { label: '已归档', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  published: { label: '已发布', variant: 'default' },
+  draft: { label: '草稿', variant: 'outline' },
+  archived: { label: '已归档', variant: 'secondary' }
 }
 
 const filteredAnnouncements = computed(() => {
@@ -74,6 +84,7 @@ const filteredAnnouncements = computed(() => {
 const paginatedAnnouncements = computed(() => {
   const start = (pagination.value.current - 1) * pagination.value.pageSize
   const end = start + pagination.value.pageSize
+  pagination.value.total = filteredAnnouncements.value.length
   return filteredAnnouncements.value.slice(start, end)
 })
 
@@ -85,7 +96,7 @@ const loadAnnouncements = async () => {
     pagination.value.total = filteredAnnouncements.value.length
     pagination.value.current = 1
   } catch (error) {
-    ElMessage.error('加载公告列表失败')
+    toast.error('加载公告列表失败')
   } finally {
     loading.value = false
   }
@@ -112,8 +123,14 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (rows: PlatformAnnouncement[]) => {
-  selectedRows.value = rows
+const handleSelectionChange = (row: PlatformAnnouncement, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleAdd = () => {
@@ -146,23 +163,13 @@ const handleEdit = (row: PlatformAnnouncement) => {
 
 const handleDelete = async (row: PlatformAnnouncement) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要删除公告 "${row.title}" 吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    await deletePlatformAnnouncement(row.id)
-    ElMessage.success('删除成功')
-    loadAnnouncements()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+    if (confirm(`确定要删除公告 "${row.title}" 吗？`)) {
+      await deletePlatformAnnouncement(row.id)
+      toast.success('删除成功')
+      loadAnnouncements()
     }
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
@@ -170,79 +177,59 @@ const handleToggleTop = async (row: PlatformAnnouncement) => {
   try {
     await togglePlatformAnnouncementTop(row.id)
     row.isTop = !row.isTop
-    ElMessage.success(row.isTop ? '置顶成功' : '取消置顶成功')
+    toast.success(row.isTop ? '置顶成功' : '取消置顶成功')
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handlePublish = async (row: PlatformAnnouncement) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要发布公告 "${row.title}" 吗？`,
-      '发布确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'success'
-      }
-    )
-
-    await publishPlatformAnnouncement(row.id)
-    row.status = 'published'
-    row.publishTime = new Date().toISOString()
-    ElMessage.success('发布成功')
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('发布失败')
+    if (confirm(`确定要发布公告 "${row.title}" 吗？`)) {
+      await publishPlatformAnnouncement(row.id)
+      row.status = 'published'
+      row.publishTime = new Date().toISOString()
+      toast.success('发布成功')
     }
+  } catch (error) {
+    toast.error('发布失败')
   }
 }
 
 const handleArchive = async (row: PlatformAnnouncement) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要归档公告 "${row.title}" 吗？`,
-      '归档确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    await archivePlatformAnnouncement(row.id)
-    row.status = 'archived'
-    ElMessage.success('归档成功')
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('归档失败')
+    if (confirm(`确定要归档公告 "${row.title}" 吗？`)) {
+      await archivePlatformAnnouncement(row.id)
+      row.status = 'archived'
+      toast.success('归档成功')
     }
+  } catch (error) {
+    toast.error('归档失败')
   }
 }
 
 const handleSave = async () => {
   if (!formData.value.title.trim()) {
-    ElMessage.warning('请输入公告标题')
+    toast.warning('请输入公告标题')
     return
   }
   if (!formData.value.content.trim()) {
-    ElMessage.warning('请输入公告内容')
+    toast.warning('请输入公告内容')
     return
   }
 
   try {
     if (isEdit.value && currentId.value !== null) {
       await updatePlatformAnnouncement(currentId.value, formData.value)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await addPlatformAnnouncement(formData.value)
-      ElMessage.success('添加成功')
+      toast.success('添加成功')
     }
     dialogVisible.value = false
     loadAnnouncements()
   } catch (error) {
-    ElMessage.error('保存失败')
+    toast.error('保存失败')
   }
 }
 
@@ -258,266 +245,168 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="platform-announcement">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>公告管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span class="mx-2">/</span>
+      <span class="text-foreground font-medium">公告管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入公告标题"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="类型筛选">
-          <el-select
-            v-model="typeFilter"
-            placeholder="全部类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="全部类型" value="" />
-            <el-option label="系统公告" value="system" />
-            <el-option label="活动公告" value="activity" />
-            <el-option label="普通通知" value="notice" />
-            <el-option label="更新公告" value="update" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态筛选">
-          <el-select
-            v-model="statusFilter"
-            placeholder="全部状态"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="全部状态" value="" />
-            <el-option label="已发布" value="published" />
-            <el-option label="草稿" value="draft" />
-            <el-option label="已归档" value="archived" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-button
-              type="primary"
-              @click="handleAdd"
-              :disabled="selectedRows.length > 0"
-            >
-              <el-icon><Plus /></el-icon> 添加公告
-            </el-button>
+    <Card>
+      <CardHeader>
+        <CardTitle>筛选搜索</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="relative w-[200px]">
+            <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input v-model="searchQuery" placeholder="请输入公告标题" class="pl-8" @keyup.enter="handleSearch" />
           </div>
-          <div class="header-right" v-if="selectedRows.length > 0">
-            <span class="selected-count">已选择 {{ selectedRows.length }} 项</span>
+
+          <Select v-model="typeFilter">
+            <SelectTrigger class="w-[150px]"><SelectValue placeholder="全部类型" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="system">系统公告</SelectItem>
+              <SelectItem value="activity">活动公告</SelectItem>
+              <SelectItem value="notice">普通通知</SelectItem>
+              <SelectItem value="update">更新公告</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select v-model="statusFilter">
+            <SelectTrigger class="w-[150px]"><SelectValue placeholder="全部状态" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="published">已发布</SelectItem>
+              <SelectItem value="draft">草稿</SelectItem>
+              <SelectItem value="archived">已归档</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div class="flex gap-2">
+            <Button @click="handleSearch"><Search class="mr-2 h-4 w-4" />搜索</Button>
+            <Button variant="outline" @click="handleReset"><RefreshCw class="mr-2 h-4 w-4" />重置</Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="paginatedAnnouncements"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="公告 ID" width="100" />
-        <el-table-column prop="title" label="标题" min-width="150" />
-        <el-table-column label="内容摘要" min-width="250">
-          <template #default="{ row }">
-            {{ getContentSummary(row.content) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="type" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag
-              :type="typeMap[row.type]?.type || 'info'"
-              size="small"
-            >
-              {{ typeMap[row.type]?.label || row.type }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag
-              :type="statusMap[row.status]?.type || 'info'"
-              size="small"
-            >
-              {{ statusMap[row.status]?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="置顶" width="80">
-          <template #default="{ row }">
-            <el-icon
-              :size="20"
-              :color="row.isTop ? '#f56c6c' : '#dcdfe6'"
-              style="cursor: pointer"
-              @click="handleToggleTop(row)"
-            >
-              <Top v-if="row.isTop" />
-              <Bottom v-else />
-            </el-icon>
-          </template>
-        </el-table-column>
-        <el-table-column prop="publishTime" label="发布时间" width="180" />
-        <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'draft'"
-              type="success"
-              size="small"
-              @click="handlePublish(row)"
-            >
-              发布
-            </el-button>
-            <el-button
-              v-else-if="row.status === 'published'"
-              type="warning"
-              size="small"
-              @click="handleArchive(row)"
-            >
-              归档
-            </el-button>
-            <el-button type="primary" size="small" @click="handleEdit(row)">
-              <el-icon><Edit /></el-icon> 编辑
-            </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(row)">
-              <el-icon><Delete /></el-icon> 删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <Button @click="handleAdd"><Plus class="mr-2 h-4 w-4" />添加公告</Button>
+          </div>
+          <span v-if="selectedRows.length > 0" class="text-sm text-blue-600">已选择 {{ selectedRows.length }} 项</span>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <Table v-if="!loading">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[55px]"></TableHead>
+                <TableHead class="w-[100px]">公告 ID</TableHead>
+                <TableHead>标题</TableHead>
+                <TableHead>内容摘要</TableHead>
+                <TableHead class="w-[100px]">类型</TableHead>
+                <TableHead class="w-[100px]">状态</TableHead>
+                <TableHead class="w-[80px]">置顶</TableHead>
+                <TableHead class="w-[180px]">发布时间</TableHead>
+                <TableHead class="w-[320px]">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedAnnouncements" :key="row.id">
+                <TableCell><Checkbox :checked="selectedRows.some(r => r.id === row.id)" @update:checked="(checked: boolean) => handleSelectionChange(row, checked)" /></TableCell>
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>{{ row.title }}</TableCell>
+                <TableCell class="max-w-[250px] truncate">{{ getContentSummary(row.content) }}</TableCell>
+                <TableCell>
+                  <Badge :variant="typeMap[row.type]?.variant || 'outline'">{{ typeMap[row.type]?.label || row.type }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="statusMap[row.status]?.variant || 'outline'">{{ statusMap[row.status]?.label || row.status }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <button @click="handleToggleTop(row)" class="cursor-pointer">
+                    <ArrowUp v-if="row.isTop" class="h-5 w-5 text-red-500" />
+                    <ArrowDown v-else class="h-5 w-5 text-gray-300" />
+                  </button>
+                </TableCell>
+                <TableCell>{{ row.publishTime }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button v-if="row.status === 'draft'" variant="secondary" size="sm" @click="handlePublish(row)">发布</Button>
+                    <Button v-else-if="row.status === 'published'" variant="outline" size="sm" @click="handleArchive(row)">归档</Button>
+                    <Button variant="outline" size="sm" @click="handleEdit(row)"><Edit class="mr-1 h-3 w-3" />编辑</Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)"><Trash2 class="mr-1 h-3 w-3" />删除</Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="paginatedAnnouncements.length === 0"><TableCell colspan="9" class="text-center text-muted-foreground">暂无数据</TableCell></TableRow>
+            </TableBody>
+          </Table>
+          <div v-else class="flex items-center justify-center py-8"><RefreshCw class="h-8 w-8 animate-spin text-muted-foreground" /></div>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-end mt-4 gap-2">
+          <span class="text-sm text-muted-foreground">共 {{ pagination.total }} 条</span>
+          <Select :model-value="pagination.pageSize.toString()" @update:model-value="handlePageSizeChange(parseInt($event))">
+            <SelectTrigger class="w-[80px]"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem></SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" :disabled="pagination.current === 1" @click="handlePageChange(pagination.current - 1)">上一页</Button>
+          <span class="text-sm">第 {{ pagination.current }} 页</span>
+          <Button variant="outline" size="sm" :disabled="pagination.current * pagination.pageSize >= pagination.total" @click="handlePageChange(pagination.current + 1)">下一页</Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="700px"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="formData" label-width="80px">
-        <el-form-item label="标题">
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入公告标题"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="类型">
-          <el-select v-model="formData.type" style="width: 100%">
-            <el-option label="系统公告" value="system" />
-            <el-option label="活动公告" value="activity" />
-            <el-option label="普通通知" value="notice" />
-            <el-option label="更新公告" value="update" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="formData.status" style="width: 100%">
-            <el-option label="草稿" value="draft" />
-            <el-option label="已发布" value="published" />
-            <el-option label="已归档" value="archived" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="置顶">
-          <el-switch v-model="formData.isTop" />
-        </el-form-item>
-        <el-form-item label="内容">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            placeholder="请输入公告内容（支持 HTML 格式）"
-            :rows="8"
-            maxlength="5000"
-            show-word-limit
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSave">保存</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader><DialogTitle>{{ dialogTitle }}</DialogTitle></DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>标题</Label>
+            <Input v-model="formData.title" placeholder="请输入公告标题" maxlength="100" />
+          </div>
+          <div class="space-y-2">
+            <Label>类型</Label>
+            <Select v-model="formData.type">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="system">系统公告</SelectItem>
+                <SelectItem value="activity">活动公告</SelectItem>
+                <SelectItem value="notice">普通通知</SelectItem>
+                <SelectItem value="update">更新公告</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="formData.status">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">草稿</SelectItem>
+                <SelectItem value="published">已发布</SelectItem>
+                <SelectItem value="archived">已归档</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Switch v-model="formData.isTop" />
+            <Label>置顶</Label>
+          </div>
+          <div class="space-y-2">
+            <Label>内容</Label>
+            <Input v-model="formData.content" type="textarea" placeholder="请输入公告内容（支持 HTML 格式）" maxlength="5000" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSave">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.platform-announcement {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  gap: 10px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.selected-count {
-  color: #409eff;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
