@@ -1,371 +1,260 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { User, Lock, Message, Key, Check } from '@element-plus/icons-vue'
-import { sendVerifyCode, resetPassword } from '@/api/auth'
+import { toast } from 'sonner'
+import { KeyRound, Lock, SendHorizontal, ArrowLeft } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
-const router = useRouter()
-
-const currentStep = ref(0)
-
-const stepItems = [
-  { title: '验证邮箱', icon: Message },
-  { title: '重置密码', icon: Lock },
-  { title: '完成', icon: Check }
-]
-
-const emailForm = reactive({
-  email: ''
-})
-
-const emailFormRef = ref()
-
-const emailRules = {
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ]
+interface ResetForm {
+  email: string
+  phone: string
+  code: string
+  newPassword: string
+  confirmPassword: string
 }
 
-const verifyCodeForm = reactive({
+const router = useRouter()
+const loading = ref(false)
+const sending = ref(false)
+const countdown = ref(0)
+const resetType = ref<'email' | 'phone'>('email')
+const dialogVisible = ref(false)
+const resetForm = ref<ResetForm>({
   email: '',
-  verifyCode: '',
-  password: '',
+  phone: '',
+  code: '',
+  newPassword: '',
   confirmPassword: ''
 })
 
-const verifyCodeFormRef = ref()
+let timer: number | null = null
 
-const verifyCodeRules = {
-  verifyCode: [
-    { required: true, message: '请输入验证码', trigger: 'blur' },
-    { len: 6, message: '验证码为6位', trigger: 'blur' }
-  ],
-  password: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少6位', trigger: 'blur' }
-  ],
-  confirmPassword: [
-    { required: true, message: '请确认密码', trigger: 'blur' },
-    {
-      validator: (_rule: any, value: string, callback: Function) => {
-        if (value !== verifyCodeForm.password) {
-          callback(new Error('两次输入的密码不一致'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur'
-    }
-  ]
-}
+const isEmailValid = computed(() => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetForm.value.email)
+})
 
-const sendLoading = ref(false)
-const resetLoading = ref(false)
-const countdown = ref(0)
-let countdownTimer: ReturnType<typeof setInterval> | null = null
+const isPhoneValid = computed(() => {
+  return /^1[3-9]\d{9}$/.test(resetForm.value.phone)
+})
+
+const isCodeValid = computed(() => {
+  return /^\d{6}$/.test(resetForm.value.code)
+})
+
+const isPasswordValid = computed(() => {
+  return resetForm.value.newPassword.length >= 6 &&
+         resetForm.value.newPassword === resetForm.value.confirmPassword
+})
+
+const canSendCode = computed(() => {
+  if (countdown.value > 0) return false
+  if (resetType.value === 'email') {
+    return isEmailValid.value
+  }
+  return isPhoneValid.value
+})
+
+const canReset = computed(() => {
+  return isCodeValid.value && isPasswordValid.value
+})
 
 const handleSendCode = async () => {
-  if (!emailFormRef.value) return
+  if (!canSendCode.value) return
 
-  await emailFormRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    sendLoading.value = true
-
-    try {
-      await sendVerifyCode(emailForm.email)
-      ElMessage.success('验证码已发送到邮箱')
-      verifyCodeForm.email = emailForm.email
-      currentStep.value = 1
-    } catch (error: any) {
-      ElMessage.error(error.response?.data?.message || '发送验证码失败')
-    } finally {
-      sendLoading.value = false
-    }
-  })
-}
-
-const startCountdown = () => {
-  countdown.value = 60
-  countdownTimer = setInterval(() => {
-    countdown.value--
-    if (countdown.value <= 0) {
-      if (countdownTimer) {
-        clearInterval(countdownTimer)
-        countdownTimer = null
+  sending.value = true
+  try {
+    await fetch(`/api/auth/reset-code?type=${resetType.value}&target=${resetType.value === 'email' ? resetForm.value.email : resetForm.value.phone}`)
+    toast.success('验证码已发送')
+    countdown.value = 60
+    timer = window.setInterval(() => {
+      countdown.value--
+      if (countdown.value <= 0 && timer) {
+        clearInterval(timer)
       }
-    }
-  }, 1000)
+    }, 1000)
+  } catch {
+    toast.error('验证码发送失败')
+  } finally {
+    sending.value = false
+  }
 }
 
-const handleResetPassword = async () => {
-  if (!verifyCodeFormRef.value) return
+const handleReset = async () => {
+  if (!canReset.value) {
+    toast.warning('请检查输入信息')
+    return
+  }
 
-  await verifyCodeFormRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    resetLoading.value = true
-
-    try {
-      await resetPassword({
-        email: verifyCodeForm.email,
-        verifyCode: verifyCodeForm.verifyCode,
-        password: verifyCodeForm.password
+  loading.value = true
+  try {
+    await fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: resetType.value,
+        target: resetType.value === 'email' ? resetForm.value.email : resetForm.value.phone,
+        code: resetForm.value.code,
+        newPassword: resetForm.value.newPassword
       })
-      ElMessage.success('密码重置成功')
-      currentStep.value = 2
-    } catch (error: any) {
-      ElMessage.error(error.response?.data?.message || '重置密码失败')
-    } finally {
-      resetLoading.value = false
-    }
-  })
+    })
+    toast.success('密码重置成功')
+    dialogVisible.value = false
+    setTimeout(() => {
+      router.push('/login')
+    }, 1000)
+  } catch {
+    toast.error('密码重置失败')
+  } finally {
+    loading.value = false
+  }
 }
 
-const goToLogin = () => {
+const handleBackToLogin = () => {
   router.push('/login')
 }
 
-const goBack = () => {
-  if (currentStep.value > 0) {
-    currentStep.value--
+onUnmounted(() => {
+  if (timer) {
+    clearInterval(timer)
   }
-}
+})
 </script>
 
 <template>
-  <div class="forgot-container">
-    <div class="forgot-card">
-      <div class="forgot-header">
-        <h1 class="forgot-title">忘记密码</h1>
-        <p class="forgot-subtitle">通过邮箱验证重置密码</p>
-      </div>
-
-      <el-steps :active="currentStep" class="step-indicator" finish-status="success">
-        <el-step
-          v-for="(item, index) in stepItems"
-          :key="index"
-          :title="item.title"
-          :icon="item.icon"
-        />
-      </el-steps>
-
-      <div class="step-content">
-        <el-form
-          v-show="currentStep === 0"
-          ref="emailFormRef"
-          :model="emailForm"
-          :rules="emailRules"
-          class="forgot-form"
-          label-position="top"
-        >
-          <el-form-item prop="email">
-            <template #label>
-              <span class="form-label">邮箱地址</span>
-            </template>
-            <el-input
-              v-model="emailForm.email"
-              placeholder="请输入注册时的邮箱"
-              :prefix-icon="User"
-              size="large"
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button
-              type="primary"
-              size="large"
-              :loading="sendLoading"
-              class="action-button"
-              @click="handleSendCode"
-            >
-              {{ sendLoading ? '发送中...' : '发送验证码' }}
-            </el-button>
-          </el-form-item>
-
-          <div class="form-footer">
-            <el-link type="primary" @click="goToLogin">返回登录</el-link>
-          </div>
-        </el-form>
-
-        <el-form
-          v-show="currentStep === 1"
-          ref="verifyCodeFormRef"
-          :model="verifyCodeForm"
-          :rules="verifyCodeRules"
-          class="forgot-form"
-          label-position="top"
-        >
-          <el-form-item prop="verifyCode">
-            <template #label>
-              <span class="form-label">验证码</span>
-            </template>
-            <el-input
-              v-model="verifyCodeForm.verifyCode"
-              placeholder="请输入邮箱收到的验证码"
-              :prefix-icon="Key"
-              maxlength="6"
-              size="large"
-            />
-          </el-form-item>
-
-          <el-form-item prop="password">
-            <template #label>
-              <span class="form-label">新密码</span>
-            </template>
-            <el-input
-              v-model="verifyCodeForm.password"
-              type="password"
-              placeholder="请输入新密码"
-              :prefix-icon="Lock"
-              show-password
-              size="large"
-            />
-          </el-form-item>
-
-          <el-form-item prop="confirmPassword">
-            <template #label>
-              <span class="form-label">确认密码</span>
-            </template>
-            <el-input
-              v-model="verifyCodeForm.confirmPassword"
-              type="password"
-              placeholder="请再次输入新密码"
-              :prefix-icon="Lock"
-              show-password
-              size="large"
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button
-              type="primary"
-              size="large"
-              :loading="resetLoading"
-              class="action-button"
-              @click="handleResetPassword"
-            >
-              {{ resetLoading ? '重置中...' : '重置密码' }}
-            </el-button>
-          </el-form-item>
-
-          <div class="form-footer">
-            <el-link type="primary" @click="goBack">返回上一步</el-link>
-          </div>
-        </el-form>
-
-        <div v-show="currentStep === 2" class="success-content">
-          <div class="success-icon">
-            <el-icon :size="64" color="#67c23a"><Check /></el-icon>
-          </div>
-          <h2 class="success-title">密码重置成功</h2>
-          <p class="success-text">您的密码已成功重置，请使用新密码登录</p>
-          <el-button type="primary" size="large" class="action-button" @click="goToLogin">
-            返回登录
-          </el-button>
+  <div class="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center px-4">
+    <Card class="w-full max-w-md">
+      <CardHeader class="text-center">
+        <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
+          <KeyRound class="w-8 h-8 text-primary" />
         </div>
-      </div>
-    </div>
+        <CardTitle class="text-2xl">忘记密码</CardTitle>
+        <CardDescription>通过邮箱或手机号重置密码</CardDescription>
+      </CardHeader>
+
+      <CardContent class="space-y-6">
+        <Tabs v-model="resetType">
+          <TabsList class="grid w-full grid-cols-2">
+            <TabsTrigger value="email">邮箱验证</TabsTrigger>
+            <TabsTrigger value="phone">手机验证</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="email" class="space-y-4 pt-4">
+            <div class="space-y-2">
+              <Label for="email">邮箱地址</Label>
+              <Input
+                id="email"
+                v-model="resetForm.email"
+                type="email"
+                placeholder="请输入邮箱地址"
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="phone" class="space-y-4 pt-4">
+            <div class="space-y-2">
+              <Label for="phone">手机号码</Label>
+              <Input
+                id="phone"
+                v-model="resetForm.phone"
+                type="tel"
+                placeholder="请输入手机号码"
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        <Button
+          block
+          :disabled="!canSendCode"
+          :loading="sending"
+          @click="handleSendCode"
+        >
+          <SendHorizontal class="w-4 h-4 mr-2" />
+          {{ countdown > 0 ? `${countdown}秒后重发` : '发送验证码' }}
+        </Button>
+
+        <div class="space-y-2">
+          <Label for="code">验证码</Label>
+          <Input
+            id="code"
+            v-model="resetForm.code"
+            type="text"
+            placeholder="请输入6位验证码"
+            maxlength="6"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label for="newPassword">新密码</Label>
+          <div class="relative">
+            <Lock class="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <Input
+              id="newPassword"
+              v-model="resetForm.newPassword"
+              type="password"
+              class="pl-10"
+              placeholder="请输入新密码（至少6位）"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <Label for="confirmPassword">确认密码</Label>
+          <Input
+            id="confirmPassword"
+            v-model="resetForm.confirmPassword"
+            type="password"
+            placeholder="请再次输入新密码"
+          />
+          <p v-if="resetForm.confirmPassword && resetForm.newPassword !== resetForm.confirmPassword" class="text-sm text-red-500">
+            两次输入的密码不一致
+          </p>
+        </div>
+
+        <Button
+          block
+          size="lg"
+          :loading="loading"
+          :disabled="!canReset"
+          @click="handleReset"
+        >
+          <KeyRound class="w-4 h-4 mr-2" />
+          重置密码
+        </Button>
+      </CardContent>
+
+      <CardFooter class="flex justify-center border-t pt-6">
+        <Button variant="ghost" @click="handleBackToLogin">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回登录
+        </Button>
+      </CardFooter>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>重置成功</DialogTitle>
+          <DialogDescription>
+            您的密码已重置成功，请使用新密码登录。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button @click="router.push('/login')">去登录</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.forgot-container {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
-}
-
-.forgot-card {
-  width: 100%;
-  max-width: 420px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  padding: 48px 40px;
-}
-
-.forgot-header {
-  text-align: center;
-  margin-bottom: 32px;
-}
-
-.forgot-title {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 12px 0;
-}
-
-.forgot-subtitle {
-  font-size: 14px;
-  color: #909399;
-  margin: 0;
-}
-
-.step-indicator {
-  margin-bottom: 32px;
-  padding: 0 20px;
-}
-
-.step-content {
-  margin-top: 0;
-}
-
-.forgot-form {
-  margin-top: 0;
-}
-
-.form-label {
-  font-weight: 500;
-  color: #606266;
-}
-
-.action-button {
-  width: 100%;
-  height: 48px;
-  font-size: 16px;
-  margin-top: 8px;
-}
-
-.form-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 16px;
-}
-
-.success-content {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.success-icon {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: #f0f9eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 24px;
-}
-
-.success-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 12px 0;
-}
-
-.success-text {
-  font-size: 14px;
-  color: #909399;
-  margin: 0 0 32px 0;
-}
-</style>

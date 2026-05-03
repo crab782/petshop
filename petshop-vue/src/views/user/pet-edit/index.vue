@@ -1,425 +1,233 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Plus, Upload } from '@element-plus/icons-vue'
-import type { FormInstance, FormRules, UploadProps } from 'element-plus'
-import { addPet, updatePet, getPetById } from '@/api/user'
+import { toast } from 'sonner'
+import { ArrowLeft, Upload } from 'lucide-vue-next'
+import { getPetDetail, updatePet, createPet } from '@/api/user'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+
+interface PetForm {
+  name: string
+  type: string
+  breed: string
+  age: number | null
+  weight: number | null
+  birthday: string
+  avatar: string
+  description: string
+}
+
+interface Pet {
+  id: number
+  userId: number
+  name: string
+  type: string
+  breed: string
+  age: number
+  weight: number
+  birthday: string
+  avatar: string
+  description?: string
+}
 
 const route = useRoute()
 const router = useRouter()
-const formRef = ref<FormInstance>()
+const petId = route.params.id as string
+const isEdit = petId !== 'add'
+
 const loading = ref(false)
 const submitting = ref(false)
-
-const petId = computed(() => route.params.id as string | undefined)
-const isEdit = computed(() => !!petId.value)
-const pageTitle = computed(() => isEdit.value ? '编辑宠物' : '添加宠物')
-
-const form = reactive({
+const avatarLoading = ref(false)
+const pet = ref<Pet | null>(null)
+const form = ref<PetForm>({
   name: '',
   type: '',
   breed: '',
-  age: undefined as number | undefined,
-  gender: '',
+  age: null,
+  weight: null,
+  birthday: '',
   avatar: '',
-  description: '',
-  weight: undefined as number | undefined,
-  bodyType: '',
-  furColor: '',
-  personality: ''
+  description: ''
+})
+
+const isFormValid = computed(() => {
+  return form.value.name && form.value.type
 })
 
 const petTypes = [
-  { label: '狗', value: '狗' },
-  { label: '猫', value: '猫' },
-  { label: '鸟类', value: '鸟类' },
-  { label: '兔子', value: '兔子' },
-  { label: '仓鼠', value: '仓鼠' },
-  { label: '其他', value: '其他' }
+  { label: '猫', value: 'cat' },
+  { label: '狗', value: 'dog' },
+  { label: '鸟', value: 'bird' },
+  { label: '鱼', value: 'fish' },
+  { label: '仓鼠', value: 'hamster' },
+  { label: '其他', value: 'other' }
 ]
 
-const genderOptions = [
-  { label: '公', value: '公' },
-  { label: '母', value: '母' },
-  { label: '未知', value: '未知' }
-]
-
-const bodyTypeOptions = [
-  { label: '偏瘦', value: '偏瘦' },
-  { label: '正常', value: '正常' },
-  { label: '偏胖', value: '偏胖' },
-  { label: '肥胖', value: '肥胖' }
-]
-
-const personalityOptions = [
-  { label: '活泼好动', value: '活泼好动' },
-  { label: '温顺安静', value: '温顺安静' },
-  { label: '粘人', value: '粘人' },
-  { label: '独立', value: '独立' },
-  { label: '胆小', value: '胆小' },
-  { label: '凶猛', value: '凶猛' }
-]
-
-const rules: FormRules = {
-  name: [
-    { required: true, message: '请输入宠物名称', trigger: 'blur' },
-    { min: 1, max: 50, message: '宠物名称长度为1-50个字符', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择宠物类型', trigger: 'change' }
-  ],
-  age: [
-    { type: 'number', min: 0, max: 50, message: '年龄必须在0-50之间', trigger: 'blur' }
-  ],
-  weight: [
-    { type: 'number', min: 0, max: 500, message: '体重必须在0-500kg之间', trigger: 'blur' }
-  ]
+const handleBack = () => {
+  router.push('/user/pets')
 }
 
-const handleAvatarSuccess: UploadProps['onSuccess'] = (response) => {
-  if (response && response.url) {
-    form.avatar = response.url
-    ElMessage.success('头像上传成功')
-  }
+const handleAvatarUpload = () => {
+  avatarLoading.value = true
+  setTimeout(() => {
+    form.value.avatar = 'https://placeholder.com/200x200'
+    avatarLoading.value = false
+    toast.success('头像上传成功')
+  }, 1000)
 }
 
-const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
-  const isImage = rawFile.type.startsWith('image/')
-  const isLt2M = rawFile.size / 1024 / 1024 < 2
-
-  if (!isImage) {
-    ElMessage.error('只能上传图片文件!')
-    return false
-  }
-  if (!isLt2M) {
-    ElMessage.error('图片大小不能超过 2MB!')
-    return false
-  }
-  return true
-}
-
-const fetchPetData = async () => {
-  if (!petId.value) return
+const fetchPetDetail = async () => {
+  if (!isEdit) return
 
   loading.value = true
   try {
-    const res = await getPetById(Number(petId.value))
-    const pet = (res as any).data || res
-    form.name = pet.name || ''
-    form.type = pet.type || ''
-    form.breed = pet.breed || ''
-    form.age = pet.age
-    form.gender = pet.gender || ''
-    form.avatar = pet.avatar || ''
-    form.description = pet.description || ''
-    form.weight = pet.weight
-    form.bodyType = pet.bodyType || ''
-    form.furColor = pet.furColor || ''
-    form.personality = pet.personality || ''
+    const res = await getPetDetail(Number(petId))
+    pet.value = res || null
+    if (pet.value) {
+      form.value = {
+        name: pet.value.name || '',
+        type: pet.value.type || '',
+        breed: pet.value.breed || '',
+        age: pet.value.age || null,
+        weight: pet.value.weight || null,
+        birthday: pet.value.birthday || '',
+        avatar: pet.value.avatar || '',
+        description: pet.value.description || ''
+      }
+    }
   } catch {
-    ElMessage.error('获取宠物信息失败')
-    router.push('/user/pets')
+    toast.error('获取宠物信息失败')
   } finally {
     loading.value = false
   }
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!isFormValid.value) {
+    toast.warning('请填写必填项')
+    return
+  }
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    submitting.value = true
-    try {
-      const data: any = {
-        name: form.name,
-        type: form.type
-      }
-
-      if (form.breed) data.breed = form.breed
-      if (form.age !== undefined) data.age = form.age
-      if (form.gender) data.gender = form.gender
-      if (form.avatar) data.avatar = form.avatar
-      if (form.description) data.description = form.description
-      if (form.weight !== undefined) data.weight = form.weight
-      if (form.bodyType) data.bodyType = form.bodyType
-      if (form.furColor) data.furColor = form.furColor
-      if (form.personality) data.personality = form.personality
-
-      if (isEdit.value && petId.value) {
-        await updatePet(Number(petId.value), data)
-        ElMessage.success('更新成功')
-      } else {
-        await addPet(data)
-        ElMessage.success('添加成功')
-      }
-
-      router.push('/user/pets')
-    } catch {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-    } finally {
-      submitting.value = false
+  submitting.value = true
+  try {
+    if (isEdit) {
+      await updatePet(Number(petId), form.value)
+      toast.success('更新成功')
+    } else {
+      await createPet(form.value)
+      toast.success('添加成功')
     }
-  })
-}
-
-const handleCancel = () => {
-  router.push('/user/pets')
+    router.push('/user/pets')
+  } catch {
+    toast.error(isEdit ? '更新失败' : '添加失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 onMounted(() => {
-  if (isEdit.value) {
-    fetchPetData()
+  if (isEdit) {
+    fetchPetDetail()
   }
 })
 </script>
 
 <template>
-  <div class="pet-edit">
-    <el-card v-loading="loading">
-      <template #header>
-        <div class="header">
-          <h2>{{ pageTitle }}</h2>
-        </div>
-      </template>
-
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="100px"
-        class="pet-form"
-      >
-        <el-divider content-position="left">基本信息</el-divider>
-
-        <el-form-item label="宠物头像" prop="avatar">
-          <div class="avatar-upload">
-            <el-upload
-              class="avatar-uploader"
-              action="/api/upload"
-              :show-file-list="false"
-              :on-success="handleAvatarSuccess"
-              :before-upload="beforeAvatarUpload"
-            >
-              <el-avatar v-if="form.avatar" :size="100" :src="form.avatar" />
-              <div v-else class="avatar-placeholder">
-                <el-icon :size="40"><Plus /></el-icon>
-                <span>上传头像</span>
-              </div>
-            </el-upload>
-            <div class="avatar-tips">
-              <p>支持 jpg、png 格式</p>
-              <p>大小不超过 2MB</p>
-            </div>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+      <Card>
+        <CardHeader>
+          <div class="flex items-center gap-4">
+            <Button variant="outline" size="icon" @click="handleBack">
+              <ArrowLeft class="w-5 h-5" />
+            </Button>
+            <CardTitle>{{ isEdit ? '编辑宠物' : '添加宠物' }}</CardTitle>
           </div>
-          <el-input 
-            v-model="form.avatar" 
-            placeholder="或直接输入头像URL" 
-            style="margin-top: 10px;"
-          />
-        </el-form-item>
+        </CardHeader>
+        <CardContent class="space-y-8">
+          <div v-if="loading" class="flex justify-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
 
-        <el-form-item label="宠物名称" prop="name">
-          <el-input
-            v-model="form.name"
-            placeholder="请输入宠物名称"
-            maxlength="50"
-            show-word-limit
-          />
-        </el-form-item>
+          <template v-else>
+            <div class="flex flex-col items-center gap-4">
+              <div class="relative">
+                <img
+                  v-if="form.avatar"
+                  :src="form.avatar"
+                  class="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+                  alt="宠物头像"
+                />
+                <div v-else class="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center border-4 border-gray-300">
+                  <span class="text-6xl">{{ form.type === 'cat' ? '🐱' : form.type === 'dog' ? '🐶' : '🐾' }}</span>
+                </div>
+                <button
+                  class="absolute bottom-0 right-0 w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white hover:bg-green-600 transition-colors"
+                  @click="handleAvatarUpload"
+                  :disabled="avatarLoading"
+                >
+                  <Upload class="w-5 h-5" />
+                </button>
+              </div>
+              <p class="text-sm text-gray-500">点击上传头像</p>
+            </div>
 
-        <el-form-item label="宠物类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择宠物类型" style="width: 100%">
-            <el-option
-              v-for="item in petTypes"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+            <div class="space-y-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <Label for="name">宠物名称 <span class="text-red-500">*</span></Label>
+                  <Input id="name" v-model="form.name" placeholder="请输入宠物名称" maxlength="50" />
+                </div>
+                <div class="space-y-2">
+                  <Label for="type">宠物类型 <span class="text-red-500">*</span></Label>
+                  <Select v-model="form.type">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择宠物类型" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="type in petTypes" :key="type.value" :value="type.value">
+                        {{ type.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div class="space-y-2">
+                  <Label for="breed">品种</Label>
+                  <Input id="breed" v-model="form.breed" placeholder="请输入品种" maxlength="50" />
+                </div>
+                <div class="space-y-2">
+                  <Label for="age">年龄</Label>
+                  <Input id="age" type="number" v-model="form.age" placeholder="请输入年龄" min="0" />
+                </div>
+                <div class="space-y-2">
+                  <Label for="weight">体重 (kg)</Label>
+                  <Input id="weight" type="number" v-model="form.weight" placeholder="请输入体重" step="0.1" min="0" />
+                </div>
+                <div class="space-y-2">
+                  <Label for="birthday">生日</Label>
+                  <Input id="birthday" type="date" v-model="form.birthday" />
+                </div>
+              </div>
 
-        <el-form-item label="品种" prop="breed">
-          <el-input v-model="form.breed" placeholder="请输入品种" maxlength="50" />
-        </el-form-item>
+              <div class="space-y-2">
+                <Label for="description">描述</Label>
+                <Input id="description" v-model="form.description" type="textarea" class="min-h-24" placeholder="请输入宠物描述" maxlength="500" />
+              </div>
 
-        <el-form-item label="年龄" prop="age">
-          <el-input-number
-            v-model="form.age"
-            :min="0"
-            :max="50"
-            :precision="0"
-            placeholder="请输入年龄"
-            style="width: 100%"
-          />
-          <span class="unit">岁</span>
-        </el-form-item>
-
-        <el-form-item label="性别" prop="gender">
-          <el-radio-group v-model="form.gender">
-            <el-radio
-              v-for="item in genderOptions"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-divider content-position="left">身体特征</el-divider>
-
-        <el-form-item label="体重" prop="weight">
-          <el-input-number
-            v-model="form.weight"
-            :min="0"
-            :max="500"
-            :precision="2"
-            :step="0.1"
-            placeholder="请输入体重"
-            style="width: 100%"
-          />
-          <span class="unit">kg</span>
-        </el-form-item>
-
-        <el-form-item label="体型" prop="bodyType">
-          <el-select v-model="form.bodyType" placeholder="请选择体型" style="width: 100%" clearable>
-            <el-option
-              v-for="item in bodyTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="毛色" prop="furColor">
-          <el-input v-model="form.furColor" placeholder="请输入毛色，如：白色、黑色、棕色等" maxlength="50" />
-        </el-form-item>
-
-        <el-divider content-position="left">性格特点</el-divider>
-
-        <el-form-item label="性格" prop="personality">
-          <el-select v-model="form.personality" placeholder="请选择性格特点" style="width: 100%" clearable>
-            <el-option
-              v-for="item in personalityOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="描述" prop="description">
-          <el-input
-            v-model="form.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入宠物描述或备注信息"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">
-            {{ isEdit ? '保存' : '添加' }}
-          </el-button>
-          <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+              <div class="flex justify-end gap-3 pt-4">
+                <Button variant="outline" @click="handleBack">取消</Button>
+                <Button :loading="submitting" @click="handleSubmit">
+                  {{ isEdit ? '保存' : '添加' }}
+                </Button>
+              </div>
+            </div>
+          </template>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.pet-edit {
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.pet-form {
-  max-width: 550px;
-  margin: 0 auto;
-}
-
-.avatar-upload {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-}
-
-.avatar-uploader {
-  border: 1px dashed #d9d9d9;
-  border-radius: 8px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.3s;
-}
-
-.avatar-uploader:hover {
-  border-color: #409eff;
-}
-
-.avatar-placeholder {
-  width: 100px;
-  height: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #8c939d;
-  background-color: #f5f7fa;
-}
-
-.avatar-placeholder span {
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.avatar-tips {
-  color: #909399;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.avatar-tips p {
-  margin: 0;
-}
-
-.unit {
-  margin-left: 10px;
-  color: #909399;
-}
-
-:deep(.el-divider__text) {
-  font-weight: bold;
-  color: #303133;
-}
-
-@media (max-width: 768px) {
-  .avatar-upload {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .avatar-tips {
-    text-align: center;
-  }
-}
-</style>

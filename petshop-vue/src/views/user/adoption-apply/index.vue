@@ -1,1162 +1,386 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-  User,
-  Phone,
-  Location,
-  Document,
-  Picture,
-  House,
-  Briefcase,
-  Message,
-  Camera,
-  Clock,
-  CircleCheck,
-  CircleClose,
-  InfoFilled,
-  Upload,
-  Delete
-} from '@element-plus/icons-vue'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Upload } from 'lucide-vue-next'
+import { submitApplication } from '@/api/medical'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
-interface AdoptionApplication {
-  id?: number
-  petId?: number
-  petName?: string
-  userId?: number
+interface Pet {
+  id: number
+  userId: number
   name: string
-  phone: string
-  email?: string
-  address: string
-  hasExperience: boolean
-  experienceDescription?: string
-  housingType: 'owned' | 'rented'
-  housingArea?: number
-  windowScreen: boolean
-  jobStable: boolean
-  businessTripFrequency: 'never' | 'occasionally' | 'frequently'
-  motivation: string
-  photos: string[]
-  status: 'pending' | 'approved' | 'rejected'
-  rejectReason?: string
-  submitTime?: string
-  reviewTime?: string
-  reviewerComment?: string
+  type: string
+  breed: string
+  age: number
+  weight: number
+  avatar: string
 }
 
-interface VisitRecord {
-  id: number
-  appointmentTime: string
-  status: 'pending' | 'completed' | 'cancelled'
-  note?: string
-}
-
-interface FollowUpRecord {
-  id: number
-  scheduledTime: string
-  actualTime?: string
-  photos: string[]
-  feedback?: string
-  status: 'pending' | 'completed'
+interface ApplicationForm {
+  type: 'adopt' | 'foster'
+  petId: number | null
+  petName: string
+  petAge: string
+  petType: string
+  petBreed: string
+  health: string
+  reason: string
+  experience: string
+  hasOtherPets: boolean
+  hasChildren: boolean
+  homeType: 'apartment' | 'house'
+  hasYard: boolean
+  familyAgreement: boolean
+  agreeToVisit: boolean
+  images: string[]
 }
 
 const router = useRouter()
-const route = useRoute()
+const loading = ref(false)
+const showGuide = ref(true)
+const activeTab = ref('form')
 
-const formLoading = ref(false)
-const submitLoading = ref(false)
-const activeStep = ref(0)
-const applicationSubmitted = ref(false)
-const applicationData = ref<AdoptionApplication | null>(null)
-const visitRecords = ref<VisitRecord[]>([])
-const followUpRecords = ref<FollowUpRecord[]>([])
-
-const petId = computed(() => Number(route.query.petId) || 0)
-const petName = computed(() => route.query.petName as string || '')
-
-const formData = ref<AdoptionApplication>({
-  name: '',
-  phone: '',
-  email: '',
-  address: '',
-  hasExperience: false,
-  experienceDescription: '',
-  housingType: 'owned',
-  housingArea: undefined,
-  windowScreen: false,
-  jobStable: true,
-  businessTripFrequency: 'never',
-  motivation: '',
-  photos: [],
-  status: 'pending',
-  submitTime: undefined
+const pets = ref<Pet[]>([])
+const form = ref<ApplicationForm>({
+  type: 'adopt',
+  petId: null,
+  petName: '',
+  petAge: '',
+  petType: '',
+  petBreed: '',
+  health: '',
+  reason: '',
+  experience: '',
+  hasOtherPets: false,
+  hasChildren: false,
+  homeType: 'apartment',
+  hasYard: false,
+  familyAgreement: false,
+  agreeToVisit: false,
+  images: []
 })
 
-const rules = {
-  name: [
-    { required: true, message: '请输入您的姓名', trigger: 'blur' },
-    { min: 2, max: 50, message: '姓名长度应在 2-50 个字符之间', trigger: 'blur' }
+const step = computed(() => {
+  if (showGuide.value) return 0
+  return 1
+})
+
+const guideContent = ref({
+  title: '领养须知',
+  requirements: [
+    '年满18周岁，有稳定的收入',
+    '家庭成员都同意领养宠物',
+    '有固定的住所，最好是独门独户',
+    '愿意为宠物提供良好的生活环境',
+    '定期带宠物做体检和疫苗接种',
+    '接受定期回访',
+    '不随意弃养宠物'
   ],
-  phone: [
-    { required: true, message: '请输入联系电话', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
-  ],
-  email: [
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ],
-  address: [
-    { required: true, message: '请输入详细地址', trigger: 'blur' },
-    { min: 10, max: 255, message: '地址长度应在 10-255 个字符之间', trigger: 'blur' }
-  ],
-  experienceDescription: [
-    { required: true, message: '请描述您的养宠经验', trigger: 'blur' },
-    { min: 10, message: '请详细描述您的养宠经验', trigger: 'blur' }
-  ],
-  housingArea: [
-    { required: true, message: '请输入居住面积', trigger: 'blur' },
-    { type: 'number', min: 10, message: '面积应大于 10 平方米', trigger: 'blur' }
-  ],
-  motivation: [
-    { required: true, message: '请输入领养动机', trigger: 'blur' },
-    { min: 50, message: '请详细描述您的领养动机（至少 50 字）', trigger: 'blur' }
+  process: [
+    '提交领养申请',
+    '平台审核申请材料',
+    '安排线下见面',
+    '家访（部分情况）',
+    '签订领养协议',
+    '正式领养',
+    '定期回访'
   ]
+})
+
+const selectedPet = ref<Pet | null>(null)
+
+const handleReadGuide = () => {
+  showGuide.value = false
 }
 
-const formRef = ref()
-const photoUploadVisible = ref(false)
-const currentPhotoIndex = ref(-1)
-
-const steps = ref([
-  { title: '个人信息', icon: User },
-  { title: '养宠经验', icon: Document },
-  { title: '居住条件', icon: House },
-  { title: '工作情况', icon: Briefcase },
-  { title: '领养动机', icon: Message },
-  { title: '上传照片', icon: Picture }
-])
-
-const housingTypeOptions = [
-  { label: '自有住房', value: 'owned', icon: '🏠' },
-  { label: '租房', value: 'rented', icon: '🏘️' }
-]
-
-const businessTripOptions = [
-  { label: '从不出差', value: 'never', icon: '✅' },
-  { label: '偶尔出差', value: 'occasionally', icon: '🧳' },
-  { label: '经常出差', value: 'frequently', icon: '✈️' }
-]
-
-const validateForm = async () => {
-  try {
-    await formRef.value.validate()
-    return true
-  } catch (error) {
-    return false
-  }
+const handleSelectPet = (pet: Pet) => {
+  selectedPet.value = pet
+  form.value.petId = pet.id
+  form.value.petName = pet.name
+  form.value.petAge = pet.age.toString()
+  form.value.petType = pet.type
+  form.value.petBreed = pet.breed
 }
 
-const handleNext = async () => {
-  const currentStepRules: Record<number, string[]> = {
-    0: ['name', 'phone', 'email', 'address'],
-    1: ['experienceDescription'],
-    2: ['housingArea'],
-    3: [],
-    4: ['motivation'],
-    5: []
-  }
-
-  const fields = currentStepRules[activeStep.value] || []
-  
-  if (fields.length > 0) {
-    const valid = await formRef.value.validateField(fields)
-    if (!valid) {
-      return
-    }
-  }
-
-  if (activeStep.value < steps.value.length - 1) {
-    activeStep.value++
-  }
-}
-
-const handlePrev = () => {
-  if (activeStep.value > 0) {
-    activeStep.value--
-  }
-}
-
-const handlePhotoUpload = (file: File) => {
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    if (e.target?.result) {
-      formData.value.photos.push(e.target.result as string)
-      ElMessage.success('照片上传成功')
-    }
-  }
-  reader.readAsDataURL(file)
-  return false
-}
-
-const handleRemovePhoto = (index: number) => {
-  formData.value.photos.splice(index, 1)
-  ElMessage.success('照片已删除')
-}
-
-const handleViewPhoto = (index: number) => {
-  currentPhotoIndex.value = index
-  photoUploadVisible.value = true
+const handleImageUpload = () => {
+  toast.info('图片上传功能待实现')
 }
 
 const handleSubmit = async () => {
-  const valid = await validateForm()
-  if (!valid) {
-    ElMessage.warning('请填写完整信息')
+  if (!form.value.petId) {
+    toast.warning('请先选择宠物')
+    return
+  }
+  if (!form.value.petName || !form.value.petAge) {
+    toast.warning('请填写宠物信息')
+    return
+  }
+  if (!form.value.reason) {
+    toast.warning('请填写领养原因')
+    return
+  }
+  if (!form.value.experience) {
+    toast.warning('请填写饲养经验')
+    return
+  }
+  if (!form.value.familyAgreement) {
+    toast.warning('请确认家人同意')
+    return
+  }
+  if (!form.value.agreeToVisit) {
+    toast.warning('请同意接受回访')
     return
   }
 
-  if (formData.value.photos.length === 0) {
-    ElMessageBox.confirm(
-      '您还未上传家居环境照片，是否继续提交？',
-      '提示',
-      {
-        confirmButtonText: '继续提交',
-        cancelButtonText: '返回上传',
-        type: 'warning'
-      }
-    ).then(async () => {
-      await submitApplication()
-    }).catch(() => {
-      activeStep.value = 5
-    })
-    return
-  }
-
-  await submitApplication()
-}
-
-const submitApplication = async () => {
-  submitLoading.value = true
+  loading.value = true
   try {
-    formData.value.petId = petId.value
-    formData.value.status = 'pending'
-    formData.value.submitTime = new Date().toISOString()
-    
-    console.log('提交领养申请:', formData.value)
-    
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    applicationData.value = { ...formData.value }
-    applicationSubmitted.value = true
-    
-    ElMessage.success('申请提交成功！我们会尽快审核您的申请')
-    
-    activeStep.value = 0
-  } catch (error) {
-    console.error('提交申请失败:', error)
-    ElMessage.error('提交申请失败，请重试')
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-const handleScheduleVisit = () => {
-  ElMessageBox.prompt(
-    '请输入您希望看宠的时间',
-    '预约看宠',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputPattern: /.+/,
-      inputErrorMessage: '请输入有效的时间'
-    }
-  ).then(({ value }) => {
-    visitRecords.value.push({
-      id: Date.now(),
-      appointmentTime: value,
-      status: 'pending'
+    await submitApplication({
+      type: form.value.type,
+      petId: form.value.petId,
+      content: JSON.stringify(form.value)
     })
-    ElMessage.success('预约成功！工作人员会尽快与您联系确认')
-  }).catch(() => {
-  })
-}
-
-const handleSubmitFeedback = (recordIndex: number) => {
-  ElMessageBox.prompt(
-    '请描述宠物目前的状况',
-    '提交回访反馈',
-    {
-      confirmButtonText: '提交',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputPattern: /.+/,
-      inputErrorMessage: '请输入反馈内容'
-    }
-  ).then(({ value }) => {
-    followUpRecords.value[recordIndex].feedback = value
-    followUpRecords.value[recordIndex].status = 'completed'
-    followUpRecords.value[recordIndex].actualTime = new Date().toISOString()
-    ElMessage.success('反馈提交成功！感谢您的配合')
-  }).catch(() => {
-  })
-}
-
-const handleUploadFeedbackPhoto = (recordIndex: number) => {
-  const input = document.createElement('input')
-  input.type = 'file'
-  input.accept = 'image/*'
-  input.onchange = (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          followUpRecords.value[recordIndex].photos.push(event.target.result as string)
-          ElMessage.success('照片上传成功')
-        }
-      }
-      reader.readAsDataURL(file)
-    }
-  }
-  input.click()
-}
-
-const loadExistingApplication = async () => {
-  formLoading.value = true
-  try {
-    await new Promise(resolve => setTimeout(resolve, 500))
-    
-    const mockApplication: AdoptionApplication = {
-      id: 1,
-      petId: petId.value,
-      petName: petName.value,
-      name: '张三',
-      phone: '13800138000',
-      email: 'zhangsan@example.com',
-      address: '北京市朝阳区某某街道某某小区 1 号楼 1 单元 101',
-      hasExperience: true,
-      experienceDescription: '曾经养过一只英短蓝猫，养了 5 年，对猫咪的习性和护理有丰富经验',
-      housingType: 'owned',
-      housingArea: 90,
-      windowScreen: true,
-      jobStable: true,
-      businessTripFrequency: 'occasionally',
-      motivation: '非常喜欢小动物，希望能给这只可爱的宠物一个温暖的家...',
-      photos: ['https://via.placeholder.com/400x300'],
-      status: 'pending',
-      submitTime: new Date().toISOString()
-    }
-    
-    applicationData.value = mockApplication
-    formData.value = { ...mockApplication }
-    
-    visitRecords.value = [
-      {
-        id: 1,
-        appointmentTime: '2024-01-20 14:00',
-        status: 'completed',
-        note: '已完成看宠，宠物很健康'
-      }
-    ]
-    
-    followUpRecords.value = [
-      {
-        id: 1,
-        scheduledTime: '2024-01-27 10:00',
-        actualTime: '2024-01-27 09:30',
-        photos: ['https://via.placeholder.com/300x200'],
-        feedback: '宠物适应良好，食欲正常',
-        status: 'completed'
-      },
-      {
-        id: 2,
-        scheduledTime: '2024-02-20 10:00',
-        status: 'pending'
-      }
-    ]
-  } catch (error) {
-    console.error('加载申请信息失败:', error)
+    toast.success('申请提交成功！我们会尽快审核')
+    router.push('/user/adoption/applications')
+  } catch {
+    toast.error('申请提交失败')
   } finally {
-    formLoading.value = false
+    loading.value = false
   }
 }
 
-onMounted(() => {
-  loadExistingApplication()
-})
+const applicationTypes = [
+  { label: '正式领养', value: 'adopt' },
+  { label: '临时寄养', value: 'foster' }
+]
+
+const homeTypes = [
+  { label: '公寓', value: 'apartment' },
+  { label: '别墅/平房', value: 'house' }
+]
 </script>
 
 <template>
-  <div class="adoption-apply">
-    <el-card v-loading="formLoading">
-      <template #header>
-        <div class="card-header">
-          <h1 class="page-title">
-            <el-icon><Document /></el-icon>
-            {{ petName ? `领养申请 - ${petName}` : '领养申请' }}
-          </h1>
-          <el-button @click="router.back()">返回</el-button>
-        </div>
-      </template>
-
-      <div v-if="applicationSubmitted && applicationData" class="success-section">
-        <el-result
-          icon="success"
-          title="申请提交成功"
-          sub-title="我们会尽快审核您的申请，请耐心等待"
-        >
-          <template #extra>
-            <div class="success-actions">
-              <el-button type="primary" @click="applicationSubmitted = false">
-                查看申请状态
-              </el-button>
-              <el-button @click="router.push('/user/home')">返回首页</el-button>
-            </div>
-          </template>
-        </el-result>
-      </div>
-
-      <div v-else-if="applicationData && applicationData.id" class="status-section">
-        <h2 class="section-title">申请状态</h2>
-        
-        <el-alert
-          :title="applicationData.status === 'pending' ? '待审核' : applicationData.status === 'approved' ? '已通过' : '已拒绝'"
-          :type="applicationData.status === 'pending' ? 'warning' : applicationData.status === 'approved' ? 'success' : 'error'"
-          :closable="false"
-          show-icon
-          class="status-alert"
-        >
-          <template #default>
-            <div class="status-content">
-              <div v-if="applicationData.status === 'pending'">
-                <p>您的申请已提交，工作人员会在 3 个工作日内审核</p>
-                <p class="submit-time">提交时间：{{ new Date(applicationData.submitTime!).toLocaleString() }}</p>
-              </div>
-              
-              <div v-else-if="applicationData.status === 'approved'">
-                <p>恭喜！您的申请已通过审核</p>
-                <p class="review-time">审核时间：{{ applicationData.reviewTime ? new Date(applicationData.reviewTime).toLocaleString() : '-' }}</p>
-                <el-button type="success" size="small" @click="handleScheduleVisit">
-                  <el-icon><Clock /></el-icon>
-                  预约看宠/配送
-                </el-button>
-              </div>
-              
-              <div v-else>
-                <p>很抱歉，您的申请未通过审核</p>
-                <p class="reject-reason">拒绝原因：{{ applicationData.rejectReason || '暂时无具体原因' }}</p>
-                <p class="review-time">审核时间：{{ applicationData.reviewTime ? new Date(applicationData.reviewTime).toLocaleString() : '-' }}</p>
-                <el-button type="primary" size="small" @click="applicationSubmitted = false">重新申请</el-button>
-              </div>
-            </div>
-          </template>
-        </el-alert>
-
-        <el-divider v-if="visitRecords.length > 0">
-          <el-icon><Clock /></el-icon>
-          看宠记录
-        </el-divider>
-
-        <div v-if="visitRecords.length > 0" class="visit-records">
-          <el-timeline>
-            <el-timeline-item
-              v-for="record in visitRecords"
-              :key="record.id"
-              :timestamp="record.appointmentTime"
-              :type="record.status === 'completed' ? 'success' : record.status === 'pending' ? 'warning' : 'info'"
-            >
-              <el-card>
-                <div class="visit-record-item">
-                  <el-tag :type="record.status === 'completed' ? 'success' : 'warning'">
-                    {{ record.status === 'completed' ? '已完成' : '待确认' }}
-                  </el-tag>
-                  <p v-if="record.note">{{ record.note }}</p>
-                </div>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div class="max-w-5xl mx-auto">
+      <Tabs v-model="activeTab">
+        <div class="flex items-center gap-4 mb-6">
+          <CardTitle class="text-2xl flex-shrink-0">领养申请</CardTitle>
+          <TabsList>
+            <TabsTrigger value="guide">领养须知</TabsTrigger>
+            <TabsTrigger value="form">填写申请</TabsTrigger>
+          </TabsList>
         </div>
 
-        <el-divider v-if="followUpRecords.length > 0">
-          <el-icon><Message /></el-icon>
-          回访记录
-        </el-divider>
+        <TabsContent value="guide">
+          <Card>
+            <CardContent class="p-8 space-y-6">
+              <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">领养条件</h3>
+                <ul class="space-y-3">
+                  <li v-for="(item, index) in guideContent.requirements" :key="index" class="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                      {{ index + 1 }}
+                    </div>
+                    <span class="text-gray-700">{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
 
-        <div v-if="followUpRecords.length > 0" class="followup-records">
-          <el-row :gutter="16">
-            <el-col
-              v-for="(record, index) in followUpRecords"
-              :key="record.id"
-              :xs="24"
-              :sm="12"
-              :md="8"
-            >
-              <el-card :class="['followup-card', { completed: record.status === 'completed' }]">
-                <div class="followup-header">
-                  <el-icon :size="24" :color="record.status === 'completed' ? '#67c23a' : '#e6a23c'">
-                    <Clock />
-                  </el-icon>
-                  <span class="followup-title">
-                    {{ record.status === 'completed' ? '已完成回访' : '待回访' }}
-                  </span>
-                </div>
-                <div class="followup-info">
-                  <p class="followup-time">
-                    <el-icon><Clock /></el-icon>
-                    计划时间：{{ new Date(record.scheduledTime).toLocaleString() }}
-                  </p>
-                  <p v-if="record.actualTime" class="followup-actual-time">
-                    <el-icon><CircleCheck /></el-icon>
-                    实际时间：{{ new Date(record.actualTime).toLocaleString() }}
-                  </p>
-                  <p v-if="record.feedback" class="followup-feedback">
-                    <el-icon><Message /></el-icon>
-                    反馈：{{ record.feedback }}
-                  </p>
-                </div>
-                <div v-if="record.photos.length > 0" class="followup-photos">
-                  <el-image
-                    v-for="(photo, pIndex) in record.photos"
-                    :key="pIndex"
-                    :src="photo"
-                    fit="cover"
-                    class="followup-photo"
-                    :preview-src-list="record.photos"
-                  />
-                </div>
-                <div v-if="record.status === 'pending'" class="followup-action">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    plain
-                    @click="handleSubmitFeedback(index)"
+              <div>
+                <h3 class="text-xl font-bold text-gray-900 mb-4">领养流程</h3>
+                <ol class="space-y-3">
+                  <li v-for="(item, index) in guideContent.process" :key="index" class="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                      {{ index + 1 }}
+                    </div>
+                    <span class="text-gray-700">{{ item }}</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="flex justify-end pt-4">
+                <Button size="lg" @click="activeTab = 'form'">我已了解，开始申请</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="form">
+          <Card>
+            <CardContent class="p-6 space-y-8">
+              <div class="border-t pt-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">申请类型</h3>
+                <div class="flex gap-4">
+                  <Button
+                    v-for="type in applicationTypes"
+                    :key="type.value"
+                    :variant="form.type === type.value ? 'default' : 'outline'"
+                    @click="form.type = type.value as 'adopt' | 'foster'"
                   >
-                    提交反馈
-                  </el-button>
-                  <el-button
-                    type="success"
-                    size="small"
-                    plain
-                    @click="handleUploadFeedbackPhoto(index)"
-                  >
-                    <el-icon><Camera /></el-icon>
-                    上传照片
-                  </el-button>
+                    {{ type.label }}
+                  </Button>
                 </div>
-              </el-card>
-            </el-col>
-          </el-row>
-        </div>
-
-        <el-divider>申请详情</el-divider>
-      </div>
-
-      <div v-else class="form-section">
-        <el-steps :active="activeStep" finish-status="success" align-center class="steps">
-          <el-step
-            v-for="step in steps"
-            :key="step.title"
-            :title="step.title"
-          >
-            <template #icon>
-              <el-icon :size="24"><component :is="step.icon" /></el-icon>
-            </template>
-          </el-step>
-        </el-steps>
-
-        <el-form
-          ref="formRef"
-          :model="formData"
-          :rules="rules"
-          label-width="120px"
-          class="application-form"
-        >
-          <div v-show="activeStep === 0" class="step-content">
-            <h3 class="step-title">
-              <el-icon><User /></el-icon>
-              个人信息
-            </h3>
-            <el-form-item label="姓名" prop="name">
-              <el-input v-model="formData.name" placeholder="请输入您的真实姓名" clearable>
-                <template #prefix>
-                  <el-icon><User /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-            <el-form-item label="联系电话" prop="phone">
-              <el-input v-model="formData.phone" placeholder="请输入手机号码" clearable maxlength="11">
-                <template #prefix>
-                  <el-icon><Phone /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="formData.email" placeholder="请输入邮箱（选填）" clearable>
-                <template #prefix>
-                  <el-icon><Message /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-            <el-form-item label="详细地址" prop="address">
-              <el-input
-                v-model="formData.address"
-                type="textarea"
-                :rows="3"
-                placeholder="请输入详细居住地址"
-                maxlength="255"
-                show-word-limit
-              >
-                <template #prefix>
-                  <el-icon><Location /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-          </div>
-
-          <div v-show="activeStep === 1" class="step-content">
-            <h3 class="step-title">
-              <el-icon><Document /></el-icon>
-              养宠经验
-            </h3>
-            <el-form-item label="是否有养宠经验" required>
-              <el-radio-group v-model="formData.hasExperience">
-                <el-radio :label="true">有</el-radio>
-                <el-radio :label="false">无</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item
-              label="经验描述"
-              prop="experienceDescription"
-              :required="formData.hasExperience"
-            >
-              <el-input
-                v-model="formData.experienceDescription"
-                type="textarea"
-                :rows="4"
-                :placeholder="formData.hasExperience ? '请描述您曾经养过的宠物及饲养时长' : '请说明您对养宠的了解和学习情况'"
-                maxlength="500"
-                show-word-limit
-              />
-            </el-form-item>
-          </div>
-
-          <div v-show="activeStep === 2" class="step-content">
-            <h3 class="step-title">
-              <el-icon><House /></el-icon>
-              居住条件
-            </h3>
-            <el-form-item label="住房类型" required>
-              <el-radio-group v-model="formData.housingType">
-                <el-radio-button
-                  v-for="option in housingTypeOptions"
-                  :key="option.value"
-                  :label="option.value"
-                >
-                  <span>{{ option.icon }} {{ option.label }}</span>
-                </el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="居住面积" prop="housingArea">
-              <el-input-number
-                v-model="formData.housingArea"
-                :min="10"
-                :max="1000"
-                placeholder="请输入平方米数"
-                style="width: 100%"
-              />
-              <span class="unit">平方米</span>
-            </el-form-item>
-            <el-form-item label="是否封窗" required>
-              <el-switch
-                v-model="formData.windowScreen"
-                active-text="已封窗"
-                inactive-text="未封窗"
-                inline-prompt
-              />
-              <div class="form-tip">为了宠物安全，高层住户必须封窗</div>
-            </el-form-item>
-          </div>
-
-          <div v-show="activeStep === 3" class="step-content">
-            <h3 class="step-title">
-              <el-icon><Briefcase /></el-icon>
-              工作情况
-            </h3>
-            <el-form-item label="工作稳定性" required>
-              <el-radio-group v-model="formData.jobStable">
-                <el-radio :label="true">工作稳定</el-radio>
-                <el-radio :label="false">工作不稳定</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="出差频率" required>
-              <el-radio-group v-model="formData.businessTripFrequency">
-                <el-radio-button
-                  v-for="option in businessTripOptions"
-                  :key="option.value"
-                  :label="option.value"
-                >
-                  <span>{{ option.icon }} {{ option.label }}</span>
-                </el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-alert
-              title="温馨提示"
-              type="info"
-              :closable="false"
-              show-icon
-              class="form-tip-card"
-            >
-              <p>如果您经常出差或长期不在家，建议慎重考虑是否适合养宠物</p>
-            </el-alert>
-          </div>
-
-          <div v-show="activeStep === 4" class="step-content">
-            <h3 class="step-title">
-              <el-icon><Message /></el-icon>
-              领养动机
-            </h3>
-            <el-form-item label="领养动机" prop="motivation">
-              <el-input
-                v-model="formData.motivation"
-                type="textarea"
-                :rows="6"
-                placeholder="请详细描述您为什么想领养这只宠物，以及您能为它提供什么样的生活"
-                maxlength="1000"
-                show-word-limit
-              />
-              <div class="form-tip">
-                请认真填写，这将帮助商家了解您的领养意愿和条件
               </div>
-            </el-form-item>
-          </div>
 
-          <div v-show="activeStep === 5" class="step-content">
-            <h3 class="step-title">
-              <el-icon><Picture /></el-icon>
-              上传照片
-            </h3>
-            <el-form-item label="家居环境照片">
-              <div class="photo-upload-area">
-                <div
-                  v-for="(photo, index) in formData.photos"
-                  :key="index"
-                  class="photo-item"
-                >
-                  <el-image
-                    :src="photo"
-                    fit="cover"
-                    class="photo-preview"
-                    @click="handleViewPhoto(index)"
-                  />
-                  <div class="photo-actions">
-                    <el-button
-                      type="danger"
-                      size="small"
-                      circle
-                      @click="handleRemovePhoto(index)"
-                    >
-                      <el-icon><Delete /></el-icon>
-                    </el-button>
+              <div class="border-t pt-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">选择宠物</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <Card
+                    v-for="pet in pets"
+                    :key="pet.id"
+                    class="cursor-pointer transition-all hover:shadow-lg"
+                    :class="{ 'ring-2 ring-green-500': selectedPet?.id === pet.id }"
+                    @click="handleSelectPet(pet)"
+                  >
+                    <CardContent class="p-4 text-center">
+                      <img
+                        v-if="pet.avatar"
+                        :src="pet.avatar"
+                        class="w-20 h-20 rounded-full mx-auto mb-3 object-cover"
+                        alt="宠物头像"
+                      />
+                      <div v-else class="w-20 h-20 rounded-full mx-auto mb-3 bg-gray-200 flex items-center justify-center">
+                        <span class="text-3xl">{{ pet.type === 'cat' ? '🐱' : pet.type === 'dog' ? '🐶' : '🐾' }}</span>
+                      </div>
+                      <p class="font-medium text-gray-900">{{ pet.name }}</p>
+                      <p class="text-sm text-gray-500">{{ pet.breed }}</p>
+                    </CardContent>
+                  </Card>
+                  <Card class="cursor-pointer border-dashed hover:border-green-500 transition-colors">
+                    <CardContent class="p-4 flex flex-col items-center justify-center h-full min-h-32">
+                      <Upload class="w-8 h-8 text-gray-400 mb-2" />
+                      <p class="text-sm text-gray-500">选择其他宠物</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+
+              <div class="border-t pt-6 space-y-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">宠物信息</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <Label for="petName">宠物名称</Label>
+                    <Input id="petName" v-model="form.petName" placeholder="请输入宠物名称" maxlength="50" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label for="petAge">宠物年龄</Label>
+                    <Input id="petAge" v-model="form.petAge" placeholder="请输入宠物年龄" maxlength="10" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label for="petType">宠物类型</Label>
+                    <Input id="petType" v-model="form.petType" placeholder="请输入宠物类型" maxlength="20" />
+                  </div>
+                  <div class="space-y-2">
+                    <Label for="petBreed">宠物品种</Label>
+                    <Input id="petBreed" v-model="form.petBreed" placeholder="请输入宠物品种" maxlength="50" />
                   </div>
                 </div>
-                
-                <el-upload
-                  action="#"
-                  :auto-upload="false"
-                  :show-file-list="false"
-                  :on-change="(file: any) => handlePhotoUpload(file.raw)"
-                  accept="image/*"
-                >
-                  <div class="upload-btn">
-                    <el-icon :size="32"><Camera /></el-icon>
-                    <p>点击上传</p>
-                    <span class="upload-tip">支持 JPG/PNG 格式</span>
+                <div class="space-y-2">
+                  <Label for="health">健康状况</Label>
+                  <Input id="health" v-model="form.health" type="textarea" class="min-h-24" placeholder="请描述宠物的健康状况" maxlength="500" />
+                </div>
+              </div>
+
+              <div class="border-t pt-6 space-y-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">个人情况</h3>
+                <div class="space-y-4">
+                  <div class="space-y-2">
+                    <Label for="reason">领养原因</Label>
+                    <Input id="reason" v-model="form.reason" type="textarea" class="min-h-24" placeholder="请说明您想领养的原因" maxlength="1000" />
                   </div>
-                </el-upload>
+                  <div class="space-y-2">
+                    <Label for="experience">饲养经验</Label>
+                    <Input id="experience" v-model="form.experience" type="textarea" class="min-h-24" placeholder="请描述您的饲养经验" maxlength="1000" />
+                  </div>
+                </div>
               </div>
-              <div class="form-tip">
-                请上传您的家居环境照片，如客厅、阳台等，这有助于商家评估您的饲养环境
+
+              <div class="border-t pt-6 space-y-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">居住环境</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <Label>是否有其他宠物</Label>
+                    <div class="flex gap-4">
+                      <Button :variant="form.hasOtherPets ? 'default' : 'outline'" @click="form.hasOtherPets = true">是</Button>
+                      <Button :variant="!form.hasOtherPets ? 'outline' : 'ghost'" @click="form.hasOtherPets = false">否</Button>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <Label>是否有小孩</Label>
+                    <div class="flex gap-4">
+                      <Button :variant="form.hasChildren ? 'default' : 'outline'" @click="form.hasChildren = true">是</Button>
+                      <Button :variant="!form.hasChildren ? 'outline' : 'ghost'" @click="form.hasChildren = false">否</Button>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <Label for="homeType">住房类型</Label>
+                    <Select v-model="form.homeType">
+                      <SelectTrigger>
+                        <SelectValue placeholder="请选择" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem v-for="type in homeTypes" :key="type.value" :value="type.value">{{ type.label }}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div class="space-y-2">
+                    <Label>是否有院子</Label>
+                    <div class="flex gap-4">
+                      <Button :variant="form.hasYard ? 'default' : 'outline'" @click="form.hasYard = true">是</Button>
+                      <Button :variant="!form.hasYard ? 'outline' : 'ghost'" @click="form.hasYard = false">否</Button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </el-form-item>
-          </div>
-        </el-form>
 
-        <div class="form-actions">
-          <el-button
-            v-if="activeStep > 0"
-            @click="handlePrev"
-            :disabled="submitLoading"
-          >
-            上一步
-          </el-button>
-          <el-button
-            v-if="activeStep < steps.length - 1"
-            type="primary"
-            @click="handleNext"
-            :disabled="submitLoading"
-          >
-            下一步
-          </el-button>
-          <el-button
-            v-else
-            type="success"
-            :loading="submitLoading"
-            @click="handleSubmit"
-          >
-            <el-icon><CircleCheck /></el-icon>
-            提交申请
-          </el-button>
-        </div>
-      </div>
-    </el-card>
+              <div class="border-t pt-6 space-y-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">上传照片</h3>
+                <div class="flex items-center justify-center w-full">
+                  <label class="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                      <Upload class="w-10 h-10 mb-3 text-gray-400" />
+                      <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">点击上传</span> 或拖拽文件到此处</p>
+                      <p class="text-xs text-gray-500">支持 JPG、PNG 格式，单张不超过 5MB</p>
+                    </div>
+                    <input type="file" class="hidden" @change="handleImageUpload" accept="image/*" />
+                  </label>
+                </div>
+                <div v-if="form.images.length > 0" class="grid grid-cols-4 gap-4">
+                  <div v-for="(img, index) in form.images" :key="index" class="relative">
+                    <img :src="img" class="w-full h-24 object-cover rounded" />
+                    <button class="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center" @click="form.images.splice(index, 1)">
+                      ×
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-    <el-dialog
-      v-model="photoUploadVisible"
-      title="查看照片"
-      width="800px"
-    >
-      <el-image
-        v-if="currentPhotoIndex >= 0 && formData.photos[currentPhotoIndex]"
-        :src="formData.photos[currentPhotoIndex]"
-        fit="contain"
-        class="dialog-photo"
-      />
-    </el-dialog>
+              <div class="border-t pt-6 space-y-4">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">同意条款</h3>
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" v-model="form.familyAgreement" class="w-4 h-4" />
+                  <span class="text-gray-700">我已获得所有家庭成员的同意</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" v-model="form.agreeToVisit" class="w-4 h-4" />
+                  <span class="text-gray-700">我同意接受定期回访</span>
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-3 pt-4">
+                <Button variant="outline" @click="$router.back()">取消</Button>
+                <Button :loading="loading" @click="handleSubmit">提交申请</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.adoption-apply {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  font-weight: bold;
-  margin: 0;
-  color: #303133;
-}
-
-.success-section {
-  padding: 40px 20px;
-  text-align: center;
-}
-
-.success-actions {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.status-section {
-  padding: 20px 0;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 20px 0;
-}
-
-.status-alert {
-  margin-bottom: 24px;
-}
-
-.status-content {
-  padding: 8px 0;
-}
-
-.status-content p {
-  margin: 8px 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.submit-time,
-.review-time,
-.reject-reason {
-  font-size: 13px;
-  color: #909399;
-  margin-top: 12px;
-}
-
-.reject-reason {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.visit-records,
-.followup-records {
-  margin-top: 24px;
-}
-
-.visit-record-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.visit-record-item p {
-  margin: 0;
-  font-size: 14px;
-  color: #606266;
-}
-
-.followup-card {
-  margin-bottom: 16px;
-  transition: all 0.3s;
-  border-left: 4px solid #e6a23c;
-}
-
-.followup-card.completed {
-  border-left-color: #67c23a;
-}
-
-.followup-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.followup-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.followup-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #303133;
-}
-
-.followup-info {
-  margin-bottom: 16px;
-}
-
-.followup-info p {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-  font-size: 14px;
-  color: #606266;
-}
-
-.followup-feedback {
-  background-color: #f5f7fa;
-  padding: 12px;
-  border-radius: 4px;
-  line-height: 1.6;
-}
-
-.followup-photos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 8px;
-  margin: 16px 0;
-}
-
-.followup-photo {
-  width: 100%;
-  height: 100px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.followup-photo:hover {
-  transform: scale(1.05);
-}
-
-.followup-action {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.form-section {
-  padding: 20px 0;
-}
-
-.steps {
-  margin-bottom: 32px;
-}
-
-.step-content {
-  min-height: 400px;
-  padding: 20px 0;
-}
-
-.step-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: bold;
-  color: #303133;
-  margin: 0 0 24px 0;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #409eff;
-}
-
-.form-tip {
-  font-size: 13px;
-  color: #909399;
-  margin-top: 8px;
-  line-height: 1.5;
-}
-
-.form-tip-card {
-  margin-top: 16px;
-}
-
-.form-tip-card p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.unit {
-  margin-left: 8px;
-  font-size: 14px;
-  color: #909399;
-}
-
-.photo-upload-area {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.photo-item {
-  position: relative;
-  width: 100%;
-  height: 150px;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 2px solid #e4e7ed;
-  transition: all 0.3s;
-}
-
-.photo-item:hover {
-  border-color: #409eff;
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
-}
-
-.photo-preview {
-  width: 100%;
-  height: 100%;
-}
-
-.photo-actions {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.photo-item:hover .photo-actions {
-  opacity: 1;
-}
-
-.upload-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 150px;
-  border: 2px dashed #d9d9d9;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-  color: #909399;
-}
-
-.upload-btn:hover {
-  border-color: #409eff;
-  color: #409eff;
-  background-color: #ecf5ff;
-}
-
-.upload-btn p {
-  margin: 8px 0 4px 0;
-  font-size: 14px;
-}
-
-.upload-tip {
-  font-size: 12px;
-  color: #c0c4cc;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.dialog-photo {
-  width: 100%;
-  max-height: 600px;
-}
-
-@media (max-width: 768px) {
-  .adoption-apply {
-    padding: 10px;
-  }
-
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .steps {
-    overflow-x: auto;
-  }
-
-  .photo-upload-area {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  }
-
-  .form-actions {
-    flex-direction: column;
-  }
-
-  .form-actions .el-button {
-    width: 100%;
-  }
-
-  .followup-photos {
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  }
-
-  .followup-photo {
-    height: 80px;
-  }
-}
-</style>
