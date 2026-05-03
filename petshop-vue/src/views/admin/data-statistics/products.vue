@@ -1,131 +1,6 @@
-<template>
-  <div class="product-statistics-container">
-    <el-card class="header-card">
-      <div class="header-content">
-        <div>
-          <h2 class="page-title">商品统计</h2>
-          <p class="page-description">平台商品数据分析与趋势</p>
-        </div>
-        <el-button @click="$router.back()">
-          <el-icon><Back /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </el-card>
-
-    <el-card class="filter-card">
-      <div class="filter-content">
-        <el-form :inline="true">
-          <el-form-item label="日期范围">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="loadData"
-            />
-          </el-form-item>
-          <el-form-item label="商品类目">
-            <el-select v-model="categoryFilter" placeholder="全部类目" clearable @change="loadData">
-              <el-option label="食品粮草" value="食品粮草" />
-              <el-option label="清洁用品" value="清洁用品" />
-              <el-option label "玩具用品" value="玩具用品" />
-              <el-option label="服饰用品" value="服饰用品" />
-              <el-option label="医疗用品" value="医疗用品" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="loadData">
-              <el-icon><Search /></el-icon>
-              查询
-            </el-button>
-            <el-button type="success" @click="handleExport">
-              <el-icon><Download /></el-icon>
-              导出报表
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-    </el-card>
-
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">商品增长趋势</span>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">商品类目分布</span>
-          </template>
-          <div ref="categoryChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">商品状态分布</span>
-          </template>
-          <div ref="statusChartRef" class="chart-container"></div>
-          <div class="status-legend">
-            <div class="legend-item" v-for="item in statusLegend" :key="item.name">
-              <span class="dot" :style="{ backgroundColor: item.color }"></span>
-              <span class="label">{{ item.name }}</span>
-              <span class="value">{{ item.value }} 个</span>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">商品销量 TOP10</span>
-          </template>
-          <div ref="salesRankChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">商品数据表格</span>
-          </template>
-          <el-table :data="tableData" style="width: 100%" max-height="400">
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="newProducts" label="新增商品" width="100" />
-            <el-table-column prop="activeProducts" label="上架商品" width="100" />
-            <el-table-column label="上架率">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="calculateActiveRate(row)"
-                  :color="activeColor"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import {
@@ -139,9 +14,34 @@ import {
   type ProductStatusDistribution,
   type ProductSalesRank
 } from '@/api/admin/dataStatistics'
-import { Back, Search, Download } from '@element-plus/icons-vue'
+import { ArrowLeft, Search, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Label from '@/components/ui/label/Label.vue'
+import DatePicker from '@/components/ui/date-picker/DatePicker.vue'
+import Progress from '@/components/ui/progress/Progress.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
-const dateRange = ref<[string, string]>()
+const startDate = ref<Date | null>(null)
+const endDate = ref<Date | null>(null)
 const categoryFilter = ref<string>('')
 const trendChartRef = ref<HTMLElement>()
 const categoryChartRef = ref<HTMLElement>()
@@ -165,16 +65,10 @@ const salesRankData = ref<ProductSalesRank[]>([])
 const tableData = ref<ProductTrendData[]>([])
 
 const statusLegend = computed(() => [
-  { name: '上架中', value: statusDistribution.value.active, color: '#67C23A' },
-  { name: '已下架', value: statusDistribution.value.inactive, color: '#909399' },
-  { name: '缺货', value: statusDistribution.value.outOfStock, color: '#F56C6C' }
+  { name: '上架中', value: statusDistribution.value.active, color: '#22c55e' },
+  { name: '已下架', value: statusDistribution.value.inactive, color: '#6b7280' },
+  { name: '缺货', value: statusDistribution.value.outOfStock, color: '#ef4444' }
 ])
-
-const activeColor = [{ color: '#67C23A', percentage: 50 }]
-
-const formatNumber = (num: number): string => {
-  return num.toLocaleString('zh-CN')
-}
 
 const calculateActiveRate = (row: ProductTrendData): number => {
   if (row.newProducts === 0) return 0
@@ -182,14 +76,12 @@ const calculateActiveRate = (row: ProductTrendData): number => {
 }
 
 const loadData = async () => {
-  if (!dateRange.value) {
-    const endDate = new Date()
-    const startDate = new Date()
-    startDate.setDate(startDate.getDate() - 7)
-    dateRange.value = [
-      startDate.toISOString().split('T')[0],
-      endDate.toISOString().split('T')[0]
-    ]
+  if (!startDate.value || !endDate.value) {
+    const end = new Date()
+    const start = new Date()
+    start.setDate(start.getDate() - 7)
+    startDate.value = start
+    endDate.value = end
   }
   
   await loadTrendData()
@@ -199,21 +91,21 @@ const loadData = async () => {
 }
 
 const loadTrendData = async () => {
-  if (!trendChartRef.value || !dateRange.value) return
+  if (!trendChartRef.value || !startDate.value || !endDate.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
+    const formatDate = (date: Date) => date.toISOString().split('T')[0]
     
     trendData.value = await getProductTrend({
-      startDate,
-      endDate
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value)
     })
     
     tableData.value = trendData.value
     
     initTrendChart()
-  } catch (error) {
-    ElMessage.error('加载商品趋势数据失败')
+  } catch {
+    toast.error('加载商品趋势数据失败')
   }
 }
 
@@ -224,8 +116,8 @@ const loadCategoryDistribution = async () => {
     categoryDistribution.value = await getProductCategoryDistribution()
     
     initCategoryChart()
-  } catch (error) {
-    ElMessage.error('加载商品类目分布失败')
+  } catch {
+    toast.error('加载商品类目分布失败')
   }
 }
 
@@ -236,8 +128,8 @@ const loadStatusDistribution = async () => {
     statusDistribution.value = await getProductStatusDistribution()
     
     initStatusChart()
-  } catch (error) {
-    ElMessage.error('加载商品状态分布失败')
+  } catch {
+    toast.error('加载商品状态分布失败')
   }
 }
 
@@ -248,8 +140,8 @@ const loadSalesRank = async () => {
     salesRankData.value = await getProductSalesRank({ limit: 10, type: 'sales' })
     
     initSalesRankChart()
-  } catch (error) {
-    ElMessage.error('加载商品销量排行失败')
+  } catch {
+    toast.error('加载商品销量排行失败')
   }
 }
 
@@ -285,14 +177,14 @@ const initTrendChart = () => {
         name: '新增商品',
         type: 'bar',
         data: trendData.value.map(item => item.newProducts),
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '上架商品',
         type: 'line',
         smooth: true,
         data: trendData.value.map(item => item.activeProducts),
-        itemStyle: { color: '#67C23A' },
+        itemStyle: { color: '#22c55e' },
         lineStyle: { width: 3 }
       }
     ]
@@ -308,7 +200,7 @@ const initCategoryChart = () => {
     categoryChart = echarts.init(categoryChartRef.value)
   }
   
-  const colors = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399']
+  const colors = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#6b7280']
   
   const option: EChartsOption = {
     tooltip: {
@@ -368,17 +260,17 @@ const initStatusChart = () => {
           {
             value: statusDistribution.value.active,
             name: '上架中',
-            itemStyle: { color: '#67C23A' }
+            itemStyle: { color: '#22c55e' }
           },
           {
             value: statusDistribution.value.inactive,
             name: '已下架',
-            itemStyle: { color: '#909399' }
+            itemStyle: { color: '#6b7280' }
           },
           {
             value: statusDistribution.value.outOfStock,
             name: '缺货',
-            itemStyle: { color: '#F56C6C' }
+            itemStyle: { color: '#ef4444' }
           }
         ],
         emphasis: {
@@ -446,29 +338,29 @@ const initSalesRankChart = () => {
 }
 
 const handleExport = async () => {
-  if (!dateRange.value) {
-    ElMessage.warning('请选择日期范围')
+  if (!startDate.value || !endDate.value) {
+    toast.warning('请选择日期范围')
     return
   }
   
   try {
-    const [startDate, endDate] = dateRange.value
+    const formatDate = (date: Date) => date.toISOString().split('T')[0]
     
     const blob = await exportProductData({
-      startDate,
-      endDate
+      startDate: formatDate(startDate.value),
+      endDate: formatDate(endDate.value)
     })
     
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `商品统计报表_${startDate}_${endDate}.xlsx`
+    link.download = `商品统计报表_${formatDate(startDate.value)}_${formatDate(endDate.value)}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
-  } catch (error) {
-    ElMessage.error('导出失败')
+    toast.success('导出成功')
+  } catch {
+    toast.error('导出失败')
   }
 }
 
@@ -480,13 +372,11 @@ const handleResize = () => {
 }
 
 onMounted(() => {
-  const endDate = new Date()
-  const startDate = new Date()
-  startDate.setDate(startDate.getDate() - 7)
-  dateRange.value = [
-    startDate.toISOString().split('T')[0],
-    endDate.toISOString().split('T')[0]
-  ]
+  const end = new Date()
+  const start = new Date()
+  start.setDate(start.getDate() - 7)
+  startDate.value = start
+  endDate.value = end
   
   loadData()
   window.addEventListener('resize', handleResize)
@@ -501,98 +391,158 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.product-statistics-container {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .page-title {
-        font-size: 24px;
-        font-weight: bold;
-        margin: 0 0 8px 0;
-        color: #303133;
-      }
-      
-      .page-description {
-        font-size: 14px;
-        color: #909399;
-        margin: 0;
-      }
-    }
-  }
-  
-  .filter-card {
-    margin-bottom: 20px;
-    
-    .filter-content {
-      .el-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart-card {
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-        color: #303133;
-      }
-      
-      .chart-container {
-        height: 350px;
-        width: 100%;
-      }
-      
-      .status-legend {
-        margin-top: 20px;
-        padding: 16px;
-        background: #f5f7fa;
-        border-radius: 4px;
-        
-        .legend-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 8px 0;
-          border-bottom: 1px solid #e4e7ed;
-          
-          &:last-child {
-            border-bottom: none;
-          }
-          
-          .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-          }
-          
-          .label {
-            flex: 1;
-            font-size: 14px;
-            color: #606266;
-          }
-          
-          .value {
-            font-size: 14px;
-            font-weight: bold;
-            color: #303133;
-          }
-        }
-      }
-    }
-  }
-}
-</style>
+<template>
+  <div class="product-statistics-container p-6 space-y-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-foreground">商品统计</h2>
+            <p class="text-sm text-muted-foreground mt-1">平台商品数据分析与趋势</p>
+          </div>
+          <Button variant="outline" @click="$router.back()">
+            <ArrowLeft class="h-4 w-4 mr-2" />
+            返回
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>开始日期</Label>
+            <DatePicker
+              v-model="startDate"
+              placeholder="开始日期"
+              class="w-[180px]"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>结束日期</Label>
+            <DatePicker
+              v-model="endDate"
+              placeholder="结束日期"
+              class="w-[180px]"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>商品类目</Label>
+            <Select v-model="categoryFilter" @update:model-value="loadData">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部类目" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="食品粮草">食品粮草</SelectItem>
+                <SelectItem value="清洁用品">清洁用品</SelectItem>
+                <SelectItem value="玩具用品">玩具用品</SelectItem>
+                <SelectItem value="服饰用品">服饰用品</SelectItem>
+                <SelectItem value="医疗用品">医疗用品</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="loadData">
+              <Search class="h-4 w-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" class="bg-green-600 hover:bg-green-700 text-white" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" />
+              导出报表
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>商品增长趋势</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div ref="trendChartRef" class="h-[350px] w-full"></div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>商品类目分布</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="categoryChartRef" class="h-[350px] w-full"></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>商品状态分布</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="statusChartRef" class="h-[350px] w-full"></div>
+          <div class="mt-5 p-4 bg-muted/50 rounded-md">
+            <div
+              v-for="item in statusLegend"
+              :key="item.name"
+              class="flex items-center gap-3 py-2 border-b border-border last:border-0"
+            >
+              <span
+                class="w-3 h-3 rounded-full flex-shrink-0"
+                :style="{ backgroundColor: item.color }"
+              />
+              <span class="flex-1 text-sm text-muted-foreground">{{ item.name }}</span>
+              <span class="text-sm font-semibold text-foreground">{{ item.value }} 个</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>商品销量 TOP10</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div ref="salesRankChartRef" class="h-[350px] w-full"></div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>商品数据表格</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[120px]">日期</TableHead>
+              <TableHead class="w-[100px]">新增商品</TableHead>
+              <TableHead class="w-[100px]">上架商品</TableHead>
+              <TableHead>上架率</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in tableData" :key="row.date">
+              <TableCell class="font-mono">{{ row.date }}</TableCell>
+              <TableCell>{{ row.newProducts }}</TableCell>
+              <TableCell>{{ row.activeProducts }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-3">
+                  <Progress
+                    :model-value="calculateActiveRate(row)"
+                    variant="success"
+                    class="w-[200px]"
+                  />
+                  <span class="text-sm text-muted-foreground w-12">
+                    {{ calculateActiveRate(row) }}%
+                  </span>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  </div>
+</template>
