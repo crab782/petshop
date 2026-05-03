@@ -1,200 +1,210 @@
 <template>
-  <div class="schedule-stats-page">
-    <div class="page-header">
-      <h2 class="page-title">排班统计报表</h2>
-      <div class="header-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          format="YYYY-MM-DD"
-          value-format="YYYY-MM-DD"
-          @change="handleDateRangeChange"
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-semibold text-gray-800">排班统计报表</h2>
+      <div class="flex gap-2 items-center">
+        <DatePicker
+          v-model="startDate"
+          placeholder="开始日期"
+          class="w-40"
         />
-        <el-button type="primary" @click="exportReport">
-          <el-icon><Download /></el-icon>
+        <span class="text-gray-500">至</span>
+        <DatePicker
+          v-model="endDate"
+          placeholder="结束日期"
+          class="w-40"
+        />
+        <Button @click="handleDateRangeChange">查询</Button>
+        <Button variant="default" @click="exportReport">
+          <Download class="w-4 h-4 mr-1" />
           导出报表
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <el-row :gutter="20" class="overview-cards">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">总排班次数</span>
-              <el-tag type="primary">次数</el-tag>
-            </div>
-            <div class="stat-value">{{ stats.totalSchedules }}</div>
-            <div class="stat-trend">
-              <span :class="trendClass(totalSchedulesTrend)">
-                {{ formatTrend(totalSchedulesTrend) }}
-              </span>
-              <span class="trend-label">较上期</span>
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm text-gray-500">总排班次数</span>
+            <Badge variant="default">次数</Badge>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">总工时</span>
-              <el-tag type="success">小时</el-tag>
-            </div>
-            <div class="stat-value">{{ stats.totalWorkHours }}</div>
-            <div class="stat-trend">
-              <span :class="trendClass(totalWorkHoursTrend)">
-                {{ formatTrend(totalWorkHoursTrend) }}
-              </span>
-              <span class="trend-label">较上期</span>
-            </div>
+          <div class="text-3xl font-bold text-gray-800 mb-2">{{ stats.totalSchedules }}</div>
+          <div class="flex items-center gap-1 text-sm">
+            <span :class="trendClass(totalSchedulesTrend)">
+              {{ formatTrend(totalSchedulesTrend) }}
+            </span>
+            <span class="text-gray-500">较上期</span>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">人均工时</span>
-              <el-tag type="warning">小时</el-tag>
-            </div>
-            <div class="stat-value">{{ stats.avgWorkHours }}</div>
-            <div class="stat-trend">
-              <span :class="trendClass(avgWorkHoursTrend)">
-                {{ formatTrend(avgWorkHoursTrend) }}
-              </span>
-              <span class="trend-label">较上期</span>
-            </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm text-gray-500">总工时</span>
+            <Badge variant="secondary">小时</Badge>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">平均利用率</span>
-              <el-tag type="danger">%</el-tag>
-            </div>
-            <div class="stat-value">{{ stats.utilizationRate }}%</div>
-            <div class="stat-trend">
-              <span :class="trendClass(utilizationRateTrend)">
-                {{ formatTrend(utilizationRateTrend) }}
-              </span>
-              <span class="trend-label">较上期</span>
-            </div>
+          <div class="text-3xl font-bold text-gray-800 mb-2">{{ stats.totalWorkHours }}</div>
+          <div class="flex items-center gap-1 text-sm">
+            <span :class="trendClass(totalWorkHoursTrend)">
+              {{ formatTrend(totalWorkHoursTrend) }}
+            </span>
+            <span class="text-gray-500">较上期</span>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
 
-    <el-row :gutter="20" class="charts-section">
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>技师工时统计</span>
-            </div>
-          </template>
-          <div ref="technicianChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>利用率分析</span>
-            </div>
-          </template>
-          <div ref="utilizationChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm text-gray-500">人均工时</span>
+            <Badge variant="warning">小时</Badge>
+          </div>
+          <div class="text-3xl font-bold text-gray-800 mb-2">{{ stats.avgWorkHours }}</div>
+          <div class="flex items-center gap-1 text-sm">
+            <span :class="trendClass(avgWorkHoursTrend)">
+              {{ formatTrend(avgWorkHoursTrend) }}
+            </span>
+            <span class="text-gray-500">较上期</span>
+          </div>
+        </CardContent>
+      </Card>
 
-    <el-row :gutter="20" class="trend-section">
-      <el-col :span="24">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span>工时趋势</span>
-              <el-radio-group v-model="trendType" size="small" @change="renderTrendChart">
-                <el-radio-button label="day">按日</el-radio-button>
-                <el-radio-button label="week">按周</el-radio-button>
-              </el-radio-group>
-            </div>
-          </template>
-          <div ref="trendChartRef" class="chart-container-large"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm text-gray-500">平均利用率</span>
+            <Badge variant="destructive">%</Badge>
+          </div>
+          <div class="text-3xl font-bold text-gray-800 mb-2">{{ stats.utilizationRate }}%</div>
+          <div class="flex items-center gap-1 text-sm">
+            <span :class="trendClass(utilizationRateTrend)">
+              {{ formatTrend(utilizationRateTrend) }}
+            </span>
+            <span class="text-gray-500">较上期</span>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card class="table-section">
-      <template #header>
-        <div class="card-header">
-          <span>技师排班明细</span>
-        </div>
-      </template>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>技师工时统计</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="technicianChartRef" class="h-[300px] w-full"></div>
+        </CardContent>
+      </Card>
 
-      <el-table :data="stats.byTechnician" border style="width: 100%">
-        <el-table-column prop="technicianId" label="技师 ID" width="80" />
-        <el-table-column prop="technicianName" label="技师姓名" width="120" />
-        <el-table-column prop="totalSchedules" label="排班次数" width="100" sortable>
-          <template #default="{ row }">
-            <el-tag :type="getCountTagType(row.totalSchedules)">
-              {{ row.totalSchedules }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalWorkHours" label="总工时" width="100" sortable>
-          <template #default="{ row }">
-            <span class="highlight">{{ row.totalWorkHours }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="avgWorkHours" label="人均工时" width="100" sortable />
-        <el-table-column prop="utilizationRate" label="利用率" width="120" sortable>
-          <template #default="{ row }">
-            <el-progress
-              :percentage="parseFloat(row.utilizationRate)"
-              :color="getProgressColor(row.utilizationRate)"
-              :format="(val: number) => `${val}%`"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              @click="viewTechnicianDetail(row.technicianId)"
+      <Card>
+        <CardHeader>
+          <CardTitle>利用率分析</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div ref="utilizationChartRef" class="h-[300px] w-full"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="mb-6">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>工时趋势</CardTitle>
+          <div class="flex rounded-md overflow-hidden border">
+            <button
+              :class="['px-3 py-1.5 text-sm', trendType === 'day' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-50']"
+              @click="trendType = 'day'; renderTrendChart()"
             >
-              查看详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+              按日
+            </button>
+            <button
+              :class="['px-3 py-1.5 text-sm', trendType === 'week' ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-50']"
+              @click="trendType = 'week'; renderTrendChart()"
+            >
+              按周
+            </button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div ref="trendChartRef" class="h-[400px] w-full"></div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>技师排班明细</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-gray-50 border-b">
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">技师 ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">技师姓名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">排班次数</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">总工时</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">人均工时</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 border-r">利用率</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in stats.byTechnician" :key="row.technicianId" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm border-r">{{ row.technicianId }}</td>
+                <td class="px-4 py-3 text-sm border-r">{{ row.technicianName }}</td>
+                <td class="px-4 py-3 text-sm border-r">
+                  <Badge :variant="getCountBadgeVariant(row.totalSchedules)">
+                    {{ row.totalSchedules }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm text-blue-600 font-medium border-r">{{ row.totalWorkHours }}</td>
+                <td class="px-4 py-3 text-sm border-r">{{ row.avgWorkHours }}</td>
+                <td class="px-4 py-3 border-r">
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        class="h-full rounded-full transition-all"
+                        :style="{ width: `${row.utilizationRate}%`, backgroundColor: getProgressColor(row.utilizationRate) }"
+                      ></div>
+                    </div>
+                    <span class="text-sm text-gray-600 w-12">{{ row.utilizationRate }}%</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <Button variant="link" class="p-0 h-auto" @click="viewTechnicianDetail(row.technicianId)">
+                    查看详情
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Download } from '@element-plus/icons-vue'
+import { Download, TrendingUp, TrendingDown } from 'lucide-vue-next'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import dayjs from 'dayjs'
-import { getScheduleStats, type ScheduleStats, type TechnicianStats } from '@/api/pms/technician-schedule'
+import { getScheduleStats, type ScheduleStats } from '@/api/pms/technician-schedule'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { DatePicker } from '@/components/ui/date-picker'
 
 const router = useRouter()
 const loading = ref(false)
-const dateRange = ref<[string, string]>([
-  dayjs().startOf('month').format('YYYY-MM-DD'),
-  dayjs().endOf('month').format('YYYY-MM-DD')
-])
+const startDate = ref(dayjs().startOf('month').format('YYYY-MM-DD'))
+const endDate = ref(dayjs().endOf('month').format('YYYY-MM-DD'))
 
 const stats = ref<ScheduleStats>({
   totalSchedules: 0,
@@ -222,8 +232,7 @@ const utilizationRateTrend = ref(0)
 const fetchStats = async () => {
   loading.value = true
   try {
-    const [startDate, endDate] = dateRange.value
-    const res = await getScheduleStats(startDate, endDate)
+    const res = await getScheduleStats(startDate.value, endDate.value)
     stats.value = res
     
     calculateTrends()
@@ -232,14 +241,13 @@ const fetchStats = async () => {
     renderTrendChart()
   } catch (error) {
     console.error('获取统计数据失败:', error)
-    ElMessage.error('获取统计数据失败')
+    toast.error('获取统计数据失败')
   } finally {
     loading.value = false
   }
 }
 
 const calculateTrends = () => {
-  // 模拟趋势计算（实际应该对比上一期数据）
   totalSchedulesTrend.value = Math.random() * 20 - 10
   totalWorkHoursTrend.value = Math.random() * 15 - 8
   avgWorkHoursTrend.value = Math.random() * 10 - 5
@@ -252,22 +260,22 @@ const formatTrend = (value: number) => {
 }
 
 const trendClass = (value: number) => {
-  return value >= 0 ? 'trend-up' : 'trend-down'
+  return value >= 0 ? 'text-green-600 font-medium' : 'text-red-600 font-medium'
 }
 
-const getCountTagType = (count: number) => {
-  if (count >= 20) return 'success'
-  if (count >= 10) return 'primary'
+const getCountBadgeVariant = (count: number) => {
+  if (count >= 20) return 'default'
+  if (count >= 10) return 'secondary'
   if (count >= 5) return 'warning'
-  return 'info'
+  return 'outline'
 }
 
 const getProgressColor = (percentage: number | string) => {
   const val = typeof percentage === 'string' ? parseFloat(percentage) : percentage
-  if (val >= 80) return '#67C23A'
-  if (val >= 60) return '#409EFF'
-  if (val >= 40) return '#E6A23C'
-  return '#F56C6C'
+  if (val >= 80) return '#22c55e'
+  if (val >= 60) return '#3b82f6'
+  if (val >= 40) return '#f59e0b'
+  return '#ef4444'
 }
 
 const renderTechnicianChart = () => {
@@ -384,7 +392,6 @@ const renderTrendChart = () => {
     dates = stats.value.byDate.map(d => dayjs(d.date).format('MM-DD'))
     hours = stats.value.byDate.map(d => d.totalWorkHours)
   } else {
-    // 按周聚合
     const weekData: Record<string, number> = {}
     stats.value.byDate.forEach(d => {
       const week = dayjs(d.date).week().toString()
@@ -421,12 +428,12 @@ const renderTrendChart = () => {
         data: hours,
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.5)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
+            { offset: 0, color: 'rgba(59, 130, 246, 0.5)' },
+            { offset: 1, color: 'rgba(59, 130, 246, 0.05)' }
           ])
         },
         itemStyle: {
-          color: '#409EFF'
+          color: '#3b82f6'
         }
       }
     ]
@@ -440,7 +447,7 @@ const handleDateRangeChange = () => {
 }
 
 const exportReport = () => {
-  ElMessage.success('报表导出功能开发中...')
+  toast.info('报表导出功能开发中...')
 }
 
 const viewTechnicianDetail = (technicianId: number) => {
@@ -465,113 +472,3 @@ onUnmounted(() => {
   trendChart?.dispose()
 })
 </script>
-
-<style scoped lang="scss">
-.schedule-stats-page {
-  padding: 20px;
-  
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    
-    .page-title {
-      font-size: 20px;
-      font-weight: 600;
-      color: #303133;
-      margin: 0;
-    }
-    
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-  }
-  
-  .overview-cards {
-    margin-bottom: 20px;
-    
-    .stat-card {
-      .stat-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-        
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-        }
-      }
-      
-      .stat-value {
-        font-size: 32px;
-        font-weight: bold;
-        color: #303133;
-        margin-bottom: 10px;
-      }
-      
-      .stat-trend {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 14px;
-        
-        .trend-up {
-          color: #67C23A;
-          font-weight: 500;
-        }
-        
-        .trend-down {
-          color: #F56C6C;
-          font-weight: 500;
-        }
-        
-        .trend-label {
-          color: #909399;
-          font-weight: normal;
-        }
-      }
-    }
-  }
-  
-  .charts-section {
-    margin-bottom: 20px;
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .chart-container {
-      height: 300px;
-      width: 100%;
-    }
-  }
-  
-  .trend-section {
-    margin-bottom: 20px;
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .chart-container-large {
-      height: 400px;
-      width: 100%;
-    }
-  }
-  
-  .table-section {
-    .highlight {
-      color: #409EFF;
-      font-weight: 500;
-    }
-  }
-}
-</style>
