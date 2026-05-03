@@ -1,785 +1,488 @@
-<template>
-  <div class="review-summary-container">
-    <!-- 统计概览卡片 -->
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon total">
-              <el-icon><Document /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalReviews }}</div>
-              <div class="stat-label">评价总数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon excellent">
-              <el-icon><StarFilled /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.excellentRate }}%</div>
-              <div class="stat-label">好评率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon average">
-              <el-icon><TrendCharts /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.averageScore }}</div>
-              <div class="stat-label">平均评分</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon today">
-              <el-icon><Calendar /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.todayReviews }}</div>
-              <div class="stat-label">今日评价</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 图表分析区域 -->
-    <el-row :gutter="20" class="charts-section">
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span>评分分布</span>
-            </div>
-          </template>
-          <div ref="scoreDistributionChart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span>评价趋势</span>
-            </div>
-          </template>
-          <div ref="reviewTrendChart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 商家评价对比 -->
-    <el-row :gutter="20" class="charts-section">
-      <el-col :span="24">
-        <el-card shadow="always">
-          <template #header>
-            <div class="card-header">
-              <span>商家评价对比</span>
-            </div>
-          </template>
-          <div ref="merchantComparisonChart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 搜索和筛选 -->
-    <el-card shadow="always" class="filter-section">
-      <el-form :inline="true" :model="filterForm" class="filter-form">
-        <el-form-item label="评分">
-          <el-select v-model="filterForm.rating" placeholder="全部评分" clearable style="width: 150px">
-            <el-option label="5 星" :value="5" />
-            <el-option label="4 星" :value="4" />
-            <el-option label="3 星" :value="3" />
-            <el-option label="2 星" :value="2" />
-            <el-option label="1 星" :value="1" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="商家">
-          <el-select v-model="filterForm.merchantId" placeholder="选择商家" clearable filterable style="width: 200px">
-            <el-option
-              v-for="merchant in merchants"
-              :key="merchant.id"
-              :label="merchant.name"
-              :value="merchant.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="服务类型">
-          <el-select v-model="filterForm.serviceType" placeholder="全部类型" clearable style="width: 150px">
-            <el-option label="洗澡美容" value="grooming" />
-            <el-option label="医疗服务" value="medical" />
-            <el-option label="寄养服务" value="boarding" />
-            <el-option label="训练服务" value="training" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="时间范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-          <el-button type="success" @click="handleExport">
-            <el-icon><Download /></el-icon>
-            导出
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <!-- 评价列表 -->
-    <el-card shadow="always" class="table-section">
-      <template #header>
-        <div class="card-header">
-          <span>评价列表</span>
-        </div>
-      </template>
-      <el-table
-        v-loading="loading"
-        :data="reviewList"
-        border
-        stripe
-        style="width: 100%"
-        @sort-change="handleSortChange"
-      >
-        <el-table-column prop="id" label="评价 ID" width="80" sortable />
-        <el-table-column label="用户" width="150">
-          <template #default="{ row }">
-            <div class="user-info">
-              <el-avatar :size="32" :src="row.userAvatar" />
-              <span>{{ row.username }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="merchantName" label="商家" width="150" />
-        <el-table-column prop="serviceName" label="服务" width="150" />
-        <el-table-column label="评分" width="100">
-          <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled show-score text-color="#ff9900" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="sentiment" label="情感分析" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getSentimentType(row.sentiment)">
-              {{ getSentimentLabel(row.sentiment) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="content" label="评价内容" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="createdAt" label="评价时间" width="160" sortable>
-          <template #default="{ row }">
-            {{ formatDate(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewDetail(row)">详情</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <!-- 分页 -->
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
-
-    <!-- 评价详情弹窗 -->
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="评价详情"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-descriptions :column="1" border v-if="currentReview">
-        <el-descriptions-item label="用户">{{ currentReview.username }}</el-descriptions-item>
-        <el-descriptions-item label="商家">{{ currentReview.merchantName }}</el-descriptions-item>
-        <el-descriptions-item label="服务">{{ currentReview.serviceName }}</el-descriptions-item>
-        <el-descriptions-item label="评分">
-          <el-rate v-model="currentReview.rating" disabled show-score text-color="#ff9900" />
-        </el-descriptions-item>
-        <el-descriptions-item label="情感分析">
-          <el-tag :type="getSentimentType(currentReview.sentiment)">
-            {{ getSentimentLabel(currentReview.sentiment) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="评价内容" :span="2">
-          {{ currentReview.content }}
-        </el-descriptions-item>
-        <el-descriptions-item label="评价时间">
-          {{ formatDate(currentReview.createdAt) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="图片" :span="2" v-if="currentReview.images && currentReview.images.length > 0">
-          <el-image
-            v-for="(image, index) in currentReview.images"
-            :key="index"
-            :src="image"
-            :preview-src-list="currentReview.images"
-            :initial-index="index"
-            fit="cover"
-            style="width: 100px; height: 100px; margin-right: 10px"
-          />
-        </el-descriptions-item>
-        <el-descriptions-item label="商家回复" :span="2" v-if="currentReview.merchantReply">
-          {{ currentReview.merchantReply }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
 import {
-  Document,
-  StarFilled,
-  TrendCharts,
-  Calendar,
-  Search,
-  Refresh,
-  Download
-} from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { ECharts } from 'echarts'
-import {
-  getReviewStats,
-  getReviewList,
-  getMerchants,
-  exportReviews
+  getReviewSummaries,
+  getReviewSummaryDetail,
+  getReviewSummaryStatistics,
+  type ReviewSummary
 } from '@/api/pms/quality-control'
+import { usePagination } from '@/composables/usePagination'
+import {
+  Search,
+  RefreshCw,
+  Eye,
+  MessageSquare,
+  Star,
+  TrendingUp,
+  TrendingDown,
+  ThumbsUp,
+  ThumbsDown
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
-// 类型定义
-interface Review {
-  id: number
-  username: string
-  userAvatar: string
-  merchantName: string
-  serviceName: string
-  rating: number
-  sentiment: 'positive' | 'neutral' | 'negative'
-  content: string
-  createdAt: string
-  images?: string[]
-  merchantReply?: string
-}
-
-interface ReviewStats {
-  totalReviews: number
-  excellentRate: number
-  averageScore: number
-  todayReviews: number
-}
-
-interface Merchant {
-  id: number
-  name: string
-}
-
-interface FilterForm {
-  rating: number | null
-  merchantId: number | null
-  serviceType: string | null
-  dateRange: [Date, Date] | null
-}
-
-interface Pagination {
-  currentPage: number
-  pageSize: number
-  total: number
-}
-
-// 响应式数据
 const loading = ref(false)
-const stats = reactive<ReviewStats>({
-  totalReviews: 0,
-  excellentRate: 0,
-  averageScore: 0,
-  todayReviews: 0
-})
-const reviewList = ref<Review[]>([])
-const merchants = ref<Merchant[]>([])
-const detailDialogVisible = ref(false)
-const currentReview = ref<Review | null>(null)
+const summaryList = ref<ReviewSummary[]>([])
+const searchQuery = ref('')
 
-const filterForm = reactive<FilterForm>({
-  rating: null,
-  merchantId: null,
-  serviceType: null,
-  dateRange: null
-})
+const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
-const pagination = reactive<Pagination>({
-  currentPage: 1,
-  pageSize: 10,
-  total: 0
+const sentimentFilter = ref('')
+const ratingFilter = ref('')
+
+const dialogVisible = ref(false)
+const currentSummary = ref<ReviewSummary | null>(null)
+
+const statistics = ref({
+  totalCount: 0,
+  avgRating: 0,
+  positiveCount: 0,
+  negativeCount: 0,
+  responseRate: 0
 })
 
-// 图表实例
-let scoreDistributionChartRef: ECharts | null = null
-let reviewTrendChartRef: ECharts | null = null
-let merchantComparisonChartRef: ECharts | null = null
+const filteredList = computed(() => {
+  let result = summaryList.value
 
-// 图表 DOM 引用
-const scoreDistributionChart = ref<HTMLElement | null>(null)
-const reviewTrendChart = ref<HTMLElement | null>(null)
-const merchantComparisonChart = ref<HTMLElement | null>(null)
-
-// 格式化日期
-const formatDate = (date: string) => {
-  return new Date(date).toLocaleString('zh-CN')
-}
-
-// 获取情感类型
-const getSentimentType = (sentiment: string) => {
-  const typeMap = {
-    positive: 'success',
-    neutral: 'warning',
-    negative: 'danger'
+  if (sentimentFilter.value) {
+    result = result.filter(item => item.sentiment === sentimentFilter.value)
   }
-  return typeMap[sentiment as keyof typeof typeMap] || 'info'
-}
 
-// 获取情感标签
-const getSentimentLabel = (sentiment: string) => {
-  const labelMap = {
-    positive: '正面',
-    neutral: '中性',
-    negative: '负面'
+  if (ratingFilter.value) {
+    result = result.filter(item => item.rating === Number(ratingFilter.value))
   }
-  return labelMap[sentiment as keyof typeof labelMap] || sentiment
+
+  if (searchQuery.value) {
+    const query = searchQuery.value.toLowerCase()
+    result = result.filter(
+      item =>
+        item.merchantName?.toLowerCase().includes(query) ||
+        item.serviceName?.toLowerCase().includes(query)
+    )
+  }
+
+  return result
+})
+
+const paginatedList = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return filteredList.value.slice(start, end)
+})
+
+const handleSearch = () => {
+  setPage(1)
+  setTotal(filteredList.value.length)
 }
 
-// 加载统计数据
-const loadStats = async () => {
+const handleReset = () => {
+  searchQuery.value = ''
+  sentimentFilter.value = ''
+  ratingFilter.value = ''
+  loadSummaries()
+}
+
+const handleViewDetail = async (summary: ReviewSummary) => {
   try {
-    const data = await getReviewStats()
-    stats.totalReviews = data.totalReviews
-    stats.excellentRate = data.excellentRate
-    stats.averageScore = data.averageScore
-    stats.todayReviews = data.todayReviews
+    const res = await getReviewSummaryDetail(summary.id)
+    if (res.code === 200 && res.data) {
+      currentSummary.value = res.data
+      dialogVisible.value = true
+    }
   } catch (error) {
-    ElMessage.error('加载统计数据失败')
+    toast.error('获取评价汇总详情失败')
+    console.error('Error getting summary detail:', error)
   }
 }
 
-// 加载评价列表
-const loadReviewList = async () => {
+const loadSummaries = async () => {
   loading.value = true
   try {
-    const params = {
-      page: pagination.currentPage,
-      size: pagination.pageSize,
-      rating: filterForm.rating || undefined,
-      merchantId: filterForm.merchantId || undefined,
-      serviceType: filterForm.serviceType || undefined,
-      startDate: filterForm.dateRange?.[0].toISOString().split('T')[0],
-      endDate: filterForm.dateRange?.[1].toISOString().split('T')[0]
+    const params: any = {
+      sentiment: sentimentFilter.value || undefined,
+      rating: ratingFilter.value || undefined,
+      page: page.value,
+      pageSize: pageSize.value
     }
-    const data = await getReviewList(params)
-    reviewList.value = data.list
-    pagination.total = data.total
+
+    const res = await getReviewSummaries(params)
+    if (res.code === 200 && res.data) {
+      summaryList.value = res.data
+      setTotal(res.data.length)
+    }
+
+    loadStatistics()
   } catch (error) {
-    ElMessage.error('加载评价列表失败')
+    toast.error('加载评价汇总失败')
+    console.error('Error loading summaries:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 加载商家列表
-const loadMerchants = async () => {
+const loadStatistics = async () => {
   try {
-    merchants.value = await getMerchants()
-  } catch (error) {
-    ElMessage.error('加载商家列表失败')
-  }
-}
-
-// 初始化评分分布图表
-const initScoreDistributionChart = () => {
-  if (!scoreDistributionChart.value) return
-  
-  scoreDistributionChartRef = echarts.init(scoreDistributionChart.value)
-  
-  const option = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{a} <br/>{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '评分分布',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          { value: 300, name: '5 星', itemStyle: { color: '#67c23a' } },
-          { value: 200, name: '4 星', itemStyle: { color: '#409eff' } },
-          { value: 100, name: '3 星', itemStyle: { color: '#e6a23c' } },
-          { value: 50, name: '2 星', itemStyle: { color: '#f56c6c' } },
-          { value: 30, name: '1 星', itemStyle: { color: '#909399' } }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  scoreDistributionChartRef.setOption(option)
-}
-
-// 初始化评价趋势图表
-const initReviewTrendChart = () => {
-  if (!reviewTrendChart.value) return
-  
-  reviewTrendChartRef = echarts.init(reviewTrendChart.value)
-  
-  const option = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    legend: {
-      data: ['好评', '中评', '差评']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: '好评',
-        type: 'line',
-        stack: 'Total',
-        data: [120, 132, 101, 134, 90, 230, 210],
-        itemStyle: { color: '#67c23a' }
-      },
-      {
-        name: '中评',
-        type: 'line',
-        stack: 'Total',
-        data: [20, 32, 21, 34, 19, 43, 30],
-        itemStyle: { color: '#e6a23c' }
-      },
-      {
-        name: '差评',
-        type: 'line',
-        stack: 'Total',
-        data: [5, 12, 8, 14, 9, 23, 20],
-        itemStyle: { color: '#f56c6c' }
-      }
-    ]
-  }
-  
-  reviewTrendChartRef.setOption(option)
-}
-
-// 初始化商家对比图表
-const initMerchantComparisonChart = () => {
-  if (!merchantComparisonChart.value) return
-  
-  merchantComparisonChartRef = echarts.init(merchantComparisonChart.value)
-  
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    legend: {
-      data: ['平均评分', '评价数量']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: ['商家 A', '商家 B', '商家 C', '商家 D', '商家 E']
-    },
-    yAxis: [
-      {
-        type: 'value',
-        name: '平均评分',
-        min: 0,
-        max: 5
-      },
-      {
-        type: 'value',
-        name: '评价数量'
-      }
-    ],
-    series: [
-      {
-        name: '平均评分',
-        type: 'bar',
-        data: [4.8, 4.5, 4.2, 3.9, 4.6],
-        itemStyle: { color: '#409eff' }
-      },
-      {
-        name: '评价数量',
-        type: 'line',
-        yAxisIndex: 1,
-        data: [500, 450, 380, 320, 480],
-        itemStyle: { color: '#67c23a' }
-      }
-    ]
-  }
-  
-  merchantComparisonChartRef.setOption(option)
-}
-
-// 处理搜索
-const handleSearch = () => {
-  pagination.currentPage = 1
-  loadReviewList()
-}
-
-// 处理重置
-const handleReset = () => {
-  filterForm.rating = null
-  filterForm.merchantId = null
-  filterForm.serviceType = null
-  filterForm.dateRange = null
-  pagination.currentPage = 1
-  loadReviewList()
-}
-
-// 处理导出
-const handleExport = async () => {
-  try {
-    await ElMessageBox.confirm('确定要导出评价数据吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await exportReviews({
-      rating: filterForm.rating || undefined,
-      merchantId: filterForm.merchantId || undefined,
-      serviceType: filterForm.serviceType || undefined,
-      startDate: filterForm.dateRange?.[0].toISOString().split('T')[0],
-      endDate: filterForm.dateRange?.[1].toISOString().split('T')[0]
-    })
-    
-    ElMessage.success('导出成功')
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('导出失败')
+    const res = await getReviewSummaryStatistics({})
+    if (res.code === 200 && res.data) {
+      statistics.value = res.data
     }
+  } catch (error) {
+    console.error('Error loading statistics:', error)
   }
 }
 
-// 处理查看详情
-const handleViewDetail = (review: Review) => {
-  currentReview.value = review
-  detailDialogVisible.value = true
+const getSentimentBadgeVariant = (sentiment: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    positive: 'default',
+    neutral: 'secondary',
+    negative: 'destructive'
+  }
+  return variants[sentiment] || 'outline'
 }
 
-// 处理排序变化
-const handleSortChange = (prop: any) => {
-  // 实现排序逻辑
-  console.log('排序变化:', prop)
+const getSentimentText = (sentiment: string) => {
+  const texts: Record<string, string> = {
+    positive: '正面',
+    neutral: '中性',
+    negative: '负面'
+  }
+  return texts[sentiment] || sentiment
 }
 
-// 处理每页条数变化
-const handleSizeChange = (size: number) => {
-  pagination.pageSize = size
-  pagination.currentPage = 1
-  loadReviewList()
+const getSentimentIcon = (sentiment: string) => {
+  const icons: Record<string, any> = {
+    positive: ThumbsUp,
+    neutral: Minus,
+    negative: ThumbsDown
+  }
+  return icons[sentiment] || Minus
 }
 
-// 处理页码变化
-const handleCurrentChange = (page: number) => {
-  pagination.currentPage = page
-  loadReviewList()
+const getRatingColor = (rating: number) => {
+  if (rating >= 4) return 'text-green-500'
+  if (rating >= 3) return 'text-amber-500'
+  return 'text-red-500'
 }
 
-// 窗口大小变化时重新渲染图表
-const handleResize = () => {
-  scoreDistributionChartRef?.resize()
-  reviewTrendChartRef?.resize()
-  merchantComparisonChartRef?.resize()
-}
+import { Minus } from 'lucide-vue-next'
 
-// 生命周期钩子
 onMounted(() => {
-  loadStats()
-  loadReviewList()
-  loadMerchants()
-  
-  // 延迟初始化图表，确保 DOM 已渲染
-  setTimeout(() => {
-    initScoreDistributionChart()
-    initReviewTrendChart()
-    initMerchantComparisonChart()
-  }, 100)
-  
-  window.addEventListener('resize', handleResize)
+  loadSummaries()
 })
-
-// 监听筛选条件变化
-watch(() => filterForm, () => {
-  handleSearch()
-}, { deep: true })
 </script>
 
-<style scoped>
-.review-summary-container {
-  padding: 20px;
-}
+<template>
+  <div class="review-summary p-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground mb-5">
+      <a href="#/pms/dashboard" class="hover:text-foreground">PMS 首页</a>
+      <span>/</span>
+      <span>服务质量管控</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">评价汇总</span>
+    </nav>
 
-.stats-cards {
-  margin-bottom: 20px;
-}
+    <div class="grid grid-cols-5 gap-4 mb-5">
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <MessageSquare :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">评价总数</div>
+            <div class="text-2xl font-bold">{{ statistics.totalCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-.stat-card {
-  border-radius: 8px;
-}
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <Star :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">平均评分</div>
+            <div class="text-2xl font-bold">{{ statistics.avgRating }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-.stat-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <ThumbsUp :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">正面评价</div>
+            <div class="text-2xl font-bold text-green-500">{{ statistics.positiveCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: white;
-}
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white shrink-0">
+            <ThumbsDown :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">负面评价</div>
+            <div class="text-2xl font-bold text-red-500">{{ statistics.negativeCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-.stat-icon.total {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0">
+            <TrendingUp :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">回复率</div>
+            <div class="text-2xl font-bold">{{ statistics.responseRate }}%</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-.stat-icon.excellent {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
+    <Card class="search-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入商家或服务名称"
+                class="w-64 pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
 
-.stat-icon.average {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">情感倾向</Label>
+            <Select v-model="sentimentFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="positive">正面</SelectItem>
+                <SelectItem value="neutral">中性</SelectItem>
+                <SelectItem value="negative">负面</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-.stat-icon.today {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">评分</Label>
+            <Select v-model="ratingFilter">
+              <SelectTrigger class="w-24">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="5">5星</SelectItem>
+                <SelectItem value="4">4星</SelectItem>
+                <SelectItem value="3">3星</SelectItem>
+                <SelectItem value="2">2星</SelectItem>
+                <SelectItem value="1">1星</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-.stat-info {
-  text-align: right;
-}
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  line-height: 1;
-}
+    <Card class="table-card">
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left font-medium">汇总 ID</th>
+                <th class="px-4 py-3 text-left font-medium">商家名称</th>
+                <th class="px-4 py-3 text-left font-medium">服务名称</th>
+                <th class="px-4 py-3 text-left font-medium">评分</th>
+                <th class="px-4 py-3 text-left font-medium">情感倾向</th>
+                <th class="px-4 py-3 text-left font-medium">评价数量</th>
+                <th class="px-4 py-3 text-left font-medium">汇总时间</th>
+                <th class="px-4 py-3 text-left font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="paginatedList.length === 0">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="item in paginatedList" :key="item.id" class="border-b hover:bg-muted/30 transition-colors">
+                <td class="px-4 py-3">{{ item.id }}</td>
+                <td class="px-4 py-3">{{ item.merchantName }}</td>
+                <td class="px-4 py-3">{{ item.serviceName }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-1">
+                    <Star :size="16" class="text-amber-400 fill-amber-400" />
+                    <span :class="getRatingColor(item.rating)" class="font-bold">{{ item.rating }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getSentimentBadgeVariant(item.sentiment)">
+                    <component :is="getSentimentIcon(item.sentiment)" :size="14" class="mr-1" />
+                    {{ getSentimentText(item.sentiment) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.reviewCount }}条</td>
+                <td class="px-4 py-3">{{ item.summaryTime }}</td>
+                <td class="px-4 py-3">
+                  <Button size="sm" variant="outline" @click="handleViewDetail(item)">
+                    <Eye class="h-4 w-4 mr-1" />
+                    详情
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-top: 8px;
-}
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select :model-value="String(pageSize)" @update:model-value="(v: string) => setPageSize(Number(v))">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                :disabled="page <= 1"
+                @click="setPage(page - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                :disabled="page >= Math.ceil(total / pageSize)"
+                @click="setPage(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-.charts-section {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: bold;
-}
-
-.chart-container {
-  height: 300px;
-  width: 100%;
-}
-
-.filter-section {
-  margin-bottom: 20px;
-}
-
-.filter-form {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.table-section {
-  margin-bottom: 20px;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-</style>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>评价汇总详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentSummary" class="grid grid-cols-2 gap-4 py-4">
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">汇总 ID</Label>
+            <div>{{ currentSummary.id }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">商家名称</Label>
+            <div>{{ currentSummary.merchantName }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">服务名称</Label>
+            <div>{{ currentSummary.serviceName }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">评分</Label>
+            <div class="flex items-center gap-1">
+              <Star :size="16" class="text-amber-400 fill-amber-400" />
+              <span :class="getRatingColor(currentSummary.rating)" class="font-bold text-lg">{{ currentSummary.rating }}</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">情感倾向</Label>
+            <div>
+              <Badge :variant="getSentimentBadgeVariant(currentSummary.sentiment)">
+                <component :is="getSentimentIcon(currentSummary.sentiment)" :size="14" class="mr-1" />
+                {{ getSentimentText(currentSummary.sentiment) }}
+              </Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">评价数量</Label>
+            <div>{{ currentSummary.reviewCount }}条</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">汇总时间</Label>
+            <div>{{ currentSummary.summaryTime }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">回复状态</Label>
+            <div>{{ currentSummary.responded ? '已回复' : '未回复' }}</div>
+          </div>
+          <div class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">评价摘要</Label>
+            <div class="whitespace-pre-wrap">{{ currentSummary.summary }}</div>
+          </div>
+          <div v-if="currentSummary.keywords" class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">关键词</Label>
+            <div class="flex flex-wrap gap-2">
+              <Badge v-for="keyword in currentSummary.keywords" :key="keyword" variant="outline">
+                {{ keyword }}
+              </Badge>
+            </div>
+          </div>
+          <div v-if="currentSummary.response" class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">商家回复</Label>
+            <div class="whitespace-pre-wrap">{{ currentSummary.response }}</div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
