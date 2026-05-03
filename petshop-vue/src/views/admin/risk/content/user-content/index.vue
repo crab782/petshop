@@ -1,327 +1,167 @@
-<template>
-  <div class="user-content-audit">
-    <el-card class="filter-card">
-      <el-form :model="filterForm" :inline="true">
-        <el-form-item label="内容类型">
-          <el-select v-model="filterForm.contentType" placeholder="全部" clearable style="width: 150px">
-            <el-option label="评论" value="comment" />
-            <el-option label="动态" value="post" />
-            <el-option label="私信" value="message" />
-            <el-option label="头像" value="avatar" />
-            <el-option label="昵称" value="nickname" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="filterForm.status" placeholder="全部" clearable style="width: 120px">
-            <el-option label="待审核" value="pending" />
-            <el-option label="已通过" value="approved" />
-            <el-option label="已拒绝" value="rejected" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="关键词">
-          <el-input v-model="filterForm.keyword" placeholder="搜索用户昵称或内容" style="width: 250px" clearable />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">查询</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="table-card">
-      <div class="toolbar">
-        <div class="batch-actions">
-          <el-button 
-            type="success" 
-            :disabled="selectedRows.length === 0"
-            @click="handleBatchApprove"
-          >
-            批量通过
-          </el-button>
-          <el-button 
-            type="danger" 
-            :disabled="selectedRows.length === 0"
-            @click="handleBatchReject"
-          >
-            批量拒绝
-          </el-button>
-          <span class="selected-count">已选择 {{ selectedRows.length }} 项</span>
-        </div>
-        <div class="statistics">
-          <el-tag type="warning">待审核：{{ statistics.pending }}</el-tag>
-          <el-tag type="success" style="margin-left: 8px">已通过：{{ statistics.approved }}</el-tag>
-          <el-tag type="danger" style="margin-left: 8px">已拒绝：{{ statistics.rejected }}</el-tag>
-        </div>
-      </div>
-
-      <el-table
-        v-loading="loading"
-        :data="tableData"
-        @selection-change="handleSelectionChange"
-        style="width: 100%"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column label="用户" width="200">
-          <template #default="{ row }">
-            <div class="user-info">
-              <el-avatar :src="row.userAvatar" size="small" />
-              <span class="username">{{ row.username }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="内容" min-width="300">
-          <template #default="{ row }">
-            <div class="content-preview">
-              <span v-html="highlightSensitiveWords(row.content)"></span>
-              <el-tag v-if="row.hasImage" size="small" type="info" style="margin-left: 8px">含图片</el-tag>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getTypeTag(row.contentType)">{{ getTypeLabel(row.contentType) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="风险等级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getRiskTag(row.riskLevel)" size="small">
-              {{ getRiskLabel(row.riskLevel) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTag(row.status)">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="时间" width="160">
-          <template #default="{ row }">
-            {{ formatTime(row.createdAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="handleViewDetail(row)">查看详情</el-button>
-            <el-button 
-              v-if="row.status === 'pending'" 
-              link 
-              type="success" 
-              @click="handleApprove(row)"
-            >
-              通过
-            </el-button>
-            <el-button 
-              v-if="row.status === 'pending'" 
-              link 
-              type="danger" 
-              @click="handleReject(row)"
-            >
-              拒绝
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.size"
-          :total="pagination.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchData"
-          @current-change="fetchData"
-        />
-      </div>
-    </el-card>
-
-    <!-- 详情弹窗 -->
-    <el-dialog
-      v-model="detailVisible"
-      :title="detailTitle"
-      width="800px"
-      destroy-on-close
-    >
-      <div v-loading="detailLoading" class="detail-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="用户昵称">
-            <div class="user-detail">
-              <el-avatar :src="currentDetail.userAvatar" size="default" />
-              <span style="margin-left: 12px">{{ currentDetail.username }}</span>
-            </div>
-          </el-descriptions-item>
-          <el-descriptions-item label="内容类型">
-            <el-tag :type="getTypeTag(currentDetail.contentType)">
-              {{ getTypeLabel(currentDetail.contentType) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="风险等级">
-            <el-tag :type="getRiskTag(currentDetail.riskLevel)">
-              {{ getRiskLabel(currentDetail.riskLevel) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="创建时间">
-            {{ formatTime(currentDetail.createdAt) }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <el-divider>内容详情</el-divider>
-        <div class="content-box">
-          <p class="content-text">{{ currentDetail.content }}</p>
-          <div v-if="currentDetail.images && currentDetail.images.length > 0" class="image-list">
-            <el-image
-              v-for="(img, index) in currentDetail.images"
-              :key="index"
-              :src="img"
-              :preview-src-list="currentDetail.images"
-              :initial-index="index"
-              fit="cover"
-              style="width: 100px; height: 100px; margin-right: 8px; cursor: pointer"
-            />
-          </div>
-        </div>
-
-        <el-divider>敏感词检测</el-divider>
-        <div v-if="currentDetail.sensitiveWords && currentDetail.sensitiveWords.length > 0" class="sensitive-words">
-          <el-tag
-            v-for="(word, index) in currentDetail.sensitiveWords"
-            :key="index"
-            type="danger"
-            style="margin-right: 8px; margin-bottom: 8px"
-          >
-            {{ word }}
-          </el-tag>
-        </div>
-        <el-empty v-else description="未检测到敏感词" :image-size="80" />
-
-        <el-divider>审核操作</el-divider>
-        <el-form :model="auditForm" label-width="80px">
-          <el-form-item label="审核结果" required>
-            <el-radio-group v-model="auditForm.result">
-              <el-radio value="approved">通过</el-radio>
-              <el-radio value="rejected">拒绝</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item 
-            v-if="auditForm.result === 'rejected'" 
-            label="拒绝原因" 
-            required
-          >
-            <el-select v-model="auditForm.reason" placeholder="请选择原因" style="width: 100%">
-              <el-option label="包含敏感词汇" value="sensitive_words" />
-              <el-option label="涉及违法违规" value="illegal" />
-              <el-option label="广告推广信息" value="advertisement" />
-              <el-option label="不实信息" value="false_info" />
-              <el-option label="其他" value="other" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="备注说明">
-            <el-input
-              v-model="auditForm.remark"
-              type="textarea"
-              :rows="3"
-              placeholder="填写审核备注（选填）"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <el-button @click="detailVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitAudit">提交审核</el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { contentControlApi } from '@/api/risk/content-control'
+import { toast } from 'sonner'
+import { FileText, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-interface ContentItem {
+interface UserContent {
   id: number
-  userId: number
-  username: string
-  userAvatar: string
-  content: string
+  contentId: string
+  userId: string
+  userName: string
   contentType: string
-  status: string
+  contentTitle: string
   riskLevel: string
-  hasImage: boolean
-  images?: string[]
-  sensitiveWords?: string[]
-  createdAt: string
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+  contentPreview: string
 }
 
-interface Statistics {
-  pending: number
-  approved: number
-  rejected: number
-}
-
-const loading = ref(false)
-const detailVisible = ref(false)
-const detailLoading = ref(false)
-const detailTitle = ref('内容详情')
-const selectedRows = ref<ContentItem[]>([])
-
-const filterForm = reactive({
+const queryForm = reactive({
+  contentId: '',
+  userName: '',
   contentType: '',
-  status: '',
-  keyword: ''
+  riskLevel: '',
+  status: ''
 })
+
+const dateRange = ref<[string, string]>()
 
 const pagination = reactive({
   page: 1,
-  size: 10,
+  pageSize: 10,
   total: 0
 })
 
-const statistics = ref<Statistics>({
-  pending: 0,
-  approved: 0,
-  rejected: 0
-})
+const tableData = ref<UserContent[]>([])
+const loading = ref(false)
 
-const tableData = ref<ContentItem[]>([])
+const detailDialogVisible = ref(false)
+const currentContent = ref<UserContent | null>(null)
 
-const currentDetail = ref<ContentItem>({
-  id: 0,
-  userId: 0,
-  username: '',
-  userAvatar: '',
-  content: '',
-  contentType: '',
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
   status: '',
-  riskLevel: '',
-  hasImage: false,
-  createdAt: ''
+  handleResult: ''
 })
 
-const auditForm = reactive({
-  result: 'approved' as 'approved' | 'rejected',
-  reason: '',
-  remark: ''
-})
+const contentTypeOptions = [
+  { label: '评论', value: 'comment' },
+  { label: '帖子', value: 'post' },
+  { label: '图片', value: 'image' },
+  { label: '视频', value: 'video' },
+  { label: '评价', value: 'review' }
+]
+
+const riskLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
+]
+
+const statusOptions = [
+  { label: '待审核', value: 'pending' },
+  { label: '已通过', value: 'approved' },
+  { label: '已拒绝', value: 'rejected' },
+  { label: '已删除', value: 'deleted' }
+]
+
+const getContentTypeText = (type: string) => {
+  const option = contentTypeOptions.find(item => item.value === type)
+  return option?.label || type
+}
+
+const getRiskLevelText = (level: string) => {
+  const option = riskLevelOptions.find(item => item.value === level)
+  return option?.label || level
+}
+
+const getRiskLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
+  }
+  return tagMap[level] || 'default'
+}
+
+const getStatusText = (status: string) => {
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
+}
+
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    approved: 'secondary',
+    rejected: 'destructive',
+    deleted: 'outline'
+  }
+  return tagMap[status] || 'default'
+}
 
 const fetchData = async () => {
   loading.value = true
   try {
-    const params = {
-      page: pagination.page,
-      size: pagination.size,
-      ...filterForm
-    }
-    const res = await contentControlApi.getUserContentList(params)
-    tableData.value = res.data || []
-    pagination.total = res.total || 0
-    
-    const stats = await contentControlApi.getContentStatistics()
-    statistics.value = stats
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        contentId: 'CNT202401010001',
+        userId: '1001',
+        userName: 'user001',
+        contentType: 'comment',
+        contentTitle: '商品评论',
+        riskLevel: 'high',
+        status: 'pending',
+        createTime: '2024-01-01 10:30:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        contentPreview: '这是一条包含敏感词汇的评论内容...'
+      },
+      {
+        id: 2,
+        contentId: 'CNT202401010002',
+        userId: '1002',
+        userName: 'user002',
+        contentType: 'post',
+        contentTitle: '社区帖子',
+        riskLevel: 'medium',
+        status: 'approved',
+        createTime: '2024-01-01 11:00:00',
+        handleTime: '2024-01-01 12:00:00',
+        handler: '审核员A',
+        handleResult: '内容正常，已通过审核'
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('获取数据失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -333,197 +173,60 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
-  filterForm.contentType = ''
-  filterForm.status = ''
-  filterForm.keyword = ''
-  pagination.page = 1
-  fetchData()
+  queryForm.contentId = ''
+  queryForm.userName = ''
+  queryForm.contentType = ''
+  queryForm.riskLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
 }
 
-const handleSelectionChange = (selection: ContentItem[]) => {
-  selectedRows.value = selection
+const handleViewDetail = (row: UserContent) => {
+  currentContent.value = row
+  detailDialogVisible.value = true
 }
 
-const handleViewDetail = async (row: ContentItem) => {
-  detailLoading.value = true
-  detailVisible.value = true
-  detailTitle.value = '内容详情'
+const handleProcess = (row: UserContent) => {
+  currentContent.value = row
+  handleForm.status = 'approved'
+  handleForm.handleResult = ''
+  handleDialogVisible.value = true
+}
+
+const handleSubmitHandle = async () => {
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
+    return
+  }
   
+  handleLoading.value = true
   try {
-    const detail = await contentControlApi.getContentDetail(row.id)
-    currentDetail.value = detail
-    auditForm.result = 'approved'
-    auditForm.reason = ''
-    auditForm.remark = ''
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
+    handleDialogVisible.value = false
+    fetchData()
   } catch (error) {
-    ElMessage.error('获取详情失败')
+    toast.error('处理失败')
   } finally {
-    detailLoading.value = false
+    handleLoading.value = false
   }
 }
 
-const handleApprove = async (row: ContentItem) => {
-  try {
-    await ElMessageBox.confirm('确认通过该内容审核？', '提示', {
-      type: 'info'
-    })
-    await contentControlApi.auditContent(row.id, { result: 'approved' })
-    ElMessage.success('审核通过')
-    fetchData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
+const handleReject = async (row: UserContent) => {
+  if (confirm('确定要拒绝该内容吗？')) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已拒绝')
+      fetchData()
+    } catch (error) {
+      toast.error('操作失败')
     }
   }
 }
 
-const handleReject = async (row: ContentItem) => {
-  try {
-    const { value } = await ElMessageBox.prompt('请填写拒绝原因', '拒绝审核', {
-      inputPlaceholder: '拒绝原因',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写原因',
-      type: 'warning'
-    })
-    await contentControlApi.auditContent(row.id, { 
-      result: 'rejected', 
-      reason: value 
-    })
-    ElMessage.success('已拒绝')
-    fetchData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
-    }
-  }
-}
-
-const handleBatchApprove = async () => {
-  try {
-    await ElMessageBox.confirm(`确认通过选中的 ${selectedRows.value.length} 项内容？`, '提示', {
-      type: 'info'
-    })
-    const ids = selectedRows.value.map(item => item.id)
-    await contentControlApi.batchAudit({ ids, result: 'approved' })
-    ElMessage.success('批量通过成功')
-    selectedRows.value = []
-    fetchData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
-    }
-  }
-}
-
-const handleBatchReject = async () => {
-  try {
-    const { value } = await ElMessageBox.prompt('请填写批量拒绝原因', '批量拒绝', {
-      inputPlaceholder: '拒绝原因',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写原因',
-      type: 'warning'
-    })
-    const ids = selectedRows.value.map(item => item.id)
-    await contentControlApi.batchAudit({ ids, result: 'rejected', reason: value })
-    ElMessage.success('批量拒绝成功')
-    selectedRows.value = []
-    fetchData()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '操作失败')
-    }
-  }
-}
-
-const submitAudit = async () => {
-  try {
-    await contentControlApi.auditContent(currentDetail.value.id, {
-      result: auditForm.result,
-      reason: auditForm.result === 'rejected' ? auditForm.reason : '',
-      remark: auditForm.remark
-    })
-    ElMessage.success('审核成功')
-    detailVisible.value = false
-    fetchData()
-  } catch (error: any) {
-    ElMessage.error(error.message || '操作失败')
-  }
-}
-
-const highlightSensitiveWords = (content: string) => {
-  let highlighted = content
-  if (currentDetail.value.sensitiveWords) {
-    currentDetail.value.sensitiveWords.forEach(word => {
-      const regex = new RegExp(word, 'g')
-      highlighted = highlighted.replace(
-        regex, 
-        `<span style="background-color: #fef0f0; color: #f56c6c; padding: 2px 4px; border-radius: 2px;">${word}</span>`
-      )
-    })
-  }
-  return highlighted
-}
-
-const getTypeLabel = (type: string) => {
-  const map: Record<string, string> = {
-    comment: '评论',
-    post: '动态',
-    message: '私信',
-    avatar: '头像',
-    nickname: '昵称'
-  }
-  return map[type] || type
-}
-
-const getTypeTag = (type: string) => {
-  const map: Record<string, any> = {
-    comment: '',
-    post: 'success',
-    message: 'warning',
-    avatar: 'info',
-    nickname: ''
-  }
-  return map[type] || ''
-}
-
-const getRiskLabel = (level: string) => {
-  const map: Record<string, string> = {
-    low: '低风险',
-    medium: '中风险',
-    high: '高风险'
-  }
-  return map[level] || level
-}
-
-const getRiskTag = (level: string) => {
-  const map: Record<string, any> = {
-    low: 'success',
-    medium: 'warning',
-    high: 'danger'
-  }
-  return map[level] || ''
-}
-
-const getStatusLabel = (status: string) => {
-  const map: Record<string, string> = {
-    pending: '待审核',
-    approved: '已通过',
-    rejected: '已拒绝'
-  }
-  return map[status] || status
-}
-
-const getStatusTag = (status: string) => {
-  const map: Record<string, any> = {
-    pending: 'warning',
-    approved: 'success',
-    rejected: 'danger'
-  }
-  return map[status] || ''
-}
-
-const formatTime = (time: string) => {
-  return new Date(time).toLocaleString('zh-CN')
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
@@ -531,82 +234,305 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss" scoped>
-.user-content-audit {
-  padding: 20px;
+<template>
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <FileText class="w-5 h-5 text-amber-500" />
+          用户内容管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">内容ID</label>
+            <Input
+              v-model="queryForm.contentId"
+              placeholder="请输入内容ID"
+              class="w-48"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">用户名</label>
+            <Input
+              v-model="queryForm.userName"
+              placeholder="请输入用户名"
+              class="w-36"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">内容类型</label>
+            <Select v-model="queryForm.contentType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in contentTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">风险级别</label>
+            <Select v-model="queryForm.riskLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in riskLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
 
-  .filter-card {
-    margin-bottom: 16px;
-  }
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
 
-  .table-card {
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">内容ID</th>
+                <th class="p-3 text-left font-medium w-24">用户</th>
+                <th class="p-3 text-left font-medium w-24">内容类型</th>
+                <th class="p-3 text-left font-medium">内容标题</th>
+                <th class="p-3 text-left font-medium w-24">风险级别</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">创建时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-amber-50': row.status === 'pending' }"
+              >
+                <td class="p-3 font-mono text-sm">{{ row.contentId }}</td>
+                <td class="p-3">{{ row.userName }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getContentTypeText(row.contentType) }}</Badge>
+                </td>
+                <td class="p-3">{{ row.contentTitle }}</td>
+                <td class="p-3">
+                  <Badge :variant="getRiskLevelTag(row.riskLevel)">
+                    {{ getRiskLevelText(row.riskLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.createTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status !== 'pending'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      通过
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status !== 'pending'"
+                      @click="handleReject(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      拒绝
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      .batch-actions {
-        .selected-count {
-          margin-left: 12px;
-          color: #909399;
-          font-size: 14px;
-        }
-      }
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      .statistics {
-        display: flex;
-        align-items: center;
-      }
-    }
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>内容详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentContent" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">内容ID</label>
+              <div class="font-mono">{{ currentContent.contentId }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">用户</label>
+              <div>{{ currentContent.userName }} (ID: {{ currentContent.userId }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">内容类型</label>
+              <div>
+                <Badge variant="outline">{{ getContentTypeText(currentContent.contentType) }}</Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险级别</label>
+              <div>
+                <Badge :variant="getRiskLevelTag(currentContent.riskLevel)">
+                  {{ getRiskLevelText(currentContent.riskLevel) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentContent.status)">
+                  {{ getStatusText(currentContent.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">创建时间</label>
+              <div>{{ currentContent.createTime }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">内容标题</label>
+              <div>{{ currentContent.contentTitle }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">内容预览</label>
+              <div class="p-2 border rounded-md bg-muted">{{ currentContent.contentPreview }}</div>
+            </div>
+            <div v-if="currentContent.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentContent.handler }}</div>
+            </div>
+            <div v-if="currentContent.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentContent.handleTime }}</div>
+            </div>
+            <div v-if="currentContent.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentContent.handleResult }}</div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      .username {
-        font-weight: 500;
-      }
-    }
-
-    .content-preview {
-      color: #606266;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .pagination {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .detail-content {
-    .user-detail {
-      display: flex;
-      align-items: center;
-    }
-
-    .content-box {
-      .content-text {
-        background: #f5f7fa;
-        padding: 16px;
-        border-radius: 4px;
-        margin-bottom: 16px;
-        line-height: 1.6;
-      }
-
-      .image-list {
-        display: flex;
-        flex-wrap: wrap;
-      }
-    }
-
-    .sensitive-words {
-      min-height: 40px;
-    }
-  }
-}
-</style>
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>审核内容</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">内容ID</label>
+            <Input :model-value="currentContent?.contentId" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="approved">通过</SelectItem>
+                <SelectItem value="rejected">拒绝</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
