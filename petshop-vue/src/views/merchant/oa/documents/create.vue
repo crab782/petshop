@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft } from 'lucide-vue-next'
 import type { Document, CreateDocumentData, Staff } from '@/api/oa'
 import { createDocument, updateDocument, getDocumentById, getStaffList } from '@/api/oa'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 
 const route = useRoute()
 const router = useRouter()
-const formRef = ref()
+const formRef = ref<HTMLFormElement>()
 
-// 加载状态
 const loading = ref(false)
 const submitting = ref(false)
 
-// 表单数据
 const formData = reactive<CreateDocumentData>({
   title: '',
   type: '',
@@ -22,7 +24,6 @@ const formData = reactive<CreateDocumentData>({
   readScope: []
 })
 
-// 表单验证规则
 const rules = {
   title: [
     { required: true, message: '请输入公文标题', trigger: 'blur' },
@@ -36,7 +37,6 @@ const rules = {
   ]
 }
 
-// 公文类型选项
 const typeOptions = [
   { value: 'notice', label: '通知' },
   { value: 'announcement', label: '公告' },
@@ -45,14 +45,10 @@ const typeOptions = [
   { value: 'other', label: '其他' }
 ]
 
-// 员工列表
 const staffList = ref<Staff[]>([])
-
-// 是否为编辑模式
 const isEdit = ref(false)
 const documentId = ref<number | undefined>()
 
-// 获取员工列表
 const getStaffListData = async () => {
   try {
     const res = await getStaffList()
@@ -62,7 +58,6 @@ const getStaffListData = async () => {
   }
 }
 
-// 获取公文详情（编辑模式）
 const getDocumentDetail = async (id: number) => {
   loading.value = true
   try {
@@ -78,40 +73,46 @@ const getDocumentDetail = async (id: number) => {
   }
 }
 
-// 提交表单
 const submitForm = async () => {
   if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
-    submitting.value = true
-    try {
-      if (isEdit.value && documentId.value) {
-        await updateDocument(documentId.value, formData as Partial<Document>)
-        ElMessage.success('更新成功')
-      } else {
-        await createDocument(formData)
-        ElMessage.success('发布成功')
-      }
-      router.push('/merchant/oa/documents')
-    } catch (error) {
-      console.error('提交公文失败:', error)
-    } finally {
-      submitting.value = false
+
+  if (!formData.title || formData.title.length < 2 || formData.title.length > 255) {
+    toast.error('请输入2到255个字符的公文标题')
+    return
+  }
+  if (!formData.type) {
+    toast.error('请选择公文类型')
+    return
+  }
+  if (!formData.content) {
+    toast.error('请输入公文内容')
+    return
+  }
+
+  submitting.value = true
+  try {
+    if (isEdit.value && documentId.value) {
+      await updateDocument(documentId.value, formData as Partial<Document>)
+      toast.success('更新成功')
+    } else {
+      await createDocument(formData)
+      toast.success('发布成功')
     }
-  })
+    router.push('/merchant/oa/documents')
+  } catch (error) {
+    console.error('提交公文失败:', error)
+  } finally {
+    submitting.value = false
+  }
 }
 
-// 返回列表
 const goBack = () => {
   router.back()
 }
 
-// 初始化
 onMounted(async () => {
   await getStaffListData()
-  
+
   const id = route.query.id as string
   if (id) {
     isEdit.value = true
@@ -122,97 +123,84 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="document-create">
-    <el-card shadow="never" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <el-button :icon="ArrowLeft" link @click="goBack">
-            返回
-          </el-button>
-          <h2>{{ isEdit ? '编辑公文' : '发布公文' }}</h2>
-        </div>
-      </template>
-
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px">
-        <el-form-item label="公文标题" prop="title">
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入公文标题"
-            maxlength="255"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="公文类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择公文类型" style="width: 100%">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+  <div class="p-6 max-w-5xl mx-auto">
+    <Card v-if="!loading" class="shadow-sm">
+      <CardHeader class="flex flex-row items-center gap-4 pb-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回
+        </Button>
+        <CardTitle class="text-xl">{{ isEdit ? '编辑公文' : '发布公文' }}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form ref="formRef" class="space-y-6">
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">公文标题</label>
+            <Input
+              v-model="formData.title"
+              placeholder="请输入公文标题"
+              maxlength="255"
             />
-          </el-select>
-        </el-form-item>
+            <p class="text-xs text-muted-foreground">{{ (formData.title || '').length }}/255</p>
+          </div>
 
-        <el-form-item label="公文内容" prop="content">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            :rows="15"
-            placeholder="请输入公文内容"
-          />
-        </el-form-item>
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">公文类型</label>
+            <Select v-model:model-value="formData.type as any">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择公文类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in typeOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="阅读范围">
-          <el-select
-            v-model="formData.readScope"
-            multiple
-            placeholder="请选择阅读范围（可选）"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="staff in staffList"
-              :key="staff.id"
-              :label="staff.name"
-              :value="staff.id"
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px] align-top pt-2">公文内容</label>
+            <textarea
+              v-model="formData.content"
+              class="flex min-h-[300px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入公文内容"
             />
-          </el-select>
-          <div class="form-item-tip">不选择则默认为所有人可见</div>
-        </el-form-item>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="submitForm">
-            {{ isEdit ? '保存' : '发布' }}
-          </el-button>
-          <el-button @click="goBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">阅读范围</label>
+            <Select v-model:model-value="(formData.readScope as any)">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择阅读范围（可选）" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="staff in staffList"
+                  :key="staff.id"
+                  :value="(staff.id as any)"
+                >
+                  {{ staff.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p class="text-xs text-muted-foreground">不选择则默认为所有人可见</p>
+          </div>
+
+          <div class="flex gap-3">
+            <Button type="button" variant="default" :loading="submitting" @click="submitForm">
+              {{ isEdit ? '保存' : '发布' }}
+            </Button>
+            <Button type="button" variant="outline" @click="goBack">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+    <div v-else class="flex items-center justify-center h-64">
+      <div class="text-muted-foreground">加载中...</div>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.document-create {
-  padding: 20px;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.form-item-tip {
-  margin-top: 5px;
-  font-size: 12px;
-  color: #909399;
-}
-</style>

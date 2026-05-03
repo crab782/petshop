@@ -1,40 +1,29 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ArrowLeft, Upload, Delete } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Upload, X, File as FileIcon } from 'lucide-vue-next'
 import type { UploadMaterialData } from '@/api/oa'
 import { uploadMaterial } from '@/api/oa'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 
 const router = useRouter()
-const formRef = ref()
+const formRef = ref<HTMLFormElement>()
 
-// 加载状态
 const submitting = ref(false)
 const uploadProgress = ref(0)
 
-// 表单数据
 const formData = reactive<Partial<UploadMaterialData>>({
   title: '',
   category: 'document',
   permission: 'internal'
 })
 
-// 文件列表
 const fileList = ref<File[]>([])
 
-// 表单验证规则
-const rules = {
-  title: [
-    { required: true, message: '请输入资料标题', trigger: 'blur' },
-    { min: 2, max: 200, message: '长度在 2 到 200 个字符', trigger: 'blur' }
-  ],
-  category: [
-    { required: true, message: '请选择资料分类', trigger: 'change' }
-  ]
-}
-
-// 分类选项
 const categoryOptions = [
   { value: 'document', label: '文档' },
   { value: 'image', label: '图片' },
@@ -43,225 +32,242 @@ const categoryOptions = [
   { value: 'other', label: '其他' }
 ]
 
-// 权限选项
 const permissionOptions = [
   { value: 'public', label: '公开' },
   { value: 'internal', label: '内部' },
   { value: 'private', label: '私有' }
 ]
 
-// 文件上传处理
-const handleFileChange = (file: File) => {
-  // 验证文件大小（最大 100MB）
-  if (file.size > 100 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过 100MB')
-    return false
-  }
-  fileList.value.push(file)
-  return false // 阻止默认上传行为
+const fileInputRef = ref<HTMLInputElement>()
+const isDragging = ref(false)
+
+const handleDragOver = (event: DragEvent) => {
+  event.preventDefault()
+  isDragging.value = true
 }
 
-// 移除文件
+const handleDragLeave = () => {
+  isDragging.value = false
+}
+
+const handleDrop = (event: DragEvent) => {
+  event.preventDefault()
+  isDragging.value = false
+  if (event.dataTransfer?.files) {
+    addFiles(Array.from(event.dataTransfer.files))
+  }
+}
+
+const handleFileSelect = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  if (target.files) {
+    addFiles(Array.from(target.files))
+  }
+}
+
+const addFiles = (files: File[]) => {
+  files.forEach(file => {
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error(`${file.name} 文件大小不能超过 100MB`)
+      return
+    }
+    fileList.value.push(file)
+  })
+}
+
 const removeFile = (index: number) => {
   fileList.value.splice(index, 1)
 }
 
-// 提交表单
-const submitForm = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
-    if (fileList.value.length === 0) {
-      ElMessage.warning('请选择要上传的文件')
-      return
-    }
-    
-    submitting.value = true
-    try {
-      // 上传第一个文件（实际应该循环上传所有文件）
-      const uploadFormData = new FormData()
-      uploadFormData.append('file', fileList.value[0])
-      uploadFormData.append('title', formData.title!)
-      uploadFormData.append('category', formData.category!)
-      uploadFormData.append('permission', formData.permission || 'internal')
-      
-      // 模拟上传进度
-      const progressInterval = setInterval(() => {
-        if (uploadProgress.value < 90) {
-          uploadProgress.value += 10
-        }
-      }, 200)
-      
-      await uploadMaterial(uploadFormData)
-      
-      clearInterval(progressInterval)
-      uploadProgress.value = 100
-      
-      ElMessage.success('上传成功')
-      router.push('/merchant/oa/materials')
-    } catch (error) {
-      console.error('上传资料失败:', error)
-      uploadProgress.value = 0
-    } finally {
-      submitting.value = false
-    }
-  })
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
 }
 
-// 返回列表
+const submitForm = async () => {
+  if (!formRef.value) return
+
+  if (!formData.title || formData.title.length < 2 || formData.title.length > 200) {
+    toast.error('请输入2到200个字符的资料标题')
+    return
+  }
+  if (!formData.category) {
+    toast.error('请选择资料分类')
+    return
+  }
+  if (fileList.value.length === 0) {
+    toast.warning('请选择要上传的文件')
+    return
+  }
+
+  submitting.value = true
+  try {
+    const uploadFormData = new FormData()
+    uploadFormData.append('file', fileList.value[0])
+    uploadFormData.append('title', formData.title!)
+    uploadFormData.append('category', formData.category!)
+    uploadFormData.append('permission', formData.permission || 'internal')
+
+    const progressInterval = setInterval(() => {
+      if (uploadProgress.value < 90) {
+        uploadProgress.value += 10
+      }
+    }, 200)
+
+    await uploadMaterial(uploadFormData)
+
+    clearInterval(progressInterval)
+    uploadProgress.value = 100
+
+    toast.success('上传成功')
+    router.push('/merchant/oa/materials')
+  } catch (error) {
+    console.error('上传资料失败:', error)
+    uploadProgress.value = 0
+  } finally {
+    submitting.value = false
+  }
+}
+
 const goBack = () => {
   router.back()
 }
 </script>
 
 <template>
-  <div class="material-upload">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <el-button :icon="ArrowLeft" link @click="goBack">
-            返回
-          </el-button>
-          <h2>上传资料</h2>
-        </div>
-      </template>
-
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px">
-        <el-form-item label="资料标题" prop="title">
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入资料标题"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="资料分类" prop="category">
-          <el-select v-model="formData.category" placeholder="请选择资料分类" style="width: 100%">
-            <el-option
-              v-for="option in categoryOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+  <div class="p-6 max-w-4xl mx-auto">
+    <Card class="shadow-sm">
+      <CardHeader class="flex flex-row items-center gap-4 pb-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回
+        </Button>
+        <CardTitle class="text-xl">上传资料</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form ref="formRef" class="space-y-6">
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">资料标题</label>
+            <Input
+              v-model="formData.title"
+              placeholder="请输入资料标题"
+              maxlength="200"
             />
-          </el-select>
-        </el-form-item>
+            <p class="text-xs text-muted-foreground">{{ (formData.title || '').length }}/200</p>
+          </div>
 
-        <el-form-item label="权限设置" prop="permission">
-          <el-select v-model="formData.permission" placeholder="请选择权限" style="width: 100%">
-            <el-option
-              v-for="option in permissionOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-          <div class="form-item-tip">
-            <el-alert
-              title="权限说明"
-              type="info"
-              :closable="false"
-              show-icon
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">资料分类</label>
+            <Select v-model:model-value="formData.category as any">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择资料分类" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in categoryOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px]">权限设置</label>
+            <Select v-model:model-value="formData.permission as any">
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="请选择权限" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in permissionOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="mt-3 rounded-md border bg-muted p-4">
+              <p class="text-sm font-medium mb-2">权限说明</p>
+              <p class="text-xs text-muted-foreground">公开：所有人可见</p>
+              <p class="text-xs text-muted-foreground">内部：仅内部员工可见</p>
+              <p class="text-xs text-muted-foreground">私有：仅自己可见</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium inline-block w-[120px] align-top pt-2">文件上传</label>
+            <div
+              class="relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors cursor-pointer"
+              :class="isDragging ? 'border-primary bg-primary/5' : 'border-border'"
+              @dragover="handleDragOver"
+              @dragleave="handleDragLeave"
+              @drop="handleDrop"
+              @click="fileInputRef?.click()"
             >
-              <p>公开：所有人可见</p>
-              <p>内部：仅内部员工可见</p>
-              <p>私有：仅自己可见</p>
-            </el-alert>
-          </div>
-        </el-form-item>
-
-        <el-form-item label="文件上传" prop="file">
-          <el-upload
-            class="upload-demo"
-            drag
-            :auto-upload="false"
-            :on-change="handleFileChange"
-            :file-list="fileList.map((file, index) => ({ name: file.name, size: file.size, raw: file }))"
-            multiple
-          >
-            <el-icon class="el-icon--upload"><Upload /></el-icon>
-            <div class="el-upload__text">
-              将文件拖到此处，或<em>点击上传</em>
-            </div>
-            <template #tip>
-              <div class="el-upload__tip">
+              <input
+                ref="fileInputRef"
+                type="file"
+                class="hidden"
+                multiple
+                @change="handleFileSelect"
+              />
+              <Upload class="h-10 w-10 text-muted-foreground mx-auto" />
+              <p class="mt-2 text-sm text-muted-foreground">
+                将文件拖到此处，或<em class="text-primary">点击上传</em>
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">
                 支持各种文件格式，单个文件不超过 100MB
+              </p>
+            </div>
+
+            <div v-if="fileList.length > 0" class="space-y-2 mt-4">
+              <div
+                v-for="(file, index) in fileList"
+                :key="index"
+                class="flex items-center justify-between rounded-md border bg-muted p-3"
+              >
+                <div class="flex items-center gap-3">
+                  <FileIcon class="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <p class="text-sm font-medium">{{ file.name }}</p>
+                    <p class="text-xs text-muted-foreground">{{ formatFileSize(file.size) }}</p>
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" class="text-destructive" @click="removeFile(index)">
+                  <X class="h-4 w-4" />
+                </Button>
               </div>
-            </template>
-          </el-upload>
-          
-          <div v-if="fileList.length > 0" class="file-list">
-            <div v-for="(file, index) in fileList" :key="index" class="file-item">
-              <span class="file-name">{{ file.name }}</span>
-              <span class="file-size">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</span>
-              <el-button link type="danger" :icon="Delete" @click="removeFile(index)" />
             </div>
           </div>
-        </el-form-item>
 
-        <el-form-item v-if="uploadProgress > 0 && uploadProgress < 100">
-          <el-progress :percentage="uploadProgress" :stroke-width="10" />
-        </el-form-item>
+          <div v-if="uploadProgress > 0 && uploadProgress < 100" class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span>上传进度</span>
+              <span>{{ uploadProgress }}%</span>
+            </div>
+            <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
+              <div
+                class="h-full bg-primary transition-all duration-300"
+                :style="{ width: uploadProgress + '%' }"
+              />
+            </div>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="submitForm">
-            上传
-          </el-button>
-          <el-button @click="goBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-3">
+            <Button type="button" variant="default" :loading="submitting" @click="submitForm">
+              上传
+            </Button>
+            <Button type="button" variant="outline" @click="goBack">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.material-upload {
-  padding: 20px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-}
-
-.form-item-tip {
-  margin-top: 10px;
-}
-
-.file-list {
-  margin-top: 10px;
-  width: 100%;
-}
-
-.file-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 15px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-  margin-bottom: 5px;
-}
-
-.file-name {
-  flex: 1;
-  color: #606266;
-}
-
-.file-size {
-  margin: 0 15px;
-  color: #909399;
-  font-size: 12px;
-}
-</style>

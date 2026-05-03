@@ -1,14 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Document, Calendar, MeetingRoom, Check, FolderOpened, Plus, TrendCharts, PieChart, List } from '@element-plus/icons-vue'
+import {
+  Document,
+  Calendar,
+  MeetingRoom,
+  Check,
+  FolderOpened,
+  Plus,
+  TrendCharts,
+  List,
+  PieChart
+} from 'lucide-vue-next'
 import { getDashboardStats } from '@/api/merchant/oa/stats'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 
 const router = useRouter()
 
-// 统计数据
 const stats = ref({
   pendingApprovals: 0,
   pendingTasks: 0,
@@ -33,40 +46,37 @@ const stats = ref({
   }
 })
 
-// 图表实例
 let approvalChart: echarts.ECharts | null = null
 let taskChart: echarts.ECharts | null = null
 let meetingChart: echarts.ECharts | null = null
 
-// 快捷操作
 const quickActions = [
   {
     title: '创建审批',
     icon: Check,
-    color: '#409EFF',
+    color: 'bg-blue-500',
     path: '/merchant/oa/approvals'
   },
   {
     title: '创建任务',
     icon: Document,
-    color: '#67C23A',
+    color: 'bg-green-500',
     path: '/merchant/oa/tasks'
   },
   {
     title: '安排会议',
     icon: MeetingRoom,
-    color: '#E6A23C',
+    color: 'bg-amber-500',
     path: '/merchant/oa/meetings'
   },
   {
     title: '上传资料',
     icon: FolderOpened,
-    color: '#F56C6C',
+    color: 'bg-red-500',
     path: '/merchant/oa/materials'
   }
 ]
 
-// 加载统计数据
 const loadStats = async () => {
   try {
     const result = await getDashboardStats()
@@ -79,30 +89,27 @@ const loadStats = async () => {
       taskStats: result.data?.taskStats || { total: 0, completed: 0, overdue: 0, completionRate: 0 },
       meetingStats: result.data?.meetingStats || { total: 0, attended: 0, attendanceRate: 0 }
     }
-    
-    // 图表数据加载完成后渲染图表
+
     await nextTick()
     initCharts()
   } catch (error) {
     console.error('加载统计数据失败:', error)
-    ElMessage.error('加载统计数据失败')
+    toast.error('加载统计数据失败')
   }
 }
 
-// 初始化图表
 const initCharts = () => {
   initApprovalChart()
   initTaskChart()
   initMeetingChart()
 }
 
-// 审批统计图表（饼图）
 const initApprovalChart = () => {
   const chartDom = document.getElementById('approval-chart')
   if (!chartDom) return
-  
+
   approvalChart = echarts.init(chartDom)
-  
+
   const option = {
     title: {
       text: '审批统计',
@@ -144,17 +151,16 @@ const initApprovalChart = () => {
       }
     ]
   }
-  
+
   approvalChart.setOption(option)
 }
 
-// 任务统计图表（柱状图）
 const initTaskChart = () => {
   const chartDom = document.getElementById('task-chart')
   if (!chartDom) return
-  
+
   taskChart = echarts.init(chartDom)
-  
+
   const option = {
     title: {
       text: '任务统计',
@@ -192,33 +198,32 @@ const initTaskChart = () => {
         name: '已完成',
         type: 'bar',
         data: [stats.value.taskStats.completed],
-        itemStyle: { color: '#67C23A' }
+        itemStyle: { color: '#22c55e' }
       },
       {
         name: '待办',
         type: 'bar',
         data: [stats.value.pendingTasks],
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '已延期',
         type: 'bar',
         data: [stats.value.taskStats.overdue],
-        itemStyle: { color: '#F56C6C' }
+        itemStyle: { color: '#ef4444' }
       }
     ]
   }
-  
+
   taskChart.setOption(option)
 }
 
-// 会议统计图表（折线图）
 const initMeetingChart = () => {
   const chartDom = document.getElementById('meeting-chart')
   if (!chartDom) return
-  
+
   meetingChart = echarts.init(chartDom)
-  
+
   const option = {
     title: {
       text: '会议统计',
@@ -262,21 +267,20 @@ const initMeetingChart = () => {
           stats.value.meetingStats.attendanceRate - 10
         ],
         smooth: true,
-        itemStyle: { color: '#E6A23C' },
+        itemStyle: { color: '#f59e0b' },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(230, 162, 60, 0.5)' },
-            { offset: 1, color: 'rgba(230, 162, 60, 0.1)' }
+            { offset: 0, color: 'rgba(245, 158, 11, 0.5)' },
+            { offset: 1, color: 'rgba(245, 158, 11, 0.1)' }
           ])
         }
       }
     ]
   }
-  
+
   meetingChart.setOption(option)
 }
 
-// 窗口大小改变时重新渲染图表
 const handleResize = () => {
   approvalChart?.resize()
   taskChart?.resize()
@@ -288,8 +292,6 @@ onMounted(() => {
   window.addEventListener('resize', handleResize)
 })
 
-// 组件卸载时清理
-import { onUnmounted } from 'vue'
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
   approvalChart?.dispose()
@@ -299,343 +301,170 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="oa-home">
-    <div class="oa-header">
-      <h2>OA 办公系统</h2>
-      <p class="subtitle">高效办公，从这里开始</p>
+  <div class="p-6 max-w-[1400px] mx-auto">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold mb-2">OA 办公系统</h2>
+      <p class="text-sm text-muted-foreground">高效办公，从这里开始</p>
     </div>
 
-    <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #409EFF">
-              <el-icon :size="32"><Check /></el-icon>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <Card class="shadow-sm">
+        <CardContent class="p-5">
+          <div class="flex items-center gap-4">
+            <div class="w-[60px] h-[60px] rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0">
+              <Check class="w-8 h-8 text-white" />
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.pendingApprovals }}</div>
-              <div class="stat-label">待审批</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #67C23A">
-              <el-icon :size="32"><Document /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.pendingTasks }}</div>
-              <div class="stat-label">待办任务</div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.pendingApprovals }}</div>
+              <div class="text-sm text-muted-foreground">待审批</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #F56C6C">
-              <el-icon :size="32"><Calendar /></el-icon>
+      <Card class="shadow-sm">
+        <CardContent class="p-5">
+          <div class="flex items-center gap-4">
+            <div class="w-[60px] h-[60px] rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
+              <Document class="w-8 h-8 text-white" />
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.expiringTasks }}</div>
-              <div class="stat-label">即将到期</div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.pendingTasks }}</div>
+              <div class="text-sm text-muted-foreground">待办任务</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon" style="background: #F56C6C">
-              <el-icon :size="32"><FolderOpened /></el-icon>
+      <Card class="shadow-sm">
+        <CardContent class="p-5">
+          <div class="flex items-center gap-4">
+            <div class="w-[60px] h-[60px] rounded-xl bg-amber-500 flex items-center justify-center flex-shrink-0">
+              <Calendar class="w-8 h-8 text-white" />
             </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalDocuments }}</div>
-              <div class="stat-label">文档总数</div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.expiringTasks }}</div>
+              <div class="text-sm text-muted-foreground">即将到期</div>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
 
-    <!-- 统计图表 -->
-    <el-row :gutter="20" class="charts-row">
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <div id="approval-chart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <div id="task-chart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="never" class="chart-card">
-          <div id="meeting-chart" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 详细统计信息 -->
-    <el-row :gutter="20" class="details-row">
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="detail-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><TrendCharts /></el-icon>
-              <span>审批详情</span>
+      <Card class="shadow-sm">
+        <CardContent class="p-5">
+          <div class="flex items-center gap-4">
+            <div class="w-[60px] h-[60px] rounded-xl bg-red-500 flex items-center justify-center flex-shrink-0">
+              <FolderOpened class="w-8 h-8 text-white" />
             </div>
-          </template>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="审批总数">
-              {{ stats.approvalStats.total }}
-            </el-descriptions-item>
-            <el-descriptions-item label="已通过">
-              <el-tag type="success">{{ stats.approvalStats.approved }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="已拒绝">
-              <el-tag type="danger">{{ stats.approvalStats.rejected }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="平均时长">
-              {{ stats.approvalStats.avgDuration.toFixed(1) }} 小时
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-      
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="detail-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><List /></el-icon>
-              <span>任务详情</span>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.totalDocuments }}</div>
+              <div class="text-sm text-muted-foreground">文档总数</div>
             </div>
-          </template>
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="任务总数">
-              {{ stats.taskStats.total }}
-            </el-descriptions-item>
-            <el-descriptions-item label="完成率">
-              <el-progress 
-                :percentage="stats.taskStats.completionRate.toFixed(1)" 
-                :stroke-width="18"
-              />
-            </el-descriptions-item>
-            <el-descriptions-item label="已完成">
-              <el-tag type="success">{{ stats.taskStats.completed }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="已延期">
-              <el-tag type="danger">{{ stats.taskStats.overdue }}</el-tag>
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-      </el-col>
-    </el-row>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <!-- 快捷操作 -->
-    <el-card shadow="never" class="quick-actions-card">
-      <template #header>
-        <div class="card-header">
-          <span>快捷操作</span>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <Card class="shadow-sm h-[320px]">
+        <CardContent class="p-4">
+          <div id="approval-chart" class="w-full h-[280px]"></div>
+        </CardContent>
+      </Card>
+      <Card class="shadow-sm h-[320px]">
+        <CardContent class="p-4">
+          <div id="task-chart" class="w-full h-[280px]"></div>
+        </CardContent>
+      </Card>
+      <Card class="shadow-sm h-[320px]">
+        <CardContent class="p-4">
+          <div id="meeting-chart" class="w-full h-[280px]"></div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <Card class="shadow-sm">
+        <CardHeader class="pb-3">
+          <CardTitle class="text-base flex items-center gap-2">
+            <TrendCharts class="w-5 h-5" />
+            审批详情
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">审批总数</span>
+              <span class="text-sm font-medium">{{ stats.approvalStats.total }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">已通过</span>
+              <Badge variant="outline">{{ stats.approvalStats.approved }}</Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">已拒绝</span>
+              <Badge variant="destructive">{{ stats.approvalStats.rejected }}</Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">平均时长</span>
+              <span class="text-sm">{{ stats.approvalStats.avgDuration.toFixed(1) }} 小时</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="shadow-sm">
+        <CardHeader class="pb-3">
+          <CardTitle class="text-base flex items-center gap-2">
+            <List class="w-5 h-5" />
+            任务详情
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">任务总数</span>
+              <span class="text-sm font-medium">{{ stats.taskStats.total }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">完成率</span>
+              <Progress :model-value="stats.taskStats.completionRate" class="w-full" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">已完成</span>
+              <Badge variant="outline">{{ stats.taskStats.completed }}</Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-muted-foreground w-24">已延期</span>
+              <Badge variant="destructive">{{ stats.taskStats.overdue }}</Badge>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="shadow-sm">
+      <CardHeader class="pb-3">
+        <CardTitle class="text-base">快捷操作</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            v-for="action in quickActions"
+            :key="action.title"
+            class="flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all hover:bg-muted hover:-translate-y-0.5 hover:shadow-md"
+            @click="router.push(action.path)"
+          >
+            <div :class="['w-12 h-12 rounded-lg flex items-center justify-center text-white flex-shrink-0', action.color]">
+              <component :is="action.icon" class="w-7 h-7" />
+            </div>
+            <div class="flex-1 text-sm font-medium">{{ action.title }}</div>
+            <Button variant="link" size="sm" @click.stop="router.push(action.path)">
+              <Plus class="w-4 h-4" />
+            </Button>
+          </div>
         </div>
-      </template>
-      <el-row :gutter="20">
-        <el-col
-          v-for="action in quickActions"
-          :key="action.title"
-          :xs="24"
-          :sm="12"
-          :md="6"
-        >
-          <div class="quick-action" @click="router.push(action.path)">
-            <div class="action-icon" :style="{ background: action.color }">
-              <el-icon :size="28"><component :is="action.icon" /></el-icon>
-            </div>
-            <div class="action-title">{{ action.title }}</div>
-            <el-button type="primary" link>
-              <el-icon><Plus /></el-icon>
-            </el-button>
-          </div>
-        </el-col>
-      </el-row>
-    </el-card>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.oa-home {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.oa-header {
-  margin-bottom: 24px;
-}
-
-.oa-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
-  color: #303133;
-}
-
-.subtitle {
-  margin: 0;
-  color: #909399;
-  font-size: 14px;
-}
-
-.stats-row {
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.stat-card :deep(.el-card__body) {
-  padding: 20px;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  flex-shrink: 0;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #303133;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-}
-
-.charts-row {
-  margin-bottom: 24px;
-}
-
-.chart-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-  height: 320px;
-}
-
-.chart-container {
-  width: 100%;
-  height: 280px;
-}
-
-.details-row {
-  margin-bottom: 24px;
-}
-
-.detail-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-  font-size: 16px;
-}
-
-:deep(.el-descriptions__label) {
-  font-weight: 500;
-  width: 100px;
-}
-
-.quick-actions-card {
-  margin-bottom: 24px;
-  border-radius: 8px;
-}
-
-.quick-action {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 1px solid #e4e7ed;
-}
-
-.quick-action:hover {
-  background-color: #f5f7fa;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.action-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  flex-shrink: 0;
-}
-
-.action-title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-}
-
-:deep(.el-progress__text) {
-  font-size: 14px !important;
-  font-weight: 500;
-}
-
-@media (max-width: 768px) {
-  .chart-card {
-    height: 280px;
-  }
-  
-  .chart-container {
-    height: 240px;
-  }
-  
-  .stat-icon {
-    width: 50px;
-    height: 50px;
-  }
-  
-  .stat-value {
-    font-size: 24px;
-  }
-}
-</style>
