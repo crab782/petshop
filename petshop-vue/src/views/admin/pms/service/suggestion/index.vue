@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getImprovementSuggestions,
   getImprovementSuggestionDetail,
@@ -12,15 +12,37 @@ import {
 import { usePagination } from '@/composables/usePagination'
 import {
   Search,
-  Refresh,
-  View,
+  RefreshCw,
+  Eye,
   Star,
   Check,
-  Close,
-  Edit,
+  X,
+  Edit3,
   PieChart,
-  TrendCharts
-} from '@element-plus/icons-vue'
+  TrendingUp,
+  Clock
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogDialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 const loading = ref(false)
 const suggestionList = ref<ImprovementSuggestion[]>([])
@@ -41,8 +63,6 @@ const handleForm = ref<SuggestionHandleRequest>({
   status: 'reviewing',
   handleResult: ''
 })
-
-const formRef = ref()
 
 const statistics = ref({
   totalCount: 0,
@@ -108,7 +128,7 @@ const handleViewDetail = async (suggestion: ImprovementSuggestion) => {
       dialogVisible.value = true
     }
   } catch (error) {
-    ElMessage.error('获取建议详情失败')
+    toast.error('获取建议详情失败')
     console.error('Error getting suggestion detail:', error)
   }
 }
@@ -125,22 +145,23 @@ const handleProcess = (suggestion: ImprovementSuggestion) => {
 const handleSubmitHandle = async () => {
   if (!currentSuggestion.value) return
 
-  try {
-    await formRef.value.validate()
+  if (!handleForm.value.handleResult) {
+    toast.warning('请输入处理反馈说明')
+    return
+  }
 
-    submitting.value = true
+  submitting.value = true
+  try {
     const res = await handleImprovementSuggestion(currentSuggestion.value.id, handleForm.value)
     
     if (res.code === 200) {
-      ElMessage.success('处理成功')
+      toast.success('处理成功')
       handleDialogVisible.value = false
       loadSuggestions()
     }
   } catch (error: any) {
-    if (error.message !== 'cancel') {
-      ElMessage.error('处理失败')
-      console.error('Error handling suggestion:', error)
-    }
+    toast.error('处理失败')
+    console.error('Error handling suggestion:', error)
   } finally {
     submitting.value = false
   }
@@ -165,7 +186,7 @@ const loadSuggestions = async () => {
 
     loadStatistics()
   } catch (error) {
-    ElMessage.error('加载优化建议失败')
+    toast.error('加载优化建议失败')
     console.error('Error loading suggestions:', error)
   } finally {
     loading.value = false
@@ -183,14 +204,14 @@ const loadStatistics = async () => {
   }
 }
 
-const getStatusTagType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'info',
-    reviewing: 'warning',
-    adopted: 'success',
-    rejected: 'danger'
+const getStatusBadgeVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    pending: 'outline',
+    reviewing: 'secondary',
+    adopted: 'default',
+    rejected: 'destructive'
   }
-  return types[status] || 'info'
+  return variants[status] || 'outline'
 }
 
 const getStatusText = (status: string) => {
@@ -203,13 +224,13 @@ const getStatusText = (status: string) => {
   return texts[status] || status
 }
 
-const getPriorityTagType = (priority: string) => {
-  const types: Record<string, string> = {
-    low: 'info',
-    medium: 'warning',
-    high: 'danger'
+const getPriorityBadgeVariant = (priority: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    low: 'outline',
+    medium: 'secondary',
+    high: 'destructive'
   }
-  return types[priority] || 'info'
+  return variants[priority] || 'outline'
 }
 
 const getPriorityText = (priority: string) => {
@@ -247,403 +268,394 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="suggestion-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/pms/dashboard' }">PMS 首页</el-breadcrumb-item>
-      <el-breadcrumb-item>服务项目管控</el-breadcrumb-item>
-      <el-breadcrumb-item>优化建议管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="suggestion-management p-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground mb-5">
+      <a href="#/pms/dashboard" class="hover:text-foreground">PMS 首页</a>
+      <span>/</span>
+      <span>服务项目管控</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">优化建议管理</span>
+    </nav>
 
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <el-icon :size="30"><Edit /></el-icon>
+    <div class="grid grid-cols-5 gap-4 mb-5">
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <Edit3 :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">建议总数</div>
-            <div class="stat-value">{{ statistics.totalCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">建议总数</div>
+            <div class="text-2xl font-bold">{{ statistics.totalCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card warning-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <el-icon :size="30"><Clock /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white shrink-0">
+            <Clock :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">待审核</div>
-            <div class="stat-value">{{ statistics.pendingCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">待审核</div>
+            <div class="text-2xl font-bold text-amber-500">{{ statistics.pendingCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <el-icon :size="30"><Search /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <Search :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">审核中</div>
-            <div class="stat-value">{{ statistics.reviewingCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">审核中</div>
+            <div class="text-2xl font-bold">{{ statistics.reviewingCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card success-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            <el-icon :size="30"><Check /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <Check :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">已采纳</div>
-            <div class="stat-value">{{ statistics.adoptedCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">已采纳</div>
+            <div class="text-2xl font-bold text-green-500">{{ statistics.adoptedCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
-            <el-icon :size="30"><PieChart /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white shrink-0">
+            <PieChart :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">采纳率</div>
-            <div class="stat-value">{{ statistics.adoptionRate }}%</div>
+          <div>
+            <div class="text-sm text-muted-foreground">采纳率</div>
+            <div class="text-2xl font-bold">{{ statistics.adoptionRate }}%</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入建议标题、内容或来源"
-            clearable
-            style="width: 280px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
+    <Card class="search-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入建议标题、内容或来源"
+                class="w-72 pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
 
-        <el-form-item label="建议类型">
-          <el-select v-model="typeFilter" placeholder="全部" clearable style="width: 140px">
-            <el-option label="服务优化" value="service" />
-            <el-option label="流程优化" value="process" />
-            <el-option label="产品优化" value="product" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-form-item>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">建议类型</Label>
+            <Select v-model="typeFilter">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="service">服务优化</SelectItem>
+                <SelectItem value="process">流程优化</SelectItem>
+                <SelectItem value="product">产品优化</SelectItem>
+                <SelectItem value="other">其他</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="处理状态">
-          <el-select v-model="statusFilter" placeholder="全部" clearable style="width: 120px">
-            <el-option label="待审核" value="pending" />
-            <el-option label="审核中" value="reviewing" />
-            <el-option label="已采纳" value="adopted" />
-            <el-option label="已拒绝" value="rejected" />
-          </el-select>
-        </el-form-item>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">处理状态</Label>
+            <Select v-model="statusFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="pending">待审核</SelectItem>
+                <SelectItem value="reviewing">审核中</SelectItem>
+                <SelectItem value="adopted">已采纳</SelectItem>
+                <SelectItem value="rejected">已拒绝</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="优先级">
-          <el-select v-model="priorityFilter" placeholder="全部" clearable style="width: 120px">
-            <el-option label="低优先级" value="low" />
-            <el-option label="中优先级" value="medium" />
-            <el-option label="高优先级" value="high" />
-          </el-select>
-        </el-form-item>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">优先级</Label>
+            <Select v-model="priorityFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="low">低优先级</SelectItem>
+                <SelectItem value="medium">中优先级</SelectItem>
+                <SelectItem value="high">高优先级</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="建议 ID" width="80" />
-        <el-table-column prop="title" label="建议标题" min-width="200" show-overflow-tooltip />
-        
-        <el-table-column prop="suggestionType" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">
-              {{ getTypeText(row.suggestionType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+    <Card class="table-card">
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left font-medium">建议 ID</th>
+                <th class="px-4 py-3 text-left font-medium">建议标题</th>
+                <th class="px-4 py-3 text-left font-medium">类型</th>
+                <th class="px-4 py-3 text-left font-medium">优先级</th>
+                <th class="px-4 py-3 text-left font-medium">来源</th>
+                <th class="px-4 py-3 text-left font-medium">来源人</th>
+                <th class="px-4 py-3 text-left font-medium">状态</th>
+                <th class="px-4 py-3 text-left font-medium">处理人</th>
+                <th class="px-4 py-3 text-left font-medium">提交时间</th>
+                <th class="px-4 py-3 text-left font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="paginatedList.length === 0">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="item in paginatedList" :key="item.id" class="border-b hover:bg-muted/30 transition-colors">
+                <td class="px-4 py-3">{{ item.id }}</td>
+                <td class="px-4 py-3 max-w-xs truncate">{{ item.title }}</td>
+                <td class="px-4 py-3">
+                  <Badge variant="outline">{{ getTypeText(item.suggestionType) }}</Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getPriorityBadgeVariant(item.priority)">
+                    {{ getPriorityText(item.priority) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <Badge variant="secondary">{{ getSourceText(item.source) }}</Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.sourceName }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadgeVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.handlerName || '-' }}</td>
+                <td class="px-4 py-3">{{ item.createdAt }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="handleViewDetail(item)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button 
+                      v-if="item.status !== 'adopted' && item.status !== 'rejected'" 
+                      size="sm" 
+                      @click="handleProcess(item)"
+                    >
+                      处理
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <el-table-column prop="priority" label="优先级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getPriorityTagType(row.priority)" size="small">
-              {{ getPriorityText(row.priority) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select :model-value="String(pageSize)" @update:model-value="(v: string) => setPageSize(Number(v))">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                :disabled="page <= 1"
+                @click="setPage(page - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                :disabled="page >= Math.ceil(total / pageSize)"
+                @click="setPage(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-table-column prop="source" label="来源" width="100">
-          <template #default="{ row }">
-            <el-tag size="small" effect="plain">
-              {{ getSourceText(row.source) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <h2 class="text-lg font-semibold">建议详情</h2>
+        </DialogHeader>
+        <div v-if="currentSuggestion" class="grid grid-cols-2 gap-4 py-4">
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">建议 ID</Label>
+            <div>{{ currentSuggestion.id }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">建议标题</Label>
+            <div>{{ currentSuggestion.title }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">建议类型</Label>
+            <div>
+              <Badge variant="outline">{{ getTypeText(currentSuggestion.suggestionType) }}</Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">优先级</Label>
+            <div>
+              <Badge :variant="getPriorityBadgeVariant(currentSuggestion.priority)">
+                {{ getPriorityText(currentSuggestion.priority) }}
+              </Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">来源</Label>
+            <div>{{ getSourceText(currentSuggestion.source) }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">来源人</Label>
+            <div>{{ currentSuggestion.sourceName || '匿名' }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">处理状态</Label>
+            <div>
+              <Badge :variant="getStatusBadgeVariant(currentSuggestion.status)">
+                {{ getStatusText(currentSuggestion.status) }}
+              </Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">处理人</Label>
+            <div>{{ currentSuggestion.handlerName || '-' }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">提交时间</Label>
+            <div>{{ currentSuggestion.createdAt }}</div>
+          </div>
+          <div class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">建议内容</Label>
+            <div class="whitespace-pre-wrap">{{ currentSuggestion.content }}</div>
+          </div>
+          <div v-if="currentSuggestion.handleResult" class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">处理结果</Label>
+            <div class="whitespace-pre-wrap text-muted-foreground">{{ currentSuggestion.handleResult }}</div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-        <el-table-column prop="sourceName" label="来源人" width="120" />
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <h2 class="text-lg font-semibold">处理建议</h2>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="flex items-center gap-2">
+            <Label>当前状态</Label>
+            <Badge :variant="getStatusBadgeVariant(currentSuggestion?.status || 'pending')">
+              {{ getStatusText(currentSuggestion?.status || 'pending') }}
+            </Badge>
+          </div>
 
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+          <div class="space-y-2">
+            <Label>处理结果 <span class="text-red-500">*</span></Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="reviewing" class="h-4 w-4" />
+                <span>审核中</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="adopted" class="h-4 w-4" />
+                <span>已采纳</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="rejected" class="h-4 w-4" />
+                <span>已拒绝</span>
+              </label>
+            </div>
+          </div>
 
-        <el-table-column prop="handlerName" label="处理人" width="100" />
-        <el-table-column prop="createdAt" label="提交时间" width="160" />
+          <div v-if="handleForm.status === 'adopted'" class="space-y-2">
+            <Alert class="bg-green-50 border-green-200">
+              <Check class="h-4 w-4 text-green-600" />
+              <AlertDescription class="text-green-700">
+                恭喜！该建议已被采纳
+              </AlertDescription>
+            </Alert>
+          </div>
 
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status !== 'adopted' && row.status !== 'rejected'"
-              type="success"
-              size="small"
-              @click="handleProcess(row)"
-            >
-              处理
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div v-if="handleForm.status === 'rejected'" class="space-y-2">
+            <Alert variant="destructive">
+              <X class="h-4 w-4" />
+              <AlertDescription>
+                该建议未被采纳
+              </AlertDescription>
+            </Alert>
+          </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="setPage"
-          @size-change="setPageSize"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="建议详情"
-      width="700px"
-    >
-      <el-descriptions :column="2" border v-if="currentSuggestion">
-        <el-descriptions-item label="建议 ID">{{ currentSuggestion.id }}</el-descriptions-item>
-        <el-descriptions-item label="建议标题">{{ currentSuggestion.title }}</el-descriptions-item>
-        <el-descriptions-item label="建议类型">
-          <el-tag size="small">
-            {{ getTypeText(currentSuggestion.suggestionType) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="优先级">
-          <el-tag :type="getPriorityTagType(currentSuggestion.priority)" size="small">
-            {{ getPriorityText(currentSuggestion.priority) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="来源">
-          {{ getSourceText(currentSuggestion.source) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="来源人">{{ currentSuggestion.sourceName || '匿名' }}</el-descriptions-item>
-        <el-descriptions-item label="处理状态">
-          <el-tag :type="getStatusTagType(currentSuggestion.status)" size="small">
-            {{ getStatusText(currentSuggestion.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="处理人">{{ currentSuggestion.handlerName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="提交时间">{{ currentSuggestion.createdAt }}</el-descriptions-item>
-        <el-descriptions-item label="建议内容" :span="2">
-          <div class="suggestion-content">{{ currentSuggestion.content }}</div>
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentSuggestion.handleResult"
-          label="处理结果"
-          :span="2"
-        >
-          <div class="handle-result">{{ currentSuggestion.handleResult }}</div>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
-
-    <el-dialog
-      v-model="handleDialogVisible"
-      title="处理建议"
-      width="600px"
-    >
-      <el-form
-        ref="formRef"
-        :model="handleForm"
-        label-width="120px"
-      >
-        <el-form-item label="当前状态">
-          <el-tag :type="getStatusTagType(currentSuggestion?.status || 'pending')" size="small">
-            {{ getStatusText(currentSuggestion?.status || 'pending') }}
-          </el-tag>
-        </el-form-item>
-
-        <el-form-item label="处理结果" required>
-          <el-radio-group v-model="handleForm.status">
-            <el-radio label="reviewing">审核中</el-radio>
-            <el-radio label="adopted">已采纳</el-radio>
-            <el-radio label="rejected">已拒绝</el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item
-          v-if="handleForm.status === 'adopted'"
-          label="采纳说明"
-        >
-          <el-alert
-            title="恭喜！该建议已被采纳"
-            type="success"
-            :closable="false"
-            show-icon
-          />
-        </el-form-item>
-
-        <el-form-item
-          v-if="handleForm.status === 'rejected'"
-          label="拒绝说明"
-        >
-          <el-alert
-            title="该建议未被采纳"
-            type="error"
-            :closable="false"
-            show-icon
-          />
-        </el-form-item>
-
-        <el-form-item label="处理反馈" required>
-          <el-input
-            v-model="handleForm.handleResult"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入处理反馈说明"
-          />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="handleDialogVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="submitting"
-          @click="handleSubmitHandle"
-        >
-          提交处理
-        </el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <Label>处理反馈 <span class="text-red-500">*</span></Label>
+            <Textarea
+              v-model="handleForm.handleResult"
+              :rows="4"
+              placeholder="请输入处理反馈说明"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitHandle">
+            提交处理
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.suggestion-management {
-  padding: 20px;
-
-  .el-breadcrumb {
-    margin-bottom: 20px;
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      border-radius: 8px;
-
-      .stat-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        margin-right: 15px;
-        color: white;
-      }
-
-      .stat-content {
-        .stat-title {
-          font-size: 14px;
-          color: #909399;
-          margin-bottom: 5px;
-        }
-
-        .stat-value {
-          font-size: 24px;
-          font-weight: bold;
-          color: #303133;
-        }
-      }
-    }
-
-    .warning-card .stat-value {
-      color: #E6A23C;
-    }
-
-    .success-card .stat-value {
-      color: #67C23A;
-    }
-  }
-
-  .search-card {
-    margin-top: 20px;
-
-    .search-form {
-      margin-bottom: 0;
-    }
-  }
-
-  .table-card {
-    margin-top: 20px;
-
-    .pagination-wrapper {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .suggestion-content {
-    line-height: 1.8;
-    white-space: pre-wrap;
-  }
-
-  .handle-result {
-    line-height: 1.8;
-    white-space: pre-wrap;
-    color: #606266;
-  }
-}
-</style>
