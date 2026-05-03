@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { ElCard, ElButton, ElButtonGroup, ElDatePicker, ElTable, ElTableColumn, ElMessage, ElRow, ElCol, ElProgress, ElTag, ElEmpty } from 'element-plus'
-import { Download, TrendCharts, Money, ShoppingCart, Goods, ArrowUp, ArrowDown, Top, Star } from '@element-plus/icons-vue'
+import { Download, TrendCharts, Money, ShoppingCart, Package, ArrowUp, ArrowDown, Trophy, Star } from 'lucide-vue-next'
 import { getMerchantRevenueStats, exportRevenueStats, type RevenueStats, type RevenueQuery, type RevenueOrderItem, type TopServiceItem, type TopProductItem } from '@/api/merchant'
 import { useAsync } from '@/composables'
 import dayjs from 'dayjs'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 type TimeType = 'today' | 'week' | 'month' | 'year' | 'custom'
 
 const timeType = ref<TimeType>('month')
-const customDateRange = ref<[Date, Date] | null>(null)
+const customDateRange = ref<{ start: string; end: string } | null>(null)
 const exportLoading = ref(false)
 
 const timeButtons = [
@@ -24,8 +27,8 @@ const query = computed<RevenueQuery>(() => {
   if (timeType.value === 'custom' && customDateRange.value) {
     return {
       type: 'custom',
-      startDate: dayjs(customDateRange.value[0]).format('YYYY-MM-DD'),
-      endDate: dayjs(customDateRange.value[1]).format('YYYY-MM-DD')
+      startDate: customDateRange.value.start,
+      endDate: customDateRange.value.end
     }
   }
   return { type: timeType.value }
@@ -37,7 +40,7 @@ const { data: statsData, loading, error, execute: fetchStats } = useAsync<Revenu
 
 watch(error, (newError) => {
   if (newError) {
-    ElMessage.error('获取营业额统计数据失败')
+    toast.error('获取营业额统计数据失败')
   }
 })
 
@@ -108,7 +111,7 @@ const growthRateDisplay = computed(() => {
 
 const handleExport = async () => {
   if (!statsData.value?.orderList?.length) {
-    ElMessage.warning('没有可导出的数据')
+    toast.warning('没有可导出的数据')
     return
   }
   exportLoading.value = true
@@ -122,9 +125,9 @@ const handleExport = async () => {
     link.click()
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败，请稍后重试')
+    toast.error('导出失败，请稍后重试')
   } finally {
     exportLoading.value = false
   }
@@ -136,374 +139,337 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="stats-revenue">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">营业额统计</span>
-          <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">
-            导出Excel
-          </el-button>
+  <div class="stats-revenue p-0">
+    <Card class="title-card mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <span class="text-xl font-semibold">营业额统计</span>
+          <Button variant="default" class="bg-green-500 hover:bg-green-600 text-white" :disabled="exportLoading" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            {{ exportLoading ? '导出中...' : '导出Excel' }}
+          </Button>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-row">
-        <el-button-group>
-          <el-button
-            v-for="btn in timeButtons"
-            :key="btn.value"
-            :type="timeType === btn.value ? 'primary' : 'default'"
-            @click="handleTimeTypeChange(btn.value as TimeType)"
-          >
-            {{ btn.label }}
-          </el-button>
-        </el-button-group>
-        <el-date-picker
-          v-if="timeType === 'custom'"
-          v-model="customDateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="handleCustomDateChange"
-        />
-      </div>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-cards" v-loading="loading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon-wrapper revenue-icon">
-            <el-icon class="stat-icon"><Money /></el-icon>
+    <Card class="filter-card mb-4">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div class="flex">
+            <button
+              v-for="btn in timeButtons"
+              :key="btn.value"
+              :class="[
+                'px-4 py-2 text-sm border transition-colors',
+                timeType === btn.value 
+                  ? 'bg-blue-500 text-white border-blue-500' 
+                  : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+              ]"
+              @click="handleTimeTypeChange(btn.value as TimeType)"
+            >
+              {{ btn.label }}
+            </button>
           </div>
-          <div class="stat-content">
+          <div v-if="timeType === 'custom'" class="flex gap-2">
+            <input
+              type="date"
+              v-model="customDateRange.start"
+              class="px-3 py-2 border rounded-md text-sm"
+              @change="handleCustomDateChange"
+            />
+            <span class="text-sm text-gray-500">至</span>
+            <input
+              type="date"
+              v-model="customDateRange.end"
+              class="px-3 py-2 border rounded-md text-sm"
+              @change="handleCustomDateChange"
+            />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+    </div>
+    
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <Card class="stat-card">
+        <CardContent class="p-4 flex items-start gap-4">
+          <div class="stat-icon-wrapper revenue-icon">
+            <Money class="stat-icon" />
+          </div>
+          <div class="flex-1">
             <div class="stat-label">本月总收入</div>
             <div class="stat-value">¥{{ (statsData?.totalRevenue || 0).toFixed(2) }}</div>
-            <div class="stat-compare" v-if="statsData?.lastPeriodRevenue">
-              <span :class="growthRateDisplay.isPositive ? 'positive' : 'negative'">
-                <el-icon v-if="growthRateDisplay.isPositive"><ArrowUp /></el-icon>
-                <el-icon v-else><ArrowDown /></el-icon>
+            <div class="stat-compare flex items-center gap-1.5 mt-1.5 text-xs" v-if="statsData?.lastPeriodRevenue">
+              <span :class="growthRateDisplay.isPositive ? 'text-green-500' : 'text-red-500'" class="flex items-center gap-0.5">
+                <ArrowUp v-if="growthRateDisplay.isPositive" class="w-3 h-3" />
+                <ArrowDown v-else class="w-3 h-3" />
                 {{ growthRateDisplay.value }}%
               </span>
-              <span class="compare-text">较上期</span>
+              <span class="text-gray-500">较上期</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-4 flex items-start gap-4">
           <div class="stat-icon-wrapper order-icon">
-            <el-icon class="stat-icon"><ShoppingCart /></el-icon>
+            <ShoppingCart class="stat-icon" />
           </div>
-          <div class="stat-content">
+          <div class="flex-1">
             <div class="stat-label">本月订单数</div>
             <div class="stat-value">{{ statsData?.orderCount || 0 }}</div>
-            <div class="stat-sub">
+            <div class="flex gap-3 mt-1.5 text-xs text-gray-600">
               <span>服务订单 {{ statsData?.serviceOrderCount || 0 }}</span>
               <span>商品订单 {{ statsData?.productOrderCount || 0 }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-4 flex items-start gap-4">
           <div class="stat-icon-wrapper avg-icon">
-            <el-icon class="stat-icon"><TrendCharts /></el-icon>
+            <TrendCharts class="stat-icon" />
           </div>
-          <div class="stat-content">
+          <div class="flex-1">
             <div class="stat-label">平均客单价</div>
             <div class="stat-value">¥{{ (statsData?.avgOrderValue || 0).toFixed(2) }}</div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-4 flex items-start gap-4">
           <div class="stat-icon-wrapper growth-icon">
-            <el-icon class="stat-icon"><Top /></el-icon>
+            <Trophy class="stat-icon" />
           </div>
-          <div class="stat-content">
+          <div class="flex-1">
             <div class="stat-label">环比增长率</div>
             <div class="stat-value" :class="growthRateDisplay.isPositive ? 'positive' : 'negative'">
               {{ growthRateDisplay.isPositive ? '+' : '-' }}{{ growthRateDisplay.value }}%
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="14">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
-              营收趋势
-            </span>
-          </template>
-          <div class="trend-area">
-            <div v-if="trendItems.length > 0" class="trend-chart">
-              <div class="chart-labels">
-                <span class="label-item service-label">服务收入</span>
-                <span class="label-item product-label">商品收入</span>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
+      <Card class="chart-card lg:col-span-3">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <TrendCharts class="w-5 h-5 text-blue-500" />
+            营收趋势
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="min-h-[200px]">
+            <div v-if="trendItems.length > 0" class="pt-2.5">
+              <div class="flex gap-5 mb-4 justify-center">
+                <span class="flex items-center gap-1.5 text-sm text-gray-600 before:content-[''] before:w-3 before:h-3 before:rounded-sm before:bg-gradient-to-b before:from-blue-500 before:to-blue-400">服务收入</span>
+                <span class="flex items-center gap-1.5 text-sm text-gray-600 before:content-[''] before:w-3 before:h-3 before:rounded-sm before:bg-gradient-to-b before:from-green-500 before:to-green-400">商品收入</span>
               </div>
-              <div class="trend-bars">
-                <div v-for="item in trendItems" :key="item.label" class="trend-bar-item">
-                  <div class="bar-stacks">
+              <div class="flex items-end justify-around h-40 pt-5">
+                <div v-for="item in trendItems" :key="item.label" class="flex flex-col items-center flex-1 max-w-[80px]">
+                  <div class="flex gap-1 items-end">
                     <div
-                      class="bar service-bar"
+                      class="w-5 rounded-t transition-all duration-300 min-h-1 bg-gradient-to-t from-blue-500 to-blue-400"
                       :style="{ height: `${(item.serviceValue / maxTrendValue) * 120}px` }"
                     />
                     <div
-                      class="bar product-bar"
+                      class="w-5 rounded-t transition-all duration-300 min-h-1 bg-gradient-to-t from-green-500 to-green-400"
                       :style="{ height: `${(item.productValue / maxTrendValue) * 120}px` }"
                     />
                   </div>
-                  <div class="bar-label">{{ item.label }}</div>
-                  <div class="bar-value">¥{{ item.totalValue.toFixed(0) }}</div>
+                  <div class="mt-2 text-xs text-gray-500">{{ item.label }}</div>
+                  <div class="text-[11px] text-gray-600 mt-1 text-center">¥{{ item.totalValue.toFixed(0) }}</div>
                 </div>
               </div>
             </div>
-            <el-empty v-else description="暂无趋势数据" />
+            <div v-else class="flex justify-center items-center h-40 text-gray-500">暂无趋势数据</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="10">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><Money /></el-icon>
-              营收构成
-            </span>
-          </template>
-          <div class="composition-area" v-if="compositionData.length > 0">
-            <div class="composition-chart">
-              <div class="pie-container">
-                <div
-                  v-for="(item, index) in compositionData"
-                  :key="item.name"
-                  class="pie-segment"
-                  :class="`segment-${index}`"
-                  :style="{
-                    '--percentage': compositionPercentages[item.name === '服务收入' ? 'service' : 'product'] + '%',
-                    '--color': item.color
-                  }"
-                >
-                  <div class="pie-label">{{ item.name }}</div>
-                  <div class="pie-value">¥{{ item.value.toFixed(2) }}</div>
+      <Card class="chart-card lg:col-span-2">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <Money class="w-5 h-5 text-blue-500" />
+            营收构成
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="min-h-[240px]" v-if="compositionData.length > 0">
+            <div class="flex items-center gap-6 mb-5">
+              <div class="relative w-[120px] h-[120px] rounded-full"
+                :style="{
+                  background: `conic-gradient(#409eff 0deg, #409eff ${compositionPercentages.service * 3.6}deg, #67c23a ${compositionPercentages.service * 3.6}deg, #67c23a 360deg)`
+                }"
+              >
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <div class="w-20 h-20 bg-white rounded-full"></div>
                 </div>
               </div>
-              <div class="pie-legend">
-                <div
-                  v-for="item in compositionData"
-                  :key="item.name"
-                  class="legend-item"
-                >
-                  <span class="legend-dot" :style="{ backgroundColor: item.color }"></span>
-                  <span class="legend-name">{{ item.name }}</span>
-                  <span class="legend-percent">
+              <div class="flex-1">
+                <div v-for="item in compositionData" :key="item.name" class="flex items-center gap-2.5 py-2">
+                  <span class="w-3 h-3 rounded-sm" :style="{ backgroundColor: item.color }"></span>
+                  <span class="flex-1 text-sm text-gray-600">{{ item.name }}</span>
+                  <span class="text-sm font-semibold">
                     {{ compositionPercentages[item.name === '服务收入' ? 'service' : 'product'] }}%
                   </span>
                 </div>
               </div>
             </div>
-            <div class="composition-summary">
-              <div class="summary-item">
-                <span class="summary-label">服务收入</span>
-                <el-progress
-                  :percentage="compositionPercentages.service"
-                  :stroke-width="8"
-                  :show-text="false"
-                  color="#409eff"
-                />
-                <span class="summary-value">¥{{ (statsData?.serviceRevenue || 0).toFixed(2) }}</span>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-[70px] text-sm text-gray-600">服务收入</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-500 rounded-full transition-all" :style="{ width: `${compositionPercentages.service}%` }"></div>
+                </div>
+                <span class="w-[100px] text-right text-sm font-semibold">¥{{ (statsData?.serviceRevenue || 0).toFixed(2) }}</span>
               </div>
-              <div class="summary-item">
-                <span class="summary-label">商品收入</span>
-                <el-progress
-                  :percentage="compositionPercentages.product"
-                  :stroke-width="8"
-                  :show-text="false"
-                  color="#67c23a"
-                />
-                <span class="summary-value">¥{{ (statsData?.productRevenue || 0).toFixed(2) }}</span>
+              <div class="flex items-center gap-3">
+                <span class="w-[70px] text-sm text-gray-600">商品收入</span>
+                <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-green-500 rounded-full transition-all" :style="{ width: `${compositionPercentages.product}%` }"></div>
+                </div>
+                <span class="w-[100px] text-right text-sm font-semibold">¥{{ (statsData?.productRevenue || 0).toFixed(2) }}</span>
               </div>
             </div>
           </div>
-          <el-empty v-else description="暂无营收构成数据" />
-        </el-card>
-      </el-col>
-    </el-row>
+          <div v-else class="flex justify-center items-center h-60 text-gray-500">暂无营收构成数据</div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <span class="card-title">
-          <el-icon class="title-icon"><ShoppingCart /></el-icon>
+    <Card class="table-card mb-4">
+      <CardHeader>
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <ShoppingCart class="w-5 h-5 text-blue-500" />
           营收统计明细
-        </span>
-      </template>
-      <el-table
-        :data="statsData?.orderList || []"
-        v-loading="loading"
-        style="width: 100%"
-        :show-header="true"
-      >
-        <el-table-column prop="date" label="日期" width="150">
-          <template #default="{ row }">
-            {{ dayjs(row.date).format('YYYY-MM-DD') }}
-          </template>
-        </el-table-column>
-        <el-table-column label="服务订单数" width="120">
-          <template #default="{ row }">
-            {{ (row as RevenueOrderItem).serviceAmount > 0 ? '是' : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="服务收入" width="150">
-          <template #default="{ row }">
-            <span class="amount service-amount">
-              ¥{{ (row as RevenueOrderItem).serviceAmount.toFixed(2) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="商品订单数" width="120">
-          <template #default="{ row }">
-            {{ (row as RevenueOrderItem).productAmount > 0 ? '是' : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="商品收入" width="150">
-          <template #default="{ row }">
-            <span class="amount product-amount">
-              ¥{{ (row as RevenueOrderItem).productAmount.toFixed(2) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="总收入" min-width="150">
-          <template #default="{ row }">
-            <span class="amount total-amount">
-              ¥{{ (row as RevenueOrderItem).totalAmount.toFixed(2) }}
-            </span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+        </div>
+      </CardHeader>
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">日期</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务订单数</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务收入</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">商品订单数</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">商品收入</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">总收入</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in (statsData?.orderList || [])" :key="index" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm">{{ dayjs(row.date).format('YYYY-MM-DD') }}</td>
+                <td class="px-4 py-3 text-sm">{{ (row as RevenueOrderItem).serviceAmount > 0 ? '是' : '-' }}</td>
+                <td class="px-4 py-3 text-sm font-semibold text-blue-500">
+                  ¥{{ (row as RevenueOrderItem).serviceAmount.toFixed(2) }}
+                </td>
+                <td class="px-4 py-3 text-sm">{{ (row as RevenueOrderItem).productAmount > 0 ? '是' : '-' }}</td>
+                <td class="px-4 py-3 text-sm font-semibold text-green-500">
+                  ¥{{ (row as RevenueOrderItem).productAmount.toFixed(2) }}
+                </td>
+                <td class="px-4 py-3 text-sm font-semibold">
+                  ¥{{ (row as RevenueOrderItem).totalAmount.toFixed(2) }}
+                </td>
+              </tr>
+              <tr v-if="!statsData?.orderList?.length">
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-row :gutter="16" class="rank-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="rank-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><Star /></el-icon>
-              Top服务排行
-            </span>
-          </template>
-          <el-table
-            :data="statsData?.topServices || []"
-            v-loading="loading"
-            style="width: 100%"
-            :show-header="true"
-          >
-            <el-table-column type="index" label="排名" width="80">
-              <template #default="{ $index }">
-                <el-tag :type="$index < 3 ? 'danger' : 'info'" size="small">
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="服务名称" min-width="150" />
-            <el-table-column prop="orderCount" label="订单数" width="100" />
-            <el-table-column label="收入" width="120">
-              <template #default="{ row }">
-                <span class="amount">¥{{ (row as TopServiceItem).revenue.toFixed(2) }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-empty v-if="!statsData?.topServices?.length" description="暂无服务数据" />
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="hover" class="rank-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><Goods /></el-icon>
-              Top商品排行
-            </span>
-          </template>
-          <el-table
-            :data="statsData?.topProducts || []"
-            v-loading="loading"
-            style="width: 100%"
-            :show-header="true"
-          >
-            <el-table-column type="index" label="排名" width="80">
-              <template #default="{ $index }">
-                <el-tag :type="$index < 3 ? 'danger' : 'info'" size="small">
-                  {{ $index + 1 }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="商品名称" min-width="150" />
-            <el-table-column prop="orderCount" label="订单数" width="100" />
-            <el-table-column label="收入" width="120">
-              <template #default="{ row }">
-                <span class="amount">¥{{ (row as TopProductItem).revenue.toFixed(2) }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-empty v-if="!statsData?.topProducts?.length" description="暂无商品数据" />
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <Card class="rank-card min-h-[280px]">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <Star class="w-5 h-5 text-blue-500" />
+            Top服务排行
+          </div>
+        </CardHeader>
+        <CardContent class="pb-2.5">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-20">排名</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">服务名称</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-24">订单数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-28">收入</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, index) in (statsData?.topServices || [])" :key="index" class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3">
+                    <Badge :variant="index < 3 ? 'destructive' : 'secondary'" class="text-xs">
+                      {{ index + 1 }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ row.name }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.orderCount }}</td>
+                  <td class="px-4 py-3 text-sm font-semibold">¥{{ (row as TopServiceItem).revenue.toFixed(2) }}</td>
+                </tr>
+                <tr v-if="!statsData?.topServices?.length">
+                  <td colspan="4" class="px-4 py-8 text-center text-gray-500">暂无服务数据</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="rank-card min-h-[280px]">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <Package class="w-5 h-5 text-blue-500" />
+            Top商品排行
+          </div>
+        </CardHeader>
+        <CardContent class="pb-2.5">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-20">排名</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">商品名称</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-24">订单数</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-28">收入</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, index) in (statsData?.topProducts || [])" :key="index" class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3">
+                    <Badge :variant="index < 3 ? 'destructive' : 'secondary'" class="text-xs">
+                      {{ index + 1 }}
+                    </Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm">{{ row.name }}</td>
+                  <td class="px-4 py-3 text-sm">{{ row.orderCount }}</td>
+                  <td class="px-4 py-3 text-sm font-semibold">¥{{ (row as TopProductItem).revenue.toFixed(2) }}</td>
+                </tr>
+                <tr v-if="!statsData?.topProducts?.length">
+                  <td colspan="4" class="px-4 py-8 text-center text-gray-500">暂无商品数据</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.stats-revenue {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.stats-cards {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 8px;
-}
-
 .stat-icon-wrapper {
   width: 56px;
   height: 56px;
@@ -517,6 +483,8 @@ onMounted(() => {
 .stat-icon {
   font-size: 28px;
   color: #fff;
+  width: 28px;
+  height: 28px;
 }
 
 .revenue-icon {
@@ -533,11 +501,6 @@ onMounted(() => {
 
 .growth-icon {
   background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
 }
 
 .stat-label {
@@ -559,295 +522,5 @@ onMounted(() => {
 
 .stat-value.negative {
   color: #f56c6c;
-}
-
-.stat-compare {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 12px;
-}
-
-.stat-compare .positive {
-  color: #67c23a;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.stat-compare .negative {
-  color: #f56c6c;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.compare-text {
-  color: #909399;
-}
-
-.stat-sub {
-  display: flex;
-  gap: 12px;
-  margin-top: 6px;
-  font-size: 12px;
-  color: #606266;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.chart-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-icon {
-  color: #409eff;
-}
-
-.trend-area {
-  min-height: 200px;
-}
-
-.trend-chart {
-  padding: 10px 0;
-}
-
-.chart-labels {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 16px;
-  justify-content: center;
-}
-
-.label-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.label-item::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.service-label::before {
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-}
-
-.product-label::before {
-  background: linear-gradient(180deg, #67c23a 0%, #85ce61 100%);
-}
-
-.trend-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 160px;
-  padding-top: 20px;
-}
-
-.trend-bar-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  max-width: 80px;
-}
-
-.bar-stacks {
-  display: flex;
-  gap: 4px;
-  align-items: flex-end;
-}
-
-.bar {
-  width: 20px;
-  border-radius: 4px 4px 0 0;
-  transition: height 0.3s ease;
-  min-height: 4px;
-}
-
-.service-bar {
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-}
-
-.product-bar {
-  background: linear-gradient(180deg, #67c23a 0%, #85ce61 100%);
-}
-
-.bar-label {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.bar-value {
-  font-size: 11px;
-  color: #606266;
-  margin-top: 4px;
-  text-align: center;
-}
-
-.composition-area {
-  min-height: 240px;
-}
-
-.composition-chart {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-bottom: 20px;
-}
-
-.pie-container {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: conic-gradient(
-    #409eff 0deg,
-    #409eff var(--percentage, 0deg),
-    #67c23a var(--percentage, 0deg),
-    #67c23a 360deg
-  );
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pie-container::before {
-  content: '';
-  position: absolute;
-  width: 80px;
-  height: 80px;
-  background: #fff;
-  border-radius: 50%;
-}
-
-.pie-segment {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-}
-
-.pie-label {
-  font-size: 12px;
-  color: #606266;
-}
-
-.pie-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.pie-legend {
-  flex: 1;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-}
-
-.legend-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.legend-name {
-  flex: 1;
-  font-size: 14px;
-  color: #606266;
-}
-
-.legend-percent {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.composition-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.summary-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.summary-label {
-  width: 70px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.summary-item :deep(.el-progress) {
-  flex: 1;
-}
-
-.summary-value {
-  width: 100px;
-  text-align: right;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.table-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.amount {
-  font-weight: 600;
-}
-
-.service-amount {
-  color: #409eff;
-}
-
-.product-amount {
-  color: #67c23a;
-}
-
-.total-amount {
-  color: #303133;
-}
-
-.rank-row {
-  margin-bottom: 16px;
-}
-
-.rank-card {
-  border-radius: 12px;
-  min-height: 280px;
-}
-
-.rank-card :deep(.el-card__body) {
-  padding-bottom: 10px;
 }
 </style>
