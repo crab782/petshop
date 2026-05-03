@@ -4,7 +4,7 @@ defineOptions({
 })
 
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getShopClosures,
   getShopClosure,
@@ -15,7 +15,38 @@ import {
   getClosureHistory,
   type ShopClosure
 } from '@/api/platform-operations'
-import { Search, Refresh, Plus, View, Check, Close, Download, History } from '@element-plus/icons-vue'
+import { Search, RotateCcw, Plus, Eye, Check, X, Download, History } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 const loading = ref(false)
 const searchKeyword = ref('')
@@ -25,7 +56,7 @@ const filteredClosures = ref<ShopClosure[]>([])
 const dialogVisible = ref(false)
 const detailDialogVisible = ref(false)
 const auditDialogVisible = ref(false)
-const historyDialogVisible = false
+const historyDialogVisible = ref(false)
 const selectedClosure = ref<ShopClosure | null>(null)
 const selectedIds = ref<number[]>([])
 const closureHistory = ref<ShopClosure[]>([])
@@ -51,13 +82,13 @@ const auditForm = ref({
   reason: ''
 })
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  pending: { label: '待审核', type: 'warning' },
-  approved: { label: '已通过', type: 'success' },
-  rejected: { label: '已拒绝', type: 'danger' },
-  closing: { label: '关闭中', type: 'info' },
-  closed: { label: '已关闭', type: 'info' },
-  reopened: { label: '已重开', type: 'success' }
+const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'warning' | 'success' }> = {
+  pending: { label: '待审核', variant: 'warning' },
+  approved: { label: '已通过', variant: 'success' },
+  rejected: { label: '已拒绝', variant: 'destructive' },
+  closing: { label: '关闭中', variant: 'secondary' },
+  closed: { label: '已关闭', variant: 'secondary' },
+  reopened: { label: '已重开', variant: 'success' }
 }
 
 const closureTypeOptions = [
@@ -66,12 +97,6 @@ const closureTypeOptions = [
   { value: 'expiry', label: '到期关闭' },
   { value: 'other', label: '其他' }
 ]
-
-const rules = {
-  shopId: [{ required: true, message: '请选择店铺', trigger: 'change' }],
-  reason: [{ required: true, message: '请输入关闭原因', trigger: 'blur' }],
-  closureType: [{ required: true, message: '请选择关闭类型', trigger: 'change' }]
-}
 
 const fetchClosures = async () => {
   loading.value = true
@@ -86,9 +111,8 @@ const fetchClosures = async () => {
     closures.value = data
     pagination.value.total = data.length
     handleSearch()
-  } catch (error) {
-    ElMessage.error('获取关店申请列表失败')
-    console.error('Error fetching closures:', error)
+  } catch {
+    toast.error('获取关店申请列表失败')
   } finally {
     loading.value = false
   }
@@ -127,8 +151,17 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (selection: ShopClosure[]) => {
-  selectedIds.value = selection.map(item => item.id)
+const handleSelectionChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const rowId = parseInt(target.value)
+  const row = closures.value.find(c => c.id === rowId)
+  if (row && target.checked) {
+    if (!selectedIds.value.includes(row.id)) {
+      selectedIds.value.push(row.id)
+    }
+  } else if (row) {
+    selectedIds.value = selectedIds.value.filter(id => id !== row.id)
+  }
 }
 
 const handleViewDetail = async (row: ShopClosure) => {
@@ -136,8 +169,8 @@ const handleViewDetail = async (row: ShopClosure) => {
     const data = await getShopClosure(row.id)
     selectedClosure.value = data
     detailDialogVisible.value = true
-  } catch (error) {
-    ElMessage.error('获取关店详情失败')
+  } catch {
+    toast.error('获取关店详情失败')
   }
 }
 
@@ -165,68 +198,53 @@ const handleAudit = (row: ShopClosure) => {
 
 const confirmAudit = async () => {
   if (auditForm.value.status === 'rejected' && !auditForm.value.reason.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+    toast.warning('请填写拒绝原因')
     return
   }
   try {
     await auditClosure(selectedClosure.value!.id, auditForm.value)
-    ElMessage.success('审核成功')
+    toast.success('审核成功')
     auditDialogVisible.value = false
     fetchClosures()
-  } catch (error) {
-    ElMessage.error('操作失败')
+  } catch {
+    toast.error('操作失败')
   }
 }
 
 const handleReopen = async (row: ShopClosure) => {
-  try {
-    await ElMessageBox.confirm(`确认重新开启店铺 "${row.shopName}" 吗？`, '重新开店确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'success'
-    })
-    await reopenShop(row.id)
-    ElMessage.success('店铺已重新开启')
-    fetchClosures()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+  if (confirm(`确认重新开启店铺 "${row.shopName}" 吗？`)) {
+    try {
+      await reopenShop(row.id)
+      toast.success('店铺已重新开启')
+      fetchClosures()
+    } catch {
+      toast.error('操作失败')
     }
   }
 }
 
 const handleForceClose = async (row: ShopClosure) => {
-  try {
-    const { value } = await ElMessageBox.prompt('请输入强制关闭原因', '强制关店', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写关闭原因'
-    })
-    await forceCloseShop(row.id, { reason: value })
-    ElMessage.success('店铺已强制关闭')
-    fetchClosures()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+  const reason = prompt('请输入强制关闭原因')
+  if (reason) {
+    try {
+      await forceCloseShop(row.id, { reason })
+      toast.success('店铺已强制关闭')
+      fetchClosures()
+    } catch {
+      toast.error('操作失败')
     }
   }
 }
 
 const handleCancel = async (row: ShopClosure) => {
-  try {
-    const { value } = await ElMessageBox.prompt('请输入取消原因', '取消关店申请', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      inputPattern: /.+/,
-      inputErrorMessage: '请填写取消原因'
-    })
-    await cancelClosure(row.id, { reason: value })
-    ElMessage.success('关店申请已取消')
-    fetchClosures()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
+  const reason = prompt('请输入取消原因')
+  if (reason) {
+    try {
+      await cancelClosure(row.id, { reason })
+      toast.success('关店申请已取消')
+      fetchClosures()
+    } catch {
+      toast.error('操作失败')
     }
   }
 }
@@ -236,19 +254,33 @@ const handleViewHistory = async (row: ShopClosure) => {
     closureHistory.value = await getClosureHistory(row.shopId)
     selectedClosure.value = row
     historyDialogVisible.value = true
-  } catch (error) {
-    ElMessage.error('获取关店历史失败')
+  } catch {
+    toast.error('获取关店历史失败')
   }
 }
 
 const handleSubmit = async () => {
-  // 这里应该调用创建关店申请的 API
-  ElMessage.info('申请提交功能开发中')
+  toast.info('申请提交功能开发中')
   dialogVisible.value = false
 }
 
 const handleExport = () => {
-  ElMessage.info('导出功能开发中')
+  toast.info('导出功能开发中')
+}
+
+const paginatedData = () => {
+  const start = (pagination.value.current - 1) * pagination.value.pageSize
+  const end = start + pagination.value.pageSize
+  return filteredClosures.value.slice(start, end)
+}
+
+const totalPages = () => {
+  return Math.ceil(pagination.value.total / pagination.value.pageSize)
+}
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return '-'
+  return new Date(dateString).toLocaleString('zh-CN')
 }
 
 onMounted(() => {
@@ -257,378 +289,449 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shop-closure-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺运营</el-breadcrumb-item>
-      <el-breadcrumb-item>店铺关闭管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="shop-closure-page p-6 space-y-6">
+    <div class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>店铺运营</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">店铺关闭管理</span>
+    </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="请输入店铺名称/商家名称/关闭原因"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="状态筛选">
-          <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 150px">
-            <el-option label="全部" value="" />
-            <el-option label="待审核" value="pending" />
-            <el-option label="已通过" value="approved" />
-            <el-option label="已拒绝" value="rejected" />
-            <el-option label="关闭中" value="closing" />
-            <el-option label="已关闭" value="closed" />
-            <el-option label="已重开" value="reopened" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <div class="batch-actions">
-        <el-button
-          type="primary"
-          size="small"
-          :icon="Plus"
-          @click="handleAdd"
-        >
-          关店申请
-        </el-button>
-        <el-button
-          size="small"
-          :icon="Download"
-          @click="handleExport"
-        >
-          导出记录
-        </el-button>
-      </div>
-
-      <el-table
-        :data="filteredClosures.slice((pagination.current - 1) * pagination.pageSize, pagination.current * pagination.pageSize)"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="申请 ID" width="80" />
-        <el-table-column prop="shopName" label="店铺名称" min-width="150" />
-        <el-table-column prop="merchantName" label="商家名称" min-width="120" />
-        <el-table-column prop="reason" label="关闭原因" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="pendingOrders" label="待处理订单" width="100">
-          <template #default="{ row }">
-            {{ row.pendingOrders || 0 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="pendingAppointments" label="待处理预约" width="120">
-          <template #default="{ row }">
-            {{ row.pendingAppointments || 0 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type || 'info'" size="small">
-              {{ statusMap[row.status]?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="申请时间" width="180" />
-        <el-table-column label="操作" width="380" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>关键词搜索</Label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="请输入店铺名称/商家名称/关闭原因"
+              class="w-[250px]"
+              @keyup.enter="handleSearch"
             >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleAudit(row)"
-            >
-              通过
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleAudit(row)"
-            >
-              拒绝
-            </el-button>
-            <el-button
-              v-if="row.status === 'closed'"
-              type="success"
-              size="small"
-              @click="handleReopen(row)"
-            >
-              重新开店
-            </el-button>
-            <el-button
-              v-if="row.status === 'approved' || row.status === 'rejected'"
-              type="warning"
-              size="small"
-              @click="handleForceClose(row)"
-            >
-              强制关店
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="info"
-              size="small"
-              @click="handleCancel(row)"
-            >
-              取消申请
-            </el-button>
-            <el-button
-              size="small"
-              :icon="History"
-              @click="handleViewHistory(row)"
-            >
-              历史
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <!-- 关店申请对话框 -->
-    <el-dialog v-model="dialogVisible" title="关店申请" width="600px">
-      <el-form :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="店铺名称" prop="shopName">
-          <el-input v-model="form.shopName" placeholder="请输入店铺名称" />
-        </el-form-item>
-        <el-form-item label="商家名称" prop="merchantName">
-          <el-input v-model="form.merchantName" placeholder="请输入商家名称" />
-        </el-form-item>
-        <el-form-item label="关闭类型" prop="closureType">
-          <el-select v-model="form.closureType" placeholder="请选择关闭类型" style="width: 100%">
-            <el-option
-              v-for="opt in closureTypeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="关闭原因" prop="reason">
-          <el-input v-model="form.reason" placeholder="请输入关闭原因" />
-        </el-form-item>
-        <el-form-item label="补充说明" prop="description">
-          <el-input
-            v-model="form.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入补充说明（选填）"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit">提交申请</el-button>
+              <template #prefix>
+                <Search class="h-4 w-4 text-muted-foreground" />
+              </template>
+            </Input>
+          </div>
+          <div class="space-y-2">
+            <Label>状态筛选</Label>
+            <Select v-model="statusFilter">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="pending">待审核</SelectItem>
+                <SelectItem value="approved">已通过</SelectItem>
+                <SelectItem value="rejected">已拒绝</SelectItem>
+                <SelectItem value="closing">关闭中</SelectItem>
+                <SelectItem value="closed">已关闭</SelectItem>
+                <SelectItem value="reopened">已重开</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RotateCcw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+      </CardContent>
+    </Card>
 
-    <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="关店详情" width="600px">
-      <div v-if="selectedClosure" class="closure-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="申请 ID">{{ selectedClosure.id }}</el-descriptions-item>
-          <el-descriptions-item label="店铺名称">{{ selectedClosure.shopName }}</el-descriptions-item>
-          <el-descriptions-item label="商家名称">{{ selectedClosure.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="商家 ID">{{ selectedClosure.merchantId }}</el-descriptions-item>
-          <el-descriptions-item label="待处理订单">{{ selectedClosure.pendingOrders || 0 }}</el-descriptions-item>
-          <el-descriptions-item label="待处理预约">{{ selectedClosure.pendingAppointments || 0 }}</el-descriptions-item>
-          <el-descriptions-item label="关闭原因" :span="2">{{ selectedClosure.reason }}</el-descriptions-item>
-          <el-descriptions-item label="补充说明" :span="2">
-            {{ selectedClosure.description || '无' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="状态" :span="2">
-            <el-tag :type="statusMap[selectedClosure.status]?.type || 'info'" size="small">
-              {{ statusMap[selectedClosure.status]?.label || selectedClosure.status }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="审核原因" :span="2" v-if="selectedClosure.auditReason">
-            {{ selectedClosure.auditReason }}
-          </el-descriptions-item>
-          <el-descriptions-item label="申请时间" :span="2">
-            {{ new Date(selectedClosure.createdAt).toLocaleString('zh-CN') }}
-          </el-descriptions-item>
-          <el-descriptions-item label="审核时间" :span="2" v-if="selectedClosure.auditedAt">
-            {{ new Date(selectedClosure.auditedAt).toLocaleString('zh-CN') }}
-          </el-descriptions-item>
-          <el-descriptions-item label="关闭时间" :span="2" v-if="selectedClosure.closedAt">
-            {{ new Date(selectedClosure.closedAt).toLocaleString('zh-CN') }}
-          </el-descriptions-item>
-          <el-descriptions-item label="重开时间" :span="2" v-if="selectedClosure.reopenedAt">
-            {{ new Date(selectedClosure.reopenedAt).toLocaleString('zh-CN') }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-          <el-button
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>店铺关闭列表</CardTitle>
+          <div class="flex gap-2">
+            <Button size="sm" @click="handleAdd">
+              <Plus class="h-4 w-4 mr-2" />
+              关店申请
+            </Button>
+            <Button variant="outline" size="sm" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" />
+              导出记录
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[55px]">选择</TableHead>
+              <TableHead class="w-[80px]">申请 ID</TableHead>
+              <TableHead>店铺名称</TableHead>
+              <TableHead>商家名称</TableHead>
+              <TableHead>关闭原因</TableHead>
+              <TableHead class="w-[100px]">待处理订单</TableHead>
+              <TableHead class="w-[120px]">待处理预约</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[180px]">申请时间</TableHead>
+              <TableHead class="w-[380px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in paginatedData()" :key="row.id">
+              <TableCell>
+                <input
+                  type="checkbox"
+                  :value="row.id"
+                  :checked="selectedIds.includes(row.id)"
+                  @change="handleSelectionChange"
+                  class="h-4 w-4 rounded border-gray-300"
+                />
+              </TableCell>
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.shopName }}</TableCell>
+              <TableCell>{{ row.merchantName }}</TableCell>
+              <TableCell class="max-w-[200px] truncate">{{ row.reason }}</TableCell>
+              <TableCell>{{ row.pendingOrders || 0 }}</TableCell>
+              <TableCell>{{ row.pendingAppointments || 0 }}</TableCell>
+              <TableCell>
+                <Badge :variant="statusMap[row.status]?.variant || 'secondary'">
+                  {{ statusMap[row.status]?.label || row.status }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ row.createdAt }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                    <Eye class="h-4 w-4 mr-1" />
+                    详情
+                  </Button>
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="success"
+                    size="sm"
+                    @click="handleAudit(row)"
+                  >
+                    <Check class="h-4 w-4 mr-1" />
+                    通过
+                  </Button>
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="destructive"
+                    size="sm"
+                    @click="handleAudit(row)"
+                  >
+                    <X class="h-4 w-4 mr-1" />
+                    拒绝
+                  </Button>
+                  <Button
+                    v-if="row.status === 'closed'"
+                    variant="success"
+                    size="sm"
+                    @click="handleReopen(row)"
+                  >
+                    重新开店
+                  </Button>
+                  <Button
+                    v-if="row.status === 'approved' || row.status === 'rejected'"
+                    variant="outline"
+                    size="sm"
+                    class="text-amber-600 hover:text-amber-700"
+                    @click="handleForceClose(row)"
+                  >
+                    强制关店
+                  </Button>
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="outline"
+                    size="sm"
+                    @click="handleCancel(row)"
+                  >
+                    取消申请
+                  </Button>
+                  <Button variant="ghost" size="sm" @click="handleViewHistory(row)">
+                    <History class="h-4 w-4 mr-1" />
+                    历史
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <div v-if="!loading && filteredClosures.length === 0" class="flex items-center justify-center py-10">
+          <p class="text-muted-foreground">暂无数据</p>
+        </div>
+
+        <div v-if="pagination.total > 0" class="flex items-center justify-end gap-4 mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条
+          </div>
+          <Select :model-value="String(pagination.pageSize)" @update:model-value="(v) => handlePageSizeChange(Number(v))">
+            <SelectTrigger class="w-[80px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current === 1"
+              @click="handlePageChange(pagination.current - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm px-2">
+              {{ pagination.current }} / {{ totalPages() }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current >= totalPages()"
+              @click="handlePageChange(pagination.current + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>关店申请</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>店铺名称</Label>
+            <Input v-model="form.shopName" placeholder="请输入店铺名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>商家名称</Label>
+            <Input v-model="form.merchantName" placeholder="请输入商家名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>关闭类型</Label>
+            <Select v-model="form.closureType">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择关闭类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in closureTypeOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>关闭原因</Label>
+            <Input v-model="form.reason" placeholder="请输入关闭原因" />
+          </div>
+          <div class="space-y-2">
+            <Label>补充说明</Label>
+            <textarea
+              v-model="form.description"
+              placeholder="请输入补充说明（选填）"
+              rows="4"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">提交申请</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>关店详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedClosure" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label>申请 ID</Label>
+              <div class="text-sm">{{ selectedClosure.id }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>店铺名称</Label>
+              <div class="text-sm">{{ selectedClosure.shopName }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>商家名称</Label>
+              <div class="text-sm">{{ selectedClosure.merchantName }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>商家 ID</Label>
+              <div class="text-sm">{{ selectedClosure.merchantId }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>待处理订单</Label>
+              <div class="text-sm">{{ selectedClosure.pendingOrders || 0 }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label>待处理预约</Label>
+              <div class="text-sm">{{ selectedClosure.pendingAppointments || 0 }}</div>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>关闭原因</Label>
+              <div class="text-sm">{{ selectedClosure.reason }}</div>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>补充说明</Label>
+              <div class="text-sm">{{ selectedClosure.description || '无' }}</div>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>状态</Label>
+              <Badge :variant="statusMap[selectedClosure.status]?.variant || 'secondary'">
+                {{ statusMap[selectedClosure.status]?.label || selectedClosure.status }}
+              </Badge>
+            </div>
+            <div v-if="selectedClosure.auditReason" class="col-span-2 space-y-1">
+              <Label>审核原因</Label>
+              <div class="text-sm">{{ selectedClosure.auditReason }}</div>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <Label>申请时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.createdAt) }}</div>
+            </div>
+            <div v-if="selectedClosure.auditedAt" class="col-span-2 space-y-1">
+              <Label>审核时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.auditedAt) }}</div>
+            </div>
+            <div v-if="selectedClosure.closedAt" class="col-span-2 space-y-1">
+              <Label>关闭时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.closedAt) }}</div>
+            </div>
+            <div v-if="selectedClosure.reopenedAt" class="col-span-2 space-y-1">
+              <Label>重开时间</Label>
+              <div class="text-sm">{{ formatDate(selectedClosure.reopenedAt) }}</div>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+          <Button
             v-if="selectedClosure?.status === 'pending'"
-            type="success"
+            variant="success"
             @click="handleAudit(selectedClosure!)"
           >
             审核通过
-          </el-button>
-          <el-button
+          </Button>
+          <Button
             v-if="selectedClosure?.status === 'pending'"
-            type="danger"
+            variant="destructive"
             @click="handleAudit(selectedClosure!)"
           >
             审核拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <!-- 审核对话框 -->
-    <el-dialog v-model="auditDialogVisible" title="审核关店申请" width="500px">
-      <el-form :model="auditForm" label-width="100px">
-        <el-form-item label="审核结果">
-          <el-radio-group v-model="auditForm.status">
-            <el-radio label="approved">通过</el-radio>
-            <el-radio label="rejected">拒绝</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item
-          v-if="auditForm.status === 'rejected'"
-          label="拒绝原因"
-          required
-        >
-          <el-input
-            v-model="auditForm.reason"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入拒绝原因"
-          />
-        </el-form-item>
-        <el-form-item
-          v-if="auditForm.status === 'approved'"
-          label="审核备注"
-        >
-          <el-input
-            v-model="auditForm.reason"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入审核备注（选填）"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="auditDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="confirmAudit">确认审核</el-button>
+    <Dialog v-model:open="auditDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>审核关店申请</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>审核结果</Label>
+            <div class="flex flex-col gap-3">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  v-model="auditForm.status"
+                  value="approved"
+                  class="h-4 w-4 text-primary"
+                />
+                <span class="text-sm">通过</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  v-model="auditForm.status"
+                  value="rejected"
+                  class="h-4 w-4 text-primary"
+                />
+                <span class="text-sm">拒绝</span>
+              </label>
+            </div>
+          </div>
+          <div v-if="auditForm.status === 'rejected'" class="space-y-2">
+            <Label required>拒绝原因</Label>
+            <textarea
+              v-model="auditForm.reason"
+              placeholder="请输入拒绝原因"
+              rows="4"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+          <div v-if="auditForm.status === 'approved'" class="space-y-2">
+            <Label>审核备注</Label>
+            <textarea
+              v-model="auditForm.reason"
+              placeholder="请输入审核备注（选填）"
+              rows="4"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="auditDialogVisible = false">取消</Button>
+          <Button @click="confirmAudit">确认审核</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <!-- 历史对话框 -->
-    <el-dialog v-model="historyDialogVisible" title="关店历史" width="800px">
-      <div v-if="selectedClosure" class="closure-history">
-        <el-table :data="closureHistory" stripe>
-          <el-table-column prop="id" label="申请 ID" width="80" />
-          <el-table-column prop="reason" label="关闭原因" min-width="200" />
-          <el-table-column prop="status" label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="statusMap[row.status]?.type || 'info'" size="small">
-                {{ statusMap[row.status]?.label || row.status }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdAt" label="申请时间" width="180" />
-          <el-table-column prop="auditReason" label="审核原因" min-width="150" show-overflow-tooltip />
-        </el-table>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="historyDialogVisible = false">关闭</el-button>
+    <Dialog v-model:open="historyDialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>关店历史</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedClosure" class="space-y-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[80px]">申请 ID</TableHead>
+                <TableHead>关闭原因</TableHead>
+                <TableHead class="w-[100px]">状态</TableHead>
+                <TableHead class="w-[180px]">申请时间</TableHead>
+                <TableHead>审核原因</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in closureHistory" :key="row.id">
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell class="max-w-[200px] truncate">{{ row.reason }}</TableCell>
+                <TableCell>
+                  <Badge :variant="statusMap[row.status]?.variant || 'secondary'">
+                    {{ statusMap[row.status]?.label || row.status }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.createdAt }}</TableCell>
+                <TableCell class="max-w-[150px] truncate">{{ row.auditReason || '-' }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="historyDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.shop-closure-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.batch-actions {
-  margin-bottom: 15px;
-  display: flex;
-  gap: 10px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.closure-detail {
-  padding: 10px 0;
-}
-
-.closure-history {
-  padding: 10px 0;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
