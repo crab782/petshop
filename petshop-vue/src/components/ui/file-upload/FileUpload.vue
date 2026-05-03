@@ -31,6 +31,14 @@ const fileInputRef = ref<HTMLInputElement>()
 
 const hasFiles = computed(() => uploadedFiles.value.length > 0)
 
+const wrapperClass = computed(() => cn('w-full', props.class))
+
+const dropZoneClass = computed(() => cn(
+  'relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors',
+  isDragging.value ? 'border-primary bg-primary/5' : 'border-border',
+  props.disabled && 'cursor-not-allowed opacity-50'
+))
+
 const handleDragOver = (event: DragEvent) => {
   event.preventDefault()
   if (!props.disabled) {
@@ -105,13 +113,9 @@ const formatFileSize = (bytes: number) => {
 </script>
 
 <template>
-  <div :class="cn('w-full', class)">
+  <div :class="wrapperClass">
     <div
-      :class="cn(
-        'relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors',
-        isDragging ? 'border-primary bg-primary/5' : 'border-border',
-        disabled && 'cursor-not-allowed opacity-50'
-      )"
+      :class="dropZoneClass"
       @dragover="handleDragOver"
       @dragleave="handleDragLeave"
       @drop="handleDrop"

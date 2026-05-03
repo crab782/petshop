@@ -46,6 +46,24 @@ const handleClick = () => {
   emit('update:modelValue', newValue)
   emit('change', newValue)
 }
+
+const computedClass = computed(() =>
+  cn(
+    'peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    sizeClasses[props.size],
+    isChecked.value ? 'bg-primary' : 'bg-input',
+    props.disabled && 'cursor-not-allowed opacity-50',
+    props.class
+  )
+)
+
+const computedThumbClass = computed(() =>
+  cn(
+    'pointer-events-none block rounded-full bg-background shadow-lg ring-0 transition-transform',
+    thumbSizeClasses[props.size],
+    isChecked.value ? translateClasses[props.size] : 'translate-x-0'
+  )
+)
 </script>
 
 <template>
@@ -53,21 +71,9 @@ const handleClick = () => {
     role="switch"
     :aria-checked="isChecked"
     :disabled="disabled"
-    :class="cn(
-      'peer inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-      sizeClasses[size],
-      isChecked ? 'bg-primary' : 'bg-input',
-      disabled && 'cursor-not-allowed opacity-50',
-      class
-    )"
+    :class="computedClass"
     @click="handleClick"
   >
-    <span
-      :class="cn(
-        'pointer-events-none block rounded-full bg-background shadow-lg ring-0 transition-transform',
-        thumbSizeClasses[size],
-        isChecked ? translateClasses[size] : 'translate-x-0'
-      )"
-    />
+    <span :class="computedThumbClass" />
   </button>
 </template>

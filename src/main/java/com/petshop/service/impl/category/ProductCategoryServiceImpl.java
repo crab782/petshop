@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
  * 商品类目管理 Service 实现类
  */
 @Slf4j
-@Service
+@Service("categoryProductCategoryServiceImpl")
 public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMapper, ProductCategory> implements ProductCategoryService {
 
     @Autowired

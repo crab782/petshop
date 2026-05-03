@@ -306,7 +306,7 @@ onMounted(() => {
       </DialogContent>
     </Dialog>
 
-    <Dialog v-model:open="!!currentCategory && !deleteDialogVisible">
+    <Dialog :open="!!currentCategory && !deleteDialogVisible" @update:open="(open: boolean) => { if (!open) currentCategory = null }">
       <DialogContent v-if="currentCategory" class="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>编辑分类</DialogTitle>
