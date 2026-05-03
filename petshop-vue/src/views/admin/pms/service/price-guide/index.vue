@@ -1,28 +1,48 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getPriceGuides,
-  getPriceGuideDetail,
   createPriceGuide,
   updatePriceGuide,
   deletePriceGuide,
-  activatePriceGuide,
-  deactivatePriceGuide,
+  getPriceGuideStatistics,
   type PriceGuide,
   type PriceGuideRequest
 } from '@/api/pms/service-control'
 import { usePagination } from '@/composables/usePagination'
 import {
   Search,
-  Refresh,
+  RefreshCw,
   Plus,
   Edit,
-  Delete,
-  View,
-  Switch,
-  Money
-} from '@element-plus/icons-vue'
+  Trash2,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  BarChart3
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
 const loading = ref(false)
 const priceGuideList = ref<PriceGuide[]>([])
@@ -31,44 +51,31 @@ const searchQuery = ref('')
 const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
-const serviceTypeFilter = ref('')
-const cityLevelFilter = ref('')
+const categoryFilter = ref('')
+const regionFilter = ref('')
 
 const dialogVisible = ref(false)
-const dialogTitle = computed(() => editingPriceGuide.value ? '编辑定价' : '创建定价')
-const editingPriceGuide = ref<PriceGuide | null>(null)
+const isEdit = ref(false)
 const submitting = ref(false)
 
 const priceGuideForm = ref<PriceGuideRequest>({
-  serviceType: '',
-  cityLevel: '',
-  minPrice: undefined,
-  maxPrice: undefined,
-  guidePrice: undefined,
-  unit: '元/次',
-  effectiveDate: '',
+  serviceName: '',
+  category: '',
+  region: '',
+  minPrice: 0,
+  maxPrice: 0,
+  suggestedPrice: 0,
+  unit: '次',
+  description: '',
   status: 'active'
 })
 
-const formRef = ref()
-
-const formRules = {
-  serviceType: [
-    { required: true, message: '请选择服务类型', trigger: 'change' }
-  ],
-  cityLevel: [
-    { required: true, message: '请选择城市级别', trigger: 'change' }
-  ],
-  minPrice: [
-    { required: true, message: '请输入最低价格', trigger: 'blur' }
-  ],
-  maxPrice: [
-    { required: true, message: '请输入最高价格', trigger: 'blur' }
-  ],
-  guidePrice: [
-    { required: true, message: '请输入指导价格', trigger: 'blur' }
-  ]
-}
+const statistics = ref({
+  totalCount: 0,
+  activeCount: 0,
+  avgPrice: 0,
+  priceRange: ''
+})
 
 const filteredList = computed(() => {
   let result = priceGuideList.value
@@ -77,20 +84,20 @@ const filteredList = computed(() => {
     result = result.filter(item => item.status === statusFilter.value)
   }
 
-  if (serviceTypeFilter.value) {
-    result = result.filter(item => item.serviceType === serviceTypeFilter.value)
+  if (categoryFilter.value) {
+    result = result.filter(item => item.category === categoryFilter.value)
   }
 
-  if (cityLevelFilter.value) {
-    result = result.filter(item => item.cityLevel === cityLevelFilter.value)
+  if (regionFilter.value) {
+    result = result.filter(item => item.region === regionFilter.value)
   }
 
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(
       item =>
-        item.serviceType?.toLowerCase().includes(query) ||
-        item.cityLevel?.toLowerCase().includes(query)
+        item.serviceName?.toLowerCase().includes(query) ||
+        item.description?.toLowerCase().includes(query)
     )
   }
 
@@ -103,11 +110,6 @@ const paginatedList = computed(() => {
   return filteredList.value.slice(start, end)
 })
 
-const priceRangePercent = computed(() => (price: number, min: number, max: number) => {
-  if (max === min) return 50
-  return Math.min(100, Math.max(0, ((price - min) / (max - min)) * 100))
-})
-
 const handleSearch = () => {
   setPage(1)
   setTotal(filteredList.value.length)
@@ -116,136 +118,93 @@ const handleSearch = () => {
 const handleReset = () => {
   searchQuery.value = ''
   statusFilter.value = ''
-  serviceTypeFilter.value = ''
-  cityLevelFilter.value = ''
+  categoryFilter.value = ''
+  regionFilter.value = ''
   loadPriceGuides()
 }
 
 const handleAdd = () => {
-  editingPriceGuide.value = null
+  isEdit.value = false
   priceGuideForm.value = {
-    serviceType: '',
-    cityLevel: '',
-    minPrice: undefined,
-    maxPrice: undefined,
-    guidePrice: undefined,
-    unit: '元/次',
-    effectiveDate: '',
+    serviceName: '',
+    category: '',
+    region: '',
+    minPrice: 0,
+    maxPrice: 0,
+    suggestedPrice: 0,
+    unit: '次',
+    description: '',
     status: 'active'
   }
   dialogVisible.value = true
 }
 
-const handleEdit = async (guide: PriceGuide) => {
-  try {
-    const res = await getPriceGuideDetail(guide.id)
-    if (res.code === 200 && res.data) {
-      editingPriceGuide.value = res.data
-      priceGuideForm.value = {
-        serviceType: res.data.serviceType,
-        cityLevel: res.data.cityLevel,
-        minPrice: res.data.minPrice,
-        maxPrice: res.data.maxPrice,
-        guidePrice: res.data.guidePrice,
-        unit: res.data.unit,
-        effectiveDate: res.data.effectiveDate,
-        status: res.data.status
-      }
-      dialogVisible.value = true
-    }
-  } catch (error) {
-    ElMessage.error('获取定价详情失败')
-    console.error('Error getting price guide detail:', error)
+const handleEdit = (guide: PriceGuide) => {
+  isEdit.value = true
+  priceGuideForm.value = {
+    serviceName: guide.serviceName,
+    category: guide.category,
+    region: guide.region,
+    minPrice: guide.minPrice,
+    maxPrice: guide.maxPrice,
+    suggestedPrice: guide.suggestedPrice,
+    unit: guide.unit,
+    description: guide.description || '',
+    status: guide.status
   }
+  dialogVisible.value = true
 }
 
 const handleDelete = async (guide: PriceGuide) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除定价指导 "${guide.serviceType} - ${guide.cityLevel}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm(`确定要删除价格指导 "${guide.serviceName}" 吗？`)) {
+    return
+  }
 
+  try {
     const res = await deletePriceGuide(guide.id)
     if (res.code === 200) {
-      ElMessage.success('删除成功')
+      toast.success('删除成功')
       loadPriceGuides()
     }
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting price guide:', error)
-    }
-  }
-}
-
-const handleActivate = async (guide: PriceGuide) => {
-  try {
-    const res = await activatePriceGuide(guide.id)
-    if (res.code === 200) {
-      ElMessage.success('激活成功')
-      loadPriceGuides()
-    }
-  } catch (error) {
-    ElMessage.error('激活失败')
-    console.error('Error activating price guide:', error)
-  }
-}
-
-const handleDeactivate = async (guide: PriceGuide) => {
-  try {
-    const res = await deactivatePriceGuide(guide.id)
-    if (res.code === 200) {
-      ElMessage.success('停用成功')
-      loadPriceGuides()
-    }
-  } catch (error) {
-    ElMessage.error('停用失败')
-    console.error('Error deactivating price guide:', error)
+    toast.error('删除失败')
+    console.error('Error deleting price guide:', error)
   }
 }
 
 const handleSubmit = async () => {
+  if (!priceGuideForm.value.serviceName) {
+    toast.warning('请输入服务名称')
+    return
+  }
+
+  if (!priceGuideForm.value.category) {
+    toast.warning('请选择服务类别')
+    return
+  }
+
+  if (priceGuideForm.value.minPrice > priceGuideForm.value.maxPrice) {
+    toast.warning('最低价格不能大于最高价格')
+    return
+  }
+
+  submitting.value = true
   try {
-    await formRef.value.validate()
-
-    if (priceGuideForm.value.minPrice! > priceGuideForm.value.maxPrice!) {
-      ElMessage.error('最低价格不能高于最高价格')
-      return
-    }
-
-    if (
-      priceGuideForm.value.guidePrice! < priceGuideForm.value.minPrice! ||
-      priceGuideForm.value.guidePrice! > priceGuideForm.value.maxPrice!
-    ) {
-      ElMessage.error('指导价格必须在最低价格和最高价格之间')
-      return
-    }
-
-    submitting.value = true
     let res
-
-    if (editingPriceGuide.value) {
-      res = await updatePriceGuide(editingPriceGuide.value.id, priceGuideForm.value)
+    if (isEdit.value) {
+      res = await updatePriceGuide(priceGuideForm.value)
     } else {
       res = await createPriceGuide(priceGuideForm.value)
     }
 
     if (res.code === 200) {
-      ElMessage.success(editingPriceGuide.value ? '更新成功' : '创建成功')
+      toast.success(isEdit.value ? '更新成功' : '创建成功')
       dialogVisible.value = false
       loadPriceGuides()
     }
   } catch (error: any) {
-    if (error.message !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error saving price guide:', error)
-    }
+    toast.error(isEdit.value ? '更新失败' : '创建失败')
+    console.error('Error submitting price guide:', error)
   } finally {
     submitting.value = false
   }
@@ -254,55 +213,84 @@ const handleSubmit = async () => {
 const loadPriceGuides = async () => {
   loading.value = true
   try {
-    const res = await getPriceGuides({
+    const params: any = {
       status: statusFilter.value || undefined,
-      serviceType: serviceTypeFilter.value || undefined,
-      cityLevel: cityLevelFilter.value || undefined,
+      category: categoryFilter.value || undefined,
+      region: regionFilter.value || undefined,
       page: page.value,
       pageSize: pageSize.value
-    })
+    }
+
+    const res = await getPriceGuides(params)
     if (res.code === 200 && res.data) {
       priceGuideList.value = res.data
       setTotal(res.data.length)
     }
+
+    loadStatistics()
   } catch (error) {
-    ElMessage.error('加载定价指导列表失败')
+    toast.error('加载价格指导失败')
     console.error('Error loading price guides:', error)
   } finally {
     loading.value = false
   }
 }
 
-const getStatusTagType = (status: string) => {
-  return status === 'active' ? 'success' : 'info'
+const loadStatistics = async () => {
+  try {
+    const res = await getPriceGuideStatistics({})
+    if (res.code === 200 && res.data) {
+      statistics.value = res.data
+    }
+  } catch (error) {
+    console.error('Error loading statistics:', error)
+  }
+}
+
+const getStatusBadgeVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    active: 'default',
+    inactive: 'secondary'
+  }
+  return variants[status] || 'outline'
 }
 
 const getStatusText = (status: string) => {
-  return status === 'active' ? '生效中' : '已停用'
-}
-
-const getCityLevelText = (level: string) => {
   const texts: Record<string, string> = {
-    'tier1': '一线城市',
-    'tier2': '二线城市',
-    'tier3': '三线城市',
-    'tier4': '四线城市'
+    active: '生效中',
+    inactive: '已停用'
   }
-  return texts[level] || level
+  return texts[status] || status
 }
 
-const getStatistics = computed(() => {
-  const activeCount = priceGuideList.value.filter(item => item.status === 'active').length
-  const totalCount = priceGuideList.value.length
-  const avgGuidePrice = priceGuideList.value.reduce((sum, item) => sum + (item.guidePrice || 0), 0) / totalCount || 0
-  
-  return {
-    totalCount,
-    activeCount,
-    inactiveCount: totalCount - activeCount,
-    avgGuidePrice: avgGuidePrice.toFixed(2)
+const getCategoryText = (category: string) => {
+  const texts: Record<string, string> = {
+    grooming: '美容服务',
+    boarding: '寄养服务',
+    medical: '医疗服务',
+    training: '训练服务',
+    other: '其他服务'
   }
-})
+  return texts[category] || category
+}
+
+const getTrendIcon = (trend: string) => {
+  const icons: Record<string, any> = {
+    up: TrendingUp,
+    down: TrendingDown,
+    stable: Minus
+  }
+  return icons[trend] || Minus
+}
+
+const getTrendColor = (trend: string) => {
+  const colors: Record<string, string> = {
+    up: 'text-red-500',
+    down: 'text-green-500',
+    stable: 'text-gray-500'
+  }
+  return colors[trend] || 'text-gray-500'
+}
 
 onMounted(() => {
   loadPriceGuides()
@@ -310,420 +298,385 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="price-guide-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/pms/dashboard' }">PMS 首页</el-breadcrumb-item>
-      <el-breadcrumb-item>服务项目管控</el-breadcrumb-item>
-      <el-breadcrumb-item>定价指导管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="price-guide-management p-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground mb-5">
+      <a href="#/pms/dashboard" class="hover:text-foreground">PMS 首页</a>
+      <span>/</span>
+      <span>服务项目管控</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">价格指导管理</span>
+    </nav>
 
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <el-icon :size="30"><Money /></el-icon>
+    <div class="grid grid-cols-4 gap-4 mb-5">
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <DollarSign :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">总定价数</div>
-            <div class="stat-value">{{ getStatistics.totalCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">指导总数</div>
+            <div class="text-2xl font-bold">{{ statistics.totalCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            <el-icon :size="30"><Switch /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <BarChart3 :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">生效中</div>
-            <div class="stat-value">{{ getStatistics.activeCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">生效中</div>
+            <div class="text-2xl font-bold text-green-500">{{ statistics.activeCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <el-icon :size="30"><Money /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <TrendingUp :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">已停用</div>
-            <div class="stat-value">{{ getStatistics.inactiveCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">平均价格</div>
+            <div class="text-2xl font-bold">¥{{ statistics.avgPrice }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <el-icon :size="30"><Money /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0">
+            <DollarSign :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">平均指导价</div>
-            <div class="stat-value">¥{{ getStatistics.avgGuidePrice }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">价格区间</div>
+            <div class="text-lg font-bold">{{ statistics.priceRange }}</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入服务类型或城市级别"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-
-        <el-form-item label="服务类型">
-          <el-select v-model="serviceTypeFilter" placeholder="全部" clearable style="width: 150px">
-            <el-option label="宠物美容" value="grooming" />
-            <el-option label="宠物医疗" value="medical" />
-            <el-option label="宠物训练" value="training" />
-            <el-option label="宠物寄养" value="boarding" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="城市级别">
-          <el-select v-model="cityLevelFilter" placeholder="全部" clearable style="width: 150px">
-            <el-option label="一线城市" value="tier1" />
-            <el-option label="二线城市" value="tier2" />
-            <el-option label="三线城市" value="tier3" />
-            <el-option label="四线城市" value="tier4" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="状态">
-          <el-select v-model="statusFilter" placeholder="全部" clearable style="width: 120px">
-            <el-option label="生效中" value="active" />
-            <el-option label="已停用" value="inactive" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-          <el-button type="success" @click="handleAdd">
-            <el-icon><Plus /></el-icon> 创建定价
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="定价 ID" width="80" />
-        <el-table-column prop="serviceType" label="服务类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">{{ row.serviceType }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="cityLevel" label="城市级别" width="120">
-          <template #default="{ row }">
-            {{ getCityLevelText(row.cityLevel || '') }}
-          </template>
-        </el-table-column>
-        
-        <el-table-column label="价格区间" min-width="250">
-          <template #default="{ row }">
-            <div class="price-range">
-              <span class="price-label">最低：¥{{ row.minPrice }}</span>
-              <el-progress
-                :percentage="priceRangePercent(row.guidePrice || 0, row.minPrice || 0, row.maxPrice || 1)"
-                :color="row.status === 'active' ? '#67C23A' : '#909399'"
-                :stroke-width="8"
-                :show-text="false"
-                style="flex: 1; margin: 0 10px;"
+    <Card class="search-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入服务名称或描述"
+                class="w-64 pl-9"
+                @keyup.enter="handleSearch"
               />
-              <span class="price-label">最高：¥{{ row.maxPrice }}</span>
             </div>
-          </template>
-        </el-table-column>
+          </div>
 
-        <el-table-column prop="guidePrice" label="指导价" width="100">
-          <template #default="{ row }">
-            <span class="guide-price">¥{{ row.guidePrice }}</span>
-          </template>
-        </el-table-column>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">服务类别</Label>
+            <Select v-model="categoryFilter">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="grooming">美容服务</SelectItem>
+                <SelectItem value="boarding">寄养服务</SelectItem>
+                <SelectItem value="medical">医疗服务</SelectItem>
+                <SelectItem value="training">训练服务</SelectItem>
+                <SelectItem value="other">其他服务</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-table-column prop="unit" label="单位" width="80" />
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">区域</Label>
+            <Select v-model="regionFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="beijing">北京</SelectItem>
+                <SelectItem value="shanghai">上海</SelectItem>
+                <SelectItem value="guangzhou">广州</SelectItem>
+                <SelectItem value="shenzhen">深圳</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">状态</Label>
+            <Select v-model="statusFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="active">生效中</SelectItem>
+                <SelectItem value="inactive">已停用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-table-column prop="effectiveDate" label="生效日期" width="120" />
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+            <Button @click="handleAdd">
+              <Plus class="h-4 w-4 mr-2" />
+              新增指导
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-table-column label="操作" width="260" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleEdit(row)"
-            >
-              查看
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="warning"
-              size="small"
-              @click="handleDeactivate(row)"
-            >
-              停用
-            </el-button>
-            <el-button
-              v-else
-              type="success"
-              size="small"
-              @click="handleActivate(row)"
-            >
-              激活
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card class="table-card">
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left font-medium">ID</th>
+                <th class="px-4 py-3 text-left font-medium">服务名称</th>
+                <th class="px-4 py-3 text-left font-medium">服务类别</th>
+                <th class="px-4 py-3 text-left font-medium">区域</th>
+                <th class="px-4 py-3 text-left font-medium">价格区间</th>
+                <th class="px-4 py-3 text-left font-medium">建议价格</th>
+                <th class="px-4 py-3 text-left font-medium">计价单位</th>
+                <th class="px-4 py-3 text-left font-medium">状态</th>
+                <th class="px-4 py-3 text-left font-medium">更新时间</th>
+                <th class="px-4 py-3 text-left font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="paginatedList.length === 0">
+                <td colspan="10" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="item in paginatedList" :key="item.id" class="border-b hover:bg-muted/30 transition-colors">
+                <td class="px-4 py-3">{{ item.id }}</td>
+                <td class="px-4 py-3 font-medium">{{ item.serviceName }}</td>
+                <td class="px-4 py-3">
+                  <Badge variant="outline">{{ getCategoryText(item.category) }}</Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.region }}</td>
+                <td class="px-4 py-3">
+                  <span class="text-green-600">¥{{ item.minPrice }}</span>
+                  <span class="mx-1">-</span>
+                  <span class="text-red-500">¥{{ item.maxPrice }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="font-bold text-primary">¥{{ item.suggestedPrice }}</span>
+                </td>
+                <td class="px-4 py-3">{{ item.unit }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadgeVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.updatedAt }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="handleEdit(item)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button size="sm" variant="destructive" @click="handleDelete(item)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="setPage"
-          @size-change="setPageSize"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select :model-value="String(pageSize)" @update:model-value="(v: string) => setPageSize(Number(v))">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                :disabled="page <= 1"
+                @click="setPage(page - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                :disabled="page >= Math.ceil(total / pageSize)"
+                @click="setPage(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      @close="formRef?.resetFields()"
-    >
-      <el-form
-        ref="formRef"
-        :model="priceGuideForm"
-        :rules="formRules"
-        label-width="120px"
-      >
-        <el-form-item label="服务类型" prop="serviceType">
-          <el-select v-model="priceGuideForm.serviceType" placeholder="请选择服务类型" style="width: 100%">
-            <el-option label="宠物美容" value="grooming" />
-            <el-option label="宠物医疗" value="medical" />
-            <el-option label="宠物训练" value="training" />
-            <el-option label="宠物寄养" value="boarding" />
-          </el-select>
-        </el-form-item>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑价格指导' : '新增价格指导' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>服务名称 <span class="text-red-500">*</span></Label>
+            <Input
+              v-model="priceGuideForm.serviceName"
+              placeholder="请输入服务名称"
+            />
+          </div>
 
-        <el-form-item label="城市级别" prop="cityLevel">
-          <el-select v-model="priceGuideForm.cityLevel" placeholder="请选择城市级别" style="width: 100%">
-            <el-option label="一线城市" value="tier1" />
-            <el-option label="二线城市" value="tier2" />
-            <el-option label="三线城市" value="tier3" />
-            <el-option label="四线城市" value="tier4" />
-          </el-select>
-        </el-form-item>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>服务类别 <span class="text-red-500">*</span></Label>
+              <Select v-model="priceGuideForm.category">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="grooming">美容服务</SelectItem>
+                  <SelectItem value="boarding">寄养服务</SelectItem>
+                  <SelectItem value="medical">医疗服务</SelectItem>
+                  <SelectItem value="training">训练服务</SelectItem>
+                  <SelectItem value="other">其他服务</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="最低价格" prop="minPrice">
-              <el-input-number
-                v-model="priceGuideForm.minPrice"
-                :min="0"
-                :precision="2"
-                :step="1"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
+            <div class="space-y-2">
+              <Label>区域</Label>
+              <Select v-model="priceGuideForm.region">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="beijing">北京</SelectItem>
+                  <SelectItem value="shanghai">上海</SelectItem>
+                  <SelectItem value="guangzhou">广州</SelectItem>
+                  <SelectItem value="shenzhen">深圳</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-          <el-col :span="12">
-            <el-form-item label="最高价格" prop="maxPrice">
-              <el-input-number
-                v-model="priceGuideForm.maxPrice"
-                :min="0"
-                :precision="2"
-                :step="1"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="space-y-2">
+              <Label>最低价格</Label>
+              <div class="flex items-center gap-1">
+                <span class="text-muted-foreground">¥</span>
+                <Input
+                  v-model.number="priceGuideForm.minPrice"
+                  type="number"
+                  :min="0"
+                />
+              </div>
+            </div>
 
-        <el-form-item label="指导价格" prop="guidePrice">
-          <el-input-number
-            v-model="priceGuideForm.guidePrice"
-            :min="0"
-            :precision="2"
-            :step="1"
-            style="width: 100%"
-          />
-          <div class="form-tip">指导价格应在最低价格和最高价格之间</div>
-        </el-form-item>
+            <div class="space-y-2">
+              <Label>最高价格</Label>
+              <div class="flex items-center gap-1">
+                <span class="text-muted-foreground">¥</span>
+                <Input
+                  v-model.number="priceGuideForm.maxPrice"
+                  type="number"
+                  :min="0"
+                />
+              </div>
+            </div>
 
-        <el-form-item label="计价单位">
-          <el-input
-            v-model="priceGuideForm.unit"
-            placeholder="请输入计价单位"
-            style="width: 200px"
-          />
-          <span class="unit-example">示例：元/次、元/小时、元/kg</span>
-        </el-form-item>
+            <div class="space-y-2">
+              <Label>建议价格</Label>
+              <div class="flex items-center gap-1">
+                <span class="text-muted-foreground">¥</span>
+                <Input
+                  v-model.number="priceGuideForm.suggestedPrice"
+                  type="number"
+                  :min="0"
+                />
+              </div>
+            </div>
+          </div>
 
-        <el-form-item label="生效日期">
-          <el-date-picker
-            v-model="priceGuideForm.effectiveDate"
-            type="date"
-            placeholder="选择生效日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>计价单位</Label>
+              <Select v-model="priceGuideForm.unit">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="次">次</SelectItem>
+                  <SelectItem value="小时">小时</SelectItem>
+                  <SelectItem value="天">天</SelectItem>
+                  <SelectItem value="只">只</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <el-form-item label="状态">
-          <el-radio-group v-model="priceGuideForm.status">
-            <el-radio label="active">生效中</el-radio>
-            <el-radio label="inactive">已停用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
+            <div class="space-y-2">
+              <Label>状态</Label>
+              <Select v-model="priceGuideForm.status">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">生效中</SelectItem>
+                  <SelectItem value="inactive">已停用</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="submitting"
-          @click="handleSubmit"
-        >
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <Label>描述说明</Label>
+            <Textarea
+              v-model="priceGuideForm.description"
+              :rows="3"
+              placeholder="请输入描述说明"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmit">
+            {{ isEdit ? '更新' : '创建' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.price-guide-management {
-  padding: 20px;
-
-  .el-breadcrumb {
-    margin-bottom: 20px;
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      border-radius: 8px;
-
-      .stat-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        margin-right: 15px;
-        color: white;
-      }
-
-      .stat-content {
-        .stat-title {
-          font-size: 14px;
-          color: #909399;
-          margin-bottom: 5px;
-        }
-
-        .stat-value {
-          font-size: 24px;
-          font-weight: bold;
-          color: #303133;
-        }
-      }
-    }
-  }
-
-  .search-card {
-    margin-top: 20px;
-
-    .search-form {
-      margin-bottom: 0;
-    }
-  }
-
-  .table-card {
-    margin-top: 20px;
-
-    .price-range {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-
-      .price-label {
-        font-size: 13px;
-        color: #606266;
-        white-space: nowrap;
-      }
-
-      .guide-price {
-        font-weight: bold;
-        color: #f56c6c;
-        font-size: 15px;
-      }
-    }
-
-    .pagination-wrapper {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .form-tip {
-    font-size: 12px;
-    color: #909399;
-    margin-top: 5px;
-  }
-
-  .unit-example {
-    font-size: 12px;
-    color: #909399;
-    margin-left: 10px;
-  }
-}
-</style>
