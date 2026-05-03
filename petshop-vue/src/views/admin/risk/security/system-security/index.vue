@@ -1,765 +1,526 @@
-<template>
-  <div class="system-security-container">
-    <!-- 系统安全状态 -->
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #67C23A;">
-              <el-icon><Monitor /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.securityScore }}</div>
-              <div class="stat-label">安全评分</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #409EFF;">
-              <el-icon><Cpu /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.cpuUsage }}%</div>
-              <div class="stat-label">CPU 使用率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #E6A23C;">
-              <el-icon><Coin /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.memoryUsage }}%</div>
-              <div class="stat-label">内存使用率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #F56C6C;">
-              <el-icon><FolderOpened /></el-icon>
-            </div>
-            <div class="stat-content">
-              <div class="stat-value">{{ stats.diskUsage }}%</div>
-              <div class="stat-label">磁盘使用率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 系统资源监控图表 -->
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">CPU 使用率趋势</span>
-          </template>
-          <div ref="cpuChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">内存使用率趋势</span>
-          </template>
-          <div ref="memoryChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">磁盘使用率</span>
-          </template>
-          <div ref="diskChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <!-- 漏洞扫描结果 -->
-    <el-card class="vulnerability-card" shadow="always">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">漏洞扫描结果</span>
-          <div class="card-actions">
-            <el-select v-model="filter.severity" placeholder="严重程度" clearable style="width: 120px; margin-right: 10px;">
-              <el-option label="严重" value="critical" />
-              <el-option label="高危" value="high" />
-              <el-option label="中危" value="medium" />
-              <el-option label="低危" value="low" />
-            </el-select>
-            <el-select v-model="filter.status" placeholder="修复状态" clearable style="width: 120px; margin-right: 10px;">
-              <el-option label="未修复" value="unfixed" />
-              <el-option label="修复中" value="fixing" />
-              <el-option label="已修复" value="fixed" />
-            </el-select>
-            <el-button type="primary" @click="loadVulnerabilities">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button type="success" @click="scanVulnerabilities">
-              <el-icon><Scanner /></el-icon>
-              扫描漏洞
-            </el-button>
-          </div>
-        </div>
-      </template>
-
-      <el-table :data="vulnerabilities" v-loading="loading" border stripe style="width: 100%">
-        <el-table-column type="expand">
-          <template #default="{ row }">
-            <div class="vulnerability-detail">
-              <h4>漏洞详情</h4>
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="漏洞 ID">{{ row.id }}</el-descriptions-item>
-                <el-descriptions-item label="漏洞名称">{{ row.name }}</el-descriptions-item>
-                <el-descriptions-item label="CVE 编号">{{ row.cve }}</el-descriptions-item>
-                <el-descriptions-item label="严重程度">
-                  <el-tag :type="getSeverityTag(row.severity)">
-                    {{ getSeverityText(row.severity) }}
-                  </el-tag>
-                </el-descriptions-item>
-                <el-descriptions-item label="影响组件" :span="2">{{ row.component }}</el-descriptions-item>
-                <el-descriptions-item label="发现时间" :span="2">{{ row.discoverTime }}</el-descriptions-item>
-                <el-descriptions-item label="漏洞描述" :span="2">{{ row.description }}</el-descriptions-item>
-                <el-descriptions-item label="修复建议" :span="2">
-                  <el-alert
-                    :title="row.fixSuggestion"
-                    type="success"
-                    show-icon
-                    :closable="false"
-                  />
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="name" label="漏洞名称" min-width="200" />
-        <el-table-column prop="severity" label="严重程度" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getSeverityTag(row.severity)">
-              {{ getSeverityText(row.severity) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="component" label="影响组件" width="150" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTag(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="discoverTime" label="发现时间" width="180" />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="viewVulnerabilityDetail(row)">
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'unfixed'"
-              type="success"
-              link
-              size="small"
-              @click="fixVulnerability(row)"
-            >
-              修复
-            </el-button>
-            <el-button type="warning" link size="small" @click="ignoreVulnerability(row)">
-              忽略
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="loadVulnerabilities"
-          @current-change="loadVulnerabilities"
-        />
-      </div>
-    </el-card>
-
-    <!-- 安全补丁管理和配置检查 -->
-    <el-row :gutter="20" class="info-row">
-      <el-col :span="16">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">安全补丁管理</span>
-          </template>
-          <el-table :data="patches" border stripe>
-            <el-table-column prop="name" label="补丁名称" min-width="200" />
-            <el-table-column prop="version" label="版本" width="120" />
-            <el-table-column prop="releaseDate" label="发布日期" width="120" />
-            <el-table-column prop="description" label="描述" min-width="250" show-overflow-tooltip />
-            <el-table-column prop="installStatus" label="安装状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="row.installStatus === 'installed' ? 'success' : 'warning'">
-                  {{ row.installStatus === 'installed' ? '已安装' : '未安装' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button
-                  v-if="row.installStatus === 'not_installed'"
-                  type="primary"
-                  size="small"
-                  @click="installPatch(row)"
-                >
-                  安装
-                </el-button>
-                <el-button type="info" size="small" @click="viewPatchDetail(row)">
-                  详情
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="always">
-          <template #header>
-            <span class="card-title">安全配置检查</span>
-          </template>
-          <el-timeline>
-            <el-timeline-item
-              v-for="(check, index) in securityChecks"
-              :key="index"
-              :type="check.type"
-              :icon="check.icon"
-            >
-              <div class="check-item">
-                <div class="check-header">
-                  <h4>{{ check.title }}</h4>
-                  <el-tag :type="check.passed ? 'success' : 'danger'" size="small">
-                    {{ check.passed ? '通过' : '未通过' }}
-                  </el-tag>
-                </div>
-                <p>{{ check.description }}</p>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Shield, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
 import {
-  Monitor,
-  Cpu,
-  Coin,
-  FolderOpened,
-  Search,
-  Scanner
-} from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
-import { ElMessage, ElMessageBox } from 'element-plus'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-// 统计信息
-const stats = ref({
-  securityScore: 85,
-  cpuUsage: 45,
-  memoryUsage: 62,
-  diskUsage: 78
-})
+interface SecurityEvent {
+  id: number
+  eventNo: string
+  eventType: string
+  eventLevel: string
+  sourceIp: string
+  targetSystem: string
+  description: string
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+}
 
-// 图表引用
-const cpuChartRef = ref<HTMLElement | null>(null)
-const memoryChartRef = ref<HTMLElement | null>(null)
-const diskChartRef = ref<HTMLElement | null>(null)
-let cpuChart: echarts.ECharts | null = null
-let memoryChart: echarts.ECharts | null = null
-let diskChart: echarts.ECharts | null = null
-
-// 筛选条件
-const filter = reactive({
-  severity: '',
+const queryForm = reactive({
+  eventNo: '',
+  eventType: '',
+  eventLevel: '',
   status: ''
 })
 
-// 分页
+const dateRange = ref<[string, string]>()
+
 const pagination = reactive({
-  currentPage: 1,
-  pageSize: 20,
+  page: 1,
+  pageSize: 10,
   total: 0
 })
 
-// 数据
-const vulnerabilities = ref([])
-const patches = ref([])
+const tableData = ref<SecurityEvent[]>([])
 const loading = ref(false)
 
-// 安全配置检查
-const securityChecks = ref([
-  { type: 'success', icon: 'CircleCheck', title: '防火墙已启用', description: '系统防火墙处于启用状态', passed: true },
-  { type: 'success', icon: 'CircleCheck', title: '自动更新已开启', description: '系统自动更新功能已开启', passed: true },
-  { type: 'warning', icon: 'CircleClose', title: 'SSH 端口修改', description: '建议使用非标准 SSH 端口', passed: false },
-  { type: 'success', icon: 'CircleCheck', title: 'root 登录禁用', description: '已禁用 root 用户远程登录', passed: true },
-  { type: 'warning', icon: 'CircleClose', title: '密码策略优化', description: '建议启用更严格的密码策略', passed: false }
-])
+const detailDialogVisible = ref(false)
+const currentEvent = ref<SecurityEvent | null>(null)
 
-// 获取严重程度标签颜色
-const getSeverityTag = (severity: string) => {
-  const severityMap: Record<string, string> = {
-    critical: 'danger',
-    high: 'danger',
-    medium: 'warning',
-    low: 'info'
-  }
-  return severityMap[severity] || 'info'
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
+  status: '',
+  handleResult: ''
+})
+
+const eventTypeOptions = [
+  { label: 'SQL注入', value: 'sql_injection' },
+  { label: 'XSS攻击', value: 'xss' },
+  { label: 'CSRF攻击', value: 'csrf' },
+  { label: '暴力破解', value: 'brute_force' },
+  { label: 'DDoS攻击', value: 'ddos' },
+  { label: '未授权访问', value: 'unauthorized_access' }
+]
+
+const eventLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
+]
+
+const statusOptions = [
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已处理', value: 'handled' },
+  { label: '已忽略', value: 'ignored' }
+]
+
+const getEventTypeText = (type: string) => {
+  const option = eventTypeOptions.find(item => item.value === type)
+  return option?.label || type
 }
 
-// 获取严重程度文本
-const getSeverityText = (severity: string) => {
-  const severityMap: Record<string, string> = {
-    critical: '严重',
-    high: '高危',
-    medium: '中危',
-    low: '低危'
-  }
-  return severityMap[severity] || severity
+const getEventLevelText = (level: string) => {
+  const option = eventLevelOptions.find(item => item.value === level)
+  return option?.label || level
 }
 
-// 获取状态标签颜色
-const getStatusTag = (status: string) => {
-  const statusMap: Record<string, string> = {
-    unfixed: 'danger',
-    fixing: 'warning',
-    fixed: 'success'
+const getEventLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return statusMap[status] || 'info'
+  return tagMap[level] || 'default'
 }
 
-// 获取状态文本
 const getStatusText = (status: string) => {
-  const statusMap: Record<string, string> = {
-    unfixed: '未修复',
-    fixing: '修复中',
-    fixed: '已修复'
-  }
-  return statusMap[status] || status
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
 }
 
-// 初始化 CPU 图表
-const initCpuChart = () => {
-  if (!cpuChartRef.value) return
-  
-  cpuChart = echarts.init(cpuChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: Array.from({ length: 24 }, (_, i) => `${i}:00`)
-    },
-    yAxis: {
-      type: 'value',
-      max: 100
-    },
-    series: [
-      {
-        name: 'CPU 使用率',
-        type: 'line',
-        smooth: true,
-        data: Array.from({ length: 24 }, () => Math.floor(Math.random() * 40) + 30),
-        itemStyle: { color: '#409EFF' },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.01)' }
-          ])
-        }
-      }
-    ]
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    processing: 'default',
+    handled: 'secondary',
+    ignored: 'outline'
   }
-  
-  cpuChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    cpuChart?.resize()
-  })
+  return tagMap[status] || 'default'
 }
 
-// 初始化内存图表
-const initMemoryChart = () => {
-  if (!memoryChartRef.value) return
-  
-  memoryChart = echarts.init(memoryChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: Array.from({ length: 24 }, (_, i) => `${i}:00`)
-    },
-    yAxis: {
-      type: 'value',
-      max: 100
-    },
-    series: [
-      {
-        name: '内存使用率',
-        type: 'line',
-        smooth: true,
-        data: Array.from({ length: 24 }, () => Math.floor(Math.random() * 30) + 50),
-        itemStyle: { color: '#E6A23C' },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(230, 162, 60, 0.3)' },
-            { offset: 1, color: 'rgba(230, 162, 60, 0.01)' }
-          ])
-        }
-      }
-    ]
-  }
-  
-  memoryChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    memoryChart?.resize()
-  })
-}
-
-// 初始化磁盘图表
-const initDiskChart = () => {
-  if (!diskChartRef.value) return
-  
-  diskChart = echarts.init(diskChartRef.value)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      formatter: '{a} <br/>{b}: {c}%'
-    },
-    series: [
-      {
-        name: '磁盘使用率',
-        type: 'gauge',
-        progress: {
-          show: true
-        },
-        detail: {
-          formatter: '{value}%'
-        },
-        data: [
-          { value: 78, name: '已用' }
-        ],
-        axisLine: {
-          lineStyle: {
-            width: 15,
-            color: [
-              [0.3, '#67C23A'],
-              [0.7, '#E6A23C'],
-              [1, '#F56C6C']
-            ]
-          }
-        }
-      }
-    ]
-  }
-  
-  diskChart.setOption(option)
-  
-  window.addEventListener('resize', () => {
-    diskChart?.resize()
-  })
-}
-
-// 加载漏洞列表
-const loadVulnerabilities = async () => {
+const fetchData = async () => {
   loading.value = true
   try {
-    // TODO: 调用 API
-    vulnerabilities.value = Array.from({ length: pagination.pageSize }, (_, i) => ({
-      id: i + 1,
-      name: `漏洞${String.fromCharCode(65 + i)}`,
-      cve: `CVE-2024-${1000 + i}`,
-      severity: ['critical', 'high', 'medium', 'low'][Math.floor(Math.random() * 4)],
-      component: ['OpenSSL', 'Nginx', 'MySQL', 'PHP'][Math.floor(Math.random() * 4)],
-      description: '这是一个安全漏洞，可能影响系统安全性，建议尽快修复。',
-      discoverTime: new Date().toLocaleDateString(),
-      status: ['unfixed', 'fixing', 'fixed'][Math.floor(Math.random() * 3)],
-      fixSuggestion: '建议升级到最新版本并应用安全补丁'
-    }))
-    pagination.total = 25
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        eventNo: 'SEC202401010001',
+        eventType: 'sql_injection',
+        eventLevel: 'critical',
+        sourceIp: '192.168.1.100',
+        targetSystem: '用户服务',
+        description: '检测到SQL注入攻击尝试',
+        status: 'pending',
+        createTime: '2024-01-01 10:30:00',
+        handleTime: '',
+        handler: '',
+        handleResult: ''
+      },
+      {
+        id: 2,
+        eventNo: 'SEC202401010002',
+        eventType: 'brute_force',
+        eventLevel: 'high',
+        sourceIp: '10.0.0.50',
+        targetSystem: '登录服务',
+        description: '检测到暴力破解登录尝试',
+        status: 'processing',
+        createTime: '2024-01-01 11:00:00',
+        handleTime: '',
+        handler: '',
+        handleResult: ''
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('加载漏洞列表失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-// 加载补丁列表
-const loadPatches = async () => {
-  patches.value = [
-    { name: 'Security Patch 2024-01', version: '1.0.1', releaseDate: '2024-01-15', description: '修复多个安全漏洞', installStatus: 'installed' },
-    { name: 'Security Patch 2024-02', version: '1.0.2', releaseDate: '2024-02-10', description: '更新 OpenSSL 组件', installStatus: 'not_installed' },
-    { name: 'Kernel Update', version: '5.15.0', releaseDate: '2024-01-20', description: '内核安全更新', installStatus: 'not_installed' }
-  ]
+const handleSearch = () => {
+  pagination.page = 1
+  fetchData()
 }
 
-// 扫描漏洞
-const scanVulnerabilities = async () => {
-  ElMessageBox.confirm('确定要执行系统漏洞扫描吗？这可能需要几分钟时间。', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    loading.value = true
+const handleReset = () => {
+  queryForm.eventNo = ''
+  queryForm.eventType = ''
+  queryForm.eventLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
+}
+
+const handleViewDetail = (row: SecurityEvent) => {
+  currentEvent.value = row
+  detailDialogVisible.value = true
+}
+
+const handleProcess = (row: SecurityEvent) => {
+  currentEvent.value = row
+  handleForm.status = 'handled'
+  handleForm.handleResult = ''
+  handleDialogVisible.value = true
+}
+
+const handleSubmitHandle = async () => {
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
+    return
+  }
+  
+  handleLoading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
+    handleDialogVisible.value = false
+    fetchData()
+  } catch (error) {
+    toast.error('处理失败')
+  } finally {
+    handleLoading.value = false
+  }
+}
+
+const handleIgnore = async (row: SecurityEvent) => {
+  if (confirm('确定要忽略该安全事件吗？')) {
     try {
-      // TODO: 调用 API
-      await new Promise(resolve => setTimeout(resolve, 3000))
-      ElMessage.success('漏洞扫描完成，发现 3 个新漏洞')
-      loadVulnerabilities()
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已忽略')
+      fetchData()
     } catch (error) {
-      ElMessage.error('扫描失败')
-    } finally {
-      loading.value = false
+      toast.error('操作失败')
     }
-  }).catch(() => {})
+  }
 }
 
-// 查看漏洞详情
-const viewVulnerabilityDetail = (row: any) => {
-  ElMessageBox.alert(`
-    <div style="text-align: left;">
-      <p><strong>漏洞 ID：</strong>${row.id}</p>
-      <p><strong>漏洞名称：</strong>${row.name}</p>
-      <p><strong>CVE 编号：</strong>${row.cve}</p>
-      <p><strong>严重程度：</strong>${getSeverityText(row.severity)}</p>
-      <p><strong>影响组件：</strong>${row.component}</p>
-      <p><strong>发现时间：</strong>${row.discoverTime}</p>
-      <p><strong>状态：</strong>${getStatusText(row.status)}</p>
-      <p><strong>描述：</strong>${row.description}</p>
-      <p><strong>修复建议：</strong>${row.fixSuggestion}</p>
-    </div>
-  `, '漏洞详情', {
-    dangerouslyUseHTMLString: true,
-    confirmButtonText: '关闭'
-  })
-}
-
-// 修复漏洞
-const fixVulnerability = (row: any) => {
-  ElMessageBox.confirm(`确定要修复漏洞 "${row.name}" 吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    // TODO: 调用 API
-    ElMessage.success('漏洞修复已启动')
-    loadVulnerabilities()
-  }).catch(() => {})
-}
-
-// 忽略漏洞
-const ignoreVulnerability = (row: any) => {
-  ElMessageBox.prompt('请输入忽略原因', '忽略漏洞', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    inputPattern: /.+/,
-    inputErrorMessage: '请输入原因'
-  }).then(async ({ value }) => {
-    // TODO: 调用 API
-    ElMessage.success('已忽略该漏洞')
-    loadVulnerabilities()
-  }).catch(() => {})
-}
-
-// 安装补丁
-const installPatch = (row: any) => {
-  ElMessageBox.confirm(`确定要安装补丁 "${row.name}" 吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    // TODO: 调用 API
-    ElMessage.success('补丁安装成功')
-    loadPatches()
-  }).catch(() => {})
-}
-
-// 查看补丁详情
-const viewPatchDetail = (row: any) => {
-  ElMessageBox.alert(`
-    <div style="text-align: left;">
-      <p><strong>补丁名称：</strong>${row.name}</p>
-      <p><strong>版本：</strong>${row.version}</p>
-      <p><strong>发布日期：</strong>${row.releaseDate}</p>
-      <p><strong>描述：</strong>${row.description}</p>
-      <p><strong>安装状态：</strong>${row.installStatus === 'installed' ? '已安装' : '未安装'}</p>
-    </div>
-  `, '补丁详情', {
-    dangerouslyUseHTMLString: true,
-    confirmButtonText: '关闭'
-  })
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
-  loadVulnerabilities()
-  loadPatches()
-  nextTick(() => {
-    initCpuChart()
-    initMemoryChart()
-    initDiskChart()
-  })
+  fetchData()
 })
 </script>
 
-<style scoped lang="scss">
-.system-security-container {
-  padding: 20px;
-  
-  .stats-cards {
-    margin-bottom: 20px;
-    
-    .stat-card {
-      display: flex;
-      align-items: center;
-      
-      .stat-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 15px;
-        
-        .el-icon {
-          font-size: 30px;
-          color: white;
-        }
-      }
-      
-      .stat-content {
-        flex: 1;
-        
-        .stat-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #303133;
-        }
-        
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-          margin-top: 5px;
-        }
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart {
-      height: 250px;
-      width: 100%;
-    }
-    
-    .card-title {
-      font-size: 16px;
-      font-weight: bold;
-    }
-  }
-  
-  .vulnerability-card {
-    margin-bottom: 20px;
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-      }
-      
-      .card-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-    }
-    
-    .vulnerability-detail {
-      padding: 20px;
-      
-      h4 {
-        margin-bottom: 15px;
-        color: #303133;
-      }
-    }
-    
-    .pagination-container {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-  
-  .info-row {
-    .card-title {
-      font-size: 16px;
-      font-weight: bold;
-    }
-    
-    .check-item {
-      .check-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-        
-        h4 {
-          margin: 0;
-          font-size: 14px;
-          color: #303133;
-        }
-      }
-      
-      p {
-        margin: 0;
-        font-size: 13px;
-        color: #909399;
-      }
-    }
-  }
-}
-</style>
+<template>
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <Shield class="w-5 h-5 text-blue-500" />
+          系统安全管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">事件编号</label>
+            <Input
+              v-model="queryForm.eventNo"
+              placeholder="请输入事件编号"
+              class="w-48"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">事件类型</label>
+            <Select v-model="queryForm.eventType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in eventTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">事件级别</label>
+            <Select v-model="queryForm.eventLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in eventLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">事件编号</th>
+                <th class="p-3 text-left font-medium w-28">事件类型</th>
+                <th class="p-3 text-left font-medium w-24">事件级别</th>
+                <th class="p-3 text-left font-medium w-32">来源IP</th>
+                <th class="p-3 text-left font-medium w-28">目标系统</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">创建时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-blue-50': row.status === 'pending' }"
+              >
+                <td class="p-3 font-mono text-sm">{{ row.eventNo }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getEventTypeText(row.eventType) }}</Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getEventLevelTag(row.eventLevel)">
+                    {{ getEventLevelText(row.eventLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3 font-mono text-sm">{{ row.sourceIp }}</td>
+                <td class="p-3">{{ row.targetSystem }}</td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.createTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      处理
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleIgnore(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      忽略
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>安全事件详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentEvent" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">事件编号</label>
+              <div class="font-mono">{{ currentEvent.eventNo }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">事件类型</label>
+              <div>
+                <Badge variant="outline">{{ getEventTypeText(currentEvent.eventType) }}</Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">事件级别</label>
+              <div>
+                <Badge :variant="getEventLevelTag(currentEvent.eventLevel)">
+                  {{ getEventLevelText(currentEvent.eventLevel) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentEvent.status)">
+                  {{ getStatusText(currentEvent.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">来源IP</label>
+              <div class="font-mono">{{ currentEvent.sourceIp }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">目标系统</label>
+              <div>{{ currentEvent.targetSystem }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">事件描述</label>
+              <div class="p-2 border rounded-md bg-muted">{{ currentEvent.description }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">创建时间</label>
+              <div>{{ currentEvent.createTime }}</div>
+            </div>
+            <div v-if="currentEvent.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentEvent.handler }}</div>
+            </div>
+            <div v-if="currentEvent.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentEvent.handleTime }}</div>
+            </div>
+            <div v-if="currentEvent.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentEvent.handleResult }}</div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>处理安全事件</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">事件编号</label>
+            <Input :model-value="currentEvent?.eventNo" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="handled">已处理</SelectItem>
+                <SelectItem value="ignored">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
