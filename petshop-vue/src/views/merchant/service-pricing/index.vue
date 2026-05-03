@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { ElCard, ElForm, ElFormItem, ElInput, ElInputNumber, ElButton, ElMessage, ElTable, ElTableColumn, ElDialog, ElSwitch, ElSelect, ElOption, ElTimePicker } from 'element-plus'
-import { Save, Back } from '@element-plus/icons-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Save, ArrowLeft, Plus, Trash2, Clock, AlertCircle } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Separator } from '@/components/ui/separator'
 import { getServiceById, updateServicePricing, updateServiceBookingRules, type MerchantService, type TimePeriodPrice, type BookingRules } from '@/api/merchant'
 
 const route = useRoute()
@@ -13,17 +21,14 @@ const serviceId = ref<number>(Number(route.query.id))
 const loading = ref(false)
 const saving = ref(false)
 
-// 服务基本信息
 const service = ref<MerchantService | null>(null)
 
-// 定价策略表单
 const pricingForm = ref({
   basePrice: 0,
   memberPrice: 0,
   timePeriodPrices: [] as TimePeriodPrice[]
 })
 
-// 预约规则表单
 const bookingRulesForm = ref({
   advanceBookingHours: 24,
   cancellationPolicy: 'free' as 'free' | 'partial' | 'non_refundable',
@@ -36,7 +41,6 @@ const bookingRulesForm = ref({
   } as BookingRules
 })
 
-// 时段价格表格
 const timePeriodDialogVisible = ref(false)
 const currentTimePeriod = ref<TimePeriodPrice>({
   period: 'weekday',
@@ -45,14 +49,12 @@ const currentTimePeriod = ref<TimePeriodPrice>({
   priceMultiplier: 1
 })
 
-// 取消政策选项
 const cancellationPolicyOptions = [
   { value: 'free', label: '免费取消' },
   { value: 'partial', label: '部分扣款' },
   { value: 'non_refundable', label: '不可取消' }
 ]
 
-// 星期选项
 const weekDayOptions = [
   { value: 0, label: '周日' },
   { value: 1, label: '周一' },
@@ -63,10 +65,15 @@ const weekDayOptions = [
   { value: 6, label: '周六' }
 ]
 
-// 获取服务详情
+const periodOptions = [
+  { value: 'weekday', label: '工作日' },
+  { value: 'weekend', label: '周末' },
+  { value: 'holiday', label: '节假日' }
+]
+
 const fetchServiceDetail = async () => {
   if (!serviceId.value) {
-    ElMessage.error('服务 ID 不能为空')
+    toast.error('服务 ID 不能为空')
     return
   }
   
@@ -75,11 +82,9 @@ const fetchServiceDetail = async () => {
     const data = await getServiceById(serviceId.value)
     service.value = data
     
-    // 填充定价表单
     pricingForm.value.basePrice = data.basePrice || data.price || 0
     pricingForm.value.memberPrice = data.memberPrice || data.price || 0
     
-    // 解析时段价格
     if (data.timePeriodPrices) {
       try {
         pricingForm.value.timePeriodPrices = JSON.parse(data.timePeriodPrices)
@@ -88,7 +93,6 @@ const fetchServiceDetail = async () => {
       }
     }
     
-    // 填充预约规则表单
     if (data.advanceBookingHours !== undefined) {
       bookingRulesForm.value.advanceBookingHours = data.advanceBookingHours
     }
@@ -107,14 +111,13 @@ const fetchServiceDetail = async () => {
       }
     }
   } catch (error) {
-    ElMessage.error('获取服务详情失败')
+    toast.error('获取服务详情失败')
     console.error('获取服务详情失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 添加时段价格
 const handleAddTimePeriod = () => {
   currentTimePeriod.value = {
     period: 'weekday',
@@ -125,18 +128,15 @@ const handleAddTimePeriod = () => {
   timePeriodDialogVisible.value = true
 }
 
-// 编辑时段价格
 const handleEditTimePeriod = (row: TimePeriodPrice) => {
   currentTimePeriod.value = { ...row }
   timePeriodDialogVisible.value = true
 }
 
-// 删除时段价格
 const handleDeleteTimePeriod = (index: number) => {
   pricingForm.value.timePeriodPrices.splice(index, 1)
 }
 
-// 保存时段价格
 const handleSaveTimePeriod = () => {
   const index = pricingForm.value.timePeriodPrices.findIndex(
     p => p.period === currentTimePeriod.value.period && 
@@ -152,7 +152,6 @@ const handleSaveTimePeriod = () => {
   timePeriodDialogVisible.value = false
 }
 
-// 保存定价策略
 const handleSavePricing = async () => {
   if (!serviceId.value) return
   
@@ -163,16 +162,15 @@ const handleSavePricing = async () => {
       memberPrice: pricingForm.value.memberPrice,
       timePeriodPrices: pricingForm.value.timePeriodPrices
     })
-    ElMessage.success('定价策略保存成功')
+    toast.success('定价策略保存成功')
   } catch (error) {
-    ElMessage.error('保存定价策略失败')
+    toast.error('保存定价策略失败')
     console.error('保存定价策略失败:', error)
   } finally {
     saving.value = false
   }
 }
 
-// 保存预约规则
 const handleSaveBookingRules = async () => {
   if (!serviceId.value) return
   
@@ -184,18 +182,35 @@ const handleSaveBookingRules = async () => {
       cancellationFeeRate: bookingRulesForm.value.cancellationFeeRate,
       bookingRules: bookingRulesForm.value.bookingRules
     })
-    ElMessage.success('预约规则保存成功')
+    toast.success('预约规则保存成功')
   } catch (error) {
-    ElMessage.error('保存预约规则失败')
+    toast.error('保存预约规则失败')
     console.error('保存预约规则失败:', error)
   } finally {
     saving.value = false
   }
 }
 
-// 返回列表
 const handleBack = () => {
   router.back()
+}
+
+const getPeriodTypeLabel = (period: string) => {
+  const map: Record<string, string> = {
+    weekday: '工作日',
+    weekend: '周末',
+    holiday: '节假日'
+  }
+  return map[period] || period
+}
+
+const getPeriodTypeClass = (period: string) => {
+  const map: Record<string, string> = {
+    weekday: 'bg-gray-100 text-gray-700',
+    weekend: 'bg-yellow-100 text-yellow-700',
+    holiday: 'bg-red-100 text-red-700'
+  }
+  return map[period] || 'bg-gray-100 text-gray-700'
 }
 
 onMounted(() => {
@@ -204,264 +219,233 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-pricing">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <h2>服务定价与预约规则</h2>
-          <el-button :icon="Back" @click="handleBack">返回</el-button>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <Button variant="ghost" size="sm" @click="handleBack">
+              <ArrowLeft class="w-4 h-4 mr-2" />
+              返回
+            </Button>
+            <div>
+              <CardTitle class="text-xl">服务定价与预约规则</CardTitle>
+              <CardDescription v-if="service">服务：{{ service.name }}</CardDescription>
+            </div>
+          </div>
         </div>
-      </template>
-
-      <div v-loading="loading" class="content">
-        <!-- 服务基本信息 -->
-        <div class="section" v-if="service">
-          <h3>服务信息</h3>
-          <el-descriptions :column="3" border>
-            <el-descriptions-item label="服务名称">{{ service.name }}</el-descriptions-item>
-            <el-descriptions-item label="服务类型">{{ service.serviceType || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="基础价格">¥{{ (service.price || 0).toFixed(2) }}</el-descriptions-item>
-          </el-descriptions>
+      </CardHeader>
+      <CardContent v-if="loading" class="min-h-[400px] flex items-center justify-center">
+        <div class="text-center">加载中...</div>
+      </CardContent>
+      <CardContent v-else-if="service" class="space-y-8">
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold">服务信息</h3>
+          <div class="grid grid-cols-3 gap-4 p-4 border rounded-lg">
+            <div>
+              <div class="text-sm text-gray-500">服务名称</div>
+              <div class="font-medium">{{ service.name }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">服务类型</div>
+              <div class="font-medium">{{ service.serviceType || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">基础价格</div>
+              <div class="font-medium">¥{{ (service.price || 0).toFixed(2) }}</div>
+            </div>
+          </div>
         </div>
 
-        <!-- 定价策略 -->
-        <div class="section">
-          <h3>定价策略</h3>
-          <el-form :model="pricingForm" label-width="120px">
-            <el-form-item label="基础价格">
-              <el-input-number 
-                v-model="pricingForm.basePrice" 
-                :min="0" 
-                :precision="2" 
-                :step="1"
-                style="width: 200px"
-              />
-              <span class="hint">服务的标准价格</span>
-            </el-form-item>
-            
-            <el-form-item label="会员价格">
-              <el-input-number 
-                v-model="pricingForm.memberPrice" 
-                :min="0" 
-                :precision="2" 
-                :step="1"
-                style="width: 200px"
-              />
-              <span class="hint">会员专享价格，建议低于基础价格</span>
-            </el-form-item>
+        <Separator />
 
-            <el-form-item label="时段价格">
-              <div class="time-period-section">
-                <el-button type="primary" size="small" @click="handleAddTimePeriod">添加时段</el-button>
-                <el-table :data="pricingForm.timePeriodPrices" style="margin-top: 10px" border>
-                  <el-table-column prop="period" label="时段类型" width="120">
-                    <template #default="{ row }">
-                      <el-tag v-if="row.period === 'weekday'" type="info">工作日</el-tag>
-                      <el-tag v-else-if="row.period === 'weekend'" type="warning">周末</el-tag>
-                      <el-tag v-else-if="row.period === 'holiday'" type="danger">节假日</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="startTime" label="开始时间" width="100" />
-                  <el-table-column prop="endTime" label="结束时间" width="100" />
-                  <el-table-column prop="priceMultiplier" label="价格倍数" width="100">
-                    <template #default="{ row }">
-                      {{ row.priceMultiplier }}x
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="description" label="说明" />
-                  <el-table-column label="操作" width="150">
-                    <template #default="{ row, $index }">
-                      <el-button type="primary" link size="small" @click="handleEditTimePeriod(row)">编辑</el-button>
-                      <el-button type="danger" link size="small" @click="handleDeleteTimePeriod($index)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold">定价策略</h3>
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <Label>基础价格</Label>
+              <div class="flex items-center gap-2">
+                <Input type="number" v-model.number="pricingForm.basePrice" min="0" step="1" class="w-[200px]" />
+                <span class="text-sm text-gray-500">服务的标准价格</span>
               </div>
-            </el-form-item>
+            </div>
+            
+            <div class="space-y-2">
+              <Label>会员价格</Label>
+              <div class="flex items-center gap-2">
+                <Input type="number" v-model.number="pricingForm.memberPrice" min="0" step="1" class="w-[200px]" />
+                <span class="text-sm text-gray-500">会员专享价格，建议低于基础价格</span>
+              </div>
+            </div>
 
-            <el-form-item>
-              <el-button type="primary" :icon="Save" :loading="saving" @click="handleSavePricing">
-                保存定价策略
-              </el-button>
-            </el-form-item>
-          </el-form>
+            <div class="space-y-2">
+              <Label>时段价格</Label>
+              <div class="space-y-2">
+                <Button size="sm" @click="handleAddTimePeriod">
+                  <Plus class="w-4 h-4 mr-2" />
+                  添加时段
+                </Button>
+                <div class="border rounded-lg overflow-hidden mt-2">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead class="w-28">时段类型</TableHead>
+                        <TableHead class="w-24">开始时间</TableHead>
+                        <TableHead class="w-24">结束时间</TableHead>
+                        <TableHead class="w-24">价格倍数</TableHead>
+                        <TableHead>说明</TableHead>
+                        <TableHead class="w-32">操作</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow v-for="(row, index) in pricingForm.timePeriodPrices" :key="index">
+                        <TableCell>
+                          <span :class="['px-2 py-1 rounded text-xs font-medium', getPeriodTypeClass(row.period)]">
+                            {{ getPeriodTypeLabel(row.period) }}
+                          </span>
+                        </TableCell>
+                        <TableCell>{{ row.startTime }}</TableCell>
+                        <TableCell>{{ row.endTime }}</TableCell>
+                        <TableCell>{{ row.priceMultiplier }}x</TableCell>
+                        <TableCell>{{ row.description }}</TableCell>
+                        <TableCell>
+                          <div class="flex items-center gap-2">
+                            <Button variant="ghost" size="sm" @click="handleEditTimePeriod(row)">编辑</Button>
+                            <Button variant="ghost" size="sm" class="text-red-600" @click="handleDeleteTimePeriod(index)">
+                              <Trash2 class="w-4 h-4 mr-1" />
+                              删除
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                      <TableRow v-if="pricingForm.timePeriodPrices.length === 0">
+                        <TableCell colspan="6" class="text-center py-8 text-gray-500">暂无时段价格</TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <Button :disabled="saving" @click="handleSavePricing">
+                <Save class="w-4 h-4 mr-2" />
+                {{ saving ? '保存中...' : '保存定价策略' }}
+              </Button>
+            </div>
+          </div>
         </div>
 
-        <!-- 预约规则 -->
-        <div class="section">
-          <h3>预约规则</h3>
-          <el-form :model="bookingRulesForm" label-width="150px">
-            <el-form-item label="提前预约时间">
-              <el-input-number 
-                v-model="bookingRulesForm.advanceBookingHours" 
-                :min="0" 
-                :max="720"
-                style="width: 200px"
-              />
-              <span class="hint">小时，用户需提前多久预约</span>
-            </el-form-item>
+        <Separator />
 
-            <el-form-item label="取消政策">
-              <el-select v-model="bookingRulesForm.cancellationPolicy" style="width: 200px">
-                <el-option
-                  v-for="option in cancellationPolicyOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-            </el-form-item>
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold">预约规则</h3>
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <Label>提前预约时间 (小时)</Label>
+              <div class="flex items-center gap-2">
+                <Input type="number" v-model.number="bookingRulesForm.advanceBookingHours" min="0" max="720" class="w-[200px]" />
+                <span class="text-sm text-gray-500">用户需提前多久预约</span>
+              </div>
+            </div>
 
-            <el-form-item v-if="bookingRulesForm.cancellationPolicy === 'partial'" label="取消费率">
-              <el-input-number 
-                v-model="bookingRulesForm.cancellationFeeRate" 
-                :min="0" 
-                :max="1"
-                :precision="2"
-                :step="0.1"
-                style="width: 200px"
-              />
-              <span class="hint">取消时收取的费用比例（0-1）</span>
-            </el-form-item>
+            <div class="space-y-2">
+              <Label>取消政策</Label>
+              <Select v-model="bookingRulesForm.cancellationPolicy">
+                <SelectTrigger class="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in cancellationPolicyOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <el-form-item label="最小提前预约">
-              <el-input-number 
-                v-model="bookingRulesForm.bookingRules.minAdvanceHours" 
-                :min="0" 
-                :max="168"
-                style="width: 200px"
-              />
-              <span class="hint">小时</span>
-            </el-form-item>
+            <div v-if="bookingRulesForm.cancellationPolicy === 'partial'" class="space-y-2">
+              <Label>取消费率</Label>
+              <div class="flex items-center gap-2">
+                <Input type="number" v-model.number="bookingRulesForm.cancellationFeeRate" min="0" max="1" step="0.1" class="w-[200px]" />
+                <span class="text-sm text-gray-500">取消时收取的费用比例（0-1）</span>
+              </div>
+            </div>
 
-            <el-form-item label="最大提前预约">
-              <el-input-number 
-                v-model="bookingRulesForm.bookingRules.maxAdvanceDays" 
-                :min="1" 
-                :max="365"
-                style="width: 200px"
-              />
-              <span class="hint">天</span>
-            </el-form-item>
+            <div class="space-y-2">
+              <Label>最小提前预约 (小时)</Label>
+              <Input type="number" v-model.number="bookingRulesForm.bookingRules.minAdvanceHours" min="0" max="168" class="w-[200px]" />
+            </div>
 
-            <el-form-item label="允许当天预约">
-              <el-switch v-model="bookingRulesForm.bookingRules.allowSameDayBooking" />
-            </el-form-item>
+            <div class="space-y-2">
+              <Label>最大提前预约 (天)</Label>
+              <Input type="number" v-model.number="bookingRulesForm.bookingRules.maxAdvanceDays" min="1" max="365" class="w-[200px]" />
+            </div>
 
-            <el-form-item label="休息日">
-              <el-select v-model="bookingRulesForm.bookingRules.restDays" multiple style="width: 400px">
-                <el-option
-                  v-for="day in weekDayOptions"
-                  :key="day.value"
-                  :label="day.label"
-                  :value="day.value"
-                />
-              </el-select>
-            </el-form-item>
+            <div class="flex items-center justify-between space-y-0">
+              <Label>允许当天预约</Label>
+              <Switch v-model="bookingRulesForm.bookingRules.allowSameDayBooking" />
+            </div>
 
-            <el-form-item>
-              <el-button type="primary" :icon="Save" :loading="saving" @click="handleSaveBookingRules">
-                保存预约规则
-              </el-button>
-            </el-form-item>
-          </el-form>
+            <div class="space-y-2">
+              <Label>休息日</Label>
+              <div class="flex flex-wrap gap-2">
+                <label v-for="day in weekDayOptions" :key="day.value" class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-gray-50">
+                  <input type="checkbox" :value="day.value" v-model="bookingRulesForm.bookingRules.restDays" class="rounded" />
+                  {{ day.label }}
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <Button :disabled="saving" @click="handleSaveBookingRules">
+                <Save class="w-4 h-4 mr-2" />
+                {{ saving ? '保存中...' : '保存预约规则' }}
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <!-- 时段价格编辑弹窗 -->
-    <el-dialog v-model="timePeriodDialogVisible" title="时段价格" width="500px">
-      <el-form :model="currentTimePeriod" label-width="100px">
-        <el-form-item label="时段类型">
-          <el-select v-model="currentTimePeriod.period" style="width: 200px">
-            <el-option label="工作日" value="weekday" />
-            <el-option label="周末" value="weekend" />
-            <el-option label="节假日" value="holiday" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始时间">
-          <el-time-picker
-            v-model="currentTimePeriod.startTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="结束时间">
-          <el-time-picker
-            v-model="currentTimePeriod.endTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="价格倍数">
-          <el-input-number 
-            v-model="currentTimePeriod.priceMultiplier" 
-            :min="0" 
-            :max="10"
-            :precision="2"
-            :step="0.1"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="说明">
-          <el-input v-model="currentTimePeriod.description" placeholder="例如：周末高峰时段" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="timePeriodDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveTimePeriod">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="timePeriodDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>时段价格</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>时段类型</Label>
+            <Select v-model="currentTimePeriod.period">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in periodOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>开始时间</Label>
+            <Input v-model="currentTimePeriod.startTime" type="time" />
+          </div>
+          <div class="space-y-2">
+            <Label>结束时间</Label>
+            <Input v-model="currentTimePeriod.endTime" type="time" />
+          </div>
+          <div class="space-y-2">
+            <Label>价格倍数</Label>
+            <Input type="number" v-model.number="currentTimePeriod.priceMultiplier" min="0" max="10" step="0.1" />
+          </div>
+          <div class="space-y-2">
+            <Label>说明</Label>
+            <Input v-model="currentTimePeriod.description" placeholder="例如：周末高峰时段" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="timePeriodDialogVisible = false">取消</Button>
+          <Button @click="handleSaveTimePeriod">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.service-pricing {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.content {
-  min-height: 400px;
-}
-
-.section {
-  margin-bottom: 30px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.section:last-child {
-  border-bottom: none;
-}
-
-.section h3 {
-  margin: 0 0 20px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.hint {
-  margin-left: 10px;
-  color: #909399;
-  font-size: 12px;
-}
-
-.time-period-section {
-  width: 100%;
-}
-</style>
