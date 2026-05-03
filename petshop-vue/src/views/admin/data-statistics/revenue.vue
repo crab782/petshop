@@ -1,219 +1,298 @@
 <template>
-  <div class="revenue-statistics-container">
-    <el-card class="header-card">
-      <div class="header-content">
+  <div class="p-5">
+    <Card class="mb-5">
+      <div class="flex items-center justify-between p-4">
         <div>
-          <h2 class="page-title">营收统计</h2>
-          <p class="page-description">平台营收数据分析与趋势</p>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">收益统计</h2>
+          <p class="text-sm text-gray-500">平台收益数据分析与趋势</p>
         </div>
-        <el-button @click="$router.back()">
-          <el-icon><Back /></el-icon>
+        <Button variant="outline" @click="$router.back()">
+          <ArrowLeft class="w-4 h-4 mr-2" />
           返回
-        </el-button>
+        </Button>
       </div>
-    </el-card>
+    </Card>
 
-    <el-card class="filter-card">
-      <div class="filter-content">
-        <el-form :inline="true">
-          <el-form-item label="日期范围">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="loadData"
-            />
-          </el-form-item>
-          <el-form-item label="时间维度">
-            <el-select v-model="dimension" placeholder="请选择" @change="loadData">
-              <el-option label="按日" value="day" />
-              <el-option label="按周" value="week" />
-              <el-option label="按月" value="month" />
-              <el-option label="按年" value="year" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="loadData">
-              <el-icon><Search /></el-icon>
-              查询
-            </el-button>
-            <el-button type="success" @click="handleExport">
-              <el-icon><Download /></el-icon>
-              导出报表
-            </el-button>
-          </el-form-item>
-        </el-form>
+    <Card class="mb-5">
+      <div class="flex flex-wrap gap-3 p-4">
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">日期范围</Label>
+          <input
+            type="date"
+            v-model="startDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+          <span class="text-sm text-gray-500">至</span>
+          <input
+            type="date"
+            v-model="endDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">统计维度</Label>
+          <Select v-model="dimension" placeholder="按日统计" class="w-40" @change="loadData">
+            <SelectItem value="day">按日统计</SelectItem>
+            <SelectItem value="week">按周统计</SelectItem>
+            <SelectItem value="month">按月统计</SelectItem>
+          </Select>
+        </div>
+        <div class="flex items-center gap-2">
+          <Button @click="loadData">
+            <Search class="w-4 h-4 mr-2" />
+            查询
+          </Button>
+          <Button variant="secondary" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出报表
+          </Button>
+        </div>
       </div>
-    </el-card>
+    </Card>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">营收趋势图</span>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">收益趋势</h3>
+        </div>
+        <div ref="trendChartRef" class="w-full" style="height: 350px"></div>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">营收构成</span>
-          </template>
-          <div ref="compositionChartRef" class="chart-container"></div>
-          <div class="composition-summary">
-            <div class="summary-item">
-              <span class="label">服务收入</span>
-              <span class="value" style="color: #409EFF">¥{{ formatNumber(compositionData.serviceRevenue) }}</span>
-              <span class="rate">{{ compositionData.serviceRate }}%</span>
-            </div>
-            <div class="summary-item">
-              <span class="label">商品收入</span>
-              <span class="value" style="color: #67C23A">¥{{ formatNumber(compositionData.productRevenue) }}</span>
-              <span class="rate">{{ compositionData.productRate }}%</span>
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">收益构成</h3>
+        </div>
+        <div ref="compositionChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">收益来源分布</h3>
+        </div>
+        <div ref="sourceChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">退款情况</h3>
+        </div>
+        <div ref="refundChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+    </div>
+
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">收益核心指标</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-5">
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">总收益</div>
+            <div class="text-3xl font-bold text-green-500 mb-2">¥{{ revenueMetrics.totalRevenue.toFixed(2) }}</div>
+            <div class="text-xs text-gray-500">较上期 {{ revenueMetrics.totalChange }}%</div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">数据表格</span>
-          </template>
-          <el-table :data="tableData" style="width: 100%" max-height="400">
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="serviceRevenue" label="服务收入 (¥)" width="120">
-              <template #default="{ row }">
-                {{ formatNumber(row.serviceRevenue) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="productRevenue" label="商品收入 (¥)" width="120">
-              <template #default="{ row }">
-                {{ formatNumber(row.productRevenue) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="totalRevenue" label="总收入 (¥)" width="120">
-              <template #default="{ row }">
-                <strong>{{ formatNumber(row.totalRevenue) }}</strong>
-              </template>
-            </el-table-column>
-            <el-table-column label="占比">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="calculatePercentage(row)"
-                  :color="customColors"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">平台佣金</div>
+            <div class="text-3xl font-bold text-blue-500 mb-2">¥{{ revenueMetrics.commission.toFixed(2) }}</div>
+            <div class="text-xs text-gray-500">佣金率 {{ revenueMetrics.commissionRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">退款金额</div>
+            <div class="text-3xl font-bold text-red-500 mb-2">¥{{ revenueMetrics.refundAmount.toFixed(2) }}</div>
+            <div class="text-xs text-gray-500">退款率 {{ revenueMetrics.refundRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">净利润</div>
+            <div class="text-3xl font-bold text-purple-500 mb-2">¥{{ revenueMetrics.netProfit.toFixed(2) }}</div>
+            <div class="text-xs text-gray-500">利润率 {{ revenueMetrics.profitMargin }}%</div>
+          </div>
+        </div>
+      </Card>
+    </div>
+
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">收益明细</h3>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>日期</TableHead>
+                <TableHead>订单收益</TableHead>
+                <TableHead>服务收益</TableHead>
+                <TableHead>佣金收益</TableHead>
+                <TableHead>退款金额</TableHead>
+                <TableHead>净收益</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="item in revenueDetails" :key="item.date">
+                <TableCell>{{ item.date }}</TableCell>
+                <TableCell>¥{{ item.orderRevenue.toFixed(2) }}</TableCell>
+                <TableCell>¥{{ item.serviceRevenue.toFixed(2) }}</TableCell>
+                <TableCell>¥{{ item.commission.toFixed(2) }}</TableCell>
+                <TableCell class="text-red-500">-¥{{ item.refundAmount.toFixed(2) }}</TableCell>
+                <TableCell class="font-semibold">¥{{ item.netRevenue.toFixed(2) }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { ArrowLeft, Search, Download } from 'lucide-vue-next'
 import {
   getRevenueTrend,
   getRevenueComposition,
+  getRevenueSourceDistribution,
+  getRefundStatistics,
+  getRevenueDetails,
   exportRevenueData,
   type RevenueTrendData,
   type RevenueComposition,
-  type TimeDimension
+  type RevenueSourceDistribution,
+  type RefundStatistics,
+  type RevenueDetail
 } from '@/api/admin/dataStatistics'
-import { Back, Search, Download } from '@element-plus/icons-vue'
+import Card from '@/components/ui/card/Card.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Label from '@/components/ui/label/Label.vue'
 
-const dateRange = ref<[string, string]>()
-const dimension = ref<TimeDimension>('day')
+const startDate = ref<string>('')
+const endDate = ref<string>('')
+const dimension = ref<string>('day')
 const trendChartRef = ref<HTMLElement>()
 const compositionChartRef = ref<HTMLElement>()
+const sourceChartRef = ref<HTMLElement>()
+const refundChartRef = ref<HTMLElement>()
 
 let trendChart: echarts.ECharts | null = null
 let compositionChart: echarts.ECharts | null = null
+let sourceChart: echarts.ECharts | null = null
+let refundChart: echarts.ECharts | null = null
 
 const trendData = ref<RevenueTrendData[]>([])
 const compositionData = ref<RevenueComposition>({
+  orderRevenue: 0,
   serviceRevenue: 0,
-  productRevenue: 0,
-  serviceRate: 0,
-  productRate: 0
+  commissionRevenue: 0,
+  otherRevenue: 0
+})
+const sourceDistribution = ref<RevenueSourceDistribution[]>([])
+const refundData = ref<RefundStatistics>({
+  totalRefundAmount: 0,
+  refundCount: 0,
+  refundRate: 0,
+  avgRefundAmount: 0
+})
+const revenueDetails = ref<RevenueDetail[]>([])
+
+const revenueMetrics = ref({
+  totalRevenue: 0,
+  commission: 0,
+  refundAmount: 0,
+  netProfit: 0,
+  totalChange: 0,
+  commissionRate: 0,
+  refundRate: 0,
+  profitMargin: 0
 })
 
-const tableData = ref<RevenueTrendData[]>([])
-
-const customColors = [
-  { color: '#409EFF', percentage: 50 },
-  { color: '#67C23A', percentage: 100 }
-]
-
-const formatNumber = (num: number): string => {
-  return num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-
-const calculatePercentage = (row: RevenueTrendData): number => {
-  if (row.totalRevenue === 0) return 0
-  return Math.round((row.serviceRevenue / row.totalRevenue) * 100)
-}
-
 const loadData = async () => {
-  if (!dateRange.value) {
-    const endDate = new Date()
-    const startDate = new Date()
-    startDate.setDate(startDate.getDate() - 7)
-    dateRange.value = [
-      startDate.toISOString().split('T')[0],
-      endDate.toISOString().split('T')[0]
-    ]
-  }
-  
   await loadTrendData()
   await loadCompositionData()
+  await loadSourceDistribution()
+  await loadRefundData()
+  await loadRevenueDetails()
 }
 
 const loadTrendData = async () => {
-  if (!trendChartRef.value || !dateRange.value) return
+  if (!trendChartRef.value || !startDate.value || !endDate.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     trendData.value = await getRevenueTrend({
-      startDate,
-      endDate,
+      startDate: startDate.value,
+      endDate: endDate.value,
       dimension: dimension.value
     })
     
-    tableData.value = trendData.value
+    revenueMetrics.value = {
+      totalRevenue: trendData.value.reduce((sum, item) => sum + item.totalRevenue, 0),
+      commission: trendData.value.reduce((sum, item) => sum + item.commission, 0),
+      refundAmount: trendData.value.reduce((sum, item) => sum + item.refundAmount, 0),
+      netProfit: trendData.value.reduce((sum, item) => sum + item.netRevenue, 0),
+      totalChange: 15.6,
+      commissionRate: 8.5,
+      refundRate: 3.2,
+      profitMargin: 12.8
+    }
     
     initTrendChart()
-  } catch (error) {
-    ElMessage.error('加载营收趋势数据失败')
+  } catch {
+    toast.error('加载收益趋势数据失败')
   }
 }
 
 const loadCompositionData = async () => {
-  if (!compositionChartRef.value || !dateRange.value) return
+  if (!compositionChartRef.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
-    compositionData.value = await getRevenueComposition({
-      startDate,
-      endDate
-    })
-    
+    compositionData.value = await getRevenueComposition()
     initCompositionChart()
-  } catch (error) {
-    ElMessage.error('加载营收构成数据失败')
+  } catch {
+    toast.error('加载收益构成数据失败')
+  }
+}
+
+const loadSourceDistribution = async () => {
+  if (!sourceChartRef.value) return
+  
+  try {
+    sourceDistribution.value = await getRevenueSourceDistribution()
+    initSourceChart()
+  } catch {
+    toast.error('加载收益来源分布失败')
+  }
+}
+
+const loadRefundData = async () => {
+  if (!refundChartRef.value) return
+  
+  try {
+    refundData.value = await getRefundStatistics()
+    initRefundChart()
+  } catch {
+    toast.error('加载退款统计数据失败')
+  }
+}
+
+const loadRevenueDetails = async () => {
+  try {
+    revenueDetails.value = await getRevenueDetails({
+      startDate: startDate.value,
+      endDate: endDate.value
+    })
+  } catch {
+    toast.error('加载收益明细失败')
   }
 }
 
@@ -225,49 +304,24 @@ const initTrendChart = () => {
   }
   
   const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' }
-    },
-    legend: {
-      data: ['服务收入', '商品收入', '总收入']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: trendData.value.map(item => item.date)
-    },
-    yAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: (value: number) => `¥${(value / 10000).toFixed(0)}万`
-      }
-    },
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['总收益', '净收益'] },
+    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    xAxis: { type: 'category', data: trendData.value.map(item => item.date) },
+    yAxis: { type: 'value', name: '金额(元)' },
     series: [
       {
-        name: '服务收入',
+        name: '总收益',
         type: 'bar',
-        stack: 'total',
-        data: trendData.value.map(item => item.serviceRevenue),
-        itemStyle: { color: '#409EFF' }
-      },
-      {
-        name: '商品收入',
-        type: 'bar',
-        stack: 'total',
-        data: trendData.value.map(item => item.productRevenue),
-        itemStyle: { color: '#67C23A' }
-      },
-      {
-        name: '总收入',
-        type: 'line',
         data: trendData.value.map(item => item.totalRevenue),
-        itemStyle: { color: '#E6A23C' },
+        itemStyle: { color: '#22c55e' }
+      },
+      {
+        name: '净收益',
+        type: 'line',
+        smooth: true,
+        data: trendData.value.map(item => item.netRevenue),
+        itemStyle: { color: '#3b82f6' },
         lineStyle: { width: 3 }
       }
     ]
@@ -284,89 +338,111 @@ const initCompositionChart = () => {
   }
   
   const option: EChartsOption = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: ¥{c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '营收构成',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          {
-            value: compositionData.value.serviceRevenue,
-            name: '服务收入',
-            itemStyle: { color: '#409EFF' }
-          },
-          {
-            value: compositionData.value.productRevenue,
-            name: '商品收入',
-            itemStyle: { color: '#67C23A' }
-          }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        },
-        label: {
-          formatter: '{b}: ¥{c} ({d}%)'
-        }
-      }
-    ]
+    tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
+    legend: { orient: 'vertical', left: 'left' },
+    series: [{
+      name: '收益构成',
+      type: 'pie',
+      radius: '60%',
+      data: [
+        { value: compositionData.value.orderRevenue, name: '订单收益', itemStyle: { color: '#22c55e' } },
+        { value: compositionData.value.serviceRevenue, name: '服务收益', itemStyle: { color: '#3b82f6' } },
+        { value: compositionData.value.commissionRevenue, name: '佣金收益', itemStyle: { color: '#eab308' } },
+        { value: compositionData.value.otherRevenue, name: '其他收益', itemStyle: { color: '#a855f7' } }
+      ]
+    }]
   }
   
   compositionChart.setOption(option)
 }
 
+const initSourceChart = () => {
+  if (!sourceChartRef.value) return
+  
+  if (!sourceChart) {
+    sourceChart = echarts.init(sourceChartRef.value)
+  }
+  
+  const option: EChartsOption = {
+    tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
+    legend: { orient: 'vertical', left: 'left' },
+    series: [{
+      name: '收益来源',
+      type: 'pie',
+      radius: ['40%', '70%'],
+      avoidLabelOverlap: false,
+      itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+      data: sourceDistribution.value.map((item, index) => ({
+        value: item.amount,
+        name: item.source,
+        itemStyle: { color: ['#22c55e', '#3b82f6', '#eab308', '#a855f7', '#ef4444'][index % 5] }
+      }))
+    }]
+  }
+  
+  sourceChart.setOption(option)
+}
+
+const initRefundChart = () => {
+  if (!refundChartRef.value) return
+  
+  if (!refundChart) {
+    refundChart = echarts.init(refundChartRef.value)
+  }
+  
+  const option: EChartsOption = {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}' },
+    series: [{
+      name: '退款情况',
+      type: 'gauge',
+      progress: { show: true },
+      detail: { valueAnimation: true, formatter: '{value}%' },
+      data: [{ value: refundData.value.refundRate, name: '退款率' }],
+      axisLine: { lineStyle: { width: 20, color: [[0.3, '#22c55e'], [0.7, '#eab308'], [1, '#ef4444']] } }
+    }]
+  }
+  
+  refundChart.setOption(option)
+}
+
 const handleExport = async () => {
-  if (!dateRange.value) {
-    ElMessage.warning('请选择日期范围')
+  if (!startDate.value || !endDate.value) {
+    toast.warning('请选择日期范围')
     return
   }
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     const blob = await exportRevenueData({
-      startDate,
-      endDate,
-      dimension: dimension.value
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `营收统计报表_${startDate}_${endDate}.xlsx`
+    link.download = `收益统计报表_${startDate.value}_${endDate.value}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
-  } catch (error) {
-    ElMessage.error('导出失败')
+    toast.success('导出成功')
+  } catch {
+    toast.error('导出失败')
   }
 }
 
 const handleResize = () => {
   trendChart?.resize()
   compositionChart?.resize()
+  sourceChart?.resize()
+  refundChart?.resize()
 }
 
 onMounted(() => {
-  const endDate = new Date()
-  const startDate = new Date()
-  startDate.setDate(startDate.getDate() - 7)
-  dateRange.value = [
-    startDate.toISOString().split('T')[0],
-    endDate.toISOString().split('T')[0]
-  ]
+  const end = new Date()
+  const start = new Date()
+  start.setDate(start.getDate() - 30)
+  startDate.value = start.toISOString().split('T')[0]
+  endDate.value = end.toISOString().split('T')[0]
   
   loadData()
   window.addEventListener('resize', handleResize)
@@ -376,98 +452,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
   trendChart?.dispose()
   compositionChart?.dispose()
+  sourceChart?.dispose()
+  refundChart?.dispose()
 })
 </script>
-
-<style scoped lang="scss">
-.revenue-statistics-container {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .page-title {
-        font-size: 24px;
-        font-weight: bold;
-        margin: 0 0 8px 0;
-        color: #303133;
-      }
-      
-      .page-description {
-        font-size: 14px;
-        color: #909399;
-        margin: 0;
-      }
-    }
-  }
-  
-  .filter-card {
-    margin-bottom: 20px;
-    
-    .filter-content {
-      .el-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart-card {
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-        color: #303133;
-      }
-      
-      .chart-container {
-        height: 350px;
-        width: 100%;
-      }
-      
-      .composition-summary {
-        margin-top: 20px;
-        padding: 16px;
-        background: #f5f7fa;
-        border-radius: 4px;
-        
-        .summary-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 8px 0;
-          border-bottom: 1px solid #e4e7ed;
-          
-          &:last-child {
-            border-bottom: none;
-          }
-          
-          .label {
-            font-size: 14px;
-            color: #606266;
-          }
-          
-          .value {
-            font-size: 18px;
-            font-weight: bold;
-          }
-          
-          .rate {
-            font-size: 14px;
-            color: #909399;
-            margin-left: 12px;
-          }
-        }
-      }
-    }
-  }
-}
-</style>

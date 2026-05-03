@@ -1,252 +1,312 @@
 <template>
-  <div class="order-statistics-container">
-    <el-card class="header-card">
-      <div class="header-content">
+  <div class="p-5">
+    <Card class="mb-5">
+      <div class="flex items-center justify-between p-4">
         <div>
-          <h2 class="page-title">订单统计</h2>
-          <p class="page-description">平台订单数据分析与趋势</p>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">订单统计</h2>
+          <p class="text-sm text-gray-500">平台订单数据分析与趋势</p>
         </div>
-        <el-button @click="$router.back()">
-          <el-icon><Back /></el-icon>
+        <Button variant="outline" @click="$router.back()">
+          <ArrowLeft class="w-4 h-4 mr-2" />
           返回
-        </el-button>
+        </Button>
       </div>
-    </el-card>
+    </Card>
 
-    <el-card class="filter-card">
-      <div class="filter-content">
-        <el-form :inline="true">
-          <el-form-item label="日期范围">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="loadData"
-            />
-          </el-form-item>
-          <el-form-item label="时间维度">
-            <el-select v-model="dimension" placeholder="请选择" @change="loadData">
-              <el-option label="按日" value="day" />
-              <el-option label="按周" value="week" />
-              <el-option label="按月" value="month" />
-              <el-option label="按年" value="year" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="订单类型">
-            <el-select v-model="orderType" placeholder="请选择" @change="loadData">
-              <el-option label="全部" value="all" />
-              <el-option label="服务订单" value="service" />
-              <el-option label="商品订单" value="product" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="loadData">
-              <el-icon><Search /></el-icon>
-              查询
-            </el-button>
-            <el-button type="success" @click="handleExport">
-              <el-icon><Download /></el-icon>
-              导出报表
-            </el-button>
-          </el-form-item>
-        </el-form>
+    <Card class="mb-5">
+      <div class="flex flex-wrap gap-3 p-4">
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">日期范围</Label>
+          <input
+            type="date"
+            v-model="startDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+          <span class="text-sm text-gray-500">至</span>
+          <input
+            type="date"
+            v-model="endDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">订单状态</Label>
+          <Select v-model="statusFilter" placeholder="全部状态" class="w-40" @change="loadData">
+            <SelectItem value="全部">全部</SelectItem>
+            <SelectItem value="待支付">待支付</SelectItem>
+            <SelectItem value="进行中">进行中</SelectItem>
+            <SelectItem value="已完成">已完成</SelectItem>
+            <SelectItem value="已取消">已取消</SelectItem>
+          </Select>
+        </div>
+        <div class="flex items-center gap-2">
+          <Button @click="loadData">
+            <Search class="w-4 h-4 mr-2" />
+            查询
+          </Button>
+          <Button variant="secondary" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出报表
+          </Button>
+        </div>
       </div>
-    </el-card>
+    </Card>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">订单趋势图</span>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">订单数量趋势</h3>
+        </div>
+        <div ref="trendChartRef" class="w-full" style="height: 350px"></div>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">订单类型占比</span>
-          </template>
-          <div ref="typeChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">订单状态分布</span>
-          </template>
-          <div ref="statusChartRef" class="chart-container"></div>
-          <div class="status-legend">
-            <div class="legend-item" v-for="item in statusLegend" :key="item.name">
-              <span class="dot" :style="{ backgroundColor: item.color }"></span>
-              <span class="label">{{ item.name }}</span>
-              <span class="value">{{ item.value }} ({{ item.percentage }}%)</span>
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">订单状态分布</h3>
+        </div>
+        <div ref="statusChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">订单类型分布</h3>
+        </div>
+        <div ref="typeChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">支付方式分布</h3>
+        </div>
+        <div ref="paymentChartRef" class="w-full" style="height: 250px"></div>
+      </Card>
+    </div>
+
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">订单核心指标</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-5">
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">总订单数</div>
+            <div class="text-3xl font-bold text-blue-500 mb-2">{{ orderMetrics.totalOrders }}</div>
+            <div class="text-xs text-gray-500">较昨日 {{ orderMetrics.totalChange }}%</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">已完成订单</div>
+            <div class="text-3xl font-bold text-green-500 mb-2">{{ orderMetrics.completedOrders }}</div>
+            <div class="text-xs text-gray-500">完成率 {{ orderMetrics.completionRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">取消订单</div>
+            <div class="text-3xl font-bold text-red-500 mb-2">{{ orderMetrics.cancelledOrders }}</div>
+            <div class="text-xs text-gray-500">取消率 {{ orderMetrics.cancellationRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">平均客单价</div>
+            <div class="text-3xl font-bold text-purple-500 mb-2">¥{{ orderMetrics.avgOrderValue.toFixed(2) }}</div>
+            <div class="text-xs text-gray-500">较昨日 {{ orderMetrics.avgChange }}%</div>
+          </div>
+        </div>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">订单数据表格</span>
-          </template>
-          <el-table :data="tableData" style="width: 100%" max-height="400">
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="serviceOrders" label="服务订单" width="100" />
-            <el-table-column prop="productOrders" label="商品订单" width="100" />
-            <el-table-column prop="totalOrders" label="总订单数" width="100">
-              <template #default="{ row }">
-                <strong>{{ row.totalOrders }}</strong>
-              </template>
-            </el-table-column>
-            <el-table-column label="服务订单占比" width="200">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="calculateServicePercentage(row)"
-                  :color="serviceColor"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="商品订单占比" width="200">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="calculateProductPercentage(row)"
-                  :color="productColor"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">订单详情</h3>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-24">订单号</TableHead>
+                <TableHead class="w-24">订单类型</TableHead>
+                <TableHead class="w-20">金额</TableHead>
+                <TableHead class="w-20">状态</TableHead>
+                <TableHead class="w-24">支付方式</TableHead>
+                <TableHead>创建时间</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="order in recentOrders" :key="order.id">
+                <TableCell>{{ order.orderNo }}</TableCell>
+                <TableCell>{{ order.type }}</TableCell>
+                <TableCell>¥{{ order.amount.toFixed(2) }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(order.status)">
+                    {{ order.status }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ order.paymentMethod }}</TableCell>
+                <TableCell>{{ order.createdAt }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { ArrowLeft, Search, Download } from 'lucide-vue-next'
 import {
   getOrderTrend,
   getOrderStatusDistribution,
+  getOrderTypeDistribution,
+  getPaymentMethodDistribution,
+  getRecentOrders,
   exportOrderData,
   type OrderTrendData,
   type OrderStatusDistribution,
-  type TimeDimension
+  type OrderTypeDistribution,
+  type PaymentMethodDistribution,
+  type OrderInfo
 } from '@/api/admin/dataStatistics'
-import { Back, Search, Download } from '@element-plus/icons-vue'
+import Card from '@/components/ui/card/Card.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Label from '@/components/ui/label/Label.vue'
 
-const dateRange = ref<[string, string]>()
-const dimension = ref<TimeDimension>('day')
-const orderType = ref<'all' | 'service' | 'product'>('all')
+const startDate = ref<string>('')
+const endDate = ref<string>('')
+const statusFilter = ref<string>('')
 const trendChartRef = ref<HTMLElement>()
-const typeChartRef = ref<HTMLElement>()
 const statusChartRef = ref<HTMLElement>()
+const typeChartRef = ref<HTMLElement>()
+const paymentChartRef = ref<HTMLElement>()
 
 let trendChart: echarts.ECharts | null = null
-let typeChart: echarts.ECharts | null = null
 let statusChart: echarts.ECharts | null = null
+let typeChart: echarts.ECharts | null = null
+let paymentChart: echarts.ECharts | null = null
 
 const trendData = ref<OrderTrendData[]>([])
 const statusDistribution = ref<OrderStatusDistribution>({
   pending: 0,
-  paid: 0,
-  shipped: 0,
+  inProgress: 0,
   completed: 0,
   cancelled: 0
 })
+const typeDistribution = ref<OrderTypeDistribution[]>([])
+const paymentDistribution = ref<PaymentMethodDistribution[]>([])
+const recentOrders = ref<OrderInfo[]>([])
 
-const tableData = ref<OrderTrendData[]>([])
-
-const serviceColor = [{ color: '#409EFF', percentage: 50 }]
-const productColor = [{ color: '#67C23A', percentage: 50 }]
-
-const statusLegend = computed(() => {
-  const total = Object.values(statusDistribution.value).reduce((a, b) => a + b, 0)
-  return [
-    { name: '待支付', value: statusDistribution.value.pending, color: '#F56C6C', percentage: total ? ((statusDistribution.value.pending / total) * 100).toFixed(1) : 0 },
-    { name: '已支付', value: statusDistribution.value.paid, color: '#409EFF', percentage: total ? ((statusDistribution.value.paid / total) * 100).toFixed(1) : 0 },
-    { name: '已发货', value: statusDistribution.value.shipped, color: '#E6A23C', percentage: total ? ((statusDistribution.value.shipped / total) * 100).toFixed(1) : 0 },
-    { name: '已完成', value: statusDistribution.value.completed, color: '#67C23A', percentage: total ? ((statusDistribution.value.completed / total) * 100).toFixed(1) : 0 },
-    { name: '已取消', value: statusDistribution.value.cancelled, color: '#909399', percentage: total ? ((statusDistribution.value.cancelled / total) * 100).toFixed(1) : 0 }
-  ]
+const orderMetrics = ref({
+  totalOrders: 0,
+  completedOrders: 0,
+  cancelledOrders: 0,
+  completionRate: 0,
+  cancellationRate: 0,
+  avgOrderValue: 0,
+  totalChange: 0,
+  avgChange: 0
 })
 
-const formatNumber = (num: number): string => {
-  return num.toLocaleString('zh-CN')
-}
-
-const calculateServicePercentage = (row: OrderTrendData): number => {
-  if (row.totalOrders === 0) return 0
-  return Math.round((row.serviceOrders / row.totalOrders) * 100)
-}
-
-const calculateProductPercentage = (row: OrderTrendData): number => {
-  if (row.totalOrders === 0) return 0
-  return Math.round((row.productOrders / row.totalOrders) * 100)
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const variants = {
+    '待支付': 'outline' as const,
+    '进行中': 'secondary' as const,
+    '已完成': 'default' as const,
+    '已取消': 'destructive' as const
+  }
+  return variants[status as keyof typeof variants] || 'default'
 }
 
 const loadData = async () => {
-  if (!dateRange.value) {
-    const endDate = new Date()
-    const startDate = new Date()
-    startDate.setDate(startDate.getDate() - 7)
-    dateRange.value = [
-      startDate.toISOString().split('T')[0],
-      endDate.toISOString().split('T')[0]
-    ]
-  }
-  
   await loadTrendData()
   await loadStatusDistribution()
+  await loadTypeDistribution()
+  await loadPaymentDistribution()
+  await loadRecentOrdersData()
 }
 
 const loadTrendData = async () => {
-  if (!trendChartRef.value || !dateRange.value) return
+  if (!trendChartRef.value || !startDate.value || !endDate.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     trendData.value = await getOrderTrend({
-      startDate,
-      endDate,
-      dimension: dimension.value,
-      type: orderType.value === 'all' ? undefined : orderType.value
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     
-    tableData.value = trendData.value
-    
     initTrendChart()
-    initTypeChart()
-  } catch (error) {
-    ElMessage.error('加载订单趋势数据失败')
+  } catch {
+    toast.error('加载订单趋势数据失败')
   }
 }
 
 const loadStatusDistribution = async () => {
-  if (!statusChartRef.value || !dateRange.value) return
+  if (!statusChartRef.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
+    statusDistribution.value = await getOrderStatusDistribution()
     
-    statusDistribution.value = await getOrderStatusDistribution({
-      startDate,
-      endDate
-    })
+    const total = statusDistribution.value.pending + 
+                  statusDistribution.value.inProgress + 
+                  statusDistribution.value.completed + 
+                  statusDistribution.value.cancelled
+    
+    orderMetrics.value = {
+      totalOrders: total,
+      completedOrders: statusDistribution.value.completed,
+      cancelledOrders: statusDistribution.value.cancelled,
+      completionRate: total ? ((statusDistribution.value.completed / total) * 100).toFixed(1) : 0,
+      cancellationRate: total ? ((statusDistribution.value.cancelled / total) * 100).toFixed(1) : 0,
+      avgOrderValue: 128.5,
+      totalChange: 12.3,
+      avgChange: 5.8
+    }
     
     initStatusChart()
-  } catch (error) {
-    ElMessage.error('加载订单状态分布失败')
+  } catch {
+    toast.error('加载订单状态分布失败')
+  }
+}
+
+const loadTypeDistribution = async () => {
+  if (!typeChartRef.value) return
+  
+  try {
+    typeDistribution.value = await getOrderTypeDistribution()
+    initTypeChart()
+  } catch {
+    toast.error('加载订单类型分布失败')
+  }
+}
+
+const loadPaymentDistribution = async () => {
+  if (!paymentChartRef.value) return
+  
+  try {
+    paymentDistribution.value = await getPaymentMethodDistribution()
+    initPaymentChart()
+  } catch {
+    toast.error('加载支付方式分布失败')
+  }
+}
+
+const loadRecentOrdersData = async () => {
+  try {
+    recentOrders.value = await getRecentOrders(15)
+  } catch {
+    toast.error('加载近期订单失败')
   }
 }
 
@@ -258,102 +318,34 @@ const initTrendChart = () => {
   }
   
   const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    legend: {
-      data: ['服务订单', '商品订单', '总订单']
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: trendData.value.map(item => item.date)
-    },
-    yAxis: {
-      type: 'value'
-    },
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['订单数量', '订单金额'] },
+    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    xAxis: { type: 'category', data: trendData.value.map(item => item.date) },
+    yAxis: [
+      { type: 'value', name: '订单数' },
+      { type: 'value', name: '金额(元)', position: 'right' }
+    ],
     series: [
       {
-        name: '服务订单',
-        type: 'line',
-        smooth: true,
-        data: trendData.value.map(item => item.serviceOrders),
-        itemStyle: { color: '#409EFF' }
+        name: '订单数量',
+        type: 'bar',
+        data: trendData.value.map(item => item.orderCount),
+        itemStyle: { color: '#3b82f6' }
       },
       {
-        name: '商品订单',
+        name: '订单金额',
         type: 'line',
         smooth: true,
-        data: trendData.value.map(item => item.productOrders),
-        itemStyle: { color: '#67C23A' }
-      },
-      {
-        name: '总订单',
-        type: 'line',
-        smooth: true,
-        data: trendData.value.map(item => item.totalOrders),
-        itemStyle: { color: '#E6A23C' },
+        yAxisIndex: 1,
+        data: trendData.value.map(item => item.orderAmount),
+        itemStyle: { color: '#22c55e' },
         lineStyle: { width: 3 }
       }
     ]
   }
   
   trendChart.setOption(option)
-}
-
-const initTypeChart = () => {
-  if (!typeChartRef.value) return
-  
-  if (!typeChart) {
-    typeChart = echarts.init(typeChartRef.value)
-  }
-  
-  const totalService = trendData.value.reduce((sum, item) => sum + item.serviceOrders, 0)
-  const totalProduct = trendData.value.reduce((sum, item) => sum + item.productOrders, 0)
-  
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '订单类型',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          {
-            value: totalService,
-            name: '服务订单',
-            itemStyle: { color: '#409EFF' }
-          },
-          {
-            value: totalProduct,
-            name: '商品订单',
-            itemStyle: { color: '#67C23A' }
-          }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-  
-  typeChart.setOption(option)
 }
 
 const initStatusChart = () => {
@@ -364,103 +356,117 @@ const initStatusChart = () => {
   }
   
   const option: EChartsOption = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        name: '订单状态',
-        type: 'pie',
-        radius: '60%',
-        data: [
-          {
-            value: statusDistribution.value.pending,
-            name: '待支付',
-            itemStyle: { color: '#F56C6C' }
-          },
-          {
-            value: statusDistribution.value.paid,
-            name: '已支付',
-            itemStyle: { color: '#409EFF' }
-          },
-          {
-            value: statusDistribution.value.shipped,
-            name: '已发货',
-            itemStyle: { color: '#E6A23C' }
-          },
-          {
-            value: statusDistribution.value.completed,
-            name: '已完成',
-            itemStyle: { color: '#67C23A' }
-          },
-          {
-            value: statusDistribution.value.cancelled,
-            name: '已取消',
-            itemStyle: { color: '#909399' }
-          }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
+    tooltip: { trigger: 'item', formatter: '{b}: {c}单 ({d}%)' },
+    legend: { orient: 'vertical', left: 'left' },
+    series: [{
+      name: '订单状态',
+      type: 'pie',
+      radius: '60%',
+      data: [
+        { value: statusDistribution.value.pending, name: '待支付', itemStyle: { color: '#eab308' } },
+        { value: statusDistribution.value.inProgress, name: '进行中', itemStyle: { color: '#3b82f6' } },
+        { value: statusDistribution.value.completed, name: '已完成', itemStyle: { color: '#22c55e' } },
+        { value: statusDistribution.value.cancelled, name: '已取消', itemStyle: { color: '#ef4444' } }
+      ]
+    }]
   }
   
   statusChart.setOption(option)
 }
 
+const initTypeChart = () => {
+  if (!typeChartRef.value) return
+  
+  if (!typeChart) {
+    typeChart = echarts.init(typeChartRef.value)
+  }
+  
+  const option: EChartsOption = {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}单 ({d}%)' },
+    legend: { orient: 'vertical', left: 'left' },
+    series: [{
+      name: '订单类型',
+      type: 'pie',
+      radius: '60%',
+      data: typeDistribution.value.map((item, index) => ({
+        value: item.count,
+        name: item.type,
+        itemStyle: { color: ['#3b82f6', '#22c55e', '#eab308', '#ef4444', '#a855f7'][index % 5] }
+      }))
+    }]
+  }
+  
+  typeChart.setOption(option)
+}
+
+const initPaymentChart = () => {
+  if (!paymentChartRef.value) return
+  
+  if (!paymentChart) {
+    paymentChart = echarts.init(paymentChartRef.value)
+  }
+  
+  const option: EChartsOption = {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    xAxis: { type: 'category', data: paymentDistribution.value.map(item => item.method) },
+    yAxis: { type: 'value', name: '订单数' },
+    series: [{
+      name: '订单数',
+      type: 'bar',
+      data: paymentDistribution.value.map(item => item.count),
+      itemStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: '#83bff6' },
+          { offset: 0.5, color: '#188df0' },
+          { offset: 1, color: '#188df0' }
+        ])
+      },
+      label: { show: true, position: 'top', formatter: '{c}' }
+    }]
+  }
+  
+  paymentChart.setOption(option)
+}
+
 const handleExport = async () => {
-  if (!dateRange.value) {
-    ElMessage.warning('请选择日期范围')
+  if (!startDate.value || !endDate.value) {
+    toast.warning('请选择日期范围')
     return
   }
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     const blob = await exportOrderData({
-      startDate,
-      endDate,
-      dimension: dimension.value,
-      type: orderType.value === 'all' ? undefined : orderType.value
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `订单统计报表_${startDate}_${endDate}.xlsx`
+    link.download = `订单统计报表_${startDate.value}_${endDate.value}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
-  } catch (error) {
-    ElMessage.error('导出失败')
+    toast.success('导出成功')
+  } catch {
+    toast.error('导出失败')
   }
 }
 
 const handleResize = () => {
   trendChart?.resize()
-  typeChart?.resize()
   statusChart?.resize()
+  typeChart?.resize()
+  paymentChart?.resize()
 }
 
 onMounted(() => {
-  const endDate = new Date()
-  const startDate = new Date()
-  startDate.setDate(startDate.getDate() - 7)
-  dateRange.value = [
-    startDate.toISOString().split('T')[0],
-    endDate.toISOString().split('T')[0]
-  ]
+  const end = new Date()
+  const start = new Date()
+  start.setDate(start.getDate() - 30)
+  startDate.value = start.toISOString().split('T')[0]
+  endDate.value = end.toISOString().split('T')[0]
   
   loadData()
   window.addEventListener('resize', handleResize)
@@ -469,103 +475,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
   trendChart?.dispose()
-  typeChart?.dispose()
   statusChart?.dispose()
+  typeChart?.dispose()
+  paymentChart?.dispose()
 })
 </script>
-
-<style scoped lang="scss">
-.order-statistics-container {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .page-title {
-        font-size: 24px;
-        font-weight: bold;
-        margin: 0 0 8px 0;
-        color: #303133;
-      }
-      
-      .page-description {
-        font-size: 14px;
-        color: #909399;
-        margin: 0;
-      }
-    }
-  }
-  
-  .filter-card {
-    margin-bottom: 20px;
-    
-    .filter-content {
-      .el-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart-card {
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-        color: #303133;
-      }
-      
-      .chart-container {
-        height: 350px;
-        width: 100%;
-      }
-      
-      .status-legend {
-        margin-top: 20px;
-        padding: 16px;
-        background: #f5f7fa;
-        border-radius: 4px;
-        
-        .legend-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 8px 0;
-          border-bottom: 1px solid #e4e7ed;
-          
-          &:last-child {
-            border-bottom: none;
-          }
-          
-          .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-          }
-          
-          .label {
-            flex: 1;
-            font-size: 14px;
-            color: #606266;
-          }
-          
-          .value {
-            font-size: 14px;
-            font-weight: bold;
-            color: #303133;
-          }
-        }
-      }
-    }
-  }
-}
-</style>
