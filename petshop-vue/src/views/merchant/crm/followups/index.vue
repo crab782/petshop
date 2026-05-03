@@ -1,456 +1,369 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
-  ElButton, ElTable, ElTableColumn, ElInput, ElForm, ElFormItem,
-  ElMessage, ElDialog, ElSelect, ElOption, ElDatePicker, ElTimePicker,
-  ElEmpty, ElCard, ElTimeline, ElTimelineItem, ElIcon, ElTag, ElRadio, ElRadioGroup,
-  ElDivider, ElPageHeader
-} from 'element-plus'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
 import {
-  Phone, Message, User, Clock, Edit, Delete, Plus, Back
-} from '@element-plus/icons-vue'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
+import { Plus, Search, RefreshCw, Clock, Calendar, User } from 'lucide-vue-next'
 import {
-  getCustomerFollowups, addCustomerFollowup, getCustomers,
-  type CustomerFollowup, type Customer
+  getFollowups,
+  createFollowup,
+  type Followup,
+  type FollowupListParams
 } from '@/api/crm'
+import { usePagination } from '@/composables/usePagination'
+import { toast } from 'sonner'
+import dayjs from 'dayjs'
 
-const route = useRoute()
-const customerIdFromRoute = computed(() => Number(route.query.customerId))
-
-const followups = ref<CustomerFollowup[]>([])
-const customers = ref<Customer[]>([])
-const dialogVisible = ref(false)
+const followupList = ref<Followup[]>([])
 const loading = ref(false)
+const dialogOpen = ref(false)
 const submitting = ref(false)
 
-const selectedCustomerId = ref<number>(customerIdFromRoute.value || 0)
-
-const formData = ref<Partial<CustomerFollowup>>({
-  type: 'wechat',
-  content: '',
-  nextFollowupTime: undefined
+const searchForm = ref<FollowupListParams>({
+  keyword: '',
+  status: undefined
 })
 
-const followupTypeOptions = [
-  { value: 'phone', label: '电话跟进', icon: Phone },
-  { value: 'wechat', label: '微信跟进', icon: Message },
-  { value: 'visit', label: '上门拜访', icon: User },
-  { value: 'sms', label: '短信跟进', icon: Message },
-  { value: 'other', label: '其他方式', icon: User }
+const form = ref({
+  customerId: 0,
+  customerName: '',
+  type: 'phone' as 'phone' | 'visit' | 'wechat' | 'email',
+  content: '',
+  followUpTime: '',
+  nextFollowUpTime: ''
+})
+
+const typeOptions = [
+  { value: 'phone', label: '电话回访' },
+  { value: 'visit', label: '上门拜访' },
+  { value: 'wechat', label: '微信回访' },
+  { value: 'email', label: '邮件回访' }
 ]
 
-const loadFollowups = async () => {
-  if (!selectedCustomerId.value) return
+const statusOptions = [
+  { value: undefined, label: '全部状态' },
+  { value: 'pending', label: '待回访' },
+  { value: 'completed', label: '已完成' },
+  { value: 'cancelled', label: '已取消' }
+]
 
+const { page, pageSize, total, setTotal, setPage, setPageSize, reset: resetPagination } = usePagination(1, 10)
+
+const fetchFollowups = async () => {
   loading.value = true
   try {
-    const data = await getCustomerFollowups(selectedCustomerId.value)
-    followups.value = data || []
-  } catch (err: any) {
-    ElMessage.error(err.message || '获取跟进记录失败')
+    const res = await getFollowups({
+      page: page.value,
+      pageSize: pageSize.value,
+      ...searchForm.value
+    })
+    followupList.value = res.data || []
+    setTotal(res.total || 0)
+  } catch (error) {
+    console.error('获取回访记录失败:', error)
+    toast.error('获取回访记录失败，请稍后重试')
+    followupList.value = []
   } finally {
     loading.value = false
   }
 }
 
-const loadCustomers = async () => {
-  try {
-    const result = await getCustomers({ page: 0, pageSize: 100 })
-    customers.value = result?.data || []
-  } catch (err: any) {
-    console.error('获取客户列表失败:', err)
+const handleSearch = () => {
+  setPage(1)
+  fetchFollowups()
+}
+
+const handleReset = () => {
+  searchForm.value = {
+    keyword: '',
+    status: undefined
   }
+  resetPagination()
+  fetchFollowups()
+}
+
+const handlePageChange = (newPage: number) => {
+  setPage(newPage)
+  fetchFollowups()
+}
+
+const handleSizeChange = (newSize: number) => {
+  setPageSize(newSize)
+  fetchFollowups()
 }
 
 const handleAdd = () => {
-  if (!selectedCustomerId.value) {
-    ElMessage.warning('请先选择客户')
-    return
-  }
-
-  formData.value = {
-    type: 'wechat',
+  form.value = {
+    customerId: 0,
+    customerName: '',
+    type: 'phone',
     content: '',
-    nextFollowupTime: undefined
+    followUpTime: dayjs().format('YYYY-MM-DD HH:mm'),
+    nextFollowUpTime: ''
   }
-  dialogVisible.value = true
+  dialogOpen.value = true
 }
 
 const handleSubmit = async () => {
-  if (!formData.value.content) {
-    ElMessage.warning('请输入跟进内容')
+  if (!form.value.customerName) {
+    toast.warning('请填写客户名称')
+    return
+  }
+  if (!form.value.content) {
+    toast.warning('请填写回访内容')
     return
   }
 
   submitting.value = true
   try {
-    await addCustomerFollowup(selectedCustomerId.value, {
-      type: formData.value.type!,
-      content: formData.value.content,
-      nextFollowupTime: formData.value.nextFollowupTime
+    await createFollowup({
+      ...form.value,
+      status: 'completed'
     })
-    ElMessage.success('添加跟进记录成功')
-    dialogVisible.value = false
-    loadFollowups()
-  } catch (err: any) {
-    ElMessage.error(err.message || '添加跟进记录失败')
+    toast.success('回访记录添加成功')
+    dialogOpen.value = false
+    fetchFollowups()
+  } catch (error: any) {
+    console.error('添加回访记录失败:', error)
+    toast.error('添加回访记录失败，请稍后重试')
   } finally {
     submitting.value = false
   }
 }
 
-const handleClose = () => {
-  dialogVisible.value = false
-  formData.value = {
-    type: 'wechat',
-    content: '',
-    nextFollowupTime: undefined
+const getTypeText = (type: string) => {
+  const typeMap: Record<string, string> = {
+    phone: '电话回访',
+    visit: '上门拜访',
+    wechat: '微信回访',
+    email: '邮件回访'
   }
+  return typeMap[type] || type
 }
 
-const handleCustomerChange = (customerId: number) => {
-  selectedCustomerId.value = customerId
-  loadFollowups()
-}
-
-const getFollowupTypeLabel = (type: string) => {
-  const option = followupTypeOptions.find(opt => opt.value === type)
-  return option?.label || '其他'
-}
-
-const getFollowupTypeIcon = (type: string) => {
-  const option = followupTypeOptions.find(opt => opt.value === type)
-  return option?.icon || User
-}
-
-const getTypeColor = (type: string) => {
-  const colorMap: Record<string, string> = {
-    phone: '#409EFF',
-    wechat: '#67C23A',
-    visit: '#E6A23C',
-    sms: '#909399',
-    other: '#303133'
+const getStatusType = (status: string) => {
+  const statusMap: Record<string, string> = {
+    pending: 'bg-orange-100 text-orange-700',
+    completed: 'bg-green-100 text-green-700',
+    cancelled: 'bg-gray-100 text-gray-700'
   }
-  return colorMap[type] || '#303133'
+  return statusMap[status] || 'bg-gray-100 text-gray-700'
 }
 
-const getTypeTagType = (type: string) => {
-  const typeMap: Record<string, 'primary' | 'success' | 'warning' | 'info'> = {
-    phone: 'primary',
-    wechat: 'success',
-    visit: 'warning',
-    sms: 'info',
-    other: 'info'
+const getStatusText = (status: string) => {
+  const textMap: Record<string, string> = {
+    pending: '待回访',
+    completed: '已完成',
+    cancelled: '已取消'
   }
-  return typeMap[type] || 'info'
-}
-
-const formatDate = (date: string | undefined) => {
-  if (!date) return '-'
-  return new Date(date).toLocaleDateString('zh-CN')
+  return textMap[status] || status
 }
 
 const formatDateTime = (date: string | undefined) => {
   if (!date) return '-'
-  return new Date(date).toLocaleString('zh-CN')
+  return dayjs(date).format('YYYY-MM-DD HH:mm')
 }
 
-const getSelectedCustomerName = () => {
-  const customer = customers.value.find(c => c.id === selectedCustomerId.value)
-  return customer?.name || '请选择客户'
-}
-
-onMounted(async () => {
-  await loadCustomers()
-  if (customerIdFromRoute.value) {
-    selectedCustomerId.value = customerIdFromRoute.value
-    await loadFollowups()
-  }
+onMounted(() => {
+  fetchFollowups()
 })
 </script>
 
 <template>
-  <div class="crm-followups">
-    <el-page-header @back="$router.back()">
-      <template #title>
-        跟进记录
-      </template>
-    </el-page-header>
+  <div class="followups-page p-6">
+    <Card class="rounded-xl mb-4">
+      <CardHeader class="flex flex-row items-center justify-between pb-2">
+        <CardTitle class="text-xl">回访记录</CardTitle>
+        <Button variant="default" @click="handleAdd">
+          <Plus class="h-4 w-4 mr-1" />
+          添加回访
+        </Button>
+      </CardHeader>
+    </Card>
 
-    <el-card style="margin-top: 20px">
-      <div class="customer-selector">
-        <el-form inline>
-          <el-form-item label="选择客户">
-            <el-select
-              v-model="selectedCustomerId"
-              placeholder="请选择客户"
-              style="width: 300px"
-              filterable
-              @change="handleCustomerChange"
-            >
-              <el-option
-                v-for="customer in customers"
-                :key="customer.id"
-                :label="`${customer.name} - ${customer.phone}`"
-                :value="customer.id"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button
-              type="primary"
-              :icon="Plus"
-              :disabled="!selectedCustomerId"
-              @click="handleAdd"
-            >
-              添加跟进记录
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <el-divider />
-
-      <div v-if="!selectedCustomerId" class="empty-hint">
-        <el-empty description="请先选择客户" />
-      </div>
-
-      <div v-else v-loading="loading" class="followups-list">
-        <el-timeline v-if="followups.length > 0">
-          <el-timeline-item
-            v-for="followup in followups"
-            :key="followup.id"
-            :timestamp="formatDateTime(followup.createTime)"
-            placement="top"
-          >
-            <el-card shadow="hover" class="followup-card">
-              <div class="followup-item">
-                <div class="followup-header">
-                  <div class="followup-type">
-                    <el-icon :size="18" :color="getTypeColor(followup.type)">
-                      <component :is="getFollowupTypeIcon(followup.type)" />
-                    </el-icon>
-                    <el-tag size="small" :type="getTypeTagType(followup.type)">
-                      {{ getFollowupTypeLabel(followup.type) }}
-                    </el-tag>
-                  </div>
-                  <div class="followup-time">
-                    <el-icon><Clock /></el-icon>
-                    {{ formatDateTime(followup.createTime) }}
-                  </div>
-                </div>
-
-                <el-divider style="margin: 12px 0" />
-
-                <div class="followup-content">
-                  <p>{{ followup.content }}</p>
-                </div>
-
-                <div v-if="followup.nextFollowupTime" class="followup-reminder">
-                  <el-icon style="margin-right: 4px"><Clock /></el-icon>
-                  下次跟进时间：{{ formatDateTime(followup.nextFollowupTime) }}
-                </div>
-
-                <div class="followup-footer">
-                  <span class="followup-by">
-                    跟进人：{{ followup.followupByName || '-' }}
-                  </span>
-                </div>
-              </div>
-            </el-card>
-          </el-timeline-item>
-        </el-timeline>
-
-        <el-empty v-else description="暂无跟进记录" />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="添加跟进记录"
-      width="600px"
-      @close="handleClose"
-    >
-      <el-form label-width="100px">
-        <el-form-item label="跟进方式" required>
-          <el-radio-group v-model="formData.type">
-            <el-radio
-              v-for="option in followupTypeOptions"
-              :key="option.value"
-              :value="option.value"
-            >
-              <el-icon style="margin-right: 4px; vertical-align: middle">
-                <component :is="option.icon" />
-              </el-icon>
-              {{ option.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item label="跟进内容" required>
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            :rows="5"
-            placeholder="请输入跟进内容，包括沟通详情、客户需求等"
-            maxlength="1000"
-            show-word-limit
+    <Card class="rounded-xl mb-4">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap gap-3">
+          <Input
+            v-model="searchForm.keyword"
+            placeholder="请输入客户名称"
+            class="max-w-[180px]"
+            @keyup.enter="handleSearch"
           />
-        </el-form-item>
+          <select
+            v-model="searchForm.status"
+            class="px-3 py-2 border rounded-md text-sm max-w-[140px]"
+          >
+            <option v-for="option in statusOptions" :key="String(option.value)" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+          <Button variant="default" @click="handleSearch">
+            <Search class="h-4 w-4 mr-1" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RefreshCw class="h-4 w-4 mr-1" />
+            重置
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-form-item label="下次跟进">
-          <div class="next-followup-wrapper">
-            <el-date-picker
-              v-model="formData.nextFollowupTime"
-              type="datetime"
-              placeholder="选择下次跟进时间"
-              style="width: 100%"
-              format="YYYY-MM-DD HH:mm:ss"
-              value-format="YYYY-MM-DD HH:mm:ss"
+    <Card class="rounded-xl">
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex justify-center py-12">
+          <RefreshCw class="h-8 w-8 animate-spin text-blue-500" />
+        </div>
+
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead class="w-[150px]">客户名称</TableHead>
+              <TableHead class="w-[120px]">回访方式</TableHead>
+              <TableHead class="min-w-[200px]">回访内容</TableHead>
+              <TableHead class="w-[150px]">回访时间</TableHead>
+              <TableHead class="w-[150px]">下次回访</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in followupList" :key="row.id">
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <User class="h-4 w-4 text-gray-400" />
+                  {{ row.customerName }}
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline">{{ getTypeText(row.type) }}</Badge>
+              </TableCell>
+              <TableCell class="truncate max-w-[200px]" :title="row.content">{{ row.content }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-1 text-sm">
+                  <Clock class="h-3 w-3 text-gray-400" />
+                  {{ formatDateTime(row.followUpTime) }}
+                </div>
+              </TableCell>
+              <TableCell>
+                <div class="flex items-center gap-1 text-sm">
+                  <Calendar class="h-3 w-3 text-gray-400" />
+                  {{ row.nextFollowUpTime ? formatDateTime(row.nextFollowUpTime) : '-' }}
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge :class="getStatusType(row.status)">
+                  {{ getStatusText(row.status) }}
+                </Badge>
+              </TableCell>
+            </TableRow>
+            <TableRow v-if="followupList.length === 0">
+              <TableCell colspan="7" class="text-center py-12 text-gray-500">
+                暂无回访记录
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <div v-if="total > 0" class="flex justify-end items-center gap-2 p-4">
+          <span class="text-sm text-gray-500">共 {{ total }} 条</span>
+          <select
+            v-model.number="pageSize"
+            @change="handleSizeChange(Number(pageSize))"
+            class="px-2 py-1 border rounded text-sm"
+          >
+            <option :value="10">10 条/页</option>
+            <option :value="20">20 条/页</option>
+            <option :value="50">50 条/页</option>
+          </select>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="page <= 1"
+            @click="handlePageChange(page - 1)"
+          >
+            上一页
+          </Button>
+          <span class="text-sm">第 {{ page }} 页</span>
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="page * pageSize >= total"
+            @click="handlePageChange(page + 1)"
+          >
+            下一页
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogOpen">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>添加回访记录</DialogTitle>
+        </DialogHeader>
+        <div class="py-4 space-y-4">
+          <div>
+            <label class="text-sm font-medium mb-1 block">
+              客户名称 <span class="text-red-500">*</span>
+            </label>
+            <Input v-model="form.customerName" placeholder="请输入客户名称" />
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">回访方式</label>
+            <select v-model="form.type" class="w-full px-3 py-2 border rounded-md">
+              <option v-for="option in typeOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">
+              回访内容 <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              v-model="form.content"
+              rows="4"
+              class="w-full px-3 py-2 border rounded-md resize-none"
+              placeholder="请输入回访内容"
             />
           </div>
-        </el-form-item>
-
-        <el-form-item>
-          <div class="customer-info">
-            <el-tag size="small" type="info">当前客户</el-tag>
-            <span>{{ getSelectedCustomerName() }}</span>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium mb-1 block">回访时间</label>
+              <input v-model="form.followUpTime" type="datetime-local" class="w-full px-3 py-2 border rounded-md" />
+            </div>
+            <div>
+              <label class="text-sm font-medium mb-1 block">下次回访时间</label>
+              <input v-model="form.nextFollowUpTime" type="datetime-local" class="w-full px-3 py-2 border rounded-md" />
+            </div>
           </div>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleSubmit">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogOpen = false">取消</Button>
+          <Button @click="handleSubmit" :disabled="submitting">
+            {{ submitting ? '保存中...' : '保存' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<script lang="ts">
-export default {
-  methods: {
-    getTypeColor(type: string) {
-      const colorMap: Record<string, string> = {
-        phone: '#409EFF',
-        wechat: '#67C23A',
-        visit: '#E6A23C',
-        sms: '#909399',
-        other: '#303133'
-      }
-      return colorMap[type] || '#303133'
-    },
-    getTypeTagType(type: string) {
-      const typeMap: Record<string, 'primary' | 'success' | 'warning' | 'info'> = {
-        phone: 'primary',
-        wechat: 'success',
-        visit: 'warning',
-        sms: 'info',
-        other: 'info'
-      }
-      return typeMap[type] || 'info'
-    }
-  }
-}
-</script>
-
-<style scoped>
-.crm-followups {
-  padding: 0;
-}
-
-.customer-selector {
-  margin-bottom: 10px;
-}
-
-.empty-hint {
-  padding: 40px 0;
-  text-align: center;
-}
-
-.followups-list {
-  min-height: 400px;
-}
-
-.followup-card {
-  border-radius: 8px;
-}
-
-.followup-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.followup-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.followup-type {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.followup-time {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.followup-content {
-  margin: 8px 0;
-}
-
-.followup-content p {
-  margin: 0;
-  color: #606266;
-  line-height: 1.8;
-  white-space: pre-wrap;
-}
-
-.followup-reminder {
-  margin-top: 8px;
-  padding: 8px 12px;
-  background: #f5f7fa;
-  border-radius: 4px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.followup-footer {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.followup-by {
-  font-size: 12px;
-  color: #909399;
-}
-
-.next-followup-wrapper {
-  width: 100%;
-}
-
-.customer-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: #f5f7fa;
-  border-radius: 4px;
-}
-
-:deep(.el-timeline-item__node) {
-  width: 12px;
-  height: 12px;
-}
-</style>

@@ -1,214 +1,142 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
-  ElCard,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputNumber,
-  ElMessage,
-  ElSwitch,
-  ElEmpty,
-  ElIcon,
-  ElPopconfirm,
-  ElRow,
-  ElCol,
-  ElSlider
-} from 'element-plus'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
 import {
-  Search,
-  Refresh,
-  Plus,
-  Edit,
-  Delete,
-  Sort,
-  Star
-} from '@element-plus/icons-vue'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
+import { Plus, Pencil, Trash2, Search, RefreshCw } from 'lucide-vue-next'
 import {
   getMemberLevels,
   createMemberLevel,
   updateMemberLevel,
+  deleteMemberLevel,
   type MemberLevel
 } from '@/api/crm'
+import { toast } from 'sonner'
 
-const levels = ref<MemberLevel[]>([])
+const levelList = ref<MemberLevel[]>([])
 const loading = ref(false)
-const dialogVisible = ref(false)
+const dialogOpen = ref(false)
 const isEdit = ref(false)
 const currentLevel = ref<MemberLevel | null>(null)
-const submitting = ref(false)
 
-const formRef = ref()
-const formData = ref<Partial<MemberLevel>>({
-  name: '',
-  minPoints: 0,
-  minConsumption: 0,
-  discount: 100,
-  benefits: '',
-  icon: '',
-  sort: 0,
-  status: 'enabled'
+const searchForm = ref({
+  keyword: ''
 })
 
-const rules = {
-  name: [
-    { required: true, message: '请输入等级名称', trigger: 'blur' },
-    { min: 2, max: 20, message: '长度在 2 到 20 个字符', trigger: 'blur' }
-  ],
-  minPoints: [
-    { required: true, message: '请输入最低积分', trigger: 'blur' }
-  ],
-  minConsumption: [
-    { required: true, message: '请输入最低消费金额', trigger: 'blur' }
-  ],
-  discount: [
-    { required: true, message: '请输入折扣率', trigger: 'blur' }
-  ]
-}
+const form = ref({
+  name: '',
+  minPoints: 0,
+  discount: 100,
+  description: ''
+})
 
 const fetchLevels = async () => {
   loading.value = true
   try {
     const res = await getMemberLevels()
-    levels.value = (res || []).sort((a, b) => a.sort - b.sort)
+    levelList.value = (res || []).filter(level =>
+      !searchForm.value.keyword || level.name?.includes(searchForm.value.keyword)
+    )
   } catch (error) {
     console.error('获取会员等级失败:', error)
-    ElMessage.error('获取会员等级失败，请稍后重试')
-    levels.value = []
+    toast.error('获取会员等级失败，请稍后重试')
+    levelList.value = []
   } finally {
     loading.value = false
   }
 }
 
+const handleSearch = () => {
+  fetchLevels()
+}
+
+const handleReset = () => {
+  searchForm.value = { keyword: '' }
+  fetchLevels()
+}
+
 const handleAdd = () => {
   isEdit.value = false
   currentLevel.value = null
-  formData.value = {
+  form.value = {
     name: '',
     minPoints: 0,
-    minConsumption: 0,
     discount: 100,
-    benefits: '',
-    icon: '',
-    sort: levels.value.length > 0 ? Math.max(...levels.value.map(l => l.sort)) + 1 : 0,
-    status: 'enabled'
+    description: ''
   }
-  dialogVisible.value = true
+  dialogOpen.value = true
 }
 
-const handleEdit = (level: MemberLevel) => {
+const handleEdit = (row: MemberLevel) => {
   isEdit.value = true
-  currentLevel.value = level
-  formData.value = {
-    name: level.name,
-    minPoints: level.minPoints,
-    minConsumption: level.minConsumption,
-    discount: level.discount,
-    benefits: level.benefits,
-    icon: level.icon,
-    sort: level.sort,
-    status: level.status
+  currentLevel.value = row
+  form.value = {
+    name: row.name || '',
+    minPoints: row.minPoints || 0,
+    discount: row.discount || 100,
+    description: row.description || ''
   }
-  dialogVisible.value = true
+  dialogOpen.value = true
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
-  
+  if (!form.value.name) {
+    toast.warning('请填写等级名称')
+    return
+  }
+
   try {
-    await formRef.value.validate()
-    submitting.value = true
-    
     if (isEdit.value && currentLevel.value) {
-      await updateMemberLevel(currentLevel.value.id, formData.value)
-      ElMessage.success('更新成功')
+      await updateMemberLevel(currentLevel.value.id, form.value)
+      toast.success('更新成功')
     } else {
-      await createMemberLevel(formData.value)
-      ElMessage.success('创建成功')
+      await createMemberLevel(form.value)
+      toast.success('添加成功')
     }
-    
-    dialogVisible.value = false
+    dialogOpen.value = false
     fetchLevels()
   } catch (error: any) {
-    if (error !== false) {
-      console.error('操作失败:', error)
-      ElMessage.error('操作失败，请稍后重试')
-    }
-  } finally {
-    submitting.value = false
+    console.error('操作失败:', error)
+    toast.error(isEdit.value ? '更新失败，请稍后重试' : '添加失败，请稍后重试')
   }
 }
 
-const handleDelete = async (id: number) => {
+const confirmDelete = (row: MemberLevel) => {
+  if (row.id === 1) {
+    toast.warning('默认等级不能删除')
+    return
+  }
+  currentLevel.value = row
+  dialogOpen.value = true
+}
+
+const handleDelete = async () => {
+  if (!currentLevel.value) return
   try {
-    // 注意：crm.ts 中没有 deleteMemberLevel 方法，这里仅做演示
-    // 实际使用时需要在 crm.ts 中添加该方法
-    ElMessage.warning('删除功能待实现')
-    // await deleteMemberLevel(id)
-    // ElMessage.success('删除成功')
-    // fetchLevels()
-  } catch (error) {
+    await deleteMemberLevel(currentLevel.value.id)
+    toast.success('删除成功')
+    dialogOpen.value = false
+    fetchLevels()
+  } catch (error: any) {
     console.error('删除失败:', error)
-    ElMessage.error('删除失败，请稍后重试')
+    toast.error('删除失败，请稍后重试')
   }
-}
-
-const handleSortUp = async (index: number) => {
-  if (index === 0) return
-  const current = levels.value[index]
-  const prev = levels.value[index - 1]
-  
-  try {
-    const temp = current.sort
-    current.sort = prev.sort
-    prev.sort = temp
-    
-    await updateMemberLevel(current.id, { sort: current.sort })
-    await updateMemberLevel(prev.id, { sort: prev.sort })
-    
-    levels.value.sort((a, b) => a.sort - b.sort)
-    ElMessage.success('排序已更新')
-  } catch (error) {
-    console.error('排序失败:', error)
-    ElMessage.error('排序失败，请稍后重试')
-    fetchLevels()
-  }
-}
-
-const handleSortDown = async (index: number) => {
-  if (index === levels.value.length - 1) return
-  const current = levels.value[index]
-  const next = levels.value[index + 1]
-  
-  try {
-    const temp = current.sort
-    current.sort = next.sort
-    next.sort = temp
-    
-    await updateMemberLevel(current.id, { sort: current.sort })
-    await updateMemberLevel(next.id, { sort: next.sort })
-    
-    levels.value.sort((a, b) => a.sort - b.sort)
-    ElMessage.success('排序已更新')
-  } catch (error) {
-    console.error('排序失败:', error)
-    ElMessage.error('排序失败，请稍后重试')
-    fetchLevels()
-  }
-}
-
-const formatDiscount = (discount: number) => {
-  return `${(discount / 10).toFixed(1)}折`
-}
-
-const statusMap: Record<string, { text: string; type: 'success' | 'danger' }> = {
-  enabled: { text: '启用', type: 'success' },
-  disabled: { text: '禁用', type: 'danger' }
 }
 
 onMounted(() => {
@@ -217,217 +145,149 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="crm-levels">
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">会员等级管理</span>
-          <div class="header-actions">
-            <el-button type="primary" :icon="Plus" @click="handleAdd">添加等级</el-button>
-            <el-button :icon="Refresh" @click="fetchLevels">刷新</el-button>
+  <div class="levels-page p-6">
+    <Card class="rounded-xl mb-4">
+      <CardHeader class="flex flex-row items-center justify-between pb-2">
+        <CardTitle class="text-xl">会员等级管理</CardTitle>
+        <Button variant="default" @click="handleAdd">
+          <Plus class="h-4 w-4 mr-1" />
+          添加等级
+        </Button>
+      </CardHeader>
+    </Card>
+
+    <Card class="rounded-xl mb-4">
+      <CardContent class="p-4">
+        <div class="flex gap-3">
+          <Input
+            v-model="searchForm.keyword"
+            placeholder="请输入等级名称"
+            class="max-w-[180px]"
+          />
+          <Button variant="default" @click="handleSearch">
+            <Search class="h-4 w-4 mr-1" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RefreshCw class="h-4 w-4 mr-1" />
+            重置
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card class="rounded-xl">
+      <CardContent class="p-0">
+        <div v-if="loading" class="flex justify-center py-12">
+          <RefreshCw class="h-8 w-8 animate-spin text-blue-500" />
+        </div>
+
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead class="w-[200px]">等级名称</TableHead>
+              <TableHead class="w-[150px]">最低积分</TableHead>
+              <TableHead class="w-[120px]">折扣</TableHead>
+              <TableHead class="min-w-[200px]">描述</TableHead>
+              <TableHead class="w-[180px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in levelList" :key="row.id">
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>
+                <Badge variant="outline">{{ row.name }}</Badge>
+              </TableCell>
+              <TableCell>{{ row.minPoints }}</TableCell>
+              <TableCell>
+                <span class="text-orange-600 font-semibold">{{ (row.discount / 10).toFixed(1) }}折</span>
+              </TableCell>
+              <TableCell class="truncate max-w-[200px]" :title="row.description">{{ row.description || '-' }}</TableCell>
+              <TableCell>
+                <div class="flex gap-2">
+                  <Button variant="link" size="sm" @click="handleEdit(row)">
+                    <Pencil class="h-4 w-4 mr-1" />
+                    编辑
+                  </Button>
+                  <Button
+                    v-if="row.id !== 1"
+                    variant="link"
+                    size="sm"
+                    class="text-red-600"
+                    @click="confirmDelete(row)"
+                  >
+                    <Trash2 class="h-4 w-4 mr-1" />
+                    删除
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+            <TableRow v-if="levelList.length === 0">
+              <TableCell colspan="6" class="text-center py-12 text-gray-500">
+                暂无等级数据
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {{ isEdit ? '编辑会员等级' : currentLevel ? '删除确认' : '添加会员等级' }}
+          </DialogTitle>
+        </DialogHeader>
+        <div v-if="currentLevel && !isEdit" class="py-4">
+          <p>确定要删除等级"{{ currentLevel.name }}"吗？此操作不可撤销。</p>
+        </div>
+        <div v-else class="py-4 space-y-4">
+          <div>
+            <label class="text-sm font-medium mb-1 block">
+              等级名称 <span class="text-red-500">*</span>
+            </label>
+            <Input v-model="form.name" placeholder="请输入等级名称" />
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">最低积分</label>
+            <input
+              v-model.number="form.minPoints"
+              type="number"
+              min="0"
+              class="w-full px-3 py-2 border rounded-md"
+            />
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">折扣（0-100）</label>
+            <div class="flex items-center gap-2">
+              <input
+                v-model.number="form.discount"
+                type="number"
+                min="0"
+                max="100"
+                class="flex-1 px-3 py-2 border rounded-md"
+              />
+              <span class="text-sm text-gray-500">（{{ (form.discount / 10).toFixed(1) }}折）</span>
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1 block">描述</label>
+            <textarea
+              v-model="form.description"
+              rows="3"
+              class="w-full px-3 py-2 border rounded-md resize-none"
+              placeholder="请输入等级描述"
+            />
           </div>
         </div>
-      </template>
-
-      <el-table :data="levels" v-loading="loading" style="width: 100%">
-        <el-table-column label="排序" width="120" align="center">
-          <template #default="{ row, $index }">
-            <el-button 
-              size="small" 
-              :icon="Sort" 
-              circle 
-              @click="handleSortUp($index)" 
-              :disabled="$index === 0"
-            />
-            <span class="sort-number">{{ row.sort }}</span>
-            <el-button 
-              size="small" 
-              :icon="Sort" 
-              circle 
-              @click="handleSortDown($index)"
-              :disabled="$index === levels.length - 1"
-              style="transform: rotate(180deg);"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="name" label="等级名称" min-width="150">
-          <template #default="{ row }">
-            <div class="level-name">
-              <el-icon :size="18" color="#e6a23c"><Star /></el-icon>
-              <span>{{ row.name }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="minPoints" label="最低积分" width="120" align="right" />
-        <el-table-column prop="minConsumption" label="最低消费" width="120" align="right">
-          <template #default="{ row }">
-            ¥{{ row.minConsumption?.toFixed(2) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="discount" label="折扣率" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag type="warning" size="small">
-              {{ formatDiscount(row.discount) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type" size="small">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="benefits" label="权益说明" min-width="200" show-overflow-tooltip />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row, $index }">
-            <el-button type="primary" size="small" link @click="handleEdit(row)">
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-popconfirm title="确定要删除这个等级吗？" @confirm="handleDelete(row.id)">
-              <template #reference>
-                <el-button type="danger" size="small" link :icon="Delete">删除</el-button>
-              </template>
-            </el-popconfirm>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无会员等级" />
-        </template>
-      </el-table>
-    </el-card>
-
-    <el-dialog 
-      v-model="dialogVisible" 
-      :title="isEdit ? '编辑会员等级' : '添加会员等级'" 
-      width="700px" 
-      destroy-on-close
-    >
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="120px">
-        <el-form-item label="等级名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="例如：黄金会员"
-            maxlength="20"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="最低积分" prop="minPoints">
-          <el-input-number
-            v-model="formData.minPoints"
-            :min="0"
-            :step="100"
-            controls-position="right"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="最低消费" prop="minConsumption">
-          <el-input-number
-            v-model="formData.minConsumption"
-            :min="0"
-            :step="100"
-            :precision="2"
-            controls-position="right"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="折扣率" prop="discount">
-          <div class="discount-slider">
-            <el-slider v-model="formData.discount" :min="10" :max="100" :step="5" />
-            <span class="discount-value">{{ formatDiscount(formData.discount || 100) }}</span>
-          </div>
-        </el-form-item>
-        <el-form-item label="权益说明" prop="benefits">
-          <el-input
-            v-model="formData.benefits"
-            type="textarea"
-            :rows="4"
-            placeholder="例如：生日礼包、专属客服、免费停车等"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="等级图标" prop="icon">
-          <el-input
-            v-model="formData.icon"
-            placeholder="图标 URL 地址"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-switch
-            v-model="formData.status"
-            active-value="enabled"
-            inactive-value="disabled"
-            active-text="启用"
-            inactive-text="禁用"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">
-          {{ isEdit ? '保存' : '创建' }}
-        </el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogOpen = false">取消</Button>
+          <Button v-if="isEdit || !currentLevel" @click="handleSubmit">确定</Button>
+          <Button v-if="currentLevel && !isEdit" variant="destructive" @click="handleDelete">确定删除</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.crm-levels {
-  padding: 0;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.sort-number {
-  display: inline-block;
-  width: 40px;
-  text-align: center;
-  font-weight: 600;
-  color: #606266;
-}
-
-.level-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-.discount-slider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1;
-}
-
-.discount-value {
-  min-width: 60px;
-  text-align: right;
-  font-weight: 600;
-  color: #e6a23c;
-  font-size: 16px;
-}
-</style>

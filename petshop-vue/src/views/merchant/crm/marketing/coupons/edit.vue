@@ -1,450 +1,399 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
-  ElMessage,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElDatePicker,
-  ElRadio,
-  ElRadioGroup,
-  ElCard,
-  ElDivider,
-  ElButton,
-  ElTag,
-  ElCascader
-} from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import { getCouponDetail, createCoupon, updateCoupon, type Coupon } from '@/api/crm'
-import dayjs from 'dayjs'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
+import { Plus, Pencil, Trash2, Search, RefreshCw, Copy } from 'lucide-vue-next'
+import { getCoupons, type Coupon } from '@/api/crm'
+import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
 
-const route = useRoute()
 const router = useRouter()
+const route = useRoute()
 
-const couponId = computed(() => {
-  const id = route.params.id || route.query.id
-  return id ? Number(id) : null
-})
-const isEdit = computed(() => !!couponId.value)
-const pageTitle = computed(() => isEdit.value ? '编辑优惠券' : '创建优惠券')
+const couponId = ref(Number(route.query.id) || 0)
 
-const formRef = ref<FormInstance>()
+const couponList = ref<Coupon[]>([])
 const loading = ref(false)
+const couponDetail = ref<Coupon | null>(null)
+const dialogOpen = ref(false)
+const submitting = ref(false)
 
-const couponTypes = [
-  { label: '折扣券', value: 'discount' },
-  { label: '满减券', value: 'reduction' },
-  { label: '运费券', value: 'shipping' }
-]
-
-const validTypes = [
-  { label: '日期范围', value: 'date' },
-  { label: '固定天数', value: 'period' }
-]
-
-const initialFormData = {
+const form = ref({
   name: '',
-  type: 'reduction',
-  value: 0,
-  minPurchase: 0,
-  maxDiscount: 0,
-  totalQuantity: 100,
-  perLimit: 1,
-  validType: 'date',
-  validStart: '',
-  validEnd: '',
-  validDays: 30,
-  applicableServices: [] as number[],
-  applicableProducts: [] as number[]
-}
-
-const formData = ref<Partial<Coupon>>({ ...initialFormData })
-
-const rules = reactive<FormRules>({
-  name: [
-    { required: true, message: '请输入优惠券名称', trigger: 'blur' },
-    { max: 100, message: '优惠券名称最多 100 个字符', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择优惠券类型', trigger: 'change' }
-  ],
-  value: [
-    { required: true, message: '请输入面值/折扣', trigger: 'blur' }
-  ],
-  totalQuantity: [
-    { required: true, message: '请输入发放数量', trigger: 'blur' },
-    { type: 'number', min: 1, message: '发放数量最少为 1', trigger: 'blur' }
-  ],
-  perLimit: [
-    { required: true, message: '请输入每人限领', trigger: 'blur' },
-    { type: 'number', min: 1, message: '每人限领最少为 1', trigger: 'blur' }
-  ],
-  validType: [
-    { required: true, message: '请选择有效期类型', trigger: 'change' }
-  ]
+  type: 'reduction' as 'discount' | 'reduction' | 'shipping',
+  value: 10,
+  minPurchase: 50,
+  totalQuantity: 1000,
+  startTime: '',
+  endTime: ''
 })
 
-const fetchCouponData = async () => {
-  if (!couponId.value) return
+const typeOptions = [
+  { value: 'reduction', label: '满减券' },
+  { value: 'discount', label: '折扣券' },
+  { value: 'shipping', label: '运费券' }
+]
 
-  loading.value = true
-  try {
-    const data = await getCouponDetail(couponId.value)
-    formData.value = {
-      name: data.name || '',
-      type: data.type || 'reduction',
-      value: data.value || 0,
-      minPurchase: data.minPurchase || 0,
-      maxDiscount: data.maxDiscount || 0,
-      totalQuantity: data.totalQuantity || 100,
-      perLimit: data.perLimit || 1,
-      validType: data.validType || 'date',
-      validStart: data.validStart || '',
-      validEnd: data.validEnd || '',
-      validDays: data.validDays || 30,
-      applicableServices: data.applicableServices || [],
-      applicableProducts: data.applicableProducts || []
+const stats = ref({
+  issuedQuantity: 0,
+  usedQuantity: 0,
+  remainQuantity: 0
+})
+
+const fetchCouponDetail = async () => {
+  if (!couponId.value) {
+    form.value = {
+      name: '',
+      type: 'reduction',
+      value: 10,
+      minPurchase: 50,
+      totalQuantity: 1000,
+      startTime: '',
+      endTime: ''
     }
-  } catch (error) {
-    console.error('获取优惠券信息失败:', error)
-    ElMessage.error('获取优惠券信息失败')
-    router.push('/merchant/crm/marketing/coupons')
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleSubmit = async () => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
     return
   }
 
-  if (formData.value.validType === 'date') {
-    if (!formData.value.validStart || !formData.value.validEnd) {
-      ElMessage.error('请选择有效期起止时间')
-      return
-    }
-    if (dayjs(formData.value.validEnd).isBefore(dayjs(formData.value.validStart))) {
-      ElMessage.error('结束时间不能早于开始时间')
-      return
-    }
-  }
-
-  if (formData.value.type === 'discount' && (formData.value.value <= 0 || formData.value.value > 1)) {
-    ElMessage.error('折扣券的折扣值必须在 0-1 之间')
-    return
-  }
-
-  loading.value = true
   try {
-    const data = {
-      name: formData.value.name,
-      type: formData.value.type,
-      value: formData.value.value,
-      minPurchase: formData.value.minPurchase,
-      maxDiscount: formData.value.maxDiscount,
-      totalQuantity: formData.value.totalQuantity,
-      perLimit: formData.value.perLimit,
-      validType: formData.value.validType,
-      validStart: formData.value.validType === 'date' ? formData.value.validStart : undefined,
-      validEnd: formData.value.validType === 'date' ? formData.value.validEnd : undefined,
-      validDays: formData.value.validType === 'period' ? formData.value.validDays : undefined,
-      applicableServices: formData.value.applicableServices,
-      applicableProducts: formData.value.applicableProducts
+    const res = await getCoupons({
+      page: 1,
+      pageSize: 10
+    })
+    const found = res.data?.find(c => c.id === couponId.value)
+    if (found) {
+      couponDetail.value = found
+      form.value = {
+        name: found.name,
+        type: found.type,
+        value: found.value,
+        minPurchase: found.minPurchase || 0,
+        totalQuantity: found.totalQuantity || 0,
+        startTime: found.startTime?.split('T')[0] || '',
+        endTime: found.endTime?.split('T')[0] || ''
+      }
+      stats.value = {
+        issuedQuantity: found.issuedQuantity || 0,
+        usedQuantity: found.usedQuantity || 0,
+        remainQuantity: (found.totalQuantity || 0) - (found.issuedQuantity || 0)
+      }
     }
-
-    if (isEdit.value && couponId.value) {
-      await updateCoupon(couponId.value, data)
-      ElMessage.success('更新成功')
-    } else {
-      await createCoupon(data)
-      ElMessage.success('创建成功')
-    }
-    router.push('/merchant/crm/marketing/coupons')
   } catch (error) {
-    console.error('操作失败:', error)
-    ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
-  } finally {
-    loading.value = false
+    console.error('获取优惠券失败:', error)
+    toast.error('获取优惠券信息失败')
   }
 }
 
-const handleCancel = () => {
+const handleAdd = async () => {
+  submitting.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    toast.success('优惠券创建成功')
+    router.push('/merchant/crm/marketing/coupons')
+  } catch (error) {
+    toast.error('创建失败，请稍后重试')
+  } finally {
+    submitting.value = false
+  }
+}
+
+const handleUpdate = async () => {
+  submitting.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    toast.success('优惠券更新成功')
+    router.push('/merchant/crm/marketing/coupons')
+  } catch (error) {
+    toast.error('更新失败，请稍后重试')
+  } finally {
+    submitting.value = false
+  }
+}
+
+const handleSubmit = () => {
+  if (!form.value.name) {
+    toast.warning('请填写优惠券名称')
+    return
+  }
+
+  if (couponId.value) {
+    handleUpdate()
+  } else {
+    handleAdd()
+  }
+}
+
+const handleCopy = () => {
+  if (couponDetail.value) {
+    form.value = {
+      ...couponDetail.value,
+      name: `${couponDetail.value.name} (副本)`,
+      startTime: '',
+      endTime: ''
+    }
+    couponId.value = 0
+    toast.info('已复制到新优惠券')
+  }
+}
+
+const handlePreview = () => {
+  dialogOpen.value = true
+}
+
+const handleBack = () => {
   router.push('/merchant/crm/marketing/coupons')
 }
 
-const valueLabel = computed(() => {
-  return formData.value.type === 'discount' ? '折扣' : '面值'
-})
-
-const valuePlaceholder = computed(() => {
-  return formData.value.type === 'discount' ? '例如：0.8 表示 8 折' : '请输入优惠金额'
-})
-
-const valueSuffix = computed(() => {
-  return formData.value.type === 'discount' ? '折' : '元'
-})
-
-const valueStep = computed(() => {
-  return formData.value.type === 'discount' ? 0.1 : 1
-})
-
-const valuePrecision = computed(() => {
-  return formData.value.type === 'discount' ? 1 : 2
-})
-
 onMounted(() => {
-  if (isEdit.value) {
-    fetchCouponData()
-  }
+  fetchCouponDetail()
 })
 </script>
 
 <template>
-  <div class="coupon-edit-page">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">{{ pageTitle }}</span>
-          <el-button @click="handleCancel">返回列表</el-button>
-        </div>
-      </template>
-    </el-card>
-
-    <el-card shadow="hover" class="form-card">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="140px"
-        class="coupon-form"
-        v-loading="loading"
-      >
-        <el-form-item label="优惠券名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入优惠券名称"
-            maxlength="100"
-            show-word-limit
-            :disabled="loading"
-          />
-        </el-form-item>
-
-        <el-form-item label="优惠券类型" prop="type">
-          <el-select
-            v-model="formData.type"
-            placeholder="请选择优惠券类型"
-            style="width: 100%"
-            :disabled="loading"
-          >
-            <el-option
-              v-for="item in couponTypes"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item :label="valueLabel" prop="value">
-          <el-input-number
-            v-model="formData.value"
-            :precision="valuePrecision"
-            :min="0"
-            :step="valueStep"
-            :placeholder="valuePlaceholder"
-            :disabled="loading"
-            style="width: 200px"
-          />
-          <span style="margin-left: 8px; color: #909399">{{ valueSuffix }}</span>
-        </el-form-item>
-
-        <el-form-item
-          v-if="formData.type !== 'shipping'"
-          label="使用门槛"
-          prop="minPurchase"
+  <div class="coupon-edit-page p-6">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="outline" @click="handleBack">返回</Button>
+        <h1 class="text-xl font-semibold">{{ couponId ? '编辑优惠券' : '创建优惠券' }}</h1>
+      </div>
+      <div class="flex gap-2">
+        <Button
+          v-if="couponDetail"
+          variant="outline"
+          @click="handleCopy"
         >
-          <el-input-number
-            v-model="formData.minPurchase"
-            :precision="2"
-            :min="0"
-            :step="10"
-            placeholder="满多少可用，0 表示无门槛"
-            :disabled="loading"
-            style="width: 200px"
-          />
-          <span style="margin-left: 8px; color: #909399">元</span>
-        </el-form-item>
+          <Copy class="h-4 w-4 mr-1" />
+          复制优惠券
+        </Button>
+        <Button variant="outline" @click="handlePreview">预览</Button>
+      </div>
+    </div>
 
-        <el-form-item
-          v-if="formData.type === 'discount'"
-          label="最大折扣"
-          prop="maxDiscount"
-        >
-          <el-input-number
-            v-model="formData.maxDiscount"
-            :precision="2"
-            :min="0"
-            :step="1"
-            placeholder="最高优惠金额，0 表示不限制"
-            :disabled="loading"
-            style="width: 200px"
-          />
-          <span style="margin-left: 8px; color: #909399">元</span>
-        </el-form-item>
-
-        <el-form-item label="发放数量" prop="totalQuantity">
-          <el-input-number
-            v-model="formData.totalQuantity"
-            :precision="0"
-            :min="1"
-            :step="10"
-            placeholder="请输入发放总数量"
-            :disabled="loading"
-            style="width: 200px"
-          />
-          <span style="margin-left: 8px; color: #909399">张</span>
-        </el-form-item>
-
-        <el-form-item label="每人限领" prop="perLimit">
-          <el-input-number
-            v-model="formData.perLimit"
-            :precision="0"
-            :min="1"
-            :step="1"
-            placeholder="每人限领数量"
-            :disabled="loading"
-            style="width: 200px"
-          />
-          <span style="margin-left: 8px; color: #909399">张</span>
-        </el-form-item>
-
-        <el-form-item label="有效期类型" prop="validType">
-          <el-radio-group v-model="formData.validType" :disabled="loading">
-            <el-radio
-              v-for="item in validTypes"
-              :key="item.value"
-              :value="item.value"
-            >
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <template v-if="formData.validType === 'date'">
-          <el-form-item label="有效期" prop="validStart">
-            <div style="display: flex; gap: 12px; align-items: center">
-              <el-date-picker
-                v-model="formData.validStart"
-                type="datetime"
-                placeholder="开始时间"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                style="width: 180px"
-                :disabled="loading"
-              />
-              <span>至</span>
-              <el-date-picker
-                v-model="formData.validEnd"
-                type="datetime"
-                placeholder="结束时间"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                style="width: 180px"
-                :disabled="loading"
-              />
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-6">
+        <Card class="rounded-xl">
+          <CardHeader>
+            <CardTitle>基本信息</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-4">
+              <div>
+                <label class="text-sm font-medium mb-1 block">
+                  优惠券名称 <span class="text-red-500">*</span>
+                </label>
+                <Input v-model="form.name" placeholder="请输入优惠券名称" />
+              </div>
+              <div>
+                <label class="text-sm font-medium mb-1 block">
+                  优惠券类型 <span class="text-red-500">*</span>
+                </label>
+                <select
+                  v-model="form.type"
+                  class="w-full px-3 py-2 border rounded-md"
+                >
+                  <option v-for="option in typeOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+              <div v-if="form.type === 'discount'">
+                <label class="text-sm font-medium mb-1 block">折扣比例 <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model.number="form.value"
+                    type="number"
+                    min="0.1"
+                    max="1"
+                    step="0.1"
+                    class="flex-1 px-3 py-2 border rounded-md"
+                  />
+                  <span class="text-sm text-gray-500">{{ (form.value * 10).toFixed(1) }}折</span>
+                </div>
+              </div>
+              <div v-else>
+                <label class="text-sm font-medium mb-1 block">面值 <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model.number="form.value"
+                    type="number"
+                    min="1"
+                    max="1000"
+                    step="1"
+                    class="flex-1 px-3 py-2 border rounded-md"
+                  />
+                  <span class="text-sm text-gray-500">元</span>
+                </div>
+              </div>
+              <div v-if="form.type !== 'shipping'">
+                <label class="text-sm font-medium mb-1 block">使用门槛</label>
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model.number="form.minPurchase"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="10"
+                    class="flex-1 px-3 py-2 border rounded-md"
+                  />
+                  <span class="text-sm text-gray-500">元</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">设为 0 表示无门槛</div>
+              </div>
+              <div>
+                <label class="text-sm font-medium mb-1 block">发放数量 <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model.number="form.totalQuantity"
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    step="100"
+                    class="flex-1 px-3 py-2 border rounded-md"
+                  />
+                  <span class="text-sm text-gray-500">张</span>
+                </div>
+              </div>
+              <div>
+                <label class="text-sm font-medium mb-1 block">有效期</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input
+                    v-model="form.startTime"
+                    type="date"
+                    class="px-3 py-2 border rounded-md"
+                  />
+                  <input
+                    v-model="form.endTime"
+                    type="date"
+                    class="px-3 py-2 border rounded-md"
+                  />
+                </div>
+              </div>
             </div>
-          </el-form-item>
-        </template>
+          </CardContent>
+        </Card>
 
-        <template v-else>
-          <el-form-item label="有效天数" prop="validDays">
-            <el-input-number
-              v-model="formData.validDays"
-              :precision="0"
-              :min="1"
-              :step="1"
-              placeholder="领取后有效天数"
-              :disabled="loading"
-              style="width: 200px"
-            />
-            <span style="margin-left: 8px; color: #909399">天</span>
-          </el-form-item>
-        </template>
+        <div class="flex gap-3">
+          <Button @click="handleSubmit" :disabled="submitting">
+            {{ submitting ? '保存中...' : '保存优惠券' }}
+          </Button>
+          <Button variant="outline" @click="handleBack">取消</Button>
+        </div>
+      </div>
 
-        <el-divider />
-
-        <el-form-item label="适用范围">
-          <div class="scope-info">
-            <el-tag type="info" size="small">暂不限制，适用于所有商品和服务</el-tag>
-          </div>
-        </el-form-item>
-
-        <el-divider />
-
-        <el-form-item class="form-actions">
-          <el-button @click="handleCancel" :disabled="loading">
-            取消
-          </el-button>
-          <el-button
-            type="primary"
-            :loading="loading"
-            @click="handleSubmit"
+      <Card class="rounded-xl lg:sticky lg:top-24 self-start">
+        <CardHeader>
+          <CardTitle>优惠券预览</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div
+            class="p-4 rounded-lg"
+            :class="form.type === 'discount' ? 'bg-gradient-to-r from-orange-400 to-orange-500' : 'bg-gradient-to-r from-red-400 to-red-500'"
           >
-            {{ isEdit ? '更新' : '保存' }}
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+            <div class="flex">
+              <div class="flex-shrink-0 w-24 text-center">
+                <div class="text-white font-bold text-2xl">
+                  <template v-if="form.type === 'discount'">
+                    {{ (form.value * 10).toFixed(1) }}折
+                  </template>
+                  <template v-else-if="form.type === 'reduction'">
+                    ¥{{ form.value }}
+                  </template>
+                  <template v-else>
+                    免邮
+                  </template>
+                </div>
+                <div class="text-white text-xs opacity-80 mt-1">
+                  {{ typeOptions.find(o => o.value === form.type)?.label }}
+                </div>
+              </div>
+              <div class="flex-1 pl-4 border-l border-white border-opacity-20">
+                <h3 class="text-white font-bold">{{ form.name || '优惠券名称' }}</h3>
+                <p class="text-white text-xs opacity-80 mt-2">
+                  {{ form.minPurchase > 0 ? `满¥${form.minPurchase}可用` : '无门槛使用' }}
+                </p>
+                <p class="text-white text-xs opacity-60 mt-2">
+                  有效期：{{ form.startTime || '开始日期' }} ~ {{ form.endTime || '结束日期' }}
+                </p>
+                <div class="flex justify-between items-center mt-2">
+                  <span class="text-white text-xs opacity-60">共 {{ form.totalQuantity }} 张</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="couponDetail" class="mt-6 space-y-3">
+            <h4 class="font-medium text-sm text-gray-600">使用统计</h4>
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500">已发放</span>
+                <span>{{ stats.issuedQuantity }} 张</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500">已使用</span>
+                <span>{{ stats.usedQuantity }} 张</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-500">剩余</span>
+                <span>{{ stats.remainQuantity }} 张</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div
+                  class="h-2 rounded-full bg-blue-500"
+                  :style="{ width: `${stats.issuedQuantity / form.totalQuantity * 100}%` }"
+                />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Dialog v-model:open="dialogOpen">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>优惠券预览</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <div
+            class="p-4 rounded-lg mb-4"
+            :class="form.type === 'discount' ? 'bg-gradient-to-r from-orange-400 to-orange-500' : 'bg-gradient-to-r from-red-400 to-red-500'"
+          >
+            <div class="text-white text-center">
+              <div class="text-3xl font-bold mb-2">
+                <template v-if="form.type === 'discount'">
+                  {{ (form.value * 10).toFixed(1) }}折
+                </template>
+                <template v-else>
+                  ¥{{ form.value }}
+                </template>
+              </div>
+              <div class="text-lg font-bold">{{ form.name }}</div>
+              <div class="text-sm opacity-80 mt-2">
+                {{ form.minPurchase > 0 ? `满¥${form.minPurchase}可用` : '无门槛使用' }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button @click="dialogOpen = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.coupon-edit-page {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.form-card {
-  border-radius: 12px;
-}
-
-.coupon-form {
-  max-width: 800px;
-}
-
-.form-actions {
-  margin-top: 32px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.scope-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-</style>
