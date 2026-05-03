@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getViolationRecords,
   getViolationRecordDetail,
@@ -12,14 +12,35 @@ import {
 import { usePagination } from '@/composables/usePagination'
 import {
   Search,
-  Refresh,
-  View,
-  Warning,
-  CircleCheck,
-  CircleClose,
-  DocumentChecked,
+  RefreshCw,
+  Eye,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  FileCheck,
   PieChart
-} from '@element-plus/icons-vue'
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
 const loading = ref(false)
 const violationList = ref<ViolationRecord[]>([])
@@ -42,8 +63,6 @@ const handleForm = ref<ViolationHandleRequest>({
   penaltyAmount: undefined,
   handleResult: ''
 })
-
-const formRef = ref()
 
 const statistics = ref({
   totalCount: 0,
@@ -105,7 +124,7 @@ const handleViewDetail = async (violation: ViolationRecord) => {
       dialogVisible.value = true
     }
   } catch (error) {
-    ElMessage.error('获取违规详情失败')
+    toast.error('获取违规详情失败')
     console.error('Error getting violation detail:', error)
   }
 }
@@ -124,22 +143,23 @@ const handleProcess = (violation: ViolationRecord) => {
 const handleSubmitHandle = async () => {
   if (!currentViolation.value) return
 
-  try {
-    await formRef.value.validate()
+  if (!handleForm.value.handleResult) {
+    toast.warning('请输入处理结果说明')
+    return
+  }
 
-    submitting.value = true
+  submitting.value = true
+  try {
     const res = await handleViolationRecord(currentViolation.value.id, handleForm.value)
     
     if (res.code === 200) {
-      ElMessage.success('处理成功')
+      toast.success('处理成功')
       handleDialogVisible.value = false
       loadViolations()
     }
   } catch (error: any) {
-    if (error.message !== 'cancel') {
-      ElMessage.error('处理失败')
-      console.error('Error handling violation:', error)
-    }
+    toast.error('处理失败')
+    console.error('Error handling violation:', error)
   } finally {
     submitting.value = false
   }
@@ -163,7 +183,7 @@ const loadViolations = async () => {
 
     loadStatistics()
   } catch (error) {
-    ElMessage.error('加载违规记录失败')
+    toast.error('加载违规记录失败')
     console.error('Error loading violations:', error)
   } finally {
     loading.value = false
@@ -181,14 +201,14 @@ const loadStatistics = async () => {
   }
 }
 
-const getStatusTagType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'warning',
-    investigating: 'primary',
-    penalized: 'danger',
-    closed: 'info'
+const getStatusBadgeVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    pending: 'secondary',
+    investigating: 'default',
+    penalized: 'destructive',
+    closed: 'outline'
   }
-  return types[status] || 'info'
+  return variants[status] || 'outline'
 }
 
 const getStatusText = (status: string) => {
@@ -201,13 +221,13 @@ const getStatusText = (status: string) => {
   return texts[status] || status
 }
 
-const getSeverityTagType = (severity: string) => {
-  const types: Record<string, string> = {
-    low: 'info',
-    medium: 'warning',
-    high: 'danger'
+const getSeverityBadgeVariant = (severity: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    low: 'outline',
+    medium: 'secondary',
+    high: 'destructive'
   }
-  return types[severity] || 'info'
+  return variants[severity] || 'outline'
 }
 
 const getSeverityText = (severity: string) => {
@@ -236,390 +256,384 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="violation-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/pms/dashboard' }">PMS 首页</el-breadcrumb-item>
-      <el-breadcrumb-item>服务项目管控</el-breadcrumb-item>
-      <el-breadcrumb-item>违规处理管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="violation-management p-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground mb-5">
+      <a href="#/pms/dashboard" class="hover:text-foreground">PMS 首页</a>
+      <span>/</span>
+      <span>服务项目管控</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">违规处理管理</span>
+    </nav>
 
-    <el-row :gutter="20" class="stats-row">
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <el-icon :size="30"><Warning /></el-icon>
+    <div class="grid grid-cols-5 gap-4 mb-5">
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <AlertTriangle :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">违规总数</div>
-            <div class="stat-value">{{ statistics.totalCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">违规总数</div>
+            <div class="text-2xl font-bold">{{ statistics.totalCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card warning-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <el-icon :size="30"><CircleClose /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white shrink-0">
+            <XCircle :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">待处理</div>
-            <div class="stat-value">{{ statistics.pendingCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">待处理</div>
+            <div class="text-2xl font-bold text-red-500">{{ statistics.pendingCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <el-icon :size="30"><Search /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <Search :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">调查中</div>
-            <div class="stat-value">{{ statistics.investigatingCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">调查中</div>
+            <div class="text-2xl font-bold">{{ statistics.investigatingCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="5">
-        <el-card shadow="hover" class="stat-card danger-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
-            <el-icon :size="30"><DocumentChecked /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white shrink-0">
+            <FileCheck :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">已处罚</div>
-            <div class="stat-value">{{ statistics.penalizedCount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">已处罚</div>
+            <div class="text-2xl font-bold text-red-500">{{ statistics.penalizedCount }}</div>
           </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
 
-      <el-col :span="4">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-            <el-icon :size="30"><PieChart /></el-icon>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <PieChart :size="28" />
           </div>
-          <div class="stat-content">
-            <div class="stat-title">罚款总额</div>
-            <div class="stat-value">¥{{ statistics.totalPenaltyAmount }}</div>
+          <div>
+            <div class="text-sm text-muted-foreground">罚款总额</div>
+            <div class="text-2xl font-bold">¥{{ statistics.totalPenaltyAmount }}</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入商家名称、服务名称或违规描述"
-            clearable
-            style="width: 280px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
+    <Card class="search-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入商家名称、服务名称或违规描述"
+                class="w-72 pl-9"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
 
-        <el-form-item label="违规类型">
-          <el-select v-model="violationTypeFilter" placeholder="全部" clearable style="width: 150px">
-            <el-option label="价格欺诈" value="price_fraud" />
-            <el-option label="服务质量问题" value="service_quality" />
-            <el-option label="虚假宣传" value="false_propaganda" />
-            <el-option label="违约行为" value="contract_breach" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-form-item>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">违规类型</Label>
+            <Select v-model="violationTypeFilter">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="price_fraud">价格欺诈</SelectItem>
+                <SelectItem value="service_quality">服务质量问题</SelectItem>
+                <SelectItem value="false_propaganda">虚假宣传</SelectItem>
+                <SelectItem value="contract_breach">违约行为</SelectItem>
+                <SelectItem value="other">其他</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="处理状态">
-          <el-select v-model="statusFilter" placeholder="全部" clearable style="width: 120px">
-            <el-option label="待处理" value="pending" />
-            <el-option label="调查中" value="investigating" />
-            <el-option label="已处罚" value="penalized" />
-            <el-option label="已关闭" value="closed" />
-          </el-select>
-        </el-form-item>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">处理状态</Label>
+            <Select v-model="statusFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="pending">待处理</SelectItem>
+                <SelectItem value="investigating">调查中</SelectItem>
+                <SelectItem value="penalized">已处罚</SelectItem>
+                <SelectItem value="closed">已关闭</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="违规 ID" width="80" />
-        <el-table-column prop="merchantName" label="商家名称" min-width="150" />
-        <el-table-column prop="serviceName" label="服务名称" min-width="120" />
-        
-        <el-table-column prop="violationType" label="违规类型" width="140">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">
-              {{ getViolationTypeText(row.violationType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+    <Card class="table-card">
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left font-medium">违规 ID</th>
+                <th class="px-4 py-3 text-left font-medium">商家名称</th>
+                <th class="px-4 py-3 text-left font-medium">服务名称</th>
+                <th class="px-4 py-3 text-left font-medium">违规类型</th>
+                <th class="px-4 py-3 text-left font-medium">违规描述</th>
+                <th class="px-4 py-3 text-left font-medium">状态</th>
+                <th class="px-4 py-3 text-left font-medium">罚款金额</th>
+                <th class="px-4 py-3 text-left font-medium">发现时间</th>
+                <th class="px-4 py-3 text-left font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="paginatedList.length === 0">
+                <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="item in paginatedList" :key="item.id" class="border-b hover:bg-muted/30 transition-colors">
+                <td class="px-4 py-3">{{ item.id }}</td>
+                <td class="px-4 py-3">{{ item.merchantName }}</td>
+                <td class="px-4 py-3">{{ item.serviceName }}</td>
+                <td class="px-4 py-3">
+                  <Badge variant="outline">{{ getViolationTypeText(item.violationType) }}</Badge>
+                </td>
+                <td class="px-4 py-3 max-w-xs truncate">{{ item.description }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadgeVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">
+                  <span v-if="item.penaltyAmount" class="text-red-500 font-bold">
+                    ¥{{ item.penaltyAmount }}
+                  </span>
+                  <span v-else class="text-muted-foreground">-</span>
+                </td>
+                <td class="px-4 py-3">{{ item.createdAt }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="handleViewDetail(item)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button 
+                      v-if="item.status !== 'closed'" 
+                      size="sm" 
+                      @click="handleProcess(item)"
+                    >
+                      处理
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <el-table-column prop="description" label="违规描述" min-width="200" show-overflow-tooltip />
-        
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select :model-value="String(pageSize)" @update:model-value="(v: string) => setPageSize(Number(v))">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                :disabled="page <= 1"
+                @click="setPage(page - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                :disabled="page >= Math.ceil(total / pageSize)"
+                @click="setPage(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-table-column prop="penaltyAmount" label="罚款金额" width="100">
-          <template #default="{ row }">
-            <span v-if="row.penaltyAmount" style="color: #F56C6C; font-weight: bold">
-              ¥{{ row.penaltyAmount }}
-            </span>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>违规详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentViolation" class="grid grid-cols-2 gap-4 py-4">
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">违规 ID</Label>
+            <div>{{ currentViolation.id }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">商家名称</Label>
+            <div>{{ currentViolation.merchantName }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">服务名称</Label>
+            <div>{{ currentViolation.serviceName || '-' }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">违规类型</Label>
+            <div>
+              <Badge variant="outline">{{ getViolationTypeText(currentViolation.violationType) }}</Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">处理状态</Label>
+            <div>
+              <Badge :variant="getStatusBadgeVariant(currentViolation.status)">
+                {{ getStatusText(currentViolation.status) }}
+              </Badge>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">举报人</Label>
+            <div>{{ currentViolation.reporterName || '匿名' }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">发现时间</Label>
+            <div>{{ currentViolation.createdAt }}</div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">处理人</Label>
+            <div>{{ currentViolation.handlerName || '-' }}</div>
+          </div>
+          <div class="space-y-1 col-span-2">
+            <Label class="text-muted-foreground">违规描述</Label>
+            <div>{{ currentViolation.description }}</div>
+          </div>
+          <div v-if="currentViolation.penaltyType" class="space-y-1">
+            <Label class="text-muted-foreground">处罚类型</Label>
+            <div>{{ currentViolation.penaltyType }}</div>
+          </div>
+          <div v-if="currentViolation.penaltyAmount" class="space-y-1">
+            <Label class="text-muted-foreground">罚款金额</Label>
+            <div class="text-red-500 font-bold">¥{{ currentViolation.penaltyAmount }}</div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-        <el-table-column prop="createdAt" label="发现时间" width="160" />
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>处理违规</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="flex items-center gap-2">
+            <Label>当前状态</Label>
+            <Badge :variant="getStatusBadgeVariant(currentViolation?.status || 'pending')">
+              {{ getStatusText(currentViolation?.status || 'pending') }}
+            </Badge>
+          </div>
 
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status !== 'closed'"
-              type="success"
-              size="small"
-              @click="handleProcess(row)"
-            >
-              处理
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="space-y-2">
+            <Label>处理阶段 <span class="text-red-500">*</span></Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="investigating" class="h-4 w-4" />
+                <span>调查中</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="penalized" class="h-4 w-4" />
+                <span>已处罚</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="handleForm.status" value="closed" class="h-4 w-4" />
+                <span>已关闭</span>
+              </label>
+            </div>
+          </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="setPage"
-          @size-change="setPageSize"
-        />
-      </div>
-    </el-card>
+          <div v-if="handleForm.status === 'penalized'" class="space-y-2">
+            <Label>处罚类型</Label>
+            <Select v-model="handleForm.penaltyType">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处罚类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="warning">警告</SelectItem>
+                <SelectItem value="fine">罚款</SelectItem>
+                <SelectItem value="suspension">停业整顿</SelectItem>
+                <SelectItem value="ban">永久封禁</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-    <el-dialog
-      v-model="dialogVisible"
-      title="违规详情"
-      width="700px"
-    >
-      <el-descriptions :column="2" border v-if="currentViolation">
-        <el-descriptions-item label="违规 ID">{{ currentViolation.id }}</el-descriptions-item>
-        <el-descriptions-item label="商家名称">{{ currentViolation.merchantName }}</el-descriptions-item>
-        <el-descriptions-item label="服务名称">{{ currentViolation.serviceName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="违规类型">
-          <el-tag size="small">
-            {{ getViolationTypeText(currentViolation.violationType) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="处理状态">
-          <el-tag :type="getStatusTagType(currentViolation.status)" size="small">
-            {{ getStatusText(currentViolation.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="举报人">{{ currentViolation.reporterName || '匿名' }}</el-descriptions-item>
-        <el-descriptions-item label="发现时间">{{ currentViolation.createdAt }}</el-descriptions-item>
-        <el-descriptions-item label="处理人">{{ currentViolation.handlerName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="违规描述" :span="2">
-          {{ currentViolation.description }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentViolation.evidence"
-          label="证据材料"
-          :span="2"
-        >
-          <el-image
-            :src="currentViolation.evidence"
-            :preview-src-list="[currentViolation.evidence]"
-            style="width: 200px; height: 150px"
-            fit="cover"
-          />
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentViolation.penaltyType"
-          label="处罚类型"
-        >
-          {{ currentViolation.penaltyType }}
-        </el-descriptions-item>
-        <el-descriptions-item
-          v-if="currentViolation.penaltyAmount"
-          label="罚款金额"
-        >
-          <span style="color: #F56C6C; font-weight: bold">¥{{ currentViolation.penaltyAmount }}</span>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+          <div v-if="handleForm.penaltyType === 'fine'" class="space-y-2">
+            <Label>罚款金额</Label>
+            <div class="flex items-center gap-2">
+              <Input
+                v-model.number="handleForm.penaltyAmount"
+                type="number"
+                :min="0"
+                step="100"
+                class="w-40"
+              />
+              <span class="text-muted-foreground">元</span>
+            </div>
+          </div>
 
-    <el-dialog
-      v-model="handleDialogVisible"
-      title="处理违规"
-      width="600px"
-    >
-      <el-form
-        ref="formRef"
-        :model="handleForm"
-        label-width="120px"
-      >
-        <el-form-item label="当前状态">
-          <el-tag :type="getStatusTagType(currentViolation?.status || 'pending')" size="small">
-            {{ getStatusText(currentViolation?.status || 'pending') }}
-          </el-tag>
-        </el-form-item>
-
-        <el-form-item label="处理阶段" required>
-          <el-radio-group v-model="handleForm.status">
-            <el-radio label="investigating">调查中</el-radio>
-            <el-radio label="penalized">已处罚</el-radio>
-            <el-radio label="closed">已关闭</el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item
-          v-if="handleForm.status === 'penalized'"
-          label="处罚类型"
-        >
-          <el-select v-model="handleForm.penaltyType" placeholder="请选择处罚类型" style="width: 100%">
-            <el-option label="警告" value="warning" />
-            <el-option label="罚款" value="fine" />
-            <el-option label="停业整顿" value="suspension" />
-            <el-option label="永久封禁" value="ban" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item
-          v-if="handleForm.penaltyType === 'fine'"
-          label="罚款金额"
-        >
-          <el-input-number
-            v-model="handleForm.penaltyAmount"
-            :min="0"
-            :precision="2"
-            :step="100"
-            style="width: 200px"
-          />
-          <span style="margin-left: 10px; color: #909399">元</span>
-        </el-form-item>
-
-        <el-form-item label="处理结果说明" required>
-          <el-input
-            v-model="handleForm.handleResult"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入处理结果说明"
-          />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="handleDialogVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="submitting"
-          @click="handleSubmitHandle"
-        >
-          提交处理
-        </el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <Label>处理结果说明 <span class="text-red-500">*</span></Label>
+            <Textarea
+              v-model="handleForm.handleResult"
+              :rows="4"
+              placeholder="请输入处理结果说明"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmitHandle">
+            提交处理
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.violation-management {
-  padding: 20px;
-
-  .el-breadcrumb {
-    margin-bottom: 20px;
-  }
-
-  .stats-row {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      align-items: center;
-      padding: 20px;
-      border-radius: 8px;
-
-      .stat-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        margin-right: 15px;
-        color: white;
-      }
-
-      .stat-content {
-        .stat-title {
-          font-size: 14px;
-          color: #909399;
-          margin-bottom: 5px;
-        }
-
-        .stat-value {
-          font-size: 24px;
-          font-weight: bold;
-          color: #303133;
-        }
-      }
-    }
-
-    .warning-card .stat-value {
-      color: #F56C6C;
-    }
-
-    .danger-card .stat-value {
-      color: #F56C6C;
-    }
-  }
-
-  .search-card {
-    margin-top: 20px;
-
-    .search-form {
-      margin-bottom: 0;
-    }
-  }
-
-  .table-card {
-    margin-top: 20px;
-
-    .pagination-wrapper {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-}
-</style>
