@@ -1,32 +1,28 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElButton, ElTable, ElTableColumn, ElDialog, ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, ElPagination, ElSelect, ElOption, ElTag, ElDatePicker, ElImage } from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh, View } from '@element-plus/icons-vue'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Plus, Edit, Trash2, Search, RotateCcw, Eye } from 'lucide-vue-next'
+import { toast } from 'sonner'
 import { getMerchantMedicalRecords, deleteMerchantMedicalRecord, type MedicalRecord } from '@/api/merchant-medical'
 import { usePagination } from '@/composables/usePagination'
 import { useSearch } from '@/composables/useSearch'
 
 const router = useRouter()
 
-// 病历列表数据
 const medicalRecords = ref<MedicalRecord[]>([])
 const loading = ref(false)
 
-// 搜索和筛选参数
 const { keyword, debouncedKeyword, filters, setKeyword, setFilter, clearFilters } = useSearch(300)
 
-// 日期范围筛选
-const dateRange = ref<[Date, Date] | null>(null)
+const dateRange = ref<{ start: string, end: string } | null>(null)
 
-// 分页
 const { page, pageSize, total, setTotal, setPage, setPageSize } = usePagination(1, 10)
 
-// 筛选后的病历列表
 const filteredRecords = computed(() => {
   let result = [...medicalRecords.value]
 
-  // 关键字搜索
   if (debouncedKeyword.value) {
     const searchLower = debouncedKeyword.value.toLowerCase()
     result = result.filter(r => 
@@ -36,26 +32,23 @@ const filteredRecords = computed(() => {
     )
   }
 
-  // 日期范围筛选
-  if (dateRange.value && dateRange.value.length === 2) {
-    const [startDate, endDate] = dateRange.value
+  if (dateRange.value && dateRange.value.start && dateRange.value.end) {
+    const startDate = new Date(dateRange.value.start)
+    const endDate = new Date(dateRange.value.end)
     result = result.filter(r => {
       const recordDate = new Date(r.visitDate)
       return recordDate >= startDate && recordDate <= endDate
     })
   }
 
-  // 宠物筛选
   if (filters.value.petId && filters.value.petId !== 'all') {
     result = result.filter(r => r.petId === Number(filters.value.petId))
   }
 
-  // 科室筛选
   if (filters.value.departmentId && filters.value.departmentId !== 'all') {
     result = result.filter(r => r.departmentId === Number(filters.value.departmentId))
   }
 
-  // 状态筛选
   if (filters.value.status && filters.value.status !== 'all') {
     result = result.filter(r => r.status === filters.value.status)
   }
@@ -63,74 +56,60 @@ const filteredRecords = computed(() => {
   return result
 })
 
-// 分页后的病历列表
 const paginatedRecords = computed(() => {
   const start = (page.value - 1) * pageSize.value
   const end = start + pageSize.value
   return filteredRecords.value.slice(start, end)
 })
 
-// 监听筛选结果变化，更新总数
 watch(filteredRecords, (newVal) => {
   setTotal(newVal.length)
 })
 
-// 获取病历列表
 const fetchMedicalRecords = async () => {
   loading.value = true
   try {
     const res = await getMerchantMedicalRecords()
-    // request.ts拦截器已解包，res直接是数据数组
     medicalRecords.value = res || []
     setTotal(medicalRecords.value.length)
   } catch (error) {
-    ElMessage.error('获取病历列表失败')
+    toast.error('获取病历列表失败')
     console.error('获取病历列表失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 跳转到创建病历页面
 const handleAdd = () => {
   router.push('/merchant/medical-record/edit')
 }
 
-// 跳转到编辑病历页面
 const handleEdit = (row: MedicalRecord) => {
   router.push(`/merchant/medical-record/edit?id=${row.id}`)
 }
 
-// 跳转到详情页面
 const handleViewDetail = (row: MedicalRecord) => {
   router.push(`/merchant/medical-record/detail?id=${row.id}`)
 }
 
-// 删除病历
 const handleDelete = async (row: MedicalRecord) => {
+  if (!confirm(`确定要删除病历"${row.petName} - ${row.diagnosis}"吗？`)) {
+    return
+  }
   try {
-    await ElMessageBox.confirm(`确定要删除病历"${row.petName} - ${row.diagnosis}"吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await deleteMerchantMedicalRecord(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchMedicalRecords()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('删除失败:', error)
-    }
+    toast.error('删除失败')
+    console.error('删除失败:', error)
   }
 }
 
-// 搜索
 const handleSearch = () => {
   setPage(1)
 }
 
-// 重置筛选
 const handleReset = () => {
   setKeyword('')
   dateRange.value = null
@@ -138,7 +117,6 @@ const handleReset = () => {
   setPage(1)
 }
 
-// 分页变化
 const handlePageChange = (newPage: number) => {
   setPage(newPage)
 }
@@ -147,29 +125,25 @@ const handleSizeChange = (newSize: number) => {
   setPageSize(newSize)
 }
 
-// 格式化日期
 const formatDate = (date: string | undefined) => {
   if (!date) return '-'
   return new Date(date).toLocaleDateString('zh-CN')
 }
 
-// 格式化日期时间
 const formatDateTime = (date: string | undefined) => {
   if (!date) return '-'
   return new Date(date).toLocaleString('zh-CN')
 }
 
-// 状态标签类型
-const getStatusTagType = (status: string) => {
-  const tagTypeMap: Record<string, 'success' | 'warning' | 'danger' | 'info'> = {
-    'completed': 'success',
-    'pending': 'warning',
-    'cancelled': 'danger'
+const getStatusBadgeVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const variantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'completed': 'default',
+    'pending': 'secondary',
+    'cancelled': 'destructive'
   }
-  return tagTypeMap[status] || 'info'
+  return variantMap[status] || 'outline'
 }
 
-// 状态文本
 const getStatusText = (status: string) => {
   const statusTextMap: Record<string, string> = {
     'completed': '已完成',
@@ -179,151 +153,165 @@ const getStatusText = (status: string) => {
   return statusTextMap[status] || status
 }
 
-// 初始化
 onMounted(() => {
   fetchMedicalRecords()
 })
 </script>
 
 <template>
-  <div class="medical-record-list">
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <h2 class="page-title">病历管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">新建病历</el-button>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-semibold">病历管理</h2>
+      <Button @click="handleAdd">
+        <Plus class="w-4 h-4 mr-2" />
+        新建病历
+      </Button>
+    </div>
+
+    <div class="bg-gray-50 p-4 rounded-lg mb-4">
+      <div class="flex flex-wrap gap-4 items-end">
+        <div>
+          <label class="block text-sm font-medium mb-1">关键字</label>
+          <input 
+            v-model="keyword" 
+            type="text"
+            placeholder="请输入病历编号、宠物名称或诊断"
+            class="w-[200px] px-3 py-2 border rounded-md"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">就诊日期</label>
+          <div class="flex gap-2">
+            <input 
+              v-model="dateRange!.start" 
+              type="date"
+              class="px-3 py-2 border rounded-md"
+              placeholder="开始日期"
+            />
+            <span class="self-center">至</span>
+            <input 
+              v-model="dateRange!.end" 
+              type="date"
+              class="px-3 py-2 border rounded-md"
+              placeholder="结束日期"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">状态</label>
+          <select 
+            :value="filters.status || 'all'" 
+            class="w-[120px] px-3 py-2 border rounded-md"
+            @change="setFilter('status', ($event.target as HTMLSelectElement).value)"
+          >
+            <option value="all">全部</option>
+            <option value="pending">待处理</option>
+            <option value="completed">已完成</option>
+            <option value="cancelled">已取消</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <Button @click="handleSearch">
+            <Search class="w-4 h-4 mr-2" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RotateCcw class="w-4 h-4 mr-2" />
+            重置
+          </Button>
+        </div>
       </div>
     </div>
 
-    <!-- 搜索和筛选 -->
-    <div class="search-form">
-      <el-form :inline="true">
-        <el-form-item label="关键字">
-          <el-input 
-            v-model="keyword" 
-            placeholder="请输入病历编号、宠物名称或诊断" 
-            clearable 
-            style="width: 200px" 
-          />
-        </el-form-item>
-        <el-form-item label="就诊日期">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 240px"
-          />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select 
-            :model-value="filters.status || 'all'" 
-            style="width: 120px"
-            @change="(val: string) => setFilter('status', val)"
-          >
-            <el-option label="全部" value="all" />
-            <el-option label="待处理" value="pending" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div v-if="loading" class="flex justify-center items-center p-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+      </div>
+      <table v-else class="w-full">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-medium">病历编号</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">宠物名称</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">就诊日期</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">科室</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">诊断结果</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">状态</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">附件</th>
+            <th class="px-4 py-3 text-left text-sm font-medium">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in paginatedRecords" :key="row.id" class="border-b hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm">{{ row.id }}</td>
+            <td class="px-4 py-3 text-sm">{{ row.petName }}</td>
+            <td class="px-4 py-3 text-sm">{{ formatDate(row.visitDate) }}</td>
+            <td class="px-4 py-3 text-sm">{{ row.departmentName }}</td>
+            <td class="px-4 py-3 text-sm max-w-[200px] truncate" :title="row.diagnosis">{{ row.diagnosis }}</td>
+            <td class="px-4 py-3">
+              <Badge :variant="getStatusBadgeVariant(row.status)">
+                {{ getStatusText(row.status) }}
+              </Badge>
+            </td>
+            <td class="px-4 py-3 text-sm">
+              <span v-if="row.attachments && row.attachments.length > 0">
+                {{ row.attachments.length }}
+              </span>
+              <span v-else>-</span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex gap-2">
+                <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                  <Eye class="w-4 h-4 mr-1" />
+                  详情
+                </Button>
+                <Button variant="link" size="sm" @click="handleEdit(row)">
+                  <Edit class="w-4 h-4 mr-1" />
+                  编辑
+                </Button>
+                <Button variant="link" size="sm" class="text-red-500" @click="handleDelete(row)">
+                  <Trash2 class="w-4 h-4 mr-1" />
+                  删除
+                </Button>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="paginatedRecords.length === 0">
+            <td colspan="8" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <!-- 病历列表表格 -->
-    <el-table 
-      :data="paginatedRecords" 
-      v-loading="loading" 
-      style="width: 100%" 
-    >
-      <el-table-column prop="id" label="病历编号" width="100" />
-      <el-table-column prop="petName" label="宠物名称" width="120" />
-      <el-table-column prop="visitDate" label="就诊日期" width="120">
-        <template #default="{ row }">
-          {{ formatDate(row.visitDate) }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="departmentName" label="科室" width="120" />
-      <el-table-column prop="diagnosis" label="诊断结果" min-width="200" show-overflow-tooltip />
-      <el-table-column label="状态" width="100">
-        <template #default="{ row }">
-          <el-tag :type="getStatusTagType(row.status)">
-            {{ getStatusText(row.status) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件" width="80">
-        <template #default="{ row }">
-          <span v-if="row.attachments && row.attachments.length > 0">
-            {{ row.attachments.length }}
-          </span>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link :icon="View" @click="handleViewDetail(row)">详情</el-button>
-          <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">编辑</el-button>
-          <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <!-- 分页 -->
-    <div class="pagination-wrapper">
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-        @size-change="handleSizeChange"
-      />
+    <div class="flex justify-end items-center gap-4 mt-4">
+      <span class="text-sm text-gray-600">共 {{ total }} 条</span>
+      <select 
+        :value="pageSize" 
+        class="px-2 py-1 border rounded-md"
+        @change="handleSizeChange(Number(($event.target as HTMLSelectElement).value))"
+      >
+        <option :value="10">10条/页</option>
+        <option :value="20">20条/页</option>
+        <option :value="50">50条/页</option>
+      </select>
+      <div class="flex gap-1">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          :disabled="page === 1"
+          @click="handlePageChange(page - 1)"
+        >
+          上一页
+        </Button>
+        <span class="px-3 py-1 text-sm">第 {{ page }} 页</span>
+        <Button 
+          variant="outline" 
+          size="sm"
+          :disabled="page * pageSize >= total"
+          @click="handlePageChange(page + 1)"
+        >
+          下一页
+        </Button>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.medical-record-list {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  background: #f5f7fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
