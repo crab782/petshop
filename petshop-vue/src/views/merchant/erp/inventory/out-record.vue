@@ -1,80 +1,135 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { ElCard, ElTable, ElTableColumn, ElButton, ElTag, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElDatePicker, ElInput, ElMessage, ElPagination } from 'element-plus'
-import { Plus, Download, View } from '@element-plus/icons-vue'
-import { usePagination } from '@/composables/usePagination'
+import { ref, computed, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Search, Plus, Edit, Trash2, Refresh, Package } from 'lucide-vue-next'
+import { getOutboundRecords, addOutboundRecord, updateOutboundRecord, deleteOutboundRecord } from '@/api/merchant/erp/inventory'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import dayjs from 'dayjs'
 
-interface OutRecord {
-  id: string
-  warehouse: string
-  outType: 'sales' | 'return' | 'transfer_out' | 'damage' | 'other'
-  totalAmount: number
-  operator: string
-  createTime: string
-  status: 'pending' | 'completed' | 'cancelled'
+interface OutboundRecord {
+  id: number
+  productName: string
+  quantity: number
+  unit: string
+  operatorName: string
+  purpose: string
+  outboundTime: string
+  remark: string
 }
 
-const records = ref<OutRecord[]>([])
-const createDialogVisible = ref(false)
-const detailDialogVisible = ref(false)
-const selectedRecord = ref<OutRecord | null>(null)
+const recordList = ref<OutboundRecord[]>([])
+const loading = ref(false)
+const searchQuery = ref('')
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const currentRecord = ref<OutboundRecord | null>(null)
 
-const createForm = ref({
-  warehouse: '',
-  outType: 'sales',
-  products: [] as Array<{ name: string; quantity: number; price: number }>
+const form = ref({
+  productName: '',
+  quantity: 0,
+  unit: '件',
+  purpose: '',
+  remark: ''
 })
 
-const pagination = usePagination(1, 10)
+const filteredRecords = computed(() => {
+  if (!searchQuery.value) return recordList.value
+  const query = searchQuery.value.toLowerCase()
+  return recordList.value.filter(item =>
+    item.productName.toLowerCase().includes(query) ||
+    item.operatorName.toLowerCase().includes(query) ||
+    item.purpose.toLowerCase().includes(query)
+  )
+})
 
-const outTypeMap: Record<string, any> = {
-  sales: { label: '销售出库', type: 'success' },
-  return: { label: '退货出库', type: 'warning' },
-  transfer_out: { label: '调拨出库', type: 'primary' },
-  damage: { label: '报损出库', type: 'danger' },
-  other: { label: '其他出库', type: 'info' }
-}
-
-const statusMap: Record<string, any> = {
-  pending: { label: '待出库', type: 'warning' },
-  completed: { label: '已完成', type: 'success' },
-  cancelled: { label: '已取消', type: 'danger' }
-}
+const paginatedList = computed(() => {
+  const start = (page.value - 1) * size.value
+  return filteredRecords.value.slice(start, start + size.value)
+})
 
 const fetchRecords = async () => {
-  records.value = Array.from({ length: 10 }, (_, i) => ({
-    id: `CK${new Date().getFullYear()}${String(i + 1).padStart(4, '0')}`,
-    warehouse: ['主仓库', '分仓库 A', '分仓库 B'][Math.floor(Math.random() * 3)],
-    outType: ['sales', 'return', 'transfer_out', 'damage', 'other'][Math.floor(Math.random() * 5)] as any,
-    totalAmount: Math.floor(Math.random() * 10000) + 100,
-    operator: `操作员${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`,
-    createTime: new Date(Date.now() - Math.floor(Math.random() * 10) * 86400000).toISOString().split('T')[0],
-    status: ['pending', 'completed', 'cancelled'][Math.floor(Math.random() * 3)] as any
-  }))
-  pagination.setTotal(50)
+  loading.value = true
+  try {
+    const res = await getOutboundRecords()
+    recordList.value = res || []
+    total.value = recordList.value.length
+  } catch (error) {
+    console.error('获取出库记录失败:', error)
+    toast.error('获取出库记录失败')
+    recordList.value = []
+  } finally {
+    loading.value = false
+  }
 }
 
-const handleCreate = () => {
-  createDialogVisible.value = true
+const handleSearch = () => {
+  page.value = 1
 }
 
-const handleViewDetail = (row: OutRecord) => {
-  selectedRecord.value = row
-  detailDialogVisible.value = true
+const handleAdd = () => {
+  isEdit.value = false
+  currentRecord.value = null
+  form.value = {
+    productName: '',
+    quantity: 0,
+    unit: '件',
+    purpose: '',
+    remark: ''
+  }
+  dialogVisible.value = true
 }
 
-const handleSubmitCreate = () => {
-  ElMessage.success('出库单创建成功')
-  createDialogVisible.value = false
-  fetchRecords()
+const handleEdit = (row: OutboundRecord) => {
+  isEdit.value = true
+  currentRecord.value = row
+  form.value = {
+    productName: row.productName,
+    quantity: row.quantity,
+    unit: row.unit,
+    purpose: row.purpose,
+    remark: row.remark
+  }
+  dialogVisible.value = true
 }
 
-const handleExport = () => {
-  ElMessage.success('导出成功')
+const handleDelete = async (row: OutboundRecord) => {
+  try {
+    await deleteOutboundRecord(row.id)
+    toast.success('删除成功')
+    fetchRecords()
+  } catch (error) {
+    console.error('删除失败:', error)
+    toast.error('删除失败')
+  }
 }
 
-const formatCurrency = (value: number) => {
-  return `¥${value.toFixed(2)}`
+const submitForm = async () => {
+  try {
+    if (isEdit.value && currentRecord.value) {
+      await updateOutboundRecord(currentRecord.value.id, form.value)
+      toast.success('更新成功')
+    } else {
+      await addOutboundRecord(form.value)
+      toast.success('添加成功')
+    }
+    dialogVisible.value = false
+    fetchRecords()
+  } catch (error) {
+    console.error('提交失败:', error)
+    toast.error('操作失败')
+  }
+}
+
+const closeDialog = () => {
+  dialogVisible.value = false
+  currentRecord.value = null
 }
 
 onMounted(() => {
@@ -83,164 +138,125 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="inventory-out-record">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">出库记录</span>
-          <div class="header-actions">
-            <el-button :icon="Download" @click="handleExport">导出</el-button>
-            <el-button type="primary" :icon="Plus" @click="handleCreate">创建出库单</el-button>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <Package class="h-5 w-5 text-orange-500" />
+            商品出库记录
+          </h3>
+          <Button @click="handleAdd">
+            <Plus class="h-4 w-4 mr-2" />
+            新增出库
+          </Button>
+        </div>
+
+        <div class="flex gap-4 mb-4">
+          <div class="relative flex-1">
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              v-model="searchQuery"
+              placeholder="搜索商品名称、操作人..."
+              class="pl-10"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <Button variant="outline" @click="handleSearch">搜索</Button>
+          <Button variant="outline" @click="fetchRecords">
+            <Refresh class="h-4 w-4 mr-1" />
+            刷新
+          </Button>
+        </div>
+
+        <div class="border rounded-lg overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-gray-50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-16">ID</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">商品名称</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-24">数量</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-20">单位</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-32">操作人</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">用途</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-44">出库时间</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 w-40">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="paginatedList.length === 0 && !loading">
+                <td colspan="8" class="px-4 py-8 text-center text-gray-500">暂无出库记录</td>
+              </tr>
+              <tr v-for="row in paginatedList" :key="row.id" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3 text-sm text-gray-500">{{ row.id }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.productName }}</td>
+                <td class="px-4 py-3 text-sm font-medium text-orange-600">{{ row.quantity }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.unit }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.operatorName }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.purpose }}</td>
+                <td class="px-4 py-3 text-sm">{{ dayjs(row.outboundTime).format('YYYY-MM-DD HH:mm') }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+          <span class="text-sm text-gray-500">共 {{ total }} 条记录</span>
+          <div class="flex gap-2">
+            <Button variant="outline" size="sm" :disabled="page <= 1" @click="page--">上一页</Button>
+            <span class="px-3 py-1 text-sm">{{ page }} / {{ Math.ceil(total / size) || 1 }}</span>
+            <Button variant="outline" size="sm" :disabled="page >= Math.ceil(total / size)" @click="page++">下一页</Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table :data="records" v-loading="false" style="width: 100%">
-        <el-table-column prop="id" label="出库单号" width="180" />
-        <el-table-column prop="warehouse" label="仓库" width="120" />
-        <el-table-column label="出库类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="outTypeMap[row.outType].type">
-              {{ outTypeMap[row.outType].label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="总金额" width="120">
-          <template #default="{ row }">
-            <span class="amount">{{ formatCurrency(row.totalAmount) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="operator" label="操作人" width="100" />
-        <el-table-column prop="createTime" label="创建时间" width="120" />
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status].type">
-              {{ statusMap[row.status].label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="View" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.page.value"
-          v-model:page-size="pagination.pageSize.value"
-          :page-sizes="[10, 20, 50]"
-          :total="pagination.total.value"
-          layout="total, sizes, prev, pager, next, jumper"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog v-model="createDialogVisible" title="创建出库单" width="700px">
-      <el-form :model="createForm" label-width="120px">
-        <el-form-item label="出库仓库" required>
-          <el-select v-model="createForm.warehouse" placeholder="请选择仓库" style="width: 100%">
-            <el-option label="主仓库" value="main" />
-            <el-option label="分仓库 A" value="sub_a" />
-            <el-option label="分仓库 B" value="sub_b" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="出库类型" required>
-          <el-select v-model="createForm.outType" placeholder="请选择出库类型" style="width: 100%">
-            <el-option label="销售出库" value="sales" />
-            <el-option label="退货出库" value="return" />
-            <el-option label="调拨出库" value="transfer_out" />
-            <el-option label="报损出库" value="damage" />
-            <el-option label="其他出库" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="出库商品" required>
-          <el-table :data="createForm.products" style="width: 100%">
-            <el-table-column prop="name" label="商品名称" />
-            <el-table-column label="数量" width="120">
-              <template #default="{ row }">
-                <el-input-number v-model="row.quantity" :min="1" style="width: 100px" />
-              </template>
-            </el-table-column>
-            <el-table-column label="单价" width="120">
-              <template #default="{ row }">
-                <el-input-number v-model="row.price" :min="0" :precision="2" style="width: 100px" />
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-button type="primary" size="small" style="margin-top: 10px">添加商品</el-button>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="createDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitCreate">提交</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="detailDialogVisible" title="出库单详情" width="800px">
-      <el-descriptions :column="2" border v-if="selectedRecord">
-        <el-descriptions-item label="出库单号">{{ selectedRecord.id }}</el-descriptions-item>
-        <el-descriptions-item label="仓库">{{ selectedRecord.warehouse }}</el-descriptions-item>
-        <el-descriptions-item label="出库类型">
-          <el-tag :type="outTypeMap[selectedRecord.outType].type" size="small">
-            {{ outTypeMap[selectedRecord.outType].label }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="总金额">{{ formatCurrency(selectedRecord.totalAmount) }}</el-descriptions-item>
-        <el-descriptions-item label="操作人">{{ selectedRecord.operator }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ selectedRecord.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="statusMap[selectedRecord.status].type" size="small">
-            {{ statusMap[selectedRecord.status].label }}
-          </el-tag>
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-divider>出库商品明细</el-divider>
-      <el-table :data="[]" empty-text="暂无商品明细">
-        <el-table-column prop="productName" label="商品名称" />
-        <el-table-column prop="quantity" label="数量" />
-        <el-table-column prop="price" label="单价" />
-        <el-table-column prop="totalPrice" label="小计" />
-      </el-table>
-    </el-dialog>
+    <Dialog :open="dialogVisible" @update:open="dialogVisible = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑出库记录' : '新增出库记录' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">商品名称</label>
+            <Input v-model="form.productName" placeholder="请输入商品名称" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">数量</label>
+              <Input v-model.number="form.quantity" type="number" placeholder="请输入数量" />
+            </div>
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-gray-700">单位</label>
+              <Input v-model="form.unit" placeholder="请输入单位" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">用途</label>
+            <Input v-model="form.purpose" placeholder="请输入用途" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">备注</label>
+            <textarea v-model="form.remark" placeholder="请输入备注" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="closeDialog">取消</Button>
+          <Button variant="default" @click="submitForm">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.inventory-out-record {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.amount {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
