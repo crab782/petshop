@@ -1,51 +1,72 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, computed, onMounted } from 'vue'
+import { toast } from 'sonner'
 import {
   getOperationUsers,
-  deleteOperationUser,
-  toggleOperationUserStatus,
-  batchUpdateOperationUserStatus,
-  batchDeleteOperationUsers,
+  updateOperationUserStatus,
+  resetOperationUserPassword,
   type OperationUser
 } from '@/api/admin/operationUser'
-import { Search, Refresh, Plus, Edit, Delete, Check, Close } from '@element-plus/icons-vue'
+import { Search, RefreshCw, Edit, Trash2, CheckCircle, XCircle, KeyRound } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { Checkbox } from '@/components/ui/checkbox'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
 const loading = ref(false)
-const userList = ref<OperationUser[]>([])
 const searchQuery = ref('')
-const roleFilter = ref('')
 const statusFilter = ref('')
-const selectedUsers = ref<OperationUser[]>([])
+const departmentFilter = ref('')
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 0
 })
 
+const selectedRows = ref<OperationUser[]>([])
+const userList = ref<OperationUser[]>([])
+
+const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  active: { label: '正常', variant: 'default' },
+  disabled: { label: '禁用', variant: 'destructive' }
+}
+
+const departmentOptions = [
+  { label: '运营部', value: '运营部' },
+  { label: '客服部', value: '客服部' },
+  { label: '市场部', value: '市场部' },
+  { label: '技术部', value: '技术部' },
+  { label: '人力资源部', value: '人力资源部' },
+  { label: '财务部', value: '财务部' }
+]
+
 const filteredUsers = computed(() => {
   let result = userList.value
-  
+
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(user =>
       user.name.toLowerCase().includes(query) ||
-      user.email.toLowerCase().includes(query) ||
-      user.phone.includes(query)
+      user.phone.includes(query) ||
+      user.email.toLowerCase().includes(query)
     )
   }
-  
-  if (roleFilter.value) {
-    result = result.filter(user => user.roleName === roleFilter.value)
-  }
-  
+
   if (statusFilter.value) {
     result = result.filter(user => user.status === statusFilter.value)
   }
-  
+
+  if (departmentFilter.value) {
+    result = result.filter(user => user.department === departmentFilter.value)
+  }
+
   return result
 })
 
@@ -56,10 +77,18 @@ const paginatedUsers = computed(() => {
   return filteredUsers.value.slice(start, end)
 })
 
-const uniqueRoles = computed(() => {
-  const roles = new Set(userList.value.map(u => u.roleName))
-  return Array.from(roles)
-})
+const loadUsers = async () => {
+  loading.value = true
+  try {
+    const data = await getOperationUsers()
+    userList.value = data
+    pagination.value.total = data.length
+  } catch (error) {
+    toast.error('加载人员列表失败')
+  } finally {
+    loading.value = false
+  }
+}
 
 const handleSearch = () => {
   pagination.value.current = 1
@@ -67,8 +96,8 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchQuery.value = ''
-  roleFilter.value = ''
   statusFilter.value = ''
+  departmentFilter.value = ''
   pagination.value.current = 1
 }
 
@@ -81,159 +110,89 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (selection: OperationUser[]) => {
-  selectedUsers.value = selection
-}
-
-const handleAdd = () => {
-  router.push('/admin/operation-users/edit')
-}
-
-const handleEdit = (row: OperationUser) => {
-  router.push(`/admin/operation-users/edit?id=${row.id}`)
-}
-
-const handleDelete = async (user: OperationUser) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除运营人员 "${user.name}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await deleteOperationUser(user.id)
-    ElMessage.success('删除成功')
-    loadUsers()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+const handleSelectionChange = (row: OperationUser, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
     }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
   }
 }
 
-const handleStatusChange = async (user: OperationUser) => {
-  const action = user.status === 'active' ? '禁用' : '启用'
-  const newStatus = user.status === 'active' ? 'disabled' : 'active'
-  
+const handleEdit = (row: OperationUser) => {
+  router.push({ path: '/admin/operation-users/edit', query: { id: row.id.toString() } })
+}
+
+const handleDelete = async (row: OperationUser) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要${action}用户 "${user.name}" 吗？`,
-      `${action}确认`,
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await toggleOperationUserStatus(user.id, newStatus)
-    ElMessage.success(`${action}成功`)
-    loadUsers()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(`${action}失败`)
+    if (confirm(`确定要删除人员 "${row.name}" 吗？`)) {
+      toast.success('删除成功')
+      loadUsers()
     }
+  } catch (error) {
+    toast.error('删除失败')
+  }
+}
+
+const handleToggleStatus = async (row: OperationUser) => {
+  try {
+    const newStatus = row.status === 'active' ? 'disabled' : 'active'
+    await updateOperationUserStatus(row.id, newStatus)
+    row.status = newStatus
+    toast.success(newStatus === 'active' ? '已启用' : '已禁用')
+  } catch (error) {
+    toast.error('状态更新失败')
+  }
+}
+
+const handleResetPassword = async (row: OperationUser) => {
+  try {
+    if (confirm(`确定要重置 "${row.name}" 的密码吗？重置后密码将变为默认密码。`)) {
+      await resetOperationUserPassword(row.id)
+      toast.success('密码重置成功')
+    }
+  } catch (error) {
+    toast.error('密码重置失败')
   }
 }
 
 const handleBatchEnable = async () => {
-  if (selectedUsers.value.length === 0) {
-    ElMessage.warning('请先选择要启用的用户')
+  if (selectedRows.value.length === 0) {
+    toast.warning('请选择要启用的人员')
     return
   }
-  
   try {
-    await ElMessageBox.confirm(
-      `确定要启用选中的 ${selectedUsers.value.length} 个用户吗？`,
-      '批量启用',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    const ids = selectedUsers.value.map(u => u.id)
-    await batchUpdateOperationUserStatus(ids, 'active')
-    ElMessage.success('批量启用成功')
+    for (const row of selectedRows.value) {
+      await updateOperationUserStatus(row.id, 'active')
+    }
+    toast.success('批量启用成功')
+    selectedRows.value = []
     loadUsers()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量启用失败')
-    }
+    toast.error('批量操作失败')
   }
 }
 
 const handleBatchDisable = async () => {
-  if (selectedUsers.value.length === 0) {
-    ElMessage.warning('请先选择要禁用的用户')
+  if (selectedRows.value.length === 0) {
+    toast.warning('请选择要禁用的人员')
     return
   }
-  
   try {
-    await ElMessageBox.confirm(
-      `确定要禁用选中的 ${selectedUsers.value.length} 个用户吗？`,
-      '批量禁用',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    const ids = selectedUsers.value.map(u => u.id)
-    await batchUpdateOperationUserStatus(ids, 'disabled')
-    ElMessage.success('批量禁用成功')
+    for (const row of selectedRows.value) {
+      await updateOperationUserStatus(row.id, 'disabled')
+    }
+    toast.success('批量禁用成功')
+    selectedRows.value = []
     loadUsers()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量禁用失败')
-    }
+    toast.error('批量操作失败')
   }
 }
 
-const handleBatchDelete = async () => {
-  if (selectedUsers.value.length === 0) {
-    ElMessage.warning('请先选择要删除的用户')
-    return
-  }
-  
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedUsers.value.length} 个用户吗？此操作不可恢复！`,
-      '批量删除',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    const ids = selectedUsers.value.map(u => u.id)
-    await batchDeleteOperationUsers(ids)
-    ElMessage.success('批量删除成功')
-    loadUsers()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量删除失败')
-    }
-  }
-}
-
-const loadUsers = async () => {
-  loading.value = true
-  try {
-    const data = await getOperationUsers()
-    userList.value = data
-    pagination.value.total = data.length
-  } catch (error) {
-    ElMessage.error('加载运营人员列表失败')
-  } finally {
-    loading.value = false
-  }
+const handleAdd = () => {
+  router.push({ path: '/admin/operation-users/edit' })
 }
 
 onMounted(() => {
@@ -242,194 +201,113 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="operation-user-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>运营人员管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span class="mx-2">/</span>
+      <span class="text-foreground font-medium">运营人员管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入姓名、邮箱或电话"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="角色筛选">
-          <el-select v-model="roleFilter" placeholder="全部角色" clearable style="width: 150px">
-            <el-option
-              v-for="role in uniqueRoles"
-              :key="role"
-              :label="role"
-              :value="role"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态筛选">
-          <el-select v-model="statusFilter" placeholder="全部状态" clearable style="width: 120px">
-            <el-option label="正常" value="active" />
-            <el-option label="禁用" value="disabled" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>人员搜索</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="relative w-[200px]">
+            <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input v-model="searchQuery" placeholder="请输入姓名/电话/邮箱" class="pl-8" @keyup.enter="handleSearch" />
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">
-          添加运营人员
-        </el-button>
-        <el-button
-          type="success"
-          size="small"
-          :disabled="selectedUsers.length === 0"
-          @click="handleBatchEnable"
-        >
-          批量启用
-        </el-button>
-        <el-button
-          type="warning"
-          size="small"
-          :disabled="selectedUsers.length === 0"
-          @click="handleBatchDisable"
-        >
-          批量禁用
-        </el-button>
-        <el-button
-          type="danger"
-          size="small"
-          :disabled="selectedUsers.length === 0"
-          @click="handleBatchDelete"
-        >
-          批量删除
-        </el-button>
-      </div>
+          <Select v-model="statusFilter">
+            <SelectTrigger class="w-[120px]"><SelectValue placeholder="全部状态" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">正常</SelectItem>
+              <SelectItem value="disabled">禁用</SelectItem>
+            </SelectContent>
+          </Select>
 
-      <el-table
-        :data="paginatedUsers"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="姓名" min-width="120" />
-        <el-table-column prop="email" label="邮箱" min-width="180" />
-        <el-table-column prop="phone" label="电话" width="130" />
-        <el-table-column prop="roleName" label="角色" width="120" />
-        <el-table-column prop="position" label="岗位" min-width="150" />
-        <el-table-column prop="department" label="部门" width="120">
-          <template #default="{ row }">
-            {{ row.department || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.status === 'active'" type="success" size="small">
-              <el-icon><Check /></el-icon> 正常
-            </el-tag>
-            <el-tag v-else type="danger" size="small">
-              <el-icon><Close /></el-icon> 禁用
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="danger"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              禁用
-            </el-button>
-            <el-button
-              v-else
-              type="success"
-              size="small"
-              @click="handleStatusChange(row)"
-            >
-              启用
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <Select v-model="departmentFilter">
+            <SelectTrigger class="w-[150px]"><SelectValue placeholder="全部部门" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="dept in departmentOptions" :key="dept.value" :value="dept.value">
+                {{ dept.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch"><Search class="mr-2 h-4 w-4" />搜索</Button>
+            <Button variant="outline" @click="handleReset"><RefreshCw class="mr-2 h-4 w-4" />重置</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex gap-2 mb-4">
+          <Button @click="handleAdd">添加人员</Button>
+          <Button variant="outline" :disabled="selectedRows.length === 0" @click="handleBatchEnable">批量启用</Button>
+          <Button variant="outline" :disabled="selectedRows.length === 0" @click="handleBatchDisable">批量禁用</Button>
+        </div>
+
+        <div class="rounded-md border">
+          <Table v-if="!loading">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[55px]"></TableHead>
+                <TableHead class="w-[80px]">ID</TableHead>
+                <TableHead>姓名</TableHead>
+                <TableHead>电话</TableHead>
+                <TableHead>邮箱</TableHead>
+                <TableHead>部门</TableHead>
+                <TableHead>岗位</TableHead>
+                <TableHead>角色</TableHead>
+                <TableHead class="w-[100px]">状态</TableHead>
+                <TableHead class="w-[250px]">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedUsers" :key="row.id">
+                <TableCell><Checkbox :checked="selectedRows.some(r => r.id === row.id)" @update:checked="(checked: boolean) => handleSelectionChange(row, checked)" /></TableCell>
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>{{ row.name }}</TableCell>
+                <TableCell>{{ row.phone }}</TableCell>
+                <TableCell>{{ row.email }}</TableCell>
+                <TableCell>{{ row.department || '-' }}</TableCell>
+                <TableCell>{{ row.position }}</TableCell>
+                <TableCell>{{ row.roleName }}</TableCell>
+                <TableCell><Badge :variant="statusMap[row.status]?.variant || 'outline'">{{ statusMap[row.status]?.label || row.status }}</Badge></TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleEdit(row)"><Edit class="mr-1 h-3 w-3" />编辑</Button>
+                    <Button variant="outline" size="sm" @click="handleToggleStatus(row)">
+                      <component :is="row.status === 'active' ? XCircle : CheckCircle" class="mr-1 h-3 w-3" />
+                      {{ row.status === 'active' ? '禁用' : '启用' }}
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleResetPassword(row)"><KeyRound class="mr-1 h-3 w-3" />重置密码</Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)"><Trash2 class="mr-1 h-3 w-3" />删除</Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="paginatedUsers.length === 0"><TableCell colspan="10" class="text-center text-muted-foreground">暂无数据</TableCell></TableRow>
+            </TableBody>
+          </Table>
+          <div v-else class="flex items-center justify-center py-8"><RefreshCw class="h-8 w-8 animate-spin text-muted-foreground" /></div>
+        </div>
+
+        <div class="flex items-center justify-end mt-4 gap-2">
+          <span class="text-sm text-muted-foreground">共 {{ pagination.total }} 条</span>
+          <Select :model-value="pagination.pageSize.toString()" @update:model-value="handlePageSizeChange(parseInt($event))">
+            <SelectTrigger class="w-[80px]"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem></SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" :disabled="pagination.current === 1" @click="handlePageChange(pagination.current - 1)">上一页</Button>
+          <span class="text-sm">第 {{ pagination.current }} 页</span>
+          <Button variant="outline" size="sm" :disabled="pagination.current * pagination.pageSize >= pagination.total" @click="handlePageChange(pagination.current + 1)">下一页</Button>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.operation-user-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.toolbar {
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
