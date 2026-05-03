@@ -1,38 +1,39 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElCard,
-  ElPagination,
-  ElEmpty,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElMessage,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElRate,
-  ElIcon,
-  ElStatistic,
-  ElRow,
-  ElCol,
-  ElTabs,
-  ElTabPane
-} from 'element-plus'
+import { toast } from 'sonner'
 import {
   Search,
   Refresh,
   Star,
-  ChatDotRound,
+  MessageSquare,
   Check,
-  Close
-} from '@element-plus/icons-vue'
+  X,
+  Flag,
+  ChevronsLeft,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsRight
+} from 'lucide-vue-next'
 import { getServiceRecords, addServiceFeedback } from '@/api/pms/serviceRecord'
-import dayjs from 'dayjs'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Input from '@/components/ui/input/Input.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface FeedbackItem {
   id: number
@@ -95,6 +96,8 @@ const paginatedFeedbacks = computed(() => {
 
 const totalCount = computed(() => filteredFeedbacks.value.length)
 
+const totalPages = computed(() => Math.ceil(totalCount.value / pageSize.value))
+
 const stats = computed(() => {
   const total = feedbacks.value.length
   const positive = feedbacks.value.filter(f => f.type === 'positive').length
@@ -117,12 +120,12 @@ const stats = computed(() => {
 })
 
 const getTypeTag = (type: string) => {
-  const map: Record<string, { type: 'success' | 'warning' | 'danger'; text: string }> = {
-    positive: { type: 'success', text: '好评' },
-    neutral: { type: 'warning', text: '中评' },
-    negative: { type: 'danger', text: '差评' }
+  const map: Record<string, { class: string; text: string }> = {
+    positive: { class: 'bg-green-100 text-green-800', text: '好评' },
+    neutral: { class: 'bg-yellow-100 text-yellow-800', text: '中评' },
+    negative: { class: 'bg-red-100 text-red-800', text: '差评' }
   }
-  return map[type] || { type: 'info', text: '未知' }
+  return map[type] || { class: 'bg-gray-100 text-gray-800', text: '未知' }
 }
 
 const getRatingType = (rating: number): 'positive' | 'neutral' | 'negative' => {
@@ -162,7 +165,7 @@ const fetchFeedbacks = async () => {
     }
   } catch (error) {
     console.error('获取服务反馈失败:', error)
-    ElMessage.error('获取服务反馈失败，请稍后重试')
+    toast.error('获取服务反馈失败，请稍后重试')
     feedbacks.value = []
   } finally {
     loading.value = false
@@ -178,7 +181,7 @@ const handleReply = (row: FeedbackItem) => {
 const submitReply = async () => {
   if (!currentFeedback.value) return
   if (!replyContent.value.trim()) {
-    ElMessage.warning('请填写回复内容')
+    toast.warning('请填写回复内容')
     return
   }
 
@@ -194,19 +197,19 @@ const submitReply = async () => {
       feedback.responseContent = replyContent.value
     }
 
-    ElMessage.success('回复成功')
+    toast.success('回复成功')
     replyDialogVisible.value = false
     currentFeedback.value = null
     replyContent.value = ''
   } catch (error) {
     console.error('回复失败:', error)
-    ElMessage.error('回复失败，请稍后重试')
+    toast.error('回复失败，请稍后重试')
   }
 }
 
 const toggleImportant = (row: FeedbackItem) => {
   row.isImportant = !row.isImportant
-  ElMessage.success(row.isImportant ? '已标记为重要' : '已取消重要标记')
+  toast.success(row.isImportant ? '已标记为重要' : '已取消重要标记')
 }
 
 const handlePageChange = (newPage: number) => {
@@ -224,292 +227,254 @@ const resetFilters = () => {
   page.value = 1
 }
 
+const formatDate = (date: string) => {
+  return new Date(date).toLocaleString('zh-CN')
+}
+
+const renderStars = (rating: number) => {
+  return Array.from({ length: 5 }, (_, i) => i < rating)
+}
+
 onMounted(() => {
   fetchFeedbacks()
 })
 </script>
 
 <template>
-  <div class="service-feedback">
-    <el-card shadow="hover" class="stats-card">
-      <el-row :gutter="20">
-        <el-col :span="4">
-          <el-statistic title="反馈总数" :value="stats.total">
-            <template #prefix>
-              <el-icon><ChatDotRound /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="4">
-          <el-statistic title="好评数" :value="stats.positive">
-            <template #prefix>
-              <el-icon style="color: #67c23a"><Star /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="4">
-          <el-statistic title="中评数" :value="stats.neutral">
-            <template #prefix>
-              <el-icon style="color: #e6a23c"><Star /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="4">
-          <el-statistic title="差评数" :value="stats.negative">
-            <template #prefix>
-              <el-icon style="color: #f56c6c"><Star /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="4">
-          <el-statistic title="好评率" :value="`${stats.positive > 0 ? ((stats.positive / stats.total) * 100).toFixed(1) : 0}%`">
-            <template #prefix>
-              <el-icon><Check /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="4">
-          <el-statistic title="平均分" :value="stats.avgRating">
-            <template #prefix>
-              <el-icon><Star /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-      </el-row>
-    </el-card>
-
-    <el-card shadow="hover" class="feedback-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">服务反馈管理</span>
-          <el-button type="primary" :icon="Refresh" @click="fetchFeedbacks">刷新</el-button>
+  <div class="service-feedback p-6">
+    <!-- Stats -->
+    <Card class="mb-5">
+      <CardContent class="pt-6">
+        <div class="grid grid-cols-6 gap-4">
+          <div class="text-center p-3 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-gray-500 mb-1">
+              <MessageSquare class="h-4 w-4" />
+              <span class="text-sm">反馈总数</span>
+            </div>
+            <div class="text-2xl font-semibold text-gray-900">{{ stats.total }}</div>
+          </div>
+          <div class="text-center p-3 bg-green-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-green-600 mb-1">
+              <Star class="h-4 w-4" />
+              <span class="text-sm">好评数</span>
+            </div>
+            <div class="text-2xl font-semibold text-green-600">{{ stats.positive }}</div>
+          </div>
+          <div class="text-center p-3 bg-yellow-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-yellow-600 mb-1">
+              <Star class="h-4 w-4" />
+              <span class="text-sm">中评数</span>
+            </div>
+            <div class="text-2xl font-semibold text-yellow-600">{{ stats.neutral }}</div>
+          </div>
+          <div class="text-center p-3 bg-red-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-red-600 mb-1">
+              <Star class="h-4 w-4" />
+              <span class="text-sm">差评数</span>
+            </div>
+            <div class="text-2xl font-semibold text-red-600">{{ stats.negative }}</div>
+          </div>
+          <div class="text-center p-3 bg-blue-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-blue-600 mb-1">
+              <Check class="h-4 w-4" />
+              <span class="text-sm">好评率</span>
+            </div>
+            <div class="text-2xl font-semibold text-blue-600">{{ stats.positive > 0 ? ((stats.positive / stats.total) * 100).toFixed(1) : 0 }}%</div>
+          </div>
+          <div class="text-center p-3 bg-purple-50 rounded-lg">
+            <div class="flex items-center justify-center gap-1 text-purple-600 mb-1">
+              <Star class="h-4 w-4" />
+              <span class="text-sm">平均分</span>
+            </div>
+            <div class="text-2xl font-semibold text-purple-600">{{ stats.avgRating }}</div>
+          </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-tabs v-model="filterType">
-        <el-tab-pane
-          v-for="tab in typeOptions"
-          :key="tab.value"
-          :label="tab.label"
-          :name="tab.value"
-        />
-      </el-tabs>
+    <!-- Feedback Table -->
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex justify-between items-center mb-5">
+          <h2 class="text-xl font-semibold text-gray-900">服务反馈管理</h2>
+          <Button variant="outline" @click="fetchFeedbacks">
+            <Refresh class="h-4 w-4 mr-1" />
+            刷新
+          </Button>
+        </div>
 
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索用户/服务/反馈内容"
-          style="width: 200px"
-          clearable
-          @keyup.enter="page = 1"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-button @click="resetFilters">重置</el-button>
-      </div>
+        <!-- Filter tabs -->
+        <div class="flex gap-2 mb-4 border-b">
+          <button
+            v-for="tab in typeOptions"
+            :key="tab.value"
+            :class="['px-3 py-2 text-sm font-medium border-b-2 transition', filterType === tab.value ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700']"
+            @click="filterType = tab.value"
+          >
+            {{ tab.label }}
+          </button>
+        </div>
 
-      <el-table :data="paginatedFeedbacks" v-loading="loading" style="width: 100%">
-        <el-table-column label="重要" width="60" align="center">
-          <template #default="{ row }">
-            <el-icon
-              v-if="row.isImportant"
-              style="color: #f56c6c; cursor: pointer"
-              @click="toggleImportant(row)"
-            >
-              <Star />
-            </el-icon>
-            <el-icon
-              v-else
-              style="color: #dcdfe6; cursor: pointer"
-              @click="toggleImportant(row)"
-            >
-              <Star />
-            </el-icon>
-          </template>
-        </el-table-column>
-        <el-table-column prop="userName" label="用户名称" width="120" />
-        <el-table-column prop="serviceName" label="服务名称" min-width="150" />
-        <el-table-column label="评分" width="120">
-          <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled show-score text-color="#ff9900" />
-          </template>
-        </el-table-column>
-        <el-table-column label="反馈类型" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getTypeTag(row.type).type" size="small">
-              {{ getTypeTag(row.type).text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="content" label="反馈内容" min-width="300" show-overflow-tooltip />
-        <el-table-column label="回复状态" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.responded" type="success" size="small">已回复</el-tag>
-            <el-tag v-else type="info" size="small">待回复</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="反馈时间" width="160">
-          <template #default="{ row }">
-            {{ row.createdAt ? dayjs(row.createdAt).format('YYYY-MM-DD HH:mm') : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              link
-              @click="handleReply(row)"
-            >
-              {{ row.responded ? '追加回复' : '回复' }}
-            </el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无服务反馈数据" />
-        </template>
-      </el-table>
+        <!-- Search bar -->
+        <div class="flex gap-3 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">搜索</label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                v-model="searchKeyword"
+                placeholder="搜索用户/服务/反馈内容"
+                class="pl-9 w-[250px]"
+                @keyup.enter="page = 1"
+              />
+            </div>
+          </div>
+          <Button variant="outline" @click="resetFilters">重置</Button>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          :total="totalCount"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+        <!-- Loading -->
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-    <el-dialog
-      v-model="replyDialogVisible"
-      :title="currentFeedback?.responded ? '追加回复' : '回复反馈'"
-      width="600px"
-    >
-      <div v-if="currentFeedback" class="reply-dialog">
-        <div class="feedback-info">
-          <p><strong>用户:</strong> {{ currentFeedback.userName }}</p>
-          <p><strong>服务:</strong> {{ currentFeedback.serviceName }}</p>
-          <p><strong>评分:</strong> <el-rate v-model="currentFeedback.rating" disabled /></p>
-          <p><strong>反馈内容:</strong></p>
-          <p class="feedback-content">{{ currentFeedback.content }}</p>
-          <div v-if="currentFeedback.responseContent" class="response-info">
-            <p><strong>已回复:</strong></p>
-            <p class="response-content">{{ currentFeedback.responseContent }}</p>
+        <!-- Empty -->
+        <div v-else-if="feedbacks.length === 0" class="text-center py-8">
+          <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+            <MessageSquare class="w-8 h-8 text-gray-400" />
+          </div>
+          <p class="text-gray-500">暂无服务反馈数据</p>
+        </div>
+
+        <!-- Table -->
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600 w-[60px]">重要</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]">用户名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">服务名称</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600 w-[120px]">评分</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600 w-[80px]">类型</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600">反馈内容</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-gray-600 w-[100px]">回复状态</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-[160px]">反馈时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-gray-600 w-[120px]">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedFeedbacks" :key="row.id" class="border-b border-gray-100 hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-center">
+                  <button @click="toggleImportant(row)">
+                    <Star :class="['h-4 w-4', row.isImportant ? 'text-red-500 fill-red-500' : 'text-gray-300']" />
+                  </button>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ row.userName }}</td>
+                <td class="py-3 px-4 text-sm text-gray-700 max-w-[150px] truncate">{{ row.serviceName }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex justify-center gap-0.5">
+                    <span v-for="(filled, i) in renderStars(row.rating)" :key="i">
+                      <Star :class="['h-4 w-4', filled ? 'text-amber-400 fill-amber-400' : 'text-gray-200']" />
+                    </span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-center">
+                  <Badge :class="getTypeTag(row.type).class">
+                    {{ getTypeTag(row.type).text }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700 max-w-[300px] truncate">{{ row.content }}</td>
+                <td class="py-3 px-4 text-center">
+                  <Badge v-if="row.responded" class="bg-green-100 text-green-800">已回复</Badge>
+                  <Badge v-else class="bg-gray-100 text-gray-800">待回复</Badge>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-700">{{ formatDate(row.createdAt) }}</td>
+                <td class="py-3 px-4">
+                  <Button variant="link" size="sm" class="h-auto p-0 text-primary" @click="handleReply(row)">
+                    {{ row.responded ? '追加回复' : '回复' }}
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div v-if="totalCount > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>共 {{ totalCount }} 条</span>
+            <span>每页</span>
+            <Select :model-value="pageSize.toString()" @update:model-value="(v) => handleSizeChange(Number(v))">
+              <SelectTrigger class="w-[70px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+              </SelectContent>
+            </Select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="handlePageChange(1)">
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === 1" @click="handlePageChange(page - 1)">
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <span class="px-3 text-sm">{{ page }} / {{ totalPages }}</span>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="handlePageChange(page + 1)">
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="icon" class="h-8 w-8" :disabled="page === totalPages" @click="handlePageChange(totalPages)">
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <!-- Reply Dialog -->
+    <Dialog v-model:open="replyDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{{ currentFeedback?.responded ? '追加回复' : '回复反馈' }}</DialogTitle>
+        </DialogHeader>
+
+        <div v-if="currentFeedback" class="space-y-4 py-4">
+          <div class="bg-gray-50 p-4 rounded-lg space-y-2 text-sm text-gray-600">
+            <p><strong>用户:</strong> {{ currentFeedback.userName }}</p>
+            <p><strong>服务:</strong> {{ currentFeedback.serviceName }}</p>
+            <p><strong>评分:</strong></p>
+            <div class="flex gap-0.5">
+              <span v-for="(filled, i) in renderStars(currentFeedback.rating)" :key="i">
+                <Star :class="['h-4 w-4', filled ? 'text-amber-400 fill-amber-400' : 'text-gray-200']" />
+              </span>
+            </div>
+            <p><strong>反馈内容:</strong></p>
+            <p class="bg-white p-3 rounded border-l-4 border-blue-500">{{ currentFeedback.content }}</p>
+            <div v-if="currentFeedback.responseContent" class="mt-4 pt-4 border-t">
+              <p><strong>已回复:</strong></p>
+              <p class="bg-white p-3 rounded border-l-4 border-green-500">{{ currentFeedback.responseContent }}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium text-gray-700">回复内容 <span class="text-red-500">*</span></label>
+            <textarea
+              v-model="replyContent"
+              rows="4"
+              placeholder="请输入回复内容"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            ></textarea>
           </div>
         </div>
 
-        <el-form label-width="80px">
-          <el-form-item label="回复内容" required>
-            <el-input
-              v-model="replyContent"
-              type="textarea"
-              :rows="4"
-              placeholder="请输入回复内容"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <el-button @click="replyDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitReply">提交回复</el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="replyDialogVisible = false">取消</Button>
+          <Button class="bg-primary" @click="submitReply">提交回复</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.service-feedback {
-  padding: 0;
-}
-
-.stats-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.feedback-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.search-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.reply-dialog {
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.feedback-info {
-  background: #f5f7fa;
-  padding: 16px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-}
-
-.feedback-info p {
-  margin: 8px 0;
-  color: #606266;
-}
-
-.feedback-content {
-  background: #fff;
-  padding: 12px;
-  border-radius: 4px;
-  margin: 8px 0;
-  border-left: 3px solid #409eff;
-}
-
-.response-info {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #e4e7ed;
-}
-
-.response-content {
-  background: #fff;
-  padding: 12px;
-  border-radius: 4px;
-  margin: 8px 0;
-  border-left: 3px solid #67c23a;
-}
-
-:deep(.el-statistic__head) {
-  font-size: 14px;
-  color: #909399;
-}
-
-:deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-}
-
-:deep(.el-rate) {
-  display: inline-flex;
-}
-</style>
