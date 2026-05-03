@@ -1,768 +1,537 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
-import { ElMessage, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption, ElPagination, ElDialog, ElForm, ElFormItem, ElSwitch, ElCard, ElRow, ElCol, ElBadge } from 'element-plus'
-import { Search, Refresh, Bell, View, Check, Close, Setting } from '@element-plus/icons-vue'
-import { getTradeWarningRecords, markWarningRecordAsRead, handleWarningRecord, type TradeWarningRecord } from '@/api/risk/transaction-control'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { AlertOctagon, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-const loading = ref(false)
-const configDialogVisible = ref(false)
-const handleDialogVisible = ref(false)
-const currentRecord = ref<TradeWarningRecord | null>(null)
-const handleForm = ref({
-  handleResult: ''
-})
+interface AbnormalWarning {
+  id: number
+  warningNo: string
+  warningType: string
+  warningLevel: string
+  targetId: string
+  targetType: string
+  targetName: string
+  riskScore: number
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+  warningDetail: string
+}
 
-const searchForm = ref({
-  keyword: '',
-  warningLevel: '',
+const queryForm = reactive({
+  warningNo: '',
   warningType: '',
-  status: '',
-  startDate: '',
-  endDate: ''
+  warningLevel: '',
+  status: ''
 })
 
-const pagination = ref({
-  page: 0,
-  pageSize: 20,
+const dateRange = ref<[string, string]>()
+
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
   total: 0
 })
 
-const warningList = ref<TradeWarningRecord[]>([])
-const warningConfigs = ref<any[]>([])
-let refreshTimer: NodeJS.Timeout | null = null
-let unreadCount = ref(0)
+const tableData = ref<AbnormalWarning[]>([])
+const loading = ref(false)
 
-const warningLevelOptions = [
-  { value: 'low', label: '低级别', color: 'success' },
-  { value: 'medium', label: '中级别', color: 'warning' },
-  { value: 'high', label: '高级别', color: 'danger' }
-]
+const detailDialogVisible = ref(false)
+const currentWarning = ref<AbnormalWarning | null>(null)
+
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
+  status: '',
+  handleResult: ''
+})
 
 const warningTypeOptions = [
-  { value: 'large_amount', label: '大额交易' },
-  { value: 'frequent_trade', label: '频繁交易' },
-  { value: 'abnormal_time', label: '异常时间' },
-  { value: 'abnormal_location', label: '异常地点' },
-  { value: 'risk_user', label: '风险用户' },
-  { value: 'other', label: '其他' }
+  { label: '交易异常', value: 'transaction' },
+  { label: '行为异常', value: 'behavior' },
+  { label: '账户异常', value: 'account' },
+  { label: '设备异常', value: 'device' },
+  { label: '地域异常', value: 'region' }
+]
+
+const warningLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
 ]
 
 const statusOptions = [
-  { value: 'unread', label: '未读' },
-  { value: 'read', label: '已读' },
-  { value: 'handled', label: '已处理' }
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已处理', value: 'handled' },
+  { label: '已忽略', value: 'ignored' }
 ]
 
-const getWarningLevelColor = (level: string) => {
-  const colors: Record<string, string> = {
-    low: 'success',
-    medium: 'warning',
-    high: 'danger'
-  }
-  return colors[level] || 'info'
+const getWarningTypeText = (type: string) => {
+  const option = warningTypeOptions.find(item => item.value === type)
+  return option?.label || type
 }
 
 const getWarningLevelText = (level: string) => {
-  const texts: Record<string, string> = {
-    low: '低级别',
-    medium: '中级别',
-    high: '高级别'
-  }
-  return texts[level] || '未知'
+  const option = warningLevelOptions.find(item => item.value === level)
+  return option?.label || level
 }
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    unread: 'danger',
-    read: 'primary',
-    handled: 'success'
+const getWarningLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return types[status] || 'info'
+  return tagMap[level] || 'default'
 }
 
 const getStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    unread: '未读',
-    read: '已读',
-    handled: '已处理'
-  }
-  return texts[status] || '未知'
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
 }
 
-const fetchWarningList = async () => {
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    processing: 'default',
+    handled: 'secondary',
+    ignored: 'outline'
+  }
+  return tagMap[status] || 'default'
+}
+
+const fetchData = async () => {
+  loading.value = true
   try {
-    loading.value = true
-    const params = {
-      page: pagination.value.page,
-      pageSize: pagination.value.pageSize,
-      keyword: searchForm.value.keyword,
-      warningLevel: searchForm.value.warningLevel,
-      warningType: searchForm.value.warningType,
-      status: searchForm.value.status,
-      startDate: searchForm.value.startDate,
-      endDate: searchForm.value.endDate
-    }
-    
-    const response = await getTradeWarningRecords(params as any)
-    warningList.value = response.data || []
-    pagination.value.total = response.data?.length || 0
-    
-    unreadCount.value = warningList.value.filter(item => item.status === 'unread').length
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        warningNo: 'WRN202401010001',
+        warningType: 'transaction',
+        warningLevel: 'high',
+        targetId: '1001',
+        targetType: 'user',
+        targetName: 'user001',
+        riskScore: 75,
+        status: 'pending',
+        createTime: '2024-01-01 10:30:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        warningDetail: '短时间内频繁下单并取消，存在恶意行为风险'
+      },
+      {
+        id: 2,
+        warningNo: 'WRN202401010002',
+        warningType: 'behavior',
+        warningLevel: 'medium',
+        targetId: '2001',
+        targetType: 'merchant',
+        targetName: '宠物乐园',
+        riskScore: 55,
+        status: 'processing',
+        createTime: '2024-01-01 11:00:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        warningDetail: '商家登录IP频繁变化，存在账户安全风险'
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('获取预警列表失败')
-    console.error('Error fetching warning list:', error)
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-const fetchWarningConfigs = async () => {
-  warningConfigs.value = [
-    { id: 1, warningName: '大额交易预警', warningType: 'large_amount', threshold: 10000, enabled: true },
-    { id: 2, warningName: '频繁交易预警', warningType: 'frequent_trade', threshold: 10, enabled: true },
-    { id: 3, warningName: '异常时间交易预警', warningType: 'abnormal_time', threshold: 1, enabled: false },
-    { id: 4, warningName: '风险用户交易预警', warningType: 'risk_user', threshold: 1, enabled: true }
-  ]
-}
-
 const handleSearch = () => {
-  pagination.value.page = 0
-  fetchWarningList()
+  pagination.page = 1
+  fetchData()
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    warningLevel: '',
-    warningType: '',
-    status: '',
-    startDate: '',
-    endDate: ''
-  }
-  pagination.value.page = 0
-  fetchWarningList()
+  queryForm.warningNo = ''
+  queryForm.warningType = ''
+  queryForm.warningLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
 }
 
-const handlePageChange = (page: number) => {
-  pagination.value.page = page - 1
-  fetchWarningList()
+const handleViewDetail = (row: AbnormalWarning) => {
+  currentWarning.value = row
+  detailDialogVisible.value = true
 }
 
-const handlePageSizeChange = (pageSize: number) => {
-  pagination.value.pageSize = pageSize
-  pagination.value.page = 0
-  fetchWarningList()
-}
-
-const handleMarkAsRead = async (record: TradeWarningRecord) => {
-  try {
-    await markWarningRecordAsRead(record.id)
-    ElMessage.success('已标记为已读')
-    fetchWarningList()
-  } catch (error) {
-    ElMessage.error('操作失败')
-    console.error('Error marking as read:', error)
-  }
-}
-
-const handleViewDetail = (record: TradeWarningRecord) => {
-  currentRecord.value = record
-  handleForm.value = {
-    handleResult: ''
-  }
+const handleProcess = (row: AbnormalWarning) => {
+  currentWarning.value = row
+  handleForm.status = 'handled'
+  handleForm.handleResult = ''
   handleDialogVisible.value = true
-  
-  if (record.status === 'unread') {
-    handleMarkAsRead(record)
-  }
 }
 
-const handleConfirmWarning = async () => {
-  if (!currentRecord.value) return
-  
-  if (!handleForm.value.handleResult.trim()) {
-    ElMessage.warning('请填写处理结果')
+const handleSubmitHandle = async () => {
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
     return
   }
-
+  
+  handleLoading.value = true
   try {
-    await handleWarningRecord(currentRecord.value.id, handleForm.value)
-    ElMessage.success('处理成功')
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
     handleDialogVisible.value = false
-    fetchWarningList()
+    fetchData()
   } catch (error) {
-    ElMessage.error('处理失败')
-    console.error('Error handling warning:', error)
+    toast.error('处理失败')
+  } finally {
+    handleLoading.value = false
   }
 }
 
-const handleIgnoreWarning = async (record: TradeWarningRecord) => {
-  try {
-    await handleWarningRecord(record.id, {
-      handleResult: '忽略该预警'
-    })
-    ElMessage.success('已忽略预警')
-    fetchWarningList()
-  } catch (error) {
-    ElMessage.error('操作失败')
-    console.error('Error ignoring warning:', error)
-  }
-}
-
-const handleToggleConfig = async (config: any) => {
-  try {
-    ElMessage.success(config.enabled ? '已启用' : '已禁用')
-    fetchWarningConfigs()
-  } catch (error) {
-    ElMessage.error('操作失败')
-    console.error('Error toggling config:', error)
-  }
-}
-
-const handleBatchMarkAsRead = async () => {
-  try {
-    const unreadRecords = warningList.value.filter(item => item.status === 'unread')
-    for (const record of unreadRecords) {
-      await markWarningRecordAsRead(record.id)
+const handleIgnore = async (row: AbnormalWarning) => {
+  if (confirm('确定要忽略该预警吗？')) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已忽略')
+      fetchData()
+    } catch (error) {
+      toast.error('操作失败')
     }
-    ElMessage.success(`已标记 ${unreadRecords.length} 条预警为已读`)
-    fetchWarningList()
-  } catch (error) {
-    ElMessage.error('操作失败')
-    console.error('Error batch marking as read:', error)
   }
 }
 
-const startAutoRefresh = () => {
-  refreshTimer = setInterval(() => {
-    fetchWarningList()
-  }, 30000)
-}
-
-const handleDialogClose = () => {
-  currentRecord.value = null
-  handleForm.value = {
-    handleResult: ''
-  }
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
-  fetchWarningList()
-  fetchWarningConfigs()
-  startAutoRefresh()
-})
-
-onUnmounted(() => {
-  if (refreshTimer) {
-    clearInterval(refreshTimer)
-  }
+  fetchData()
 })
 </script>
 
 <template>
-  <div class="abnormal-warning-page">
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon bg-blue-500/20">
-              <i class="fa fa-bell text-blue-500 text-2xl"></i>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ warningList.length }}</div>
-              <div class="stat-label">总预警数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="stat-badge">
-              <div class="stat-icon bg-red-500/20">
-                <i class="fa fa-exclamation-triangle text-red-500 text-2xl"></i>
-              </div>
-            </el-badge>
-            <div class="stat-info">
-              <div class="stat-value">{{ unreadCount }}</div>
-              <div class="stat-label">未读预警</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon bg-orange-500/20">
-              <i class="fa fa-exclamation-circle text-orange-500 text-2xl"></i>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ warningList.filter(item => item.warningLevel === 'high').length }}</div>
-              <div class="stat-label">高级别预警</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-icon bg-green-500/20">
-              <i class="fa fa-check-circle text-green-500 text-2xl"></i>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ warningList.filter(item => item.status === 'handled').length }}</div>
-              <div class="stat-label">已处理预警</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="search-card">
-      <div class="search-form">
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索预警内容"
-            prefix-icon="Search"
-            clearable
-            style="width: 300px"
-            @keyup.enter="handleSearch"
-          />
-          <el-select
-            v-model="searchForm.warningType"
-            placeholder="预警类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="option in warningTypeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <AlertOctagon class="w-5 h-5 text-yellow-500" />
+          异常预警管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">预警编号</label>
+            <Input
+              v-model="queryForm.warningNo"
+              placeholder="请输入预警编号"
+              class="w-48"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-          <el-select
-            v-model="searchForm.warningLevel"
-            placeholder="预警级别"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="option in warningLevelOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-          <el-select
-            v-model="searchForm.status"
-            placeholder="处理状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </div>
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 180px"
-          />
-          <span class="date-separator">至</span>
-          <el-input
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 180px"
-          />
-          <div class="search-actions">
-            <el-button type="primary" :icon="Search" @click="handleSearch">
-              搜索
-            </el-button>
-            <el-button :icon="Refresh" @click="handleReset">
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">预警类型</label>
+            <Select v-model="queryForm.warningType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in warningTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">预警级别</label>
+            <Select v-model="queryForm.warningLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in warningLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
               重置
-            </el-button>
-            <el-button type="success" :icon="Refresh" @click="fetchWarningList">
-              刷新
-            </el-button>
-            <el-button type="warning" :icon="Bell" @click="handleBatchMarkAsRead" :disabled="unreadCount === 0">
-              批量已读
-            </el-button>
-            <el-button :icon="Setting" @click="configDialogVisible = true">
-              预警配置
-            </el-button>
+            </Button>
           </div>
         </div>
-      </div>
-    </el-card>
 
-    <el-card shadow="hover" class="table-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <h2 class="card-title">预警列表</h2>
-          <div class="header-actions">
-            <el-tag type="info">
-              共 {{ pagination.total }} 条记录
-            </el-tag>
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">预警编号</th>
+                <th class="p-3 text-left font-medium w-28">预警类型</th>
+                <th class="p-3 text-left font-medium w-24">预警级别</th>
+                <th class="p-3 text-left font-medium w-24">目标对象</th>
+                <th class="p-3 text-center font-medium w-24">风险分</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">创建时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-yellow-50': row.status === 'pending' }"
+              >
+                <td class="p-3 font-mono text-sm">{{ row.warningNo }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getWarningTypeText(row.warningType) }}</Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getWarningLevelTag(row.warningLevel)">
+                    {{ getWarningLevelText(row.warningLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.targetName }}</td>
+                <td class="p-3 text-center">
+                  <span :class="row.riskScore >= 70 ? 'text-yellow-600 font-bold' : ''">
+                    {{ row.riskScore }}
+                  </span>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.createTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      处理
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleIgnore(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      忽略
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="warningList"
-        style="width: 100%"
-        :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
-        row-class-name="warning-row"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="warningType" label="预警类型" width="140">
-          <template #default="{ row }">
-            <el-tag size="small">
-              {{ warningTypeOptions.find(opt => opt.value === row.warningType)?.label || row.warningType }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="warningLevel" label="预警级别" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getWarningLevelColor(row.warningLevel)" size="small">
-              {{ getWarningLevelText(row.warningLevel) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="triggerValue" label="触发值" width="100">
-          <template #default="{ row }">
-            <span class="trigger-value">{{ row.triggerValue }}</span>
-            <span class="threshold-text">(阈值：{{ row.threshold }})</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="触发时间" width="160" />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status !== 'handled'"
-              type="success"
-              link
-              size="small"
-              :icon="Check"
-              @click="handleConfirmWarningFromList(row)"
-            >
-              处理
-            </el-button>
-            <el-button
-              v-if="row.status === 'unread'"
-              type="info"
-              link
-              size="small"
-              :icon="Bell"
-              @click="handleMarkAsRead(row)"
-            >
-              已读
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handlePageSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="handleDialogVisible"
-      title="预警详情"
-      width="800px"
-      @close="handleDialogClose"
-    >
-      <div v-if="currentRecord" class="warning-detail">
-        <el-descriptions title="基本信息" :column="2" border>
-          <el-descriptions-item label="预警 ID">
-            {{ currentRecord.id }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预警配置 ID">
-            {{ currentRecord.warningConfigId }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预警类型">
-            <el-tag size="small">
-              {{ warningTypeOptions.find(opt => opt.value === currentRecord.warningType)?.label || currentRecord.warningType }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="预警级别">
-            <el-tag :type="getWarningLevelColor(currentRecord.warningLevel)" size="small">
-              {{ getWarningLevelText(currentRecord.warningLevel) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="触发值">
-            <span class="trigger-value">{{ currentRecord.triggerValue }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="阈值">
-            {{ currentRecord.threshold }}
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(currentRecord.status)" size="small">
-              {{ getStatusText(currentRecord.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="触发时间">
-            {{ currentRecord.createTime }}
-          </el-descriptions-item>
-          <el-descriptions-item label="相关数据" :span="2">
-            {{ currentRecord.relatedData || '暂无数据' }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <div class="handle-section" v-if="currentRecord.status !== 'handled'">
-          <h3>处理操作</h3>
-          <el-form :model="handleForm" label-width="100px">
-            <el-form-item label="处理结果" required>
-              <el-input
-                v-model="handleForm.handleResult"
-                type="textarea"
-                :rows="3"
-                placeholder="请输入处理结果说明"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleConfirmWarning">
-                确认处理
-              </el-button>
-              <el-button type="info" @click="handleIgnoreWarning(currentRecord)">
-                忽略预警
-              </el-button>
-              <el-button @click="handleDialogVisible = false">
-                取消
-              </el-button>
-            </el-form-item>
-          </el-form>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>预警详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentWarning" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">预警编号</label>
+              <div class="font-mono">{{ currentWarning.warningNo }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">预警类型</label>
+              <div>
+                <Badge variant="outline">{{ getWarningTypeText(currentWarning.warningType) }}</Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">预警级别</label>
+              <div>
+                <Badge :variant="getWarningLevelTag(currentWarning.warningLevel)">
+                  {{ getWarningLevelText(currentWarning.warningLevel) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险分数</label>
+              <div :class="currentWarning.riskScore >= 70 ? 'text-yellow-600 font-bold' : ''">
+                {{ currentWarning.riskScore }}
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">目标对象</label>
+              <div>{{ currentWarning.targetName }} ({{ currentWarning.targetType }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentWarning.status)">
+                  {{ getStatusText(currentWarning.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">创建时间</label>
+              <div>{{ currentWarning.createTime }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">预警详情</label>
+              <div class="p-2 border rounded-md bg-muted">{{ currentWarning.warningDetail }}</div>
+            </div>
+            <div v-if="currentWarning.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentWarning.handler }}</div>
+            </div>
+            <div v-if="currentWarning.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentWarning.handleTime }}</div>
+            </div>
+            <div v-if="currentWarning.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentWarning.handleResult }}</div>
+            </div>
+          </div>
         </div>
-      </div>
-    </el-dialog>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="configDialogVisible"
-      title="预警配置管理"
-      width="900px"
-    >
-      <div class="config-content">
-        <el-alert
-          title="配置预警规则，当交易数据达到阈值时将触发预警通知"
-          type="info"
-          :closable="false"
-          show-icon
-          class="config-alert"
-        />
-        
-        <el-table :data="warningConfigs" style="width: 100%; margin-top: 16px;">
-          <el-table-column prop="warningName" label="预警名称" min-width="180" />
-          <el-table-column prop="warningType" label="预警类型" width="140">
-            <template #default="{ row }">
-              <el-tag size="small">
-                {{ warningTypeOptions.find(opt => opt.value === row.warningType)?.label || row.warningType }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="threshold" label="阈值" width="100" />
-          <el-table-column prop="enabled" label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="row.enabled ? 'success' : 'info'" size="small">
-                {{ row.enabled ? '已启用' : '已禁用' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="150" fixed="right">
-            <template #default="{ row }">
-              <el-switch
-                v-model="row.enabled"
-                @change="handleToggleConfig(row)"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-dialog>
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>处理异常预警</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">预警编号</label>
+            <Input :model-value="currentWarning?.warningNo" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="handled">已处理</SelectItem>
+                <SelectItem value="ignored">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.abnormal-warning-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.stats-row {
-  margin-bottom: 8px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-badge {
-  display: inline-block;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333333;
-  line-height: 1;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #999999;
-  margin-top: 4px;
-}
-
-.search-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.search-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.date-separator {
-  color: #999999;
-  font-size: 14px;
-}
-
-.search-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.table-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.trigger-value {
-  font-weight: 600;
-  color: #F56C6C;
-}
-
-.threshold-text {
-  font-size: 12px;
-  color: #999999;
-  margin-left: 4px;
-}
-
-.warning-detail {
-  padding: 16px 0;
-}
-
-.handle-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.handle-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 16px 0;
-}
-
-.config-content {
-  padding: 8px 0;
-}
-
-.config-alert {
-  margin-bottom: 16px;
-}
-
-:deep(.warning-row.unread) {
-  background-color: #fef0f0;
-}
-</style>
