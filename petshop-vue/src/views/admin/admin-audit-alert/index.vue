@@ -1,173 +1,325 @@
 <template>
-  <div class="audit-security-alert">
-    <el-card shadow="hover">
-      <template #header>
-        <span class="font-bold">安全告警管理</span>
-      </template>
+  <div class="p-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="font-bold">安全告警管理</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">告警类型</Label>
+            <Select v-model="queryParams.alertType">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ABNORMAL_LOCATION">异地登录</SelectItem>
+                <SelectItem value="FREQUENT_REQUEST">频繁请求</SelectItem>
+                <SelectItem value="ABNORMAL_OPERATION">异常操作</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">告警级别</Label>
+            <Select v-model="queryParams.alertLevel">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="LOW">低</SelectItem>
+                <SelectItem value="MEDIUM">中</SelectItem>
+                <SelectItem value="HIGH">高</SelectItem>
+                <SelectItem value="CRITICAL">严重</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">状态</Label>
+            <Select v-model="queryParams.status">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PENDING">待处理</SelectItem>
+                <SelectItem value="PROCESSING">处理中</SelectItem>
+                <SelectItem value="RESOLVED">已解决</SelectItem>
+                <SelectItem value="IGNORED">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleQuery">查询</Button>
+            <Button variant="outline" @click="resetQuery">重置</Button>
+          </div>
+        </div>
 
-      <el-form :model="queryParams" :inline="true" class="mb-4">
-        <el-form-item label="告警类型">
-          <el-select v-model="queryParams.alertType" placeholder="请选择" clearable>
-            <el-option label="异地登录" value="ABNORMAL_LOCATION" />
-            <el-option label="频繁请求" value="FREQUENT_REQUEST" />
-            <el-option label="异常操作" value="ABNORMAL_OPERATION" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="告警级别">
-          <el-select v-model="queryParams.alertLevel" placeholder="请选择" clearable>
-            <el-option label="低" value="LOW" />
-            <el-option label="中" value="MEDIUM" />
-            <el-option label="高" value="HIGH" />
-            <el-option label="严重" value="CRITICAL" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="请选择" clearable>
-            <el-option label="待处理" value="PENDING" />
-            <el-option label="处理中" value="PROCESSING" />
-            <el-option label="已解决" value="RESOLVED" />
-            <el-option label="已忽略" value="IGNORED" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">查询</el-button>
-          <el-button @click="resetQuery">重置</el-button>
-        </el-form-item>
-      </el-form>
+        <div class="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-20">ID</TableHead>
+                <TableHead class="w-32">类型</TableHead>
+                <TableHead class="w-20">级别</TableHead>
+                <TableHead class="min-w-48">标题</TableHead>
+                <TableHead class="w-24">状态</TableHead>
+                <TableHead class="w-40">时间</TableHead>
+                <TableHead class="w-48">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-if="loading">
+                <TableCell colspan="7" class="text-center py-8 text-muted-foreground">
+                  加载中...
+                </TableCell>
+              </TableRow>
+              <TableRow v-else-if="tableData.length === 0">
+                <TableCell colspan="7" class="text-center py-8 text-muted-foreground">
+                  暂无数据
+                </TableCell>
+              </TableRow>
+              <TableRow v-for="row in tableData" :key="row.id">
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>{{ row.alertType }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getLevelVariant(row.alertLevel)">{{ row.alertLevel }}</Badge>
+                </TableCell>
+                <TableCell>{{ row.alertTitle }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(row.status)">{{ row.status }}</Badge>
+                </TableCell>
+                <TableCell>{{ row.createdAt }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="handleDetail(row)">详情</Button>
+                    <Button v-if="row.status === 'PENDING'" size="sm" variant="default" @click="handleProcess(row)">
+                      处理
+                    </Button>
+                    <Button v-if="row.status === 'PENDING'" size="sm" variant="secondary" @click="handleIgnore(row)">
+                      忽略
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
 
-      <el-table :data="tableData" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="alertType" label="类型" width="140" />
-        <el-table-column prop="alertLevel" label="级别" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getLevelType(row.alertLevel)" size="small">{{ row.alertLevel }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="alertTitle" label="标题" min-width="200" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">{{ row.status }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="时间" width="180" />
-        <el-table-column label="操作" width="200">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="handleDetail(row)">详情</el-button>
-            <el-button type="success" size="small" @click="handleProcess(row)" v-if="row.status === 'PENDING'">
-              处理
-            </el-button>
-            <el-button type="info" size="small" @click="handleIgnore(row)" v-if="row.status === 'PENDING'">
-              忽略
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">每页</span>
+              <Select v-model="queryParams.pageSize" @update:model-value="handleQuery">
+                <SelectTrigger class="w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10</SelectItem>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                  <SelectItem value="100">100</SelectItem>
+                </SelectContent>
+              </Select>
+              <span class="text-sm">条</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <Button variant="outline" size="sm" :disabled="queryParams.pageNum === 1" @click="handlePageChange(1)">
+                首页
+              </Button>
+              <Button variant="outline" size="sm" :disabled="queryParams.pageNum === 1" @click="handlePageChange(queryParams.pageNum - 1)">
+                上一页
+              </Button>
+              <span class="text-sm">第 {{ queryParams.pageNum }} 页</span>
+              <Button variant="outline" size="sm" :disabled="queryParams.pageNum * parseInt(queryParams.pageSize) >= total" @click="handlePageChange(queryParams.pageNum + 1)">
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-pagination
-        v-model:current-page="queryParams.pageNum"
-        v-model:page-size="queryParams.pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleQuery"
-        @current-change="handleQuery"
-        class="mt-4"
-      />
-    </el-card>
+    <Dialog :open="detailDialogOpen" @update:open="detailDialogOpen = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>告警详情</DialogTitle>
+        </DialogHeader>
+        <div class="p-4 bg-muted rounded-md text-sm">
+          {{ currentAlert?.alertContent || '暂无详情' }}
+        </div>
+        <DialogFooter>
+          <Button @click="detailDialogOpen = false">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="processDialogOpen" @update:open="processDialogOpen = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>处理告警</DialogTitle>
+          <DialogDescription>请输入处理结果</DialogDescription>
+        </DialogHeader>
+        <textarea
+          v-model="processResult"
+          class="w-full h-24 p-2 border rounded-md resize-none"
+          placeholder="请输入处理结果..."
+        ></textarea>
+        <DialogFooter>
+          <Button variant="outline" @click="processDialogOpen = false">取消</Button>
+          <Button @click="confirmProcess">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog :open="ignoreDialogOpen" @update:open="ignoreDialogOpen = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>确认忽略</DialogTitle>
+          <DialogDescription>确定要忽略此告警吗？</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="ignoreDialogOpen = false">取消</Button>
+          <Button variant="destructive" @click="confirmIgnore">确定忽略</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
-import { getSecurityAlertPage, handleSecurityAlert, ignoreSecurityAlert } from '@/api/audit';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { getSecurityAlertPage, handleSecurityAlert, ignoreSecurityAlert } from '@/api/audit'
+import Card from '@/components/ui/card/Card.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
-const loading = ref(false);
-const total = ref(0);
+const loading = ref(false)
+const total = ref(0)
+const detailDialogOpen = ref(false)
+const processDialogOpen = ref(false)
+const ignoreDialogOpen = ref(false)
+const currentAlert = ref<any>(null)
+const processResult = ref('')
 
 const queryParams = reactive({
   alertType: '',
   alertLevel: '',
   status: '',
   pageNum: 1,
-  pageSize: 10,
-});
+  pageSize: '10',
+})
 
-const tableData = ref<any[]>([]);
+const tableData = ref<any[]>([])
 
 const handleQuery = async () => {
-  loading.value = true;
+  loading.value = true
   try {
-    const res = await getSecurityAlertPage(queryParams);
+    const params = {
+      ...queryParams,
+      pageSize: parseInt(queryParams.pageSize),
+    }
+    const res = await getSecurityAlertPage(params)
     if (res.code === 200) {
-      tableData.value = res.data.records || [];
-      total.value = res.data.total || 0;
+      tableData.value = res.data.records || []
+      total.value = res.data.total || 0
     }
   } catch (error) {
-    ElMessage.error('查询失败');
+    toast.error('查询失败')
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 const resetQuery = () => {
-  queryParams.alertType = '';
-  queryParams.alertLevel = '';
-  queryParams.status = '';
-  queryParams.pageNum = 1;
-  handleQuery();
-};
+  queryParams.alertType = ''
+  queryParams.alertLevel = ''
+  queryParams.status = ''
+  queryParams.pageNum = 1
+  handleQuery()
+}
 
-const getLevelType = (level: string) => {
-  const map: Record<string, any> = { LOW: 'info', MEDIUM: 'warning', HIGH: 'danger', CRITICAL: 'danger' };
-  return map[level] || 'info';
-};
+const handlePageChange = (page: number) => {
+  queryParams.pageNum = page
+  handleQuery()
+}
 
-const getStatusType = (status: string) => {
-  const map: Record<string, any> = { PENDING: 'warning', PROCESSING: 'primary', RESOLVED: 'success', IGNORED: 'info' };
-  return map[status] || 'info';
-};
+const getLevelVariant = (level: string) => {
+  const map: Record<string, any> = { LOW: 'secondary', MEDIUM: 'warning', HIGH: 'destructive', CRITICAL: 'destructive' }
+  return map[level] || 'secondary'
+}
+
+const getStatusVariant = (status: string) => {
+  const map: Record<string, any> = { PENDING: 'warning', PROCESSING: 'default', RESOLVED: 'success', IGNORED: 'secondary' }
+  return map[status] || 'secondary'
+}
 
 const handleDetail = (row: any) => {
-  ElMessageBox.alert(row.alertContent || '暂无详情', '告警详情', { confirmButtonText: '确定' });
-};
+  currentAlert.value = row
+  detailDialogOpen.value = true
+}
 
-const handleProcess = async (row: any) => {
-  try {
-    const result = await ElMessageBox.prompt('请输入处理结果', '处理告警', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-    });
-    await handleSecurityAlert(row.id, result.value);
-    ElMessage.success('处理成功');
-    handleQuery();
-  } catch (error) {
-    if (error !== 'cancel') ElMessage.error('处理失败');
-  }
-};
+const handleProcess = (row: any) => {
+  currentAlert.value = row
+  processResult.value = ''
+  processDialogOpen.value = true
+}
 
-const handleIgnore = async (row: any) => {
+const confirmProcess = async () => {
+  if (!currentAlert.value) return
   try {
-    await ElMessageBox.confirm('确定要忽略此告警吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    });
-    await ignoreSecurityAlert(row.id);
-    ElMessage.success('忽略成功');
-    handleQuery();
+    await handleSecurityAlert(currentAlert.value.id, processResult.value)
+    toast.success('处理成功')
+    processDialogOpen.value = false
+    handleQuery()
   } catch (error) {
-    if (error !== 'cancel') ElMessage.error('忽略失败');
+    toast.error('处理失败')
   }
-};
+}
+
+const handleIgnore = (row: any) => {
+  currentAlert.value = row
+  ignoreDialogOpen.value = true
+}
+
+const confirmIgnore = async () => {
+  if (!currentAlert.value) return
+  try {
+    await ignoreSecurityAlert(currentAlert.value.id)
+    toast.success('忽略成功')
+    ignoreDialogOpen.value = false
+    handleQuery()
+  } catch (error) {
+    toast.error('忽略失败')
+  }
+}
 
 onMounted(() => {
-  handleQuery();
-});
+  handleQuery()
+})
 </script>
-
-<style scoped>
-.audit-security-alert { padding: 20px; }
-.mb-4 { margin-bottom: 1rem; }
-.mt-4 { margin-top: 1rem; }
-</style>
