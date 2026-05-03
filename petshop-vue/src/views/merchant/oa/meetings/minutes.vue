@@ -1,34 +1,37 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Document, Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Plus, Edit, Search, RefreshCw, Upload } from 'lucide-vue-next'
 import type { Meeting } from '@/api/oa'
 import { getMeetings } from '@/api/oa'
 import { addMeetingMinutes } from '@/api/merchant/oa/meeting'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { FileUpload } from '@/components/ui/file-upload'
 
 const route = useRoute()
 const router = useRouter()
 
-// 加载状态
 const loading = ref(false)
 const submitting = ref(false)
 
-// 会议列表
 const meetingList = ref<Meeting[]>([])
 const total = ref(0)
 
-// 查询参数
 const queryParams = reactive({
   page: 1,
   pageSize: 10,
   status: 'completed',
-  keyword: undefined
+  keyword: ''
 })
 
-// 会议纪要表单
-const dialogVisible = ref(false)
-const formRef = ref()
+const dialogOpen = ref(false)
+const formRef = ref<HTMLFormElement>()
 const currentMeetingId = ref<number | null>(null)
 const currentMeetingTheme = ref('')
 
@@ -37,15 +40,6 @@ const formData = reactive({
   attachments: [] as string[]
 })
 
-// 表单验证规则
-const rules = {
-  summary: [
-    { required: true, message: '请输入会议纪要', trigger: 'blur' },
-    { min: 10, message: '会议纪要至少 10 个字符', trigger: 'blur' }
-  ]
-}
-
-// 获取会议列表（只查询已完成和进行中的会议）
 const getMeetingListData = async () => {
   loading.value = true
   try {
@@ -59,68 +53,61 @@ const getMeetingListData = async () => {
   }
 }
 
-// 重置查询
 const resetQuery = () => {
   queryParams.page = 1
-  queryParams.keyword = undefined
+  queryParams.keyword = ''
   getMeetingListData()
 }
 
-// 分页变化
 const handlePageChange = (page: number) => {
   queryParams.page = page
   getMeetingListData()
 }
 
-// 每页条数变化
 const handlePageSizeChange = (pageSize: number) => {
   queryParams.page = 1
   queryParams.pageSize = pageSize
   getMeetingListData()
 }
 
-// 打开纪要录入弹窗
 const openMinutesDialog = (row: Meeting) => {
   currentMeetingId.value = row.id
   currentMeetingTheme.value = row.theme
   formData.summary = ''
   formData.attachments = []
-  dialogVisible.value = true
+  dialogOpen.value = true
 }
 
-// 提交会议纪要
 const submitMinutes = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
-    submitting.value = true
-    try {
-      if (currentMeetingId.value) {
-        await addMeetingMinutes(currentMeetingId.value, {
-          summary: formData.summary,
-          attachments: formData.attachments
-        })
-        ElMessage.success('提交成功')
-        dialogVisible.value = false
-        getMeetingListData()
-      }
-    } catch (error) {
-      console.error('提交会议纪要失败:', error)
-    } finally {
-      submitting.value = false
+  if (!formData.summary || formData.summary.length < 10) {
+    toast.error('会议纪要至少 10 个字符')
+    return
+  }
+
+  submitting.value = true
+  try {
+    if (currentMeetingId.value) {
+      await addMeetingMinutes(currentMeetingId.value, {
+        summary: formData.summary,
+        attachments: formData.attachments
+      })
+      toast.success('提交成功')
+      dialogOpen.value = false
+      getMeetingListData()
     }
-  })
+  } catch (error) {
+    console.error('提交会议纪要失败:', error)
+  } finally {
+    submitting.value = false
+  }
 }
 
-// 关闭弹窗
 const closeDialog = () => {
-  dialogVisible.value = false
-  formRef.value?.resetFields()
+  dialogOpen.value = false
+  formData.summary = ''
+  formData.attachments = []
 }
 
-// 格式化日期时间
 const formatDateTime = (date: string) => {
   return new Date(date).toLocaleString('zh-CN', { 
     year: 'numeric',
@@ -131,7 +118,6 @@ const formatDateTime = (date: string) => {
   })
 }
 
-// 获取状态名称
 const getStatusName = (status: string) => {
   const statusMap: Record<string, string> = {
     scheduled: '已安排',
@@ -142,15 +128,24 @@ const getStatusName = (status: string) => {
   return statusMap[status] || status
 }
 
-// 获取状态类型
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    scheduled: 'primary',
-    in_progress: 'success',
-    completed: 'info',
-    cancelled: 'danger'
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const variantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    scheduled: 'default',
+    in_progress: 'secondary',
+    completed: 'outline',
+    cancelled: 'destructive'
   }
-  return typeMap[status] || 'info'
+  return variantMap[status] || 'outline'
+}
+
+const handleFileUpload = (files: File | File[] | null) => {
+  if (Array.isArray(files)) {
+    files.forEach(file => {
+      formData.attachments.push(URL.createObjectURL(file))
+    })
+  } else if (files) {
+    formData.attachments.push(URL.createObjectURL(files))
+  }
 }
 
 onMounted(() => {
@@ -159,176 +154,182 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="oa-meeting-minutes">
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <el-button :icon="ArrowLeft" link @click="$router.back()">
-            返回
-          </el-button>
-          <h2>会议纪要录入</h2>
+  <div class="p-6">
+    <Card class="shadow-sm">
+      <CardHeader class="flex flex-row items-center gap-4 pb-4">
+        <Button variant="ghost" size="sm" @click="$router.back()">
+          <ArrowLeft class="w-4 h-4 mr-2" />
+          返回
+        </Button>
+        <CardTitle class="text-xl">会议纪要录入</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 mb-6">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">会议状态</label>
+            <Select v-model:model-value="queryParams.status as any">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="completed">已完成</SelectItem>
+                <SelectItem value="in_progress">进行中</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Input
+              v-model="queryParams.keyword"
+              placeholder="搜索会议主题"
+              class="w-[200px]"
+              @keyup.enter="getMeetingListData"
+            />
+          </div>
+          <div class="flex gap-2">
+            <Button variant="default" @click="getMeetingListData">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="resetQuery">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
         </div>
-      </template>
 
-      <!-- 筛选条件 -->
-      <el-form :model="queryParams" inline>
-        <el-form-item label="会议状态">
-          <el-select v-model="queryParams.status" placeholder="请选择" clearable style="width: 150px">
-            <el-option label="已完成" value="completed" />
-            <el-option label="进行中" value="in_progress" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="搜索会议主题"
-            style="width: 200px"
-            clearable
-            @keyup.enter="getMeetingListData"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="getMeetingListData">
-            查询
-          </el-button>
-          <el-button :icon="Refresh" @click="resetQuery">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
+        <div class="rounded-md border overflow-hidden">
+          <div v-if="loading" class="flex items-center justify-center h-40">
+            <div class="text-muted-foreground">加载中...</div>
+          </div>
+          <table v-else class="w-full">
+            <thead class="bg-muted">
+              <tr>
+                <th class="text-left px-4 py-3 text-sm font-medium">会议 ID</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">会议主题</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">会议地点</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">开始时间</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">结束时间</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">组织者</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">状态</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">纪要状态</th>
+                <th class="text-left px-4 py-3 text-sm font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in meetingList" :key="row.id" class="border-t hover:bg-muted/50">
+                <td class="px-4 py-3 text-sm">{{ row.id }}</td>
+                <td class="px-4 py-3 text-sm truncate max-w-[200px]" :title="row.theme">{{ row.theme }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.location }}</td>
+                <td class="px-4 py-3 text-sm">{{ formatDateTime(row.startTime) }}</td>
+                <td class="px-4 py-3 text-sm">{{ formatDateTime(row.endTime) }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.organizerName }}</td>
+                <td class="px-4 py-3 text-sm">
+                  <Badge :variant="getStatusVariant(row.status)">
+                    {{ getStatusName(row.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <Badge v-if="row.summary" variant="outline">已录入</Badge>
+                  <Badge v-else variant="secondary">待录入</Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">
+                  <Button
+                    variant="link"
+                    size="sm"
+                    @click="openMinutesDialog(row)"
+                  >
+                    <Edit v-if="row.summary" class="w-4 h-4 mr-1" />
+                    <Plus v-else class="w-4 h-4 mr-1" />
+                    {{ row.summary ? '编辑纪要' : '录入纪要' }}
+                  </Button>
+                </td>
+              </tr>
+              <tr v-if="meetingList.length === 0">
+                <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <!-- 会议列表 -->
-      <el-table :data="meetingList" v-loading="loading" border stripe>
-        <el-table-column prop="id" label="会议 ID" width="80" />
-        <el-table-column prop="theme" label="会议主题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="location" label="会议地点" width="120" />
-        <el-table-column prop="startTime" label="开始时间" width="160">
-          <template #default="{ row }">
-            {{ formatDateTime(row.startTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="endTime" label="结束时间" width="160">
-          <template #default="{ row }">
-            {{ formatDateTime(row.endTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="organizerName" label="组织者" width="120" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">
-              {{ getStatusName(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="summary" label="纪要状态" width="120">
-          <template #default="{ row }">
-            <el-tag v-if="row.summary" type="success">已录入</el-tag>
-            <el-tag v-else type="warning">待录入</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button 
-              link 
-              type="primary" 
-              :icon="row.summary ? Edit : Plus" 
-              @click="openMinutesDialog(row)"
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录，每页
+            <Select v-model:model-value="queryParams.pageSize as any">
+              <SelectTrigger class="w-[80px] mx-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            条
+          </div>
+          <div class="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="queryParams.page <= 1"
+              @click="handlePageChange(queryParams.page - 1)"
             >
-              {{ row.summary ? '编辑纪要' : '录入纪要' }}
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+              上一页
+            </Button>
+            <span class="flex items-center px-3 text-sm">
+              {{ queryParams.page }} / {{ Math.ceil(total / queryParams.pageSize) || 1 }}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="queryParams.page >= Math.ceil(total / queryParams.pageSize)"
+              @click="handlePageChange(queryParams.page + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <!-- 分页 -->
-      <el-pagination
-        v-model:current-page="queryParams.page"
-        v-model:page-size="queryParams.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end"
-      />
-    </el-card>
+    <Dialog :open="dialogOpen" @update:open="closeDialog">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>录入会议纪要 - {{ currentMeetingTheme }}</DialogTitle>
+          <DialogDescription>请输入会议纪要内容，包括会议决议、待办事项等</DialogDescription>
+        </DialogHeader>
+        <form ref="formRef" class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">会议主题</label>
+            <Input :value="currentMeetingTheme" disabled />
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">会议纪要</label>
+            <textarea
+              v-model="formData.summary"
+              class="flex min-h-[200px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入会议纪要内容，包括会议决议、待办事项等"
+            />
+          </div>
 
-    <!-- 会议纪要录入弹窗 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="`录入会议纪要 - ${currentMeetingTheme}`"
-      width="800px"
-      @close="closeDialog"
-    >
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
-        <el-form-item label="会议主题">
-          <el-input v-model="currentMeetingTheme" disabled />
-        </el-form-item>
-        
-        <el-form-item label="会议纪要" prop="summary">
-          <el-input
-            v-model="formData.summary"
-            type="textarea"
-            :rows="10"
-            placeholder="请输入会议纪要内容，包括会议决议、待办事项等"
-          />
-        </el-form-item>
-
-        <el-form-item label="附件上传">
-          <el-upload
-            action="/api/upload"
-            :file-list="formData.attachments.map((url, index) => ({
-              name: `附件${index + 1}`,
-              url: url
-            }))"
-            :on-success="(res: any) => {
-              formData.attachments.push(res.url)
-              ElMessage.success('上传成功')
-            }"
-            :on-remove="(file: any) => {
-              formData.attachments = formData.attachments.filter(url => url !== file.url)
-            }"
-            multiple
-          >
-            <el-button type="primary" :icon="Plus">
-              上传附件
-            </el-button>
-          </el-upload>
-          <div class="form-tip">支持图片、文档等格式，单个文件不超过 10MB</div>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="closeDialog">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submitMinutes">
-          提交纪要
-        </el-button>
-      </template>
-    </el-dialog>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">附件上传</label>
+            <FileUpload
+              multiple
+              :max-size="10 * 1024 * 1024"
+              @change="handleFileUpload"
+            />
+            <p class="text-xs text-muted-foreground">支持图片、文档等格式，单个文件不超过 10MB</p>
+          </div>
+        </form>
+        <DialogFooter>
+          <Button variant="outline" @click="closeDialog">取消</Button>
+          <Button :loading="submitting" @click="submitMinutes">
+            提交纪要
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.oa-meeting-minutes {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  color: #303133;
-  flex: 1;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 5px;
-}
-</style>
