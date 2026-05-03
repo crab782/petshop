@@ -15,37 +15,37 @@ import java.util.List;
 public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMapper, MemberPointsLog> implements MemberPointsLogService {
     
     @Override
-    public List<MemberPointsLog> findByUserMemberId(Integer userMemberId) {
+    public List<MemberPointsLog> findByUserId(Long userId) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
+                .eq(MemberPointsLog::getUserId, userId)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .list();
     }
     
     @Override
-    public List<MemberPointsLog> findByType(String type) {
+    public List<MemberPointsLog> findByChangeType(String changeType) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getType, type)
+                .eq(MemberPointsLog::getChangeType, changeType)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .list();
     }
     
     @Override
-    public Page<MemberPointsLog> findByUserMemberIdPage(Integer userMemberId, int page, int size) {
+    public Page<MemberPointsLog> findByUserIdPage(Long userId, int page, int size) {
         return lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
+                .eq(MemberPointsLog::getUserId, userId)
                 .orderByDesc(MemberPointsLog::getCreatedAt)
                 .page(new Page<>(page, size));
     }
     
     @Override
-    public Page<MemberPointsLog> findLogsPage(Integer userMemberId, String type, int page, int size) {
+    public Page<MemberPointsLog> findLogsPage(Long userId, String changeType, int page, int size) {
         LambdaQueryWrapper<MemberPointsLog> wrapper = new LambdaQueryWrapper<>();
-        if (userMemberId != null) {
-            wrapper.eq(MemberPointsLog::getUserMemberId, userMemberId);
+        if (userId != null) {
+            wrapper.eq(MemberPointsLog::getUserId, userId);
         }
-        if (type != null && !type.isEmpty()) {
-            wrapper.eq(MemberPointsLog::getType, type);
+        if (changeType != null && !changeType.isEmpty()) {
+            wrapper.eq(MemberPointsLog::getChangeType, changeType);
         }
         wrapper.orderByDesc(MemberPointsLog::getCreatedAt);
         return page(new Page<>(page, size), wrapper);
@@ -53,48 +53,48 @@ public class MemberPointsLogServiceImpl extends ServiceImpl<MemberPointsLogMappe
     
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean logPointsChange(Integer userMemberId, Integer points, String type, String reason, Integer relatedId) {
+    public boolean logPointsChange(Long userId, Integer points, String changeType, String description, Long sourceId) {
         MemberPointsLog log = new MemberPointsLog();
-        log.setUserMemberId(userMemberId);
+        log.setUserId(userId);
         log.setPoints(points);
-        log.setType(type);
-        log.setReason(reason);
-        log.setRelatedId(relatedId);
+        log.setChangeType(changeType);
+        log.setDescription(description);
+        log.setSourceId(sourceId);
         log.setCreatedAt(LocalDateTime.now());
         return save(log);
     }
     
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean logPointsEarn(Integer userMemberId, Integer points, String reason, Integer relatedId) {
-        return logPointsChange(userMemberId, points, "earn", reason, relatedId);
+    public boolean logPointsEarn(Long userId, Integer points, String description, Long sourceId) {
+        return logPointsChange(userId, points, "earn", description, sourceId);
     }
     
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean logPointsDeduct(Integer userMemberId, Integer points, String reason, Integer relatedId) {
-        return logPointsChange(userMemberId, -points, "deduct", reason, relatedId);
+    public boolean logPointsDeduct(Long userId, Integer points, String description, Long sourceId) {
+        return logPointsChange(userId, -points, "deduct", description, sourceId);
     }
     
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean logPointsExpire(Integer userMemberId, Integer points, String reason) {
-        return logPointsChange(userMemberId, -points, "expire", reason, null);
+    public boolean logPointsExpire(Long userId, Integer points, String description) {
+        return logPointsChange(userId, -points, "expire", description, null);
     }
     
     @Override
-    public int sumPointsByUserMemberId(Integer userMemberId) {
-        List<MemberPointsLog> logs = findByUserMemberId(userMemberId);
+    public int sumPointsByUserId(Long userId) {
+        List<MemberPointsLog> logs = findByUserId(userId);
         return logs.stream()
                 .mapToInt(MemberPointsLog::getPoints)
                 .sum();
     }
     
     @Override
-    public int sumPointsByType(Integer userMemberId, String type) {
+    public int sumPointsByChangeType(Long userId, String changeType) {
         List<MemberPointsLog> logs = lambdaQuery()
-                .eq(MemberPointsLog::getUserMemberId, userMemberId)
-                .eq(MemberPointsLog::getType, type)
+                .eq(MemberPointsLog::getUserId, userId)
+                .eq(MemberPointsLog::getChangeType, changeType)
                 .list();
         return logs.stream()
                 .mapToInt(MemberPointsLog::getPoints)

@@ -1,272 +1,318 @@
 <template>
-  <div class="assessment-container">
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.avgScore }}</div>
-              <div class="stat-label">平均分数</div>
+  <div class="p-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-gray-800 mb-1">{{ stats.avgScore }}</div>
+            <div class="text-sm text-gray-500">平均分数</div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-green-600 mb-1">{{ stats.passRate }}%</div>
+            <div class="text-sm text-gray-500">通过率</div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-gray-800 mb-1">{{ stats.total }}</div>
+            <div class="text-sm text-gray-500">总考核数</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="mb-6">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div>
+            <Label class="mb-1 block text-sm">技师</Label>
+            <Select v-model="filterForm.technicianId">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="选择技师" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label class="mb-1 block text-sm">考核类型</Label>
+            <Select v-model="filterForm.assessmentType">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="skill">技能考核</SelectItem>
+                <SelectItem value="theory">理论考核</SelectItem>
+                <SelectItem value="practical">实操考核</SelectItem>
+                <SelectItem value="comprehensive">综合考核</SelectItem>
+                <SelectItem value="performance">绩效考核</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label class="mb-1 block text-sm">日期范围</Label>
+            <div class="flex gap-2">
+              <Input v-model="filterForm.startDate" type="date" class="w-[140px]" />
+              <span class="text-gray-400 self-center">至</span>
+              <Input v-model="filterForm.endDate" type="date" class="w-[140px]" />
             </div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value" style="color: #67C23A">{{ stats.passRate }}%</div>
-              <div class="stat-label">通过率</div>
+
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-1" />
+              重置
+            </Button>
+            <Button @click="handleAddAssessment">
+              <Plus class="w-4 h-4 mr-1" />
+              添加考核
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2">
+        <Card>
+          <CardContent class="p-4">
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 border-b">
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">ID</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">技师</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">考核类型</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">分数</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">等级</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">考核日期</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">考核人</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600 border-r">备注</th>
+                    <th class="px-3 py-3 text-left text-sm font-medium text-gray-600">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in tableData" :key="row.id" class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-3 text-sm border-r">{{ row.id }}</td>
+                    <td class="px-3 py-3 text-sm border-r">{{ row.technicianName }}</td>
+                    <td class="px-3 py-3 text-sm border-r">
+                      <Badge :variant="getTypeBadgeVariant(row.assessmentType)">
+                        {{ getTypeLabel(row.assessmentType) }}
+                      </Badge>
+                    </td>
+                    <td class="px-3 py-3 text-sm border-r">{{ row.score }}</td>
+                    <td class="px-3 py-3 text-sm border-r">
+                      <Badge :variant="getLevelBadgeVariant(row.performanceLevel)">
+                        {{ row.performanceLevel }}
+                      </Badge>
+                    </td>
+                    <td class="px-3 py-3 text-sm border-r">{{ row.assessmentDate }}</td>
+                    <td class="px-3 py-3 text-sm border-r">{{ row.assessor }}</td>
+                    <td class="px-3 py-3 text-sm border-r truncate max-w-[200px]" :title="row.remark">{{ row.remark || '-' }}</td>
+                    <td class="px-3 py-3">
+                      <Button variant="link" class="p-0 h-auto" @click="handleViewDetail(row)">详情</Button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="8">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.total }}</div>
-              <div class="stat-label">总考核数</div>
+
+            <div class="flex justify-end items-center gap-4 mt-4">
+              <span class="text-sm text-gray-600">共 {{ pagination.total }} 条</span>
+              <div class="flex gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="pagination.page === 1"
+                  @click="pagination.page--; fetchData()"
+                >
+                  上一页
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="pagination.page * pagination.pageSize >= pagination.total"
+                  @click="pagination.page++; fetchData()"
+                >
+                  下一页
+                </Button>
+              </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card class="filter-card">
-      <el-form :model="filterForm" :inline="true">
-        <el-form-item label="技师">
-          <el-select
-            v-model="filterForm.technicianId"
-            placeholder="选择技师"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="考核类型">
-          <el-select
-            v-model="filterForm.assessmentType"
-            placeholder="选择类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="技能考核" value="skill" />
-            <el-option label="理论考核" value="theory" />
-            <el-option label="实操考核" value="practical" />
-            <el-option label="综合考核" value="comprehensive" />
-            <el-option label="绩效考核" value="performance" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-          <el-button type="primary" @click="handleAddAssessment">
-            <el-icon><Plus /></el-icon>
-            添加考核
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="20">
-      <el-col :span="16">
-        <el-card class="table-card">
-          <el-table
-            v-loading="loading"
-            :data="tableData"
-            border
-            stripe
-            style="width: 100%"
-          >
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="technicianName" label="技师" width="120" />
-            <el-table-column prop="assessmentType" label="考核类型" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getTypeTag(row.assessmentType)">
-                  {{ getTypeLabel(row.assessmentType) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="score" label="分数" width="80" />
-            <el-table-column prop="performanceLevel" label="等级" width="80">
-              <template #default="{ row }">
-                <el-tag :type="getLevelTag(row.performanceLevel)">
-                  {{ row.performanceLevel }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="assessmentDate" label="考核日期" width="120" />
-            <el-table-column prop="assessor" label="考核人" width="120" />
-            <el-table-column prop="remark" label="备注" width="200" show-overflow-tooltip />
-            <el-table-column label="操作" fixed="right" width="120">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="handleViewDetail(row)">
-                  详情
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <div class="pagination">
-            <el-pagination
-              v-model:current-page="pagination.page"
-              v-model:page-size="pagination.pageSize"
-              :total="pagination.total"
-              :page-sizes="[10, 20, 50, 100]"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="fetchData"
-              @current-change="fetchData"
-            />
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card class="chart-card">
-          <template #header>
-            <span>考核等级分布</span>
-          </template>
-          <div ref="pieChartRef" class="chart"></div>
-        </el-card>
-
-        <el-card class="chart-card" style="margin-top: 20px">
-          <template #header>
-            <span>考核趋势</span>
-          </template>
-          <div ref="lineChartRef" class="chart"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-dialog
-      v-model="assessmentDialogVisible"
-      title="添加考核记录"
-      width="600px"
-    >
-      <el-form
-        ref="assessmentFormRef"
-        :model="assessmentForm"
-        :rules="assessmentRules"
-        label-width="100px"
-      >
-        <el-form-item label="技师" prop="technicianId">
-          <el-select
-            v-model="assessmentForm.technicianId"
-            placeholder="选择技师"
-            style="width: 100%"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="考核类型" prop="assessmentType">
-          <el-select v-model="assessmentForm.assessmentType" placeholder="选择考核类型" style="width: 100%">
-            <el-option label="技能考核" value="skill" />
-            <el-option label="理论考核" value="theory" />
-            <el-option label="实操考核" value="practical" />
-            <el-option label="综合考核" value="comprehensive" />
-            <el-option label="绩效考核" value="performance" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="考核分数" prop="score">
-          <el-input-number
-            v-model="assessmentForm.score"
-            :min="0"
-            :max="100"
-            :step="1"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="考核日期" prop="assessmentDate">
-          <el-date-picker
-            v-model="assessmentForm.assessmentDate"
-            type="date"
-            placeholder="选择考核日期"
-            style="width: 100%"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="考核人" prop="assessor">
-          <el-input v-model="assessmentForm.assessor" placeholder="请输入考核人" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="assessmentForm.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="assessmentDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleAssessmentSubmit">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="detailDialogVisible" title="考核详情" width="600px">
-      <div v-if="currentAssessment" class="assessment-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="技师">{{ currentAssessment.technicianName }}</el-descriptions-item>
-          <el-descriptions-item label="考核类型">{{ getTypeLabel(currentAssessment.assessmentType) }}</el-descriptions-item>
-          <el-descriptions-item label="分数">{{ currentAssessment.score }}</el-descriptions-item>
-          <el-descriptions-item label="等级">
-            <el-tag :type="getLevelTag(currentAssessment.performanceLevel)">
-              {{ currentAssessment.performanceLevel }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="考核日期">{{ currentAssessment.assessmentDate }}</el-descriptions-item>
-          <el-descriptions-item label="考核人">{{ currentAssessment.assessor }}</el-descriptions-item>
-          <el-descriptions-item label="备注" :span="2">{{ currentAssessment.remark || '-' }}</el-descriptions-item>
-        </el-descriptions>
+          </CardContent>
+        </Card>
       </div>
-    </el-dialog>
+
+      <div class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>考核等级分布</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div ref="pieChartRef" class="h-[300px] w-full"></div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>考核趋势</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div ref="lineChartRef" class="h-[300px] w-full"></div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+
+    <Dialog v-model:open="assessmentDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>添加考核记录</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div>
+            <Label class="mb-1 block">技师</Label>
+            <Select v-model="assessmentForm.technicianId">
+              <SelectTrigger>
+                <SelectValue placeholder="选择技师" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label class="mb-1 block">考核类型</Label>
+            <Select v-model="assessmentForm.assessmentType">
+              <SelectTrigger>
+                <SelectValue placeholder="选择考核类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="skill">技能考核</SelectItem>
+                <SelectItem value="theory">理论考核</SelectItem>
+                <SelectItem value="practical">实操考核</SelectItem>
+                <SelectItem value="comprehensive">综合考核</SelectItem>
+                <SelectItem value="performance">绩效考核</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <Label class="mb-1 block">考核分数</Label>
+              <Input v-model.number="assessmentForm.score" type="number" min="0" max="100" />
+            </div>
+            <div>
+              <Label class="mb-1 block">考核日期</Label>
+              <Input v-model="assessmentForm.assessmentDate" type="date" />
+            </div>
+          </div>
+
+          <div>
+            <Label class="mb-1 block">考核人</Label>
+            <Input v-model="assessmentForm.assessor" placeholder="请输入考核人" />
+          </div>
+
+          <div>
+            <Label class="mb-1 block">备注</Label>
+            <textarea
+              v-model="assessmentForm.remark"
+              rows="3"
+              class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="请输入备注"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="assessmentDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="handleAssessmentSubmit">
+            {{ submitting ? '提交中...' : '确定' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>考核详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentAssessment" class="py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">技师</span>
+              <span>{{ currentAssessment.technicianName }}</span>
+            </div>
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">考核类型</span>
+              <span>{{ getTypeLabel(currentAssessment.assessmentType) }}</span>
+            </div>
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">分数</span>
+              <span>{{ currentAssessment.score }}</span>
+            </div>
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">等级</span>
+              <Badge :variant="getLevelBadgeVariant(currentAssessment.performanceLevel)">
+                {{ currentAssessment.performanceLevel }}
+              </Badge>
+            </div>
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">考核日期</span>
+              <span>{{ currentAssessment.assessmentDate }}</span>
+            </div>
+            <div class="flex border-b pb-2">
+              <span class="text-gray-500 w-24">考核人</span>
+              <span>{{ currentAssessment.assessor }}</span>
+            </div>
+            <div class="flex border-b pb-2 col-span-2">
+              <span class="text-gray-500 w-24">备注</span>
+              <span>{{ currentAssessment.remark || '-' }}</span>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Search, Refresh, Plus } from '@element-plus/icons-vue'
+import { Search, RefreshCw, Plus } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import * as echarts from 'echarts'
+import type { EChartsOption } from 'echarts'
 import {
   getAssessments,
   createAssessment,
   getTechnicianList
 } from '@/api/pms/technician'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 
 interface Technician {
   id: number
@@ -304,7 +350,8 @@ const stats = reactive({
 const filterForm = reactive({
   technicianId: null as number | null,
   assessmentType: '',
-  dateRange: [] as string[]
+  startDate: '',
+  endDate: ''
 })
 
 const assessmentForm = reactive({
@@ -314,14 +361,6 @@ const assessmentForm = reactive({
   assessmentDate: '',
   assessor: '',
   remark: ''
-})
-
-const assessmentRules = reactive<FormRules>({
-  technicianId: [{ required: true, message: '请选择技师', trigger: 'change' }],
-  assessmentType: [{ required: true, message: '请选择考核类型', trigger: 'change' }],
-  score: [{ required: true, message: '请输入考核分数', trigger: 'blur' }],
-  assessmentDate: [{ required: true, message: '请选择考核日期', trigger: 'change' }],
-  assessor: [{ required: true, message: '请输入考核人', trigger: 'blur' }]
 })
 
 const pagination = reactive({
@@ -350,7 +389,7 @@ const fetchData = async () => {
     calculateStats()
     renderCharts()
   } catch (error) {
-    ElMessage.error('获取考核记录失败')
+    toast.error('获取考核记录失败')
   } finally {
     loading.value = false
   }
@@ -376,7 +415,7 @@ const fetchTechnicians = async () => {
     const res = await getTechnicianList({})
     technicianList.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取技师列表失败')
+    toast.error('获取技师列表失败')
   }
 }
 
@@ -388,7 +427,8 @@ const handleSearch = () => {
 const handleReset = () => {
   filterForm.technicianId = null
   filterForm.assessmentType = ''
-  filterForm.dateRange = []
+  filterForm.startDate = ''
+  filterForm.endDate = ''
   pagination.page = 1
   fetchData()
 }
@@ -421,11 +461,11 @@ const handleAssessmentSubmit = async () => {
     }
 
     await createAssessment(data)
-    ElMessage.success('保存成功')
+    toast.success('保存成功')
     assessmentDialogVisible.value = false
     fetchData()
   } catch (error: any) {
-    ElMessage.error(error.message || '保存失败')
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
@@ -434,7 +474,6 @@ const handleAssessmentSubmit = async () => {
 const renderCharts = async () => {
   await nextTick()
   
-  // 饼图 - 等级分布
   if (pieChartRef.value) {
     if (!pieChart) {
       pieChart = echarts.init(pieChartRef.value)
@@ -473,7 +512,6 @@ const renderCharts = async () => {
     pieChart.setOption(pieOptions)
   }
   
-  // 折线图 - 考核趋势
   if (lineChartRef.value) {
     if (!lineChart) {
       lineChart = echarts.init(lineChartRef.value)
@@ -509,10 +547,10 @@ const renderCharts = async () => {
           data: scores,
           smooth: true,
           itemStyle: {
-            color: '#409EFF'
+            color: '#3b82f6'
           },
           areaStyle: {
-            color: 'rgba(64, 158, 255, 0.2)'
+            color: 'rgba(59, 130, 246, 0.2)'
           }
         }
       ]
@@ -533,25 +571,25 @@ const getTypeLabel = (type: string): string => {
   return map[type] || type
 }
 
-const getTypeTag = (type: string): string => {
-  const map: Record<string, string> = {
-    skill: '',
-    theory: 'success',
-    practical: 'warning',
-    comprehensive: 'danger',
-    performance: 'info'
+const getTypeBadgeVariant = (type: string) => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    skill: 'default',
+    theory: 'secondary',
+    practical: 'outline',
+    comprehensive: 'destructive',
+    performance: 'outline'
   }
-  return map[type] || ''
+  return map[type] || 'outline' as const
 }
 
-const getLevelTag = (level: string): string => {
-  const map: Record<string, string> = {
-    A: 'success',
-    B: '',
-    C: 'warning',
-    D: 'danger'
+const getLevelBadgeVariant = (level: string) => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    A: 'default',
+    B: 'secondary',
+    C: 'outline',
+    D: 'destructive'
   }
-  return map[level] || ''
+  return map[level] || 'outline' as const
 }
 
 onMounted(() => {
@@ -564,65 +602,3 @@ onMounted(() => {
   })
 })
 </script>
-
-<style scoped lang="scss">
-.assessment-container {
-  padding: 20px;
-
-  .stats-cards {
-    margin-bottom: 20px;
-
-    .stat-card {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      .stat-info {
-        text-align: center;
-
-        .stat-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #303133;
-          margin-bottom: 5px;
-        }
-
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-        }
-      }
-    }
-  }
-
-  .filter-card {
-    margin-bottom: 20px;
-
-    .el-form {
-      .el-form-item {
-        margin-bottom: 0;
-        margin-right: 20px;
-      }
-    }
-  }
-
-  .table-card {
-    .pagination {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .chart-card {
-    .chart {
-      height: 300px;
-      width: 100%;
-    }
-  }
-
-  .assessment-detail {
-    padding: 20px 0;
-  }
-}
-</style>

@@ -7,23 +7,23 @@ import java.util.List;
 
 public interface MemberPointsLogService extends IService<MemberPointsLog> {
     
-    List<MemberPointsLog> findByUserMemberId(Integer userMemberId);
+    List<MemberPointsLog> findByUserId(Long userId);
     
-    List<MemberPointsLog> findByType(String type);
+    List<MemberPointsLog> findByChangeType(String changeType);
     
-    Page<MemberPointsLog> findByUserMemberIdPage(Integer userMemberId, int page, int size);
+    Page<MemberPointsLog> findByUserIdPage(Long userId, int page, int size);
     
-    Page<MemberPointsLog> findLogsPage(Integer userMemberId, String type, int page, int size);
+    Page<MemberPointsLog> findLogsPage(Long userId, String changeType, int page, int size);
     
-    boolean logPointsChange(Integer userMemberId, Integer points, String type, String reason, Integer relatedId);
+    boolean logPointsChange(Long userId, Integer points, String changeType, String description, Long sourceId);
     
-    boolean logPointsEarn(Integer userMemberId, Integer points, String reason, Integer relatedId);
+    boolean logPointsEarn(Long userId, Integer points, String description, Long sourceId);
     
-    boolean logPointsDeduct(Integer userMemberId, Integer points, String reason, Integer relatedId);
+    boolean logPointsDeduct(Long userId, Integer points, String description, Long sourceId);
     
-    boolean logPointsExpire(Integer userMemberId, Integer points, String reason);
+    boolean logPointsExpire(Long userId, Integer points, String description);
     
-    int sumPointsByUserMemberId(Integer userMemberId);
+    int sumPointsByUserId(Long userId);
     
-    int sumPointsByType(Integer userMemberId, String type);
+    int sumPointsByChangeType(Long userId, String changeType);
 }
