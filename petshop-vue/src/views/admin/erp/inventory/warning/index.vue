@@ -1,113 +1,180 @@
 <template>
-  <div class="warning-container">
-    <el-card shadow="never">
+  <div class="p-5">
+    <Card>
       <template #header>
-        <div class="card-header">
-          <span>库存预警管理</span>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-semibold">库存预警管理</span>
         </div>
       </template>
 
-      <!-- 统计卡片 -->
-      <el-row :gutter="20" class="mb-4">
-        <el-col :span="6">
-          <el-statistic title="预警商品总数" :value="statistics.totalCount" value-style="color: #f56c6c">
-            <template #prefix>
-              <el-icon><Warning /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="严重预警" :value="statistics.severeCount" value-style="color: #f56c6c">
-            <template #prefix>
-              <el-icon><CircleClose /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="一般预警" :value="statistics.moderateCount" value-style="color: #e6a23c">
-            <template #prefix>
-              <el-icon><Warning /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="已处理" :value="statistics.processedCount">
-            <template #prefix>
-              <el-icon><CircleCheck /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-      </el-row>
+      <div class="grid grid-cols-4 gap-5 mb-4">
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <AlertTriangle class="w-4 h-4" />
+            <span class="text-sm">预警商品总数</span>
+          </div>
+          <div class="text-2xl font-bold text-red-500">{{ statistics.totalCount }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <XCircle class="w-4 h-4" />
+            <span class="text-sm">严重预警</span>
+          </div>
+          <div class="text-2xl font-bold text-red-500">{{ statistics.severeCount }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <AlertTriangle class="w-4 h-4" />
+            <span class="text-sm">一般预警</span>
+          </div>
+          <div class="text-2xl font-bold text-yellow-500">{{ statistics.moderateCount }}</div>
+        </div>
+        <div class="p-4 rounded-lg border bg-card">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <CheckCircle class="w-4 h-4" />
+            <span class="text-sm">已处理</span>
+          </div>
+          <div class="text-2xl font-bold">{{ statistics.processedCount }}</div>
+        </div>
+      </div>
 
-      <!-- 表格 -->
-      <el-table v-loading="loading" :data="tableData" border stripe style="width: 100%">
-        <el-table-column prop="productCode" label="商品编码" width="150" />
-        <el-table-column prop="productName" label="商品名称" min-width="200" />
-        <el-table-column prop="warehouse" label="仓库" width="150" />
-        <el-table-column prop="currentStock" label="当前库存" width="100" align="center" />
-        <el-table-column prop="warningStock" label="预警库存" width="100" align="center" />
-        <el-table-column prop="warningLevel" label="预警等级" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.warningLevel === 'severe'" type="danger">严重</el-tag>
-            <el-tag v-else type="warning">一般</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="warningDate" label="预警时间" width="160" />
-        <el-table-column prop="status" label="处理状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag v-if="row.status === 'pending'" type="warning">待处理</el-tag>
-            <el-tag v-else type="success">已处理</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" size="small" @click="handleViewDetail(row)">详情</el-button>
-            <el-button v-if="row.status === 'pending'" link type="success" size="small" @click="handleProcess(row)">处理</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-muted/50">
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品编码</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品名称</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">仓库</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">当前库存</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">预警库存</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">预警等级</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">预警时间</th>
+              <th class="px-4 py-3 text-center text-sm font-medium border-b">处理状态</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">
+                <div class="flex items-center justify-center">
+                  <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  加载中...
+                </div>
+              </td>
+            </tr>
+            <tr v-else-if="tableData.length === 0">
+              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">暂无数据</td>
+            </tr>
+            <tr v-else v-for="row in tableData" :key="row.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 text-sm border-b">{{ row.productCode }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.productName }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.warehouse }}</td>
+              <td class="px-4 py-3 text-sm text-center border-b">{{ row.currentStock }}</td>
+              <td class="px-4 py-3 text-sm text-center border-b">{{ row.warningStock }}</td>
+              <td class="px-4 py-3 text-sm text-center border-b">
+                <Badge v-if="row.warningLevel === 'severe'" variant="destructive">严重</Badge>
+                <Badge v-else variant="secondary">一般</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.warningDate }}</td>
+              <td class="px-4 py-3 text-sm text-center border-b">
+                <Badge v-if="row.status === 'pending'" variant="secondary">待处理</Badge>
+                <Badge v-else variant="default" class="bg-green-500">已处理</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">
+                <div class="flex gap-2">
+                  <Button variant="ghost" size="sm" @click="handleViewDetail(row)">详情</Button>
+                  <Button v-if="row.status === 'pending'" variant="ghost" size="sm" class="text-green-600 hover:text-green-700" @click="handleProcess(row)">处理</Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      <el-pagination
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.size"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="fetchData"
-        @current-change="fetchData"
-        class="mt-4"
-      />
-    </el-card>
+      <div class="flex items-center justify-between mt-4 pt-4 border-t">
+        <div class="text-sm text-muted-foreground">
+          共 {{ pagination.total }} 条记录
+        </div>
+        <div class="flex items-center gap-2">
+          <select v-model="pagination.size" class="h-9 rounded-md border border-input bg-background px-3 text-sm" @change="fetchData">
+            <option :value="10">10条/页</option>
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+            <option :value="100">100条/页</option>
+          </select>
+          <div class="flex gap-1">
+            <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchData()">上一页</Button>
+            <Button variant="outline" size="sm" :disabled="pagination.page * pagination.size >= pagination.total" @click="pagination.page++; fetchData()">下一页</Button>
+          </div>
+        </div>
+      </div>
+    </Card>
 
-    <el-dialog v-model="dialogVisible" title="库存预警详情" width="700px">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="商品编码">{{ currentWarning.productCode }}</el-descriptions-item>
-        <el-descriptions-item label="商品名称">{{ currentWarning.productName }}</el-descriptions-item>
-        <el-descriptions-item label="仓库">{{ currentWarning.warehouse }}</el-descriptions-item>
-        <el-descriptions-item label="预警等级">
-          <el-tag v-if="currentWarning.warningLevel === 'severe'" type="danger">严重</el-tag>
-          <el-tag v-else type="warning">一般</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="当前库存">{{ currentWarning.currentStock }}</el-descriptions-item>
-        <el-descriptions-item label="预警库存">{{ currentWarning.warningStock }}</el-descriptions-item>
-        <el-descriptions-item label="预警时间">{{ currentWarning.warningDate }}</el-descriptions-item>
-        <el-descriptions-item label="处理状态">
-          <el-tag v-if="currentWarning.status === 'pending'" type="warning">待处理</el-tag>
-          <el-tag v-else type="success">已处理</el-tag>
-        </el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="dialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>库存预警详情</DialogTitle>
+        </DialogHeader>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">商品编码</label>
+            <p class="text-sm font-medium">{{ currentWarning.productCode }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">商品名称</label>
+            <p class="text-sm font-medium">{{ currentWarning.productName }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">仓库</label>
+            <p class="text-sm font-medium">{{ currentWarning.warehouse }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">预警等级</label>
+            <p>
+              <Badge v-if="currentWarning.warningLevel === 'severe'" variant="destructive">严重</Badge>
+              <Badge v-else variant="secondary">一般</Badge>
+            </p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">当前库存</label>
+            <p class="text-sm font-medium">{{ currentWarning.currentStock }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">预警库存</label>
+            <p class="text-sm font-medium">{{ currentWarning.warningStock }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">预警时间</label>
+            <p class="text-sm font-medium">{{ currentWarning.warningDate }}</p>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">处理状态</label>
+            <p>
+              <Badge v-if="currentWarning.status === 'pending'" variant="secondary">待处理</Badge>
+              <Badge v-else variant="default" class="bg-green-500">已处理</Badge>
+            </p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Warning, CircleClose, CircleCheck } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { AlertTriangle, XCircle, CheckCircle } from 'lucide-vue-next'
 import { getInventoryWarningList, processWarning } from '@/api/erp/inventory-warning'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 
 const statistics = ref({ totalCount: 0, severeCount: 0, moderateCount: 0, processedCount: 0 })
 const searchForm = reactive({ productName: '', warehouse: '', warningLevel: '', status: '' })
@@ -129,7 +196,7 @@ const fetchData = async () => {
       statistics.value.processedCount = res.data.records.filter((item: any) => item.status === 'processed').length
     }
   } catch (error) {
-    ElMessage.error('获取数据失败')
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -139,11 +206,11 @@ const handleProcess = async (row: any) => {
   try {
     const res = await processWarning({ id: row.id })
     if (res.code === 0) {
-      ElMessage.success('处理成功')
+      toast.success('处理成功')
       fetchData()
     }
   } catch (error) {
-    ElMessage.error('处理失败')
+    toast.error('处理失败')
   }
 }
 
@@ -151,10 +218,3 @@ const handleViewDetail = (row: any) => { currentWarning.value = { ...row }; dial
 
 onMounted(() => { fetchData() })
 </script>
-
-<style scoped>
-.warning-container { padding: 20px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.mb-4 { margin-bottom: 16px; }
-.mt-4 { margin-top: 16px; }
-</style>
