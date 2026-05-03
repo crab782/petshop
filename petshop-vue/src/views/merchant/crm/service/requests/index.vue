@@ -1,28 +1,19 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Search, Refresh, Eye } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import {
-  ElCard, ElTable, ElTableColumn, ElButton, ElForm, ElFormItem, ElInput,
-  ElMessage, ElPagination, ElSelect, ElOption, ElTag, ElDatePicker,
-  ElRow, ElCol, ElSpace, ElEmpty, ElDialog
-} from 'element-plus'
-import {
-  Search, Refresh, View, Edit, Close, Check, Download
-} from '@element-plus/icons-vue'
-import {
-  getServiceRequests, updateServiceRequest, type ServiceRequest, type ServiceRequestListParams
+  getServiceRequests, type ServiceRequest, type ServiceRequestListParams
 } from '@/api/crm'
 import { useAsync } from '@/composables/useAsync'
-import { usePagination } from '@/composables/usePagination'
 
 const router = useRouter()
 
-const serviceRequests = ref<ServiceRequest[]>([])
-const selectedRows = ref<ServiceRequest[]>([])
-const dialogVisible = ref(false)
-const assignDialogVisible = ref(false)
-const selectedRequest = ref<ServiceRequest | null>(null)
-const handlerSelect = ref<number>()
+const requests = ref<ServiceRequest[]>([])
 
 const queryParams = ref<ServiceRequestListParams>({
   page: 1,
@@ -30,78 +21,62 @@ const queryParams = ref<ServiceRequestListParams>({
   keyword: '',
   type: undefined,
   status: undefined,
-  priority: undefined,
-  startDate: undefined,
-  endDate: undefined
+  priority: undefined
 })
+
+const pagination = ref({
+  page: 1,
+  pageSize: 10,
+  total: 0
+})
+
+const statusMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  pending: { text: '待处理', variant: 'destructive' },
+  processing: { text: '处理中', variant: 'secondary' },
+  resolved: { text: '已解决', variant: 'default' },
+  closed: { text: '已关闭', variant: 'outline' }
+}
+
+const typeMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  consultation: { text: '咨询', variant: 'default' },
+  complaint: { text: '投诉', variant: 'destructive' },
+  suggestion: { text: '建议', variant: 'secondary' },
+  other: { text: '其他', variant: 'outline' }
+}
+
+const priorityMap: Record<string, { text: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  low: { text: '低', variant: 'outline' },
+  medium: { text: '中', variant: 'default' },
+  high: { text: '高', variant: 'destructive' },
+  urgent: { text: '紧急', variant: 'destructive' }
+}
 
 const { loading, error, execute } = useAsync(getServiceRequests)
-const pagination = usePagination(1, 10)
 
-const typeMap: Record<string, { text: string; type: 'primary' | 'success' | 'warning' | 'info' }> = {
-  complaint: { text: '投诉', type: 'danger' },
-  suggestion: { text: '建议', type: 'primary' },
-  consultation: { text: '咨询', type: 'info' },
-  after_sales: { text: '售后', type: 'warning' }
-}
-
-const statusMap: Record<string, { text: string; type: 'primary' | 'success' | 'warning' | 'info' }> = {
-  pending: { text: '待处理', type: 'warning' },
-  processing: { text: '处理中', type: 'primary' },
-  resolved: { text: '已解决', type: 'success' },
-  closed: { text: '已关闭', type: 'info' }
-}
-
-const priorityMap: Record<string, { text: string; type: 'primary' | 'success' | 'warning' | 'danger' }> = {
-  low: { text: '低', type: 'info' },
-  medium: { text: '中', type: 'primary' },
-  high: { text: '高', type: 'warning' },
-  urgent: { text: '紧急', type: 'danger' }
-}
-
-const stats = ref({
-  pending: 0,
-  processing: 0,
-  resolved: 0,
-  closed: 0
-})
-
-const fetchServiceRequests = async () => {
+const fetchRequests = async () => {
   const params: ServiceRequestListParams = {
-    page: pagination.page.value - 1,
-    pageSize: pagination.pageSize.value,
+    page: pagination.value.page - 1,
+    pageSize: pagination.value.pageSize,
     keyword: queryParams.value.keyword || undefined,
     type: queryParams.value.type,
     status: queryParams.value.status,
-    priority: queryParams.value.priority,
-    startDate: queryParams.value.startDate,
-    endDate: queryParams.value.endDate
+    priority: queryParams.value.priority
   }
 
   const result = await execute(params)
   if (result) {
-    serviceRequests.value = result.data || []
-    pagination.setTotal(result.total || 0)
-    calculateStats()
+    requests.value = result.data || []
+    pagination.value.total = result.total || 0
   }
 
   if (error.value) {
-    ElMessage.error('获取服务请求列表失败')
-  }
-}
-
-const calculateStats = () => {
-  stats.value = {
-    pending: serviceRequests.value.filter(r => r.status === 'pending').length,
-    processing: serviceRequests.value.filter(r => r.status === 'processing').length,
-    resolved: serviceRequests.value.filter(r => r.status === 'resolved').length,
-    closed: serviceRequests.value.filter(r => r.status === 'closed').length
+    toast.error('获取服务请求列表失败')
   }
 }
 
 const handleSearch = () => {
-  pagination.firstPage()
-  fetchServiceRequests()
+  pagination.value.page = 1
+  fetchRequests()
 }
 
 const handleReset = () => {
@@ -111,374 +86,149 @@ const handleReset = () => {
     keyword: '',
     type: undefined,
     status: undefined,
-    priority: undefined,
-    startDate: undefined,
-    endDate: undefined
+    priority: undefined
   }
-  pagination.reset()
-  fetchServiceRequests()
-}
-
-const handlePageChange = (page: number) => {
-  pagination.setPage(page)
-  fetchServiceRequests()
-}
-
-const handleSizeChange = (size: number) => {
-  pagination.setPageSize(size)
-  fetchServiceRequests()
-}
-
-const handleSelectionChange = (rows: ServiceRequest[]) => {
-  selectedRows.value = rows
+  pagination.value = { page: 1, pageSize: 10, total: 0 }
+  fetchRequests()
 }
 
 const handleView = (row: ServiceRequest) => {
   router.push(`/merchant/crm/service/requests/${row.id}`)
 }
 
-const handleAssign = (row: ServiceRequest) => {
-  selectedRequest.value = row
-  handlerSelect.value = row.handlerId
-  assignDialogVisible.value = true
-}
-
-const handleProcess = async (row: ServiceRequest) => {
-  try {
-    await updateServiceRequest(row.id, {
-      status: 'processing',
-      handlerId: row.handlerId
-    })
-    ElMessage.success('已开始处理')
-    fetchServiceRequests()
-  } catch (error) {
-    ElMessage.error('操作失败')
-  }
-}
-
-const handleClose = async (row: ServiceRequest) => {
-  try {
-    await updateServiceRequest(row.id, { status: 'closed' })
-    ElMessage.success('已关闭')
-    fetchServiceRequests()
-  } catch (error) {
-    ElMessage.error('操作失败')
-  }
-}
-
-const handleAssignConfirm = async () => {
-  if (!selectedRequest.value) return
-  
-  try {
-    await updateServiceRequest(selectedRequest.value.id, {
-      handlerId: handlerSelect.value,
-      status: 'processing'
-    })
-    ElMessage.success('分配成功')
-    assignDialogVisible.value = false
-    fetchServiceRequests()
-  } catch (error) {
-    ElMessage.error('分配失败')
-  }
-}
-
-const handleExport = () => {
-  ElMessage.success('导出功能开发中')
-}
-
 onMounted(() => {
-  fetchServiceRequests()
+  fetchRequests()
 })
 </script>
 
 <template>
-  <div class="service-requests-page">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">服务请求管理</span>
-          <el-button type="success" :icon="Download" @click="handleExport">
-            导出 Excel
-          </el-button>
+  <div class="service-requests-page max-w-7xl mx-auto space-y-4">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-semibold">服务请求管理</h2>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-row :gutter="16" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">待处理</div>
-            <div class="stat-value warning">{{ stats.pending }}</div>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="space-y-1">
+            <label class="text-sm font-medium">关键字</label>
+            <input
+              v-model="queryParams.keyword"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring w-48"
+              placeholder="服务请求标题"
+            />
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">处理中</div>
-            <div class="stat-value primary">{{ stats.processing }}</div>
+          <div class="space-y-1">
+            <label class="text-sm font-medium">类型</label>
+            <select
+              v-model="queryParams.type"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring w-24"
+            >
+              <option value="">全部</option>
+              <option value="consultation">咨询</option>
+              <option value="complaint">投诉</option>
+              <option value="suggestion">建议</option>
+              <option value="other">其他</option>
+            </select>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">已解决</div>
-            <div class="stat-value success">{{ stats.resolved }}</div>
+          <div class="space-y-1">
+            <label class="text-sm font-medium">状态</label>
+            <select
+              v-model="queryParams.status"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring w-24"
+            >
+              <option value="">全部</option>
+              <option value="pending">待处理</option>
+              <option value="processing">处理中</option>
+              <option value="resolved">已解决</option>
+              <option value="closed">已关闭</option>
+            </select>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">已关闭</div>
-            <div class="stat-value info">{{ stats.closed }}</div>
+          <div class="space-y-1">
+            <label class="text-sm font-medium">优先级</label>
+            <select
+              v-model="queryParams.priority"
+              class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring w-24"
+            >
+              <option value="">全部</option>
+              <option value="low">低</option>
+              <option value="medium">中</option>
+              <option value="high">高</option>
+              <option value="urgent">紧急</option>
+            </select>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="flex gap-2 self-end">
+            <Button @click="handleSearch" class="flex items-center gap-2">
+              <Search class="w-4 h-4" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset" class="flex items-center gap-2">
+              <Refresh class="w-4 h-4" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="queryParams" inline>
-        <el-form-item label="关键字">
-          <el-input
-            v-model="queryParams.keyword"
-            placeholder="请求编号/客户名称"
-            clearable
-            style="width: 200px"
-          />
-        </el-form-item>
-        <el-form-item label="请求类型">
-          <el-select v-model="queryParams.type" placeholder="全部" clearable style="width: 120px">
-            <el-option label="投诉" value="complaint" />
-            <el-option label="建议" value="suggestion" />
-            <el-option label="咨询" value="consultation" />
-            <el-option label="售后" value="after_sales" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="queryParams.status" placeholder="全部" clearable style="width: 100px">
-            <el-option label="待处理" value="pending" />
-            <el-option label="处理中" value="processing" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已关闭" value="closed" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级">
-          <el-select v-model="queryParams.priority" placeholder="全部" clearable style="width: 100px">
-            <el-option label="低" value="low" />
-            <el-option label="中" value="medium" />
-            <el-option label="高" value="high" />
-            <el-option label="紧急" value="urgent" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="queryParams.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-          <span class="mx-2">至</span>
-          <el-date-picker
-            v-model="queryParams.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-space>
-            <el-button type="primary" :icon="Search" @click="handleSearch">查询</el-button>
-            <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-          </el-space>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card" v-loading="loading">
-      <el-table
-        :data="serviceRequests"
-        @selection-change="handleSelectionChange"
-        stripe
-        border
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="请求编号" width="100" />
-        <el-table-column prop="customerName" label="客户" width="120" />
-        <el-table-column prop="type" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="typeMap[row.type]?.type">
-              {{ typeMap[row.type]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="priority" label="优先级" width="80">
-          <template #default="{ row }">
-            <el-tag :type="priorityMap[row.priority]?.type" size="small">
-              {{ priorityMap[row.priority]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type">
-              {{ statusMap[row.status]?.text }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="handlerName" label="处理人" width="100" />
-        <el-table-column prop="createTime" label="创建时间" width="160" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-space>
-              <el-button
-                type="primary"
-                size="small"
-                :icon="View"
-                @click="handleView(row)"
-              >
-                详情
-              </el-button>
-              <el-button
-                v-if="row.status === 'pending'"
-                type="warning"
-                size="small"
-                :icon="Edit"
-                @click="handleAssign(row)"
-              >
-                分配
-              </el-button>
-              <el-button
-                v-if="row.status === 'pending' || row.status === 'processing'"
-                type="success"
-                size="small"
-                :icon="Check"
-                @click="handleProcess(row)"
-              >
-                处理
-              </el-button>
-              <el-button
-                v-if="row.status !== 'closed'"
-                type="info"
-                size="small"
-                :icon="Close"
-                @click="handleClose(row)"
-              >
-                关闭
-              </el-button>
-            </el-space>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-model:current-page="pagination.page.value"
-        v-model:page-size="pagination.pageSize.value"
-        :total="pagination.total.value"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        class="pagination"
-      />
-    </el-card>
-
-    <el-dialog
-      v-model="assignDialogVisible"
-      title="分配处理人"
-      width="400px"
-    >
-      <el-form>
-        <el-form-item label="选择处理人">
-          <el-select v-model="handlerSelect" placeholder="请选择处理人" style="width: 100%">
-            <el-option label="张三" :value="1" />
-            <el-option label="李四" :value="2" />
-            <el-option label="王五" :value="3" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="assignDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleAssignConfirm">确定</el-button>
-      </template>
-    </el-dialog>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+        <div v-else-if="requests.length === 0" class="text-center text-muted-foreground py-8">暂无数据</div>
+        <div v-else>
+          <div class="rounded-md border overflow-hidden">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="p-3 text-left font-medium w-20">请求 ID</th>
+                  <th class="p-3 text-left font-medium">标题</th>
+                  <th class="p-3 text-left font-medium w-24">类型</th>
+                  <th class="p-3 text-left font-medium w-20">状态</th>
+                  <th class="p-3 text-left font-medium w-20">优先级</th>
+                  <th class="p-3 text-left font-medium w-24">客户</th>
+                  <th class="p-3 text-left font-medium w-32">处理人</th>
+                  <th class="p-3 text-left font-medium w-40">创建时间</th>
+                  <th class="p-3 text-right font-medium w-20">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in requests" :key="row.id" class="border-b hover:bg-muted/30">
+                  <td class="p-3">{{ row.id }}</td>
+                  <td class="p-3 font-medium truncate max-w-[200px]" :title="row.title">{{ row.title }}</td>
+                  <td class="p-3"><Badge :variant="typeMap[row.type]?.variant" class="text-xs">{{ typeMap[row.type]?.text }}</Badge></td>
+                  <td class="p-3"><Badge :variant="statusMap[row.status]?.variant" class="text-xs">{{ statusMap[row.status]?.text }}</Badge></td>
+                  <td class="p-3"><Badge :variant="priorityMap[row.priority]?.variant" class="text-xs">{{ priorityMap[row.priority]?.text }}</Badge></td>
+                  <td class="p-3">{{ row.customerName }}</td>
+                  <td class="p-3">{{ row.assignedToName || '未分配' }}</td>
+                  <td class="p-3 text-muted-foreground">{{ new Date(row.createdAt).toLocaleString('zh-CN') }}</td>
+                  <td class="p-3 text-right">
+                    <Button size="sm" variant="outline" @click="handleView(row)">详情</Button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="flex justify-between items-center mt-4">
+            <span class="text-sm text-muted-foreground">共 {{ pagination.total }} 条</span>
+            <div class="flex gap-2">
+              <select v-model="pagination.pageSize" @change="fetchRequests" class="rounded-md border px-2 py-1 text-sm">
+                <option :value="10">10条/页</option>
+                <option :value="20">20条/页</option>
+                <option :value="50">50条/页</option>
+              </select>
+              <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchRequests()">上一页</Button>
+              <Button variant="outline" size="sm" :disabled="pagination.page >= Math.ceil(pagination.total / pagination.pageSize)" @click="pagination.page++; fetchRequests()">下一页</Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.service-requests-page {
-  padding: 20px;
-}
-
-.title-card {
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.stats-cards {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  text-align: center;
-}
-
-.stat-content {
-  padding: 10px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.stat-value.warning {
-  color: #e6a23c;
-}
-
-.stat-value.primary {
-  color: #409eff;
-}
-
-.stat-value.success {
-  color: #67c23a;
-}
-
-.stat-value.info {
-  color: #909399;
-}
-
-.filter-card {
-  margin-bottom: 16px;
-}
-
-.table-card {
-  min-height: 500px;
-}
-
-.pagination {
-  margin-top: 20px;
-  justify-content: flex-end;
-}
-</style>

@@ -1,40 +1,35 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
-  ElCard,
-  ElRow,
-  ElCol,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElMessage,
-  ElEmpty,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputNumber,
-  ElSelect,
-  ElOption,
-  ElStatistic,
-  ElIcon,
-  ElSkeleton,
-  ElDivider,
-  ElRadio,
-  ElRadioGroup
-} from 'element-plus'
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
 import {
   Wallet,
-  TrendCharts,
+  TrendingUp,
   Plus,
   Minus,
-  Refresh,
+  RefreshCw,
   ArrowLeft,
   Calendar,
-  Document
-} from '@element-plus/icons-vue'
+  FileText
+} from 'lucide-vue-next'
 import {
   getMemberDetail,
   getMemberPoints,
@@ -42,6 +37,7 @@ import {
   type Member,
   type MemberPointLog
 } from '@/api/crm'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
 
 const route = useRoute()
@@ -63,48 +59,6 @@ const formData = ref({
   description: ''
 })
 
-const rules = {
-  points: [
-    { required: true, message: '请输入积分数量', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择操作类型', trigger: 'change' }
-  ],
-  source: [
-    { required: true, message: '请选择积分来源', trigger: 'change' }
-  ],
-  description: [
-    { required: true, message: '请输入积分说明', trigger: 'blur' },
-    { min: 5, max: 200, message: '长度在 5 到 200 个字符', trigger: 'blur' }
-  ]
-}
-
-const stats = computed(() => {
-  if (!member.value) return null
-  
-  const totalEarned = pointLogs.value
-    .filter(log => log.type === 'earn' || log.type === 'adjust')
-    .reduce((sum, log) => sum + log.points, 0)
-  
-  const totalSpent = pointLogs.value
-    .filter(log => log.type === 'spend' || log.type === 'expire')
-    .reduce((sum, log) => sum + log.points, 0)
-  
-  return {
-    totalPoints: member.value.totalPoints || 0,
-    availablePoints: member.value.points || 0,
-    consumedPoints: totalSpent,
-    earnedPoints: totalEarned
-  }
-})
-
-const typeMap: Record<string, { text: string; color: string }> = {
-  earn: { text: '获得积分', color: '#67c23a' },
-  spend: { text: '消耗积分', color: '#f56c6c' },
-  adjust: { text: '调整积分', color: '#409eff' },
-  expire: { text: '积分过期', color: '#909399' }
-}
-
 const sourceOptions = [
   { value: 'manual', label: '手动调整' },
   { value: 'order', label: '订单奖励' },
@@ -113,16 +67,42 @@ const sourceOptions = [
   { value: 'other', label: '其他' }
 ]
 
+const typeMap: Record<string, { text: string; color: string }> = {
+  earn: { text: '获得积分', color: 'bg-green-100 text-green-700' },
+  spend: { text: '消耗积分', color: 'bg-red-100 text-red-700' },
+  adjust: { text: '调整积分', color: 'bg-blue-100 text-blue-700' },
+  expire: { text: '积分过期', color: 'bg-gray-100 text-gray-700' }
+}
+
+const stats = computed(() => {
+  if (!member.value) return null
+
+  const totalEarned = pointLogs.value
+    .filter(log => log.type === 'earn' || log.type === 'adjust')
+    .reduce((sum, log) => sum + log.points, 0)
+
+  const totalSpent = pointLogs.value
+    .filter(log => log.type === 'spend' || log.type === 'expire')
+    .reduce((sum, log) => sum + log.points, 0)
+
+  return {
+    totalPoints: member.value.totalPoints || 0,
+    availablePoints: member.value.points || 0,
+    consumedPoints: totalSpent,
+    earnedPoints: totalEarned
+  }
+})
+
 const fetchMemberDetail = async () => {
   if (!memberId.value) return
-  
+
   loading.value = true
   try {
     const res = await getMemberDetail(memberId.value)
     member.value = res
   } catch (error) {
     console.error('获取会员信息失败:', error)
-    ElMessage.error('获取会员信息失败，请稍后重试')
+    toast.error('获取会员信息失败，请稍后重试')
   } finally {
     loading.value = false
   }
@@ -130,13 +110,13 @@ const fetchMemberDetail = async () => {
 
 const fetchPointLogs = async () => {
   if (!memberId.value) return
-  
+
   try {
     const res = await getMemberPoints(memberId.value)
     pointLogs.value = res || []
   } catch (error) {
     console.error('获取积分流水失败:', error)
-    ElMessage.error('获取积分流水失败，请稍后重试')
+    toast.error('获取积分流水失败，请稍后重试')
     pointLogs.value = []
   }
 }
@@ -152,22 +132,29 @@ const handleAddPoints = () => {
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value || !memberId.value) return
-  
+  if (!formData.value.points || formData.value.points <= 0) {
+    toast.warning('请输入有效的积分数量')
+    return
+  }
+  if (!formData.value.description || formData.value.description.length < 5) {
+    toast.warning('积分说明至少 5 个字符')
+    return
+  }
+  if (!formData.value.source) {
+    toast.warning('请选择积分来源')
+    return
+  }
+
+  submitting.value = true
   try {
-    await formRef.value.validate()
-    submitting.value = true
-    
     await adjustMemberPoints(memberId.value, formData.value)
-    ElMessage.success('积分调整成功')
+    toast.success('积分调整成功')
     dialogVisible.value = false
     fetchMemberDetail()
     fetchPointLogs()
   } catch (error: any) {
-    if (error !== false) {
-      console.error('积分调整失败:', error)
-      ElMessage.error('积分调整失败，请稍后重试')
-    }
+    console.error('积分调整失败:', error)
+    toast.error('积分调整失败，请稍后重试')
   } finally {
     submitting.value = false
   }
@@ -190,7 +177,7 @@ onMounted(() => {
     fetchMemberDetail()
     fetchPointLogs()
   } else {
-    ElMessage.warning('未指定会员，请从会员列表进入')
+    toast.warning('未指定会员，请从会员列表进入')
     setTimeout(() => {
       router.push('/merchant/crm/members')
     }, 1500)
@@ -199,274 +186,209 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="crm-points">
-    <div class="page-header">
-      <el-button :icon="ArrowLeft" @click="handleBack">返回</el-button>
-      <span class="page-title">积分管理</span>
+  <div class="crm-points p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <Button variant="outline" size="sm" @click="handleBack">
+        <ArrowLeft class="h-4 w-4 mr-1" />
+        返回
+      </Button>
+      <h1 class="text-xl font-semibold text-gray-900">积分管理</h1>
     </div>
 
-    <el-skeleton :loading="loading" animated :rows="6">
-      <template #template>
-        <el-row :gutter="20" class="stats-row">
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <el-skeleton-item variant="text" style="height: 80px;" />
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <el-skeleton-item variant="text" style="height: 80px;" />
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <el-skeleton-item variant="text" style="height: 80px;" />
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover">
-              <el-skeleton-item variant="text" style="height: 80px;" />
-            </el-card>
-          </el-col>
-        </el-row>
-      </template>
+    <div v-if="loading" class="animate-pulse space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div v-for="i in 4" :key="i" class="h-24 bg-gray-200 rounded-lg" />
+      </div>
+    </div>
 
-      <template v-if="member && stats">
-        <el-row :gutter="20" class="stats-row">
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="总积分" :value="stats.totalPoints">
-                <template #prefix>
-                  <el-icon class="stat-icon"><Wallet /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="可用积分" :value="stats.availablePoints">
-                <template #prefix>
-                  <el-icon class="stat-icon available-icon"><Plus /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="已获得积分" :value="stats.earnedPoints">
-                <template #prefix>
-                  <el-icon class="stat-icon earned-icon"><TrendCharts /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="hover" class="stat-card">
-              <el-statistic title="已消耗积分" :value="stats.consumedPoints">
-                <template #prefix>
-                  <el-icon class="stat-icon consumed-icon"><Minus /></el-icon>
-                </template>
-              </el-statistic>
-            </el-card>
-          </el-col>
-        </el-row>
-
-        <el-card shadow="hover" class="table-card">
-          <template #header>
-            <div class="card-header">
-              <div class="header-left">
-                <span class="card-title">积分流水</span>
-                <span class="member-info">会员：{{ member.username }}</span>
-              </div>
-              <div class="header-actions">
-                <el-button type="primary" :icon="Plus" @click="handleAddPoints">调整积分</el-button>
-                <el-button :icon="Refresh" @click="fetchPointLogs">刷新</el-button>
-              </div>
+    <template v-if="member && stats && !loading">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-blue-500 flex items-center justify-center">
+              <Wallet class="h-6 w-6 text-white" />
             </div>
-          </template>
+            <div>
+              <div class="text-sm text-gray-500">总积分</div>
+              <div class="text-2xl font-bold text-gray-900">{{ stats.totalPoints }}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-green-500 flex items-center justify-center">
+              <Plus class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">可用积分</div>
+              <div class="text-2xl font-bold text-green-600">{{ stats.availablePoints }}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-blue-600 flex items-center justify-center">
+              <TrendingUp class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">已获得积分</div>
+              <div class="text-2xl font-bold text-blue-600">{{ stats.earnedPoints }}</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card class="rounded-xl hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+          <CardContent class="p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-lg bg-red-500 flex items-center justify-center">
+              <Minus class="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">已消耗积分</div>
+              <div class="text-2xl font-bold text-red-600">{{ stats.consumedPoints }}</div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-          <el-table :data="pointLogs" style="width: 100%" :max-height="600">
-            <el-table-column prop="id" label="流水 ID" width="90" />
-            <el-table-column prop="type" label="类型" width="120">
-              <template #default="{ row }">
-                <el-tag :color="typeMap[row.type]?.color" size="small">
-                  {{ typeMap[row.type]?.text }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="points" label="积分" width="120" align="right">
-              <template #default="{ row }">
-                <span :style="{ 
-                  color: row.type === 'earn' || row.type === 'adjust' ? '#67c23a' : '#f56c6c', 
-                  fontWeight: 'bold',
-                  fontSize: '14px'
-                }">
-                  {{ row.type === 'earn' || row.type === 'adjust' ? '+' : '-' }}{{ row.points }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="balance" label="调整后余额" width="120" align="right">
-              <template #default="{ row }">
-                <span style="color: #409eff; font-weight: 500;">{{ row.balance }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="source" label="来源" width="150">
-              <template #default="{ row }">
-                {{ sourceOptions.find(opt => opt.value === row.source)?.label || row.source }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="operatorName" label="操作人" width="120" />
-            <el-table-column prop="createTime" label="时间" width="160">
-              <template #default="{ row }">
-                <el-icon><Calendar /></el-icon>
-                {{ formatDate(row.createTime) }}
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无积分流水" height="200" />
-            </template>
-          </el-table>
-        </el-card>
-      </template>
-    </el-skeleton>
+      <Card class="rounded-xl">
+        <CardHeader class="flex flex-row items-center justify-between pb-2">
+          <div class="flex items-center gap-4">
+            <CardTitle>积分流水</CardTitle>
+            <span class="text-sm text-gray-500">会员：{{ member.username }}</span>
+          </div>
+          <div class="flex gap-2">
+            <Button variant="default" size="sm" @click="handleAddPoints">
+              <Plus class="h-4 w-4 mr-1" />
+              调整积分
+            </Button>
+            <Button variant="outline" size="sm" @click="fetchPointLogs">
+              <RefreshCw class="h-4 w-4 mr-1" />
+              刷新
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[90px]">流水 ID</TableHead>
+                <TableHead class="w-[120px]">类型</TableHead>
+                <TableHead class="w-[120px] text-right">积分</TableHead>
+                <TableHead class="w-[120px] text-right">调整后余额</TableHead>
+                <TableHead class="w-[150px]">来源</TableHead>
+                <TableHead class="min-w-[200px]">描述</TableHead>
+                <TableHead class="w-[120px]">操作人</TableHead>
+                <TableHead class="w-[160px]">时间</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in pointLogs" :key="row.id">
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>
+                  <Badge :class="typeMap[row.type]?.color">
+                    {{ typeMap[row.type]?.text }}
+                  </Badge>
+                </TableCell>
+                <TableCell class="text-right">
+                  <span
+                    class="font-bold text-sm"
+                    :class="row.type === 'earn' || row.type === 'adjust' ? 'text-green-600' : 'text-red-600'"
+                  >
+                    {{ row.type === 'earn' || row.type === 'adjust' ? '+' : '-' }}{{ row.points }}
+                  </span>
+                </TableCell>
+                <TableCell class="text-right">
+                  <span class="text-blue-600 font-medium">{{ row.balance }}</span>
+                </TableCell>
+                <TableCell>
+                  {{ sourceOptions.find(opt => opt.value === row.source)?.label || row.source }}
+                </TableCell>
+                <TableCell class="truncate max-w-[200px]" :title="row.description">{{ row.description }}</TableCell>
+                <TableCell>{{ row.operatorName }}</TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-1 text-sm text-gray-500">
+                    <Calendar class="h-3 w-3" />
+                    {{ formatDate(row.createTime) }}
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="pointLogs.length === 0">
+                <TableCell colspan="8" class="text-center py-8 text-gray-500">
+                  暂无积分流水
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </template>
 
-    <el-dialog 
-      v-model="dialogVisible" 
-      title="调整积分" 
-      width="600px" 
-      destroy-on-close
-    >
-      <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
-        <el-form-item label="操作类型" prop="type">
-          <el-radio-group v-model="formData.type">
-            <el-radio value="earn">
-              <el-icon color="#67c23a"><Plus /></el-icon>
-              增加积分
-            </el-radio>
-            <el-radio value="spend">
-              <el-icon color="#f56c6c"><Minus /></el-icon>
-              减少积分
-            </el-radio>
-            <el-radio value="adjust">
-              <el-icon color="#409eff"><TrendCharts /></el-icon>
-              手动调整
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="积分数量" prop="points">
-          <el-input-number
-            v-model="formData.points"
-            :min="1"
-            :max="100000"
-            :step="10"
-            controls-position="right"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="积分来源" prop="source">
-          <el-select v-model="formData.source" placeholder="请选择积分来源" style="width: 100%">
-            <el-option
-              v-for="option in sourceOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>调整积分</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">操作类型</label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input v-model="formData.type" type="radio" value="earn" class="text-green-600" />
+                <Plus class="h-4 w-4 text-green-600" />
+                <span>增加积分</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input v-model="formData.type" type="radio" value="spend" class="text-red-600" />
+                <Minus class="h-4 w-4 text-red-600" />
+                <span>减少积分</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input v-model="formData.type" type="radio" value="adjust" class="text-blue-600" />
+                <TrendingUp class="h-4 w-4 text-blue-600" />
+                <span>手动调整</span>
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">积分数量</label>
+            <input
+              v-model.number="formData.points"
+              type="number"
+              min="1"
+              max="100000"
+              step="10"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="说明" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入积分调整说明"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">
-          确认调整
-        </el-button>
-      </template>
-    </el-dialog>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">积分来源</label>
+            <select
+              v-model="formData.source"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option v-for="option in sourceOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">说明</label>
+            <textarea
+              v-model="formData.description"
+              rows="4"
+              maxlength="200"
+              placeholder="请输入积分调整说明"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md resize-none"
+            />
+            <div class="text-xs text-gray-400 text-right">{{ formData.description.length }}/200</div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit" :disabled="submitting">
+            {{ submitting ? '提交中...' : '确认调整' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.crm-points {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stats-row {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-}
-
-.stat-icon {
-  font-size: 24px;
-  margin-right: 8px;
-}
-
-.available-icon {
-  color: #67c23a;
-}
-
-.earned-icon {
-  color: #409eff;
-}
-
-.consumed-icon {
-  color: #f56c6c;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.member-info {
-  font-size: 14px;
-  color: #909399;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-</style>
