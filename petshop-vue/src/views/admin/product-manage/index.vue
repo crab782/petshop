@@ -1,124 +1,99 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { ElButton, ElTable, ElTableColumn, ElImage, ElDialog, ElMessage, ElMessageBox, ElSwitch, ElInput, ElCard, ElForm, ElFormItem, ElSelect, ElOption } from 'element-plus'
-import { Search, Refresh, Edit, Delete, View } from '@element-plus/icons-vue'
-import { getAllProductsForAdmin, updateProductStatus, deleteProduct, getAllMerchants, type Merchant, type Product } from '@/api/admin'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { Search, RefreshCw, Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { getProducts, deleteProduct, updateProductStatus, type Product } from '@/api/admin'
 
-const router = useRouter()
-const loading = ref(false)
-const productList = ref<Product[]>([])
-const merchantList = ref<Merchant[]>([])
-const selectedProducts = ref<Product[]>([])
-const detailDialogVisible = ref(false)
-const currentProduct = ref<Product | null>(null)
-const editDialogVisible = ref(false)
-const editForm = ref({
-  name: '',
-  price: 0,
-  stock: 0,
-  description: ''
+defineOptions({
+  name: 'ProductManagement'
 })
 
+const loading = ref(false)
+const productList = ref<Product[]>([])
 const searchForm = ref({
   keyword: '',
   merchantId: null as number | null,
-  minPrice: '',
-  maxPrice: '',
-  stockStatus: '',
+  category: '',
   status: ''
 })
-
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 0
 })
+const showDeleteConfirm = ref(false)
+const pendingDeleteRow = ref<Product | null>(null)
+const selectedRows = ref<Product[]>([])
 
-const filteredProducts = computed(() => {
-  let result = [...productList.value]
+const statusMap: Record<string, { label: string; variant: 'default' | 'success' | 'warning' | 'secondary' | 'outline' }> = {
+  enabled: { label: '已上架', variant: 'success' },
+  disabled: { label: '已下架', variant: 'secondary' },
+  pending: { label: '待审核', variant: 'warning' }
+}
+
+const filteredList = computed(() => {
+  let result = productList.value
 
   if (searchForm.value.keyword) {
-    const query = searchForm.value.keyword.toLowerCase()
-    result = result.filter(product =>
-      product.name.toLowerCase().includes(query) ||
-      product.merchantName.toLowerCase().includes(query)
+    result = result.filter(item =>
+      item.name.toLowerCase().includes(searchForm.value.keyword.toLowerCase()) ||
+      item.description.toLowerCase().includes(searchForm.value.keyword.toLowerCase())
     )
   }
-
   if (searchForm.value.merchantId) {
-    result = result.filter(product => product.merchantId === searchForm.value.merchantId)
+    result = result.filter(item => item.merchantId === searchForm.value.merchantId)
   }
-
-  if (searchForm.value.minPrice) {
-    result = result.filter(product => product.price >= Number(searchForm.value.minPrice))
+  if (searchForm.value.category) {
+    result = result.filter(item => item.category === searchForm.value.category)
   }
-
-  if (searchForm.value.maxPrice) {
-    result = result.filter(product => product.price <= Number(searchForm.value.maxPrice))
-  }
-
-  if (searchForm.value.stockStatus) {
-    if (searchForm.value.stockStatus === 'in_stock') {
-      result = result.filter(product => product.stock > 0)
-    } else if (searchForm.value.stockStatus === 'out_of_stock') {
-      result = result.filter(product => product.stock <= 0)
-    }
-  }
-
   if (searchForm.value.status) {
-    result = result.filter(product => product.status === searchForm.value.status)
+    result = result.filter(item => item.status === searchForm.value.status)
   }
-
+  
   pagination.value.total = result.length
   const start = (pagination.value.current - 1) * pagination.value.pageSize
   const end = start + pagination.value.pageSize
   return result.slice(start, end)
 })
 
-const loadMerchants = async () => {
-  try {
-    const response = await fetch('/api/admin/merchants')
-    if (!response.ok) throw new Error('加载商家列表失败')
-    const data = await response.json()
-    merchantList.value = data.map((merchant: any) => ({
-      id: merchant.id,
-      name: merchant.name
-    }))
-  } catch (error) {
-    console.error('加载商家列表失败:', error)
-    ElMessage.error('加载商家列表失败')
-  }
-}
-
 const loadProducts = async () => {
   loading.value = true
   try {
-    const response = await fetch('/api/admin/products')
-    if (!response.ok) throw new Error('获取商品列表失败')
-    const data = await response.json()
+    const data = await getProducts()
     productList.value = data.map((product: any) => ({
       id: product.id,
       name: product.name,
-      merchantId: product.merchantId,
-      merchantName: '',
+      category: product.category,
       price: product.price,
-      stock: product.stock,
-      sales: product.sales || 0,
+      description: product.description || '',
       status: product.status,
-      createTime: product.createdAt ? new Date(product.createdAt).toLocaleString('zh-CN') : '',
-      description: product.description,
-      image: product.image
+      merchantId: product.merchantId,
+      merchantName: product.merchantName || '',
+      rating: product.rating,
+      createdAt: product.createdAt
     }))
-    // 为商品添加商家名称
-    productList.value.forEach(product => {
-      const merchant = merchantList.value.find(m => m.id === product.merchantId)
-      if (merchant) {
-        product.merchantName = merchant.name
-      }
-    })
+    pagination.value.total = productList.value.length
   } catch (error) {
-    ElMessage.error('获取商品列表失败')
+    toast.error('加载商品列表失败')
     console.error('Error loading products:', error)
   } finally {
     loading.value = false
@@ -130,14 +105,7 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    merchantId: null,
-    minPrice: '',
-    maxPrice: '',
-    stockStatus: '',
-    status: ''
-  }
+  searchForm.value = { keyword: '', merchantId: null, category: '', status: '' }
   pagination.value.current = 1
 }
 
@@ -145,332 +113,251 @@ const handlePageChange = (page: number) => {
   pagination.value.current = page
 }
 
-const handleSizeChange = (size: number) => {
+const handlePageSizeChange = (size: number) => {
   pagination.value.pageSize = size
   pagination.value.current = 1
 }
 
-const handleStatusChange = async (product: Product, newStatus: boolean) => {
-  const status = newStatus ? 'active' : 'inactive'
-  try {
-    const response = await fetch(`/api/admin/products/${product.id}/status`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ status })
-    })
-    if (!response.ok) throw new Error('更新状态失败')
-    product.status = status as 'active' | 'inactive'
-    ElMessage.success(`商品已${status === 'active' ? '上架' : '下架'}`)
-  } catch (error) {
-    ElMessage.error('更新状态失败')
-    console.error('Error updating product status:', error)
-    loadProducts()
-  }
-}
-
-const handleView = (product: Product) => {
-  currentProduct.value = product
-  detailDialogVisible.value = true
-}
-
-const handleEdit = (product: Product) => {
-  editForm.value = {
-    name: product.name,
-    price: product.price,
-    stock: product.stock,
-    description: product.description || ''
-  }
-  currentProduct.value = product
-  editDialogVisible.value = true
-}
-
-const handleDelete = async (product: Product) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该商品吗？此操作不可恢复！', '提示', {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    const response = await fetch(`/api/admin/products/${product.id}`, {
-      method: 'DELETE'
-    })
-    if (!response.ok) throw new Error('删除失败')
-    ElMessage.success('删除成功')
-    loadProducts()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting product:', error)
+const handleSelectionChange = (row: Product, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
     }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
   }
+}
+
+const handleSelectAll = (checked: boolean) => {
+  if (checked) {
+    selectedRows.value = [...filteredList.value]
+  } else {
+    selectedRows.value = []
+  }
+}
+
+const isRowSelected = (row: Product) => {
+  return selectedRows.value.some(r => r.id === row.id)
+}
+
+const isAllSelected = computed(() => {
+  return filteredList.value.length > 0 && filteredList.value.every(row => isRowSelected(row))
+})
+
+const confirmDelete = (row: Product) => {
+  pendingDeleteRow.value = row
+  showDeleteConfirm.value = true
+}
+
+const handleDelete = async () => {
+  if (!pendingDeleteRow.value) return
+  try {
+    await deleteProduct(pendingDeleteRow.value.id)
+    toast.success('删除成功')
+    showDeleteConfirm.value = false
+    pendingDeleteRow.value = null
+    loadProducts()
+  } catch (error) {
+    toast.error('删除失败')
+  }
+}
+
+const handleStatusChange = async (row: Product, status: 'enabled' | 'disabled' | 'pending') => {
+  try {
+    await updateProductStatus(row.id, { status })
+    toast.success('状态更新成功')
+    row.status = status
+    loadProducts()
+  } catch (error) {
+    toast.error('状态更新失败')
+  }
+}
+
+const formatPrice = (price: number) => {
+  return `¥${price.toFixed(2)}`
 }
 
 onMounted(() => {
   loadProducts()
-  loadMerchants()
 })
 </script>
 
 <template>
-  <div class="product-manage">
-    <div class="page-header">
-      <h2 class="page-title">商品详情</h2>
-    </div>
+  <div class="product-management p-6 space-y-6">
+    <nav class="text-sm text-muted-foreground mb-4">
+      <RouterLink to="/admin/dashboard" class="hover:underline">首页</RouterLink>
+      <span class="mx-2">/</span>
+      <span class="text-foreground">商品管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索商品名称或商家名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="商家名称">
-          <el-select
-            v-model="searchForm.merchantId"
-            placeholder="请选择商家"
-            clearable
-            style="width: 180px"
-          >
-            <el-option
-              v-for="merchant in merchantList"
-              :key="merchant.id"
-              :label="merchant.name"
-              :value="merchant.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="价格区间">
-          <el-input
-            v-model="searchForm.minPrice"
-            placeholder="最低价"
-            type="number"
-            clearable
-            style="width: 100px"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-input
-            v-model="searchForm.maxPrice"
-            placeholder="最高价"
-            type="number"
-            clearable
-            style="width: 100px"
-          />
-        </el-form-item>
-        <el-form-item label="库存状态">
-          <el-select v-model="searchForm.stockStatus" placeholder="请选择" clearable style="width: 120px">
-            <el-option label="全部" value="" />
-            <el-option label="有货" value="in_stock" />
-            <el-option label="缺货" value="out_of_stock" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 120px">
-            <el-option label="全部" value="" />
-            <el-option label="上架" value="active" />
-            <el-option label="下架" value="inactive" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader class="pb-3">
+        <CardTitle class="text-lg">筛选条件</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">关键词搜索</label>
+            <div class="relative w-[250px]">
+              <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入商品名称"
+                class="pl-8"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">商品状态</label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="enabled">已上架</SelectItem>
+                <SelectItem value="disabled">已下架</SelectItem>
+                <SelectItem value="pending">待审核</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="filteredProducts"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="商品ID" width="100" />
-        <el-table-column prop="name" label="商品名称" min-width="150" />
-        <el-table-column prop="merchantName" label="商家名称" min-width="120" />
-        <el-table-column prop="price" label="价格" width="100">
-          <template #default="{ row }">
-            <span class="price">¥{{ row.price.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="stock" label="库存" width="80">
-          <template #default="{ row }">
-            <span :class="{ 'low-stock': row.stock <= 0, 'stock-warning': row.stock > 0 && row.stock <= 10 }">
-              {{ row.stock }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="row.status === 'active'"
-              active-text="上架"
-              inactive-text="下架"
-              inline-prompt
-              @change="handleStatusChange(row, $event)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" />
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="View" @click="handleView(row)">查看</el-button>
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardHeader class="pb-3">
+        <CardTitle class="text-lg">商品列表</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div v-if="selectedRows.length > 0" class="mb-4 pb-4 border-b text-sm text-muted-foreground">
+          已选择 {{ selectedRows.length }} 项
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+        </div>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="商品详情"
-      width="600px"
-      destroy-on-close
-    >
-      <el-descriptions :column="2" border v-if="currentProduct">
-        <el-descriptions-item label="商品ID">{{ currentProduct.id }}</el-descriptions-item>
-        <el-descriptions-item label="商品名称">{{ currentProduct.name }}</el-descriptions-item>
-        <el-descriptions-item label="商家ID">{{ currentProduct.merchantId }}</el-descriptions-item>
-        <el-descriptions-item label="商家名称">{{ currentProduct.merchantName }}</el-descriptions-item>
-        <el-descriptions-item label="价格">¥{{ currentProduct.price.toFixed(2) }}</el-descriptions-item>
-        <el-descriptions-item label="库存">
-          <span :class="{ 'low-stock': currentProduct.stock <= 0 }">
-            {{ currentProduct.stock }}
-          </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="currentProduct.status === 'active' ? 'success' : 'info'">
-            {{ currentProduct.status === 'active' ? '上架' : '下架' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="销量">{{ currentProduct.sales }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentProduct.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="商品描述" :span="2">
-          {{ currentProduct.description || '暂无描述' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="商品图片" :span="2">
-          <el-image
-            v-if="currentProduct.image"
-            :src="currentProduct.image"
-            fit="contain"
-            style="width: 200px; height: 200px"
-          />
-          <span v-else>暂无图片</span>
-        </el-descriptions-item>
-      </el-descriptions>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="border-b bg-muted/50">
+                <th class="p-3 text-left w-12">
+                  <Checkbox 
+                    :checked="isAllSelected" 
+                    @update:checked="handleSelectAll"
+                  />
+                </th>
+                <th class="p-3 text-left w-24">商品 ID</th>
+                <th class="p-3 text-left">商品名称</th>
+                <th class="p-3 text-left">分类</th>
+                <th class="p-3 text-left w-32">价格</th>
+                <th class="p-3 text-left w-32">商家</th>
+                <th class="p-3 text-left w-24">状态</th>
+                <th class="p-3 text-left w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in filteredList" :key="row.id" class="border-b hover:bg-muted/50">
+                <td class="p-3">
+                  <Checkbox 
+                    :checked="isRowSelected(row)" 
+                    @update:checked="(checked) => handleSelectionChange(row, checked)"
+                  />
+                </td>
+                <td class="p-3 text-sm">{{ row.id }}</td>
+                <td class="p-3 text-sm">{{ row.name }}</td>
+                <td class="p-3 text-sm">{{ row.category }}</td>
+                <td class="p-3 text-sm text-red-500 font-medium">{{ formatPrice(row.price) }}</td>
+                <td class="p-3 text-sm">{{ row.merchantName }}</td>
+                <td class="p-3">
+                  <Badge :variant="statusMap[row.status]?.variant || 'outline'">
+                    {{ statusMap[row.status]?.label || row.status }}
+                  </Badge>
+                </td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="confirmDelete(row)">
+                      <Trash2 class="h-3.5 w-3.5 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="filteredList.length === 0">
+                <td colspan="8" class="p-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-    <el-dialog
-      v-model="editDialogVisible"
-      title="编辑商品"
-      width="500px"
-      destroy-on-close
-    >
-      <el-form :model="editForm" label-width="100px" v-if="currentProduct">
-        <el-form-item label="商品名称">
-          <el-input v-model="editForm.name" placeholder="请输入商品名称" />
-        </el-form-item>
-        <el-form-item label="商家">
-          <el-select
-            v-model="currentProduct.merchantId"
-            disabled
-            style="width: 100%"
-          >
-            <el-option
-              :label="currentProduct.merchantName"
-              :value="currentProduct.merchantId"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="价格">
-          <el-input-number v-model="editForm.price" :min="0" :precision="2" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="库存">
-          <el-input-number v-model="editForm.stock" :min="0" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="商品描述">
-          <el-input v-model="editForm.description" type="textarea" :rows="4" placeholder="请输入商品描述" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="editDialogVisible = false">保存</el-button>
-      </template>
-    </el-dialog>
+        <div v-if="pagination.total > 0" class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select v-model:model-value="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 / 页</SelectItem>
+                <SelectItem value="20">20 / 页</SelectItem>
+                <SelectItem value="50">50 / 页</SelectItem>
+                <SelectItem value="100">100 / 页</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex gap-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="showDeleteConfirm">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>删除确认</DialogTitle>
+        </DialogHeader>
+        <p class="py-4 text-sm">
+          确定要删除商品 "{{ pendingDeleteRow?.name }}" 吗？
+        </p>
+        <DialogFooter>
+          <Button variant="outline" @click="showDeleteConfirm = false">取消</Button>
+          <Button variant="destructive" @click="handleDelete">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.product-manage {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-card {
-  margin-bottom: 16px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.price {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.low-stock {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.stock-warning {
-  color: #e6a23c;
-  font-weight: 500;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

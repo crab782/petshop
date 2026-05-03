@@ -1,8 +1,30 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, computed, onMounted } from 'vue'
+import { Search, RefreshCw, Plus, Edit, Trash2, Play } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { getTasks, addTask, updateTask, deleteTask, executeTask, type Task } from '@/api/admin'
-import { Plus, Edit, Delete, VideoPlay, Search, Refresh } from '@element-plus/icons-vue'
+
+defineOptions({
+  name: 'TaskManagement'
+})
 
 const loading = ref(false)
 const taskList = ref<Task[]>([])
@@ -14,7 +36,6 @@ const currentTaskId = ref<number | null>(null)
 const filterName = ref('')
 const filterType = ref('')
 const filterStatus = ref('')
-const dateRange = ref<[Date, Date] | null>(null)
 
 const pagination = ref({
   current: 1,
@@ -30,7 +51,7 @@ const formData = ref({
   executeTime: ''
 })
 
-const formRef = ref()
+const formErrors = ref<Record<string, string>>({})
 
 const taskTypes = [
   { value: 'scheduled', label: '定时任务' },
@@ -38,43 +59,31 @@ const taskTypes = [
   { value: 'recurring', label: '循环任务' }
 ]
 
-const taskStatuses = [
-  { value: '', label: '全部' },
-  { value: 'pending', label: '待执行' },
-  { value: 'running', label: '执行中' },
-  { value: 'completed', label: '已完成' },
-  { value: 'failed', label: '失败' }
-]
-
-const rules = {
-  name: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择任务类型', trigger: 'change' }]
+const statusMap: Record<string, { label: string; variant: 'default' | 'success' | 'destructive' | 'warning' | 'secondary' | 'outline' }> = {
+  pending: { label: '待执行', variant: 'warning' },
+  running: { label: '执行中', variant: 'default' },
+  completed: { label: '已完成', variant: 'success' },
+  failed: { label: '失败', variant: 'destructive' }
 }
 
-const getStatusLabel = (status: string) => {
-  const found = taskStatuses.find(item => item.value === status)
-  return found ? found.label : status
-}
+const filteredList = computed(() => {
+  let result = taskList.value
 
-const getStatusClass = (status: string) => {
-  switch (status) {
-    case 'pending':
-      return 'status-pending'
-    case 'running':
-      return 'status-running'
-    case 'completed':
-      return 'status-completed'
-    case 'failed':
-      return 'status-failed'
-    default:
-      return 'status-default'
+  if (filterName.value) {
+    result = result.filter(item => item.name.toLowerCase().includes(filterName.value.toLowerCase()))
   }
-}
+  if (filterType.value) {
+    result = result.filter(item => item.type === filterType.value)
+  }
+  if (filterStatus.value) {
+    result = result.filter(item => item.status === filterStatus.value)
+  }
 
-const getTypeLabel = (type: string) => {
-  const found = taskTypes.find(item => item.value === type)
-  return found ? found.label : type
-}
+  pagination.value.total = result.length
+  const start = (pagination.value.current - 1) * pagination.value.pageSize
+  const end = start + pagination.value.pageSize
+  return result.slice(start, end)
+})
 
 const loadTasks = async () => {
   loading.value = true
@@ -83,25 +92,15 @@ const loadTasks = async () => {
       page: pagination.value.current,
       pageSize: pagination.value.pageSize
     }
-    if (filterName.value) {
-      params.name = filterName.value
-    }
-    if (filterType.value) {
-      params.type = filterType.value
-    }
-    if (filterStatus.value) {
-      params.status = filterStatus.value
-    }
-    if (dateRange.value && dateRange.value.length === 2) {
-      params.startDate = dateRange.value[0].toISOString()
-      params.endDate = dateRange.value[1].toISOString()
-    }
+    if (filterName.value) params.name = filterName.value
+    if (filterType.value) params.type = filterType.value
+    if (filterStatus.value) params.status = filterStatus.value
 
     const data = await getTasks(params)
     taskList.value = data || []
     pagination.value.total = taskList.value.length
   } catch (error) {
-    ElMessage.error('加载任务列表失败')
+    toast.error('加载任务列表失败')
   } finally {
     loading.value = false
   }
@@ -116,19 +115,17 @@ const handleRefresh = () => {
   filterName.value = ''
   filterType.value = ''
   filterStatus.value = ''
-  dateRange.value = null
   pagination.value.current = 1
   loadTasks()
 }
 
 const handlePageChange = (page: number) => {
   pagination.value.current = page
-  loadTasks()
 }
 
 const handleSizeChange = (size: number) => {
   pagination.value.pageSize = size
-  loadTasks()
+  pagination.value.current = 1
 }
 
 const handleAdd = () => {
@@ -142,6 +139,7 @@ const handleAdd = () => {
     cronExpression: '',
     executeTime: ''
   }
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
@@ -156,77 +154,66 @@ const handleEdit = (row: Task) => {
     cronExpression: row.cronExpression || '',
     executeTime: row.executeTime || ''
   }
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
 const handleDelete = async (row: Task) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要删除任务 "${row.name}" 吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     await deleteTask(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     loadTasks()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+    toast.error('删除失败')
   }
 }
 
 const handleExecute = async (row: Task) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要立即执行任务 "${row.name}" 吗？`,
-      '执行确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     await executeTask(row.id)
-    ElMessage.success('任务已触发执行')
+    toast.success('任务已触发执行')
     loadTasks()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('执行失败')
-    }
+    toast.error('执行失败')
   }
 }
 
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  if (!formData.value.name) {
+    formErrors.value.name = '请输入任务名称'
+  }
+  if (!formData.value.type) {
+    formErrors.value.type = '请选择任务类型'
+  }
+  return Object.keys(formErrors.value).length === 0
+}
+
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validateForm()) return
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      if (isEdit.value && currentTaskId.value) {
-        await updateTask(currentTaskId.value, formData.value)
-        ElMessage.success('更新成功')
-      } else {
-        await addTask(formData.value)
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      loadTasks()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+  try {
+    if (isEdit.value && currentTaskId.value) {
+      await updateTask(currentTaskId.value, formData.value)
+      toast.success('更新成功')
+    } else {
+      await addTask(formData.value)
+      toast.success('添加成功')
     }
-  })
+    dialogVisible.value = false
+    loadTasks()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
+  }
 }
 
 const formatDate = (date: string) => {
   if (!date) return '-'
-  const d = new Date(date)
-  return d.toLocaleString('zh-CN')
+  return new Date(date).toLocaleString('zh-CN')
+}
+
+const handleDeleteConfirm = async (row: Task) => {
+  handleDelete(row)
 }
 
 onMounted(() => {
@@ -235,302 +222,250 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="task-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>任务管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="task-management p-6 space-y-6">
+    <nav class="text-sm text-muted-foreground mb-4">
+      <RouterLink to="/admin/dashboard" class="hover:underline">首页</RouterLink>
+      <span class="mx-2">/</span>
+      <span class="text-foreground">任务管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-bar">
-        <div class="filter-item">
-          <span class="filter-label">任务名称：</span>
-          <el-input
-            v-model="filterName"
-            placeholder="请输入任务名称"
-            clearable
-            style="width: 180px;"
-          />
+    <Card>
+      <CardHeader class="pb-3">
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务名称</label>
+            <div class="relative w-[200px]">
+              <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="filterName"
+                placeholder="请输入任务名称"
+                class="pl-8"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务类型</label>
+            <Select v-model="filterType">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem v-for="item in taskTypes" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务状态</label>
+            <Select v-model="filterStatus">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="pending">待执行</SelectItem>
+                <SelectItem value="running">执行中</SelectItem>
+                <SelectItem value="completed">已完成</SelectItem>
+                <SelectItem value="failed">失败</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleRefresh">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader class="pb-3">
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">任务列表</CardTitle>
+          <Button size="sm" @click="handleAdd">
+            <Plus class="h-4 w-4 mr-2" />
+            添加任务
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
         </div>
 
-        <div class="filter-item">
-          <span class="filter-label">任务类型：</span>
-          <el-select v-model="filterType" placeholder="请选择" clearable style="width: 150px;">
-            <el-option
-              v-for="item in taskTypes"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+        <div v-else class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="border-b bg-muted/50">
+                <th class="p-3 text-left w-24">任务 ID</th>
+                <th class="p-3 text-left">任务名称</th>
+                <th class="p-3 text-left w-32">任务类型</th>
+                <th class="p-3 text-left w-48">执行时间</th>
+                <th class="p-3 text-left w-24">状态</th>
+                <th class="p-3 text-left">执行结果</th>
+                <th class="p-3 text-left w-56">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in filteredList" :key="row.id" class="border-b hover:bg-muted/50">
+                <td class="p-3 text-sm">{{ row.id }}</td>
+                <td class="p-3 text-sm font-medium">{{ row.name }}</td>
+                <td class="p-3 text-sm">{{ taskTypes.find(t => t.value === row.type)?.label || row.type }}</td>
+                <td class="p-3 text-sm">{{ formatDate(row.executeTime) }}</td>
+                <td class="p-3">
+                  <Badge :variant="statusMap[row.status]?.variant || 'outline'">
+                    {{ statusMap[row.status]?.label || row.status }}
+                  </Badge>
+                </td>
+                <td class="p-3 text-sm truncate max-w-[200px]">{{ row.result || '-' }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button 
+                      size="sm"
+                      :disabled="row.status === 'running'"
+                      @click="handleExecute(row)"
+                    >
+                      <Play class="h-3.5 w-3.5 mr-1" />
+                      执行
+                    </Button>
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="h-3.5 w-3.5 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDeleteConfirm(row)">
+                      <Trash2 class="h-3.5 w-3.5 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="filteredList.length === 0">
+                <td colspan="7" class="p-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="pagination.total > 0" class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select v-model:model-value="pagination.pageSize" @update:model-value="handleSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 / 页</SelectItem>
+                <SelectItem value="20">20 / 页</SelectItem>
+                <SelectItem value="50">50 / 页</SelectItem>
+                <SelectItem value="100">100 / 页</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex gap-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务名称</label>
+            <Input
+              v-model="formData.name"
+              placeholder="请输入任务名称"
+              :class="formErrors.name ? 'border-red-500' : ''"
             />
-          </el-select>
-        </div>
-
-        <div class="filter-item">
-          <span class="filter-label">任务状态：</span>
-          <el-select v-model="filterStatus" placeholder="请选择" clearable style="width: 150px;">
-            <el-option
-              v-for="item in taskStatuses"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+            <p v-if="formErrors.name" class="text-xs text-red-500">{{ formErrors.name }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务类型</label>
+            <Select v-model="formData.type">
+              <SelectTrigger :class="formErrors.type ? 'border-red-500' : ''">
+                <SelectValue placeholder="请选择任务类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in taskTypes" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p v-if="formErrors.type" class="text-xs text-red-500">{{ formErrors.type }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">任务描述</label>
+            <textarea
+              v-model="formData.description"
+              placeholder="请输入任务描述"
+              rows="3"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-          </el-select>
-        </div>
-
-        <div class="filter-item">
-          <span class="filter-label">时间范围：</span>
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 240px;"
-          />
-        </div>
-
-        <div class="filter-actions">
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleRefresh">重置</el-button>
-        </div>
-      </div>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <div class="toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">
-          添加任务
-        </el-button>
-      </div>
-
-      <el-table
-        :data="taskList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="任务ID" width="100" />
-        <el-table-column prop="name" label="任务名称" min-width="150" />
-        <el-table-column prop="type" label="任务类型" width="120">
-          <template #default="{ row }">
-            {{ getTypeLabel(row.type) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="executeTime" label="执行时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.executeTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <span :class="['status-tag', getStatusClass(row.status)]">
-              {{ getStatusLabel(row.status) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="result" label="执行结果" min-width="200" show-overflow-tooltip>
-          <template #default="{ row }">
-            {{ row.result || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="VideoPlay"
-              @click="handleExecute(row)"
-              :disabled="row.status === 'running'"
-            >
-              执行
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      destroy-on-close
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-      >
-        <el-form-item label="任务名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入任务名称"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="任务类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择任务类型" style="width: 100%;">
-            <el-option
-              v-for="item in taskTypes"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+          </div>
+          
+          <div v-if="formData.type === 'scheduled'" class="space-y-2">
+            <label class="text-sm font-medium">Cron 表达式</label>
+            <Input
+              v-model="formData.cronExpression"
+              placeholder="请输入 Cron 表达式，如 0 0 * * *"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="任务描述">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            placeholder="请输入任务描述"
-            :rows="3"
-          />
-        </el-form-item>
-        <el-form-item label="Cron表达式" v-if="formData.type === 'scheduled'">
-          <el-input
-            v-model="formData.cronExpression"
-            placeholder="请输入Cron表达式，如 0 0 * * *"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="执行时间">
-          <el-date-picker
-            v-model="formData.executeTime"
-            type="datetime"
-            placeholder="请选择执行时间"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            style="width: 100%;"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">执行时间</label>
+            <Input
+              v-model="formData.executeTime"
+              type="datetime-local"
+            />
+          </div>
+        </div>
+        
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.task-management {
-  padding: 0;
-}
-
-.filter-card {
-  margin-top: 20px;
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: center;
-}
-
-.filter-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.filter-label {
-  font-size: 14px;
-  color: #606266;
-  white-space: nowrap;
-}
-
-.filter-actions {
-  display: flex;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.toolbar {
-  margin-bottom: 20px;
-}
-
-.status-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.status-pending {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-}
-
-.status-running {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-
-.status-completed {
-  background-color: #e1f3d8;
-  color: #67c23a;
-}
-
-.status-failed {
-  background-color: #fef0f0;
-  color: #f56c6c;
-}
-
-.status-default {
-  background-color: #f4f4f5;
-  color: #909399;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-@media (max-width: 768px) {
-  .filter-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .filter-actions {
-    margin-left: 0;
-    width: 100%;
-    justify-content: flex-end;
-  }
-}
-</style>
