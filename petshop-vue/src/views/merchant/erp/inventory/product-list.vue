@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
-import { ElCard, ElTable, ElTableColumn, ElForm, ElFormItem, ElInput, ElButton, ElSelect, ElOption, ElPagination, ElTag, ElDialog, ElInputNumber, ElMessage, ElMessageBox, Empty, Icon } from 'element-plus'
-import { Search, Refresh, Edit, Download, Upload, Warning } from '@element-plus/icons-vue'
-import { useAsync } from '@/composables/useAsync'
-import { usePagination } from '@/composables/usePagination'
-import { useSearch } from '@/composables/useSearch'
+import { ref, onMounted, computed, watch } from 'vue'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Edit, Download, Upload } from 'lucide-vue-next'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Button from '@/components/ui/button/Button.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import Input from '@/components/ui/input/Input.vue'
+import { Checkbox } from '@/components/ui/checkbox'
 
 interface InventoryProduct {
   id: number
@@ -27,29 +35,6 @@ const editForm = ref({
   stock: 0
 })
 
-const stockStatusOptions = [
-  { label: '全部', value: 'all' },
-  { label: '库存充足', value: 'sufficient' },
-  { label: '库存紧张', value: 'low' },
-  { label: '缺货', value: 'out_of_stock' }
-]
-
-const warehouseOptions = [
-  { label: '全部', value: 'all' },
-  { label: '主仓库', value: 'main' },
-  { label: '分仓库 A', value: 'sub_a' },
-  { label: '分仓库 B', value: 'sub_b' }
-]
-
-const categoryOptions = [
-  { label: '全部', value: 'all' },
-  { label: '主粮', value: 'main_food' },
-  { label: '零食', value: 'snack' },
-  { label: '用品', value: 'supplies' },
-  { label: '药品', value: 'medicine' },
-  { label: '玩具', value: 'toy' }
-]
-
 const queryParams = ref({
   name: '',
   categoryId: 'all',
@@ -57,9 +42,15 @@ const queryParams = ref({
   stockStatus: 'all'
 })
 
-const { loading, error, execute } = useAsync<{ content: InventoryProduct[]; totalElements: number }>(
-  () => Promise.resolve({
-    content: Array.from({ length: 10 }, (_, i) => ({
+const loading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(10)
+const totalElements = ref(50)
+
+const fetchProducts = async () => {
+  loading.value = true
+  try {
+    products.value = Array.from({ length: 10 }, (_, i) => ({
       id: i + 1,
       name: `商品名称${i + 1}`,
       category: ['主粮', '零食', '用品', '药品', '玩具'][Math.floor(Math.random() * 5)],
@@ -70,28 +61,17 @@ const { loading, error, execute } = useAsync<{ content: InventoryProduct[]; tota
       stockStatus: ['sufficient', 'low', 'out_of_stock'][Math.floor(Math.random() * 3)] as any,
       unit: '件',
       price: Math.floor(Math.random() * 500) + 10
-    })),
-    totalElements: 50
-  })
-)
-
-const pagination = usePagination(1, 10)
-const search = useSearch(300)
-
-const fetchProducts = async () => {
-  const result = await execute()
-  if (result) {
-    products.value = result.content
-    pagination.setTotal(result.totalElements)
-  }
-  
-  if (error.value) {
-    ElMessage.error('获取商品库存列表失败')
+    }))
+    totalElements.value = 50
+  } catch (error) {
+    toast.error('获取商品库存列表失败')
+  } finally {
+    loading.value = false
   }
 }
 
 const handleSearch = () => {
-  pagination.firstPage()
+  currentPage.value = 1
   fetchProducts()
 }
 
@@ -102,22 +82,29 @@ const handleReset = () => {
     warehouseId: 'all',
     stockStatus: 'all'
   }
-  pagination.reset()
+  currentPage.value = 1
   fetchProducts()
 }
 
 const handlePageChange = (page: number) => {
-  pagination.setPage(page)
+  currentPage.value = page
   fetchProducts()
 }
 
 const handleSizeChange = (size: number) => {
-  pagination.setPageSize(size)
+  pageSize.value = size
+  currentPage.value = 1
   fetchProducts()
 }
 
-const handleSelectionChange = (rows: InventoryProduct[]) => {
-  selectedRows.value = rows
+const handleSelectionChange = (row: InventoryProduct, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleEdit = (row: InventoryProduct) => {
@@ -129,17 +116,17 @@ const handleEdit = (row: InventoryProduct) => {
 const handleSaveEdit = async () => {
   if (editingProduct.value) {
     editingProduct.value.availableStock = editForm.value.stock
-    ElMessage.success('库存修改成功')
+    toast.success('库存修改成功')
     editDialogVisible.value = false
   }
 }
 
 const handleExport = () => {
-  ElMessage.success('导出成功')
+  toast.success('导出成功')
 }
 
 const handleImport = () => {
-  ElMessage.info('导入功能开发中')
+  toast.info('导入功能开发中')
 }
 
 const getStockStatusLabel = (status: string) => {
@@ -151,23 +138,25 @@ const getStockStatusLabel = (status: string) => {
   return map[status] || '-'
 }
 
-const getStockStatusTagType = (status: string) => {
-  const map: Record<string, any> = {
+const getStockStatusVariant = (status: string): 'success' | 'warning' | 'destructive' => {
+  const map: Record<string, 'success' | 'warning' | 'destructive'> = {
     sufficient: 'success',
     low: 'warning',
-    out_of_stock: 'danger'
+    out_of_stock: 'destructive'
   }
-  return map[status] || 'info'
+  return map[status] || 'warning'
 }
 
-watch(
-  () => search.debouncedKeyword.value,
-  () => {
-    queryParams.value.name = search.debouncedKeyword.value
-    pagination.firstPage()
-    fetchProducts()
+const totalPages = computed(() => Math.ceil(totalElements.value / pageSize.value))
+const visiblePages = computed(() => {
+  const pages: number[] = []
+  const start = Math.max(1, currentPage.value - 2)
+  const end = Math.min(totalPages.value, currentPage.value + 2)
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
   }
-)
+  return pages
+})
 
 onMounted(() => {
   fetchProducts()
@@ -175,220 +164,224 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="inventory-product-list">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">商品库存列表</span>
-          <div class="header-actions">
-            <el-button :icon="Upload" @click="handleImport">导入</el-button>
-            <el-button :icon="Download" @click="handleExport">导出</el-button>
+  <div class="p-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>商品库存列表</CardTitle>
+          <div class="flex items-center gap-2">
+            <Button variant="outline" @click="handleImport">
+              <Upload class="w-4 h-4 mr-2" />
+              导入
+            </Button>
+            <Button variant="outline" @click="handleExport">
+              <Download class="w-4 h-4 mr-2" />
+              导出
+            </Button>
           </div>
         </div>
-      </template>
-
-      <el-form :inline="true" :model="queryParams" class="search-form">
-        <el-form-item label="商品名称">
-          <el-input
-            v-model="queryParams.name"
-            placeholder="请输入商品名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-
-        <el-form-item label="商品分类">
-          <el-select v-model="queryParams.categoryId" style="width: 150px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option
-              v-for="item in categoryOptions.filter(i => i.value !== 'all')"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">商品名称</label>
+            <Input
+              v-model="queryParams.name"
+              placeholder="请输入商品名称"
+              class="w-[200px]"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </el-form-item>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">商品分类</label>
+            <Select v-model="queryParams.categoryId">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem value="main_food">主粮</SelectItem>
+                <SelectItem value="snack">零食</SelectItem>
+                <SelectItem value="supplies">用品</SelectItem>
+                <SelectItem value="medicine">药品</SelectItem>
+                <SelectItem value="toy">玩具</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">仓库</label>
+            <Select v-model="queryParams.warehouseId">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem value="main">主仓库</SelectItem>
+                <SelectItem value="sub_a">分仓库 A</SelectItem>
+                <SelectItem value="sub_b">分仓库 B</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-medium">库存状态</label>
+            <Select v-model="queryParams.stockStatus">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部</SelectItem>
+                <SelectItem value="sufficient">库存充足</SelectItem>
+                <SelectItem value="low">库存紧张</SelectItem>
+                <SelectItem value="out_of_stock">缺货</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex items-center gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
 
-        <el-form-item label="仓库">
-          <el-select v-model="queryParams.warehouseId" style="width: 150px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option
-              v-for="item in warehouseOptions.filter(i => i.value !== 'all')"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[55px]">
+                <Checkbox />
+              </TableHead>
+              <TableHead class="min-w-[180px]">商品名称</TableHead>
+              <TableHead class="w-[120px]">分类</TableHead>
+              <TableHead class="w-[120px]">仓库</TableHead>
+              <TableHead class="w-[280px]">库存数量</TableHead>
+              <TableHead class="w-[120px]">库存状态</TableHead>
+              <TableHead class="w-[120px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in products" :key="row.id">
+              <TableCell>
+                <Checkbox
+                  :checked="selectedRows.some(r => r.id === row.id)"
+                  @update:checked="(checked: boolean) => handleSelectionChange(row, checked)"
+                />
+              </TableCell>
+              <TableCell>{{ row.name }}</TableCell>
+              <TableCell>{{ row.category }}</TableCell>
+              <TableCell>{{ row.warehouse }}</TableCell>
+              <TableCell>
+                <div class="space-y-1 text-sm">
+                  <div class="flex gap-2">
+                    <span class="text-muted-foreground">当前库存:</span>
+                    <span class="font-semibold">{{ row.currentStock }} {{ row.unit }}</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <span class="text-muted-foreground">锁定库存:</span>
+                    <span class="font-semibold text-yellow-600">{{ row.lockedStock }} {{ row.unit }}</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <span class="text-muted-foreground">可用库存:</span>
+                    <span class="font-semibold text-green-600">{{ row.availableStock }} {{ row.unit }}</span>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge :variant="getStockStatusVariant(row.stockStatus)">
+                  {{ getStockStatusLabel(row.stockStatus) }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Button variant="link" size="sm" @click="handleEdit(row)">
+                  <Edit class="w-4 h-4 mr-1" />
+                  编辑库存
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
-        <el-form-item label="库存状态">
-          <el-select v-model="queryParams.stockStatus" style="width: 150px" clearable>
-            <el-option label="全部" value="all" />
-            <el-option
-              v-for="item in stockStatusOptions.filter(i => i.value !== 'all')"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-muted-foreground">
+            共 {{ totalElements }} 条
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pageSize" @update:model-value="handleSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 条/页</SelectItem>
+                <SelectItem value="20">20 条/页</SelectItem>
+                <SelectItem value="50">50 条/页</SelectItem>
+                <SelectItem value="100">100 条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === 1"
+              @click="handlePageChange(currentPage - 1)"
+            >
+              上一页
+            </Button>
+            <Button
+              v-for="page in visiblePages"
+              :key="page"
+              :variant="currentPage === page ? 'default' : 'outline'"
+              size="sm"
+              @click="handlePageChange(page)"
+            >
+              {{ page }}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="currentPage === totalPages"
+              @click="handlePageChange(currentPage + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-
-      <el-table
-        :data="products"
-        v-loading="loading"
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="name" label="商品名称" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="category" label="分类" width="120" />
-        <el-table-column prop="warehouse" label="仓库" width="120" />
-        
-        <el-table-column label="库存数量" width="280">
-          <template #default="{ row }">
-            <div class="stock-info">
-              <div class="stock-item">
-                <span class="stock-label">当前库存:</span>
-                <span class="stock-value">{{ row.currentStock }} {{ row.unit }}</span>
-              </div>
-              <div class="stock-item">
-                <span class="stock-label">锁定库存:</span>
-                <span class="stock-value locked">{{ row.lockedStock }} {{ row.unit }}</span>
-              </div>
-              <div class="stock-item">
-                <span class="stock-label">可用库存:</span>
-                <span class="stock-value available">{{ row.availableStock }} {{ row.unit }}</span>
-              </div>
+    <Dialog v-model:open="editDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>编辑库存</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">商品名称</label>
+            <Input :value="editingProduct?.name" disabled class="col-span-3" />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">当前库存</label>
+            <Input :value="editingProduct?.currentStock?.toString()" disabled class="col-span-3" />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">可用库存</label>
+            <div class="col-span-3">
+              <Input
+                v-model.number="editForm.stock"
+                type="number"
+                :min="0"
+                :max="editingProduct?.currentStock || 0"
+                class="w-[200px]"
+              />
             </div>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="库存状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getStockStatusTagType(row.stockStatus)" size="small">
-              {{ getStockStatusLabel(row.stockStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">
-              编辑库存
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.page.value"
-          v-model:page-size="pagination.pageSize.value"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total.value"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="editDialogVisible"
-      title="编辑库存"
-      width="500px"
-    >
-      <el-form :model="editForm" label-width="100px">
-        <el-form-item label="商品名称">
-          <el-input :value="editingProduct?.name" disabled />
-        </el-form-item>
-        <el-form-item label="当前库存">
-          <el-input :value="editingProduct?.currentStock" disabled />
-        </el-form-item>
-        <el-form-item label="可用库存">
-          <el-input-number
-            v-model="editForm.stock"
-            :min="0"
-            :max="editingProduct?.currentStock || 0"
-            style="width: 200px"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveEdit">确定</el-button>
-      </template>
-    </el-dialog>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="editDialogVisible = false">取消</Button>
+          <Button @click="handleSaveEdit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.inventory-product-list {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.search-form {
-  margin-bottom: 16px;
-}
-
-.stock-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.stock-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.stock-label {
-  font-size: 13px;
-  color: #909399;
-}
-
-.stock-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stock-value.locked {
-  color: #e6a23c;
-}
-
-.stock-value.available {
-  color: #67c23a;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
