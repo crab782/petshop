@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getOperationUserById,
   addOperationUser,
@@ -11,8 +11,14 @@ import {
   type OperationRole,
   type Permission
 } from '@/api/admin/operationUser'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft } from 'lucide-vue-next'
 import { useRouter, useRoute } from 'vue-router'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const router = useRouter()
 const route = useRoute()
@@ -21,6 +27,7 @@ const loading = ref(false)
 const saving = ref(false)
 const isEdit = ref(false)
 const currentUserId = ref<number | null>(null)
+const formErrors = ref<Record<string, string>>({})
 
 const roleList = ref<OperationRole[]>([])
 const permissionList = ref<Permission[]>([])
@@ -36,22 +43,6 @@ const formData = ref({
   status: 'active' as 'active' | 'disabled',
   permissions: [] as number[]
 })
-
-const formRef = ref()
-
-const rules = {
-  name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
-  phone: [
-    { required: true, message: '请输入电话', trigger: 'blur' },
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
-  ],
-  email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ],
-  roleId: [{ required: true, message: '请选择角色', trigger: 'change' }],
-  position: [{ required: true, message: '请输入岗位', trigger: 'blur' }]
-}
 
 const roleOptions = computed(() => {
   return roleList.value.map(role => ({
@@ -74,7 +65,7 @@ const loadRoles = async () => {
     const data = await getOperationRoles()
     roleList.value = data
   } catch (error) {
-    ElMessage.error('加载角色列表失败')
+    toast.error('加载角色列表失败')
   }
 }
 
@@ -83,7 +74,7 @@ const loadPermissions = async () => {
     const data = await getPermissions()
     permissionList.value = data
   } catch (error) {
-    ElMessage.error('加载权限列表失败')
+    toast.error('加载权限列表失败')
   }
 }
 
@@ -93,11 +84,11 @@ const loadUser = async () => {
     isEdit.value = false
     return
   }
-  
+
   isEdit.value = true
   currentUserId.value = parseInt(userId)
   loading.value = true
-  
+
   try {
     const data = await getOperationUserById(currentUserId.value)
     formData.value = {
@@ -112,7 +103,7 @@ const loadUser = async () => {
       permissions: []
     }
   } catch (error) {
-    ElMessage.error('加载用户信息失败')
+    toast.error('加载用户信息失败')
   } finally {
     loading.value = false
   }
@@ -131,40 +122,78 @@ const handlePermissionChange = (node: Permission, checked: boolean) => {
   }
 }
 
+const isPermissionChecked = (permissionId: number): boolean => {
+  return formData.value.permissions.includes(permissionId)
+}
+
+const validateForm = () => {
+  formErrors.value = {}
+  let valid = true
+
+  if (!formData.value.name.trim()) {
+    formErrors.value.name = '请输入姓名'
+    valid = false
+  }
+
+  if (!formData.value.phone.trim()) {
+    formErrors.value.phone = '请输入电话'
+    valid = false
+  } else if (!/^1[3-9]\d{9}$/.test(formData.value.phone)) {
+    formErrors.value.phone = '请输入正确的手机号'
+    valid = false
+  }
+
+  if (!formData.value.email.trim()) {
+    formErrors.value.email = '请输入邮箱'
+    valid = false
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.value.email)) {
+    formErrors.value.email = '请输入正确的邮箱格式'
+    valid = false
+  }
+
+  if (!formData.value.roleId) {
+    formErrors.value.roleId = '请选择角色'
+    valid = false
+  }
+
+  if (!formData.value.position.trim()) {
+    formErrors.value.position = '请输入岗位'
+    valid = false
+  }
+
+  return valid
+}
+
 const handleSubmit = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-    
-    saving.value = true
-    try {
-      const submitData = {
-        name: formData.value.name,
-        phone: formData.value.phone,
-        email: formData.value.email,
-        roleId: formData.value.roleId,
-        position: formData.value.position,
-        department: formData.value.department,
-        entryDate: formData.value.entryDate,
-        status: formData.value.status
-      }
-      
-      if (isEdit.value && currentUserId.value) {
-        await updateOperationUser(currentUserId.value, submitData)
-        ElMessage.success('更新成功')
-      } else {
-        await addOperationUser(submitData)
-        ElMessage.success('添加成功')
-      }
-      
-      router.back()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-    } finally {
-      saving.value = false
+  if (!validateForm()) return
+
+  saving.value = true
+  try {
+    const submitData = {
+      name: formData.value.name,
+      phone: formData.value.phone,
+      email: formData.value.email,
+      roleId: formData.value.roleId,
+      position: formData.value.position,
+      department: formData.value.department,
+      entryDate: formData.value.entryDate,
+      status: formData.value.status
     }
-  })
+
+    if (isEdit.value && currentUserId.value) {
+      await updateOperationUser(currentUserId.value, submitData)
+      toast.success('更新成功')
+    } else {
+      await addOperationUser(submitData)
+      toast.success('添加成功')
+    }
+
+    router.back()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
+  } finally {
+    saving.value = false
+  }
 }
 
 const handleBack = () => {
@@ -179,174 +208,124 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="operation-user-edit">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/admin/operation-users' }">运营人员管理</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ isEdit ? '编辑运营人员' : '添加运营人员' }}</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span class="mx-2">/</span>
+      <router-link to="/admin/operation-users" class="hover:text-foreground">运营人员管理</router-link>
+      <span class="mx-2">/</span>
+      <span class="text-foreground font-medium">{{ isEdit ? '编辑运营人员' : '添加运营人员' }}</span>
+    </nav>
 
-    <el-card shadow="hover" class="form-card">
-      <template #header>
-        <div class="card-header">
-          <span>{{ isEdit ? '编辑运营人员' : '添加运营人员' }}</span>
-          <el-button @click="handleBack">
-            <el-icon><ArrowLeft /></el-icon> 返回
-          </el-button>
+    <Card v-loading="loading">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle>{{ isEdit ? '编辑运营人员' : '添加运营人员' }}</CardTitle>
+          <Button variant="outline" @click="handleBack"><ArrowLeft class="mr-2 h-4 w-4" />返回</Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>姓名 <span class="text-destructive">*</span></Label>
+              <Input v-model="formData.name" placeholder="请输入姓名" />
+              <p v-if="formErrors.name" class="text-sm text-destructive">{{ formErrors.name }}</p>
+            </div>
 
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-        v-loading="loading"
-      >
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="姓名" prop="name">
-              <el-input
-                v-model="formData.name"
-                placeholder="请输入姓名"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="电话" prop="phone">
-              <el-input
-                v-model="formData.phone"
-                placeholder="请输入手机号"
-                clearable
-                maxlength="11"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            <div class="space-y-2">
+              <Label>电话 <span class="text-destructive">*</span></Label>
+              <Input v-model="formData.phone" placeholder="请输入手机号" maxlength="11" />
+              <p v-if="formErrors.phone" class="text-sm text-destructive">{{ formErrors.phone }}</p>
+            </div>
+          </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="邮箱" prop="email">
-              <el-input
-                v-model="formData.email"
-                placeholder="请输入邮箱"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="角色" prop="roleId">
-              <el-select
-                v-model="formData.roleId"
-                placeholder="请选择角色"
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="option in roleOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>邮箱 <span class="text-destructive">*</span></Label>
+              <Input v-model="formData.email" placeholder="请输入邮箱" type="email" />
+              <p v-if="formErrors.email" class="text-sm text-destructive">{{ formErrors.email }}</p>
+            </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="岗位" prop="position">
-              <el-input
-                v-model="formData.position"
-                placeholder="请输入岗位名称"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="部门">
-              <el-select
-                v-model="formData.department"
-                placeholder="请选择部门"
-                clearable
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="dept in departmentOptions"
-                  :key="dept.value"
-                  :label="dept.label"
-                  :value="dept.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+            <div class="space-y-2">
+              <Label>角色 <span class="text-destructive">*</span></Label>
+              <Select v-model="formData.roleId">
+                <SelectTrigger><SelectValue placeholder="请选择角色" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in roleOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <p v-if="formErrors.roleId" class="text-sm text-destructive">{{ formErrors.roleId }}</p>
+            </div>
+          </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="入职日期">
-              <el-date-picker
-                v-model="formData.entryDate"
-                type="date"
-                placeholder="选择入职日期"
-                style="width: 100%"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
-              />
-            </el-form-item>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-form-item label="状态">
-              <el-radio-group v-model="formData.status">
-                <el-radio label="active">正常</el-radio>
-                <el-radio label="disabled">禁用</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>岗位 <span class="text-destructive">*</span></Label>
+              <Input v-model="formData.position" placeholder="请输入岗位名称" />
+              <p v-if="formErrors.position" class="text-sm text-destructive">{{ formErrors.position }}</p>
+            </div>
 
-        <el-form-item label="权限配置">
-          <el-tree
-            :data="permissionList"
-            :props="{
-              label: 'name',
-              children: 'children'
-            }"
-            node-key="id"
-            show-checkbox
-            check-strictly
-            @check-change="handlePermissionChange"
-            style="max-height: 300px; overflow-y: auto; border: 1px solid #dcdfe6; border-radius: 4px; padding: 10px;"
-          />
-        </el-form-item>
+            <div class="space-y-2">
+              <Label>部门</Label>
+              <Select v-model="formData.department">
+                <SelectTrigger><SelectValue placeholder="请选择部门" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="dept in departmentOptions" :key="dept.value" :value="dept.value">
+                    {{ dept.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="saving" @click="handleSubmit">
-            保存
-          </el-button>
-          <el-button @click="handleBack">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>入职日期</Label>
+              <Input v-model="formData.entryDate" type="date" />
+            </div>
+
+            <div class="space-y-2">
+              <Label>状态</Label>
+              <div class="flex gap-4">
+                <div class="flex items-center gap-2">
+                  <input type="radio" value="active" v-model="formData.status" id="status-active" class="w-4 h-4" />
+                  <Label for="status-active">正常</Label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="radio" value="disabled" v-model="formData.status" id="status-disabled" class="w-4 h-4" />
+                  <Label for="status-disabled">禁用</Label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <Label>权限配置</Label>
+            <div class="border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2">
+              <template v-for="permission in permissionList" :key="permission.id">
+                <div class="flex items-center gap-2">
+                  <Checkbox :checked="isPermissionChecked(permission.id)" @update:checked="(checked: boolean) => handlePermissionChange(permission, checked)" />
+                  <Label class="font-medium">{{ permission.name }}</Label>
+                </div>
+                <div v-if="permission.children" class="ml-6 space-y-2">
+                  <div v-for="child in permission.children" :key="child.id" class="flex items-center gap-2">
+                    <Checkbox :checked="isPermissionChecked(child.id)" @update:checked="(checked: boolean) => handlePermissionChange(child, checked)" />
+                    <Label>{{ child.name }}</Label>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-4">
+            <Button @click="handleSubmit" :disabled="saving">保存</Button>
+            <Button variant="outline" @click="handleBack">取消</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.operation-user-edit {
-  padding: 0;
-}
-
-.form-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>
