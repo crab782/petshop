@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElCard, ElTable, ElTableColumn, ElButton, ElTag, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElInputNumber, ElMessage, ElRadio, ElRadioGroup } from 'element-plus'
-import { Warning, Setting, Search, Refresh } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { AlertTriangle, Settings } from 'lucide-vue-next'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Button from '@/components/ui/button/Button.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import Input from '@/components/ui/input/Input.vue'
 
 interface WarningItem {
   id: number
@@ -24,7 +35,7 @@ const ruleForm = ref({
   enableSmsNotify: false
 })
 
-const { loading } = ref({ loading: false })
+const loading = ref(false)
 
 const fetchWarnings = async () => {
   warnings.value = Array.from({ length: 20 }, (_, i) => ({
@@ -39,12 +50,12 @@ const fetchWarnings = async () => {
 }
 
 const handleProcess = (row: WarningItem, action: string) => {
-  ElMessage.success(`${action}处理成功`)
+  toast.success(`${action}处理成功`)
   fetchWarnings()
 }
 
 const handleSaveRules = () => {
-  ElMessage.success('预警规则保存成功')
+  toast.success('预警规则保存成功')
   ruleDialogVisible.value = false
 }
 
@@ -52,151 +63,171 @@ const getWarningTypeLabel = (type: string) => {
   return type === 'low_stock' ? '低库存预警' : '近效期预警'
 }
 
-const getWarningTypeTagType = (type: string) => {
-  return type === 'low_stock' ? 'warning' : 'danger'
+const getWarningTypeVariant = (type: string): 'warning' | 'destructive' => {
+  return type === 'low_stock' ? 'warning' : 'destructive'
+}
+
+const filteredWarnings = ref(warnings.value)
+
+const applyFilter = () => {
+  if (warningType.value === 'all') {
+    filteredWarnings.value = warnings.value
+  } else {
+    filteredWarnings.value = warnings.value.filter(w => w.warningType === warningType.value)
+  }
 }
 
 onMounted(() => {
   fetchWarnings()
+  applyFilter()
 })
 </script>
 
 <template>
-  <div class="inventory-warning">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">库存预警</span>
-          <div class="header-actions">
-            <el-radio-group v-model="warningType" size="small">
-              <el-radio-button label="all">全部</el-radio-button>
-              <el-radio-button label="low_stock">低库存</el-radio-button>
-              <el-radio-button label="near_expiry">近效期</el-radio-button>
-            </el-radio-group>
-            <el-button :icon="Setting" @click="ruleDialogVisible = true">预警规则设置</el-button>
+  <div class="p-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <CardTitle>库存预警</CardTitle>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+              <Button
+                :variant="warningType === 'all' ? 'default' : 'outline'"
+                size="sm"
+                @click="warningType = 'all'; applyFilter()"
+              >
+                全部
+              </Button>
+              <Button
+                :variant="warningType === 'low_stock' ? 'default' : 'outline'"
+                size="sm"
+                @click="warningType = 'low_stock'; applyFilter()"
+              >
+                低库存
+              </Button>
+              <Button
+                :variant="warningType === 'near_expiry' ? 'default' : 'outline'"
+                size="sm"
+                @click="warningType = 'near_expiry'; applyFilter()"
+              >
+                近效期
+              </Button>
+            </div>
+            <Button variant="outline" @click="ruleDialogVisible = true">
+              <Settings class="w-4 h-4 mr-2" />
+              预警规则设置
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="min-w-[200px]">商品名称</TableHead>
+              <TableHead class="w-[120px]">预警类型</TableHead>
+              <TableHead class="w-[120px]">当前库存</TableHead>
+              <TableHead class="w-[120px]">预警阈值</TableHead>
+              <TableHead class="w-[120px]">仓库</TableHead>
+              <TableHead class="w-[280px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in filteredWarnings" :key="row.id">
+              <TableCell>{{ row.name }}</TableCell>
+              <TableCell>
+                <Badge :variant="getWarningTypeVariant(row.warningType)">
+                  {{ getWarningTypeLabel(row.warningType) }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <span class="text-red-500 font-semibold text-base">{{ row.currentStock }}</span>
+              </TableCell>
+              <TableCell>{{ row.warningThreshold }}</TableCell>
+              <TableCell>{{ row.warehouse }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <Button
+                    v-if="row.warningType === 'low_stock'"
+                    variant="success"
+                    size="sm"
+                    @click="handleProcess(row, '补货')"
+                  >
+                    补货
+                  </Button>
+                  <Button
+                    v-if="row.warningType === 'low_stock'"
+                    variant="warning"
+                    size="sm"
+                    @click="handleProcess(row, '调整阈值')"
+                  >
+                    调整阈值
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="handleProcess(row, '忽略')"
+                  >
+                    忽略
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
 
-      <el-table :data="warnings" v-loading="loading" style="width: 100%">
-        <el-table-column prop="name" label="商品名称" min-width="200" show-overflow-tooltip />
-        <el-table-column label="预警类型" width="120">
-          <template #default="{ row }">
-            <el-tag :type="getWarningTypeTagType(row.warningType)">
-              {{ getWarningTypeLabel(row.warningType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="当前库存" width="120">
-          <template #default="{ row }">
-            <span class="current-stock">{{ row.currentStock }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="预警阈值" width="120">
-          <template #default="{ row }">
-            {{ row.warningThreshold }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="warehouse" label="仓库" width="120" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.warningType === 'low_stock'"
-              type="success"
-              size="small"
-              @click="handleProcess(row, '补货')"
-            >
-              补货
-            </el-button>
-            <el-button
-              v-if="row.warningType === 'low_stock'"
-              type="warning"
-              size="small"
-              @click="handleProcess(row, '调整阈值')"
-            >
-              调整阈值
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              @click="handleProcess(row, '忽略')"
-            >
-              忽略
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <el-dialog v-model="ruleDialogVisible" title="预警规则设置" width="600px">
-      <el-form :model="ruleForm" label-width="140px">
-        <el-form-item label="低库存预警阈值">
-          <el-input-number
-            v-model="ruleForm.lowStockThreshold"
-            :min="1"
-            :max="1000"
-            style="width: 200px"
-          />
-          <span class="form-tip">当库存低于此值时触发预警</span>
-        </el-form-item>
-        <el-form-item label="近效期预警天数">
-          <el-input-number
-            v-model="ruleForm.nearExpiryDays"
-            :min="1"
-            :max="365"
-            style="width: 200px"
-          />
-          <span class="form-tip">距离过期天数少于此值时触发预警</span>
-        </el-form-item>
-        <el-form-item label="邮件通知">
-          <el-switch v-model="ruleForm.enableEmailNotify" />
-        </el-form-item>
-        <el-form-item label="短信通知">
-          <el-switch v-model="ruleForm.enableSmsNotify" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="ruleDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSaveRules">保存</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="ruleDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>预警规则设置</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">低库存预警阈值</Label>
+            <div class="col-span-3 flex items-center gap-2">
+              <Input
+                v-model.number="ruleForm.lowStockThreshold"
+                type="number"
+                :min="1"
+                :max="1000"
+                class="w-[200px]"
+              />
+              <span class="text-xs text-muted-foreground">当库存低于此值时触发预警</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">近效期预警天数</Label>
+            <div class="col-span-3 flex items-center gap-2">
+              <Input
+                v-model.number="ruleForm.nearExpiryDays"
+                type="number"
+                :min="1"
+                :max="365"
+                class="w-[200px]"
+              />
+              <span class="text-xs text-muted-foreground">距离过期天数少于此值时触发预警</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">邮件通知</Label>
+            <div class="col-span-3">
+              <Switch v-model:checked="ruleForm.enableEmailNotify" />
+            </div>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">短信通知</Label>
+            <div class="col-span-3">
+              <Switch v-model:checked="ruleForm.enableSmsNotify" />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="ruleDialogVisible = false">取消</Button>
+          <Button @click="handleSaveRules">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.inventory-warning {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.current-stock {
-  color: #f56c6c;
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-left: 12px;
-}
-</style>
