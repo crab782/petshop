@@ -218,7 +218,7 @@ onMounted(() => {
       </DialogContent>
     </Dialog>
 
-    <Dialog v-model:open="!!selectedOrder" @update:open="(open: boolean) => { if (!open) selectedOrder = null }">
+    <Dialog :open="!!selectedOrder" @update:open="(open: boolean) => { if (!open) selectedOrder = null }">
       <DialogContent class="max-w-[800px]">
         <DialogHeader>
           <DialogTitle>调拨单详情</DialogTitle>

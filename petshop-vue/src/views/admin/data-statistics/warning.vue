@@ -555,7 +555,7 @@ onMounted(() => {
       </DialogContent>
     </Dialog>
 
-    <Dialog v-model:open="!!currentWarning && !!currentWarning.id">
+    <Dialog :open="!!currentWarning && !!currentWarning.id" @update:open="(open: boolean) => { if (!open) currentWarning = null }">
       <DialogContent class="max-w-[500px]">
         <DialogHeader>
           <DialogTitle>预警详情</DialogTitle>

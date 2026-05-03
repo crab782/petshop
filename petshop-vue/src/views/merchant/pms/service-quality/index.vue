@@ -34,7 +34,8 @@ const currentRecordId = ref<number | null>(null)
 const searchKeyword = ref('')
 const checkType = ref('all')
 const passStatus = ref('all')
-const dateRange = ref<[string, string] | null>(null)
+const startDate = ref('')
+const endDate = ref('')
 const page = ref(1)
 const pageSize = ref(10)
 
@@ -72,8 +73,9 @@ const filteredChecks = computed(() => {
     result = result.filter(item => item.passStatus.toString() === passStatus.value)
   }
 
-  if (dateRange.value && dateRange.value.length === 2) {
-    const [start, end] = dateRange.value
+  if (startDate.value && endDate.value) {
+    const start = startDate.value
+    const end = endDate.value
     result = result.filter(item => {
       const checkDate = dayjs(item.checkDate)
       return checkDate.isAfter(dayjs(start).subtract(1, 'day')) && checkDate.isBefore(dayjs(end).add(1, 'day'))
@@ -211,7 +213,8 @@ const resetFilters = () => {
   searchKeyword.value = ''
   checkType.value = 'all'
   passStatus.value = 'all'
-  dateRange.value = null
+  startDate.value = ''
+  endDate.value = ''
   page.value = 1
 }
 
@@ -364,9 +367,9 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <div class="flex items-center gap-2">
-            <Input v-model="dateRange && dateRange[0]" type="date" class="w-32" placeholder="开始日期" />
+            <Input v-model="startDate" type="date" class="w-32" placeholder="开始日期" />
             <span class="text-gray-500">至</span>
-            <Input v-model="dateRange && dateRange[1]" type="date" class="w-32" placeholder="结束日期" />
+            <Input v-model="endDate" type="date" class="w-32" placeholder="结束日期" />
           </div>
           <Button variant="outline" @click="resetFilters">重置</Button>
         </div>

@@ -17,7 +17,8 @@ const serviceRecords = ref<ServiceRecordDTO[]>([])
 const loading = ref(false)
 const searchKeyword = ref('')
 const searchStatus = ref('all')
-const dateRange = ref<[string, string] | null>(null)
+const startDate = ref('')
+const endDate = ref('')
 const page = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -47,8 +48,9 @@ const filteredRecords = computed(() => {
     result = result.filter(item => item.status === searchStatus.value)
   }
 
-  if (dateRange.value && dateRange.value.length === 2) {
-    const [start, end] = dateRange.value
+  if (startDate.value && endDate.value) {
+    const start = startDate.value
+    const end = endDate.value
     result = result.filter(item => {
       const recordDate = dayjs(item.startTime)
       return recordDate.isAfter(dayjs(start).subtract(1, 'day')) && recordDate.isBefore(dayjs(end).add(1, 'day'))
@@ -143,7 +145,8 @@ const handleSizeChange = (newSize: number) => {
 const resetFilters = () => {
   searchKeyword.value = ''
   searchStatus.value = 'all'
-  dateRange.value = null
+  startDate.value = ''
+  endDate.value = ''
   page.value = 1
   fetchServiceRecords()
 }
@@ -271,9 +274,9 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <div class="flex items-center gap-2">
-            <Input v-model="dateRange && dateRange[0]" type="date" class="w-32" placeholder="开始日期" />
+            <Input v-model="startDate" type="date" class="w-32" placeholder="开始日期" />
             <span class="text-gray-500">至</span>
-            <Input v-model="dateRange && dateRange[1]" type="date" class="w-32" placeholder="结束日期" />
+            <Input v-model="endDate" type="date" class="w-32" placeholder="结束日期" />
           </div>
           <Button variant="outline" @click="resetFilters">重置</Button>
         </div>

@@ -41,7 +41,8 @@ const reviewForm = ref({
 const reviewLoading = ref(false)
 
 const ratingFilter = ref<string>('')
-const dateRange = ref<[string, string] | null>(null)
+const startDate = ref('')
+const endDate = ref('')
 const searchKeyword = ref('')
 const currentPage = ref(1)
 const pageSize = ref(10)
@@ -78,13 +79,13 @@ const filteredReviews = computed(() => {
     )
   }
 
-  if (dateRange.value && dateRange.value.length === 2) {
-    const startDate = new Date(dateRange.value[0])
-    const endDate = new Date(dateRange.value[1])
-    endDate.setHours(23, 59, 59, 999)
+  if (startDate.value && endDate.value) {
+    const startDateObj = new Date(startDate.value)
+    const endDateObj = new Date(endDate.value)
+    endDateObj.setHours(23, 59, 59, 999)
     list = list.filter(item => {
       const reviewDate = new Date(item.createdAt)
-      return reviewDate >= startDate && reviewDate <= endDate
+      return reviewDate >= startDateObj && reviewDate <= endDateObj
     })
   }
 
@@ -162,7 +163,8 @@ const handleSearch = () => {
 
 const handleReset = () => {
   ratingFilter.value = ''
-  dateRange.value = null
+  startDate.value = ''
+  endDate.value = ''
   searchKeyword.value = ''
   currentPage.value = 1
 }
@@ -371,7 +373,7 @@ onMounted(() => {
               <div class="flex flex-col gap-1.5">
                 <label class="text-sm font-medium text-gray-700">开始日期</label>
                 <Input
-                  v-model="dateRange?.[0]"
+                  v-model="startDate"
                   type="date"
                   class="w-[150px]"
                 />
@@ -380,7 +382,7 @@ onMounted(() => {
               <div class="flex flex-col gap-1.5">
                 <label class="text-sm font-medium text-gray-700">结束日期</label>
                 <Input
-                  v-model="dateRange?.[1]"
+                  v-model="endDate"
                   type="date"
                   class="w-[150px]"
                 />
