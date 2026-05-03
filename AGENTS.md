@@ -14,7 +14,58 @@
 - Docker 命令：直接在 PowerShell 中使用 `docker` 命令
 - Bash 终端：如需使用 bash 终端，需要通过 WSL（Windows Subsystem for Linux）执行
 - MySQL 8.0：Windows 安装，端口 3306
-- Redis 5.0：Windows 安装，端口 6379
+- Redis 5.0：Windows 本地安装，端口 6379，通过 `redis-cli` 命令连接
+- PostgreSQL 18：Windows 本地安装，账户 postgres，密码 123456，端口 5432
+
+# 中间件连接示例
+
+## Redis 连接示例
+```powershell
+# Redis CLI 交互式连接
+redis-cli
+
+# 测试 Redis 连接
+redis-cli ping
+# 返回: PONG
+
+# 设置键值对
+redis-cli set mykey myvalue
+
+# 获取键值
+redis-cli get mykey
+
+# 查看所有键
+redis-cli keys *
+```
+
+## PostgreSQL 连接示例
+```powershell
+# 设置密码环境变量（必需，每次打开新终端都需要设置）
+$env:PGPASSWORD = "123456"
+
+# 连接 PostgreSQL 交互式终端
+psql -U postgres -h localhost
+
+# 执行单条 SQL 命令
+psql -U postgres -h localhost -c "SELECT version();"
+
+# 连接到指定数据库
+psql -U postgres -h localhost -d database_name
+
+# 执行 SQL 文件
+psql -U postgres -h localhost -d database_name -f script.sql
+
+# 查看数据库列表
+psql -U postgres -h localhost -c "\l"
+```
+
+## 中间件注意事项
+- **Redis**: Windows 本地安装，服务可能不会自动启动，如遇到连接失败请检查 Redis 服务是否运行
+- **PostgreSQL**: 
+  - 必须通过 `$env:PGPASSWORD` 环境变量设置密码，否则每次连接都会提示输入密码
+  - 每次打开新的 PowerShell 终端都需要重新设置 `$env:PGPASSWORD` 环境变量
+  - 不要在脚本中硬编码密码，应使用环境变量或配置文件
+  - 默认端口为 5432，如需连接其他端口使用 `-p` 参数指定
 
 # Git 操作规范
 
