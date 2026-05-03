@@ -1,37 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  ElCard,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElButton,
-  ElTag,
-  ElMessage,
-  ElEmpty,
-  ElImage,
-  ElTabs,
-  ElTabPane,
-  ElTable,
-  ElTableColumn,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElRate,
-  Icon
-} from 'element-plus'
-import {
-  ArrowLeft,
-  Camera,
-  Document,
-  User,
-  Pet,
-  Service,
-  Check,
-  Warning,
-  Star
-} from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Camera } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { getServiceRecordDetail, getQualityChecks, type ServiceRecordDTO, type PmsServiceQualityCheck } from '@/api/pms/serviceRecord'
 import dayjs from 'dayjs'
 
@@ -41,21 +17,18 @@ const router = useRouter()
 const record = ref<ServiceRecordDTO | null>(null)
 const loading = ref(false)
 const qualityChecks = ref<PmsServiceQualityCheck[]>([])
-const photoDialogVisible = ref(false)
-const currentPhotos = ref<string[]>([])
-const photoDialogTitle = ref('')
 
 const recordId = computed(() => {
   return parseInt(route.query.id as string) || 0
 })
 
-const getStatusType = (status: string): 'primary' | 'danger' | 'success' | 'warning' | 'info' => {
-  const map: Record<string, 'primary' | 'danger' | 'success' | 'warning' | 'info'> = {
-    in_progress: 'primary',
-    completed: 'success',
-    cancelled: 'info'
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    in_progress: 'default',
+    completed: 'default',
+    cancelled: 'secondary'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -69,7 +42,7 @@ const getStatusText = (status: string) => {
 
 const fetchRecordDetail = async () => {
   if (!recordId.value) {
-    ElMessage.error('记录 ID 无效')
+    toast.error('记录 ID 无效')
     return
   }
 
@@ -78,40 +51,37 @@ const fetchRecordDetail = async () => {
     const data = await getServiceRecordDetail(recordId.value)
     record.value = data
     
-    // 获取质量检查结果
     if (data.id) {
       const checks = await getQualityChecks(data.id)
       qualityChecks.value = checks || []
     }
   } catch (error) {
-    console.error('获取服务记录详情失败:', error)
-    ElMessage.error('获取服务记录详情失败，请稍后重试')
+    toast.error('获取服务记录详情失败')
   } finally {
     loading.value = false
   }
-}
-
-const handleViewPhotos = (photos: string[], title: string) => {
-  if (!photos || photos.length === 0) {
-    ElMessage.warning('暂无照片')
-    return
-  }
-  currentPhotos.value = photos
-  photoDialogTitle.value = title
-  photoDialogVisible.value = true
 }
 
 const handleBack = () => {
   router.back()
 }
 
-const getQualityCheckStatus = (passStatus: number) => {
-  const map: Record<number, { text: string; type: 'success' | 'danger' | 'warning' }> = {
-    1: { text: '通过', type: 'success' },
-    2: { text: '不通过', type: 'danger' },
-    3: { text: '待复查', type: 'warning' }
+const getQualityCheckVariant = (passStatus: number): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<number, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    1: 'default',
+    2: 'destructive',
+    3: 'outline'
   }
-  return map[passStatus] || { text: '未知', type: 'info' }
+  return map[passStatus] || 'secondary'
+}
+
+const getQualityCheckText = (passStatus: number) => {
+  const map: Record<number, string> = {
+    1: '通过',
+    2: '不通过',
+    3: '待复查'
+  }
+  return map[passStatus] || '未知'
 }
 
 onMounted(() => {
@@ -120,269 +90,142 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-record-detail">
-    <el-card shadow="hover" class="detail-card">
-      <template #header>
-        <div class="card-header">
-          <el-button type="primary" :icon="ArrowLeft" link @click="handleBack">
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <Button variant="ghost" @click="handleBack">
+            <ArrowLeft class="w-4 h-4 mr-2" />
             返回列表
-          </el-button>
-          <span class="card-title">服务记录详情</span>
-          <el-tag v-if="record" :type="getStatusType(record.status)" size="large">
+          </Button>
+          <CardTitle>服务记录详情</CardTitle>
+          <Badge v-if="record" :variant="getStatusVariant(record.status)" class="text-base">
             {{ getStatusText(record.status) }}
-          </el-tag>
+          </Badge>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="py-12 text-center">加载中...</div>
+        <div v-else-if="record" class="space-y-6">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <div class="text-sm text-gray-500">记录编号</div>
+              <div class="font-medium">{{ record.recordNo || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">预约编号</div>
+              <div class="font-medium">{{ record.appointmentNo || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">用户名称</div>
+              <div class="font-medium">{{ record.userName || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">宠物名称</div>
+              <div class="font-medium">{{ record.petName || '-' }}</div>
+            </div>
+            <div class="col-span-2">
+              <div class="text-sm text-gray-500">服务名称</div>
+              <div class="font-medium">{{ record.serviceItemName || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">服务技师</div>
+              <div class="font-medium">{{ record.technicianName || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">实际时长</div>
+              <div class="font-medium">{{ record.actualDuration ? `${record.actualDuration}分钟` : '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">开始时间</div>
+              <div class="font-medium">{{ record.startTime ? dayjs(record.startTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">结束时间</div>
+              <div class="font-medium">{{ record.endTime ? dayjs(record.endTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">质量评分</div>
+              <div class="font-medium">{{ record.qualityScore ? `${record.qualityScore.toFixed(1)} / 5` : '-' }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">客户满意度</div>
+              <div class="font-medium">{{ record.customerSatisfaction ? `${record.customerSatisfaction} / 5` : '-' }}</div>
+            </div>
+            <div v-if="record.serviceResult" class="col-span-2">
+              <div class="text-sm text-gray-500">服务结果</div>
+              <div class="font-medium">{{ record.serviceResult }}</div>
+            </div>
+          </div>
 
-      <div v-loading="loading" class="detail-content">
-        <el-descriptions v-if="record" title="基本信息" :column="2" border>
-          <el-descriptions-item label="记录编号">
-            {{ record.recordNo || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="预约编号">
-            {{ record.appointmentNo || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="用户名称">
-            <el-icon><User /></el-icon>
-            {{ record.userName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="宠物名称">
-            <el-icon><Pet /></el-icon>
-            {{ record.petName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="服务名称" :span="2">
-            <el-icon><Service /></el-icon>
-            {{ record.serviceItemName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="服务技师">
-            {{ record.technicianName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="实际时长">
-            {{ record.actualDuration ? `${record.actualDuration}分钟` : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="开始时间">
-            {{ record.startTime ? dayjs(record.startTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="结束时间">
-            {{ record.endTime ? dayjs(record.endTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="质量评分">
-            <el-rate v-if="record.qualityScore" v-model="record.qualityScore" disabled show-score text-color="#ff9900" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="客户满意度">
-            <el-rate v-if="record.customerSatisfaction" v-model="record.customerSatisfaction" disabled show-score text-color="#ff9900" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="record.serviceResult" label="服务结果" :span="2">
-            {{ record.serviceResult }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <el-empty v-else description="暂无服务记录数据" />
-
-        <el-tabs v-if="record" type="border-card" style="margin-top: 20px;">
-          <el-tab-pane label="服务前照片">
-            <div class="photo-grid">
-              <div v-if="record.beforePhotos && record.beforePhotos.length > 0" class="photo-list">
-                <el-image
-                  v-for="(photo, index) in record.beforePhotos"
-                  :key="index"
-                  :src="photo"
-                  :preview-src-list="record.beforePhotos"
-                  :initial-index="index"
-                  fit="cover"
-                  class="photo-item"
-                >
-                  <template #placeholder>
-                    <div class="image-loading">加载中...</div>
-                  </template>
-                </el-image>
+          <Tabs defaultValue="before-photos">
+            <TabsList>
+              <TabsTrigger value="before-photos">服务前照片</TabsTrigger>
+              <TabsTrigger value="after-photos">服务后照片</TabsTrigger>
+              <TabsTrigger value="quality-checks">质量检查</TabsTrigger>
+              <TabsTrigger value="feedback">客户反馈</TabsTrigger>
+            </TabsList>
+            <TabsContent value="before-photos" class="space-y-4 mt-4">
+              <div v-if="record.beforePhotos && record.beforePhotos.length > 0" class="grid grid-cols-3 gap-4">
+                <img v-for="(photo, index) in record.beforePhotos" :key="index" :src="photo" class="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity" />
               </div>
-              <el-empty v-else description="暂无服务前照片" />
-            </div>
-          </el-tab-pane>
-
-          <el-tab-pane label="服务后照片">
-            <div class="photo-grid">
-              <div v-if="record.afterPhotos && record.afterPhotos.length > 0" class="photo-list">
-                <el-image
-                  v-for="(photo, index) in record.afterPhotos"
-                  :key="index"
-                  :src="photo"
-                  :preview-src-list="record.afterPhotos"
-                  :initial-index="index"
-                  fit="cover"
-                  class="photo-item"
-                >
-                  <template #placeholder>
-                    <div class="image-loading">加载中...</div>
-                  </template>
-                </el-image>
+              <div v-else class="py-8 text-center text-gray-500">暂无服务前照片</div>
+            </TabsContent>
+            <TabsContent value="after-photos" class="space-y-4 mt-4">
+              <div v-if="record.afterPhotos && record.afterPhotos.length > 0" class="grid grid-cols-3 gap-4">
+                <img v-for="(photo, index) in record.afterPhotos" :key="index" :src="photo" class="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity" />
               </div>
-              <el-empty v-else description="暂无服务后照片" />
-            </div>
-          </el-tab-pane>
-
-          <el-tab-pane label="质量检查">
-            <div v-if="qualityChecks.length > 0">
-              <el-table :data="qualityChecks" style="width: 100%">
-                <el-table-column prop="checkDate" label="检查日期" width="120">
-                  <template #default="{ row }">
-                    {{ row.checkDate }}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="checkType" label="检查类型" width="120" />
-                <el-table-column prop="totalScore" label="总分" width="80">
-                  <template #default="{ row }">
-                    {{ row.totalScore?.toFixed(1) || '-' }}
-                  </template>
-                </el-table-column>
-                <el-table-column label="检查结果" width="100">
-                  <template #default="{ row }">
-                    <el-tag v-if="row.passStatus" :type="getQualityCheckStatus(row.passStatus).type" size="small">
-                      {{ getQualityCheckStatus(row.passStatus).text }}
-                    </el-tag>
-                    <span v-else>-</span>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="inspectorId" label="检查人 ID" width="100" />
-                <el-table-column prop="issuesFound" label="发现问题" min-width="200" show-overflow-tooltip />
-                <el-table-column label="改进建议" min-width="200" show-overflow-tooltip>
-                  <template #default="{ row }">
-                    {{ row.improvementSuggestions || '-' }}
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-            <el-empty v-else description="暂无质量检查记录" />
-          </el-tab-pane>
-
-          <el-tab-pane label="客户反馈">
-            <div class="feedback-section">
-              <el-descriptions :column="1" border>
-                <el-descriptions-item label="满意度评分">
-                  <el-rate v-if="record.customerSatisfaction" v-model="record.customerSatisfaction" disabled show-score text-color="#ff9900" />
-                  <span v-else>-</span>
-                </el-descriptions-item>
-                <el-descriptions-item v-if="record.serviceResult" label="服务结果说明">
-                  {{ record.serviceResult }}
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-          </el-tab-pane>
-        </el-tabs>
-      </div>
-    </el-card>
-
-    <!-- 照片预览对话框 -->
-    <el-dialog
-      v-model="photoDialogVisible"
-      :title="photoDialogTitle"
-      width="800px"
-    >
-      <div class="photo-dialog-content">
-        <el-image
-          v-for="(photo, index) in currentPhotos"
-          :key="index"
-          :src="photo"
-          fit="cover"
-          class="dialog-photo-item"
-        />
-      </div>
-    </el-dialog>
+              <div v-else class="py-8 text-center text-gray-500">暂无服务后照片</div>
+            </TabsContent>
+            <TabsContent value="quality-checks" class="space-y-4 mt-4">
+              <div v-if="qualityChecks.length > 0" class="border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>检查日期</TableHead>
+                      <TableHead>检查类型</TableHead>
+                      <TableHead>总分</TableHead>
+                      <TableHead>检查结果</TableHead>
+                      <TableHead>检查人 ID</TableHead>
+                      <TableHead>发现问题</TableHead>
+                      <TableHead>改进建议</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow v-for="row in qualityChecks" :key="row.id">
+                      <TableCell>{{ row.checkDate }}</TableCell>
+                      <TableCell>{{ row.checkType }}</TableCell>
+                      <TableCell>{{ row.totalScore?.toFixed(1) || '-' }}</TableCell>
+                      <TableCell>
+                        <Badge :variant="getQualityCheckVariant(row.passStatus)">
+                          {{ getQualityCheckText(row.passStatus) }}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{{ row.inspectorId }}</TableCell>
+                      <TableCell class="max-w-48 truncate">{{ row.issuesFound }}</TableCell>
+                      <TableCell>{{ row.improvementSuggestions || '-' }}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
+              <div v-else class="py-8 text-center text-gray-500">暂无质量检查记录</div>
+            </TabsContent>
+            <TabsContent value="feedback" class="space-y-4 mt-4">
+              <div class="space-y-4">
+                <div>
+                  <div class="text-sm text-gray-500">满意度评分</div>
+                  <div class="font-medium text-lg">{{ record.customerSatisfaction ? `${record.customerSatisfaction} / 5` : '-' }}</div>
+                </div>
+                <div v-if="record.serviceResult">
+                  <div class="text-sm text-gray-500">服务结果说明</div>
+                  <div class="font-medium">{{ record.serviceResult }}</div>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+        <div v-else class="py-12 text-center text-gray-500">暂无服务记录数据</div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.service-record-detail {
-  padding: 0;
-}
-
-.detail-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-  flex: 1;
-  text-align: center;
-}
-
-.detail-content {
-  min-height: 400px;
-}
-
-.photo-grid {
-  padding: 20px 0;
-}
-
-.photo-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.photo-item {
-  width: 100%;
-  height: 200px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.3s;
-}
-
-.photo-item:hover {
-  transform: scale(1.05);
-}
-
-.image-loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 200px;
-  color: #909399;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.feedback-section {
-  padding: 20px 0;
-}
-
-.photo-dialog-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-.dialog-photo-item {
-  width: 100%;
-  height: 200px;
-  border-radius: 8px;
-}
-
-:deep(.el-descriptions__label) {
-  width: 120px;
-  font-weight: 600;
-}
-
-:deep(.el-descriptions__content) {
-  flex: 1;
-}
-
-:deep(.el-rate) {
-  display: inline-flex;
-  align-items: center;
-}
-</style>

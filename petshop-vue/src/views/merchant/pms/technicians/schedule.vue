@@ -1,128 +1,19 @@
-<template>
-  <div class="schedule-container">
-    <el-card class="filter-card">
-      <el-form :model="filterForm" :inline="true">
-        <el-form-item label="技师">
-          <el-select
-            v-model="filterForm.technicianId"
-            placeholder="选择技师"
-            clearable
-            style="width: 200px"
-            @change="fetchSchedules"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleAddSchedule">
-            <el-icon><Plus /></el-icon>
-            添加排班
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="calendar-card">
-      <div class="calendar-header">
-        <div class="calendar-stats">
-          <el-tag type="info">工作时长：{{ stats.workHours }}小时</el-tag>
-          <el-tag type="success" style="margin-left: 10px">休息天数：{{ stats.restDays }}天</el-tag>
-        </div>
-      </div>
-
-      <FullCalendar
-        ref="calendarRef"
-        :options="calendarOptions"
-      />
-    </el-card>
-
-    <el-dialog
-      v-model="scheduleDialogVisible"
-      :title="isEdit ? '编辑排班' : '添加排班'"
-      width="500px"
-    >
-      <el-form
-        ref="scheduleFormRef"
-        :model="scheduleForm"
-        :rules="scheduleRules"
-        label-width="100px"
-      >
-        <el-form-item label="技师" prop="technicianId">
-          <el-select
-            v-model="scheduleForm.technicianId"
-            placeholder="选择技师"
-            style="width: 100%"
-            :disabled="isEdit"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期" prop="workDate">
-          <el-date-picker
-            v-model="scheduleForm.workDate"
-            type="date"
-            placeholder="选择日期"
-            style="width: 100%"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="开始时间" prop="startTime">
-          <el-time-picker
-            v-model="scheduleForm.startTime"
-            placeholder="选择开始时间"
-            style="width: 100%"
-            format="HH:mm"
-            value-format="HH:mm"
-          />
-        </el-form-item>
-        <el-form-item label="结束时间" prop="endTime">
-          <el-time-picker
-            v-model="scheduleForm.endTime"
-            placeholder="选择结束时间"
-            style="width: 100%"
-            format="HH:mm"
-            value-format="HH:mm"
-          />
-        </el-form-item>
-        <el-form-item label="排班类型" prop="scheduleType">
-          <el-select v-model="scheduleForm.scheduleType" placeholder="选择排班类型" style="width: 100%">
-            <el-option label="白班" value="day" />
-            <el-option label="晚班" value="night" />
-            <el-option label="全天" value="full_day" />
-            <el-option label="休息" value="rest" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="scheduleDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleScheduleSubmit">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus } from 'lucide-vue-next'
 import FullCalendar from '@fullcalendar/vue3'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import zhCN from '@fullcalendar/core/locales/zh-cn'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 import {
   getSchedules,
   createSchedule,
@@ -173,14 +64,7 @@ const scheduleForm = reactive({
   scheduleType: 'day'
 })
 
-const scheduleRules = reactive({
-  technicianId: [{ required: true, message: '请选择技师', trigger: 'change' }],
-  workDate: [{ required: true, message: '请选择日期', trigger: 'change' }],
-  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
-  endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }]
-})
-
-const calendarOptions = reactive<CalendarOptions>({
+const calendarOptions: any = {
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
   initialView: 'dayGridMonth',
   locale: zhCN,
@@ -191,17 +75,15 @@ const calendarOptions = reactive<CalendarOptions>({
   },
   events: [],
   selectable: true,
-  editable: false,
-  eventClick: handleEventClick,
-  dateClick: handleDateClick
-})
+  editable: false
+}
 
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({})
     technicianList.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取技师列表失败')
+    toast.error('获取技师列表失败')
   }
 }
 
@@ -214,7 +96,6 @@ const fetchSchedules = async () => {
     const res = await getSchedules(params)
     schedules.value = res.data || []
     
-    // 转换为日历事件
     calendarOptions.events = schedules.value.map(schedule => ({
       id: schedule.id.toString(),
       title: `${schedule.technicianName} - ${getScheduleTypeLabel(schedule.scheduleType)}`,
@@ -224,10 +105,9 @@ const fetchSchedules = async () => {
       extendedProps: schedule
     }))
 
-    // 计算统计
     calculateStats()
   } catch (error) {
-    ElMessage.error('获取排班列表失败')
+    toast.error('获取排班列表失败')
   }
 }
 
@@ -299,11 +179,11 @@ const handleScheduleSubmit = async () => {
     }
 
     await createSchedule(data)
-    ElMessage.success('保存成功')
+    toast.success('保存成功')
     scheduleDialogVisible.value = false
     fetchSchedules()
   } catch (error: any) {
-    ElMessage.error(error.message || '保存失败')
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
@@ -311,18 +191,14 @@ const handleScheduleSubmit = async () => {
 
 const handleDeleteSchedule = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除该排班吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    await deleteSchedule(id)
-    ElMessage.success('删除成功')
-    fetchSchedules()
+    if (confirm('确定要删除该排班吗？')) {
+      await deleteSchedule(id)
+      toast.success('删除成功')
+      fetchSchedules()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      toast.error('删除失败')
     }
   }
 }
@@ -353,52 +229,124 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.schedule-container {
-  padding: 20px;
+<template>
+  <div class="p-6 space-y-6">
+    <Card>
+      <CardHeader>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <CardTitle>排班管理</CardTitle>
+          <Button @click="handleAddSchedule">
+            <Plus class="w-4 h-4 mr-2" />
+            添加排班
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-3 mb-4">
+          <Select v-model="filterForm.technicianId" @update:model-value="fetchSchedules">
+            <SelectTrigger class="w-[200px]">
+              <SelectValue placeholder="选择技师" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                {{ tech.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
 
-  .filter-card {
-    margin-bottom: 20px;
-  }
+    <Card>
+      <CardHeader>
+        <div class="flex items-center gap-4">
+          <Badge variant="outline">工作时长：{{ stats.workHours }}小时</Badge>
+          <Badge variant="secondary">休息天数：{{ stats.restDays }}天</Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <FullCalendar
+          ref="calendarRef"
+          :options="calendarOptions"
+        />
+      </CardContent>
+    </Card>
 
-  .calendar-card {
-    .calendar-header {
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    <Dialog v-model:open="scheduleDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑排班' : '添加排班' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>技师</Label>
+            <Select v-model="scheduleForm.technicianId" :disabled="isEdit">
+              <SelectTrigger><SelectValue placeholder="选择技师" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>日期</Label>
+            <Input v-model="scheduleForm.workDate" type="date" />
+          </div>
+          <div class="space-y-2">
+            <Label>开始时间</Label>
+            <Input v-model="scheduleForm.startTime" type="time" />
+          </div>
+          <div class="space-y-2">
+            <Label>结束时间</Label>
+            <Input v-model="scheduleForm.endTime" type="time" />
+          </div>
+          <div class="space-y-2">
+            <Label>排班类型</Label>
+            <Select v-model="scheduleForm.scheduleType">
+              <SelectTrigger><SelectValue placeholder="选择排班类型" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="day">白班</SelectItem>
+                <SelectItem value="night">晚班</SelectItem>
+                <SelectItem value="full_day">全天</SelectItem>
+                <SelectItem value="rest">休息</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="scheduleDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="handleScheduleSubmit">{{ submitting ? '提交中...' : '确定' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
 
-      .calendar-stats {
-        display: flex;
-        align-items: center;
-      }
-    }
+<style scoped>
+:deep(.fc) {
+  font-family: inherit;
+}
 
-    :deep(.fc) {
-      font-family: inherit;
+:deep(.fc-toolbar) {
+  margin-bottom: 1.5em;
+}
 
-      .fc-toolbar {
-        margin-bottom: 1.5em;
-      }
+:deep(.fc-button-primary) {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+}
 
-      .fc-button-primary {
-        background-color: var(--el-color-primary);
-        border-color: var(--el-color-primary);
-      }
+:deep(.fc-button-primary:hover) {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
 
-      .fc-button-primary:hover {
-        background-color: var(--el-color-primary-light-3);
-        border-color: var(--el-color-primary-light-3);
-      }
+:deep(.fc-daygrid-day-number) {
+  color: #374151;
+}
 
-      .fc-daygrid-day-number {
-        color: var(--el-text-color-regular);
-      }
-
-      .fc-col-header-cell-cushion {
-        color: var(--el-text-color-regular);
-      }
-    }
-  }
+:deep(.fc-col-header-cell-cushion) {
+  color: #374151;
 }
 </style>

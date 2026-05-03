@@ -1,305 +1,15 @@
-<template>
-  <div class="leave-container">
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.total }}</div>
-              <div class="stat-label">总申请数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value" style="color: #E6A23C">{{ stats.pending }}</div>
-              <div class="stat-label">待审批</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value" style="color: #67C23A">{{ stats.approved }}</div>
-              <div class="stat-label">已通过</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-info">
-              <div class="stat-value" style="color: #F56C6C">{{ stats.rejected }}</div>
-              <div class="stat-label">已拒绝</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card class="filter-card">
-      <el-form :model="filterForm" :inline="true">
-        <el-form-item label="技师">
-          <el-select
-            v-model="filterForm.technicianId"
-            placeholder="选择技师"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="filterForm.approveStatus"
-            placeholder="选择状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="待审批" value="pending" />
-            <el-option label="已通过" value="approved" />
-            <el-option label="已拒绝" value="rejected" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="请假类型">
-          <el-select
-            v-model="filterForm.leaveType"
-            placeholder="选择类型"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="事假" value="personal" />
-            <el-option label="病假" value="sick" />
-            <el-option label="年假" value="annual" />
-            <el-option label="调休" value="compensatory" />
-            <el-option label="婚假" value="marriage" />
-            <el-option label="产假" value="maternity" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="filterForm.dateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            style="width: 240px"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-          <el-button type="success" @click="handleAddLeave">
-            <el-icon><Plus /></el-icon>
-            添加请假
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="table-card">
-      <el-table
-        v-loading="loading"
-        :data="tableData"
-        border
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="technicianName" label="技师" width="120" />
-        <el-table-column prop="leaveType" label="请假类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getLeaveTypeTag(row.leaveType)">
-              {{ getLeaveTypeLabel(row.leaveType) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="startDate" label="开始时间" width="120" />
-        <el-table-column prop="endDate" label="结束时间" width="120" />
-        <el-table-column prop="days" label="天数" width="80" />
-        <el-table-column prop="reason" label="请假事由" width="200" show-overflow-tooltip />
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.approveStatus)">
-              {{ getStatusLabel(row.approveStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" fixed="right" width="220">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.approveStatus === 'pending'"
-              link
-              type="success"
-              @click="handleApprove(row, 'approved')"
-            >
-              通过
-            </el-button>
-            <el-button
-              v-if="row.approveStatus === 'pending'"
-              link
-              type="danger"
-              @click="handleApprove(row, 'rejected')"
-            >
-              拒绝
-            </el-button>
-            <el-button link type="primary" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button link type="danger" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :total="pagination.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchData"
-          @current-change="fetchData"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="leaveDialogVisible"
-      :title="isEdit ? '编辑请假' : '添加请假'"
-      width="600px"
-    >
-      <el-form
-        ref="leaveFormRef"
-        :model="leaveForm"
-        :rules="leaveRules"
-        label-width="100px"
-      >
-        <el-form-item label="技师" prop="technicianId">
-          <el-select
-            v-model="leaveForm.technicianId"
-            placeholder="选择技师"
-            style="width: 100%"
-            :disabled="isEdit"
-          >
-            <el-option
-              v-for="tech in technicianList"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="请假类型" prop="leaveType">
-          <el-select v-model="leaveForm.leaveType" placeholder="选择请假类型" style="width: 100%">
-            <el-option label="事假" value="personal" />
-            <el-option label="病假" value="sick" />
-            <el-option label="年假" value="annual" />
-            <el-option label="调休" value="compensatory" />
-            <el-option label="婚假" value="marriage" />
-            <el-option label="产假" value="maternity" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始日期" prop="startDate">
-          <el-date-picker
-            v-model="leaveForm.startDate"
-            type="date"
-            placeholder="选择开始日期"
-            style="width: 100%"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="结束日期" prop="endDate">
-          <el-date-picker
-            v-model="leaveForm.endDate"
-            type="date"
-            placeholder="选择结束日期"
-            style="width: 100%"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="请假天数" prop="days">
-          <el-input-number
-            v-model="leaveForm.days"
-            :min="1"
-            :max="30"
-            :step="1"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="请假事由" prop="reason">
-          <el-input
-            v-model="leaveForm.reason"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入请假事由"
-          />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="leaveForm.remark"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="leaveDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleLeaveSubmit">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="detailDialogVisible" title="请假详情" width="600px">
-      <div v-if="currentLeave" class="leave-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="技师">{{ currentLeave.technicianName }}</el-descriptions-item>
-          <el-descriptions-item label="请假类型">{{ getLeaveTypeLabel(currentLeave.leaveType) }}</el-descriptions-item>
-          <el-descriptions-item label="开始日期">{{ currentLeave.startDate }}</el-descriptions-item>
-          <el-descriptions-item label="结束日期">{{ currentLeave.endDate }}</el-descriptions-item>
-          <el-descriptions-item label="天数">{{ currentLeave.days }}天</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(currentLeave.approveStatus)">
-              {{ getStatusLabel(currentLeave.approveStatus) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="请假事由" :span="2">{{ currentLeave.reason }}</el-descriptions-item>
-          <el-descriptions-item label="备注" :span="2">{{ currentLeave.remark || '-' }}</el-descriptions-item>
-        </el-descriptions>
-      </div>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Search, Refresh, Plus } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Plus, Eye, Trash2, Check, X } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 import {
   getLeaves,
   createLeave,
@@ -359,14 +69,6 @@ const leaveForm = reactive({
   remark: ''
 })
 
-const leaveRules = reactive<FormRules>({
-  technicianId: [{ required: true, message: '请选择技师', trigger: 'change' }],
-  leaveType: [{ required: true, message: '请选择请假类型', trigger: 'change' }],
-  startDate: [{ required: true, message: '请选择开始日期', trigger: 'change' }],
-  endDate: [{ required: true, message: '请选择结束日期', trigger: 'change' }],
-  reason: [{ required: true, message: '请输入请假事由', trigger: 'blur' }]
-})
-
 const pagination = reactive({
   page: 1,
   pageSize: 10,
@@ -387,10 +89,9 @@ const fetchData = async () => {
     tableData.value = res.data || []
     pagination.total = res.data?.length || 0
     
-    // 计算统计
     calculateStats()
   } catch (error) {
-    ElMessage.error('获取请假列表失败')
+    toast.error('获取请假列表失败')
   } finally {
     loading.value = false
   }
@@ -408,7 +109,7 @@ const fetchTechnicians = async () => {
     const res = await getTechnicianList({})
     technicianList.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取技师列表失败')
+    toast.error('获取技师列表失败')
   }
 }
 
@@ -456,11 +157,11 @@ const handleLeaveSubmit = async () => {
     }
 
     await createLeave(data)
-    ElMessage.success('保存成功')
+    toast.success('保存成功')
     leaveDialogVisible.value = false
     fetchData()
   } catch (error: any) {
-    ElMessage.error(error.message || '保存失败')
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
@@ -470,35 +171,27 @@ const handleApprove = async (row: Leave, status: string) => {
   const action = status === 'approved' ? '通过' : '拒绝'
   
   try {
-    await ElMessageBox.confirm(`确定要${action}该请假申请吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    await approveLeave(row.id, { approveStatus: status })
-    ElMessage.success(`${action}成功`)
-    fetchData()
+    if (confirm(`确定要${action}该请假申请吗？`)) {
+      await approveLeave(row.id, { approveStatus: status })
+      toast.success(`${action}成功`)
+      fetchData()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error(`${action}失败`)
+      toast.error(`${action}失败`)
     }
   }
 }
 
 const handleDelete = async (row: Leave) => {
   try {
-    await ElMessageBox.confirm('确定要删除该请假记录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-
-    fetchData()
-    ElMessage.success('删除成功')
+    if (confirm('确定要删除该请假记录吗？')) {
+      fetchData()
+      toast.success('删除成功')
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      toast.error('删除失败')
     }
   }
 }
@@ -515,16 +208,16 @@ const getLeaveTypeLabel = (type: string): string => {
   return map[type] || type
 }
 
-const getLeaveTypeTag = (type: string): string => {
-  const map: Record<string, string> = {
-    personal: '',
-    sick: 'danger',
-    annual: 'success',
-    compensatory: 'warning',
-    marriage: '',
-    maternity: ''
+const getLeaveTypeVariant = (type: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    personal: 'default',
+    sick: 'destructive',
+    annual: 'default',
+    compensatory: 'outline',
+    marriage: 'secondary',
+    maternity: 'secondary'
   }
-  return map[type] || ''
+  return map[type] || 'default'
 }
 
 const getStatusLabel = (status: string): string => {
@@ -536,14 +229,16 @@ const getStatusLabel = (status: string): string => {
   return map[status] || status
 }
 
-const getStatusTagType = (status: string): string => {
-  const map: Record<string, string> = {
-    pending: 'warning',
-    approved: 'success',
-    rejected: 'danger'
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    pending: 'outline',
+    approved: 'default',
+    rejected: 'destructive'
   }
-  return map[status] || ''
+  return map[status] || 'secondary'
 }
+
+const totalPages = () => Math.ceil(pagination.total / pagination.pageSize)
 
 onMounted(() => {
   fetchTechnicians()
@@ -551,57 +246,297 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.leave-container {
-  padding: 20px;
+<template>
+  <div class="p-6 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold">{{ stats.total }}</div>
+            <div class="text-sm text-gray-500 mt-1">总申请数</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-yellow-600">{{ stats.pending }}</div>
+            <div class="text-sm text-gray-500 mt-1">待审批</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-green-600">{{ stats.approved }}</div>
+            <div class="text-sm text-gray-500 mt-1">已通过</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-red-600">{{ stats.rejected }}</div>
+            <div class="text-sm text-gray-500 mt-1">已拒绝</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-  .stats-cards {
-    margin-bottom: 20px;
+    <Card>
+      <CardHeader>
+        <CardTitle>请假管理</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-3 mb-6">
+          <Select v-model="filterForm.technicianId">
+            <SelectTrigger class="w-[150px]">
+              <SelectValue placeholder="选择技师" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                {{ tech.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filterForm.approveStatus">
+            <SelectTrigger class="w-[120px]">
+              <SelectValue placeholder="选择状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">待审批</SelectItem>
+              <SelectItem value="approved">已通过</SelectItem>
+              <SelectItem value="rejected">已拒绝</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filterForm.leaveType">
+            <SelectTrigger class="w-[120px]">
+              <SelectValue placeholder="选择类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="personal">事假</SelectItem>
+              <SelectItem value="sick">病假</SelectItem>
+              <SelectItem value="annual">年假</SelectItem>
+              <SelectItem value="compensatory">调休</SelectItem>
+              <SelectItem value="marriage">婚假</SelectItem>
+              <SelectItem value="maternity">产假</SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex items-center gap-2">
+            <Input v-model="filterForm.dateRange[0]" type="date" class="w-[120px]" placeholder="开始日期" />
+            <span class="text-gray-500">至</span>
+            <Input v-model="filterForm.dateRange[1]" type="date" class="w-[120px]" placeholder="结束日期" />
+          </div>
+          <Button @click="handleSearch">
+            <Search class="w-4 h-4 mr-2" />
+            搜索
+          </Button>
+          <Button variant="outline" @click="handleReset">
+            <RefreshCw class="w-4 h-4 mr-2" />
+            重置
+          </Button>
+          <Button variant="default" @click="handleAddLeave">
+            <Plus class="w-4 h-4 mr-2" />
+            添加请假
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    .stat-card {
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    <Card>
+      <CardContent class="p-6">
+        <div class="border rounded-lg overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-20">ID</TableHead>
+                <TableHead class="w-28">技师</TableHead>
+                <TableHead class="w-24">请假类型</TableHead>
+                <TableHead class="w-28">开始时间</TableHead>
+                <TableHead class="w-28">结束时间</TableHead>
+                <TableHead class="w-20">天数</TableHead>
+                <TableHead class="w-48">请假事由</TableHead>
+                <TableHead class="w-24">状态</TableHead>
+                <TableHead class="w-56">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in tableData" :key="row.id">
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>{{ row.technicianName }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getLeaveTypeVariant(row.leaveType)">
+                    {{ getLeaveTypeLabel(row.leaveType) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.startDate }}</TableCell>
+                <TableCell>{{ row.endDate }}</TableCell>
+                <TableCell>{{ row.days }}</TableCell>
+                <TableCell class="max-w-48 truncate">{{ row.reason }}</TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(row.approveStatus)">
+                    {{ getStatusLabel(row.approveStatus) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <Button v-if="row.approveStatus === 'pending'" variant="ghost" size="sm" class="text-green-600 hover:text-green-700" @click="handleApprove(row, 'approved')">
+                      <Check class="w-4 h-4 mr-1" />
+                      通过
+                    </Button>
+                    <Button v-if="row.approveStatus === 'pending'" variant="ghost" size="sm" class="text-red-600 hover:text-red-700" @click="handleApprove(row, 'rejected')">
+                      <X class="w-4 h-4 mr-1" />
+                      拒绝
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button variant="ghost" size="sm" class="text-red-600 hover:text-red-700" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="tableData.length === 0">
+                <TableCell colspan="9" class="text-center py-8 text-gray-500">暂无数据</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
 
-      .stat-info {
-        text-align: center;
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">共 {{ pagination.total }} 条记录</div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pagination.pageSize" @update:model-value="fetchData">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10条/页</SelectItem>
+                <SelectItem :value="20">20条/页</SelectItem>
+                <SelectItem :value="50">50条/页</SelectItem>
+                <SelectItem :value="100">100条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" :disabled="pagination.page <= 1" @click="pagination.page--; fetchData()">
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button variant="outline" size="sm" :disabled="pagination.page >= totalPages()" @click="pagination.page++; fetchData()">
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        .stat-value {
-          font-size: 28px;
-          font-weight: bold;
-          color: #303133;
-          margin-bottom: 5px;
-        }
+    <Dialog v-model:open="leaveDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑请假' : '添加请假' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>技师</Label>
+            <Select v-model="leaveForm.technicianId" :disabled="isEdit">
+              <SelectTrigger><SelectValue placeholder="选择技师" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicianList" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>请假类型</Label>
+            <Select v-model="leaveForm.leaveType">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="personal">事假</SelectItem>
+                <SelectItem value="sick">病假</SelectItem>
+                <SelectItem value="annual">年假</SelectItem>
+                <SelectItem value="compensatory">调休</SelectItem>
+                <SelectItem value="marriage">婚假</SelectItem>
+                <SelectItem value="maternity">产假</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>开始日期</Label>
+              <Input v-model="leaveForm.startDate" type="date" />
+            </div>
+            <div class="space-y-2">
+              <Label>结束日期</Label>
+              <Input v-model="leaveForm.endDate" type="date" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>请假天数</Label>
+            <Input v-model.number="leaveForm.days" type="number" min="1" max="30" />
+          </div>
+          <div class="space-y-2">
+            <Label>请假事由</Label>
+            <textarea v-model="leaveForm.reason" rows="3" class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入请假事由" />
+          </div>
+          <div class="space-y-2">
+            <Label>备注</Label>
+            <textarea v-model="leaveForm.remark" rows="2" class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入备注" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="leaveDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="handleLeaveSubmit">{{ submitting ? '提交中...' : '确定' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-        }
-      }
-    }
-  }
-
-  .filter-card {
-    margin-bottom: 20px;
-
-    .el-form {
-      .el-form-item {
-        margin-bottom: 0;
-        margin-right: 20px;
-      }
-    }
-  }
-
-  .table-card {
-    .pagination {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .leave-detail {
-    padding: 20px 0;
-  }
-}
-</style>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>请假详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentLeave" class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <div class="text-sm text-gray-500">技师</div>
+              <div class="font-medium">{{ currentLeave.technicianName }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">请假类型</div>
+              <div class="font-medium">{{ getLeaveTypeLabel(currentLeave.leaveType) }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">开始日期</div>
+              <div class="font-medium">{{ currentLeave.startDate }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">结束日期</div>
+              <div class="font-medium">{{ currentLeave.endDate }}</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">天数</div>
+              <div class="font-medium">{{ currentLeave.days }}天</div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-500">状态</div>
+              <Badge :variant="getStatusVariant(currentLeave.approveStatus)">
+                {{ getStatusLabel(currentLeave.approveStatus) }}
+              </Badge>
+            </div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500">请假事由</div>
+            <div class="font-medium">{{ currentLeave.reason }}</div>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500">备注</div>
+            <div class="font-medium">{{ currentLeave.remark || '-' }}</div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

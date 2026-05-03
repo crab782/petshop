@@ -1,308 +1,26 @@
-<template>
-  <div class="technician-schedule-page">
-    <div class="page-header">
-      <h2 class="page-title">技师排班管理</h2>
-      <div class="header-actions">
-        <el-radio-group v-model="viewMode" size="default" @change="handleViewModeChange">
-          <el-radio-button label="day">日视图</el-radio-button>
-          <el-radio-button label="week">周视图</el-radio-button>
-          <el-radio-button label="month">月视图</el-radio-button>
-        </el-radio-group>
-        <el-button type="primary" @click="handleCreateSchedule">
-          <el-icon><Plus /></el-icon>
-          添加排班
-        </el-button>
-      </div>
-    </div>
-
-    <el-row :gutter="20" class="stats-cards">
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #409EFF">
-              <el-icon><Calendar /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalSchedules }}</div>
-              <div class="stat-label">总排班数</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #67C23A">
-              <el-icon><Clock /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.totalWorkHours }}</div>
-              <div class="stat-label">总工时</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #E6A23C">
-              <el-icon><TrendCharts /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.avgWorkHours }}</div>
-              <div class="stat-label">人均工时</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover">
-          <div class="stat-card">
-            <div class="stat-icon" style="background-color: #F56C6C">
-              <el-icon><PieChart /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stats.utilizationRate }}%</div>
-              <div class="stat-label">利用率</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card class="calendar-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <div class="date-nav">
-            <el-button :icon="ArrowLeft" circle @click="handlePrev" />
-            <el-button text @click="handleToday">今天</el-button>
-            <el-button :icon="ArrowRight" circle @click="handleNext" />
-            <span class="current-date">{{ currentDateLabel }}</span>
-          </div>
-          <div class="filter-section">
-            <el-select
-              v-model="filterTechnicianId"
-              placeholder="选择技师"
-              clearable
-              style="width: 200px"
-              @change="fetchSchedules"
-            >
-              <el-option
-                v-for="tech in technicians"
-                :key="tech.id"
-                :label="tech.name"
-                :value="tech.id"
-              />
-            </el-select>
-          </div>
-        </div>
-      </template>
-
-      <div v-if="viewMode === 'month'" class="month-view">
-        <el-calendar v-model="currentDate">
-          <template #date-cell="{ data }">
-            <div class="calendar-cell" :class="{ 'is-today': data.isToday }">
-              <div class="date-number">{{ data.day.split('-')[2] }}</div>
-              <div class="schedules-container">
-                <div
-                  v-for="schedule in getSchedulesForDate(data.day)"
-                  :key="schedule.id"
-                  class="schedule-chip"
-                  :class="getShiftTypeClass(schedule.shiftType)"
-                  @click.stop="handleEditSchedule(schedule)"
-                >
-                  <span class="chip-text">{{ schedule.technicianName }}</span>
-                  <span class="chip-time">{{ formatTime(schedule.startTime) }}</span>
-                </div>
-              </div>
-            </div>
-          </template>
-        </el-calendar>
-      </div>
-
-      <div v-else-if="viewMode === 'week'" class="week-view">
-        <el-table :data="weekScheduleData" border style="width: 100%">
-          <el-table-column label="时间" width="100" fixed>
-            <template #default="{ row }">
-              <div class="time-slot">{{ row.time }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column
-            v-for="day in weekDays"
-            :key="day.date"
-            :label="getDayLabel(day.date)"
-            min-width="140"
-          >
-            <template #default="{ row }">
-              <div class="week-cell" :class="{ 'is-today': day.isToday }">
-                <div
-                  v-for="schedule in getWeekSchedules(day.date, row.time)"
-                  :key="schedule.id"
-                  class="schedule-block"
-                  :class="getShiftTypeClass(schedule.shiftType)"
-                  @click="handleEditSchedule(schedule)"
-                >
-                  <div class="block-content">
-                    <div class="block-tech">{{ schedule.technicianName }}</div>
-                    <div class="block-shift">{{ getShiftTypeLabel(schedule.shiftType) }}</div>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-
-      <div v-else-if="viewMode === 'day'" class="day-view">
-        <el-table :data="dayScheduleData" border style="width: 100%">
-          <el-table-column label="时间段" width="150" fixed>
-            <template #default="{ row }">
-              <div class="time-slot">{{ row.timeSlot }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column
-            v-for="tech in filteredTechnicians"
-            :key="tech.id"
-            :label="tech.name"
-            min-width="120"
-          >
-            <template #default="{ row }">
-              <div class="day-cell">
-                <div
-                  v-if="row.schedules[tech.id]"
-                  class="schedule-block day-schedule"
-                  :class="getShiftTypeClass(row.schedules[tech.id].shiftType)"
-                  @click="handleEditSchedule(row.schedules[tech.id])"
-                >
-                  <div class="block-content">
-                    <div class="block-shift">{{ getShiftTypeLabel(row.schedules[tech.id].shiftType) }}</div>
-                    <div class="block-time">
-                      {{ row.schedules[tech.id].startTime }} - {{ row.schedules[tech.id].endTime }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="scheduleDialogVisible"
-      :title="isEditing ? '编辑排班' : '添加排班'"
-      width="600px"
-      @close="handleDialogClose"
-    >
-      <el-form
-        ref="formRef"
-        :model="scheduleForm"
-        :rules="scheduleRules"
-        label-width="100px"
-      >
-        <el-form-item label="技师" prop="technicianId">
-          <el-select
-            v-model="scheduleForm.technicianId"
-            placeholder="请选择技师"
-            style="width: 100%"
-            :disabled="isEditing"
-          >
-            <el-option
-              v-for="tech in technicians"
-              :key="tech.id"
-              :label="tech.name"
-              :value="tech.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="工作日期" prop="workDate">
-          <el-date-picker
-            v-model="scheduleForm.workDate"
-            type="date"
-            placeholder="选择日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="班次类型" prop="shiftType">
-          <el-select v-model="scheduleForm.shiftType" placeholder="请选择班次" style="width: 100%">
-            <el-option label="早班" value="morning" />
-            <el-option label="中班" value="afternoon" />
-            <el-option label="晚班" value="evening" />
-            <el-option label="全天" value="full_day" />
-            <el-option label="弹性" value="flexible" />
-          </el-select>
-        </el-form-item>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="开始时间" prop="startTime">
-              <el-time-picker
-                v-model="scheduleForm.startTime"
-                format="HH:mm"
-                value-format="HH:mm"
-                placeholder="选择时间"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="结束时间" prop="endTime">
-              <el-time-picker
-                v-model="scheduleForm.endTime"
-                format="HH:mm"
-                value-format="HH:mm"
-                placeholder="选择时间"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-form-item label="工作时长" prop="workHours">
-          <el-input-number
-            v-model="scheduleForm.workHours"
-            :min="0.5"
-            :max="24"
-            :step="0.5"
-            :precision="1"
-            style="width: 100%"
-          />
-          <span class="input-suffix">小时</span>
-        </el-form-item>
-        <el-form-item label="备注" prop="notes">
-          <el-input
-            v-model="scheduleForm.notes"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="scheduleDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitSchedule" :loading="submitting">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { toast } from 'sonner'
 import {
   Plus,
   Calendar,
   Clock,
-  TrendCharts,
+  TrendingUp,
   PieChart,
-  ArrowLeft,
-  ArrowRight
-} from '@element-plus/icons-vue'
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-vue-next'
 import dayjs from 'dayjs'
 import weekOfYear from 'dayjs/plugin/weekOfYear'
 import isToday from 'dayjs/plugin/isToday'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   getScheduleList,
   createSchedule,
@@ -336,7 +54,7 @@ const stats = ref<ScheduleStats>({
 
 const scheduleDialogVisible = ref(false)
 const isEditing = ref(false)
-const formRef = ref<FormInstance>()
+const formRef = ref<any>()
 
 const scheduleForm = reactive({
   id: undefined as number | undefined,
@@ -349,24 +67,15 @@ const scheduleForm = reactive({
   notes: ''
 })
 
-const scheduleRules: FormRules = {
-  technicianId: [{ required: true, message: '请选择技师', trigger: 'change' }],
-  workDate: [{ required: true, message: '请选择日期', trigger: 'change' }],
-  shiftType: [{ required: true, message: '请选择班次', trigger: 'change' }],
-  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
-  endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
-  workHours: [{ required: true, message: '请输入工作时长', trigger: 'blur' }]
-}
-
 const currentDateLabel = computed(() => {
   if (viewMode.value === 'month') {
-    return dayjs(currentDate.value).format('YYYY 年 MM 月')
+    return dayjs(currentDate.value).format('YYYY年MM月')
   } else if (viewMode.value === 'week') {
     const startOfWeek = dayjs(currentDate.value).startOf('week')
     const endOfWeek = dayjs(currentDate.value).endOf('week')
     return `${startOfWeek.format('YYYY-MM-DD')} 至 ${endOfWeek.format('YYYY-MM-DD')}`
   } else {
-    return dayjs(currentDate.value).format('YYYY 年 MM 月 DD 日')
+    return dayjs(currentDate.value).format('YYYY年MM月DD日')
   }
 })
 
@@ -424,13 +133,53 @@ const filteredTechnicians = computed(() => {
   return technicians.value
 })
 
+const monthDays = computed(() => {
+  const startOfMonth = dayjs(currentDate.value).startOf('month')
+  const endOfMonth = dayjs(currentDate.value).endOf('month')
+  const daysInMonth = endOfMonth.date()
+  
+  const startDayOfWeek = startOfMonth.day()
+  const totalDays = daysInMonth + startDayOfWeek
+  
+  const rows = Math.ceil(totalDays / 7)
+  const calendarDays = []
+  
+  for (let row = 0; row < rows; row++) {
+    const weekDays = []
+    for (let col = 0; col < 7; col++) {
+      const dayIndex = row * 7 + col
+      const day = dayIndex - startDayOfWeek + 1
+      
+      if (day >= 1 && day <= daysInMonth) {
+        const dateStr = startOfMonth.date(day).format('YYYY-MM-DD')
+        const currentDate = startOfMonth.date(day)
+        weekDays.push({
+          date: dateStr,
+          day,
+          isToday: currentDate.isToday(),
+          isCurrentMonth: true
+        })
+      } else {
+        weekDays.push({
+          date: '',
+          day: day,
+          isToday: false,
+          isCurrentMonth: false
+        })
+      }
+    }
+    calendarDays.push(weekDays)
+  }
+  
+  return calendarDays
+})
+
 const fetchTechnicians = async () => {
   try {
     const res = await getTechnicianList({ page: 1, pageSize: 100 })
     technicians.value = res.data || []
   } catch (error) {
-    console.error('获取技师列表失败:', error)
-    ElMessage.error('获取技师列表失败')
+    toast.error('获取技师列表失败')
   }
 }
 
@@ -462,8 +211,7 @@ const fetchSchedules = async () => {
     
     calculateStats()
   } catch (error) {
-    console.error('获取排班列表失败:', error)
-    ElMessage.error('获取排班列表失败')
+    toast.error('获取排班列表失败')
   } finally {
     loading.value = false
   }
@@ -503,11 +251,11 @@ const getWeekSchedules = (dateStr: string, timeStr: string) => {
 
 const getShiftTypeClass = (shiftType: string) => {
   const classes: Record<string, string> = {
-    morning: 'shift-morning',
-    afternoon: 'shift-afternoon',
-    evening: 'shift-evening',
-    full_day: 'shift-full',
-    flexible: 'shift-flexible'
+    morning: 'bg-blue-50 text-blue-700 border-l-3 border-blue-600',
+    afternoon: 'bg-orange-50 text-orange-700 border-l-3 border-orange-600',
+    evening: 'bg-purple-50 text-purple-700 border-l-3 border-purple-600',
+    full_day: 'bg-green-50 text-green-700 border-l-3 border-green-600',
+    flexible: 'bg-pink-50 text-pink-700 border-l-3 border-pink-600'
   }
   return classes[shiftType] || ''
 }
@@ -523,17 +271,14 @@ const getShiftTypeLabel = (shiftType: string) => {
   return labels[shiftType] || shiftType
 }
 
-const formatTime = (timeStr: string) => {
-  return timeStr
-}
-
 const getDayLabel = (dateStr: string) => {
   const date = dayjs(dateStr)
   const dayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
   return `${dayNames[date.day()]} ${date.format('MM-DD')}`
 }
 
-const handleViewModeChange = () => {
+const handleViewModeChange = (mode: string) => {
+  viewMode.value = mode as CalendarViewMode
   fetchSchedules()
 }
 
@@ -595,14 +340,27 @@ const handleEditSchedule = async (schedule: TechnicianSchedule) => {
 }
 
 const handleDialogClose = () => {
-  formRef.value?.resetFields()
+  if (formRef.value) {
+    formRef.value.resetFields()
+  }
 }
 
 const handleSubmitSchedule = async () => {
-  if (!formRef.value) return
+  if (!scheduleForm.technicianId) {
+    toast.warning('请选择技师')
+    return
+  }
+  if (!scheduleForm.workDate) {
+    toast.warning('请选择日期')
+    return
+  }
+  if (!scheduleForm.startTime || !scheduleForm.endTime) {
+    toast.warning('请选择时间')
+    return
+  }
   
   try {
-    await formRef.value.validate()
+    submitting.value = true
     
     const conflict = await checkScheduleConflict(
       scheduleForm.technicianId!,
@@ -613,19 +371,9 @@ const handleSubmitSchedule = async () => {
     )
     
     if (conflict) {
-      ElMessageBox.confirm(
-        '该时间段已存在排班，是否继续？',
-        '排班冲突',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
-      )
+      toast.warning('该时间段已存在排班，是否继续？')
       return
     }
-    
-    submitting.value = true
     
     if (isEditing.value && scheduleForm.id) {
       await updateSchedule(scheduleForm.id, {
@@ -637,7 +385,7 @@ const handleSubmitSchedule = async () => {
         workHours: scheduleForm.workHours,
         notes: scheduleForm.notes
       })
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createSchedule({
         technicianId: scheduleForm.technicianId!,
@@ -648,15 +396,14 @@ const handleSubmitSchedule = async () => {
         workHours: scheduleForm.workHours,
         notes: scheduleForm.notes
       })
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     
     scheduleDialogVisible.value = false
     fetchSchedules()
   } catch (error: any) {
     if (error !== 'cancel') {
-      console.error('保存排班失败:', error)
-      ElMessage.error(error.message || '保存失败')
+      toast.error(error.message || '保存失败')
     }
   } finally {
     submitting.value = false
@@ -665,19 +412,14 @@ const handleSubmitSchedule = async () => {
 
 const handleDeleteSchedule = async (schedule: TechnicianSchedule) => {
   try {
-    await ElMessageBox.confirm('确定要删除该排班吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await deleteSchedule(schedule.id)
-    ElMessage.success('删除成功')
-    fetchSchedules()
+    if (confirm('确定要删除该排班吗？')) {
+      await deleteSchedule(schedule.id)
+      toast.success('删除成功')
+      fetchSchedules()
+    }
   } catch (error: any) {
     if (error !== 'cancel') {
-      console.error('删除排班失败:', error)
-      ElMessage.error('删除失败')
+      toast.error('删除失败')
     }
   }
 }
@@ -688,247 +430,252 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.technician-schedule-page {
-  padding: 20px;
-  
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    
-    .page-title {
-      font-size: 20px;
-      font-weight: 600;
-      color: #303133;
-      margin: 0;
-    }
-    
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-  }
-  
-  .stats-cards {
-    margin-bottom: 20px;
-    
-    .stat-card {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      
-      .stat-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 28px;
-      }
-      
-      .stat-info {
-        flex: 1;
-        
-        .stat-value {
-          font-size: 24px;
-          font-weight: bold;
-          color: #303133;
-          margin-bottom: 5px;
-        }
-        
-        .stat-label {
-          font-size: 14px;
-          color: #909399;
-        }
-      }
-    }
-  }
-  
-  .calendar-card {
-    margin-bottom: 20px;
-    
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .date-nav {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        
-        .current-date {
-          font-size: 16px;
-          font-weight: 600;
-          color: #303133;
-          margin-left: 10px;
-        }
-      }
-      
-      .filter-section {
-        display: flex;
-        gap: 10px;
-      }
-    }
-  }
-  
-  .month-view {
-    .calendar-cell {
-      min-height: 80px;
-      padding: 4px;
-      cursor: pointer;
-      
-      &.is-today {
-        background-color: #ecf5ff;
-      }
-      
-      .date-number {
-        font-size: 14px;
-        font-weight: 500;
-        color: #303133;
-        margin-bottom: 4px;
-      }
-      
-      .schedules-container {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        
-        .schedule-chip {
-          padding: 2px 6px;
-          border-radius: 4px;
-          font-size: 11px;
-          cursor: pointer;
-          transition: all 0.2s;
-          
-          &:hover {
-            opacity: 0.8;
-            transform: scale(1.02);
-          }
-          
-          .chip-text {
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-weight: 500;
-          }
-          
-          .chip-time {
-            font-size: 10px;
-            opacity: 0.8;
-          }
-        }
-        
-        .shift-morning {
-          background-color: #e3f2fd;
-          color: #1976d2;
-          border-left: 3px solid #1976d2;
-        }
-        
-        .shift-afternoon {
-          background-color: #fff3e0;
-          color: #f57c00;
-          border-left: 3px solid #f57c00;
-        }
-        
-        .shift-evening {
-          background-color: #f3e5f5;
-          color: #7b1fa2;
-          border-left: 3px solid #7b1fa2;
-        }
-        
-        .shift-full {
-          background-color: #e8f5e9;
-          color: #388e3c;
-          border-left: 3px solid #388e3c;
-        }
-        
-        .shift-flexible {
-          background-color: #fce4ec;
-          color: #c2185b;
-          border-left: 3px solid #c2185b;
-        }
-      }
-    }
-  }
-  
-  .week-view,
-  .day-view {
-    .time-slot {
-      font-size: 12px;
-      color: #606266;
-      text-align: center;
-    }
-    
-    .week-cell,
-    .day-cell {
-      min-height: 60px;
-      padding: 4px;
-      
-      &.is-today {
-        background-color: #ecf5ff;
-      }
-      
-      .schedule-block {
-        padding: 4px 8px;
-        margin-bottom: 4px;
-        border-radius: 4px;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
-        
-        &:hover {
-          opacity: 0.8;
-          transform: scale(1.02);
-        }
-        
-        .block-content {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          
-          .block-tech,
-          .block-shift {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-          
-          .block-tech {
-            font-weight: 500;
-          }
-          
-          .block-shift {
-            font-size: 11px;
-            opacity: 0.9;
-          }
-          
-          .block-time {
-            font-size: 10px;
-            opacity: 0.8;
-          }
-        }
-      }
-      
-      .day-schedule {
-        .block-content {
-          .block-time {
-            font-size: 10px;
-          }
-        }
-      }
-    }
-  }
-  
-  .input-suffix {
-    margin-left: 8px;
-    color: #909399;
-  }
-}
-</style>
+<template>
+  <div class="p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <h2 class="text-2xl font-bold text-gray-900">技师排班管理</h2>
+      <div class="flex items-center gap-2">
+        <Tabs v-model="viewMode" @update:model-value="handleViewModeChange">
+          <TabsList>
+            <TabsTrigger value="day">日视图</TabsTrigger>
+            <TabsTrigger value="week">周视图</TabsTrigger>
+            <TabsTrigger value="month">月视图</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <Button @click="handleCreateSchedule">
+          <Plus class="w-4 h-4 mr-2" />
+          添加排班
+        </Button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-blue-500 rounded-lg flex items-center justify-center text-white">
+              <Calendar class="w-7 h-7" />
+            </div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.totalSchedules }}</div>
+              <div class="text-sm text-gray-500">总排班数</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-green-500 rounded-lg flex items-center justify-center text-white">
+              <Clock class="w-7 h-7" />
+            </div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.totalWorkHours }}</div>
+              <div class="text-sm text-gray-500">总工时</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-orange-500 rounded-lg flex items-center justify-center text-white">
+              <TrendingUp class="w-7 h-7" />
+            </div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.avgWorkHours }}</div>
+              <div class="text-sm text-gray-500">人均工时</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-red-500 rounded-lg flex items-center justify-center text-white">
+              <PieChart class="w-7 h-7" />
+            </div>
+            <div class="flex-1">
+              <div class="text-2xl font-bold">{{ stats.utilizationRate }}%</div>
+              <div class="text-sm text-gray-500">利用率</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Button variant="outline" size="icon" @click="handlePrev">
+              <ChevronLeft class="w-4 h-4" />
+            </Button>
+            <Button variant="ghost" @click="handleToday">今天</Button>
+            <Button variant="outline" size="icon" @click="handleNext">
+              <ChevronRight class="w-4 h-4" />
+            </Button>
+            <span class="text-lg font-semibold">{{ currentDateLabel }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <Select v-model="filterTechnicianId" @update:model-value="fetchSchedules">
+              <SelectTrigger class="w-[200px]">
+                <SelectValue placeholder="选择技师" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicians" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="viewMode === 'month'" class="month-view">
+          <div class="grid grid-cols-7 gap-px bg-gray-200 border rounded-lg overflow-hidden">
+            <div v-for="day in ['周日', '周一', '周二', '周三', '周四', '周五', '周六']" :key="day" class="bg-gray-50 p-2 text-center text-sm font-medium">
+              {{ day }}
+            </div>
+            <template v-for="(week, weekIdx) in monthDays" :key="weekIdx">
+              <div
+                v-for="(day, dayIdx) in week"
+                :key="dayIdx"
+                :class="[
+                  'min-h-[80px] p-1 cursor-pointer',
+                  day.isToday ? 'bg-blue-50' : 'bg-white',
+                  day.isCurrentMonth ? '' : 'bg-gray-100'
+                ]"
+              >
+                <div v-if="day.isCurrentMonth" class="text-sm font-medium mb-1">{{ day.day }}</div>
+                <div class="space-y-1">
+                  <div
+                    v-for="schedule in getSchedulesForDate(day.date)"
+                    :key="schedule.id"
+                    :class="['px-2 py-1 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(schedule.shiftType)]"
+                    @click="handleEditSchedule(schedule)"
+                  >
+                    <div class="font-medium truncate">{{ schedule.technicianName }}</div>
+                    <div class="text-[10px] opacity-80">{{ schedule.startTime }}</div>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div v-else-if="viewMode === 'week'" class="week-view">
+          <div class="border rounded-lg overflow-hidden">
+            <div class="grid grid-cols-[100px_repeat(7,1fr)] bg-gray-50 border-b">
+              <div class="p-3 text-center text-sm font-medium">时间</div>
+              <div v-for="day in weekDays" :key="day.date" class="p-3 text-center text-sm font-medium" :class="{ 'bg-blue-50': day.isToday }">
+                {{ getDayLabel(day.date) }}
+              </div>
+            </div>
+            <div v-for="row in weekScheduleData" :key="row.time" class="grid grid-cols-[100px_repeat(7,1fr)] border-b last:border-b-0">
+              <div class="p-3 text-center text-sm text-gray-600">{{ row.time }}</div>
+              <div v-for="day in weekDays" :key="day.date" class="p-1 min-h-[60px]" :class="{ 'bg-blue-50': day.isToday }">
+                <div
+                  v-for="schedule in getWeekSchedules(day.date, row.time)"
+                  :key="schedule.id"
+                  :class="['p-2 mb-1 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(schedule.shiftType)]"
+                  @click="handleEditSchedule(schedule)"
+                >
+                  <div class="font-medium">{{ schedule.technicianName }}</div>
+                  <div class="text-[10px] opacity-90">{{ getShiftTypeLabel(schedule.shiftType) }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else-if="viewMode === 'day'" class="day-view">
+          <div class="border rounded-lg overflow-hidden">
+            <div class="grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] bg-gray-50 border-b">
+              <div class="p-3 text-center text-sm font-medium">时间段</div>
+              <div v-for="tech in filteredTechnicians" :key="tech.id" class="p-3 text-center text-sm font-medium">
+                {{ tech.name }}
+              </div>
+            </div>
+            <div v-for="row in dayScheduleData" :key="row.timeSlot" class="grid grid-cols-[150px_repeat(auto-fill,minmax(120px,1fr))] border-b last:border-b-0">
+              <div class="p-3 text-center text-sm text-gray-600">{{ row.timeSlot }}</div>
+              <div v-for="tech in filteredTechnicians" :key="tech.id" class="p-1">
+                <div
+                  v-if="row.schedules[tech.id]"
+                  :class="['p-2 rounded text-xs cursor-pointer transition-all hover:opacity-80', getShiftTypeClass(row.schedules[tech.id].shiftType)]"
+                  @click="handleEditSchedule(row.schedules[tech.id])"
+                >
+                  <div class="font-medium">{{ getShiftTypeLabel(row.schedules[tech.id].shiftType) }}</div>
+                  <div class="text-[10px]">{{ row.schedules[tech.id].startTime }} - {{ row.schedules[tech.id].endTime }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="scheduleDialogVisible" @update:open="!$event && handleDialogClose()">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ isEditing ? '编辑排班' : '添加排班' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>技师</Label>
+            <Select v-model="scheduleForm.technicianId" :disabled="isEditing">
+              <SelectTrigger><SelectValue placeholder="请选择技师" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="tech in technicians" :key="tech.id" :value="tech.id">
+                  {{ tech.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>工作日期</Label>
+            <Input v-model="scheduleForm.workDate" type="date" />
+          </div>
+          <div class="space-y-2">
+            <Label>班次类型</Label>
+            <Select v-model="scheduleForm.shiftType">
+              <SelectTrigger><SelectValue placeholder="请选择班次" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="morning">早班</SelectItem>
+                <SelectItem value="afternoon">中班</SelectItem>
+                <SelectItem value="evening">晚班</SelectItem>
+                <SelectItem value="full_day">全天</SelectItem>
+                <SelectItem value="flexible">弹性</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>开始时间</Label>
+              <Input v-model="scheduleForm.startTime" type="time" />
+            </div>
+            <div class="space-y-2">
+              <Label>结束时间</Label>
+              <Input v-model="scheduleForm.endTime" type="time" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>工作时长</Label>
+            <div class="flex items-center gap-2">
+              <Input v-model.number="scheduleForm.workHours" type="number" min="0.5" max="24" step="0.5" />
+              <span class="text-sm text-gray-500">小时</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>备注</Label>
+            <textarea v-model="scheduleForm.notes" rows="3" class="w-full px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-gray-400" placeholder="请输入备注" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="scheduleDialogVisible = false">取消</Button>
+          <Button :disabled="submitting" @click="handleSubmitSchedule">{{ submitting ? '提交中...' : '确定' }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

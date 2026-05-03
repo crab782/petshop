@@ -1,55 +1,23 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElTag,
-  ElCard,
-  ElPagination,
-  ElDatePicker,
-  ElEmpty,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElMessage,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElIcon,
-  ElStatistic,
-  ElRow,
-  ElCol
-} from 'element-plus'
-import {
-  Search,
-  Refresh,
-  Download,
-  Plus,
-  View,
-  Edit,
-  Delete,
-  Check,
-  Close
-} from '@element-plus/icons-vue'
-import {
-  getServiceRecords,
-  updateServiceRecord,
-  type ServiceRecordDTO
-} from '@/api/pms/serviceRecord'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Download, Plus, Eye, Check } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { getServiceRecords, updateServiceRecord, type ServiceRecordDTO } from '@/api/pms/serviceRecord'
 import dayjs from 'dayjs'
 
 const router = useRouter()
 const serviceRecords = ref<ServiceRecordDTO[]>([])
 const loading = ref(false)
-const dialogVisible = ref(false)
-const currentRecord = ref<ServiceRecordDTO | null>(null)
-
 const searchKeyword = ref('')
 const searchStatus = ref('all')
 const dateRange = ref<[string, string] | null>(null)
-
 const page = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
@@ -98,13 +66,13 @@ const paginatedRecords = computed(() => {
 
 const totalCount = computed(() => filteredRecords.value.length)
 
-const getStatusType = (status: string): 'primary' | 'danger' | 'success' | 'warning' | 'info' => {
-  const map: Record<string, 'primary' | 'danger' | 'success' | 'warning' | 'info'> = {
-    in_progress: 'primary',
-    completed: 'success',
-    cancelled: 'info'
+const getStatusVariant = (status: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    in_progress: 'default',
+    completed: 'default',
+    cancelled: 'secondary'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -136,8 +104,7 @@ const fetchServiceRecords = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取服务记录列表失败:', error)
-    ElMessage.error('获取服务记录列表失败，请稍后重试')
+    toast.error('获取服务记录列表失败')
     serviceRecords.value = []
     total.value = 0
   } finally {
@@ -155,11 +122,10 @@ const handleComplete = async (row: ServiceRecordDTO) => {
       endTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       status: 'completed'
     })
-    ElMessage.success('服务已完成')
+    toast.success('服务已完成')
     fetchServiceRecords()
   } catch (error) {
-    console.error('完成服务失败:', error)
-    ElMessage.error('完成服务失败，请稍后重试')
+    toast.error('完成服务失败')
   }
 }
 
@@ -189,7 +155,7 @@ const goToCreateRecord = () => {
 const exportRecords = () => {
   const data = filteredRecords.value
   if (data.length === 0) {
-    ElMessage.warning('没有可导出的数据')
+    toast.warning('没有可导出的数据')
     return
   }
 
@@ -219,8 +185,15 @@ const exportRecords = () => {
   link.download = `服务记录_${dayjs().format('YYYY-MM-DD_HH-mm')}.csv`
   link.click()
   URL.revokeObjectURL(link.href)
-  ElMessage.success('导出成功')
+  toast.success('导出成功')
 }
+
+const inProgressCount = computed(() => serviceRecords.value.filter(r => r.status === 'in_progress').length)
+const completedCount = computed(() => serviceRecords.value.filter(r => r.status === 'completed').length)
+const avgScore = computed(() => {
+  const scored = serviceRecords.value.filter(r => r.qualityScore)
+  return scored.length > 0 ? (scored.reduce((sum, r) => sum + (r.qualityScore || 0), 0) / scored.length).toFixed(1) : '0.0'
+})
 
 onMounted(() => {
   fetchServiceRecords()
@@ -228,224 +201,166 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-records">
-    <el-card shadow="hover" class="stats-card">
-      <el-row :gutter="20">
-        <el-col :span="6">
-          <el-statistic title="总记录数" :value="totalCount">
-            <template #prefix>
-              <el-icon><View /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="进行中" :value="serviceRecords.filter(r => r.status === 'in_progress').length">
-            <template #prefix>
-              <el-icon><Refresh /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="已完成" :value="serviceRecords.filter(r => r.status === 'completed').length">
-            <template #prefix>
-              <el-icon><Check /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="6">
-          <el-statistic title="平均评分" :value="serviceRecords.filter(r => r.qualityScore).length > 0 ? (serviceRecords.filter(r => r.qualityScore).reduce((sum, r) => sum + (r.qualityScore || 0), 0) / serviceRecords.filter(r => r.qualityScore).length).toFixed(1) : '0.0'">
-            <template #prefix>
-              <el-icon><Edit /></el-icon>
-            </template>
-          </el-statistic>
-        </el-col>
-      </el-row>
-    </el-card>
+  <div class="p-6 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold">{{ totalCount }}</div>
+            <div class="text-sm text-gray-500 mt-1">总记录数</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-blue-600">{{ inProgressCount }}</div>
+            <div class="text-sm text-gray-500 mt-1">进行中</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-green-600">{{ completedCount }}</div>
+            <div class="text-sm text-gray-500 mt-1">已完成</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-orange-600">{{ avgScore }}</div>
+            <div class="text-sm text-gray-500 mt-1">平均评分</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="records-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">服务记录管理</span>
-          <div class="header-actions">
-            <el-button type="primary" :icon="Plus" @click="goToCreateRecord">
+    <Card>
+      <CardHeader>
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <CardTitle>服务记录管理</CardTitle>
+          <div class="flex items-center gap-2">
+            <Button @click="goToCreateRecord">
+              <Plus class="w-4 h-4 mr-2" />
               添加记录
-            </el-button>
-            <el-button type="primary" :icon="Refresh" @click="fetchServiceRecords">刷新</el-button>
-            <el-button type="success" :icon="Download" @click="exportRecords">
+            </Button>
+            <Button variant="outline" @click="fetchServiceRecords">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              刷新
+            </Button>
+            <Button variant="default" @click="exportRecords">
+              <Download class="w-4 h-4 mr-2" />
               导出
-            </el-button>
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-3 mb-6">
+          <Input v-model="searchKeyword" placeholder="搜索记录编号/用户/宠物/服务/技师" class="w-48" @keyup.enter="fetchServiceRecords" />
+          <Select v-model="searchStatus" @update:model-value="fetchServiceRecords">
+            <SelectTrigger class="w-32">
+              <SelectValue placeholder="状态筛选" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <div class="flex items-center gap-2">
+            <Input v-model="dateRange && dateRange[0]" type="date" class="w-32" placeholder="开始日期" />
+            <span class="text-gray-500">至</span>
+            <Input v-model="dateRange && dateRange[1]" type="date" class="w-32" placeholder="结束日期" />
+          </div>
+          <Button variant="outline" @click="resetFilters">重置</Button>
+        </div>
 
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索记录编号/用户/宠物/服务/技师"
-          style="width: 200px"
-          clearable
-          @keyup.enter="fetchServiceRecords"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-select
-          v-model="searchStatus"
-          placeholder="状态筛选"
-          style="width: 120px"
-          clearable
-          @change="fetchServiceRecords"
-        >
-          <el-option
-            v-for="option in statusOptions"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
-          />
-        </el-select>
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          style="width: 240px"
-          @change="fetchServiceRecords"
-        />
-        <el-button @click="resetFilters">重置</el-button>
-      </div>
+        <div class="border rounded-lg overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-28">记录编号</TableHead>
+                <TableHead class="w-28">预约编号</TableHead>
+                <TableHead class="w-24">用户名称</TableHead>
+                <TableHead class="w-24">宠物名称</TableHead>
+                <TableHead class="w-36">服务名称</TableHead>
+                <TableHead class="w-24">技师</TableHead>
+                <TableHead class="w-36">开始时间</TableHead>
+                <TableHead class="w-36">结束时间</TableHead>
+                <TableHead class="w-24">时长 (分钟)</TableHead>
+                <TableHead class="w-20">质量评分</TableHead>
+                <TableHead class="w-20">状态</TableHead>
+                <TableHead class="w-32">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedRecords" :key="row.id">
+                <TableCell>{{ row.recordNo }}</TableCell>
+                <TableCell>{{ row.appointmentNo }}</TableCell>
+                <TableCell>{{ row.userName }}</TableCell>
+                <TableCell>{{ row.petName }}</TableCell>
+                <TableCell>{{ row.serviceItemName }}</TableCell>
+                <TableCell>{{ row.technicianName }}</TableCell>
+                <TableCell>{{ dayjs(row.startTime).format('YYYY-MM-DD HH:mm') }}</TableCell>
+                <TableCell>{{ row.endTime ? dayjs(row.endTime).format('YYYY-MM-DD HH:mm') : '-' }}</TableCell>
+                <TableCell>{{ row.actualDuration || '-' }}</TableCell>
+                <TableCell>
+                  <Badge v-if="row.qualityScore" variant="default">
+                    {{ row.qualityScore.toFixed(1) }}
+                  </Badge>
+                  <span v-else>-</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getStatusVariant(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button v-if="row.status === 'in_progress'" variant="ghost" size="sm" class="text-green-600" @click="handleComplete(row)">
+                      <Check class="w-4 h-4 mr-1" />
+                      完成
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="paginatedRecords.length === 0">
+                <TableCell colspan="12" class="text-center py-8 text-gray-500">暂无服务记录数据</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
 
-      <el-table :data="paginatedRecords" v-loading="loading" style="width: 100%">
-        <el-table-column prop="recordNo" label="记录编号" width="120" />
-        <el-table-column prop="appointmentNo" label="预约编号" width="120" />
-        <el-table-column prop="userName" label="用户名称" width="100" />
-        <el-table-column prop="petName" label="宠物名称" width="100" />
-        <el-table-column prop="serviceItemName" label="服务名称" min-width="150" />
-        <el-table-column prop="technicianName" label="技师" width="100" />
-        <el-table-column label="开始时间" width="160">
-          <template #default="{ row }">
-            {{ dayjs(row.startTime).format('YYYY-MM-DD HH:mm') }}
-          </template>
-        </el-table-column>
-        <el-table-column label="结束时间" width="160">
-          <template #default="{ row }">
-            {{ row.endTime ? dayjs(row.endTime).format('YYYY-MM-DD HH:mm') : '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="时长 (分钟)" width="100">
-          <template #default="{ row }">
-            {{ row.actualDuration || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="质量评分" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.qualityScore" type="success" size="small">
-              {{ row.qualityScore.toFixed(1) }}
-            </el-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              link
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'in_progress'"
-              type="success"
-              size="small"
-              link
-              @click="handleComplete(row)"
-            >
-              完成
-            </el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无服务记录数据" />
-        </template>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50]"
-          :total="totalCount"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">共 {{ totalCount }} 条记录</div>
+          <div class="flex items-center gap-2">
+            <Select v-model="pageSize" @update:model-value="handleSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10条/页</SelectItem>
+                <SelectItem :value="20">20条/页</SelectItem>
+                <SelectItem :value="50">50条/页</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" size="sm" :disabled="page <= 1" @click="page--; handlePageChange(page)">
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ page }} 页</span>
+            <Button variant="outline" size="sm" :disabled="page >= Math.ceil(totalCount / pageSize)" @click="page++; handlePageChange(page)">
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.service-records {
-  padding: 0;
-}
-
-.stats-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.records-card {
-  border-radius: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.search-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-:deep(.el-statistic__head) {
-  font-size: 14px;
-  color: #909399;
-}
-
-:deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-}
-</style>
