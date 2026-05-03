@@ -4,7 +4,29 @@ defineOptions({
 })
 
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Plus, Edit, Trash2, Play, Square, Eye } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import {
   getGroupBuyingActivities,
   createGroupBuyingActivity,
@@ -16,16 +38,6 @@ import {
   type GroupBuyingActivity,
   type GroupOrder
 } from '@/api/platform-operations'
-import {
-  Search,
-  Refresh,
-  Plus,
-  Edit,
-  Delete,
-  VideoPlay,
-  VideoPause,
-  View
-} from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const activityList = ref<GroupBuyingActivity[]>([])
@@ -62,11 +74,11 @@ const activityForm = ref<Partial<GroupBuyingActivity>>({
 
 const groupOrders = ref<GroupOrder[]>([])
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  pending: { label: '未开始', type: 'info' },
-  active: { label: '进行中', type: 'success' },
-  completed: { label: '已完成', type: 'warning' },
-  cancelled: { label: '已取消', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: string }> = {
+  pending: { label: '未开始', variant: 'secondary' },
+  active: { label: '进行中', variant: 'success' },
+  completed: { label: '已完成', variant: 'warning' },
+  cancelled: { label: '已取消', variant: 'destructive' }
 }
 
 const filteredActivities = computed(() => {
@@ -102,7 +114,7 @@ const fetchActivities = async () => {
       activityList.value = Array.isArray(response.data) ? response.data : []
     }
   } catch (error) {
-    ElMessage.error('获取活动列表失败')
+    toast.error('获取活动列表失败')
     console.error('Error fetching activities:', error)
   } finally {
     loading.value = false
@@ -159,86 +171,62 @@ const handleSubmit = async () => {
   try {
     if (isEdit.value && activityForm.value.id) {
       await updateGroupBuyingActivity(activityForm.value.id, activityForm.value)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createGroupBuyingActivity(activityForm.value)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     dialogVisible.value = false
     fetchActivities()
   } catch (error: any) {
-    ElMessage.error(error.message || '操作失败')
+    toast.error(error.message || '操作失败')
     console.error('Error submitting activity:', error)
   }
 }
 
 const handleDelete = async (row: GroupBuyingActivity) => {
+  if (!confirm(`确定要删除活动"${row.title}"吗？此操作不可恢复！`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要删除活动"${row.title}"吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     if (row.id) {
       await deleteGroupBuyingActivity(row.id)
-      ElMessage.success('删除成功')
+      toast.success('删除成功')
       fetchActivities()
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      toast.error('删除失败')
       console.error('Error deleting activity:', error)
     }
   }
 }
 
 const handleStart = async (row: GroupBuyingActivity) => {
+  if (!confirm(`确定要开始活动"${row.title}"吗？`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要开始活动"${row.title}"吗？`,
-      '开始确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     if (row.id) {
       await startGroupBuying(row.id)
-      ElMessage.success('活动已开始')
+      toast.success('活动已开始')
       fetchActivities()
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
       console.error('Error starting activity:', error)
     }
   }
 }
 
 const handleEnd = async (row: GroupBuyingActivity) => {
+  if (!confirm(`确定要结束活动"${row.title}"吗？`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要结束活动"${row.title}"吗？`,
-      '结束确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     if (row.id) {
       await endGroupBuying(row.id)
-      ElMessage.success('活动已结束')
+      toast.success('活动已结束')
       fetchActivities()
     }
   } catch (error: any) {
     if (error !== 'cancel') {
-      ElMessage.error('操作失败')
+      toast.error('操作失败')
       console.error('Error ending activity:', error)
     }
   }
@@ -254,7 +242,7 @@ const handleViewOrders = async (row: GroupBuyingActivity) => {
       }
     }
   } catch (error) {
-    ElMessage.error('获取订单列表失败')
+    toast.error('获取订单列表失败')
     console.error('Error fetching orders:', error)
   }
 }
@@ -265,289 +253,302 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="group-buying-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>营销运营</el-breadcrumb-item>
-      <el-breadcrumb-item>拼团活动</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-gray-600">
+      <RouterLink to="/admin/dashboard" class="hover:text-blue-600 transition-colors">首页</RouterLink>
+      <span>/</span>
+      <span>营销运营</span>
+      <span>/</span>
+      <span class="text-gray-900 font-medium">拼团活动</span>
+    </nav>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入活动名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="全部" value="" />
-            <el-option label="未开始" value="pending" />
-            <el-option label="进行中" value="active" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>筛选条件</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入活动名称"
+                class="pl-10 w-[200px]"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="table-header">
-        <el-button type="primary" @click="handleAdd">
-          <el-icon><Plus /></el-icon> 创建活动
-        </el-button>
-      </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="pending">未开始</SelectItem>
+                <SelectItem value="active">进行中</SelectItem>
+                <SelectItem value="completed">已完成</SelectItem>
+                <SelectItem value="cancelled">已取消</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-      <el-table
-        :data="filteredActivities"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="活动名称" min-width="200" />
-        <el-table-column prop="groupSize" label="拼团人数" width="100" />
-        <el-table-column label="拼团价格" width="120">
-          <template #default="{ row }">
-            <span class="price">¥{{ row.groupPrice?.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="原价" width="120">
-          <template #default="{ row }">
-            <span class="original-price">¥{{ row.originalPrice?.toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="startDate" label="开始时间" width="160" />
-        <el-table-column prop="endDate" label="结束时间" width="160" />
-        <el-table-column prop="participationCount" label="参与人数" width="100" />
-        <el-table-column prop="successfulGroups" label="成团数" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status]?.type || 'info'" size="small">
-              {{ statusMap[row.status]?.label || row.status }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="VideoPlay"
-              @click="handleStart(row)"
-            >
-              开始
-            </el-button>
-            <el-button
-              v-if="row.status === 'active'"
-              type="warning"
-              size="small"
-              :icon="VideoPause"
-              @click="handleEnd(row)"
-            >
-              结束
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewOrders(row)"
-            >
-              订单
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" /> 重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>活动列表</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" /> 创建活动
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead>活动名称</TableHead>
+              <TableHead class="w-[100px]">拼团人数</TableHead>
+              <TableHead class="w-[120px]">拼团价格</TableHead>
+              <TableHead class="w-[120px]">原价</TableHead>
+              <TableHead class="w-[160px]">开始时间</TableHead>
+              <TableHead class="w-[160px]">结束时间</TableHead>
+              <TableHead class="w-[100px]">参与人数</TableHead>
+              <TableHead class="w-[80px]">成团数</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[320px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in filteredActivities" :key="row.id">
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>{{ row.title }}</TableCell>
+              <TableCell>{{ row.groupSize }}</TableCell>
+              <TableCell class="text-red-600 font-medium">¥{{ row.groupPrice?.toFixed(2) }}</TableCell>
+              <TableCell class="text-gray-400 line-through">¥{{ row.originalPrice?.toFixed(2) }}</TableCell>
+              <TableCell>{{ row.startDate }}</TableCell>
+              <TableCell>{{ row.endDate }}</TableCell>
+              <TableCell>{{ row.participationCount }}</TableCell>
+              <TableCell>{{ row.successfulGroups }}</TableCell>
+              <TableCell>
+                <Badge :variant="statusMap[row.status]?.variant as any || 'secondary'">
+                  {{ statusMap[row.status]?.label || row.status }}
+                </Badge>
+              </TableCell>
+              <TableCell class="text-right space-x-2">
+                <Button
+                  v-if="row.status === 'pending'"
+                  size="sm"
+                  variant="success"
+                  @click="handleStart(row)"
+                >
+                  <Play class="w-4 h-4" />
+                  <span class="ml-1">开始</span>
+                </Button>
+                <Button
+                  v-if="row.status === 'active'"
+                  size="sm"
+                  variant="warning"
+                  @click="handleEnd(row)"
+                >
+                  <Square class="w-4 h-4" />
+                  <span class="ml-1">结束</span>
+                </Button>
+                <Button size="sm" @click="handleEdit(row)">
+                  <Edit class="w-4 h-4" />
+                  <span class="ml-1">编辑</span>
+                </Button>
+                <Button size="sm" @click="handleViewOrders(row)">
+                  <Eye class="w-4 h-4" />
+                  <span class="ml-1">订单</span>
+                </Button>
+                <Button size="sm" variant="destructive" @click="handleDelete(row)">
+                  <Trash2 class="w-4 h-4" />
+                  <span class="ml-1">删除</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
-    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="600px">
-      <el-form
-        :model="activityForm"
-        label-width="100px"
-        :rules="{
-          title: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-          groupSize: [{ required: true, message: '请输入拼团人数', trigger: 'blur' }],
-          groupPrice: [{ required: true, message: '请输入拼团价格', trigger: 'blur' }],
-          originalPrice: [{ required: true, message: '请输入原价', trigger: 'blur' }],
-          startDate: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
-          endDate: [{ required: true, message: '请选择结束时间', trigger: 'change' }]
-        }"
-      >
-        <el-form-item label="活动名称" prop="title">
-          <el-input v-model="activityForm.title" placeholder="请输入活动名称" />
-        </el-form-item>
-        <el-form-item label="活动描述" prop="description">
-          <el-input
-            v-model="activityForm.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入活动描述"
-          />
-        </el-form-item>
-        <el-form-item label="商品 ID" prop="productId">
-          <el-input-number
-            v-model="activityForm.productId"
-            :min="0"
-            style="width: 100%"
-            placeholder="关联商品 ID"
-          />
-        </el-form-item>
-        <el-form-item label="服务名称" prop="serviceName">
-          <el-input v-model="activityForm.serviceName" placeholder="关联服务名称" />
-        </el-form-item>
-        <el-form-item label="拼团人数" prop="groupSize">
-          <el-input-number
-            v-model="activityForm.groupSize"
-            :min="2"
-            :max="10"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="拼团价格" prop="groupPrice">
-          <el-input-number
-            v-model="activityForm.groupPrice"
-            :min="0"
-            :precision="2"
-            :step="0.1"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="原价" prop="originalPrice">
-          <el-input-number
-            v-model="activityForm.originalPrice"
-            :min="0"
-            :precision="2"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="开始时间" prop="startDate">
-          <el-date-picker
-            v-model="activityForm.startDate"
-            type="datetime"
-            placeholder="选择开始时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-        <el-form-item label="结束时间" prop="endDate">
-          <el-date-picker
-            v-model="activityForm.endDate"
-            type="datetime"
-            placeholder="选择结束时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select :model-value="String(pagination.pageSize)" @update:model-value="handleSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <span class="text-sm">{{ pagination.current }}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog v-model="orderDialogVisible" title="拼团订单" width="800px">
-      <el-table :data="groupOrders" stripe>
-        <el-table-column prop="id" label="订单 ID" width="100" />
-        <el-table-column prop="activityId" label="活动 ID" width="100" />
-        <el-table-column prop="userId" label="用户 ID" width="100" />
-        <el-table-column prop="groupId" label="团 ID" width="150" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 'success' ? 'success' : 'info'" size="small">
-              {{ row.status === 'success' ? '成功' : row.status === 'pending' ? '待成团' : '失败' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="paidAt" label="支付时间" width="180" />
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-      </el-table>
-      <template #footer>
-        <el-button @click="orderDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px] max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>活动名称 <span class="text-red-500">*</span></Label>
+            <Input v-model="activityForm.title" placeholder="请输入活动名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>活动描述</Label>
+            <textarea
+              v-model="activityForm.description"
+              class="w-full min-h-[80px] p-2 border rounded-md resize-none"
+              rows="3"
+              placeholder="请输入活动描述"
+            ></textarea>
+          </div>
+          <div class="space-y-2">
+            <Label>商品 ID</Label>
+            <Input
+              v-model="activityForm.productId"
+              type="number"
+              :min="0"
+              placeholder="关联商品 ID"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>服务名称</Label>
+            <Input v-model="activityForm.serviceName" placeholder="关联服务名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>拼团人数 <span class="text-red-500">*</span></Label>
+            <Input
+              v-model="activityForm.groupSize"
+              type="number"
+              :min="2"
+              :max="10"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>拼团价格 <span class="text-red-500">*</span></Label>
+            <Input
+              v-model="activityForm.groupPrice"
+              type="number"
+              :min="0"
+              :step="0.1"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>原价 <span class="text-red-500">*</span></Label>
+            <Input
+              v-model="activityForm.originalPrice"
+              type="number"
+              :min="0"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>开始时间 <span class="text-red-500">*</span></Label>
+            <input
+              type="datetime-local"
+              v-model="activityForm.startDate"
+              class="w-full p-2 border rounded-md"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label>结束时间 <span class="text-red-500">*</span></Label>
+            <input
+              type="datetime-local"
+              v-model="activityForm.endDate"
+              class="w-full p-2 border rounded-md"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="orderDialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>拼团订单</DialogTitle>
+        </DialogHeader>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[100px]">订单 ID</TableHead>
+              <TableHead class="w-[100px]">活动 ID</TableHead>
+              <TableHead class="w-[100px]">用户 ID</TableHead>
+              <TableHead class="w-[100px]">团 ID</TableHead>
+              <TableHead class="w-[100px]">状态</TableHead>
+              <TableHead class="w-[180px]">支付时间</TableHead>
+              <TableHead class="w-[180px]">创建时间</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="order in groupOrders" :key="order.id">
+              <TableCell>{{ order.id }}</TableCell>
+              <TableCell>{{ order.activityId }}</TableCell>
+              <TableCell>{{ order.userId }}</TableCell>
+              <TableCell>{{ order.groupId }}</TableCell>
+              <TableCell>
+                <Badge :variant="order.status === 'success' ? 'success' : order.status === 'pending' ? 'warning' : 'destructive'">
+                  {{ order.status === 'success' ? '成功' : order.status === 'pending' ? '待成团' : '失败' }}
+                </Badge>
+              </TableCell>
+              <TableCell>{{ order.paidAt }}</TableCell>
+              <TableCell>{{ order.createdAt }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <DialogFooter>
+          <Button @click="orderDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.group-buying-page {
-  padding: 0;
-}
-
-.filter-card {
-  margin-top: 20px;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.table-header {
-  margin-bottom: 16px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.price {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.original-price {
-  color: #909399;
-  text-decoration: line-through;
-}
-</style>
