@@ -1,8 +1,19 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElCard, ElTable, ElTableColumn, ElButton, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElDatePicker, ElTag, ElMessage, ElSteps, ElStep, Empty, Icon } from 'element-plus'
-import { Plus, Search, Refresh, View, Check, Download } from '@element-plus/icons-vue'
-import { useAsync } from '@/composables/useAsync'
+import { toast } from 'sonner'
+import { Plus, Eye } from 'lucide-vue-next'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Button from '@/components/ui/button/Button.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import Input from '@/components/ui/input/Input.vue'
 
 interface CheckTask {
   id: string
@@ -22,35 +33,29 @@ const selectedTask = ref<CheckTask | null>(null)
 const createForm = ref({
   warehouse: '',
   checkScope: 'all',
-  operators: [] as string[]
+  operators: [] as string[],
+  checkDate: ''
 })
 
-const { loading, execute } = useAsync<{ content: CheckTask[] }>(
-  () => Promise.resolve({
-    content: Array.from({ length: 10 }, (_, i) => ({
-      id: `CP${new Date().getFullYear()}${String(i + 1).padStart(4, '0')}`,
-      warehouse: ['主仓库', '分仓库 A', '分仓库 B'][Math.floor(Math.random() * 3)],
-      checkDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 86400000).toISOString().split('T')[0],
-      status: ['pending', 'in_progress', 'completed', 'cancelled'][Math.floor(Math.random() * 4)] as any,
-      operator: `操作员${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`,
-      totalItems: Math.floor(Math.random() * 100) + 20,
-      completedItems: Math.floor(Math.random() * 80) + 10
-    }))
-  })
-)
+const loading = ref(false)
 
-const statusMap: Record<string, any> = {
-  pending: { label: '待开始', type: 'info' },
-  in_progress: { label: '进行中', type: 'warning' },
-  completed: { label: '已完成', type: 'success' },
-  cancelled: { label: '已取消', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+  pending: { label: '待开始', variant: 'secondary' },
+  in_progress: { label: '进行中', variant: 'warning' },
+  completed: { label: '已完成', variant: 'success' },
+  cancelled: { label: '已取消', variant: 'destructive' }
 }
 
 const fetchTasks = async () => {
-  const result = await execute()
-  if (result) {
-    tasks.value = result.content
-  }
+  tasks.value = Array.from({ length: 10 }, (_, i) => ({
+    id: `CP${new Date().getFullYear()}${String(i + 1).padStart(4, '0')}`,
+    warehouse: ['主仓库', '分仓库 A', '分仓库 B'][Math.floor(Math.random() * 3)],
+    checkDate: new Date(Date.now() - Math.floor(Math.random() * 10) * 86400000).toISOString().split('T')[0],
+    status: ['pending', 'in_progress', 'completed', 'cancelled'][Math.floor(Math.random() * 4)] as any,
+    operator: `操作员${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`,
+    totalItems: Math.floor(Math.random() * 100) + 20,
+    completedItems: Math.floor(Math.random() * 80) + 10
+  }))
 }
 
 const handleCreate = () => {
@@ -63,17 +68,17 @@ const handleViewDetail = (row: CheckTask) => {
 }
 
 const handleSubmitCreate = async () => {
-  ElMessage.success('盘点任务创建成功')
+  toast.success('盘点任务创建成功')
   createDialogVisible.value = false
   fetchTasks()
 }
 
 const handleExecute = (row: CheckTask) => {
-  ElMessage.info('进入盘点执行页面')
+  toast.info('进入盘点执行页面')
 }
 
 const handleExport = () => {
-  ElMessage.success('导出成功')
+  toast.success('导出成功')
 }
 
 onMounted(() => {
@@ -82,162 +87,218 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="inventory-check">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">库存盘点</span>
-          <el-button type="primary" :icon="Plus" @click="handleCreate">创建盘点任务</el-button>
+  <div class="p-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>库存盘点</CardTitle>
+          <Button @click="handleCreate">
+            <Plus class="w-4 h-4 mr-2" />
+            创建盘点任务
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[180px]">盘点单号</TableHead>
+              <TableHead class="w-[120px]">仓库</TableHead>
+              <TableHead class="w-[120px]">盘点日期</TableHead>
+              <TableHead class="w-[120px]">操作人</TableHead>
+              <TableHead class="w-[200px]">盘点进度</TableHead>
+              <TableHead class="w-[120px]">状态</TableHead>
+              <TableHead class="w-[220px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in tasks" :key="row.id">
+              <TableCell class="font-medium">{{ row.id }}</TableCell>
+              <TableCell>{{ row.warehouse }}</TableCell>
+              <TableCell>{{ row.checkDate }}</TableCell>
+              <TableCell>{{ row.operator }}</TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      class="h-full bg-blue-500 rounded-full"
+                      :style="{ width: `${row.totalItems > 0 ? (row.completedItems / row.totalItems) * 100 : 0}%` }"
+                    ></div>
+                  </div>
+                  <span class="text-sm whitespace-nowrap">{{ row.completedItems }} / {{ row.totalItems }}</span>
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge :variant="statusMap[row.status].variant">
+                  {{ statusMap[row.status].label }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <Button
+                    v-if="row.status === 'in_progress'"
+                    variant="default"
+                    size="sm"
+                    @click="handleExecute(row)"
+                  >
+                    执行盘点
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="handleViewDetail(row)"
+                  >
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
 
-      <el-table :data="tasks" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="盘点单号" width="180" />
-        <el-table-column prop="warehouse" label="仓库" width="120" />
-        <el-table-column prop="checkDate" label="盘点日期" width="120" />
-        <el-table-column prop="operator" label="操作人" width="120" />
-        <el-table-column label="盘点进度" width="200">
-          <template #default="{ row }">
-            <div class="progress-info">
-              <span>{{ row.completedItems }} / {{ row.totalItems }}</span>
+    <Dialog v-model:open="createDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>创建盘点任务</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">盘点仓库</Label>
+            <Select v-model="createForm.warehouse">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择仓库" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="main">主仓库</SelectItem>
+                <SelectItem value="sub_a">分仓库 A</SelectItem>
+                <SelectItem value="sub_b">分仓库 B</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">盘点范围</Label>
+            <Select v-model="createForm.checkScope">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择盘点范围" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">全部商品</SelectItem>
+                <SelectItem value="category">指定分类</SelectItem>
+                <SelectItem value="product">指定商品</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-start gap-4">
+            <Label class="text-right pt-2">盘点人员</Label>
+            <div class="col-span-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <Checkbox
+                  id="zhangsan"
+                  :checked="createForm.operators.includes('zhangsan')"
+                  @update:checked="(checked: boolean) => {
+                    if (checked) createForm.operators.push('zhangsan')
+                    else createForm.operators = createForm.operators.filter(o => o !== 'zhangsan')
+                  }"
+                />
+                <label for="zhangsan" class="text-sm">张三</label>
+              </div>
+              <div class="flex items-center gap-2">
+                <Checkbox
+                  id="lisi"
+                  :checked="createForm.operators.includes('lisi')"
+                  @update:checked="(checked: boolean) => {
+                    if (checked) createForm.operators.push('lisi')
+                    else createForm.operators = createForm.operators.filter(o => o !== 'lisi')
+                  }"
+                />
+                <label for="lisi" class="text-sm">李四</label>
+              </div>
+              <div class="flex items-center gap-2">
+                <Checkbox
+                  id="wangwu"
+                  :checked="createForm.operators.includes('wangwu')"
+                  @update:checked="(checked: boolean) => {
+                    if (checked) createForm.operators.push('wangwu')
+                    else createForm.operators = createForm.operators.filter(o => o !== 'wangwu')
+                  }"
+                />
+                <label for="wangwu" class="text-sm">王五</label>
+              </div>
             </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status].type">
-              {{ statusMap[row.status].label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'in_progress'"
-              type="primary"
-              size="small"
-              @click="handleExecute(row)"
-            >
-              执行盘点
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">盘点日期</Label>
+            <div class="col-span-3">
+              <Input v-model="createForm.checkDate" type="date" />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="createDialogVisible = false">取消</Button>
+          <Button @click="handleSubmitCreate">创建</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="createDialogVisible" title="创建盘点任务" width="600px">
-      <el-form :model="createForm" label-width="120px">
-        <el-form-item label="盘点仓库" required>
-          <el-select v-model="createForm.warehouse" placeholder="请选择仓库" style="width: 100%">
-            <el-option label="主仓库" value="main" />
-            <el-option label="分仓库 A" value="sub_a" />
-            <el-option label="分仓库 B" value="sub_b" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="盘点范围" required>
-          <el-select v-model="createForm.checkScope" placeholder="请选择盘点范围" style="width: 100%">
-            <el-option label="全部商品" value="all" />
-            <el-option label="指定分类" value="category" />
-            <el-option label="指定商品" value="product" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="盘点人员" required>
-          <el-select
-            v-model="createForm.operators"
-            multiple
-            placeholder="请选择盘点人员"
-            style="width: 100%"
-          >
-            <el-option label="张三" value="zhangsan" />
-            <el-option label="李四" value="lisi" />
-            <el-option label="王五" value="wangwu" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="盘点日期" required>
-          <el-date-picker
-            v-model="createForm.checkScope"
-            type="date"
-            placeholder="选择日期"
-            style="width: 100%"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="createDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitCreate">创建</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="detailDialogVisible" title="盘点任务详情" width="800px">
-      <el-descriptions :column="2" border v-if="selectedTask">
-        <el-descriptions-item label="盘点单号">{{ selectedTask.id }}</el-descriptions-item>
-        <el-descriptions-item label="仓库">{{ selectedTask.warehouse }}</el-descriptions-item>
-        <el-descriptions-item label="盘点日期">{{ selectedTask.checkDate }}</el-descriptions-item>
-        <el-descriptions-item label="操作人">{{ selectedTask.operator }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="statusMap[selectedTask.status].type">
-            {{ statusMap[selectedTask.status].label }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="盘点进度">
-          {{ selectedTask.completedItems }} / {{ selectedTask.totalItems }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-divider>盘点明细</el-divider>
-      <el-table :data="[]" empty-text="暂无盘点明细">
-        <el-table-column prop="productName" label="商品名称" />
-        <el-table-column prop="systemStock" label="系统库存" />
-        <el-table-column prop="actualStock" label="实际库存" />
-        <el-table-column label="差异">
-          <template #default="{ row }">
-            <span :class="row.diff > 0 ? 'positive' : row.diff < 0 ? 'negative' : ''">
-              {{ row.diff > 0 ? '+' : '' }}{{ row.diff }}
-            </span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+    <Dialog v-model:open="detailDialogVisible" @update:open="(open: boolean) => { if (!open) selectedTask = null }">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>盘点任务详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedTask" class="grid gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">盘点单号</span>
+              <p class="mt-1">{{ selectedTask.id }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">仓库</span>
+              <p class="mt-1">{{ selectedTask.warehouse }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">盘点日期</span>
+              <p class="mt-1">{{ selectedTask.checkDate }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">操作人</span>
+              <p class="mt-1">{{ selectedTask.operator }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">状态</span>
+              <div class="mt-1">
+                <Badge :variant="statusMap[selectedTask.status].variant">
+                  {{ statusMap[selectedTask.status].label }}
+                </Badge>
+              </div>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">盘点进度</span>
+              <p class="mt-1">{{ selectedTask.completedItems }} / {{ selectedTask.totalItems }}</p>
+            </div>
+          </div>
+          <div class="border-t pt-4">
+            <h3 class="text-sm font-medium mb-3">盘点明细</h3>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>商品名称</TableHead>
+                  <TableHead>系统库存</TableHead>
+                  <TableHead>实际库存</TableHead>
+                  <TableHead>差异</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell colspan="4" class="text-center text-muted-foreground">暂无盘点明细</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.inventory-check {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.progress-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.positive {
-  color: #67c23a;
-  font-weight: 600;
-}
-
-.negative {
-  color: #f56c6c;
-  font-weight: 600;
-}
-</style>
