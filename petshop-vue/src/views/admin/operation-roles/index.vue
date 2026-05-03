@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getOperationRoles,
   addOperationRole,
@@ -10,7 +10,22 @@ import {
   type OperationRole,
   type Permission
 } from '@/api/admin/operationUser'
-import { Plus, Edit, Delete, Search, Refresh } from '@element-plus/icons-vue'
+import { Search, RefreshCw, Plus, Trash2, Edit } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
+import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const loading = ref(false)
 const roleList = ref<OperationRole[]>([])
@@ -33,11 +48,7 @@ const formData = ref({
   permissions: [] as number[]
 })
 
-const formRef = ref()
-
-const rules = {
-  name: [{ required: true, message: '请输入角色名称', trigger: 'blur' }]
-}
+const formErrors = ref<Record<string, string>>({})
 
 const filteredRoles = computed(() => {
   let result = roleList.value
@@ -65,7 +76,7 @@ const loadRoles = async () => {
     roleList.value = data
     pagination.value.total = data.length
   } catch (error) {
-    ElMessage.error('加载角色列表失败')
+    toast.error('加载角色列表失败')
   } finally {
     loading.value = false
   }
@@ -76,7 +87,7 @@ const loadPermissions = async () => {
     const data = await getPermissions()
     permissionList.value = data
   } catch (error) {
-    ElMessage.error('加载权限列表失败')
+    toast.error('加载权限列表失败')
   }
 }
 
@@ -107,6 +118,7 @@ const handleAdd = () => {
     description: '',
     permissions: []
   }
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
@@ -119,90 +131,79 @@ const handleEdit = (row: OperationRole) => {
     description: row.description || '',
     permissions: row.permissions || []
   }
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
 const handleDelete = async (row: OperationRole) => {
   try {
-    await ElMessageBox.confirm(
-      `确定要删除角色 "${row.name}" 吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await deleteOperationRole(row.id)
-    ElMessage.success('删除成功')
-    loadRoles()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+    if (confirm(`确定要删除角色 "${row.name}" 吗？`)) {
+      await deleteOperationRole(row.id)
+      toast.success('删除成功')
+      loadRoles()
     }
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
-const handleSelectionChange = (selection: OperationRole[]) => {
-  selectedRows.value = selection
+const handleSelectionChange = (row: OperationRole, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
 }
 
 const handleBatchDelete = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请选择要删除的角色')
+    toast.warning('请选择要删除的角色')
     return
   }
   try {
-    await ElMessageBox.confirm(
-      `确定要删除选中的 ${selectedRows.value.length} 个角色吗？`,
-      '批量删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
+    if (confirm(`确定要删除选中的 ${selectedRows.value.length} 个角色吗？`)) {
+      for (const row of selectedRows.value) {
+        await deleteOperationRole(row.id)
       }
-    )
-    for (const row of selectedRows.value) {
-      await deleteOperationRole(row.id)
+      toast.success('批量删除成功')
+      selectedRows.value = []
+      loadRoles()
     }
-    ElMessage.success('批量删除成功')
-    selectedRows.value = []
-    loadRoles()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量删除失败')
-    }
+    toast.error('批量删除失败')
   }
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  formErrors.value = {}
+  if (!formData.value.name.trim()) {
+    formErrors.value.name = '请输入角色名称'
+    return
+  }
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      if (isEdit.value && currentRoleId.value) {
-        await updateOperationRole(currentRoleId.value, {
-          name: formData.value.name,
-          description: formData.value.description,
-          permissions: formData.value.permissions
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await addOperationRole({
-          name: formData.value.name,
-          description: formData.value.description,
-          permissions: formData.value.permissions
-        })
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      loadRoles()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+  try {
+    if (isEdit.value && currentRoleId.value) {
+      await updateOperationRole(currentRoleId.value, {
+        name: formData.value.name,
+        description: formData.value.description,
+        permissions: formData.value.permissions
+      })
+      toast.success('更新成功')
+    } else {
+      await addOperationRole({
+        name: formData.value.name,
+        description: formData.value.description,
+        permissions: formData.value.permissions
+      })
+      toast.success('添加成功')
     }
-  })
+    dialogVisible.value = false
+    loadRoles()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新失败' : '添加失败')
+  }
 }
 
 const handlePermissionChange = (node: Permission, checked: boolean) => {
@@ -218,6 +219,10 @@ const handlePermissionChange = (node: Permission, checked: boolean) => {
   }
 }
 
+const isPermissionChecked = (permissionId: number): boolean => {
+  return formData.value.permissions.includes(permissionId)
+}
+
 onMounted(() => {
   loadRoles()
   loadPermissions()
@@ -225,182 +230,140 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="operation-role-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>角色权限管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span class="mx-2">/</span>
+      <span class="text-foreground font-medium">角色权限管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="角色搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入角色名称"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>角色搜索</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex gap-4 items-end">
+          <div class="relative w-[250px]">
+            <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input v-model="searchQuery" placeholder="请输入角色名称" class="pl-8" @keyup.enter="handleSearch" />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch"><Search class="mr-2 h-4 w-4" />搜索</Button>
+            <Button variant="outline" @click="handleReset"><RefreshCw class="mr-2 h-4 w-4" />重置</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <div class="toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleAdd">
-          添加角色
-        </el-button>
-        <el-button
-          type="danger"
-          :icon="Delete"
-          :disabled="selectedRows.length === 0"
-          @click="handleBatchDelete"
-        >
-          批量删除
-        </el-button>
-      </div>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="flex gap-2 mb-4">
+          <Button @click="handleAdd"><Plus class="mr-2 h-4 w-4" />添加角色</Button>
+          <Button variant="destructive" :disabled="selectedRows.length === 0" @click="handleBatchDelete">
+            <Trash2 class="mr-2 h-4 w-4" />批量删除
+          </Button>
+        </div>
 
-      <el-table
-        :data="paginatedRoles"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="角色 ID" width="100" />
-        <el-table-column prop="name" label="角色名称" min-width="150" />
-        <el-table-column prop="description" label="角色描述" min-width="200">
-          <template #default="{ row }">
-            {{ row.description || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="permissionCount" label="权限数量" width="120">
-          <template #default="{ row }">
-            {{ row.permissionCount || 0 }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div class="rounded-md border">
+          <Table v-if="!loading">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-[55px]"></TableHead>
+                <TableHead class="w-[100px]">角色 ID</TableHead>
+                <TableHead>角色名称</TableHead>
+                <TableHead>角色描述</TableHead>
+                <TableHead class="w-[120px]">权限数量</TableHead>
+                <TableHead class="w-[200px]">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedRoles" :key="row.id">
+                <TableCell>
+                  <Checkbox :checked="selectedRows.some(r => r.id === row.id)" @update:checked="(checked: boolean) => handleSelectionChange(row, checked)" />
+                </TableCell>
+                <TableCell>{{ row.id }}</TableCell>
+                <TableCell>{{ row.name }}</TableCell>
+                <TableCell>{{ row.description || '-' }}</TableCell>
+                <TableCell>{{ row.permissionCount || 0 }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="mr-1 h-3 w-3" />编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="mr-1 h-3 w-3" />删除
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow v-if="paginatedRoles.length === 0">
+                <TableCell colspan="6" class="text-center text-muted-foreground">暂无数据</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+          <div v-else class="flex items-center justify-center py-8">
+            <RefreshCw class="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-end mt-4 gap-2">
+          <span class="text-sm text-muted-foreground">共 {{ pagination.total }} 条</span>
+          <Select :model-value="pagination.pageSize.toString()" @update:model-value="handlePageSizeChange(parseInt($event))">
+            <SelectTrigger class="w-[80px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" :disabled="pagination.current === 1" @click="handlePageChange(pagination.current - 1)">上一页</Button>
+          <span class="text-sm">第 {{ pagination.current }} 页</span>
+          <Button variant="outline" size="sm" :disabled="pagination.current * pagination.pageSize >= pagination.total" @click="handlePageChange(pagination.current + 1)">下一页</Button>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      destroy-on-close
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-      >
-        <el-form-item label="角色名称" prop="name">
-          <el-input
-            v-model="formData.name"
-            placeholder="请输入角色名称"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="角色描述">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            placeholder="请输入角色描述"
-            :rows="3"
-          />
-        </el-form-item>
-        <el-form-item label="权限配置">
-          <el-tree
-            :data="permissionList"
-            :props="{
-              label: 'name',
-              children: 'children'
-            }"
-            node-key="id"
-            show-checkbox
-            check-strictly
-            @check-change="handlePermissionChange"
-            style="max-height: 300px; overflow-y: auto; border: 1px solid #dcdfe6; border-radius: 4px; padding: 10px;"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>角色名称 <span class="text-destructive">*</span></Label>
+            <Input v-model="formData.name" placeholder="请输入角色名称" />
+            <p v-if="formErrors.name" class="text-sm text-destructive">{{ formErrors.name }}</p>
+          </div>
+          <div class="space-y-2">
+            <Label>角色描述</Label>
+            <Input v-model="formData.description" type="textarea" placeholder="请输入角色描述" />
+          </div>
+          <div class="space-y-2">
+            <Label>权限配置</Label>
+            <div class="border rounded-lg p-3 max-h-[300px] overflow-y-auto space-y-2">
+              <template v-for="permission in permissionList" :key="permission.id">
+                <div class="flex items-center gap-2">
+                  <Checkbox :checked="isPermissionChecked(permission.id)" @update:checked="(checked: boolean) => handlePermissionChange(permission, checked)" />
+                  <Label class="font-medium">{{ permission.name }}</Label>
+                </div>
+                <div v-if="permission.children" class="ml-6 space-y-2">
+                  <div v-for="child in permission.children" :key="child.id" class="flex items-center gap-2">
+                    <Checkbox :checked="isPermissionChecked(child.id)" @update:checked="(checked: boolean) => handlePermissionChange(child, checked)" />
+                    <Label>{{ child.name }}</Label>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.operation-role-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.toolbar {
-  margin-bottom: 20px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
