@@ -1,79 +1,321 @@
-<script setup lang="ts">
-defineOptions({
-  name: 'ProductPriceMonitor'
-})
+<template>
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+      <router-link to="/admin" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>商品管理</span>
+      <span>/</span>
+      <span class="text-foreground">价格管理</span>
+    </div>
 
-import { ref, onMounted, nextTick } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+    <Card class="mb-4">
+      <div class="flex flex-wrap gap-4 p-4">
+        <div class="flex items-center gap-2">
+          <Input v-model="searchKeyword" placeholder="搜索商品名称" class="w-64" @keyup.enter="handleSearch" />
+        </div>
+        <Select v-model="priceTypeFilter">
+          <SelectTrigger class="w-32">
+            <SelectValue placeholder="价格类型" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="cost">成本价</SelectItem>
+            <SelectItem value="wholesale">批发价</SelectItem>
+            <SelectItem value="retail">零售价</SelectItem>
+            <SelectItem value="promotion">促销价</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="statusFilter">
+          <SelectTrigger class="w-32">
+            <SelectValue placeholder="状态" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="pending">待审核</SelectItem>
+            <SelectItem value="approved">已通过</SelectItem>
+            <SelectItem value="rejected">已驳回</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="handleSearch">
+          <Search class="w-4 h-4 mr-2" />
+          搜索
+        </Button>
+        <Button variant="outline" @click="handleReset">
+          <RefreshCw class="w-4 h-4 mr-2" />
+          重置
+        </Button>
+      </div>
+    </Card>
+
+    <Card>
+      <template #header>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-semibold">价格管理列表</span>
+          <div class="flex gap-2">
+            <Button variant="outline" @click="handleBatchApprove" :disabled="selectedRows.length === 0">
+              <CheckCircle class="w-4 h-4 mr-2" />
+              批量审核
+            </Button>
+            <Button @click="fetchProductPriceList" :disabled="loading">刷新列表</Button>
+          </div>
+        </div>
+      </template>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-muted/50">
+              <th class="px-4 py-3 w-12 border-b">
+                <input type="checkbox" class="rounded border-gray-300" @change="handleSelectAll" />
+              </th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">ID</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品名称</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商家</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">价格类型</th>
+              <th class="px-4 py-3 text-right text-sm font-medium border-b">原价格</th>
+              <th class="px-4 py-3 text-right text-sm font-medium border-b">新价格</th>
+              <th class="px-4 py-3 text-right text-sm font-medium border-b">价格变动</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">生效日期</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">状态</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="11" class="px-4 py-8 text-center text-muted-foreground">
+                <div class="flex items-center justify-center">
+                  <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  加载中...
+                </div>
+              </td>
+            </tr>
+            <tr v-else-if="products.length === 0">
+              <td colspan="11" class="px-4 py-8 text-center text-muted-foreground">暂无价格管理记录</td>
+            </tr>
+            <tr v-else v-for="row in products" :key="row.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 border-b">
+                <input type="checkbox" v-model="selectedRows" :value="row" class="rounded border-gray-300" />
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.id }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.productName }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.merchantName }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <Badge variant="outline">{{ getPriceTypeText(row.priceType) }}</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm text-right border-b">¥{{ row.oldPrice.toFixed(2) }}</td>
+              <td class="px-4 py-3 text-sm text-right border-b font-medium">¥{{ row.newPrice.toFixed(2) }}</td>
+              <td class="px-4 py-3 text-sm text-right border-b">
+                <span :class="row.priceChange >= 0 ? 'text-red-500' : 'text-green-500'">
+                  {{ row.priceChange >= 0 ? '+' : '' }}{{ row.priceChange.toFixed(2) }}%
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.effectiveDate }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <Badge :variant="getStatusVariant(row.status)">{{ getStatusText(row.status) }}</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">
+                <div class="flex gap-2">
+                  <Button v-if="row.status === 'pending'" size="sm" @click="handleApprove(row)">
+                    <CheckCircle class="w-4 h-4 mr-1" />
+                    审核
+                  </Button>
+                  <Button size="sm" variant="outline" @click="handleViewHistory(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    历史
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+        <div class="text-sm text-muted-foreground">共 {{ total }} 条记录</div>
+        <div class="flex items-center gap-2">
+          <select v-model="pageSize" class="h-9 rounded-md border border-input bg-background px-3 text-sm" @change="fetchProductPriceList">
+            <option :value="10">10条/页</option>
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+            <option :value="100">100条/页</option>
+          </select>
+          <div class="flex gap-1">
+            <Button variant="outline" size="sm" :disabled="currentPage <= 1" @click="currentPage--; fetchProductPriceList()">上一页</Button>
+            <Button variant="outline" size="sm" :disabled="currentPage * pageSize >= total" @click="currentPage++; fetchProductPriceList()">下一页</Button>
+          </div>
+        </div>
+      </div>
+    </Card>
+
+    <Dialog v-model:open="approveDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>价格审核</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedProduct" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商品名称</label>
+              <p class="text-sm font-medium">{{ selectedProduct.productName }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商家</label>
+              <p class="text-sm font-medium">{{ selectedProduct.merchantName }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">原价格</label>
+              <p class="text-sm font-medium">¥{{ selectedProduct.oldPrice.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">新价格</label>
+              <p class="text-sm font-medium">¥{{ selectedProduct.newPrice.toFixed(2) }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">价格变动</label>
+              <p class="text-sm font-medium" :class="selectedProduct.priceChange >= 0 ? 'text-red-500' : 'text-green-500'">
+                {{ selectedProduct.priceChange >= 0 ? '+' : '' }}{{ selectedProduct.priceChange.toFixed(2) }}%
+              </p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">生效日期</label>
+              <p class="text-sm font-medium">{{ selectedProduct.effectiveDate }}</p>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">审核意见</label>
+            <textarea v-model="approveForm.reviewComment" rows="3" placeholder="请输入审核意见（选填）" maxlength="200" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="approveDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="handleReject" :disabled="formLoading">驳回</Button>
+          <Button @click="handleApproveSubmit" :disabled="formLoading">通过</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="historyDialogVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>价格变更历史</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedProduct" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商品名称</label>
+              <p class="text-sm font-medium">{{ selectedProduct.productName }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商家</label>
+              <p class="text-sm font-medium">{{ selectedProduct.merchantName }}</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-muted/50">
+                  <th class="px-4 py-3 text-left text-sm font-medium border-b">变更日期</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium border-b">价格类型</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium border-b">原价格</th>
+                  <th class="px-4 py-3 text-right text-sm font-medium border-b">新价格</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium border-b">操作人</th>
+                  <th class="px-4 py-3 text-left text-sm font-medium border-b">状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="history in priceHistory" :key="history.id" class="hover:bg-muted/30">
+                  <td class="px-4 py-3 text-sm border-b">{{ history.changeDate }}</td>
+                  <td class="px-4 py-3 text-sm border-b">
+                    <Badge variant="outline">{{ getPriceTypeText(history.priceType) }}</Badge>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-right border-b">¥{{ history.oldPrice.toFixed(2) }}</td>
+                  <td class="px-4 py-3 text-sm text-right border-b">¥{{ history.newPrice.toFixed(2) }}</td>
+                  <td class="px-4 py-3 text-sm border-b">{{ history.operator }}</td>
+                  <td class="px-4 py-3 text-sm border-b">
+                    <Badge :variant="getStatusVariant(history.status)">{{ getStatusText(history.status) }}</Badge>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="historyDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="batchApproveDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>批量审核</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <p class="text-sm text-muted-foreground">已选择 {{ selectedRows.length }} 条记录进行批量审核</p>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">审核意见</label>
+            <textarea v-model="batchApproveForm.reviewComment" rows="3" placeholder="请输入审核意见（选填）" maxlength="200" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="batchApproveDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="handleBatchReject" :disabled="formLoading">批量驳回</Button>
+          <Button @click="handleBatchApproveSubmit" :disabled="formLoading">批量通过</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { Search, RefreshCw, CheckCircle, Eye } from 'lucide-vue-next'
 import {
-  getProductPriceMonitorList,
-  getPriceTrend,
-  intervenePrice,
-  type ProductPriceMonitor
-} from '@/api/erp/product-price-monitor'
-import { Search, Refresh, TrendCharts, Warning, Edit } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
+  getProductPriceList,
+  approvePriceChange,
+  rejectPriceChange,
+  batchApprovePriceChanges,
+  batchRejectPriceChanges,
+  getPriceChangeHistory,
+  type ProductPrice
+} from '@/api/erp/product-price'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 
 const loading = ref(false)
-const products = ref<ProductPriceMonitor[]>([])
-const trendDialogVisible = ref(false)
-const interventionDialogVisible = ref(false)
-const selectedProduct = ref<ProductPriceMonitor | null>(null)
+const products = ref<ProductPrice[]>([])
+const approveDialogVisible = ref(false)
+const historyDialogVisible = ref(false)
+const batchApproveDialogVisible = ref(false)
+const selectedProduct = ref<ProductPrice | null>(null)
 const formLoading = ref(false)
 const searchKeyword = ref('')
-const selectedRows = ref<ProductPriceMonitor[]>([])
+const selectedRows = ref<ProductPrice[]>([])
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 
-// 监控类型筛选
-const monitorTypeFilter = ref('')
-
-// 预警等级筛选
-const alertLevelFilter = ref('')
-
-// 状态筛选
+const priceTypeFilter = ref('')
 const statusFilter = ref('')
 
-// 时间范围筛选
-const dateRange = ref<string[]>([])
+const priceHistory = ref<any[]>([])
 
-// 价格趋势图表实例
-const chartInstance = ref<echarts.ECharts | null>(null)
-const chartLoading = ref(false)
-
-// 趋势数据
-const trendData = ref({
-  dates: [] as string[],
-  prices: [] as number[]
+const approveForm = ref({
+  id: 0,
+  reviewComment: ''
 })
 
-// 价格干预表单
-const interventionForm = ref({
-  productId: 0,
-  targetPrice: 0,
-  reason: '',
-  interventionType: 'adjust' as 'adjust' | 'freeze' | 'restore'
+const batchApproveForm = ref({
+  reviewComment: ''
 })
 
-// 监控类型选项
-const monitorTypeOptions = [
-  { label: '异常上涨', value: 'abnormal_increase' },
-  { label: '异常下跌', value: 'abnormal_decrease' },
-  { label: '低于成本', value: 'below_cost' },
-  { label: '价格操纵', value: 'price_fixing' }
-]
-
-// 预警等级选项
-const alertLevelOptions = [
-  { label: '低', value: 'low' },
-  { label: '中', value: 'medium' },
-  { label: '高', value: 'high' },
-  { label: '危急', value: 'critical' }
-]
-
-const fetchProductPriceMonitorList = async () => {
+const fetchProductPriceList = async () => {
   loading.value = true
   try {
     const params: any = {
@@ -82,28 +324,14 @@ const fetchProductPriceMonitorList = async () => {
       keyword: searchKeyword.value
     }
     
-    if (monitorTypeFilter.value) {
-      params.monitorType = monitorTypeFilter.value
-    }
+    if (priceTypeFilter.value) params.priceType = priceTypeFilter.value
+    if (statusFilter.value) params.status = statusFilter.value
     
-    if (alertLevelFilter.value) {
-      params.alertLevel = alertLevelFilter.value
-    }
-    
-    if (statusFilter.value) {
-      params.status = statusFilter.value
-    }
-    
-    if (dateRange.value && dateRange.value.length === 2) {
-      params.startTime = dateRange.value[0]
-      params.endTime = dateRange.value[1]
-    }
-    
-    const res = await getProductPriceMonitorList(params)
+    const res = await getProductPriceList(params)
     products.value = res.data || []
     total.value = res.total || 0
   } catch {
-    ElMessage.error('获取商品价格监控列表失败')
+    toast.error('获取价格管理列表失败')
   } finally {
     loading.value = false
   }
@@ -111,607 +339,150 @@ const fetchProductPriceMonitorList = async () => {
 
 const handleSearch = () => {
   currentPage.value = 1
-  fetchProductPriceMonitorList()
+  fetchProductPriceList()
 }
 
 const handleReset = () => {
   searchKeyword.value = ''
-  monitorTypeFilter.value = ''
-  alertLevelFilter.value = ''
+  priceTypeFilter.value = ''
   statusFilter.value = ''
-  dateRange.value = []
   currentPage.value = 1
-  fetchProductPriceMonitorList()
+  fetchProductPriceList()
 }
 
-const handlePageChange = (page: number) => {
-  currentPage.value = page
-  fetchProductPriceMonitorList()
+const handleSelectAll = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  if (target.checked) {
+    selectedRows.value = [...products.value]
+  } else {
+    selectedRows.value = []
+  }
 }
 
-const handleSizeChange = (size: number) => {
-  pageSize.value = size
-  fetchProductPriceMonitorList()
-}
-
-const handleSelectionChange = (rows: ProductPriceMonitor[]) => {
-  selectedRows.value = rows
-}
-
-// 打开价格趋势对话框
-const handleViewTrend = async (row: ProductPriceMonitor) => {
+const handleApprove = (row: ProductPrice) => {
   selectedProduct.value = row
-  trendDialogVisible.value = true
-  
-  // 加载趋势数据
-  await loadTrendData(row.productId)
+  approveForm.value = {
+    id: row.id,
+    reviewComment: ''
+  }
+  approveDialogVisible.value = true
 }
 
-// 加载价格趋势数据
-const loadTrendData = async (productId: number) => {
-  chartLoading.value = true
+const handleViewHistory = async (row: ProductPrice) => {
+  selectedProduct.value = row
   try {
-    const res = await getPriceTrend(productId, 30)
-    trendData.value = {
-      dates: res.data?.dates || [],
-      prices: res.data?.prices || []
-    }
-    
-    // 渲染图表
-    await nextTick()
-    renderChart()
+    const res = await getPriceChangeHistory(row.productId)
+    priceHistory.value = res.data || []
   } catch {
-    ElMessage.error('获取价格趋势失败')
-  } finally {
-    chartLoading.value = false
+    toast.error('获取价格历史失败')
   }
+  historyDialogVisible.value = true
 }
 
-// 渲染 ECharts 图表
-const renderChart = () => {
-  const chartElement = document.getElementById('price-trend-chart')
-  if (!chartElement) return
-  
-  // 初始化或获取图表实例
-  if (!chartInstance.value) {
-    chartInstance.value = echarts.init(chartElement)
-  }
-  
-  const option: EChartsOption = {
-    title: {
-      text: '价格趋势图',
-      left: 'center'
-    },
-    tooltip: {
-      trigger: 'axis',
-      formatter: '{b}: ¥{c}'
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: trendData.value.dates
-    },
-    yAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: '¥{value}'
-      }
-    },
-    series: [
-      {
-        name: '价格',
-        type: 'line',
-        data: trendData.value.prices,
-        smooth: true,
-        itemStyle: {
-          color: '#409EFF'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(64, 158, 255, 0.5)' },
-            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
-          ])
-        }
-      }
-    ]
-  }
-  
-  chartInstance.value.setOption(option)
-  
-  // 响应窗口大小变化
-  window.addEventListener('resize', () => {
-    chartInstance.value?.resize()
-  })
-}
-
-// 打开价格干预对话框
-const handleIntervene = (row: ProductPriceMonitor) => {
-  selectedProduct.value = row
-  interventionForm.value = {
-    productId: row.productId,
-    targetPrice: row.currentPrice,
-    reason: '',
-    interventionType: 'adjust'
-  }
-  interventionDialogVisible.value = true
-}
-
-// 提交价格干预
-const handleInterveneSubmit = async () => {
-  if (!interventionForm.value.reason.trim()) {
-    ElMessage.warning('请填写干预原因')
-    return
-  }
-  
-  if (!selectedProduct.value) return
-  
+const handleApproveSubmit = async () => {
   try {
     formLoading.value = true
-    await intervenePrice(interventionForm.value.productId, {
-      targetPrice: interventionForm.value.targetPrice,
-      reason: interventionForm.value.reason,
-      interventionType: interventionForm.value.interventionType
+    await approvePriceChange(approveForm.value.id, {
+      reviewComment: approveForm.value.reviewComment
     })
-    ElMessage.success('价格干预成功')
-    interventionDialogVisible.value = false
-    fetchProductPriceMonitorList()
+    toast.success('审核通过')
+    approveDialogVisible.value = false
+    fetchProductPriceList()
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   } finally {
     formLoading.value = false
   }
 }
 
-// 关闭趋势对话框时销毁图表
-const handleTrendDialogClose = () => {
-  if (chartInstance.value) {
-    chartInstance.value.dispose()
-    chartInstance.value = null
-  }
-  trendData.value = {
-    dates: [],
-    prices: []
+const handleReject = async () => {
+  try {
+    formLoading.value = true
+    await rejectPriceChange(approveForm.value.id, {
+      reviewComment: approveForm.value.reviewComment
+    })
+    toast.success('已驳回')
+    approveDialogVisible.value = false
+    fetchProductPriceList()
+  } catch {
+    toast.error('操作失败')
+  } finally {
+    formLoading.value = false
   }
 }
 
-// 状态标签颜色
-const getStatusTagType = (status: string) => {
+const handleBatchApprove = () => {
+  batchApproveForm.value.reviewComment = ''
+  batchApproveDialogVisible.value = true
+}
+
+const handleBatchApproveSubmit = async () => {
+  try {
+    formLoading.value = true
+    const ids = selectedRows.value.map(row => row.id)
+    await batchApprovePriceChanges({
+      ids,
+      reviewComment: batchApproveForm.value.reviewComment
+    })
+    toast.success('批量审核通过')
+    batchApproveDialogVisible.value = false
+    selectedRows.value = []
+    fetchProductPriceList()
+  } catch {
+    toast.error('操作失败')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const handleBatchReject = async () => {
+  try {
+    formLoading.value = true
+    const ids = selectedRows.value.map(row => row.id)
+    await batchRejectPriceChanges({
+      ids,
+      reviewComment: batchApproveForm.value.reviewComment
+    })
+    toast.success('批量驳回成功')
+    batchApproveDialogVisible.value = false
+    selectedRows.value = []
+    fetchProductPriceList()
+  } catch {
+    toast.error('操作失败')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const getStatusVariant = (status: string) => {
   switch (status) {
-    case 'pending':
-      return 'warning'
-    case 'investigating':
-      return 'primary'
-    case 'resolved':
-      return 'success'
-    case 'ignored':
-      return 'info'
-    default:
-      return 'info'
+    case 'pending': return 'secondary'
+    case 'approved': return 'default'
+    case 'rejected': return 'destructive'
+    default: return 'outline'
   }
 }
 
-// 状态文本转换
 const getStatusText = (status: string) => {
   switch (status) {
-    case 'pending':
-      return '待处理'
-    case 'investigating':
-      return '调查中'
-    case 'resolved':
-      return '已解决'
-    case 'ignored':
-      return '已忽略'
-    default:
-      return status
+    case 'pending': return '待审核'
+    case 'approved': return '已通过'
+    case 'rejected': return '已驳回'
+    default: return status
   }
 }
 
-// 预警等级标签颜色
-const getAlertLevelTagType = (level: string) => {
-  switch (level) {
-    case 'low':
-      return 'info'
-    case 'medium':
-      return 'warning'
-    case 'high':
-      return 'orange'
-    case 'critical':
-      return 'danger'
-    default:
-      return 'info'
+const getPriceTypeText = (type: string) => {
+  switch (type) {
+    case 'cost': return '成本价'
+    case 'wholesale': return '批发价'
+    case 'retail': return '零售价'
+    case 'promotion': return '促销价'
+    default: return type
   }
-}
-
-// 预警等级文本转换
-const getAlertLevelText = (level: string) => {
-  switch (level) {
-    case 'low':
-      return '低'
-    case 'medium':
-      return '中'
-    case 'high':
-      return '高'
-    case 'critical':
-      return '危急'
-    default:
-      return level
-  }
-}
-
-// 监控类型文本转换
-const getMonitorTypeText = (type: string) => {
-  const option = monitorTypeOptions.find(opt => opt.value === type)
-  return option ? option.label : type
-}
-
-// 计算变化率
-const calculateChangeRate = (original: number, current: number) => {
-  if (original === 0) return 0
-  return ((current - original) / original * 100).toFixed(2)
-}
-
-// 获取价格状态
-const getPriceStatus = (row: ProductPriceMonitor) => {
-  const rate = Math.abs(row.priceChangeRate * 100)
-  if (rate > 50) return { text: '异常波动', type: 'danger' }
-  if (rate > 20) return { text: '大幅波动', type: 'warning' }
-  if (rate > 10) return { text: '中度波动', type: 'primary' }
-  return { text: '正常', type: 'success' }
 }
 
 onMounted(() => {
-  fetchProductPriceMonitorList()
+  fetchProductPriceList()
 })
 </script>
-
-<template>
-  <div class="price-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>商品管理</el-breadcrumb-item>
-      <el-breadcrumb-item>价格监控</el-breadcrumb-item>
-    </el-breadcrumb>
-
-    <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索商品名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        
-        <el-select
-          v-model="monitorTypeFilter"
-          placeholder="监控类型"
-          clearable
-          style="max-width: 150px"
-        >
-          <el-option
-            v-for="opt in monitorTypeOptions"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
-          />
-        </el-select>
-
-        <el-select
-          v-model="alertLevelFilter"
-          placeholder="预警等级"
-          clearable
-          style="max-width: 120px"
-        >
-          <el-option
-            v-for="opt in alertLevelOptions"
-            :key="opt.value"
-            :label="opt.label"
-            :value="opt.value"
-          />
-        </el-select>
-
-        <el-select
-          v-model="statusFilter"
-          placeholder="状态"
-          clearable
-          style="max-width: 120px"
-        >
-          <el-option label="待处理" value="pending" />
-          <el-option label="调查中" value="investigating" />
-          <el-option label="已解决" value="resolved" />
-          <el-option label="已忽略" value="ignored" />
-        </el-select>
-
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          style="max-width: 240px"
-        />
-
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Refresh" @click="handleReset">重置</el-button>
-      </div>
-    </el-card>
-
-    <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">商品价格监控列表</span>
-          <el-button type="primary" @click="fetchProductPriceMonitorList" :loading="loading">
-            刷新列表
-          </el-button>
-        </div>
-      </template>
-
-      <el-table
-        :data="products"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="productName" label="商品名称" min-width="150" />
-        <el-table-column prop="merchantName" label="商家" min-width="120" />
-        <el-table-column label="价格信息" min-width="180">
-          <template #default="{ row }">
-            <div class="price-info">
-              <span class="current-price">¥{{ row.currentPrice.toFixed(2) }}</span>
-              <span class="original-price">¥{{ row.originalPrice.toFixed(2) }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="priceChangeRate" label="变化率" width="100">
-          <template #default="{ row }">
-            <span :class="['change-rate', row.priceChangeRate >= 0 ? 'positive' : 'negative']">
-              {{ row.priceChangeRate >= 0 ? '+' : '' }}{{ (row.priceChangeRate * 100).toFixed(2) }}%
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="monitorType" label="监控类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" type="danger">{{ getMonitorTypeText(row.monitorType) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="alertLevel" label="预警等级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getAlertLevelTagType(row.alertLevel)" size="small">
-              {{ getAlertLevelText(row.alertLevel) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="TrendCharts"
-              @click="handleViewTrend(row)"
-            >
-              查看趋势
-            </el-button>
-            <el-button
-              type="warning"
-              size="small"
-              :icon="Edit"
-              @click="handleIntervene(row)"
-            >
-              价格干预
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && products.length === 0" description="暂无价格监控记录" />
-    </el-card>
-
-    <!-- 价格趋势对话框 -->
-    <el-dialog
-      v-model="trendDialogVisible"
-      title="价格趋势"
-      width="800px"
-      @close="handleTrendDialogClose"
-    >
-      <div v-if="selectedProduct" class="trend-content">
-        <el-descriptions :column="3" border style="margin-bottom: 20px;">
-          <el-descriptions-item label="商品名称">{{ selectedProduct.productName }}</el-descriptions-item>
-          <el-descriptions-item label="商家">{{ selectedProduct.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="当前价格">¥{{ selectedProduct.currentPrice.toFixed(2) }}</el-descriptions-item>
-          <el-descriptions-item label="原价">¥{{ selectedProduct.originalPrice.toFixed(2) }}</el-descriptions-item>
-          <el-descriptions-item label="变化率">
-            <span :class="['change-rate', selectedProduct.priceChangeRate >= 0 ? 'positive' : 'negative']">
-              {{ selectedProduct.priceChangeRate >= 0 ? '+' : '' }}{{ (selectedProduct.priceChangeRate * 100).toFixed(2) }}%
-            </span>
-          </el-descriptions-item>
-          <el-descriptions-item label="预警等级">
-            <el-tag :type="getAlertLevelTagType(selectedProduct.alertLevel)">
-              {{ getAlertLevelText(selectedProduct.alertLevel) }}
-            </el-tag>
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <div v-loading="chartLoading" style="height: 400px;">
-          <div id="price-trend-chart" style="width: 100%; height: 100%;"></div>
-        </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="trendDialogVisible = false">关闭</el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 价格干预对话框 -->
-    <el-dialog
-      v-model="interventionDialogVisible"
-      title="价格干预"
-      width="600px"
-    >
-      <div v-if="selectedProduct" class="intervention-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="商品 ID">{{ selectedProduct.productId }}</el-descriptions-item>
-          <el-descriptions-item label="商品名称">{{ selectedProduct.productName }}</el-descriptions-item>
-          <el-descriptions-item label="商家">{{ selectedProduct.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="当前价格">¥{{ selectedProduct.currentPrice.toFixed(2) }}</el-descriptions-item>
-          <el-descriptions-item label="原价">¥{{ selectedProduct.originalPrice.toFixed(2) }}</el-descriptions-item>
-          <el-descriptions-item label="监控类型">{{ getMonitorTypeText(selectedProduct.monitorType) }}</el-descriptions-item>
-        </el-descriptions>
-
-        <el-form label-position="top" class="intervention-form" style="margin-top: 20px;">
-          <el-form-item label="干预类型" required>
-            <el-select v-model="interventionForm.interventionType" style="width: 100%">
-              <el-option label="调整价格" value="adjust" />
-              <el-option label="冻结价格" value="freeze" />
-              <el-option label="恢复原价" value="restore" />
-            </el-select>
-          </el-form-item>
-          <el-form-item
-            v-if="interventionForm.interventionType === 'adjust'"
-            label="目标价格"
-            required
-          >
-            <el-input-number
-              v-model="interventionForm.targetPrice"
-              :min="0"
-              :precision="2"
-              :step="0.1"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <el-form-item label="干预原因" required>
-            <el-input
-              v-model="interventionForm.reason"
-              type="textarea"
-              :rows="3"
-              placeholder="请详细说明价格干预的原因"
-              maxlength="500"
-              show-word-limit
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="interventionDialogVisible = false">取消</el-button>
-          <el-button
-            type="warning"
-            :loading="formLoading"
-            :icon="Warning"
-            @click="handleInterveneSubmit"
-          >
-            提交干预
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
-<style scoped>
-.price-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.price-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.current-price {
-  font-weight: 600;
-  color: #f56c6c;
-  font-size: 14px;
-}
-
-.original-price {
-  color: #909399;
-  font-size: 12px;
-  text-decoration: line-through;
-}
-
-.change-rate {
-  font-weight: 600;
-}
-
-.change-rate.positive {
-  color: #f56c6c;
-}
-
-.change-rate.negative {
-  color: #67c23a;
-}
-
-.trend-content,
-.intervention-content {
-  padding: 10px 0;
-}
-
-.intervention-form {
-  margin-top: 20px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
