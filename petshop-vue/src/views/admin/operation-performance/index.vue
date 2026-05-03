@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Plus, Trash2, Eye, Settings, TrendingUp } from 'lucide-vue-next'
 import {
   getPerformances,
   getPerformanceById,
-  addPerformance,
-  updatePerformance,
   deletePerformance,
   getKPIS,
-  addKPI,
-  updateKPI,
   deleteKPI,
   getPerformanceStats,
   getOperationUsers,
@@ -17,7 +14,20 @@ import {
   type KPI,
   type OperationUser
 } from '@/api/admin/operationUser'
-import { Search, Refresh, Plus, Delete, View, Setting, TrendCharts } from '@element-plus/icons-vue'
+import Card from '@/components/ui/card/Card.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
 
 const loading = ref(false)
 const performanceList = ref<Performance[]>([])
@@ -47,14 +57,6 @@ const formData = ref({
   weight: 0,
   unit: ''
 })
-
-const formRef = ref()
-
-const rules = {
-  name: [{ required: true, message: '请输入指标名称', trigger: 'blur' }],
-  targetValue: [{ required: true, message: '请输入目标值', trigger: 'blur' }],
-  weight: [{ required: true, message: '请输入权重', trigger: 'blur' }]
-}
 
 const filteredPerformance = computed(() => {
   let result = performanceList.value
@@ -95,12 +97,12 @@ const userOptions = computed(() => {
   }))
 })
 
-const gradeMap: Record<string, { label: string; type: string }> = {
-  A: { label: 'A', type: 'success' },
-  B: { label: 'B', type: 'primary' },
-  C: { label: 'C', type: 'info' },
-  D: { label: 'D', type: 'warning' },
-  E: { label: 'E', type: 'danger' }
+const gradeMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  A: { label: 'A', variant: 'default' },
+  B: { label: 'B', variant: 'secondary' },
+  C: { label: 'C', variant: 'outline' },
+  D: { label: 'D', variant: 'outline' },
+  E: { label: 'E', variant: 'destructive' }
 }
 
 const periodTypeMap: Record<string, string> = {
@@ -135,30 +137,20 @@ const handleViewDetail = async (row: Performance) => {
   try {
     const data = await getPerformanceById(row.id)
     currentPerformance.value = data
-    ElMessage.success('加载成功')
-  } catch (error) {
-    ElMessage.error('加载详情失败')
+    toast.success('加载成功')
+  } catch {
+    toast.error('加载详情失败')
   }
 }
 
 const handleDelete = async (row: Performance) => {
+  if (!confirm(`确定要删除 ${row.userName} 的 ${row.period} 绩效考核吗？`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要删除 ${row.userName} 的 ${row.period} 绩效考核吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     await deletePerformance(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     loadPerformances()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  } catch {
+    toast.error('删除失败')
   }
 }
 
@@ -176,7 +168,6 @@ const handleAddKPI = () => {
     weight: 0,
     unit: ''
   }
-  kpiDialogVisible.value = true
 }
 
 const handleEditKPI = (row: KPI) => {
@@ -192,59 +183,14 @@ const handleEditKPI = (row: KPI) => {
 }
 
 const handleDeleteKPI = async (row: KPI) => {
+  if (!confirm(`确定要删除 KPI 指标 "${row.name}" 吗？`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要删除 KPI 指标 "${row.name}" 吗？`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
     await deleteKPI(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     loadKPIs()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  } catch {
+    toast.error('删除失败')
   }
-}
-
-const handleSubmitKPI = async () => {
-  if (!formRef.value) return
-
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    try {
-      if (isEditKPI.value && currentKPI.value) {
-        await updateKPI(currentKPI.value.id, {
-          name: formData.value.name,
-          description: formData.value.description,
-          targetValue: formData.value.targetValue,
-          weight: formData.value.weight,
-          unit: formData.value.unit
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await addKPI({
-          name: formData.value.name,
-          description: formData.value.description,
-          targetValue: formData.value.targetValue,
-          weight: formData.value.weight,
-          unit: formData.value.unit,
-          status: 'active'
-        })
-        ElMessage.success('添加成功')
-      }
-      kpiDialogVisible.value = false
-      loadKPIs()
-    } catch (error) {
-      ElMessage.error(isEditKPI.value ? '更新失败' : '添加失败')
-    }
-  })
 }
 
 const handleViewStats = async () => {
@@ -257,8 +203,8 @@ const handleViewStats = async () => {
     }
     const data = await getPerformanceStats(params)
     statsData.value = data
-  } catch (error) {
-    ElMessage.error('加载统计失败')
+  } catch {
+    toast.error('加载统计失败')
   } finally {
     loading.value = false
   }
@@ -277,8 +223,8 @@ const loadPerformances = async () => {
     const data = await getPerformances(params)
     performanceList.value = data
     pagination.value.total = data.length
-  } catch (error) {
-    ElMessage.error('加载绩效考核列表失败')
+  } catch {
+    toast.error('加载绩效考核列表失败')
   } finally {
     loading.value = false
   }
@@ -288,8 +234,8 @@ const loadKPIs = async () => {
   try {
     const data = await getKPIS()
     kpiList.value = data
-  } catch (error) {
-    ElMessage.error('加载 KPI 列表失败')
+  } catch {
+    toast.error('加载 KPI 列表失败')
   }
 }
 
@@ -297,8 +243,8 @@ const loadUsers = async () => {
   try {
     const data = await getOperationUsers()
     userList.value = data
-  } catch (error) {
-    ElMessage.error('加载用户列表失败')
+  } catch {
+    toast.error('加载用户列表失败')
   }
 }
 
@@ -324,323 +270,249 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="operation-performance-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>绩效考核</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-5">
+    <div class="flex flex-col gap-5">
+      <Card>
+        <div class="p-4">
+          <div class="flex flex-wrap gap-3">
+            <div class="flex items-center gap-2">
+              <Search class="w-4 h-4 text-gray-400" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入人员姓名"
+                class="w-50"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+            <Select v-model="userFilter" placeholder="全部人员" class="w-40">
+              <SelectItem v-for="option in userOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </SelectItem>
+            </Select>
+            <Select v-model="periodFilter" placeholder="全部周期" class="w-40">
+              <SelectItem v-for="period in periodOptions" :key="period" :value="period">
+                {{ period }}
+              </SelectItem>
+            </Select>
+            <Select v-model="gradeFilter" placeholder="全部等级" class="w-30">
+              <SelectItem value="A">A</SelectItem>
+              <SelectItem value="B">B</SelectItem>
+              <SelectItem value="C">C</SelectItem>
+              <SelectItem value="D">D</SelectItem>
+              <SelectItem value="E">E</SelectItem>
+            </Select>
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+            <Button variant="secondary" @click="handleViewKPI">
+              <Settings class="w-4 h-4 mr-2" />
+              KPI 设置
+            </Button>
+            <Button variant="outline" @click="handleViewStats">
+              <TrendingUp class="w-4 h-4 mr-2" />
+              绩效统计
+            </Button>
+          </div>
+        </div>
+      </Card>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入人员姓名"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="人员筛选">
-          <el-select
-            v-model="userFilter"
-            placeholder="全部人员"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="option in userOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="考核周期">
-          <el-select
-            v-model="periodFilter"
-            placeholder="全部周期"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="period in periodOptions"
-              :key="period"
-              :label="period"
-              :value="period"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="等级筛选">
-          <el-select
-            v-model="gradeFilter"
-            placeholder="全部等级"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="A" value="A" />
-            <el-option label="B" value="B" />
-            <el-option label="C" value="C" />
-            <el-option label="D" value="D" />
-            <el-option label="E" value="E" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-          <el-button type="info" :icon="Setting" @click="handleViewKPI">
-            KPI 设置
-          </el-button>
-          <el-button type="success" :icon="TrendCharts" @click="handleViewStats">
-            绩效统计
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+      <Card>
+        <div class="p-4">
+          <div class="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-16">ID</TableHead>
+                  <TableHead>人员</TableHead>
+                  <TableHead>考核周期</TableHead>
+                  <TableHead>周期类型</TableHead>
+                  <TableHead>KPI 得分</TableHead>
+                  <TableHead>绩效得分</TableHead>
+                  <TableHead>总分</TableHead>
+                  <TableHead>等级</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead>评语</TableHead>
+                  <TableHead class="w-40">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in paginatedPerformance" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.userName }}</TableCell>
+                  <TableCell>{{ row.period }}</TableCell>
+                  <TableCell>{{ periodTypeMap[row.periodType] || row.periodType }}</TableCell>
+                  <TableCell>{{ row.kpiScore.toFixed(1) }}</TableCell>
+                  <TableCell>{{ row.performanceScore.toFixed(1) }}</TableCell>
+                  <TableCell class="text-green-600 font-bold">{{ row.totalScore.toFixed(1) }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="gradeMap[row.grade]?.variant || 'outline'">
+                      {{ gradeMap[row.grade]?.label || row.grade }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge v-if="row.status === 'submitted'" variant="default">已提交</Badge>
+                    <Badge v-else-if="row.status === 'approved'" variant="secondary">已批准</Badge>
+                    <Badge v-else variant="outline">草稿</Badge>
+                  </TableCell>
+                  <TableCell>{{ row.comment || '-' }}</TableCell>
+                  <TableCell>
+                    <div class="flex gap-2">
+                      <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                        <Eye class="w-4 h-4 mr-1" />
+                        详情
+                      </Button>
+                      <Button variant="link" size="sm" @click="handleDelete(row)">
+                        <Trash2 class="w-4 h-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedPerformance"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="userName" label="人员" min-width="120" />
-        <el-table-column prop="period" label="考核周期" width="120" />
-        <el-table-column prop="periodType" label="周期类型" width="100">
-          <template #default="{ row }">
-            {{ periodTypeMap[row.periodType] || row.periodType }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="kpiScore" label="KPI 得分" width="100">
-          <template #default="{ row }">
-            {{ row.kpiScore.toFixed(1) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="performanceScore" label="绩效得分" width="100">
-          <template #default="{ row }">
-            {{ row.performanceScore.toFixed(1) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="totalScore" label="总分" width="100">
-          <template #default="{ row }">
-            <span style="color: #67c23a; font-weight: bold">
-              {{ row.totalScore.toFixed(1) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="grade" label="等级" width="80">
-          <template #default="{ row }">
-            <el-tag
-              :type="gradeMap[row.grade]?.type || 'info'"
-              size="small"
-            >
-              {{ gradeMap[row.grade]?.label || row.grade }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag
-              v-if="row.status === 'submitted'"
-              type="success"
-              size="small"
-            >
-              已提交
-            </el-tag>
-            <el-tag
-              v-else-if="row.status === 'approved'"
-              type="primary"
-              size="small"
-            >
-              已批准
-            </el-tag>
-            <el-tag v-else type="info" size="small">
-              草稿
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="comment" label="评语" min-width="150">
-          <template #default="{ row }">
-            {{ row.comment || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="info"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+          <div class="flex justify-between items-center mt-4 pt-4 border-t">
+            <span class="text-sm text-gray-500">共 {{ pagination.total }} 条</span>
+            <div class="flex gap-2">
+              <Select v-model="pagination.pageSize" class="w-20" @change="loadPerformances">
+                <SelectItem value="10">10/页</SelectItem>
+                <SelectItem value="20">20/页</SelectItem>
+                <SelectItem value="50">50/页</SelectItem>
+                <SelectItem value="100">100/页</SelectItem>
+              </Select>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current === 1"
+                @click="() => handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <span class="text-sm">第 {{ pagination.current }} 页</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="() => handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
+    <Dialog v-model:open="kpiDialogVisible">
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+          <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-900">{{ isEditKPI ? '编辑 KPI' : 'KPI 设置' }}</h3>
+            <Button @click="handleAddKPI">
+              <Plus class="w-4 h-4 mr-2" />
+              添加 KPI
+            </Button>
+          </div>
+          
+          <div class="p-6">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>指标名称</TableHead>
+                  <TableHead>描述</TableHead>
+                  <TableHead>目标值</TableHead>
+                  <TableHead>权重</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead class="w-40">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in kpiList" :key="row.id">
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>{{ row.description || '-' }}</TableCell>
+                  <TableCell>{{ row.targetValue }}{{ row.unit }}</TableCell>
+                  <TableCell>{{ (row.weight * 100).toFixed(0) }}%</TableCell>
+                  <TableCell>
+                    <Badge v-if="row.status === 'active'" variant="default">启用</Badge>
+                    <Badge v-else variant="outline">禁用</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-2">
+                      <Button variant="link" size="sm" @click="handleEditKPI(row)">编辑</Button>
+                      <Button variant="link" size="sm" @click="handleDeleteKPI(row)">删除</Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+
+          <div class="p-6 border-t flex justify-end gap-2">
+            <Button variant="outline" @click="kpiDialogVisible = false">关闭</Button>
+          </div>
+        </div>
       </div>
-    </el-card>
+    </Dialog>
 
-    <el-dialog
-      v-model="kpiDialogVisible"
-      :title="isEditKPI ? '编辑 KPI' : 'KPI 设置'"
-      width="900px"
-    >
-      <div class="kpi-toolbar">
-        <el-button type="primary" :icon="Plus" @click="handleAddKPI">
-          添加 KPI
-        </el-button>
+    <Dialog v-model:open="statsDialogVisible">
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+          <div class="p-6 border-b">
+            <h3 class="text-lg font-semibold text-gray-900">绩效统计</h3>
+          </div>
+          
+          <div class="p-6">
+            <div class="grid grid-cols-3 gap-4">
+              <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="text-sm text-gray-500 mb-2">平均总分</div>
+                <div class="text-3xl font-bold text-blue-500">{{ statsData.avgTotalScore || 0 }}分</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="text-sm text-gray-500 mb-2">参与人数</div>
+                <div class="text-3xl font-bold text-green-500">{{ statsData.totalUsers || 0 }}</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="text-sm text-gray-500 mb-2">考核次数</div>
+                <div class="text-3xl font-bold text-purple-500">{{ statsData.totalPerformances || 0 }}</div>
+              </div>
+            </div>
+
+            <div class="border-t my-4"></div>
+
+            <h4 class="text-base font-semibold text-gray-900 mb-3">等级分布</h4>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-24">等级</TableHead>
+                  <TableHead>人数</TableHead>
+                  <TableHead>占比</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in statsData.gradeDistribution || []" :key="row.grade">
+                  <TableCell>
+                    <Badge :variant="gradeMap[row.grade]?.variant || 'outline'">
+                      {{ row.grade }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.count }}</TableCell>
+                  <TableCell>{{ row.percentage }}%</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+
+          <div class="p-6 border-t flex justify-end gap-2">
+            <Button variant="outline" @click="statsDialogVisible = false">关闭</Button>
+          </div>
+        </div>
       </div>
-
-      <el-table
-        :data="kpiList"
-        stripe
-        style="width: 100%; margin-top: 16px"
-      >
-        <el-table-column prop="name" label="指标名称" min-width="200" />
-        <el-table-column prop="description" label="描述" min-width="200">
-          <template #default="{ row }">
-            {{ row.description || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="targetValue" label="目标值" width="100">
-          <template #default="{ row }">
-            {{ row.targetValue }}{{ row.unit }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="weight" label="权重" width="80">
-          <template #default="{ row }">
-            {{ (row.weight * 100).toFixed(0) }}%
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag
-              v-if="row.status === 'active'"
-              type="success"
-              size="small"
-            >
-              启用
-            </el-tag>
-            <el-tag v-else type="info" size="small">
-              禁用
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleEditKPI(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              @click="handleDeleteKPI(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
-
-    <el-dialog
-      v-model="statsDialogVisible"
-      title="绩效统计"
-      width="900px"
-    >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-statistic title="平均总分" :value="statsData.avgTotalScore || 0" :precision="1">
-            <template #suffix>分</template>
-          </el-statistic>
-        </el-col>
-        <el-col :span="8">
-          <el-statistic title="参与人数" :value="statsData.totalUsers || 0" />
-        </el-col>
-        <el-col :span="8">
-          <el-statistic title="考核次数" :value="statsData.totalPerformances || 0" />
-        </el-col>
-      </el-row>
-
-      <el-divider />
-
-      <h4>等级分布</h4>
-      <el-table :data="statsData.gradeDistribution || []" stripe>
-        <el-table-column prop="grade" label="等级" width="100">
-          <template #default="{ row }">
-            <el-tag :type="gradeMap[row.grade]?.type || 'info'" size="small">
-              {{ row.grade }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="count" label="人数" />
-        <el-table-column prop="percentage" label="占比">
-          <template #default="{ row }">
-            {{ row.percentage }}%
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.operation-performance-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.kpi-toolbar {
-  margin-bottom: 16px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
