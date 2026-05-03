@@ -1,6 +1,30 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, Plus, Edit, Trash2 } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/card/Card.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
+import Checkbox from '@/components/ui/checkbox/Checkbox.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import {
   getPrivacyConfigs,
   createPrivacyConfig,
@@ -8,7 +32,6 @@ import {
   deletePrivacyConfig,
   type PrivacyConfig
 } from '@/api/platform-operations'
-import { Search, Refresh, Plus, Edit, Delete } from '@element-plus/icons-vue'
 
 defineOptions({
   name: 'PrivacyConfig'
@@ -41,24 +64,6 @@ const formData = ref<Partial<PrivacyConfig>>({
   status: 'enabled'
 })
 
-const formRef = ref<FormInstance>()
-
-const formRules: FormRules = {
-  type: [
-    { required: true, message: '请选择配置类型', trigger: 'change' }
-  ],
-  key: [
-    { required: true, message: '请输入配置键', trigger: 'blur' },
-    { max: 100, message: '长度不能超过 100 个字符', trigger: 'blur' }
-  ],
-  value: [
-    { required: true, message: '请输入配置值', trigger: 'blur' }
-  ],
-  description: [
-    { max: 500, message: '长度不能超过 500 个字符', trigger: 'blur' }
-  ]
-}
-
 const typeOptions = [
   { label: '隐私政策', value: 'privacy_policy' },
   { label: '用户协议', value: 'user_agreement' },
@@ -75,11 +80,6 @@ const categoryOptions = [
   { label: '第三方共享', value: 'third_party' },
   { label: '法律法规', value: 'legal' },
   { label: '其他', value: 'other' }
-]
-
-const statusOptions = [
-  { label: '启用', value: 'enabled' },
-  { label: '禁用', value: 'disabled' }
 ]
 
 const filteredList = computed(() => {
@@ -112,7 +112,7 @@ const loadConfigs = async () => {
       pagination.value.total = configList.value.length
     }
   } catch (error) {
-    ElMessage.error('加载配置列表失败')
+    toast.error('加载配置列表失败')
     console.error('Error loading privacy configs:', error)
   } finally {
     loading.value = false
@@ -142,8 +142,26 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (selection: PrivacyConfig[]) => {
-  selectedRows.value = selection
+const handleRowSelect = (row: PrivacyConfig, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
+}
+
+const handleSelectAll = (checked: boolean) => {
+  if (checked) {
+    selectedRows.value = [...paginatedList.value]
+  } else {
+    selectedRows.value = []
+  }
+}
+
+const isRowSelected = (row: PrivacyConfig) => {
+  return selectedRows.value.some(r => r.id === row.id)
 }
 
 const handleAdd = () => {
@@ -156,61 +174,57 @@ const handleAdd = () => {
     required: false,
     status: 'enabled'
   }
-  formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
 const handleEdit = (row: PrivacyConfig) => {
   dialogTitle.value = '编辑配置'
   formData.value = { ...row }
-  formRef.value?.clearValidate()
   dialogVisible.value = true
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!formData.value.type) {
+    toast.warning('请选择配置类型')
+    return
+  }
+  if (!formData.value.key) {
+    toast.warning('请输入配置键')
+    return
+  }
+  if (!formData.value.value) {
+    toast.warning('请输入配置值')
+    return
+  }
   
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    
-    formLoading.value = true
-    try {
-      if (formData.value.id) {
-        await updatePrivacyConfig(formData.value.id, formData.value)
-        ElMessage.success('更新成功')
-      } else {
-        await createPrivacyConfig(formData.value)
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      loadConfigs()
-    } catch (error) {
-      ElMessage.error(formData.value.id ? '更新失败' : '添加失败')
-      console.error('Error saving privacy config:', error)
-    } finally {
-      formLoading.value = false
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updatePrivacyConfig(formData.value.id, formData.value)
+      toast.success('更新成功')
+    } else {
+      await createPrivacyConfig(formData.value)
+      toast.success('添加成功')
     }
-  })
+    dialogVisible.value = false
+    loadConfigs()
+  } catch (error) {
+    toast.error(formData.value.id ? '更新失败' : '添加失败')
+    console.error('Error saving privacy config:', error)
+  } finally {
+    formLoading.value = false
+  }
 }
 
 const handleDelete = async (row: PrivacyConfig) => {
+  if (!confirm(`确定要删除配置 "${row.key}" 吗？此操作不可恢复！`)) return
   try {
-    await ElMessageBox.confirm(
-      `确定要删除配置 "${row.key}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     await deletePrivacyConfig(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     loadConfigs()
   } catch (error) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+      toast.error('删除失败')
       console.error('Error deleting privacy config:', error)
     }
   }
@@ -218,14 +232,12 @@ const handleDelete = async (row: PrivacyConfig) => {
 
 const handleStatusChange = async (row: PrivacyConfig) => {
   const newStatus = row.status === 'enabled' ? 'disabled' : 'enabled'
-  const action = newStatus === 'enabled' ? '启用' : '禁用'
-  
   try {
     await updatePrivacyConfig(row.id, { status: newStatus })
-    ElMessage.success(`${action}成功`)
+    toast.success(newStatus === 'enabled' ? '启用成功' : '禁用成功')
     row.status = newStatus
   } catch (error) {
-    ElMessage.error(`${action}失败`)
+    toast.error('操作失败')
     console.error('Error updating status:', error)
     row.status = newStatus === 'enabled' ? 'disabled' : 'enabled'
   }
@@ -245,268 +257,259 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="privacy-config-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>合规运营</el-breadcrumb-item>
-      <el-breadcrumb-item>隐私配置</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-6 space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-gray-600">
+      <RouterLink to="/admin/dashboard" class="hover:text-blue-600 transition-colors">首页</RouterLink>
+      <span>/</span>
+      <span>合规运营</span>
+      <span>/</span>
+      <span class="text-gray-900 font-medium">隐私配置</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="配置类型">
-          <el-select
-            v-model="searchForm.type"
-            placeholder="请选择"
-            clearable
-            style="width: 180px"
-          >
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="分类">
-          <el-select
-            v-model="searchForm.category"
-            placeholder="请选择"
-            clearable
-            style="width: 180px"
-          >
-            <el-option
-              v-for="opt in categoryOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">
-            搜索
-          </el-button>
-          <el-button :icon="Refresh" @click="handleReset">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader>
+        <CardTitle>搜索条件</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <Label>配置类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in typeOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">隐私保护配置</span>
-          <el-button type="primary" :icon="Plus" @click="handleAdd">
-            添加配置
-          </el-button>
+          <div class="space-y-2">
+            <Label>分类</Label>
+            <Select v-model="searchForm.category">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in categoryOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" /> 重置
+            </Button>
+          </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <div class="batch-actions" v-if="selectedRows.length > 0">
-        <span class="selected-info">已选择 {{ selectedRows.length }} 项</span>
-      </div>
-
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="type" label="配置类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small">{{ getTypeLabel(row.type) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="key" label="配置键" min-width="150" />
-        <el-table-column prop="value" label="配置值" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="description" label="描述" min-width="180" show-overflow-tooltip />
-        <el-table-column label="是否必需" width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.required ? 'success' : 'info'" size="small">
-              {{ row.required ? '是' : '否' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-switch
-              v-model="row.status"
-              :active-value="'enabled'"
-              :inactive-value="'disabled'"
-              @change="handleStatusChange(row)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-        <el-table-column label="操作" width="180" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="700px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="120px"
-      >
-        <el-form-item label="配置类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择配置类型" style="width: 100%">
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="配置键" prop="key">
-          <el-input
-            v-model="formData.key"
-            placeholder="请输入配置键"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="配置值" prop="value">
-          <el-input
-            v-model="formData.value"
-            placeholder="请输入配置值"
-            type="textarea"
-            :rows="3"
-          />
-        </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            placeholder="请输入描述信息"
-            type="textarea"
-            :rows="2"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="是否必需" prop="required">
-          <el-switch v-model="formData.required" />
-          <span class="form-tip">必需配置项用户必须同意才能使用服务</span>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="enabled">启用</el-radio>
-            <el-radio label="disabled">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="formLoading" @click="handleSubmit">
-            确定
-          </el-button>
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>隐私保护配置</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" /> 添加配置
+          </Button>
         </div>
-      </template>
-    </el-dialog>
+      </CardHeader>
+      <CardContent>
+        <div v-if="selectedRows.length > 0" class="mb-4 pb-4 border-b flex items-center gap-3">
+          <span class="text-sm text-gray-500">已选择 {{ selectedRows.length }} 项</span>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[55px]">
+                <Checkbox
+                  :checked="paginatedList.length > 0 && paginatedList.every(r => isRowSelected(r))"
+                  @update:checked="handleSelectAll($event)"
+                />
+              </TableHead>
+              <TableHead class="w-[80px]">ID</TableHead>
+              <TableHead class="w-[120px]">配置类型</TableHead>
+              <TableHead>配置键</TableHead>
+              <TableHead class="w-[200px]">配置值</TableHead>
+              <TableHead class="w-[180px]">描述</TableHead>
+              <TableHead class="w-[80px]">必需</TableHead>
+              <TableHead class="w-[80px]">状态</TableHead>
+              <TableHead class="w-[180px]">创建时间</TableHead>
+              <TableHead class="w-[180px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in paginatedList" :key="row.id">
+              <TableCell>
+                <Checkbox
+                  :checked="isRowSelected(row)"
+                  @update:checked="handleRowSelect(row, $event)"
+                />
+              </TableCell>
+              <TableCell>{{ row.id }}</TableCell>
+              <TableCell>
+                <Badge variant="outline">{{ getTypeLabel(row.type) }}</Badge>
+              </TableCell>
+              <TableCell>{{ row.key }}</TableCell>
+              <TableCell class="max-w-[200px] truncate">{{ row.value }}</TableCell>
+              <TableCell class="max-w-[180px] truncate">{{ row.description }}</TableCell>
+              <TableCell>
+                <Badge :variant="row.required ? 'success' : 'secondary'" size="sm">
+                  {{ row.required ? '是' : '否' }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Switch
+                  :checked="row.status === 'enabled'"
+                  @update:checked="handleStatusChange(row)"
+                />
+              </TableCell>
+              <TableCell>{{ row.createdAt }}</TableCell>
+              <TableCell class="text-right space-x-2">
+                <Button size="sm" @click="handleEdit(row)">
+                  <Edit class="w-4 h-4" />
+                  <span class="ml-1">编辑</span>
+                </Button>
+                <Button size="sm" variant="destructive" @click="handleDelete(row)">
+                  <Trash2 class="w-4 h-4" />
+                  <span class="ml-1">删除</span>
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select :model-value="String(pagination.pageSize)" @update:model-value="handlePageSizeChange(Number($event))">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <span class="text-sm">{{ pagination.current }}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[700px] max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>配置类型 <span class="text-red-500">*</span></Label>
+            <Select v-model="formData.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择配置类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="opt in typeOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>配置键 <span class="text-red-500">*</span></Label>
+            <Input v-model="formData.key" placeholder="请输入配置键" maxlength="100" />
+          </div>
+          <div class="space-y-2">
+            <Label>配置值 <span class="text-red-500">*</span></Label>
+            <textarea
+              v-model="formData.value"
+              class="w-full min-h-[80px] p-2 border rounded-md resize-none"
+              rows="3"
+              placeholder="请输入配置值"
+            ></textarea>
+          </div>
+          <div class="space-y-2">
+            <Label>描述</Label>
+            <textarea
+              v-model="formData.description"
+              class="w-full min-h-[60px] p-2 border rounded-md resize-none"
+              rows="2"
+              maxlength="500"
+              placeholder="请输入描述信息"
+            ></textarea>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <Switch v-model="formData.required" />
+              <Label>是否必需</Label>
+            </div>
+            <p class="text-xs text-gray-500">必需配置项用户必须同意才能使用服务</p>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="enabled" class="w-4 h-4" />
+                <span>启用</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="disabled" class="w-4 h-4" />
+                <span>禁用</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="formLoading" @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.privacy-config-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.batch-actions {
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.selected-info {
-  color: #909399;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.form-tip {
-  margin-left: 10px;
-  color: #909399;
-  font-size: 12px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
