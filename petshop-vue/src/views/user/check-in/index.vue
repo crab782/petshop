@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
-import { Refresh, Location } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { RefreshCw, MapPin } from 'lucide-vue-next'
 import { checkIn, getQueueStatus, getCurrentQueue, getTodayAppointment, type AppointmentDetail, type QueueStatus, type CurrentQueue } from '@/api/user'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 
 const currentTime = ref(new Date())
 const loading = ref(false)
@@ -36,15 +39,15 @@ const canCheckIn = computed(() => {
   return todayAppointment.value.status === 'paid' && !hasCheckedIn.value
 })
 
-const statusTagType = (status: string) => {
-  const map: Record<string, string> = {
+const statusTagType = (status: string): 'warning' | 'success' | 'default' | 'secondary' => {
+  const map: Record<string, 'warning' | 'success' | 'default' | 'secondary'> = {
     'pending': 'warning',
     'paid': 'success',
-    'checked_in': 'primary',
+    'checked_in': 'default',
     'completed': 'success',
-    'cancelled': 'info'
+    'cancelled': 'secondary'
   }
-  return map[status] || 'info'
+  return map[status] || 'secondary'
 }
 
 const statusLabelMap: Record<string, string> = {
@@ -67,14 +70,13 @@ const fetchTodayAppointment = async () => {
   loading.value = true
   try {
     const res = await getTodayAppointment()
-    // request.ts拦截器已解包，res直接是数据对象
     todayAppointment.value = res || null
     if (todayAppointment.value && todayAppointment.value.status === 'checked_in') {
       hasCheckedIn.value = true
       await fetchQueueStatus()
     }
   } catch {
-    ElMessage.error('获取今日预约信息失败')
+    toast.error('获取今日预约信息失败')
   } finally {
     loading.value = false
   }
@@ -84,10 +86,9 @@ const fetchQueueStatus = async () => {
   if (!todayAppointment.value) return
   try {
     const res = await getQueueStatus(todayAppointment.value.id)
-    // request.ts拦截器已解包，res直接是数据对象
     queueStatus.value = res || null
   } catch {
-    ElMessage.error('获取排队状态失败')
+    toast.error('获取排队状态失败')
   }
 }
 
@@ -95,10 +96,9 @@ const fetchCurrentQueue = async () => {
   if (!todayAppointment.value) return
   try {
     const res = await getCurrentQueue(todayAppointment.value.merchantId)
-    // request.ts拦截器已解包，res直接是数据对象
     currentQueue.value = res || null
   } catch {
-    ElMessage.error('获取当前排队信息失败')
+    toast.error('获取当前排队信息失败')
   }
 }
 
@@ -108,13 +108,13 @@ const handleCheckIn = async () => {
   checkInLoading.value = true
   try {
     await checkIn(todayAppointment.value.id)
-    ElMessage.success('签到成功！')
+    toast.success('签到成功！')
     hasCheckedIn.value = true
     await fetchQueueStatus()
     await fetchCurrentQueue()
     startQueuePolling()
   } catch (error: any) {
-    ElMessage.error(error.message || '签到失败，请重试')
+    toast.error(error.message || '签到失败，请重试')
   } finally {
     checkInLoading.value = false
   }
@@ -128,7 +128,7 @@ const handleRefresh = async () => {
       await fetchQueueStatus()
       await fetchCurrentQueue()
     }
-    ElMessage.success('刷新成功')
+    toast.success('刷新成功')
   } finally {
     loading.value = false
   }
@@ -165,463 +165,135 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="check-in-page">
-    <div class="page-header">
-      <h1 class="page-title">签到排队</h1>
-      <div class="current-time">
-        <div class="date">{{ formattedDate }}</div>
-        <div class="time">{{ formattedTime }}</div>
+  <div class="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 px-4 py-8">
+    <div class="text-center mb-8 text-white">
+      <h1 class="text-3xl font-bold mb-5 drop-shadow-lg">签到排队</h1>
+      <div class="bg-white/20 backdrop-blur-md rounded-2xl p-5 inline-block shadow-xl">
+        <div class="text-lg font-medium mb-2">{{ formattedDate }}</div>
+        <div class="text-4xl font-bold tracking-wider font-mono">{{ formattedTime }}</div>
       </div>
     </div>
 
-    <div v-loading="loading" class="content-wrapper">
-      <div v-if="!todayAppointment" class="no-appointment">
-        <el-empty description="今日暂无预约">
-          <el-button type="primary" @click="$router.push('/user/services/list')">
-            去预约服务
-          </el-button>
-        </el-empty>
-      </div>
+    <div v-if="loading" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+    </div>
 
-      <template v-else>
-        <el-card class="appointment-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">预约信息</span>
-              <el-tag :type="statusTagType(todayAppointment.status)" size="large">
-                {{ getStatusLabel(todayAppointment.status) }}
-              </el-tag>
-            </div>
-          </template>
-          
-          <div class="appointment-info">
-            <div class="info-item">
-              <span class="label">服务名称：</span>
-              <span class="value">{{ todayAppointment.serviceName }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">商家名称：</span>
-              <span class="value">{{ todayAppointment.merchantName }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">商家地址：</span>
-              <span class="value">{{ todayAppointment.merchantAddress }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">预约时间：</span>
-              <span class="value">{{ todayAppointment.appointmentTime }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">宠物名称：</span>
-              <span class="value">{{ todayAppointment.petName }}</span>
-            </div>
-            <div class="info-item">
-              <span class="label">服务价格：</span>
-              <span class="value price">¥{{ todayAppointment.totalPrice }}</span>
-            </div>
-          </div>
-        </el-card>
+    <div v-else-if="!todayAppointment" class="max-w-2xl mx-auto bg-white rounded-2xl p-16 shadow-xl text-center">
+      <p class="text-gray-500 mb-6">今日暂无预约</p>
+      <Button @click="$router.push('/user/services/list')">去预约服务</Button>
+    </div>
 
-        <div v-if="canCheckIn" class="check-in-section">
-          <el-button
-            type="primary"
-            size="large"
+    <template v-else>
+      <div class="max-w-3xl mx-auto space-y-6">
+        <Card class="rounded-2xl shadow-xl overflow-hidden">
+          <CardHeader class="flex flex-row items-center justify-between pb-3">
+            <CardTitle class="text-xl">预约信息</CardTitle>
+            <Badge :variant="statusTagType(todayAppointment.status)" class="text-base px-3 py-1">
+              {{ getStatusLabel(todayAppointment.status) }}
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <div class="grid gap-4">
+              <div class="flex items-center py-3 border-b">
+                <span class="text-gray-500 min-w-24 font-medium">服务名称：</span>
+                <span class="text-gray-900">{{ todayAppointment.serviceName }}</span>
+              </div>
+              <div class="flex items-center py-3 border-b">
+                <span class="text-gray-500 min-w-24 font-medium">商家名称：</span>
+                <span class="text-gray-900">{{ todayAppointment.merchantName }}</span>
+              </div>
+              <div class="flex items-center py-3 border-b">
+                <span class="text-gray-500 min-w-24 font-medium">商家地址：</span>
+                <span class="text-gray-900">{{ todayAppointment.merchantAddress }}</span>
+              </div>
+              <div class="flex items-center py-3 border-b">
+                <span class="text-gray-500 min-w-24 font-medium">预约时间：</span>
+                <span class="text-gray-900">{{ todayAppointment.appointmentTime }}</span>
+              </div>
+              <div class="flex items-center py-3 border-b">
+                <span class="text-gray-500 min-w-24 font-medium">宠物名称：</span>
+                <span class="text-gray-900">{{ todayAppointment.petName }}</span>
+              </div>
+              <div class="flex items-center py-3">
+                <span class="text-gray-500 min-w-24 font-medium">服务价格：</span>
+                <span class="text-xl font-bold text-red-500">¥{{ todayAppointment.totalPrice }}</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div v-if="canCheckIn" class="text-center space-y-5 py-10">
+          <Button
+            size="lg"
             :loading="checkInLoading"
+            class="w-52 h-52 rounded-full text-2xl font-bold bg-gradient-to-br from-indigo-500 to-purple-600 shadow-xl hover:shadow-2xl hover:-translate-y-1.5 transition-all"
             @click="handleCheckIn"
-            class="check-in-button"
           >
-            <el-icon class="button-icon"><Location /></el-icon>
+            <MapPin class="w-8 h-8 mr-2" />
             立即签到
-          </el-button>
-          <p class="check-in-tip">请在到达商家后点击签到按钮进行排队</p>
+          </Button>
+          <p class="text-white/90 text-sm">请在到达商家后点击签到按钮进行排队</p>
         </div>
 
-        <div v-if="hasCheckedIn && queueStatus" class="queue-section">
-          <el-card class="queue-number-card">
-            <div class="queue-number">
-              <div class="number-label">您的排队号码</div>
-              <div class="number-value">{{ queueStatus.queueNumber }}</div>
-            </div>
-          </el-card>
+        <div v-if="hasCheckedIn && queueStatus" class="space-y-6">
+          <Card class="rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-0 shadow-xl">
+            <CardContent class="text-center py-10">
+              <div class="text-lg text-white/90 mb-4">您的排队号码</div>
+              <div class="text-8xl font-bold drop-shadow-lg">{{ queueStatus.queueNumber }}</div>
+            </CardContent>
+          </Card>
 
-          <el-card class="queue-status-card">
-            <div class="status-grid">
-              <div class="status-item">
-                <div class="status-label">当前位置</div>
-                <div class="status-value highlight">{{ queueStatus.position }}</div>
-                <div class="status-unit">位</div>
+          <Card class="rounded-2xl shadow-xl">
+            <CardContent class="p-5">
+              <div class="grid grid-cols-3 gap-5">
+                <div class="text-center">
+                  <div class="text-sm text-gray-500 mb-2">当前位置</div>
+                  <div class="text-4xl font-bold text-indigo-500">{{ queueStatus.position }}</div>
+                  <div class="text-xs text-gray-400 mt-1">位</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm text-gray-500 mb-2">预计等待</div>
+                  <div class="text-4xl font-bold text-gray-900">{{ queueStatus.estimatedWaitTime }}</div>
+                  <div class="text-xs text-gray-400 mt-1">分钟</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-sm text-gray-500 mb-2">前方人数</div>
+                  <div class="text-4xl font-bold text-gray-900">{{ queueStatus.peopleAhead }}</div>
+                  <div class="text-xs text-gray-400 mt-1">人</div>
+                </div>
               </div>
-              <div class="status-item">
-                <div class="status-label">预计等待</div>
-                <div class="status-value">{{ queueStatus.estimatedWaitTime }}</div>
-                <div class="status-unit">分钟</div>
-              </div>
-              <div class="status-item">
-                <div class="status-label">前方人数</div>
-                <div class="status-value">{{ queueStatus.peopleAhead }}</div>
-                <div class="status-unit">人</div>
-              </div>
-            </div>
-          </el-card>
+            </CardContent>
+          </Card>
 
-          <el-card v-if="currentQueue" class="current-serving-card">
-            <div class="serving-info">
-              <div class="serving-label">当前叫号</div>
-              <div class="serving-number">{{ currentQueue.currentServing }}</div>
-            </div>
-          </el-card>
+          <Card v-if="currentQueue" class="rounded-2xl bg-gradient-to-br from-pink-400 to-red-500 text-white border-0 shadow-xl">
+            <CardContent class="text-center py-8">
+              <div class="text-lg text-white/90 mb-3">当前叫号</div>
+              <div class="text-5xl font-bold drop-shadow-lg">{{ currentQueue.currentServing }}</div>
+            </CardContent>
+          </Card>
 
-          <el-card class="instructions-card">
-            <div class="instructions">
-              <el-icon class="instruction-icon"><Location /></el-icon>
-              <p class="instruction-text">请在前一位顾客完成后前往服务</p>
-              <p class="instruction-text">排队号码将用于叫号</p>
-            </div>
-          </el-card>
+          <Card class="rounded-2xl shadow-xl">
+            <CardContent class="text-center py-5">
+              <MapPin class="w-8 h-8 text-indigo-500 mx-auto mb-3" />
+              <p class="text-gray-600">请在前一位顾客完成后前往服务</p>
+              <p class="text-gray-600 mt-2">排队号码将用于叫号</p>
+            </CardContent>
+          </Card>
         </div>
 
-        <div v-if="hasCheckedIn" class="refresh-section">
-          <el-button
-            :icon="Refresh"
+        <div v-if="hasCheckedIn" class="text-center space-y-3 pt-8">
+          <Button
+            variant="outline"
             :loading="loading"
+            size="lg"
+            class="w-14 h-14 rounded-full bg-white border-2 border-indigo-500 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all"
             @click="handleRefresh"
-            circle
-            size="large"
-            class="refresh-button"
-          />
-          <p class="refresh-tip">点击刷新排队状态</p>
+          >
+            <RefreshCw class="w-5 h-5" />
+          </Button>
+          <p class="text-white/70 text-xs">点击刷新排队状态</p>
         </div>
-      </template>
-    </div>
+      </div>
+    </template>
   </div>
 </template>
-
-<style scoped>
-.check-in-page {
-  min-height: 100vh;
-  padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: 30px;
-  color: white;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  margin: 0 0 20px 0;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.current-time {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border-radius: 16px;
-  padding: 20px;
-  display: inline-block;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.date {
-  font-size: 18px;
-  margin-bottom: 8px;
-  font-weight: 500;
-}
-
-.time {
-  font-size: 36px;
-  font-weight: bold;
-  font-family: 'Courier New', monospace;
-  letter-spacing: 2px;
-}
-
-.content-wrapper {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.no-appointment {
-  background: white;
-  border-radius: 16px;
-  padding: 60px 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.appointment-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333;
-}
-
-.appointment-info {
-  display: grid;
-  gap: 16px;
-}
-
-.info-item {
-  display: flex;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.info-item:last-child {
-  border-bottom: none;
-}
-
-.label {
-  font-size: 14px;
-  color: #666;
-  min-width: 100px;
-  font-weight: 500;
-}
-
-.value {
-  font-size: 16px;
-  color: #333;
-  flex: 1;
-}
-
-.value.price {
-  font-size: 20px;
-  font-weight: bold;
-  color: #ff6b6b;
-}
-
-.check-in-section {
-  text-align: center;
-  margin: 40px 0;
-}
-
-.check-in-button {
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  font-size: 24px;
-  font-weight: bold;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
-  transition: all 0.3s ease;
-}
-
-.check-in-button:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 15px 50px rgba(102, 126, 234, 0.5);
-}
-
-.button-icon {
-  font-size: 32px;
-  margin-right: 8px;
-}
-
-.check-in-tip {
-  margin-top: 20px;
-  font-size: 14px;
-  color: white;
-  opacity: 0.9;
-}
-
-.queue-section {
-  margin-top: 30px;
-}
-
-.queue-number-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-}
-
-.queue-number {
-  text-align: center;
-  padding: 40px 20px;
-}
-
-.number-label {
-  font-size: 18px;
-  margin-bottom: 16px;
-  opacity: 0.9;
-}
-
-.number-value {
-  font-size: 80px;
-  font-weight: bold;
-  line-height: 1;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.queue-status-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.status-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  padding: 20px;
-}
-
-.status-item {
-  text-align: center;
-}
-
-.status-label {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.status-value {
-  font-size: 36px;
-  font-weight: bold;
-  color: #333;
-  line-height: 1;
-}
-
-.status-value.highlight {
-  color: #667eea;
-}
-
-.status-unit {
-  font-size: 12px;
-  color: #999;
-  margin-top: 4px;
-}
-
-.current-serving-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  color: white;
-  border: none;
-}
-
-.serving-info {
-  text-align: center;
-  padding: 30px 20px;
-}
-
-.serving-label {
-  font-size: 16px;
-  margin-bottom: 12px;
-  opacity: 0.9;
-}
-
-.serving-number {
-  font-size: 48px;
-  font-weight: bold;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.instructions-card {
-  margin-bottom: 24px;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.instructions {
-  text-align: center;
-  padding: 20px;
-}
-
-.instruction-icon {
-  font-size: 32px;
-  color: #667eea;
-  margin-bottom: 12px;
-}
-
-.instruction-text {
-  font-size: 14px;
-  color: #666;
-  margin: 8px 0;
-  line-height: 1.6;
-}
-
-.refresh-section {
-  text-align: center;
-  margin-top: 30px;
-}
-
-.refresh-button {
-  background: white;
-  border: 2px solid #667eea;
-  color: #667eea;
-  width: 56px;
-  height: 56px;
-  transition: all 0.3s ease;
-}
-
-.refresh-button:hover {
-  background: #667eea;
-  color: white;
-  transform: rotate(180deg);
-}
-
-.refresh-tip {
-  margin-top: 12px;
-  font-size: 12px;
-  color: white;
-  opacity: 0.7;
-}
-
-@media (max-width: 768px) {
-  .check-in-page {
-    padding: 16px;
-  }
-
-  .page-title {
-    font-size: 24px;
-  }
-
-  .time {
-    font-size: 28px;
-  }
-
-  .check-in-button {
-    width: 160px;
-    height: 160px;
-    font-size: 20px;
-  }
-
-  .button-icon {
-    font-size: 24px;
-  }
-
-  .number-value {
-    font-size: 60px;
-  }
-
-  .status-value {
-    font-size: 28px;
-  }
-
-  .serving-number {
-    font-size: 36px;
-  }
-
-  .status-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
-</style>

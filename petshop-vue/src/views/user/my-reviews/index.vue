@@ -1,8 +1,23 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, Delete } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Edit, Trash2 } from 'lucide-vue-next'
 import { getUserReviews, updateReview, deleteReview } from '@/api/user'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '@/components/ui/table'
 
 interface Review {
   id: number
@@ -37,8 +52,6 @@ const editForm = ref({
   comment: ''
 })
 
-
-
 const paginatedReviews = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
@@ -54,8 +67,12 @@ const handleSizeChange = (size: number) => {
   currentPage.value = 1
 }
 
-const replyTagType = (status: string) => {
+const replyTagType = (status: string): 'success' | 'warning' => {
   return status === '已回复' ? 'success' : 'warning'
+}
+
+const renderStars = (rating: number) => {
+  return Array.from({ length: 5 }, (_, i) => i < rating ? '★' : '☆').join('')
 }
 
 const fetchReviews = async () => {
@@ -70,7 +87,6 @@ const fetchReviews = async () => {
       params.endDate = dateRange.value[1]
     }
     const res = await getUserReviews(params)
-    // request.ts拦截器已解包，res直接是数据数组
     reviews.value = (res || []).map((item: Review) => ({
       ...item,
       type: item.type || 'service',
@@ -78,7 +94,7 @@ const fetchReviews = async () => {
     }))
     total.value = reviews.value.length
   } catch {
-    ElMessage.error('获取评价列表失败')
+    toast.error('获取评价列表失败')
   } finally {
     loading.value = false
   }
@@ -111,24 +127,21 @@ const handleEditSubmit = async () => {
       rating: editForm.value.rating,
       comment: editForm.value.comment
     })
-    ElMessage.success('修改成功')
+    toast.success('修改成功')
     editDialogVisible.value = false
     fetchReviews()
   } catch {
-    ElMessage.error('修改失败')
+    toast.error('修改失败')
   }
 }
 
 const handleDelete = async (row: Review) => {
   try {
-    await ElMessageBox.confirm('确定要删除这条评价吗？删除后无法恢复。', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteReview(row.id)
-    ElMessage.success('删除成功')
-    fetchReviews()
+    if (confirm('确定要删除这条评价吗？删除后无法恢复。')) {
+      await deleteReview(row.id)
+      toast.success('删除成功')
+      fetchReviews()
+    }
   } catch {
   }
 }
@@ -139,168 +152,164 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="my-reviews">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <span class="title">我的评价</span>
-        </div>
-      </template>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div class="max-w-7xl mx-auto">
+      <Card>
+        <CardHeader>
+          <CardTitle>我的评价</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-6">
+          <div class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+              <Select v-model="filterType">
+                <SelectTrigger>
+                  <SelectValue placeholder="评价类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">全部类型</SelectItem>
+                  <SelectItem value="service">服务评价</SelectItem>
+                  <SelectItem value="product">商品评价</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="flex-1">
+              <div class="flex gap-2">
+                <Input type="date" v-model="dateRange![0]" placeholder="开始日期" />
+                <span class="flex items-center text-gray-500">至</span>
+                <Input type="date" v-model="dateRange![1]" placeholder="结束日期" />
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <Button @click="handleFilter">筛选</Button>
+              <Button variant="outline" @click="handleReset">重置</Button>
+            </div>
+          </div>
 
-      <div class="filter-section">
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="8" :md="6">
-            <el-select v-model="filterType" placeholder="评价类型" clearable style="width: 100%">
-              <el-option label="全部类型" value="" />
-              <el-option label="服务评价" value="service" />
-              <el-option label="商品评价" value="product" />
-            </el-select>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="8">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              style="width: 100%"
-            />
-          </el-col>
-          <el-col :xs="24" :sm="4" :md="4">
-            <el-button type="primary" @click="handleFilter">筛选</el-button>
-            <el-button @click="handleReset">重置</el-button>
-          </el-col>
-        </el-row>
-      </div>
+          <div v-if="loading" class="flex justify-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
 
-      <el-table
-        v-loading="loading"
-        :data="paginatedReviews"
-        style="width: 100%"
-        stripe
-      >
-        <el-table-column prop="id" label="评价编号" width="100" align="center" />
-        <el-table-column label="评价类型" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.type === 'service' ? 'primary' : 'success'" size="small">
-              {{ row.type === 'service' ? '服务' : '商品' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="服务/商品名称" min-width="150">
-          <template #default="{ row }">
-            {{ row.type === 'service' ? row.serviceName : row.productName }}
-          </template>
-        </el-table-column>
-        <el-table-column label="商家名称" min-width="120">
-          <template #default="{ row }">
-            {{ row.merchantName }}
-          </template>
-        </el-table-column>
-        <el-table-column label="评分" width="150" align="center">
-          <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled text-color="#ff9900" />
-          </template>
-        </el-table-column>
-        <el-table-column label="评价内容" min-width="200">
-          <template #default="{ row }">
-            <el-tooltip :content="row.comment" placement="top" :disabled="!row.comment || row.comment.length < 30">
-              <span class="comment-text">{{ row.comment || '暂无评价内容' }}</span>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="评价时间" width="180" align="center" />
-        <el-table-column label="回复状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="replyTagType(row.replyStatus)" size="small">
-              {{ row.replyStatus }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" align="center" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">删除</el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无评价记录" />
-        </template>
-      </el-table>
+          <Table v-else>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-24 text-center">评价编号</TableHead>
+                <TableHead class="w-24 text-center">评价类型</TableHead>
+                <TableHead>服务/商品名称</TableHead>
+                <TableHead>商家名称</TableHead>
+                <TableHead class="w-32 text-center">评分</TableHead>
+                <TableHead>评价内容</TableHead>
+                <TableHead class="w-40 text-center">评价时间</TableHead>
+                <TableHead class="w-24 text-center">回复状态</TableHead>
+                <TableHead class="w-32 text-center">操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in paginatedReviews" :key="row.id">
+                <TableCell class="text-center">{{ row.id }}</TableCell>
+                <TableCell class="text-center">
+                  <Badge :variant="row.type === 'service' ? 'default' : 'success'">
+                    {{ row.type === 'service' ? '服务' : '商品' }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.type === 'service' ? row.serviceName : row.productName }}</TableCell>
+                <TableCell>{{ row.merchantName }}</TableCell>
+                <TableCell class="text-center">
+                  <span class="text-yellow-500">{{ renderStars(row.rating) }}</span>
+                </TableCell>
+                <TableCell class="max-w-xs">
+                  <span class="line-clamp-2 text-gray-600" :title="row.comment">{{ row.comment || '暂无评价内容' }}</span>
+                </TableCell>
+                <TableCell class="text-center text-sm text-gray-500">{{ row.createTime }}</TableCell>
+                <TableCell class="text-center">
+                  <Badge :variant="replyTagType(row.replyStatus)">
+                    {{ row.replyStatus }}
+                  </Badge>
+                </TableCell>
+                <TableCell class="text-center">
+                  <div class="flex justify-center gap-2">
+                    <Button variant="outline" size="sm" @click="handleEdit(row)">
+                      <Edit class="w-4 h-4 mr-1" />编辑
+                    </Button>
+                    <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                      <Trash2 class="w-4 h-4 mr-1" />删除
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
 
-      <div class="pagination-wrapper" v-if="total > 0">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[5, 10, 20, 50]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+          <div v-if="reviews.length === 0 && !loading" class="flex flex-col items-center justify-center py-20">
+            <p class="text-gray-500">暂无评价记录</p>
+          </div>
 
-    <el-dialog v-model="editDialogVisible" title="编辑评价" width="500px">
-      <el-form label-width="80px">
-        <el-form-item label="评分">
-          <el-rate v-model="editForm.rating" show-text :texts="['极差', '失望', '一般', '满意', '惊喜']" />
-        </el-form-item>
-        <el-form-item label="评价内容">
-          <el-input
-            v-model="editForm.comment"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入评价内容"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleEditSubmit">保存</el-button>
-      </template>
-    </el-dialog>
+          <div v-if="total > 0" class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t">
+            <div class="text-sm text-gray-500">
+              共 {{ total }} 条记录，每页
+              <Select v-model="pageSize" @update:modelValue="handleSizeChange">
+                <SelectTrigger class="w-20 inline-flex">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5">5</SelectItem>
+                  <SelectItem value="10">10</SelectItem>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                </SelectContent>
+              </Select>
+              条
+            </div>
+            <div class="flex gap-2">
+              <Button variant="outline" size="sm" :disabled="currentPage === 1" @click="currentPage--">上一页</Button>
+              <span class="text-sm text-gray-600 flex items-center px-3">第 {{ currentPage }} 页</span>
+              <Button variant="outline" size="sm" :disabled="currentPage >= Math.ceil(total / pageSize)" @click="currentPage++">下一页</Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog v-model:open="editDialogVisible">
+        <DialogContent class="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>编辑评价</DialogTitle>
+          </DialogHeader>
+          <div class="space-y-4 py-4">
+            <div class="space-y-2">
+              <Label>评分</Label>
+              <div class="flex gap-2">
+                <button
+                  v-for="star in 5"
+                  :key="star"
+                  @click="editForm.rating = star"
+                  class="text-3xl focus:outline-none"
+                  :class="star <= editForm.rating ? 'text-yellow-500' : 'text-gray-300'"
+                >
+                  {{ star <= editForm.rating ? '★' : '☆' }}
+                </button>
+              </div>
+              <div class="text-sm text-gray-500">
+                {{ ['极差', '失望', '一般', '满意', '惊喜'][editForm.rating - 1] }}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <Label for="edit-comment">评价内容</Label>
+              <Input
+                id="edit-comment"
+                v-model="editForm.comment"
+                type="textarea"
+                class="min-h-24"
+                placeholder="请输入评价内容"
+                maxlength="500"
+              />
+              <div class="text-sm text-gray-500 text-right">{{ editForm.comment.length }}/500</div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" @click="editDialogVisible = false">取消</Button>
+            <Button @click="handleEditSubmit">保存</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.my-reviews {
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.filter-section {
-  margin-bottom: 20px;
-}
-
-.filter-section .el-col {
-  margin-bottom: 10px;
-}
-
-.comment-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>
