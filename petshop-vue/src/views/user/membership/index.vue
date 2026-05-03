@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getMembershipLevels, type MembershipLevel } from '@/api/medical'
-import { Star, Ticket, Discount, Calendar, Orange, ArrowUp } from '@element-plus/icons-vue'
+import { Star, Ticket, Percent, Calendar, Gem, ArrowUpRight } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Progress } from '@/components/ui/progress'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 
 interface UserMembership {
   levelId: number
@@ -36,8 +43,8 @@ const benefits = [
   { icon: Ticket, title: '积分加倍', description: '消费积分翻倍累计' },
   { icon: Star, title: '优先服务', description: '预约服务优先安排' },
   { icon: Calendar, title: '生日礼包', description: '会员生日专属礼包' },
-  { icon: Diamond, title: '专属客服', description: 'VIP 专属客服支持' },
-  { icon: ArrowUp, title: '免费升级', description: '优先体验新服务' }
+  { icon: Gem, title: '专属客服', description: 'VIP 专属客服支持' },
+  { icon: ArrowUpRight, title: '免费升级', description: '优先体验新服务' }
 ]
 
 const sortedLevels = computed(() => {
@@ -65,10 +72,9 @@ const fetchMembershipLevels = async () => {
   loading.value = true
   try {
     const res = await getMembershipLevels()
-    // request.ts拦截器已解包，res直接是数据数组
     membershipLevels.value = res || []
   } catch {
-    ElMessage.error('获取会员等级失败')
+    toast.error('获取会员等级失败')
   } finally {
     loading.value = false
   }
@@ -86,7 +92,7 @@ const handleUpgrade = () => {
   if (nextLevel) {
     handlePurchase(nextLevel)
   } else {
-    ElMessage.info('您已是最高等级会员')
+    toast.info('您已是最高等级会员')
   }
 }
 
@@ -94,22 +100,14 @@ const confirmPurchase = async () => {
   if (!selectedLevel.value) return
 
   try {
-    await ElMessageBox.confirm(
-      `确认购买${selectedLevel.value.name}？价格：¥${selectedLevel.value.name === '白银会员' ? '99' : selectedLevel.value.name === '黄金会员' ? '199' : '399'}`,
-      '购买确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    ElMessage.success('购买成功')
-    purchaseDialogVisible.value = false
-    selectedLevel.value = null
+    if (confirm(`确认购买${selectedLevel.value.name}？价格：¥${selectedLevel.value.name === '白银会员' ? '99' : selectedLevel.value.name === '黄金会员' ? '199' : '399'}`)) {
+      toast.success('购买成功')
+      purchaseDialogVisible.value = false
+      selectedLevel.value = null
+    }
   } catch (err: any) {
     if (err !== 'cancel') {
-      ElMessage.error('购买失败')
+      toast.error('购买失败')
     }
   }
 }
@@ -124,653 +122,246 @@ const getLevelColor = (index: number) => {
   return colors[index] || '#999999'
 }
 
+const getPrice = (level: MembershipLevel) => {
+  if (level.name === '白银会员') return '99'
+  if (level.name === '黄金会员') return '199'
+  return '399'
+}
+
 onMounted(() => {
   fetchMembershipLevels()
 })
 </script>
 
 <template>
-  <div class="membership-page">
-    <div class="page-header">
-      <h1 class="page-title">会员中心</h1>
-      <p class="page-description">尊享会员服务，享受更多优惠</p>
+  <div class="min-h-screen bg-gray-50 px-4 py-8">
+    <div class="text-center mb-8 pt-4">
+      <h1 class="text-3xl font-bold text-gray-900 mb-3">会员中心</h1>
+      <p class="text-gray-600">尊享会员服务，享受更多优惠</p>
     </div>
 
-    <div class="container">
-      <el-tabs v-model="activeTab" class="membership-tabs">
-        <el-tab-pane label="我的会员" name="my-membership" />
-        <el-tab-pane label="会员等级" name="levels" />
-        <el-tab-pane label="会员历史" name="history" />
-      </el-tabs>
+    <div class="max-w-7xl mx-auto">
+      <Tabs v-model="activeTab" class="space-y-6">
+        <div class="bg-white rounded-lg p-2 inline-flex">
+          <TabsList>
+            <TabsTrigger value="my-membership">我的会员</TabsTrigger>
+            <TabsTrigger value="levels">会员等级</TabsTrigger>
+            <TabsTrigger value="history">会员历史</TabsTrigger>
+          </TabsList>
+        </div>
 
-      <div v-loading="loading" class="tab-content">
-        <template v-if="activeTab === 'my-membership'">
-          <div class="my-membership">
-            <el-card class="membership-card" v-if="userMembership">
-              <div class="membership-header">
-                <div class="membership-info">
-                  <div class="membership-badge">
-                    <el-icon :size="48" color="#FFD700"><Diamond /></el-icon>
+        <div v-if="loading" class="flex justify-center py-20">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+
+        <TabsContent v-else value="my-membership">
+          <div class="space-y-6">
+            <Card v-if="userMembership" class="overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-0">
+              <CardContent class="p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+                  <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center">
+                      <Gem class="w-12 h-12" color="#FFD700" />
+                    </div>
+                    <div>
+                      <h2 class="text-2xl font-bold">{{ userMembership.levelName }}</h2>
+                      <p class="text-white/90">尊享{{ userMembership.discount * 100 }}折优惠</p>
+                    </div>
                   </div>
-                  <div class="membership-details">
-                    <h2 class="membership-level">{{ userMembership.levelName }}</h2>
-                    <p class="membership-description">尊享{{ userMembership.discount * 100 }}折优惠</p>
+                  <Badge :variant="userMembership.status === 'active' ? 'success' : 'secondary'" class="text-base px-4 py-1">
+                    {{ userMembership.status === 'active' ? '生效中' : '已过期' }}
+                  </Badge>
+                </div>
+
+                <div class="mt-6 bg-white/10 rounded-lg p-6 space-y-5">
+                  <div class="grid grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-white/15 rounded-lg">
+                      <div class="text-sm text-white/80">当前积分</div>
+                      <div class="text-2xl font-bold mt-2">{{ userMembership.points }}</div>
+                    </div>
+                    <div class="text-center p-4 bg-white/15 rounded-lg">
+                      <div class="text-sm text-white/80">折扣率</div>
+                      <div class="text-2xl font-bold mt-2">{{ userMembership.discount * 100 }}%</div>
+                    </div>
+                    <div class="text-center p-4 bg-white/15 rounded-lg">
+                      <div class="text-sm text-white/80">剩余天数</div>
+                      <div class="text-2xl font-bold mt-2">{{ daysUntilExpiry }}天</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-sm mb-2">
+                      <span>升级进度</span>
+                      <span>{{ Math.round(progressToNextLevel) }}%</span>
+                    </div>
+                    <Progress :model-value="progressToNextLevel" class="h-3" />
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row gap-6 text-sm text-white/90">
+                    <div class="flex items-center gap-2">
+                      <Calendar class="w-4 h-4" />
+                      <span>生效日期：{{ userMembership.startDate }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <Calendar class="w-4 h-4" />
+                      <span>到期日期：{{ userMembership.endDate }}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <Button size="lg" variant="secondary" @click="handleUpgrade">升级会员</Button>
+                    <Button size="lg" variant="outline" class="bg-transparent border-white text-white hover:bg-white/20">查看权益</Button>
                   </div>
                 </div>
-                <el-tag
-                  :type="userMembership.status === 'active' ? 'success' : 'info'"
-                  size="large"
-                  class="status-tag"
-                >
-                  {{ userMembership.status === 'active' ? '生效中' : '已过期' }}
-                </el-tag>
+              </CardContent>
+            </Card>
+
+            <div v-else class="flex flex-col items-center justify-center py-20 bg-white rounded-lg">
+              <p class="text-gray-500">您还不是会员</p>
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>会员权益</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+                  <div
+                    v-for="(benefit, index) in benefits"
+                    :key="index"
+                    class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:shadow-md transition-all hover:-translate-y-1"
+                  >
+                    <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white">
+                      <component :is="benefit.icon" class="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">{{ benefit.title }}</div>
+                      <div class="text-sm text-gray-500">{{ benefit.description }}</div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent v-if="activeTab === 'levels'" value="levels">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <Card
+              v-for="(level, index) in sortedLevels"
+              :key="level.id"
+              class="overflow-hidden hover:shadow-xl transition-all hover:-translate-y-2"
+              :class="{ 'ring-2 ring-green-500': userMembership?.levelId === level.id }"
+            >
+              <div class="text-center p-6 text-white" :style="{ backgroundColor: getLevelColor(index) }">
+                <div class="mb-3">
+                  <component :is="getLevelIcon(index)" class="w-10 h-10 inline-block" />
+                </div>
+                <h3 class="text-xl font-bold">{{ level.name }}</h3>
+                <div class="text-3xl font-bold mt-2">{{ level.discount * 100 }}折</div>
               </div>
 
-              <div class="membership-body">
-                <div class="membership-stats">
-                  <div class="stat-item">
-                    <div class="stat-label">当前积分</div>
-                    <div class="stat-value">{{ userMembership.points }}</div>
-                  </div>
-                  <div class="stat-item">
-                    <div class="stat-label">折扣率</div>
-                    <div class="stat-value">{{ userMembership.discount * 100 }}%</div>
-                  </div>
-                  <div class="stat-item">
-                    <div class="stat-label">剩余天数</div>
-                    <div class="stat-value">{{ daysUntilExpiry }}天</div>
-                  </div>
+              <CardContent class="p-6 space-y-4">
+                <div class="flex justify-between">
+                  <span class="text-gray-500">所需积分</span>
+                  <span class="text-xl font-bold text-green-500">{{ level.minPoints }}</span>
                 </div>
 
-                <el-progress
-                  :percentage="progressToNextLevel"
-                  :format="() => `升级进度 ${Math.round(progressToNextLevel)}%`"
-                  class="upgrade-progress"
-                />
+                <p class="text-sm text-gray-600 leading-relaxed">{{ level.description || '暂无描述' }}</p>
 
-                <div class="membership-dates">
-                  <div class="date-item">
-                    <el-icon><Calendar /></el-icon>
-                    <span>生效日期：{{ userMembership.startDate }}</span>
-                  </div>
-                  <div class="date-item">
-                    <el-icon><Calendar /></el-icon>
-                    <span>到期日期：{{ userMembership.endDate }}</span>
-                  </div>
+                <div class="border-t pt-4">
+                  <div class="font-medium text-gray-900 mb-3">包含权益</div>
+                  <ul class="space-y-2">
+                    <li v-for="(benefit, i) in level.benefits" :key="i" class="flex items-center gap-2 text-sm text-gray-600">
+                      <Star class="w-4 h-4 text-green-500" />
+                      {{ benefit }}
+                    </li>
+                  </ul>
                 </div>
 
-                <div class="membership-actions">
-                  <el-button type="primary" size="large" round @click="handleUpgrade">
-                    升级会员
-                  </el-button>
-                  <el-button size="large" round>
-                    查看权益
-                  </el-button>
-                </div>
-              </div>
-            </el-card>
-
-            <el-empty v-else description="您还不是会员" />
-
-            <el-card class="benefits-card">
-              <template #header>
-                <h3 class="card-title">会员权益</h3>
-              </template>
-
-              <div class="benefits-grid">
-                <div
-                  v-for="(benefit, index) in benefits"
-                  :key="index"
-                  class="benefit-item"
+                <Button
+                  v-if="userMembership?.levelId !== level.id"
+                  block
+                  @click="handlePurchase(level)"
                 >
-                  <div class="benefit-icon">
-                    <el-icon :size="32"><component :is="benefit.icon" /></el-icon>
-                  </div>
-                  <div class="benefit-info">
-                    <div class="benefit-title">{{ benefit.title }}</div>
-                    <div class="benefit-description">{{ benefit.description }}</div>
-                  </div>
-                </div>
+                  {{ userMembership && level.minPoints > userMembership.points ? '购买' : '升级' }}
+                </Button>
+                <Badge v-else variant="success" block class="text-center py-2 text-base">
+                  当前等级
+                </Badge>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent v-if="activeTab === 'history'" value="history">
+          <Card>
+            <CardContent class="p-6">
+              <Table v-if="userMembership">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>会员等级</TableHead>
+                    <TableHead>开始日期</TableHead>
+                    <TableHead>结束日期</TableHead>
+                    <TableHead>折扣率</TableHead>
+                    <TableHead>积分</TableHead>
+                    <TableHead>状态</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell>{{ userMembership.levelName }}</TableCell>
+                    <TableCell>{{ userMembership.startDate }}</TableCell>
+                    <TableCell>{{ userMembership.endDate }}</TableCell>
+                    <TableCell>{{ userMembership.discount * 100 }}%</TableCell>
+                    <TableCell>{{ userMembership.points }}</TableCell>
+                    <TableCell>
+                      <Badge :variant="userMembership.status === 'active' ? 'success' : 'secondary'">
+                        {{ userMembership.status === 'active' ? '生效中' : '已过期' }}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+
+              <div v-else class="flex flex-col items-center justify-center py-20">
+                <p class="text-gray-500">暂无会员记录</p>
               </div>
-            </el-card>
-          </div>
-        </template>
-
-        <template v-if="activeTab === 'levels'">
-          <div class="levels-comparison">
-            <el-row :gutter="24">
-              <el-col
-                v-for="(level, index) in sortedLevels"
-                :key="level.id"
-                :xs="24"
-                :sm="12"
-                :md="8"
-                :lg="6"
-              >
-                <el-card
-                  class="level-card"
-                  :class="{ 'current-level': userMembership?.levelId === level.id }"
-                >
-                  <div class="level-header" :style="{ backgroundColor: getLevelColor(index) }">
-                    <div class="level-icon">
-                      <el-icon :size="40" color="white"><component :is="getLevelIcon(index)" /></el-icon>
-                    </div>
-                    <h3 class="level-name">{{ level.name }}</h3>
-                    <div class="level-discount">{{ level.discount * 100 }}折</div>
-                  </div>
-
-                  <div class="level-body">
-                    <div class="level-points">
-                      <span class="points-label">所需积分</span>
-                      <span class="points-value">{{ level.minPoints }}</span>
-                    </div>
-
-                    <div class="level-description">
-                      {{ level.description || '暂无描述' }}
-                    </div>
-
-                    <el-divider />
-
-                    <div class="level-benefits">
-                      <div class="benefits-title">包含权益</div>
-                      <ul class="benefits-list">
-                        <li v-for="(benefit, i) in level.benefits" :key="i">
-                          <el-icon color="#4CAF50"><Star /></el-icon>
-                          {{ benefit }}
-                        </li>
-                      </ul>
-                    </div>
-
-                    <el-button
-                      v-if="userMembership?.levelId !== level.id"
-                      type="primary"
-                      block
-                      round
-                      @click="handlePurchase(level)"
-                    >
-                      {{ userMembership && level.minPoints > userMembership.points ? '购买' : '升级' }}
-                    </el-button>
-                    <el-tag v-else type="success" block>
-                      当前等级
-                    </el-tag>
-                  </div>
-                </el-card>
-              </el-col>
-            </el-row>
-          </div>
-        </template>
-
-        <template v-if="activeTab === 'history'">
-          <div class="membership-history">
-            <el-table :data="userMembership ? [userMembership] : []" style="width: 100%">
-              <el-table-column prop="levelName" label="会员等级" width="150" />
-              <el-table-column prop="startDate" label="开始日期" width="150" />
-              <el-table-column prop="endDate" label="结束日期" width="150" />
-              <el-table-column label="折扣率" width="100">
-                <template #default="{ row }">
-                  {{ row.discount * 100 }}%
-                </template>
-              </el-table-column>
-              <el-table-column prop="points" label="积分" width="100" />
-              <el-table-column label="状态" width="100">
-                <template #default="{ row }">
-                  <el-tag :type="row.status === 'active' ? 'success' : 'info'">
-                    {{ row.status === 'active' ? '生效中' : '已过期' }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-            </el-table>
-
-            <el-empty v-if="!userMembership" description="暂无会员记录" />
-          </div>
-        </template>
-      </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
 
-    <el-dialog
-      v-model="purchaseDialogVisible"
-      title="购买会员"
-      width="500px"
-    >
-      <div v-if="selectedLevel" class="purchase-dialog">
-        <div class="purchase-info">
-          <div class="purchase-level">
-            <el-icon :size="48" :color="getLevelColor(2)"><Diamond /></el-icon>
-            <h3>{{ selectedLevel.name }}</h3>
+    <Dialog v-model:open="purchaseDialogVisible">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>购买会员</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedLevel" class="space-y-4 py-4">
+          <div class="text-center">
+            <component :is="getLevelIcon(2)" class="w-12 h-12 inline-block" :color="getLevelColor(2)" />
+            <h3 class="text-xl font-bold text-gray-900 mt-2">{{ selectedLevel.name }}</h3>
           </div>
-          <div class="purchase-price">
-            <span class="price-label">价格</span>
-            <span class="price-value">
-              ¥{{ selectedLevel.name === '白银会员' ? '99' : selectedLevel.name === '黄金会员' ? '199' : '399' }}
-            </span>
+          <div class="text-center">
+            <span class="text-sm text-gray-500 block mb-2">价格</span>
+            <span class="text-4xl font-bold text-red-500">¥{{ getPrice(selectedLevel) }}</span>
           </div>
-          <el-divider />
-          <div class="purchase-benefits">
-            <div class="benefits-title">会员权益</div>
-            <ul class="benefits-list">
-              <li v-for="(benefit, i) in selectedLevel.benefits" :key="i">
-                <el-icon color="#4CAF50"><Star /></el-icon>
+          <div class="border-t pt-4">
+            <div class="font-medium text-gray-900 mb-3">会员权益</div>
+            <ul class="space-y-2">
+              <li v-for="(benefit, i) in selectedLevel.benefits" :key="i" class="flex items-center gap-2 text-sm text-gray-600">
+                <Star class="w-4 h-4 text-green-500" />
                 {{ benefit }}
               </li>
             </ul>
           </div>
         </div>
-      </div>
-
-      <template #footer>
-        <el-button @click="purchaseDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmPurchase">确定购买</el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="purchaseDialogVisible = false">取消</Button>
+          <Button @click="confirmPurchase">确定购买</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.membership-page {
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.page-header {
-  text-align: center;
-  margin-bottom: 30px;
-  padding-top: 20px;
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 12px 0;
-}
-
-.page-description {
-  font-size: 16px;
-  color: #666666;
-  margin: 0;
-}
-
-.container {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.membership-tabs {
-  margin-bottom: 24px;
-  background-color: #fff;
-  padding: 0 20px;
-  border-radius: 8px;
-}
-
-.tab-content {
-  min-height: 400px;
-}
-
-.my-membership {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.membership-card {
-  border-radius: 12px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.membership-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px;
-}
-
-.membership-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.membership-badge {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.membership-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.membership-level {
-  font-size: 28px;
-  font-weight: bold;
-  margin: 0;
-}
-
-.membership-description {
-  font-size: 16px;
-  opacity: 0.9;
-  margin: 0;
-}
-
-.status-tag {
-  font-size: 16px;
-  padding: 8px 16px;
-}
-
-.membership-body {
-  padding: 24px;
-  background-color: rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.membership-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.stat-item {
-  text-align: center;
-  padding: 16px;
-  background-color: rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-}
-
-.stat-label {
-  font-size: 14px;
-  opacity: 0.8;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.upgrade-progress {
-  margin: 8px 0;
-}
-
-.membership-dates {
-  display: flex;
-  gap: 24px;
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.date-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.membership-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-}
-
-.benefits-card {
-  border-radius: 8px;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.benefits-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  padding: 16px;
-}
-
-.benefit-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.benefit-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.benefit-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background-color: #4CAF50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.benefit-info {
-  flex: 1;
-}
-
-.benefit-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333333;
-  margin-bottom: 4px;
-}
-
-.benefit-description {
-  font-size: 14px;
-  color: #666666;
-}
-
-.levels-comparison {
-  padding: 20px 0;
-}
-
-.level-card {
-  margin-bottom: 24px;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.level-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
-
-.level-card.current-level {
-  border: 2px solid #4CAF50;
-}
-
-.level-header {
-  padding: 24px;
-  text-align: center;
-  color: white;
-}
-
-.level-icon {
-  margin-bottom: 12px;
-}
-
-.level-name {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 0 0 8px 0;
-}
-
-.level-discount {
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.level-body {
-  padding: 24px;
-}
-
-.level-points {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.points-label {
-  font-size: 14px;
-  color: #666666;
-}
-
-.points-value {
-  font-size: 20px;
-  font-weight: bold;
-  color: #4CAF50;
-}
-
-.level-description {
-  font-size: 14px;
-  color: #666666;
-  margin-bottom: 16px;
-  line-height: 1.6;
-}
-
-.level-benefits {
-  margin-bottom: 20px;
-}
-
-.benefits-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333333;
-  margin-bottom: 12px;
-}
-
-.benefits-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.benefits-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #666666;
-}
-
-.membership-history {
-  padding: 20px;
-}
-
-.purchase-dialog {
-  padding: 20px;
-}
-
-.purchase-info {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.purchase-level {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.purchase-level h3 {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.purchase-price {
-  text-align: center;
-}
-
-.price-label {
-  font-size: 14px;
-  color: #666666;
-  display: block;
-  margin-bottom: 8px;
-}
-
-.price-value {
-  font-size: 36px;
-  font-weight: bold;
-  color: #f44336;
-}
-
-.purchase-benefits {
-  margin-top: 16px;
-}
-
-.purchase-benefits .benefits-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333333;
-  margin-bottom: 12px;
-}
-
-.purchase-benefits .benefits-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-@media (max-width: 768px) {
-  .membership-page {
-    padding: 16px;
-  }
-
-  .page-title {
-    font-size: 24px;
-  }
-
-  .membership-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .membership-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .membership-dates {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .membership-actions {
-    flex-direction: column;
-  }
-
-  .benefits-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import {
-  ElForm, ElFormItem, ElInput, ElButton, ElMessage, ElCard, ElDivider,
-  ElSelect, ElOption, ElInputNumber, ElSwitch, ElUpload, ElImage, ElRadioGroup,
-  ElRadio
-} from 'element-plus'
-import { UploadFilled, ArrowLeft } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Upload, Sparkles, X } from 'lucide-vue-next'
 import {
   getServiceItemDetail,
   createServiceItem,
@@ -14,6 +10,18 @@ import {
   type ServiceItemCreateRequest,
   type ServiceItemUpdateRequest
 } from '@/api/pms/serviceItem'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import Switch from '@/components/ui/switch/Switch.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -36,7 +44,7 @@ const formData = ref<ServiceItemCreateRequest & { id?: number; status?: 0 | 1 }>
   status: 1
 })
 
-const formRef = ref()
+const formErrors = ref<Record<string, string>>({})
 const loading = ref(false)
 const isEdit = ref(false)
 const imageUrl = ref('')
@@ -60,33 +68,46 @@ const unitOptions = [
   { value: '套餐', label: '套餐' }
 ]
 
-// 表单验证规则
-const rules = {
-  name: [
-    { required: true, message: '请输入服务名称', trigger: 'blur' },
-    { min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur' }
-  ],
-  price: [
-    { required: true, message: '请输入价格', trigger: 'blur' },
-    { type: 'number', min: 0, message: '价格必须大于等于 0', trigger: 'blur' }
-  ],
-  duration: [
-    { required: true, message: '请输入时长', trigger: 'blur' },
-    { type: 'number', min: 1, message: '时长必须大于 0', trigger: 'blur' }
-  ],
-  code: [
-    { max: 50, message: '编码长度不能超过 50 个字符', trigger: 'blur' }
-  ]
+// 表单验证
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  let isValid = true
+
+  if (!formData.value.name) {
+    formErrors.value.name = '请输入服务名称'
+    isValid = false
+  } else if (formData.value.name.length < 2 || formData.value.name.length > 100) {
+    formErrors.value.name = '长度在 2 到 100 个字符'
+    isValid = false
+  }
+  if (formData.value.price < 0) {
+    formErrors.value.price = '价格必须大于等于 0'
+    isValid = false
+  }
+  if (formData.value.duration < 1) {
+    formErrors.value.duration = '时长必须大于 0'
+    isValid = false
+  }
+  if (formData.value.code && formData.value.code.length > 50) {
+    formErrors.value.code = '编码长度不能超过 50 个字符'
+    isValid = false
+  }
+
+  return isValid
 }
 
 // 图片上传处理
-const handleImageChange = (file: any) => {
+const handleImageChange = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
   const reader = new FileReader()
   reader.onload = (e) => {
     imageUrl.value = e.target?.result as string
     formData.value.images = imageUrl.value
   }
-  reader.readAsDataURL(file.raw)
+  reader.readAsDataURL(file)
 }
 
 // 图片移除
@@ -98,7 +119,7 @@ const handleImageRemove = () => {
 // 自动生成服务编码
 const generateCode = () => {
   if (!formData.value.name) {
-    ElMessage.warning('请先输入服务名称')
+    toast.warning('请先输入服务名称')
     return
   }
   const prefix = formData.value.type ? formData.value.type.substring(0, 3).toUpperCase() : 'SVC'
@@ -109,36 +130,32 @@ const generateCode = () => {
 
 // 保存服务项目
 const handleSave = async () => {
-  if (!formRef.value) return
+  if (!validateForm()) return
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    loading.value = true
-    try {
-      const data = {
-        ...formData.value,
-        images: formData.value.images || undefined,
-        icon: formData.value.icon || undefined,
-        categoryId: formData.value.categoryId || undefined
-      }
-
-      if (isEdit.value && formData.value.id) {
-        await updateServiceItem(formData.value.id, data as ServiceItemUpdateRequest)
-        ElMessage.success('服务项目更新成功')
-      } else {
-        await createServiceItem(data as ServiceItemCreateRequest)
-        ElMessage.success('服务项目创建成功')
-      }
-
-      router.push('/merchant/pms/service-items')
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新服务项目失败' : '创建服务项目失败')
-      console.error('保存服务项目失败:', error)
-    } finally {
-      loading.value = false
+  loading.value = true
+  try {
+    const data = {
+      ...formData.value,
+      images: formData.value.images || undefined,
+      icon: formData.value.icon || undefined,
+      categoryId: formData.value.categoryId || undefined
     }
-  })
+
+    if (isEdit.value && formData.value.id) {
+      await updateServiceItem(formData.value.id, data as ServiceItemUpdateRequest)
+      toast.success('服务项目更新成功')
+    } else {
+      await createServiceItem(data as ServiceItemCreateRequest)
+      toast.success('服务项目创建成功')
+    }
+
+    router.push('/merchant/pms/service-items')
+  } catch (error) {
+    toast.error(isEdit.value ? '更新服务项目失败' : '创建服务项目失败')
+    console.error('保存服务项目失败:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 // 取消并返回
@@ -177,7 +194,7 @@ const loadServiceItemDetail = async () => {
       imageUrl.value = detail.images.split(',')[0]
     }
   } catch (error) {
-    ElMessage.error('获取服务项目详情失败')
+    toast.error('获取服务项目详情失败')
     console.error('获取服务项目详情失败:', error)
   } finally {
     loading.value = false
@@ -193,280 +210,214 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="pms-service-item-edit">
+  <div class="pms-service-item-edit p-6">
     <!-- 页面标题 -->
-    <div class="page-header">
-      <h2 class="page-title">{{ isEdit ? '编辑服务项目' : '添加服务项目' }}</h2>
-      <el-button :icon="ArrowLeft" @click="handleCancel">返回列表</el-button>
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-xl font-semibold text-gray-900">{{ isEdit ? '编辑服务项目' : '添加服务项目' }}</h2>
+      <Button variant="outline" @click="handleCancel">
+        <ArrowLeft class="h-4 w-4 mr-1" />
+        返回列表
+      </Button>
     </div>
 
-    <el-card v-loading="loading">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-        label-position="top"
-      >
-        <!-- 基本信息 -->
-        <el-divider content-position="left">基本信息</el-divider>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="服务名称" prop="name">
-              <el-input
-                v-model="formData.name"
-                placeholder="请输入服务名称"
-                maxlength="100"
-                show-word-limit
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="服务编码" prop="code">
-              <el-input
-                v-model="formData.code"
-                placeholder="请输入服务编码或点击生成"
-                maxlength="50"
-              >
-                <template #append>
-                  <el-button @click="generateCode">生成编码</el-button>
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="服务类型" prop="type">
-              <el-select v-model="formData.type" placeholder="请选择服务类型" style="width: 100%">
-                <el-option
-                  v-for="item in serviceTypes"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
+        <form v-else @submit.prevent="handleSave" class="space-y-6">
+          <!-- 基本信息 -->
+          <div>
+            <h3 class="text-base font-semibold text-gray-900 mb-4 pl-2.5 border-l-4 border-blue-500">基本信息</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务名称 <span class="text-red-500">*</span></label>
+                <Input
+                  v-model="formData.name"
+                  placeholder="请输入服务名称"
+                  maxlength="100"
+                  :class="formErrors.name ? 'border-red-500' : ''"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
+                <p v-if="formErrors.name" class="text-xs text-red-500">{{ formErrors.name }}</p>
+              </div>
 
-          <el-col :span="12">
-            <el-form-item label="计量单位" prop="unit">
-              <el-select v-model="formData.unit" placeholder="请选择计量单位" style="width: 100%">
-                <el-option
-                  v-for="item in unitOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务编码</label>
+                <div class="flex gap-2">
+                  <Input
+                    v-model="formData.code"
+                    placeholder="请输入服务编码或点击生成"
+                    maxlength="50"
+                    class="flex-1"
+                    :class="formErrors.code ? 'border-red-500' : ''"
+                  />
+                  <Button variant="outline" type="button" @click="generateCode">
+                    <Sparkles class="h-4 w-4 mr-1" />
+                    生成编码
+                  </Button>
+                </div>
+                <p v-if="formErrors.code" class="text-xs text-red-500">{{ formErrors.code }}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务类型 <span class="text-red-500">*</span></label>
+                <Select v-model="formData.type">
+                  <SelectTrigger>
+                    <SelectValue placeholder="请选择服务类型" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in serviceTypes" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">计量单位 <span class="text-red-500">*</span></label>
+                <Select v-model="formData.unit">
+                  <SelectTrigger>
+                    <SelectValue placeholder="请选择计量单位" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="item in unitOptions" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div class="space-y-2 mt-4">
+              <label class="text-sm font-medium text-gray-700">服务描述</label>
+              <textarea
+                v-model="formData.description"
+                placeholder="请输入服务描述"
+                maxlength="1000"
+                rows="4"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- 价格和时间 -->
+          <div>
+            <h3 class="text-base font-semibold text-gray-900 mb-4 pl-2.5 border-l-4 border-blue-500">价格和时间</h3>
+            <div class="grid grid-cols-3 gap-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务价格 <span class="text-red-500">*</span></label>
+                <Input
+                  v-model="formData.price"
+                  type="number"
+                  :min="0"
+                  step="1"
+                  :class="formErrors.price ? 'border-red-500' : ''"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+                <p v-if="formErrors.price" class="text-xs text-red-500">{{ formErrors.price }}</p>
+              </div>
 
-        <el-form-item label="服务描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入服务描述"
-            maxlength="1000"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <!-- 价格和时间 -->
-        <el-divider content-position="left">价格和时间</el-divider>
-
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-form-item label="服务价格" prop="price">
-              <el-input-number
-                v-model="formData.price"
-                :min="0"
-                :precision="2"
-                :step="1"
-                placeholder="请输入价格"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="成本价格" prop="costPrice">
-              <el-input-number
-                v-model="formData.costPrice"
-                :min="0"
-                :precision="2"
-                :step="1"
-                placeholder="请输入成本价格"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="服务时长" prop="duration">
-              <el-input-number
-                v-model="formData.duration"
-                :min="1"
-                :step="5"
-                placeholder="请输入时长（分钟）"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <!-- 图片和展示 -->
-        <el-divider content-position="left">图片和展示</el-divider>
-
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="服务图标" prop="icon">
-              <el-input
-                v-model="formData.icon"
-                placeholder="请输入图标 URL 或使用默认图标"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="服务图片">
-              <el-upload
-                class="image-uploader"
-                action="#"
-                :auto-upload="false"
-                :show-file-list="false"
-                :on-change="handleImageChange"
-                :on-remove="handleImageRemove"
-                accept="image/*"
-              >
-                <el-image
-                  v-if="imageUrl"
-                  :src="imageUrl"
-                  fit="cover"
-                  style="width: 200px; height: 150px; border-radius: 8px;"
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">成本价格</label>
+                <Input
+                  v-model="formData.costPrice"
+                  type="number"
+                  :min="0"
+                  step="1"
                 />
-                <el-icon v-else class="uploader-icon"><UploadFilled /></el-icon>
-              </el-upload>
-            </el-form-item>
-          </el-col>
-        </el-row>
+              </div>
 
-        <el-row :gutter="20">
-          <el-col :span="8">
-            <el-form-item label="是否热门" prop="isPopular">
-              <el-radio-group v-model="formData.isPopular">
-                <el-radio :label="1">是</el-radio>
-                <el-radio :label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务时长(分钟) <span class="text-red-500">*</span></label>
+                <Input
+                  v-model="formData.duration"
+                  type="number"
+                  :min="1"
+                  step="5"
+                  :class="formErrors.duration ? 'border-red-500' : ''"
+                />
+                <p v-if="formErrors.duration" class="text-xs text-red-500">{{ formErrors.duration }}</p>
+              </div>
+            </div>
+          </div>
 
-          <el-col :span="8">
-            <el-form-item label="状态" prop="status">
-              <el-switch
-                v-model="formData.status"
-                :active-value="1"
-                :inactive-value="0"
-                active-text="启用"
-                inactive-text="禁用"
-              />
-            </el-form-item>
-          </el-col>
+          <!-- 图片和展示 -->
+          <div>
+            <h3 class="text-base font-semibold text-gray-900 mb-4 pl-2.5 border-l-4 border-blue-500">图片和展示</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务图标</label>
+                <Input
+                  v-model="formData.icon"
+                  placeholder="请输入图标 URL"
+                />
+              </div>
 
-          <el-col :span="8">
-            <el-form-item label="排序" prop="sortOrder">
-              <el-input-number
-                v-model="formData.sortOrder"
-                :min="0"
-                :step="1"
-                placeholder="数字越小越靠前"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">服务图片</label>
+                <div class="flex items-center gap-4">
+                  <label class="w-[200px] h-[150px] border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer hover:border-blue-400 transition relative overflow-hidden">
+                    <input type="file" accept="image/*" class="hidden" @change="handleImageChange" />
+                    <img v-if="imageUrl" :src="imageUrl" class="w-full h-full object-cover rounded-lg" />
+                    <Upload v-else class="h-12 w-12 text-gray-400" />
+                  </label>
+                  <Button v-if="imageUrl" variant="outline" size="sm" type="button" @click="handleImageRemove">
+                    <X class="h-4 w-4 mr-1" />
+                    移除
+                  </Button>
+                </div>
+              </div>
+            </div>
 
-        <!-- 操作按钮 -->
-        <el-divider />
+            <div class="grid grid-cols-3 gap-4 mt-4">
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">是否热门</label>
+                <div class="flex gap-4">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" :value="1" v-model="formData.isPopular" class="text-primary" />
+                    <span class="text-sm text-gray-700">是</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" :value="0" v-model="formData.isPopular" class="text-primary" />
+                    <span class="text-sm text-gray-700">否</span>
+                  </label>
+                </div>
+              </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="loading" @click="handleSave">
-            保存
-          </el-button>
-          <el-button @click="handleCancel">
-            取消
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">状态</label>
+                <div class="flex items-center gap-2">
+                  <Switch :model-value="formData.status === 1" @update:model-value="(v) => formData.status = v ? 1 : 0" />
+                  <span class="text-sm text-gray-600">{{ formData.status === 1 ? '启用' : '禁用' }}</span>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-700">排序</label>
+                <Input
+                  v-model="formData.sortOrder"
+                  type="number"
+                  :min="0"
+                  step="1"
+                  placeholder="数字越小越靠前"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="flex gap-3 pt-4 border-t">
+            <Button class="bg-primary" :disabled="loading" type="submit">
+              保存
+            </Button>
+            <Button variant="outline" type="button" @click="handleCancel">
+              取消
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.pms-service-item-edit {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-:deep(.el-card) {
-  border-radius: 8px;
-}
-
-:deep(.el-divider) {
-  margin: 20px 0;
-}
-
-:deep(.el-divider__text) {
-  font-weight: 600;
-  color: #303133;
-}
-
-.image-uploader {
-  width: 100%;
-}
-
-.image-uploader .el-upload {
-  border: 1px dashed var(--el-border-color);
-  border-radius: 8px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: var(--el-transition-duration-fast);
-  width: 200px;
-  height: 150px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.image-uploader .el-upload:hover {
-  border-color: var(--el-color-primary);
-}
-
-.uploader-icon {
-  font-size: 48px;
-  color: #8c939d;
-}
-
-:deep(.el-form-item__label) {
-  font-weight: 500;
-}
-</style>
