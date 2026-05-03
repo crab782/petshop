@@ -1,14 +1,29 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { 
-  ElCard, ElRow, ElCol, ElTable, ElTableColumn, ElTag, ElButton, 
-  ElDatePicker, ElSelect, ElOption, ElForm, ElFormItem, ElStatistic,
-  ElIcon, ElTabs, ElTabPane, ElProgress
-} from 'element-plus'
-import { 
-  TrendCharts, Goods, Money, Warning, Download, Timer, 
-  PieChart, BarChart, LineChart
-} from '@element-plus/icons-vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
+import { DatePicker } from '@/components/ui/date-picker'
+import {
+  TrendingUp,
+  Package,
+  DollarSign,
+  AlertTriangle,
+  Download,
+  Clock,
+  PieChart,
+  BarChart3,
+  LineChart,
+} from 'lucide-vue-next'
 import { useAsync } from '@/composables/useAsync'
 import * as echarts from 'echarts'
 import { onUnmounted, nextTick } from 'vue'
@@ -130,14 +145,14 @@ const formatCurrency = (value: number) => {
   return `¥${value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-const getSlowMovingLevelTagType = (level: string) => {
-  const map: Record<string, string> = {
-    '严重滞销': 'danger',
-    '重度滞销': 'warning',
-    '中度滞销': 'warning',
-    '轻度滞销': 'info'
+const getSlowMovingLevelVariant = (level: string): 'default' | 'secondary' | 'destructive' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive'> = {
+    '严重滞销': 'destructive',
+    '重度滞销': 'destructive',
+    '中度滞销': 'secondary',
+    '轻度滞销': 'default'
   }
-  return map[level] || 'info'
+  return map[level] || 'default'
 }
 
 const initTurnoverChart = (data: any) => {
@@ -181,7 +196,7 @@ const initTurnoverChart = (data: any) => {
         type: 'bar',
         data: data.productTurnover.slice(0, 10).map((item: any) => item.inventoryValue),
         itemStyle: {
-          color: '#409eff'
+          color: '#3b82f6'
         }
       },
       {
@@ -189,7 +204,7 @@ const initTurnoverChart = (data: any) => {
         type: 'bar',
         data: data.productTurnover.slice(0, 10).map((item: any) => item.salesValue),
         itemStyle: {
-          color: '#67c23a'
+          color: '#22c55e'
         }
       }
     ]
@@ -380,280 +395,308 @@ onUnmounted(() => {
 
 <template>
   <div class="inventory-report">
-    <el-tabs v-model="activeTab" type="border-card">
-      <el-tab-pane label="库存概览" name="summary">
-        <el-row :gutter="16" class="stats-row">
-          <el-col :span="4">
-            <el-card shadow="hover" class="stat-card">
-              <div class="stat-icon goods-icon">
-                <el-icon><Goods /></el-icon>
+    <Tabs v-model="activeTab" class="space-y-6">
+      <TabsList class="grid w-full grid-cols-6">
+        <TabsTrigger value="summary">库存概览</TabsTrigger>
+        <TabsTrigger value="turnover">库存周转率</TabsTrigger>
+        <TabsTrigger value="slow-moving">滞销品分析</TabsTrigger>
+        <TabsTrigger value="abc">ABC 分析</TabsTrigger>
+        <TabsTrigger value="age">库龄分析</TabsTrigger>
+        <TabsTrigger value="structure">库存结构</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="summary">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <Card class="rounded-xl">
+            <CardContent class="p-4 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-blue-400 flex items-center justify-center flex-shrink-0">
+                <Package class="w-8 h-8 text-white" />
               </div>
-              <div class="stat-content">
-                <div class="stat-label">总库存 SKU 数</div>
-                <el-statistic :value="stats?.totalSkus || 0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-muted-foreground mb-2">总库存 SKU 数</div>
+                <div class="text-2xl font-semibold">{{ stats?.totalSkus || 0 }}</div>
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="5">
-            <el-card shadow="hover" class="stat-card">
-              <div class="stat-icon money-icon">
-                <el-icon><Money /></el-icon>
+            </CardContent>
+          </Card>
+
+          <Card class="rounded-xl">
+            <CardContent class="p-4 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-green-500 to-green-400 flex items-center justify-center flex-shrink-0">
+                <DollarSign class="w-8 h-8 text-white" />
               </div>
-              <div class="stat-content">
-                <div class="stat-label">库存总金额</div>
-                <el-statistic 
-                  :value="stats?.totalInventoryValue || 0" 
-                  :precision="2"
-                  :formatter="formatCurrency"
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-muted-foreground mb-2">库存总金额</div>
+                <div class="text-2xl font-semibold">{{ formatCurrency(stats?.totalInventoryValue || 0) }}</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card class="rounded-xl">
+            <CardContent class="p-4 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-400 flex items-center justify-center flex-shrink-0">
+                <AlertTriangle class="w-8 h-8 text-white" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-muted-foreground mb-2">预警商品数</div>
+                <div class="text-2xl font-semibold text-yellow-500">{{ stats?.warningCount || 0 }}</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card class="rounded-xl">
+            <CardContent class="p-4 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-gray-500 to-gray-400 flex items-center justify-center flex-shrink-0">
+                <Download class="w-8 h-8 text-white" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-muted-foreground mb-2">期间入库数</div>
+                <div class="text-2xl font-semibold">{{ stats?.totalInCount || 0 }}</div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card class="rounded-xl">
+            <CardContent class="p-4 flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-red-500 to-red-400 flex items-center justify-center flex-shrink-0">
+                <TrendingUp class="w-8 h-8 text-white" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-muted-foreground mb-2">期间出库数</div>
+                <div class="text-2xl font-semibold">{{ stats?.totalOutCount || 0 }}</div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="turnover">
+        <Card>
+          <CardHeader>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                <LineChart class="w-5 h-5" />
+                库存周转率分析
+              </CardTitle>
+              <div class="flex items-center gap-2">
+                <label class="text-sm font-medium">日期范围</label>
+                <DatePicker
+                  :model-value="dateRange"
+                  @update:model-value="dateRange = $event as [Date, Date]"
+                  @change="handleDateRangeChange"
+                  class="w-auto"
                 />
               </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="5">
-            <el-card shadow="hover" class="stat-card warning-card">
-              <div class="stat-icon warning-icon">
-                <el-icon><Warning /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">预警商品数</div>
-                <el-statistic :value="stats?.warningCount || 0" />
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="5">
-            <el-card shadow="hover" class="stat-card">
-              <div class="stat-icon in-icon">
-                <el-icon><Download /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">期间入库数</div>
-                <el-statistic :value="stats?.totalInCount || 0" />
-              </div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="5">
-            <el-card shadow="hover" class="stat-card">
-              <div class="stat-icon out-icon">
-                <el-icon><TrendCharts /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">期间出库数</div>
-                <el-statistic :value="stats?.totalOutCount || 0" />
-              </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </el-tab-pane>
-
-      <el-tab-pane label="库存周转率" name="turnover">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><LineChart /></el-icon>
-                库存周转率分析
-              </span>
-              <el-form :inline="true">
-                <el-form-item label="日期范围">
-                  <el-date-picker
-                    v-model="dateRange"
-                    type="daterange"
-                    range-separator="至"
-                    start-placeholder="开始日期"
-                    end-placeholder="结束日期"
-                    @change="handleDateRangeChange"
-                  />
-                </el-form-item>
-              </el-form>
             </div>
-          </template>
-          
-          <div ref="chartRefs.turnover" class="chart" v-loading="turnoverLoading"></div>
-          
-          <el-table :data="turnoverData" style="margin-top: 20px" v-loading="turnoverLoading">
-            <el-table-column prop="productName" label="商品名称" min-width="180" />
-            <el-table-column label="库存价值" width="120">
-              <template #default="{ row }">
-                {{ formatCurrency(row.inventoryValue) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="销售金额" width="120">
-              <template #default="{ row }">
-                {{ formatCurrency(row.salesValue) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="周转率" width="100">
-              <template #default="{ row }">
-                {{ (row.turnoverRate * 100).toFixed(2) }}%
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
+          </CardHeader>
+          <CardContent>
+            <div v-if="turnoverLoading" class="flex justify-center py-8">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+            <div v-else>
+              <div ref="chartRefs.turnover" class="h-[400px] w-full"></div>
 
-      <el-tab-pane label="滞销品分析" name="slow-moving">
-        <el-card>
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">
-                <el-icon><BarChart /></el-icon>
+              <Table class="mt-5">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>商品名称</TableHead>
+                    <TableHead class="w-[120px]">库存价值</TableHead>
+                    <TableHead class="w-[120px]">销售金额</TableHead>
+                    <TableHead class="w-[100px]">周转率</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow v-for="row in turnoverData" :key="row.productId">
+                    <TableCell class="font-medium">{{ row.productName }}</TableCell>
+                    <TableCell>{{ formatCurrency(row.inventoryValue) }}</TableCell>
+                    <TableCell>{{ formatCurrency(row.salesValue) }}</TableCell>
+                    <TableCell>{{ (row.turnoverRate * 100).toFixed(2) }}%</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="slow-moving">
+        <Card>
+          <CardHeader>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                <BarChart3 class="w-5 h-5" />
                 滞销品分析
-              </span>
-              <el-form :inline="true">
-                <el-form-item label="滞销天数">
-                  <el-select v-model="slowMovingDays" @change="handleSlowMovingDaysChange">
-                    <el-option label="30 天" :value="30" />
-                    <el-option label="60 天" :value="60" />
-                    <el-option label="90 天" :value="90" />
-                    <el-option label="180 天" :value="180" />
-                  </el-select>
-                </el-form-item>
-              </el-form>
+              </CardTitle>
+              <div class="flex items-center gap-2">
+                <label class="text-sm font-medium">滞销天数</label>
+                <select
+                  v-model="slowMovingDays"
+                  @change="handleSlowMovingDaysChange"
+                  class="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option :value="30">30 天</option>
+                  <option :value="60">60 天</option>
+                  <option :value="90">90 天</option>
+                  <option :value="180">180 天</option>
+                </select>
+              </div>
             </div>
-          </template>
-          
-          <el-table :data="slowMovingProducts" v-loading="slowMovingLoading">
-            <el-table-column prop="productName" label="商品名称" min-width="180" show-overflow-tooltip />
-            <el-table-column label="当前库存" width="100">
-              <template #default="{ row }">
-                {{ row.currentStock }}
-              </template>
-            </el-table-column>
-            <el-table-column label="库存价值" width="120">
-              <template #default="{ row }">
-                {{ formatCurrency(row.inventoryValue) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="未销售天数" width="120">
-              <template #default="{ row }">
-                {{ row.daysWithoutSale }} 天
-              </template>
-            </el-table-column>
-            <el-table-column label="滞销等级" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getSlowMovingLevelTagType(row.slowMovingLevel)" size="small">
-                  {{ row.slowMovingLevel }}
-                </el-tag>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
+          </CardHeader>
+          <CardContent>
+            <div v-if="slowMovingLoading" class="flex justify-center py-8">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="min-w-[180px]">商品名称</TableHead>
+                  <TableHead class="w-[100px]">当前库存</TableHead>
+                  <TableHead class="w-[120px]">库存价值</TableHead>
+                  <TableHead class="w-[120px]">未销售天数</TableHead>
+                  <TableHead class="w-[100px]">滞销等级</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in slowMovingProducts" :key="row.productId">
+                  <TableCell class="font-medium" :title="row.productName">{{ row.productName }}</TableCell>
+                  <TableCell>{{ row.currentStock }}</TableCell>
+                  <TableCell>{{ formatCurrency(row.inventoryValue) }}</TableCell>
+                  <TableCell>{{ row.daysWithoutSale }} 天</TableCell>
+                  <TableCell>
+                    <Badge :variant="getSlowMovingLevelVariant(row.slowMovingLevel)" class="text-xs">
+                      {{ row.slowMovingLevel }}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-      <el-tab-pane label="ABC 分析" name="abc">
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">ABC 分类占比</span>
-              </template>
-              <div ref="chartRefs.abc" class="chart" v-loading="abcLoading"></div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">ABC 分析说明</span>
-              </template>
-              <div class="abc-description">
-                <el-descriptions :column="1" border>
-                  <el-descriptions-item label="A 类商品">
-                    占库存总金额 70% 的商品，需要重点管理
-                  </el-descriptions-item>
-                  <el-descriptions-item label="B 类商品">
-                    占库存总金额 20% 的商品，需要常规管理
-                  </el-descriptions-item>
-                  <el-descriptions-item label="C 类商品">
-                    占库存总金额 10% 的商品，可以简化管理
-                  </el-descriptions-item>
-                </el-descriptions>
+      <TabsContent value="abc">
+        <div class="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">ABC 分类占比</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div v-if="abcLoading" class="flex justify-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </el-tab-pane>
+              <div v-else ref="chartRefs.abc" class="h-[400px] w-full"></div>
+            </CardContent>
+          </Card>
 
-      <el-tab-pane label="库龄分析" name="age">
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">库龄分布</span>
-              </template>
-              <div ref="chartRefs.age" class="chart" v-loading="ageLoading"></div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">库龄说明</span>
-              </template>
-              <div class="age-description">
-                <el-descriptions :column="1" border>
-                  <el-descriptions-item label="0-30 天">
-                    新鲜库存，周转良好
-                  </el-descriptions-item>
-                  <el-descriptions-item label="31-60 天">
-                    正常库存，需关注周转
-                  </el-descriptions-item>
-                  <el-descriptions-item label="61-90 天">
-                    较长库存，需促销处理
-                  </el-descriptions-item>
-                  <el-descriptions-item label="91-180 天">
-                    积压库存，需重点处理
-                  </el-descriptions-item>
-                  <el-descriptions-item label="180 天以上">
-                    严重积压，考虑清仓
-                  </el-descriptions-item>
-                </el-descriptions>
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">ABC 分析说明</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div class="space-y-4">
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">A 类商品</div>
+                  <div class="text-sm text-muted-foreground mt-1">占库存总金额 70% 的商品，需要重点管理</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">B 类商品</div>
+                  <div class="text-sm text-muted-foreground mt-1">占库存总金额 20% 的商品，需要常规管理</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">C 类商品</div>
+                  <div class="text-sm text-muted-foreground mt-1">占库存总金额 10% 的商品，可以简化管理</div>
+                </div>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </el-tab-pane>
+            </CardContent>
+          </Card>
+        </div>
+      </TabsContent>
 
-      <el-tab-pane label="库存结构" name="structure">
-        <el-row :gutter="16">
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">库存分类结构</span>
-              </template>
-              <div ref="chartRefs.structure" class="chart" v-loading="structureLoading"></div>
-            </el-card>
-          </el-col>
-          
-          <el-col :span="12">
-            <el-card>
-              <template #header>
-                <span class="card-title">结构分析</span>
-              </template>
-              <div class="structure-description">
+      <TabsContent value="age">
+        <div class="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">库龄分布</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div v-if="ageLoading" class="flex justify-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+              <div v-else ref="chartRefs.age" class="h-[400px] w-full"></div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">库龄说明</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div class="space-y-4">
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">0-30 天</div>
+                  <div class="text-sm text-muted-foreground mt-1">新鲜库存，周转良好</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">31-60 天</div>
+                  <div class="text-sm text-muted-foreground mt-1">正常库存，需关注周转</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">61-90 天</div>
+                  <div class="text-sm text-muted-foreground mt-1">较长库存，需促销处理</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">91-180 天</div>
+                  <div class="text-sm text-muted-foreground mt-1">积压库存，需重点处理</div>
+                </div>
+                <div class="rounded-lg border p-4">
+                  <div class="font-medium">180 天以上</div>
+                  <div class="text-sm text-muted-foreground mt-1">严重积压，考虑清仓</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="structure">
+        <div class="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">库存分类结构</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div v-if="structureLoading" class="flex justify-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+              <div v-else ref="chartRefs.structure" class="h-[400px] w-full"></div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle class="text-lg font-semibold">结构分析</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div class="space-y-3">
                 <p>库存结构分析帮助您了解各类商品在总库存中的占比情况。</p>
                 <p>合理的库存结构可以：</p>
-                <ul>
+                <ul class="list-disc list-inside space-y-2 ml-2">
                   <li>优化资金占用</li>
                   <li>提高周转效率</li>
                   <li>降低库存风险</li>
                   <li>满足客户需求</li>
                 </ul>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
-      </el-tab-pane>
-    </el-tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </TabsContent>
+    </Tabs>
 
-    <div class="toolbar">
-      <el-button type="primary" :icon="Download" @click="handleExport">
+    <div class="flex justify-end mt-6">
+      <Button @click="handleExport" class="flex items-center gap-2">
+        <Download class="w-4 h-4" />
         导出报表
-      </el-button>
+      </Button>
     </div>
   </div>
 </template>
@@ -661,115 +704,5 @@ onUnmounted(() => {
 <style scoped>
 .inventory-report {
   padding: 0;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px;
-  height: 100%;
-}
-
-.stat-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon .el-icon {
-  font-size: 32px;
-  color: #fff;
-}
-
-.goods-icon {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-}
-
-.money-icon {
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
-}
-
-.warning-icon {
-  background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.in-icon {
-  background: linear-gradient(135deg, #909399 0%, #a6a9ad 100%);
-}
-
-.out-icon {
-  background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
-}
-
-.stat-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.stat-content :deep(.el-statistic__content) {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.warning-card .stat-content :deep(.el-statistic__content) {
-  color: #e6a23c;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.chart {
-  height: 400px;
-  width: 100%;
-}
-
-.abc-description,
-.age-description,
-.structure-description {
-  padding: 20px;
-}
-
-.structure-description ul {
-  padding-left: 20px;
-  margin-top: 10px;
-}
-
-.structure-description li {
-  margin-bottom: 8px;
-}
-
-.toolbar {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
 }
 </style>

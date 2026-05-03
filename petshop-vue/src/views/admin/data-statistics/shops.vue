@@ -1,166 +1,172 @@
 <template>
-  <div class="shop-statistics-container">
-    <el-card class="header-card">
-      <div class="header-content">
+  <div class="p-5">
+    <Card class="mb-5">
+      <div class="flex items-center justify-between p-4">
         <div>
-          <h2 class="page-title">店铺统计</h2>
-          <p class="page-description">平台店铺数据分析与趋势</p>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">店铺统计</h2>
+          <p class="text-sm text-gray-500">平台店铺数据分析与趋势</p>
         </div>
-        <el-button @click="$router.back()">
-          <el-icon><Back /></el-icon>
+        <Button variant="outline" @click="$router.back()">
+          <ArrowLeft class="w-4 h-4 mr-2" />
           返回
-        </el-button>
+        </Button>
       </div>
-    </el-card>
+    </Card>
 
-    <el-card class="filter-card">
-      <div class="filter-content">
-        <el-form :inline="true">
-          <el-form-item label="日期范围">
-            <el-date-picker
-              v-model="dateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              @change="loadData"
-            />
-          </el-form-item>
-          <el-form-item label="地区筛选">
-            <el-select v-model="regionFilter" placeholder="全部地区" clearable @change="loadData">
-              <el-option label="北京市" value="北京市" />
-              <el-option label="上海市" value="上海市" />
-              <el-option label="广东省" value="广东省" />
-              <el-option label="浙江省" value="浙江省" />
-              <el-option label="江苏省" value="江苏省" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="loadData">
-              <el-icon><Search /></el-icon>
-              查询
-            </el-button>
-            <el-button type="success" @click="handleExport">
-              <el-icon><Download /></el-icon>
-              导出报表
-            </el-button>
-          </el-form-item>
-        </el-form>
+    <Card class="mb-5">
+      <div class="flex flex-wrap gap-3 p-4">
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">日期范围</Label>
+          <input
+            type="date"
+            v-model="startDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+          <span class="text-sm text-gray-500">至</span>
+          <input
+            type="date"
+            v-model="endDate"
+            class="border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            @change="loadData"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <Label class="text-sm font-medium">地区筛选</Label>
+          <Select v-model="regionFilter" placeholder="全部地区" class="w-40" @change="loadData">
+            <SelectItem value="北京市">北京市</SelectItem>
+            <SelectItem value="上海市">上海市</SelectItem>
+            <SelectItem value="广东省">广东省</SelectItem>
+            <SelectItem value="浙江省">浙江省</SelectItem>
+            <SelectItem value="江苏省">江苏省</SelectItem>
+          </Select>
+        </div>
+        <div class="flex items-center gap-2">
+          <Button @click="loadData">
+            <Search class="w-4 h-4 mr-2" />
+            查询
+          </Button>
+          <Button variant="secondary" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出报表
+          </Button>
+        </div>
       </div>
-    </el-card>
+    </Card>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">店铺增长趋势</span>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">店铺增长趋势</h3>
+        </div>
+        <div ref="trendChartRef" class="w-full" style="height: 350px"></div>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">店铺状态分布</span>
-          </template>
-          <div ref="statusChartRef" class="chart-container"></div>
-          <div class="status-legend">
-            <div class="legend-item" v-for="item in statusLegend" :key="item.name">
-              <span class="dot" :style="{ backgroundColor: item.color }"></span>
-              <span class="label">{{ item.name }}</span>
-              <span class="value">{{ item.value }} 家</span>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">店铺状态分布</h3>
+        </div>
+        <div ref="statusChartRef" class="w-full" style="height: 350px"></div>
+        <div class="p-4 bg-gray-50 m-4 rounded">
+          <div
+            v-for="item in statusLegend"
+            :key="item.name"
+            class="flex items-center gap-3 py-2 border-b last:border-b-0"
+          >
+            <span class="w-3 h-3 rounded-full flex-shrink-0" :style="{ backgroundColor: item.color }"></span>
+            <span class="flex-1 text-sm text-gray-600">{{ item.name }}</span>
+            <span class="text-sm font-semibold text-gray-900">{{ item.value }} 家</span>
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">店铺地区分布 TOP10</h3>
+        </div>
+        <div ref="regionChartRef" class="w-full" style="height: 350px"></div>
+      </Card>
+    </div>
+
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">店铺活跃度统计</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-5">
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">营业中店铺</div>
+            <div class="text-3xl font-bold text-green-500 mb-2">{{ shopActivity.operating }}</div>
+            <div class="text-xs text-gray-500">占比 {{ shopActivity.operatingRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">休息中店铺</div>
+            <div class="text-3xl font-bold text-yellow-500 mb-2">{{ shopActivity.resting }}</div>
+            <div class="text-xs text-gray-500">占比 {{ shopActivity.restingRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">今日新增</div>
+            <div class="text-3xl font-bold text-blue-500 mb-2">{{ shopActivity.newToday }}</div>
+            <div class="text-xs text-gray-500">较昨日 {{ shopActivity.growthRate }}%</div>
+          </div>
+          <div class="text-center p-5 bg-gray-50 rounded-lg">
+            <div class="text-sm text-gray-500 mb-3">平均评分</div>
+            <div class="text-2xl mb-2">
+              <span class="text-yellow-500">★</span>
+              <span class="text-3xl font-bold">{{ shopActivity.avgRating.toFixed(1) }}</span>
             </div>
+            <div class="text-xs text-gray-500">{{ shopActivity.avgRating.toFixed(1) }} 分</div>
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">店铺地区分布 TOP10</span>
-          </template>
-          <div ref="regionChartRef" class="chart-container"></div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+      </Card>
+    </div>
 
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">店铺活跃度统计</span>
-          </template>
-          <div class="activity-stats">
-            <el-row :gutter="20">
-              <el-col :span="6">
-                <div class="activity-item">
-                  <div class="activity-label">营业中店铺</div>
-                  <div class="activity-value operating">{{ shopActivity.operating }}</div>
-                  <div class="activity-rate">占比 {{ shopActivity.operatingRate }}%</div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="activity-item">
-                  <div class="activity-label">休息中店铺</div>
-                  <div class="activity-value resting">{{ shopActivity.resting }}</div>
-                  <div class="activity-rate">占比 {{ shopActivity.restingRate }}%</div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="activity-item">
-                  <div class="activity-label">今日新增</div>
-                  <div class="activity-value new">{{ shopActivity.newToday }}</div>
-                  <div class="activity-rate">较昨日 {{ shopActivity.growthRate }}%</div>
-                </div>
-              </el-col>
-              <el-col :span="6">
-                <div class="activity-item">
-                  <div class="activity-label">平均评分</div>
-                  <div class="activity-value rating">
-                    <el-rate v-model="shopActivity.avgRating" disabled />
+    <div class="mb-5">
+      <Card>
+        <div class="p-4 border-b">
+          <h3 class="text-base font-semibold text-gray-900">店铺数据表格</h3>
+        </div>
+        <div class="overflow-x-auto max-h-96">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead class="w-28">日期</TableHead>
+                <TableHead class="w-24">新增店铺</TableHead>
+                <TableHead class="w-24">活跃店铺</TableHead>
+                <TableHead>活跃率</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in tableData" :key="row.date">
+                <TableCell>{{ row.date }}</TableCell>
+                <TableCell>{{ row.newShops }}</TableCell>
+                <TableCell>{{ row.activeShops }}</TableCell>
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    <Progress
+                      :model-value="calculateActivityRate(row)"
+                      class="w-full"
+                    />
+                    <span class="text-xs text-gray-600">{{ calculateActivityRate(row) }}%</span>
                   </div>
-                  <div class="activity-rate">{{ shopActivity.avgRating.toFixed(1) }} 分</div>
-                </div>
-              </el-col>
-            </el-row>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="20" class="chart-row">
-      <el-col :span="24">
-        <el-card class="chart-card">
-          <template #header>
-            <span class="card-title">店铺数据表格</span>
-          </template>
-          <el-table :data="tableData" style="width: 100%" max-height="400">
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="newShops" label="新增店铺" width="100" />
-            <el-table-column prop="activeShops" label="活跃店铺" width="100" />
-            <el-table-column label="活跃率">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="calculateActivityRate(row)"
-                  :color="activityColor"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-    </el-row>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { ArrowLeft, Search, Download } from 'lucide-vue-next'
 import {
   getShopTrend,
   getShopStatusDistribution,
@@ -170,9 +176,23 @@ import {
   type ShopStatusDistribution,
   type ShopRegionDistribution
 } from '@/api/admin/dataStatistics'
-import { Back, Search, Download } from '@element-plus/icons-vue'
+import Card from '@/components/ui/card/Card.vue'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import Table from '@/components/ui/table/Table.vue'
+import TableHeader from '@/components/ui/table/TableHeader.vue'
+import TableBody from '@/components/ui/table/TableBody.vue'
+import TableRow from '@/components/ui/table/TableRow.vue'
+import TableHead from '@/components/ui/table/TableHead.vue'
+import TableCell from '@/components/ui/table/TableCell.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Progress from '@/components/ui/progress/Progress.vue'
+import Label from '@/components/ui/label/Label.vue'
 
-const dateRange = ref<[string, string]>()
+const startDate = ref<string>('')
+const endDate = ref<string>('')
 const regionFilter = ref<string>('')
 const trendChartRef = ref<HTMLElement>()
 const statusChartRef = ref<HTMLElement>()
@@ -188,7 +208,7 @@ const statusDistribution = ref<ShopStatusDistribution>({
   resting: 0,
   closed: 0
 })
-const regionDistribution = ref<ShopRegionDistribution>([])
+const regionDistribution = ref<ShopRegionDistribution[]>([])
 
 const tableData = ref<ShopTrendData[]>([])
 
@@ -203,16 +223,10 @@ const shopActivity = ref({
 })
 
 const statusLegend = computed(() => [
-  { name: '营业中', value: statusDistribution.value.operating, color: '#67C23A' },
-  { name: '休息中', value: statusDistribution.value.resting, color: '#E6A23C' },
-  { name: '已关闭', value: statusDistribution.value.closed, color: '#909399' }
+  { name: '营业中', value: statusDistribution.value.operating, color: '#22c55e' },
+  { name: '休息中', value: statusDistribution.value.resting, color: '#eab308' },
+  { name: '已关闭', value: statusDistribution.value.closed, color: '#6b7280' }
 ])
-
-const activityColor = [{ color: '#67C23A', percentage: 50 }]
-
-const formatNumber = (num: number): string => {
-  return num.toLocaleString('zh-CN')
-}
 
 const calculateActivityRate = (row: ShopTrendData): number => {
   if (row.newShops === 0) return 0
@@ -220,37 +234,25 @@ const calculateActivityRate = (row: ShopTrendData): number => {
 }
 
 const loadData = async () => {
-  if (!dateRange.value) {
-    const endDate = new Date()
-    const startDate = new Date()
-    startDate.setDate(startDate.getDate() - 7)
-    dateRange.value = [
-      startDate.toISOString().split('T')[0],
-      endDate.toISOString().split('T')[0]
-    ]
-  }
-  
   await loadTrendData()
   await loadStatusDistribution()
   await loadRegionDistribution()
 }
 
 const loadTrendData = async () => {
-  if (!trendChartRef.value || !dateRange.value) return
+  if (!trendChartRef.value || !startDate.value || !endDate.value) return
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     trendData.value = await getShopTrend({
-      startDate,
-      endDate
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     
     tableData.value = trendData.value
     
     initTrendChart()
-  } catch (error) {
-    ElMessage.error('加载店铺趋势数据失败')
+  } catch {
+    toast.error('加载店铺趋势数据失败')
   }
 }
 
@@ -275,8 +277,8 @@ const loadStatusDistribution = async () => {
     }
     
     initStatusChart()
-  } catch (error) {
-    ElMessage.error('加载店铺状态分布失败')
+  } catch {
+    toast.error('加载店铺状态分布失败')
   }
 }
 
@@ -287,8 +289,8 @@ const loadRegionDistribution = async () => {
     regionDistribution.value = await getShopRegionDistribution()
     
     initRegionChart()
-  } catch (error) {
-    ElMessage.error('加载店铺地区分布失败')
+  } catch {
+    toast.error('加载店铺地区分布失败')
   }
 }
 
@@ -324,14 +326,14 @@ const initTrendChart = () => {
         name: '新增店铺',
         type: 'bar',
         data: trendData.value.map(item => item.newShops),
-        itemStyle: { color: '#409EFF' }
+        itemStyle: { color: '#3b82f6' }
       },
       {
         name: '活跃店铺',
         type: 'line',
         smooth: true,
         data: trendData.value.map(item => item.activeShops),
-        itemStyle: { color: '#67C23A' },
+        itemStyle: { color: '#22c55e' },
         lineStyle: { width: 3 }
       }
     ]
@@ -365,17 +367,17 @@ const initStatusChart = () => {
           {
             value: statusDistribution.value.operating,
             name: '营业中',
-            itemStyle: { color: '#67C23A' }
+            itemStyle: { color: '#22c55e' }
           },
           {
             value: statusDistribution.value.resting,
             name: '休息中',
-            itemStyle: { color: '#E6A23C' }
+            itemStyle: { color: '#eab308' }
           },
           {
             value: statusDistribution.value.closed,
             name: '已关闭',
-            itemStyle: { color: '#909399' }
+            itemStyle: { color: '#6b7280' }
           }
         ],
         emphasis: {
@@ -446,29 +448,27 @@ const initRegionChart = () => {
 }
 
 const handleExport = async () => {
-  if (!dateRange.value) {
-    ElMessage.warning('请选择日期范围')
+  if (!startDate.value || !endDate.value) {
+    toast.warning('请选择日期范围')
     return
   }
   
   try {
-    const [startDate, endDate] = dateRange.value
-    
     const blob = await exportShopData({
-      startDate,
-      endDate
+      startDate: startDate.value,
+      endDate: endDate.value
     })
     
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `店铺统计报表_${startDate}_${endDate}.xlsx`
+    link.download = `店铺统计报表_${startDate.value}_${endDate.value}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
-  } catch (error) {
-    ElMessage.error('导出失败')
+    toast.success('导出成功')
+  } catch {
+    toast.error('导出失败')
   }
 }
 
@@ -479,13 +479,11 @@ const handleResize = () => {
 }
 
 onMounted(() => {
-  const endDate = new Date()
-  const startDate = new Date()
-  startDate.setDate(startDate.getDate() - 7)
-  dateRange.value = [
-    startDate.toISOString().split('T')[0],
-    endDate.toISOString().split('T')[0]
-  ]
+  const end = new Date()
+  const start = new Date()
+  start.setDate(start.getDate() - 7)
+  startDate.value = start.toISOString().split('T')[0]
+  endDate.value = end.toISOString().split('T')[0]
   
   loadData()
   window.addEventListener('resize', handleResize)
@@ -498,143 +496,3 @@ onBeforeUnmount(() => {
   regionChart?.dispose()
 })
 </script>
-
-<style scoped lang="scss">
-.shop-statistics-container {
-  padding: 20px;
-  
-  .header-card {
-    margin-bottom: 20px;
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      
-      .page-title {
-        font-size: 24px;
-        font-weight: bold;
-        margin: 0 0 8px 0;
-        color: #303133;
-      }
-      
-      .page-description {
-        font-size: 14px;
-        color: #909399;
-        margin: 0;
-      }
-    }
-  }
-  
-  .filter-card {
-    margin-bottom: 20px;
-    
-    .filter-content {
-      .el-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-    }
-  }
-  
-  .chart-row {
-    margin-bottom: 20px;
-    
-    .chart-card {
-      .card-title {
-        font-size: 16px;
-        font-weight: bold;
-        color: #303133;
-      }
-      
-      .chart-container {
-        height: 350px;
-        width: 100%;
-      }
-      
-      .status-legend {
-        margin-top: 20px;
-        padding: 16px;
-        background: #f5f7fa;
-        border-radius: 4px;
-        
-        .legend-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 8px 0;
-          border-bottom: 1px solid #e4e7ed;
-          
-          &:last-child {
-            border-bottom: none;
-          }
-          
-          .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            flex-shrink: 0;
-          }
-          
-          .label {
-            flex: 1;
-            font-size: 14px;
-            color: #606266;
-          }
-          
-          .value {
-            font-size: 14px;
-            font-weight: bold;
-            color: #303133;
-          }
-        }
-      }
-      
-      .activity-stats {
-        padding: 20px;
-        
-        .activity-item {
-          text-align: center;
-          padding: 20px;
-          background: #f5f7fa;
-          border-radius: 8px;
-          
-          .activity-label {
-            font-size: 14px;
-            color: #909399;
-            margin-bottom: 12px;
-          }
-          
-          .activity-value {
-            font-size: 32px;
-            font-weight: bold;
-            margin-bottom: 8px;
-            
-            &.operating {
-              color: #67C23A;
-            }
-            
-            &.resting {
-              color: #E6A23C;
-            }
-            
-            &.new {
-              color: #409EFF;
-            }
-            
-            &.rating {
-              font-size: 24px;
-            }
-          }
-          
-          .activity-rate {
-            font-size: 12px;
-            color: #909399;
-          }
-        }
-      }
-    }
-  }
-}
-</style>
