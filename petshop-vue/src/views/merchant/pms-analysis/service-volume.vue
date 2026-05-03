@@ -1,37 +1,20 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { 
-  ElCard, 
-  ElButton, 
-  ElButtonGroup, 
-  ElDatePicker, 
-  ElTable, 
-  ElTableColumn, 
-  ElMessage, 
-  ElRow, 
-  ElCol,
-  ElEmpty,
-  ElTag
-} from 'element-plus'
-import { 
-  Download, 
-  TrendCharts, 
-  PieChart, 
-  Ranking,
-  Calendar 
-} from '@element-plus/icons-vue'
+import { Download, TrendCharts, PieChart, Trophy, Calendar } from 'lucide-vue-next'
 import { getServiceVolume, exportAnalysisReport } from '@/api/pms/pmsAnalysis'
 import { useAsync } from '@/composables'
 import dayjs from 'dayjs'
-import type { EChartsOption } from 'echarts'
-import VChart from 'vue-echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 type TimeType = 'today' | 'week' | 'month' | 'year' | 'custom'
 type GroupByType = 'service' | 'technician'
 
 const timeType = ref<TimeType>('month')
 const groupBy = ref<GroupByType>('service')
-const customDateRange = ref<[Date, Date] | null>(null)
+const customDateRange = ref<{ start: string; end: string } | null>(null)
 const exportLoading = ref(false)
 
 const timeButtons = [
@@ -53,8 +36,8 @@ const query = computed(() => {
   }
   
   if (timeType.value === 'custom' && customDateRange.value) {
-    baseQuery.startDate = dayjs(customDateRange.value[0]).format('YYYY-MM-DD')
-    baseQuery.endDate = dayjs(customDateRange.value[1]).format('YYYY-MM-DD')
+    baseQuery.startDate = customDateRange.value.start
+    baseQuery.endDate = customDateRange.value.end
   } else {
     let startDate
     const endDate = dayjs()
@@ -89,7 +72,7 @@ const {
 
 watch(error, (newError) => {
   if (newError) {
-    ElMessage.error('获取服务量分析失败')
+    toast.error('获取服务量分析失败')
   }
 })
 
@@ -113,7 +96,7 @@ const handleGroupChange = (val: GroupByType) => {
 
 const handleExport = async () => {
   if (!statsData.value) {
-    ElMessage.warning('没有可导出的数据')
+    toast.warning('没有可导出的数据')
     return
   }
   exportLoading.value = true
@@ -134,9 +117,9 @@ const handleExport = async () => {
     link.click()
     document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败，请稍后重试')
+    toast.error('导出失败，请稍后重试')
   } finally {
     exportLoading.value = false
   }
@@ -157,506 +140,234 @@ const maxTrendValue = computed(() => {
   return Math.max(...trendData.value.map(item => item.count), 1)
 })
 
-const serviceVolumeChartOption = computed<EChartsOption>(() => {
-  if (!statsData.value?.serviceBreakdown?.length) {
-    return {}
-  }
-
-  const data = statsData.value.serviceBreakdown.slice(0, 5)
-  
-  return {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      right: '5%',
-      top: 'middle'
-    },
-    series: [
-      {
-        name: '服务量',
-        type: 'pie',
-        radius: ['40%', '70%'],
-        center: ['35%', '50%'],
-        avoidLabelOverlap: false,
-        itemStyle: {
-          borderRadius: 10,
-          borderColor: '#fff',
-          borderWidth: 2
-        },
-        label: {
-          show: false,
-          position: 'center'
-        },
-        emphasis: {
-          label: {
-            show: true,
-            fontSize: 16,
-            fontWeight: 'bold'
-          }
-        },
-        labelLine: {
-          show: false
-        },
-        data: data.map((item, index) => ({
-          name: item.serviceName,
-          value: item.volume,
-          itemStyle: {
-            color: ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399'][index]
-          }
-        }))
-      }
-    ]
-  }
-})
-
-const technicianVolumeChartOption = computed<EChartsOption>(() => {
-  if (!statsData.value?.technicianBreakdown?.length) {
-    return {}
-  }
-
-  const data = statsData.value.technicianBreakdown.slice(0, 5)
-  
-  return {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      top: '10%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: data.map(item => item.technicianName),
-      axisLabel: {
-        interval: 0,
-        rotate: 30
-      }
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        name: '服务量',
-        type: 'bar',
-        barWidth: '50%',
-        data: data.map(item => item.volume),
-        itemStyle: {
-          color: new (window as any).echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#409eff' },
-            { offset: 1, color: '#66b1ff' }
-          ]),
-          borderRadius: [4, 4, 0, 0]
-        }
-      }
-    ]
-  }
-})
-
 onMounted(() => {
   fetchStats()
 })
 </script>
 
 <template>
-  <div class="service-volume-analysis">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <div class="title-wrapper">
-            <el-icon class="title-icon"><TrendCharts /></el-icon>
-            <span class="page-title">服务量分析</span>
+  <div class="service-volume-analysis p-0">
+    <Card class="title-card mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <TrendCharts class="w-6 h-6 text-blue-500" />
+            <span class="text-xl font-semibold">服务量分析</span>
           </div>
-          <el-button 
-            type="success" 
-            :icon="Download" 
-            :loading="exportLoading"
-            @click="handleExport"
-          >
-            导出 Excel
-          </el-button>
+          <Button variant="default" class="bg-green-500 hover:bg-green-600 text-white" :disabled="exportLoading" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            {{ exportLoading ? '导出中...' : '导出 Excel' }}
+          </Button>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-row">
-        <div class="filter-group">
-          <span class="filter-label">时间筛选：</span>
-          <el-button-group>
-            <el-button
-              v-for="btn in timeButtons"
-              :key="btn.value"
-              :type="timeType === btn.value ? 'primary' : 'default'"
-              size="small"
-              @click="handleTimeTypeChange(btn.value as TimeType)"
-            >
-              {{ btn.label }}
-            </el-button>
-          </el-button-group>
-          <el-date-picker
-            v-if="timeType === 'custom'"
-            v-model="customDateRange"
-            type="daterange"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            size="small"
-            @change="handleCustomDateChange"
-          />
-        </div>
-        <div class="filter-group">
-          <span class="filter-label">分组方式：</span>
-          <el-button-group>
-            <el-button
-              v-for="btn in groupButtons"
-              :key="btn.value"
-              :type="groupBy === btn.value ? 'primary' : 'default'"
-              size="small"
-              @click="handleGroupChange(btn.value as GroupByType)"
-            >
-              {{ btn.label }}
-            </el-button>
-          </el-button-group>
-        </div>
-      </div>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-cards" v-loading="loading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">总服务量</div>
-            <div class="stat-value">{{ statsData?.totalVolume || 0 }}</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">已完成</div>
-            <div class="stat-value completed">{{ statsData?.completedVolume || 0 }}</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">已取消</div>
-            <div class="stat-value cancelled">{{ statsData?.cancelledVolume || 0 }}</div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-content">
-            <div class="stat-label">完成率</div>
-            <div class="stat-value rate">{{ (statsData?.completionRate || 0).toFixed(1) }}%</div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><PieChart /></el-icon>
-              <span>{{ groupBy === 'service' ? '服务项目占比' : '技师服务量占比' }}</span>
+    <Card class="filter-card mb-4">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-6 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600 font-medium">时间筛选：</span>
+            <div class="flex">
+              <button
+                v-for="btn in timeButtons"
+                :key="btn.value"
+                :class="[
+                  'px-3 py-1.5 text-xs border transition-colors',
+                  timeType === btn.value 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                ]"
+                @click="handleTimeTypeChange(btn.value as TimeType)"
+              >
+                {{ btn.label }}
+              </button>
             </div>
-          </template>
-          <div class="chart-container" v-loading="loading">
-            <v-chart
-              v-if="groupBy === 'service' && statsData?.serviceBreakdown?.length"
-              :option="serviceVolumeChartOption"
-              autoresize
-              :style="{ height: '300px' }"
-            />
-            <v-chart
-              v-else-if="groupBy === 'technician' && statsData?.technicianBreakdown?.length"
-              :option="technicianVolumeChartOption"
-              autoresize
-              :style="{ height: '300px' }"
-            />
-            <el-empty v-else description="暂无数据" />
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
-              <span>服务量趋势</span>
+            <div v-if="timeType === 'custom'" class="flex gap-2 ml-2">
+              <input
+                type="date"
+                v-model="customDateRange.start"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
+              <span class="text-xs text-gray-500">至</span>
+              <input
+                type="date"
+                v-model="customDateRange.end"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
             </div>
-          </template>
-          <div class="trend-chart" v-loading="loading">
-            <div v-if="trendData.length > 0" class="trend-bars">
-              <div v-for="item in trendData" :key="item.date" class="trend-item">
-                <div class="bar-wrapper">
-                  <div
-                    class="bar"
-                    :style="{ height: `${(item.count / maxTrendValue) * 150}px` }"
-                  />
-                </div>
-                <div class="bar-label">{{ item.label }}</div>
-                <div class="bar-value">{{ item.count }}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600 font-medium">分组方式：</span>
+            <div class="flex">
+              <button
+                v-for="btn in groupButtons"
+                :key="btn.value"
+                :class="[
+                  'px-3 py-1.5 text-xs border transition-colors',
+                  groupBy === btn.value 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                ]"
+                @click="handleGroupChange(btn.value as GroupByType)"
+              >
+                {{ btn.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <Card class="stat-card">
+        <CardContent class="p-5 text-center">
+          <div class="text-sm text-gray-500 mb-3">总服务量</div>
+          <div class="text-2xl font-semibold">{{ statsData?.totalVolume || 0 }}</div>
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-5 text-center">
+          <div class="text-sm text-gray-500 mb-3">已完成</div>
+          <div class="text-2xl font-semibold text-green-500">{{ statsData?.completedVolume || 0 }}</div>
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-5 text-center">
+          <div class="text-sm text-gray-500 mb-3">已取消</div>
+          <div class="text-2xl font-semibold text-red-500">{{ statsData?.cancelledVolume || 0 }}</div>
+        </CardContent>
+      </Card>
+
+      <Card class="stat-card">
+        <CardContent class="p-5 text-center">
+          <div class="text-sm text-gray-500 mb-3">完成率</div>
+          <div class="text-2xl font-semibold text-yellow-500">{{ (statsData?.completionRate || 0).toFixed(1) }}%</div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <Card class="chart-card">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <PieChart class="w-5 h-5 text-blue-500" />
+            <span>{{ groupBy === 'service' ? '服务项目占比' : '技师服务量占比' }}</span>
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="h-[300px] flex items-center justify-center">
+            <div v-if="groupBy === 'service' && statsData?.serviceBreakdown?.length" class="w-full">
+              <div v-for="(item, index) in statsData.serviceBreakdown.slice(0, 5)" :key="item.serviceName" class="flex items-center py-2.5 gap-3">
+                <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399'][index] }"></span>
+                <span class="flex-1 text-sm">{{ item.serviceName }}</span>
+                <span class="text-sm font-semibold">{{ item.volume }}</span>
               </div>
             </div>
-            <el-empty v-else description="暂无趋势数据" />
+            <div v-else-if="groupBy === 'technician' && statsData?.technicianBreakdown?.length" class="w-full">
+              <div v-for="(item, index) in statsData.technicianBreakdown.slice(0, 5)" :key="item.technicianName" class="flex items-center py-2.5 gap-3">
+                <span class="w-3 h-3 rounded-full" :style="{ backgroundColor: ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399'][index] }"></span>
+                <span class="flex-1 text-sm">{{ item.technicianName }}</span>
+                <span class="text-sm font-semibold">{{ item.volume }}</span>
+              </div>
+            </div>
+            <div v-else class="text-gray-500">暂无数据</div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-title">
-          <el-icon class="title-icon"><Ranking /></el-icon>
+      <Card class="chart-card">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <TrendCharts class="w-5 h-5 text-blue-500" />
+            <span>服务量趋势</span>
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div v-if="trendData.length > 0" class="flex items-end justify-around h-[200px] gap-4 py-5">
+            <div v-for="item in trendData" :key="item.date" class="flex flex-col items-center flex-1">
+              <div class="w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center">
+                <div
+                  class="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"
+                  :style="{ height: `${(item.count / maxTrendValue) * 150}px` }"
+                />
+              </div>
+              <div class="mt-2 text-xs text-gray-500">{{ item.label }}</div>
+              <div class="text-sm font-semibold mt-1">{{ item.count }}</div>
+            </div>
+          </div>
+          <div v-else class="flex justify-center items-center h-[200px] text-gray-500">暂无趋势数据</div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="table-card mb-4">
+      <CardHeader>
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <Trophy class="w-5 h-5 text-blue-500" />
           <span>{{ groupBy === 'service' ? '服务项目明细' : '技师服务明细' }}</span>
         </div>
-      </template>
-      <el-table
-        :data="groupBy === 'service' ? statsData?.serviceBreakdown : statsData?.technicianBreakdown"
-        v-loading="loading"
-        style="width: 100%"
-      >
-        <el-table-column type="index" label="排名" width="80">
-          <template #default="{ $index }">
-            <el-tag :type="$index < 3 ? 'danger' : 'info'" size="small">
-              {{ $index + 1 }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column 
-          :prop="groupBy === 'service' ? 'serviceName' : 'technicianName'" 
-          :label="groupBy === 'service' ? '服务名称' : '技师'" 
-          min-width="150" 
-        />
-        <el-table-column prop="volume" label="服务量" width="120" />
-        <el-table-column prop="percentage" label="占比" width="120">
-          <template #default="{ row }">
-            {{ (row.percentage || 0).toFixed(1) }}%
-          </template>
-        </el-table-column>
-        <el-table-column label="进度条" min-width="200">
-          <template #default="{ row }">
-            <el-progress 
-              :percentage="row.percentage || 0" 
-              :stroke-width="12"
-              :show-text="false"
-              :color="groupBy === 'service' ? '#409eff' : '#67c23a'"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="groupBy === 'service' ? !statsData?.serviceBreakdown?.length : !statsData?.technicianBreakdown?.length" description="暂无数据" />
-    </el-card>
+      </CardHeader>
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-20">排名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600" :class="{ 'min-w-[150px]': true }">{{ groupBy === 'service' ? '服务名称' : '技师' }}</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">服务量</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">占比</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">进度条</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in (groupBy === 'service' ? statsData?.serviceBreakdown : statsData?.technicianBreakdown) || []" :key="index" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <Badge :variant="index < 3 ? 'destructive' : 'secondary'" class="text-xs">
+                    {{ index + 1 }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ groupBy === 'service' ? row.serviceName : row.technicianName }}</td>
+                <td class="px-4 py-3 text-sm">{{ row.volume }}</td>
+                <td class="px-4 py-3 text-sm">{{ (row.percentage || 0).toFixed(1) }}%</td>
+                <td class="px-4 py-3">
+                  <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all"
+                      :style="{ width: `${row.percentage || 0}%`, backgroundColor: groupBy === 'service' ? '#409eff' : '#67c23a' }"
+                    ></div>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="!(groupBy === 'service' ? statsData?.serviceBreakdown?.length : statsData?.technicianBreakdown?.length)">
+                <td colspan="5" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="update-card">
-      <div class="update-info">
-        <el-icon class="update-icon"><Calendar /></el-icon>
-        <span class="update-text">
-          数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}
-        </span>
-      </div>
-    </el-card>
+    <Card class="update-card">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-2 text-sm text-gray-600">
+          <Calendar class="w-4 h-4 text-green-500" />
+          <span>数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.service-volume-analysis {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.title-icon {
-  color: #409eff;
-  font-size: 24px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.filter-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.filter-label {
-  font-size: 14px;
-  color: #606266;
-  font-weight: 500;
-}
-
-.stats-cards {
-  margin-bottom: 16px;
-}
-
 .stat-card {
   border-radius: 12px;
-  padding: 20px;
-  text-align: center;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 12px;
-}
-
-.stat-value {
-  font-size: 32px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stat-value.completed {
-  color: #67c23a;
-}
-
-.stat-value.cancelled {
-  color: #f56c6c;
-}
-
-.stat-value.rate {
-  color: #e6a23c;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.chart-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.chart-container {
-  height: 300px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.trend-chart {
-  padding: 20px 0;
-}
-
-.trend-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 200px;
-  gap: 16px;
-}
-
-.trend-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-}
-
-.bar-wrapper {
-  width: 40px;
-  height: 150px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.bar {
-  width: 100%;
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-  border-radius: 4px 4px 0 0;
-  transition: height 0.3s ease;
-  min-height: 4px;
-}
-
-.bar-label {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.bar-value {
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.table-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.update-card {
-  border-radius: 12px;
-}
-
-.update-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.update-icon {
-  color: #67c23a;
 }
 </style>
