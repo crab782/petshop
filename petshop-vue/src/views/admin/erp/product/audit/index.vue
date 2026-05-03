@@ -1,39 +1,346 @@
-<script setup lang="ts">
-defineOptions({
-  name: 'ProductAudit'
-})
+<template>
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+      <router-link to="/admin" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span>商品管理</span>
+      <span>/</span>
+      <span class="text-foreground">商品审核</span>
+    </div>
 
+    <Card class="mb-4">
+      <div class="flex flex-wrap gap-4 p-4">
+        <div class="flex items-center gap-2">
+          <Input v-model="searchKeyword" placeholder="搜索商品名称" class="w-64" @keyup.enter="handleSearch" />
+        </div>
+        <Select v-model="auditTypeFilter">
+          <SelectTrigger class="w-32">
+            <SelectValue placeholder="审核类型" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="listing">上架审核</SelectItem>
+            <SelectItem value="delisting">下架审核</SelectItem>
+            <SelectItem value="modification">修改审核</SelectItem>
+            <SelectItem value="price">价格审核</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="statusFilter">
+          <SelectTrigger class="w-32">
+            <SelectValue placeholder="状态" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="pending">待审核</SelectItem>
+            <SelectItem value="approved">已通过</SelectItem>
+            <SelectItem value="rejected">已驳回</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button @click="handleSearch">
+          <Search class="w-4 h-4 mr-2" />
+          搜索
+        </Button>
+        <Button variant="outline" @click="handleReset">
+          <RefreshCw class="w-4 h-4 mr-2" />
+          重置
+        </Button>
+      </div>
+    </Card>
+
+    <Card>
+      <template #header>
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-semibold">商品审核列表</span>
+          <div class="flex gap-2">
+            <Button variant="outline" @click="handleBatchApprove" :disabled="selectedRows.length === 0">
+              <CheckCircle class="w-4 h-4 mr-2" />
+              批量通过
+            </Button>
+            <Button variant="outline" @click="handleBatchReject" :disabled="selectedRows.length === 0">
+              <XCircle class="w-4 h-4 mr-2" />
+              批量驳回
+            </Button>
+            <Button @click="fetchProductAuditList" :disabled="loading">刷新列表</Button>
+          </div>
+        </div>
+      </template>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-muted/50">
+              <th class="px-4 py-3 w-12 border-b">
+                <input type="checkbox" class="rounded border-gray-300" @change="handleSelectAll" />
+              </th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">ID</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商品名称</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">商家</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">审核类型</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">提交时间</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">状态</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">审核人</th>
+              <th class="px-4 py-3 text-left text-sm font-medium border-b">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="loading">
+              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">
+                <div class="flex items-center justify-center">
+                  <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  加载中...
+                </div>
+              </td>
+            </tr>
+            <tr v-else-if="products.length === 0">
+              <td colspan="9" class="px-4 py-8 text-center text-muted-foreground">暂无审核记录</td>
+            </tr>
+            <tr v-else v-for="row in products" :key="row.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-4 py-3 border-b">
+                <input type="checkbox" v-model="selectedRows" :value="row" class="rounded border-gray-300" />
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.id }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.productName }}</td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.merchantName }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <Badge variant="outline">{{ getAuditTypeText(row.auditType) }}</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.submitTime }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <Badge :variant="getStatusVariant(row.status)">{{ getStatusText(row.status) }}</Badge>
+              </td>
+              <td class="px-4 py-3 text-sm border-b">{{ row.auditor || '-' }}</td>
+              <td class="px-4 py-3 text-sm border-b">
+                <div class="flex gap-2">
+                  <Button size="sm" variant="outline" @click="handleViewDetail(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                  <Button v-if="row.status === 'pending'" size="sm" @click="handleApprove(row)">
+                    <CheckCircle class="w-4 h-4 mr-1" />
+                    通过
+                  </Button>
+                  <Button v-if="row.status === 'pending'" size="sm" variant="destructive" @click="handleReject(row)">
+                    <XCircle class="w-4 h-4 mr-1" />
+                    驳回
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="total > 0" class="flex items-center justify-between mt-4 pt-4 border-t">
+        <div class="text-sm text-muted-foreground">共 {{ total }} 条记录</div>
+        <div class="flex items-center gap-2">
+          <select v-model="pageSize" class="h-9 rounded-md border border-input bg-background px-3 text-sm" @change="fetchProductAuditList">
+            <option :value="10">10条/页</option>
+            <option :value="20">20条/页</option>
+            <option :value="50">50条/页</option>
+            <option :value="100">100条/页</option>
+          </select>
+          <div class="flex gap-1">
+            <Button variant="outline" size="sm" :disabled="currentPage <= 1" @click="currentPage--; fetchProductAuditList()">上一页</Button>
+            <Button variant="outline" size="sm" :disabled="currentPage * pageSize >= total" @click="currentPage++; fetchProductAuditList()">下一页</Button>
+          </div>
+        </div>
+      </div>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>审核详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedProduct" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-lg border bg-muted/30">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商品 ID</label>
+              <p class="text-sm font-medium">{{ selectedProduct.productId }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商品名称</label>
+              <p class="text-sm font-medium">{{ selectedProduct.productName }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商家</label>
+              <p class="text-sm font-medium">{{ selectedProduct.merchantName }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">审核类型</label>
+              <p>
+                <Badge variant="outline">{{ getAuditTypeText(selectedProduct.auditType) }}</Badge>
+              </p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">提交时间</label>
+              <p class="text-sm font-medium">{{ selectedProduct.submitTime }}</p>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <p>
+                <Badge :variant="getStatusVariant(selectedProduct.status)">{{ getStatusText(selectedProduct.status) }}</Badge>
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-sm font-medium">变更内容</label>
+            <div class="p-4 rounded-lg border bg-muted/30">
+              <div v-if="selectedProduct.auditType === 'modification'" class="space-y-3">
+                <div v-for="change in selectedProduct.changes" :key="change.field" class="grid grid-cols-3 gap-2">
+                  <div>
+                    <span class="text-xs text-muted-foreground">{{ change.fieldName }}</span>
+                    <p class="text-sm line-through text-red-500">{{ change.oldValue || '无' }}</p>
+                  </div>
+                  <div class="flex items-center justify-center">
+                    <ArrowRight class="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <span class="text-xs text-muted-foreground">新值</span>
+                    <p class="text-sm text-green-500">{{ change.newValue || '无' }}</p>
+                  </div>
+                </div>
+              </div>
+              <div v-else-if="selectedProduct.auditType === 'price'" class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <span class="text-xs text-muted-foreground">原价格</span>
+                    <p class="text-sm line-through text-red-500">¥{{ selectedProduct.oldPrice?.toFixed(2) }}</p>
+                  </div>
+                  <div class="flex items-center justify-center">
+                    <ArrowRight class="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <span class="text-xs text-muted-foreground">新价格</span>
+                    <p class="text-sm text-green-500">¥{{ selectedProduct.newPrice?.toFixed(2) }}</p>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="text-sm text-muted-foreground">
+                {{ selectedProduct.auditType === 'listing' ? '商品上架申请' : '商品下架申请' }}
+              </div>
+            </div>
+          </div>
+
+          <div v-if="selectedProduct.status !== 'pending'" class="space-y-2">
+            <label class="text-sm font-medium">审核信息</label>
+            <div class="p-4 rounded-lg border bg-muted/30">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="text-xs text-muted-foreground">审核人</label>
+                  <p class="text-sm font-medium">{{ selectedProduct.auditor }}</p>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-xs text-muted-foreground">审核时间</label>
+                  <p class="text-sm font-medium">{{ selectedProduct.auditTime }}</p>
+                </div>
+                <div class="space-y-1 col-span-2">
+                  <label class="text-xs text-muted-foreground">审核意见</label>
+                  <p class="text-sm font-medium">{{ selectedProduct.auditComment || '无' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="selectedProduct.description" class="space-y-2">
+            <label class="text-sm font-medium">申请说明</label>
+            <p class="text-sm p-4 rounded-lg border bg-muted/30">{{ selectedProduct.description }}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+          <template v-if="selectedProduct?.status === 'pending'">
+            <Button variant="destructive" @click="handleRejectFromDetail">驳回</Button>
+            <Button @click="handleApproveFromDetail">通过</Button>
+          </template>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="rejectDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>驳回原因</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">驳回原因 <span class="text-red-500">*</span></label>
+            <textarea v-model="rejectForm.auditComment" rows="4" placeholder="请输入驳回原因" maxlength="200" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="rejectDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="handleRejectSubmit" :disabled="formLoading">确认驳回</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="batchRejectDialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>批量驳回</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <p class="text-sm text-muted-foreground">已选择 {{ selectedRows.length }} 条记录进行批量驳回</p>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">驳回原因 <span class="text-red-500">*</span></label>
+            <textarea v-model="batchRejectForm.auditComment" rows="4" placeholder="请输入驳回原因" maxlength="200" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="batchRejectDialogVisible = false">取消</Button>
+          <Button variant="destructive" @click="handleBatchRejectSubmit" :disabled="formLoading">确认驳回</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
+import { Search, RefreshCw, CheckCircle, XCircle, Eye, ArrowRight } from 'lucide-vue-next'
 import {
   getProductAuditList,
-  approveProductAudit,
-  rejectProductAudit,
+  approveProduct,
+  rejectProduct,
+  batchApproveProducts,
+  batchRejectProducts,
   type ProductAudit
 } from '@/api/erp/product-audit'
-import { Check, Close, View, Search } from '@element-plus/icons-vue'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 
 const loading = ref(false)
 const products = ref<ProductAudit[]>([])
 const detailDialogVisible = ref(false)
-const auditDialogVisible = ref(false)
+const rejectDialogVisible = ref(false)
+const batchRejectDialogVisible = ref(false)
 const selectedProduct = ref<ProductAudit | null>(null)
-const rejectReason = ref('')
-const auditLoading = ref(false)
+const formLoading = ref(false)
 const searchKeyword = ref('')
 const selectedRows = ref<ProductAudit[]>([])
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 
-// 审核状态筛选
-const auditStatusFilter = ref('')
-
-// 审核类型筛选
 const auditTypeFilter = ref('')
+const statusFilter = ref('')
 
-// 时间范围筛选
-const dateRange = ref<string[]>([])
+const rejectForm = ref({
+  id: 0,
+  auditComment: ''
+})
+
+const batchRejectForm = ref({
+  auditComment: ''
+})
 
 const fetchProductAuditList = async () => {
   loading.value = true
@@ -44,24 +351,14 @@ const fetchProductAuditList = async () => {
       keyword: searchKeyword.value
     }
     
-    if (auditStatusFilter.value) {
-      params.auditStatus = auditStatusFilter.value
-    }
-    
-    if (auditTypeFilter.value) {
-      params.auditType = auditTypeFilter.value
-    }
-    
-    if (dateRange.value && dateRange.value.length === 2) {
-      params.startTime = dateRange.value[0]
-      params.endTime = dateRange.value[1]
-    }
+    if (auditTypeFilter.value) params.auditType = auditTypeFilter.value
+    if (statusFilter.value) params.status = statusFilter.value
     
     const res = await getProductAuditList(params)
     products.value = res.data || []
     total.value = res.total || 0
   } catch {
-    ElMessage.error('获取商品审核列表失败')
+    toast.error('获取审核列表失败')
   } finally {
     loading.value = false
   }
@@ -74,76 +371,18 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchKeyword.value = ''
-  auditStatusFilter.value = ''
   auditTypeFilter.value = ''
-  dateRange.value = []
+  statusFilter.value = ''
   currentPage.value = 1
   fetchProductAuditList()
 }
 
-const handlePageChange = (page: number) => {
-  currentPage.value = page
-  fetchProductAuditList()
-}
-
-const handleSizeChange = (size: number) => {
-  pageSize.value = size
-  fetchProductAuditList()
-}
-
-const handleSelectionChange = (rows: ProductAudit[]) => {
-  selectedRows.value = rows
-}
-
-const handleBatchApprove = async () => {
-  if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的商品')
-    return
-  }
-  try {
-    await ElMessageBox.confirm(`确认通过选中的 ${selectedRows.value.length} 个商品审核？`, '批量审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'success'
-    })
-    auditLoading.value = true
-    for (const row of selectedRows.value) {
-      await approveProductAudit(row.id)
-    }
-    ElMessage.success('批量审核已通过')
-    fetchProductAuditList()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  } finally {
-    auditLoading.value = false
-  }
-}
-
-const handleBatchReject = async () => {
-  if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要操作的商品')
-    return
-  }
-  try {
-    await ElMessageBox.confirm(`确认拒绝选中的 ${selectedRows.value.length} 个商品？`, '批量审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    auditLoading.value = true
-    for (const row of selectedRows.value) {
-      await rejectProductAudit(row.id, '批量审核拒绝')
-    }
-    ElMessage.success('批量已拒绝')
-    fetchProductAuditList()
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  } finally {
-    auditLoading.value = false
+const handleSelectAll = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  if (target.checked) {
+    selectedRows.value = [...products.value]
+  } else {
+    selectedRows.value = []
   }
 }
 
@@ -152,96 +391,138 @@ const handleViewDetail = (row: ProductAudit) => {
   detailDialogVisible.value = true
 }
 
-const handleAudit = (row: ProductAudit) => {
-  selectedProduct.value = row
-  rejectReason.value = ''
-  auditDialogVisible.value = true
-}
-
-const handleApprove = async () => {
-  if (!selectedProduct.value) return
+const handleApprove = async (row: ProductAudit) => {
   try {
-    await ElMessageBox.confirm('确认通过该商品审核？', '审核确认', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'success'
-    })
-    auditLoading.value = true
-    await approveProductAudit(selectedProduct.value.id)
-    ElMessage.success('商品审核已通过')
+    await approveProduct(row.id, { auditComment: '' })
+    toast.success('审核通过')
     fetchProductAuditList()
-    auditDialogVisible.value = false
-    detailDialogVisible.value = false
-  } catch (err: unknown) {
-    if (err !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  } finally {
-    auditLoading.value = false
+  } catch {
+    toast.error('操作失败')
   }
 }
 
-const handleReject = async () => {
-  if (!rejectReason.value.trim()) {
-    ElMessage.warning('请填写拒绝原因')
+const handleReject = (row: ProductAudit) => {
+  selectedProduct.value = row
+  rejectForm.value = {
+    id: row.id,
+    auditComment: ''
+  }
+  rejectDialogVisible.value = true
+}
+
+const handleRejectSubmit = async () => {
+  if (!rejectForm.value.auditComment.trim()) {
+    toast.warning('请输入驳回原因')
     return
   }
-  if (!selectedProduct.value) return
+  
   try {
-    auditLoading.value = true
-    await rejectProductAudit(selectedProduct.value.id, rejectReason.value)
-    ElMessage.success('已拒绝该商品')
-    fetchProductAuditList()
-    auditDialogVisible.value = false
+    formLoading.value = true
+    await rejectProduct(rejectForm.value.id, {
+      auditComment: rejectForm.value.auditComment
+    })
+    toast.success('已驳回')
+    rejectDialogVisible.value = false
     detailDialogVisible.value = false
+    fetchProductAuditList()
   } catch {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   } finally {
-    auditLoading.value = false
+    formLoading.value = false
   }
 }
 
-// 状态标签颜色
-const getStatusTagType = (status: string) => {
+const handleApproveFromDetail = async () => {
+  if (!selectedProduct.value) return
+  
+  try {
+    await approveProduct(selectedProduct.value.id, { auditComment: '' })
+    toast.success('审核通过')
+    detailDialogVisible.value = false
+    fetchProductAuditList()
+  } catch {
+    toast.error('操作失败')
+  }
+}
+
+const handleRejectFromDetail = () => {
+  if (!selectedProduct.value) return
+  
+  rejectForm.value = {
+    id: selectedProduct.value.id,
+    auditComment: ''
+  }
+  rejectDialogVisible.value = true
+}
+
+const handleBatchApprove = async () => {
+  if (!confirm(`确定要批量通过 ${selectedRows.value.length} 条记录吗？`)) return
+  
+  try {
+    const ids = selectedRows.value.map(row => row.id)
+    await batchApproveProducts({ ids, auditComment: '' })
+    toast.success('批量审核通过')
+    selectedRows.value = []
+    fetchProductAuditList()
+  } catch {
+    toast.error('操作失败')
+  }
+}
+
+const handleBatchReject = () => {
+  batchRejectForm.value.auditComment = ''
+  batchRejectDialogVisible.value = true
+}
+
+const handleBatchRejectSubmit = async () => {
+  if (!batchRejectForm.value.auditComment.trim()) {
+    toast.warning('请输入驳回原因')
+    return
+  }
+  
+  try {
+    formLoading.value = true
+    const ids = selectedRows.value.map(row => row.id)
+    await batchRejectProducts({
+      ids,
+      auditComment: batchRejectForm.value.auditComment
+    })
+    toast.success('批量驳回成功')
+    batchRejectDialogVisible.value = false
+    selectedRows.value = []
+    fetchProductAuditList()
+  } catch {
+    toast.error('操作失败')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+const getStatusVariant = (status: string) => {
   switch (status) {
-    case 'pending':
-      return 'warning'
-    case 'approved':
-      return 'success'
-    case 'rejected':
-      return 'danger'
-    default:
-      return 'info'
+    case 'pending': return 'secondary'
+    case 'approved': return 'default'
+    case 'rejected': return 'destructive'
+    default: return 'outline'
   }
 }
 
-// 状态文本转换
 const getStatusText = (status: string) => {
   switch (status) {
-    case 'pending':
-      return '待审核'
-    case 'approved':
-      return '已通过'
-    case 'rejected':
-      return '已拒绝'
-    default:
-      return status
+    case 'pending': return '待审核'
+    case 'approved': return '已通过'
+    case 'rejected': return '已驳回'
+    default: return status
   }
 }
 
-// 审核类型文本转换
 const getAuditTypeText = (type: string) => {
   switch (type) {
-    case 'create':
-      return '新增商品'
-    case 'modify':
-      return '修改信息'
-    case 'price_change':
-      return '价格变更'
-    case 'category_change':
-      return '分类变更'
-    default:
-      return type
+    case 'listing': return '上架审核'
+    case 'delisting': return '下架审核'
+    case 'modification': return '修改审核'
+    case 'price': return '价格审核'
+    default: return type
   }
 }
 
@@ -249,341 +530,3 @@ onMounted(() => {
   fetchProductAuditList()
 })
 </script>
-
-<template>
-  <div class="audit-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>商品管理</el-breadcrumb-item>
-      <el-breadcrumb-item>商品审核</el-breadcrumb-item>
-    </el-breadcrumb>
-
-    <!-- 搜索栏 -->
-    <el-card shadow="hover" class="search-card">
-      <div class="search-bar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索商品名称"
-          :prefix-icon="Search"
-          clearable
-          style="max-width: 300px"
-          @keyup.enter="handleSearch"
-        />
-        
-        <el-select
-          v-model="auditStatusFilter"
-          placeholder="审核状态"
-          clearable
-          style="max-width: 150px"
-        >
-          <el-option label="待审核" value="pending" />
-          <el-option label="已通过" value="approved" />
-          <el-option label="已拒绝" value="rejected" />
-        </el-select>
-
-        <el-select
-          v-model="auditTypeFilter"
-          placeholder="审核类型"
-          clearable
-          style="max-width: 150px"
-        >
-          <el-option label="新增商品" value="create" />
-          <el-option label="修改信息" value="modify" />
-          <el-option label="价格变更" value="price_change" />
-          <el-option label="分类变更" value="category_change" />
-        </el-select>
-
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          style="max-width: 240px"
-        />
-
-        <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
-        <el-button :icon="Search" @click="handleReset">重置</el-button>
-        
-        <div class="batch-actions">
-          <el-button
-            type="success"
-            :disabled="selectedRows.length === 0"
-            :loading="auditLoading"
-            @click="handleBatchApprove"
-          >
-            批量通过
-          </el-button>
-          <el-button
-            type="danger"
-            :disabled="selectedRows.length === 0"
-            :loading="auditLoading"
-            @click="handleBatchReject"
-          >
-            批量拒绝
-          </el-button>
-        </div>
-      </div>
-    </el-card>
-
-    <!-- 表格 -->
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">商品审核列表</span>
-          <el-button type="primary" @click="fetchProductAuditList" :loading="loading">
-            刷新列表
-          </el-button>
-        </div>
-      </template>
-
-      <el-table
-        :data="products"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="审核 ID" width="80" />
-        <el-table-column prop="productName" label="商品名称" min-width="150" />
-        <el-table-column prop="merchantName" label="商家" min-width="150" />
-        <el-table-column prop="auditType" label="审核类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small">{{ getAuditTypeText(row.auditType) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="auditStatus" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.auditStatus)">
-              {{ getStatusText(row.auditStatus) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="提交时间" width="180" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.auditStatus === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleAudit(row)"
-            >
-              审核通过
-            </el-button>
-            <el-button
-              v-if="row.auditStatus === 'pending'"
-              type="danger"
-              size="small"
-              :icon="Close"
-              @click="handleAudit(row)"
-            >
-              审核拒绝
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              查看详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <el-pagination
-        v-if="total > 0"
-        :current-page="currentPage"
-        :page-size="pageSize"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
-        style="margin-top: 20px; justify-content: flex-end;"
-      />
-
-      <el-empty v-if="!loading && products.length === 0" description="暂无商品审核记录" />
-    </el-card>
-
-    <!-- 详情对话框 -->
-    <el-dialog v-model="detailDialogVisible" title="商品审核详情" width="700px">
-      <div v-if="selectedProduct" class="product-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="审核 ID">{{ selectedProduct.id }}</el-descriptions-item>
-          <el-descriptions-item label="商品名称">{{ selectedProduct.productName }}</el-descriptions-item>
-          <el-descriptions-item label="商家">{{ selectedProduct.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="审核类型">{{ getAuditTypeText(selectedProduct.auditType) }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusTagType(selectedProduct.auditStatus)">
-              {{ getStatusText(selectedProduct.auditStatus) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="提交时间">{{ selectedProduct.createTime }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedProduct.auditTime" label="审核时间" :span="2">{{ selectedProduct.auditTime }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedProduct.auditorName" label="审核人" :span="2">{{ selectedProduct.auditorName }}</el-descriptions-item>
-          <el-descriptions-item v-if="selectedProduct.auditReason" label="拒绝原因" :span="2">{{ selectedProduct.auditReason }}</el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedProduct.originalData" class="data-comparison">
-          <h4>原始数据</h4>
-          <el-input
-            :model-value="selectedProduct.originalData"
-            type="textarea"
-            :rows="4"
-            readonly
-          />
-        </div>
-
-        <div v-if="selectedProduct.newData" class="data-comparison">
-          <h4>新数据</h4>
-          <el-input
-            :model-value="selectedProduct.newData"
-            type="textarea"
-            :rows="4"
-            readonly
-          />
-        </div>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-          <el-button
-            v-if="selectedProduct?.auditStatus === 'pending'"
-            type="success"
-            :loading="auditLoading"
-            @click="handleApprove"
-          >
-            审核通过
-          </el-button>
-          <el-button
-            v-if="selectedProduct?.auditStatus === 'pending'"
-            type="danger"
-            :loading="auditLoading"
-            @click="handleAudit(selectedProduct!)"
-          >
-            审核拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
-
-    <!-- 审核对话框 -->
-    <el-dialog v-model="auditDialogVisible" title="商品审核" width="700px">
-      <div v-if="selectedProduct" class="audit-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="审核 ID">{{ selectedProduct.id }}</el-descriptions-item>
-          <el-descriptions-item label="商品名称">{{ selectedProduct.productName }}</el-descriptions-item>
-          <el-descriptions-item label="商家">{{ selectedProduct.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="审核类型">{{ getAuditTypeText(selectedProduct.auditType) }}</el-descriptions-item>
-        </el-descriptions>
-
-        <div v-if="selectedProduct.newData" class="data-section">
-          <h4>提交数据</h4>
-          <el-input
-            :model-value="selectedProduct.newData"
-            type="textarea"
-            :rows="4"
-            readonly
-          />
-        </div>
-
-        <el-form label-position="top" class="reject-form">
-          <el-form-item label="拒绝原因">
-            <el-input
-              v-model="rejectReason"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入拒绝原因（审核拒绝时必填）"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="auditDialogVisible = false">取消</el-button>
-          <el-button
-            type="success"
-            :loading="auditLoading"
-            @click="handleApprove"
-          >
-            通过
-          </el-button>
-          <el-button
-            type="danger"
-            :loading="auditLoading"
-            @click="handleReject"
-          >
-            拒绝
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
-<style scoped>
-.audit-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.batch-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 10px;
-}
-
-.table-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.product-detail {
-  padding: 10px 0;
-}
-
-.data-comparison,
-.data-section {
-  margin-top: 20px;
-}
-
-.data-comparison h4,
-.data-section h4 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #606266;
-}
-
-.reject-form {
-  margin-top: 20px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
