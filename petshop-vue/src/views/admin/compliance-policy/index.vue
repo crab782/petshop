@@ -1,6 +1,26 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { Search, RefreshCw, Plus, Edit, Trash2, Eye, FileText, Upload } from 'lucide-vue-next'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 import {
   getCompliancePolicies,
   createCompliancePolicy,
@@ -11,7 +31,6 @@ import {
   type CompliancePolicy,
   type PolicyConsent
 } from '@/api/platform-operations'
-import { Search, Refresh, Plus, Edit, Delete, View, Document, Upload } from '@element-plus/icons-vue'
 
 defineOptions({
   name: 'CompliancePolicy'
@@ -22,6 +41,10 @@ const dialogVisible = ref(false)
 const consentDialogVisible = ref(false)
 const dialogTitle = ref('添加政策')
 const formLoading = ref(false)
+const showDeleteConfirm = ref(false)
+const showPublishConfirm = ref(false)
+const pendingDeleteRow = ref<CompliancePolicy | null>(null)
+const pendingPublishRow = ref<CompliancePolicy | null>(null)
 
 const searchForm = ref({
   keyword: '',
@@ -48,27 +71,7 @@ const formData = ref<Partial<CompliancePolicy>>({
   effectiveDate: new Date().toISOString().split('T')[0]
 })
 
-const formRef = ref<FormInstance>()
-
-const formRules: FormRules = {
-  title: [
-    { required: true, message: '请输入政策标题', trigger: 'blur' },
-    { max: 255, message: '长度不能超过 255 个字符', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择政策类型', trigger: 'change' }
-  ],
-  content: [
-    { required: true, message: '请输入政策内容', trigger: 'blur' }
-  ],
-  version: [
-    { required: true, message: '请输入版本号', trigger: 'blur' },
-    { pattern: /^\d+\.\d+\.\d+$/, message: '版本号格式不正确 (例：1.0.0)', trigger: 'blur' }
-  ],
-  effectiveDate: [
-    { required: true, message: '请选择生效日期', trigger: 'change' }
-  ]
-}
+const formErrors = ref<Record<string, string>>({})
 
 const typeOptions = [
   { label: '隐私政策', value: 'privacy_policy' },
@@ -129,7 +132,7 @@ const loadPolicies = async () => {
       pagination.value.total = policyList.value.length
     }
   } catch (error) {
-    ElMessage.error('加载政策列表失败')
+    toast.error('加载政策列表失败')
     console.error('Error loading compliance policies:', error)
   } finally {
     loading.value = false
@@ -160,8 +163,60 @@ const handlePageSizeChange = (size: number) => {
   pagination.value.current = 1
 }
 
-const handleSelectionChange = (selection: CompliancePolicy[]) => {
-  selectedRows.value = selection
+const handleRowSelect = (row: CompliancePolicy, checked: boolean) => {
+  if (checked) {
+    if (!selectedRows.value.find(r => r.id === row.id)) {
+      selectedRows.value.push(row)
+    }
+  } else {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  }
+}
+
+const handleSelectAll = (checked: boolean) => {
+  if (checked) {
+    selectedRows.value = [...paginatedList.value]
+  } else {
+    selectedRows.value = []
+  }
+}
+
+const isRowSelected = (row: CompliancePolicy) => {
+  return selectedRows.value.some(r => r.id === row.id)
+}
+
+const isAllSelected = computed(() => {
+  return paginatedList.value.length > 0 && paginatedList.value.every(row => isRowSelected(row))
+})
+
+const validateForm = (): boolean => {
+  formErrors.value = {}
+  
+  if (!formData.value.title) {
+    formErrors.value.title = '请输入政策标题'
+  } else if (formData.value.title.length > 255) {
+    formErrors.value.title = '长度不能超过 255 个字符'
+  }
+  
+  if (!formData.value.type) {
+    formErrors.value.type = '请选择政策类型'
+  }
+  
+  if (!formData.value.content) {
+    formErrors.value.content = '请输入政策内容'
+  }
+  
+  if (!formData.value.version) {
+    formErrors.value.version = '请输入版本号'
+  } else if (!/^\d+\.\d+\.\d+$/.test(formData.value.version)) {
+    formErrors.value.version = '版本号格式不正确 (例：1.0.0)'
+  }
+  
+  if (!formData.value.effectiveDate) {
+    formErrors.value.effectiveDate = '请选择生效日期'
+  }
+  
+  return Object.keys(formErrors.value).length === 0
 }
 
 const handleAdd = () => {
@@ -174,87 +229,77 @@ const handleAdd = () => {
     status: 'draft',
     effectiveDate: new Date().toISOString().split('T')[0]
   }
-  formRef.value?.clearValidate()
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
 const handleEdit = (row: CompliancePolicy) => {
   dialogTitle.value = '编辑政策'
   formData.value = { ...row }
-  formRef.value?.clearValidate()
+  formErrors.value = {}
   dialogVisible.value = true
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!validateForm()) return
   
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    
-    formLoading.value = true
-    try {
-      if (formData.value.id) {
-        await updateCompliancePolicy(formData.value.id, formData.value)
-        ElMessage.success('更新成功')
-      } else {
-        await createCompliancePolicy(formData.value)
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      loadPolicies()
-    } catch (error) {
-      ElMessage.error(formData.value.id ? '更新失败' : '添加失败')
-      console.error('Error saving compliance policy:', error)
-    } finally {
-      formLoading.value = false
-    }
-  })
-}
-
-const handleDelete = async (row: CompliancePolicy) => {
+  formLoading.value = true
   try {
-    await ElMessageBox.confirm(
-      `确定要删除政策 "${row.title}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await deleteCompliancePolicy(row.id)
-    ElMessage.success('删除成功')
+    if (formData.value.id) {
+      await updateCompliancePolicy(formData.value.id, formData.value)
+      toast.success('更新成功')
+    } else {
+      await createCompliancePolicy(formData.value)
+      toast.success('添加成功')
+    }
+    dialogVisible.value = false
     loadPolicies()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting compliance policy:', error)
-    }
+    toast.error(formData.value.id ? '更新失败' : '添加失败')
+    console.error('Error saving compliance policy:', error)
+  } finally {
+    formLoading.value = false
   }
 }
 
-const handlePublish = async (row: CompliancePolicy) => {
+const confirmDelete = (row: CompliancePolicy) => {
+  pendingDeleteRow.value = row
+  showDeleteConfirm.value = true
+}
+
+const handleDelete = async () => {
+  if (!pendingDeleteRow.value) return
+  
   try {
-    await ElMessageBox.confirm(
-      `确定要发布政策 "${row.title}" 吗？发布后将无法直接修改。`,
-      '发布确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await publishPolicy(row.id)
-    ElMessage.success('发布成功')
-    row.status = 'published'
-    row.publishedAt = new Date().toISOString()
+    await deleteCompliancePolicy(pendingDeleteRow.value.id)
+    toast.success('删除成功')
+    showDeleteConfirm.value = false
+    pendingDeleteRow.value = null
+    loadPolicies()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('发布失败')
-      console.error('Error publishing policy:', error)
-    }
+    toast.error('删除失败')
+    console.error('Error deleting compliance policy:', error)
+  }
+}
+
+const confirmPublish = (row: CompliancePolicy) => {
+  pendingPublishRow.value = row
+  showPublishConfirm.value = true
+}
+
+const handlePublish = async () => {
+  if (!pendingPublishRow.value) return
+  
+  try {
+    await publishPolicy(pendingPublishRow.value.id)
+    toast.success('发布成功')
+    pendingPublishRow.value.status = 'published'
+    pendingPublishRow.value.publishedAt = new Date().toISOString()
+    showPublishConfirm.value = false
+    pendingPublishRow.value = null
+  } catch (error) {
+    toast.error('发布失败')
+    console.error('Error publishing policy:', error)
   }
 }
 
@@ -272,7 +317,7 @@ const handleViewConsents = async (row: CompliancePolicy) => {
       consentRecords.value = Array.isArray(res.data) ? res.data : []
     }
   } catch (error) {
-    ElMessage.error('加载同意记录失败')
+    toast.error('加载同意记录失败')
     console.error('Error loading consent records:', error)
   }
 }
@@ -290,348 +335,452 @@ const getStatusLabel = (status: string) => {
   return statusMap[status] || status
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    draft: 'info',
+const getStatusVariant = (status: string): 'default' | 'success' | 'warning' | 'secondary' => {
+  const variantMap: Record<string, 'default' | 'success' | 'warning' | 'secondary'> = {
+    draft: 'secondary',
     published: 'success',
     archived: 'warning'
   }
-  return typeMap[status] || 'info'
+  return variantMap[status] || 'secondary'
 }
 
 const formatDateTime = (dateStr?: string) => {
   if (!dateStr) return '-'
   return new Date(dateStr).toLocaleString('zh-CN')
 }
+
+onMounted(() => {
+  loadPolicies()
+})
 </script>
 
 <template>
-  <div class="compliance-policy-page">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>合规运营</el-breadcrumb-item>
-      <el-breadcrumb-item>合规政策</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="compliance-policy-page p-6 space-y-6">
+    <nav class="text-sm text-muted-foreground mb-4">
+      <RouterLink to="/admin/dashboard" class="hover:underline">首页</RouterLink>
+      <span class="mx-2">/</span>
+      <span>合规运营</span>
+      <span class="mx-2">/</span>
+      <span class="text-foreground">合规政策</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="政策标题或类型"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="政策类型">
-          <el-select
-            v-model="searchForm.type"
-            placeholder="请选择"
-            clearable
-            style="width: 180px"
-          >
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">
-            搜索
-          </el-button>
-          <el-button :icon="Refresh" @click="handleReset">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader class="pb-3">
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">关键字</label>
+            <div class="relative w-[200px]">
+              <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="政策标题或类型"
+                class="pl-8"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">政策类型</label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">合规政策管理</span>
-          <el-button type="primary" :icon="Plus" @click="handleAdd">
+    <Card>
+      <CardHeader class="pb-3">
+        <div class="flex items-center justify-between">
+          <CardTitle class="text-lg">合规政策管理</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="h-4 w-4 mr-2" />
             添加政策
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div v-if="selectedRows.length > 0" class="mb-4 pb-4 border-b text-sm text-muted-foreground">
+          已选择 {{ selectedRows.length }} 项
+        </div>
 
-      <div class="batch-actions" v-if="selectedRows.length > 0">
-        <span class="selected-info">已选择 {{ selectedRows.length }} 项</span>
-      </div>
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+        </div>
 
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="政策标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="type" label="类型" width="140">
-          <template #default="{ row }">
-            <el-tag size="small">{{ getTypeLabel(row.type) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="version" label="版本" width="100" />
-        <el-table-column prop="effectiveDate" label="生效日期" width="120">
-          <template #default="{ row }">
-            {{ row.effectiveDate }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="publishedAt" label="发布时间" width="180">
-          <template #default="{ row }">
-            {{ formatDateTime(row.publishedAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-        <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'draft'"
-              type="success"
-              size="small"
-              @click="handlePublish(row)"
-            >
-              发布
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Document"
-              @click="handleViewConsents(row)"
-            >
-              同意记录
-            </el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="border-b bg-muted/50">
+                <th class="p-3 text-left w-12">
+                  <input 
+                    type="checkbox" 
+                    :checked="isAllSelected"
+                    @change="handleSelectAll(($event.target as HTMLInputElement).checked)"
+                    class="h-4 w-4 rounded border-gray-300"
+                  />
+                </th>
+                <th class="p-3 text-left w-20">ID</th>
+                <th class="p-3 text-left">政策标题</th>
+                <th class="p-3 text-left w-36">类型</th>
+                <th class="p-3 text-left w-24">版本</th>
+                <th class="p-3 text-left w-28">生效日期</th>
+                <th class="p-3 text-left w-44">发布时间</th>
+                <th class="p-3 text-left w-24">状态</th>
+                <th class="p-3 text-left w-40">创建时间</th>
+                <th class="p-3 text-left w-72">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in paginatedList" :key="row.id" class="border-b hover:bg-muted/50">
+                <td class="p-3">
+                  <input 
+                    type="checkbox" 
+                    :checked="isRowSelected(row)"
+                    @change="handleRowSelect(row, ($event.target as HTMLInputElement).checked)"
+                    class="h-4 w-4 rounded border-gray-300"
+                  />
+                </td>
+                <td class="p-3 text-sm">{{ row.id }}</td>
+                <td class="p-3 text-sm truncate max-w-[200px]">{{ row.title }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getTypeLabel(row.type) }}</Badge>
+                </td>
+                <td class="p-3 text-sm">{{ row.version }}</td>
+                <td class="p-3 text-sm">{{ row.effectiveDate }}</td>
+                <td class="p-3 text-sm">{{ formatDateTime(row.publishedAt) }}</td>
+                <td class="p-3">
+                  <Badge :variant="getStatusVariant(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3 text-sm">{{ row.createdAt }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="row.status === 'draft'"
+                      variant="default"
+                      class="bg-green-600 hover:bg-green-700"
+                      size="sm"
+                      @click="confirmPublish(row)"
+                    >
+                      发布
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      @click="handleViewConsents(row)"
+                    >
+                      <FileText class="h-3.5 w-3.5 mr-1" />
+                      同意记录
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      @click="handleEdit(row)"
+                    >
+                      <Edit class="h-3.5 w-3.5 mr-1" />
+                      编辑
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      @click="confirmDelete(row)"
+                    >
+                      <Trash2 class="h-3.5 w-3.5 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="paginatedList.length === 0">
+                <td colspan="10" class="p-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div v-if="pagination.total > 0" class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-4">
+            <Select v-model:model-value="pagination.pageSize" @update:model-value="handlePageSizeChange">
+              <SelectTrigger class="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10 / 页</SelectItem>
+                <SelectItem value="20">20 / 页</SelectItem>
+                <SelectItem value="50">50 / 页</SelectItem>
+                <SelectItem value="100">100 / 页</SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex gap-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                :disabled="pagination.current === 1"
+                @click="handlePageChange(pagination.current - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                :disabled="pagination.current * pagination.pageSize >= pagination.total"
+                @click="handlePageChange(pagination.current + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="800px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="120px"
-      >
-        <el-form-item label="政策标题" prop="title">
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入政策标题"
-            maxlength="255"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="政策类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择政策类型" style="width: 100%">
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">政策标题</label>
+            <Input
+              v-model="formData.title"
+              placeholder="请输入政策标题"
+              maxlength="255"
+              :class="formErrors.title ? 'border-red-500' : ''"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="版本号" prop="version">
-          <el-input
-            v-model="formData.version"
-            placeholder="请输入版本号 (例：1.0.0)"
-            maxlength="50"
-          />
-        </el-form-item>
-        <el-form-item label="生效日期" prop="effectiveDate">
-          <el-date-picker
-            v-model="formData.effectiveDate"
-            type="date"
-            placeholder="选择生效日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="政策内容" prop="content">
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            :rows="15"
-            placeholder="请输入政策内容（支持 HTML 格式）"
-          />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="draft">草稿</el-radio>
-            <el-radio label="published">已发布</el-radio>
-            <el-radio label="archived">已归档</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" :loading="formLoading" @click="handleSubmit">
-            确定
-          </el-button>
+            <p v-if="formErrors.title" class="text-xs text-red-500">{{ formErrors.title }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">政策类型</label>
+            <Select v-model="formData.type">
+              <SelectTrigger :class="formErrors.type ? 'border-red-500' : ''">
+                <SelectValue placeholder="请选择政策类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p v-if="formErrors.type" class="text-xs text-red-500">{{ formErrors.type }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">版本号</label>
+            <Input
+              v-model="formData.version"
+              placeholder="请输入版本号 (例：1.0.0)"
+              maxlength="50"
+              :class="formErrors.version ? 'border-red-500' : ''"
+            />
+            <p v-if="formErrors.version" class="text-xs text-red-500">{{ formErrors.version }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">生效日期</label>
+            <Input
+              v-model="formData.effectiveDate"
+              type="date"
+              :class="formErrors.effectiveDate ? 'border-red-500' : ''"
+            />
+            <p v-if="formErrors.effectiveDate" class="text-xs text-red-500">{{ formErrors.effectiveDate }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">政策内容</label>
+            <textarea
+              v-model="formData.content"
+              placeholder="请输入政策内容（支持 HTML 格式）"
+              rows="15"
+              class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              :class="formErrors.content ? 'border-red-500' : ''"
+            />
+            <p v-if="formErrors.content" class="text-xs text-red-500">{{ formErrors.content }}</p>
+          </div>
+          
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="radio" 
+                  value="draft" 
+                  v-model="formData.status"
+                  class="h-4 w-4"
+                />
+                <span class="text-sm">草稿</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="radio" 
+                  value="published" 
+                  v-model="formData.status"
+                  class="h-4 w-4"
+                />
+                <span class="text-sm">已发布</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input 
+                  type="radio" 
+                  value="archived" 
+                  v-model="formData.status"
+                  class="h-4 w-4"
+                />
+                <span class="text-sm">已归档</span>
+              </label>
+            </div>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="formLoading" @click="handleSubmit">
+            {{ formLoading ? '提交中...' : '确定' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="consentDialogVisible"
-      title="政策同意记录"
-      width="900px"
-    >
-      <div v-if="selectedPolicy" class="policy-info">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="政策标题">{{ selectedPolicy.title }}</el-descriptions-item>
-          <el-descriptions-item label="政策类型">{{ getTypeLabel(selectedPolicy.type) }}</el-descriptions-item>
-          <el-descriptions-item label="版本号">{{ selectedPolicy.version }}</el-descriptions-item>
-          <el-descriptions-item label="生效日期">{{ selectedPolicy.effectiveDate }}</el-descriptions-item>
-        </el-descriptions>
-      </div>
+    <Dialog v-model:open="consentDialogVisible">
+      <DialogContent class="max-w-[900px]">
+        <DialogHeader>
+          <DialogTitle>政策同意记录</DialogTitle>
+        </DialogHeader>
+        
+        <div v-if="selectedPolicy" class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4 border rounded-lg p-4">
+            <div>
+              <span class="text-sm text-muted-foreground">政策标题：</span>
+              <span class="text-sm font-medium">{{ selectedPolicy.title }}</span>
+            </div>
+            <div>
+              <span class="text-sm text-muted-foreground">政策类型：</span>
+              <span class="text-sm font-medium">{{ getTypeLabel(selectedPolicy.type) }}</span>
+            </div>
+            <div>
+              <span class="text-sm text-muted-foreground">版本号：</span>
+              <span class="text-sm font-medium">{{ selectedPolicy.version }}</span>
+            </div>
+            <div>
+              <span class="text-sm text-muted-foreground">生效日期：</span>
+              <span class="text-sm font-medium">{{ selectedPolicy.effectiveDate }}</span>
+            </div>
+          </div>
 
-      <el-table :data="consentRecords" stripe style="margin-top: 20px">
-        <el-table-column prop="userId" label="用户 ID" width="100" />
-        <el-table-column prop="policyVersion" label="政策版本" width="100" />
-        <el-table-column label="同意" width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.agreed ? 'success' : 'danger'" size="small">
-              {{ row.agreed ? '是' : '否' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="ip" label="IP 地址" width="150" />
-        <el-table-column prop="createdAt" label="同意时间" width="180" />
-      </el-table>
-
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="consentDialogVisible = false">关闭</el-button>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="p-3 text-left">用户 ID</th>
+                  <th class="p-3 text-left">政策版本</th>
+                  <th class="p-3 text-left">同意</th>
+                  <th class="p-3 text-left">IP 地址</th>
+                  <th class="p-3 text-left">同意时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="record in consentRecords" :key="record.id" class="border-b">
+                  <td class="p-3 text-sm">{{ record.userId }}</td>
+                  <td class="p-3 text-sm">{{ record.policyVersion }}</td>
+                  <td class="p-3">
+                    <Badge :variant="record.agreed ? 'success' : 'destructive'">
+                      {{ record.agreed ? '是' : '否' }}
+                    </Badge>
+                  </td>
+                  <td class="p-3 text-sm">{{ record.ip }}</td>
+                  <td class="p-3 text-sm">{{ record.createdAt }}</td>
+                </tr>
+                <tr v-if="consentRecords.length === 0">
+                  <td colspan="5" class="p-8 text-center text-muted-foreground">
+                    暂无记录
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </template>
-    </el-dialog>
+        
+        <DialogFooter>
+          <Button @click="consentDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="showDeleteConfirm">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>删除确认</DialogTitle>
+          <DialogDescription>
+            确定要删除政策 "{{ pendingDeleteRow?.title }}" 吗？此操作不可恢复！
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="showDeleteConfirm = false">取消</Button>
+          <Button variant="destructive" @click="handleDelete">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="showPublishConfirm">
+      <DialogContent class="max-w-[400px]">
+        <DialogHeader>
+          <DialogTitle>发布确认</DialogTitle>
+          <DialogDescription>
+            确定要发布政策 "{{ pendingPublishRow?.title }}" 吗？发布后将无法直接修改。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="showPublishConfirm = false">取消</Button>
+          <Button @click="handlePublish">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.compliance-policy-page {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.batch-actions {
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.selected-info {
-  color: #909399;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.policy-info {
-  margin-bottom: 20px;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>
