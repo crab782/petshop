@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { 
-  ElCard, ElButton, ElButtonGroup, ElDatePicker, ElTable, ElTableColumn, 
-  ElMessage, ElRow, ElCol, ElEmpty, ElTag, ElProgress
-} from 'element-plus'
-import { Download, TrendCharts, Ranking, Money, Calendar, User } from '@element-plus/icons-vue'
+import { Download, TrendCharts, Ranking, Money, Calendar, User, Star } from 'lucide-vue-next'
 import { getTechnicianPerformance, exportAnalysisReport } from '@/api/pms/pmsAnalysis'
 import { useAsync } from '@/composables'
 import dayjs from 'dayjs'
-import type { EChartsOption } from 'echarts'
-import VChart from 'vue-echarts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
 
 type TimeType = 'today' | 'week' | 'month' | 'year' | 'custom'
 
 const timeType = ref<TimeType>('month')
-const customDateRange = ref<[Date, Date] | null>(null)
+const customDateRange = ref<{ start: string; end: string } | null>(null)
 const exportLoading = ref(false)
 
 const timeButtons = [
@@ -28,11 +26,12 @@ const timeButtons = [
 const query = computed(() => {
   if (timeType.value === 'custom' && customDateRange.value) {
     return {
-      startDate: dayjs(customDateRange.value[0]).format('YYYY-MM-DD'),
-      endDate: dayjs(customDateRange.value[1]).format('YYYY-MM-DD')
+      startDate: customDateRange.value.start,
+      endDate: customDateRange.value.end
     }
   }
-  let startDate, endDate = dayjs()
+  let startDate
+  const endDate = dayjs()
   switch (timeType.value) {
     case 'today': startDate = endDate; break
     case 'week': startDate = endDate.subtract(7, 'day'); break
@@ -44,7 +43,11 @@ const query = computed(() => {
 
 const { data: performanceData, loading, error, execute: fetchPerformance } = useAsync(() => getTechnicianPerformance(query.value))
 
-watch(error, () => { if (error.value) ElMessage.error('获取技师绩效分析失败') })
+watch(error, (newError) => {
+  if (newError) {
+    toast.error('获取技师绩效分析失败')
+  }
+})
 
 const handleTimeTypeChange = (val: TimeType) => {
   timeType.value = val
@@ -69,169 +72,206 @@ const handleExport = async () => {
     link.download = `技师绩效_${dayjs().format('YYYY-MM-DD')}.txt`
     document.body.appendChild(link); link.click(); document.body.removeChild(link)
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   } finally {
     exportLoading.value = false
   }
 }
 
-const performanceChartOption = computed<EChartsOption>(() => {
-  if (!performanceData.value?.technicians?.length) return {}
-  const data = performanceData.value.technicians.slice(0, 8)
-  return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-    xAxis: { type: 'category', data: data.map(t => t.technicianName), axisLabel: { interval: 0, rotate: 30 } },
-    yAxis: { type: 'value' },
-    series: [{
-      name: '服务量', type: 'bar', barWidth: '50%',
-      data: data.map(t => t.serviceCount),
-      itemStyle: { color: new (window as any).echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#409eff' }, { offset: 1, color: '#66b1ff' }]), borderRadius: [4, 4, 0, 0] }
-    }]
-  }
-})
+const getStars = (rating: number) => {
+  return Array.from({ length: 5 }, (_, i) => i < Math.round(rating))
+}
 
-const revenueChartOption = computed<EChartsOption>(() => {
-  if (!performanceData.value?.technicians?.length) return {}
-  const data = performanceData.value.technicians.slice(0, 8)
-  return {
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
-    xAxis: { type: 'category', data: data.map(t => t.technicianName), axisLabel: { interval: 0, rotate: 30 } },
-    yAxis: { type: 'value', axisLabel: { formatter: '¥{value}' } },
-    series: [{
-      name: '收入贡献', type: 'bar', barWidth: '50%',
-      data: data.map(t => Number(t.revenueContribution)),
-      itemStyle: { color: new (window as any).echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#67c23a' }, { offset: 1, color: '#85ce61' }]), borderRadius: [4, 4, 0, 0] }
-    }]
-  }
-})
+const getProgressColor = (rating: number) => {
+  if (rating >= 4.5) return 'bg-green-500'
+  if (rating >= 4) return 'bg-blue-500'
+  return 'bg-yellow-500'
+}
 
 onMounted(() => { fetchPerformance() })
 </script>
 
 <template>
-  <div class="performance-analysis">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <div class="title-wrapper">
-            <el-icon class="title-icon"><User /></el-icon>
-            <span class="page-title">技师绩效分析</span>
+  <div class="performance-analysis p-0">
+    <Card class="title-card mb-4">
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-3">
+            <User class="w-6 h-6 text-blue-500" />
+            <span class="text-xl font-semibold">技师绩效分析</span>
           </div>
-          <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">导出 Excel</el-button>
+          <Button variant="default" class="bg-green-500 hover:bg-green-600 text-white" :disabled="exportLoading" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            {{ exportLoading ? '导出中...' : '导出 Excel' }}
+          </Button>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <div class="filter-row">
-        <span class="filter-label">时间筛选：</span>
-        <el-button-group>
-          <el-button v-for="btn in timeButtons" :key="btn.value" :type="timeType === btn.value ? 'primary' : 'default'" size="small" @click="handleTimeTypeChange(btn.value as TimeType)">{{ btn.label }}</el-button>
-        </el-button-group>
-        <el-date-picker v-if="timeType === 'custom'" v-model="customDateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" size="small" @change="handleCustomDateChange" />
-      </div>
-    </el-card>
-
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><Ranking /></el-icon>
-              <span>技师服务量排行</span>
+    <Card class="filter-card mb-4">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-6 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600 font-medium">时间筛选：</span>
+            <div class="flex">
+              <button
+                v-for="btn in timeButtons"
+                :key="btn.value"
+                :class="[
+                  'px-3 py-1.5 text-xs border transition-colors',
+                  timeType === btn.value 
+                    ? 'bg-blue-500 text-white border-blue-500' 
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                ]"
+                @click="handleTimeTypeChange(btn.value as TimeType)"
+              >
+                {{ btn.label }}
+              </button>
             </div>
-          </template>
-          <div class="chart-container" v-loading="loading">
-            <v-chart v-if="performanceData?.technicians?.length" :option="performanceChartOption" autoresize :style="{ height: '300px' }" />
-            <el-empty v-else description="暂无数据" />
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <div class="card-title">
-              <el-icon class="title-icon"><Money /></el-icon>
-              <span>技师收入贡献</span>
+            <div v-if="timeType === 'custom'" class="flex gap-2 ml-2">
+              <input
+                type="date"
+                v-model="customDateRange.start"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
+              <span class="text-xs text-gray-500">至</span>
+              <input
+                type="date"
+                v-model="customDateRange.end"
+                class="px-2 py-1.5 border rounded text-xs"
+                @change="handleCustomDateChange"
+              />
             </div>
-          </template>
-          <div class="chart-container" v-loading="loading">
-            <v-chart v-if="performanceData?.technicians?.length" :option="revenueChartOption" autoresize :style="{ height: '300px' }" />
-            <el-empty v-else description="暂无数据" />
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-title">
-          <el-icon class="title-icon"><TrendCharts /></el-icon>
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+    </div>
+
+    <div v-else-if="performanceData?.technicians?.length" class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <Card class="chart-card">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <Ranking class="w-5 h-5 text-blue-500" />
+            <span>技师服务量排行</span>
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="flex items-end justify-around h-[200px] gap-4 py-5">
+            <div v-for="tech in performanceData.technicians.slice(0, 8)" :key="tech.technicianName" class="flex flex-col items-center flex-1">
+              <div class="w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center">
+                <div
+                  class="w-full bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-300 min-h-1"
+                  :style="{ height: `${Math.min((tech.serviceCount / (performanceData.technicians[0]?.serviceCount || 1)) * 150, 150)}px` }"
+                />
+              </div>
+              <div class="mt-2 text-xs text-gray-500 text-center">{{ tech.technicianName.slice(0, 4) }}</div>
+              <div class="text-sm font-semibold mt-1">{{ tech.serviceCount }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card class="chart-card">
+        <CardHeader>
+          <div class="flex items-center gap-2 text-base font-semibold">
+            <Money class="w-5 h-5 text-blue-500" />
+            <span>技师收入贡献</span>
+          </div>
+        </CardHeader>
+        <CardContent class="p-4">
+          <div class="flex items-end justify-around h-[200px] gap-4 py-5">
+            <div v-for="tech in performanceData.technicians.slice(0, 8)" :key="tech.technicianName" class="flex flex-col items-center flex-1">
+              <div class="w-10 h-[150px] bg-gray-100 rounded flex items-end justify-center">
+                <div
+                  class="w-full bg-gradient-to-t from-green-500 to-green-400 rounded-t transition-all duration-300 min-h-1"
+                  :style="{ height: `${Math.min((Number(tech.revenueContribution) / (Number(performanceData.technicians[0]?.revenueContribution) || 1)) * 150, 150)}px` }"
+                />
+              </div>
+              <div class="mt-2 text-xs text-gray-500 text-center">{{ tech.technicianName.slice(0, 4) }}</div>
+              <div class="text-sm font-semibold mt-1">¥{{ Number(tech.revenueContribution).toFixed(0) }}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card class="table-card mb-4">
+      <CardHeader>
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <TrendCharts class="w-5 h-5 text-blue-500" />
           <span>技师绩效明细</span>
         </div>
-      </template>
-      <el-table :data="performanceData?.technicians" v-loading="loading" style="width: 100%">
-        <el-table-column type="index" label="排名" width="80">
-          <template #default="{ $index }">
-            <el-tag :type="$index < 3 ? 'danger' : 'info'" size="small">{{ $index + 1 }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="technicianName" label="技师" min-width="120" />
-        <el-table-column prop="serviceCount" label="服务量" width="100" />
-        <el-table-column label="收入贡献" width="150">
-          <template #default="{ row }">
-            <span class="amount">¥{{ (Number(row.revenueContribution) || 0).toFixed(2) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="平均评分" width="120">
-          <template #default="{ row }">
-            <el-rate v-model="row.averageRating" disabled size="small" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="completionRate" label="完成率" width="100">
-          <template #default="{ row }">
-            {{ (row.completionRate || 0).toFixed(1) }}%
-          </template>
-        </el-table-column>
-        <el-table-column label="绩效进度" min-width="200">
-          <template #default="{ row }">
-            <el-progress :percentage="(row.completionRate || 0)" :stroke-width="12" :show-text="false" :color="row.averageRating >= 4.5 ? '#67c23a' : row.averageRating >= 4 ? '#409eff' : '#e6a23c'" />
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!performanceData?.technicians?.length" description="暂无数据" />
-    </el-card>
+      </CardHeader>
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-20">排名</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 min-w-[120px]">技师</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">服务量</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[150px]">收入贡献</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[120px]">平均评分</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600 w-[100px]">完成率</th>
+                <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">绩效进度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(tech, index) in performanceData?.technicians" :key="index" class="border-b hover:bg-gray-50">
+                <td class="px-4 py-3">
+                  <Badge :variant="index < 3 ? 'destructive' : 'secondary'" class="text-xs">
+                    {{ index + 1 }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ tech.technicianName }}</td>
+                <td class="px-4 py-3 text-sm">{{ tech.serviceCount }}</td>
+                <td class="px-4 py-3 text-sm font-semibold text-green-500">¥{{ (Number(tech.revenueContribution) || 0).toFixed(2) }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-1">
+                    <Star v-for="(star, i) in getStars(tech.averageRating)" :key="i" class="w-4 h-4" :class="star ? 'text-yellow-500 fill-current' : 'text-gray-300'" />
+                    <span class="ml-1 text-xs text-gray-500">{{ tech.averageRating.toFixed(1) }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-sm">{{ (tech.completionRate || 0).toFixed(1) }}%</td>
+                <td class="px-4 py-3">
+                  <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all"
+                      :class="getProgressColor(tech.averageRating)"
+                      :style="{ width: `${tech.completionRate || 0}%` }"
+                    ></div>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="!performanceData?.technicians?.length">
+                <td colspan="7" class="px-4 py-8 text-center text-gray-500">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="update-card">
-      <div class="update-info">
-        <el-icon class="update-icon"><Calendar /></el-icon>
-        <span class="update-text">数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
-      </div>
-    </el-card>
+    <Card class="update-card">
+      <CardContent class="p-4">
+        <div class="flex items-center gap-2 text-sm text-gray-600">
+          <Calendar class="w-4 h-4 text-green-500" />
+          <span>数据更新时间：{{ dayjs().format('YYYY-MM-DD HH:mm:ss') }}</span>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
 
 <style scoped>
-.performance-analysis { padding: 0; }
-.title-card { border-radius: 12px; margin-bottom: 16px; }
-.card-header { display: flex; justify-content: space-between; align-items: center; }
-.title-wrapper { display: flex; align-items: center; gap: 12px; }
-.title-icon { color: #409eff; font-size: 24px; }
-.page-title { font-size: 20px; font-weight: 600; color: #303133; }
-.filter-card { border-radius: 12px; margin-bottom: 16px; }
-.filter-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.filter-label { font-size: 14px; color: #606266; font-weight: 500; }
-.content-row { margin-bottom: 16px; }
-.chart-card { border-radius: 12px; height: 100%; }
-.card-title { font-size: 16px; font-weight: 600; color: #303133; display: flex; align-items: center; gap: 8px; }
-.chart-container { height: 300px; display: flex; align-items: center; justify-content: center; }
-.table-card { border-radius: 12px; margin-bottom: 16px; }
-.amount { font-weight: 600; color: #67c23a; }
-.update-card { border-radius: 12px; }
-.update-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #606266; }
-.update-icon { color: #67c23a; }
+.title-card, .filter-card, .chart-card, .table-card, .update-card {
+  border-radius: 12px;
+}
 </style>
