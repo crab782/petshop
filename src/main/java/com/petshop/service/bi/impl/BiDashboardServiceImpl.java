@@ -157,25 +157,25 @@ public class BiDashboardServiceImpl implements BiDashboardService {
             List<Map<String, Object>> alerts = new ArrayList<>();
             
             List<Map<String, Object>> lowStockAlerts = fetchLowStockAlerts(limit / 3);
-            lowStockAlerts.forEach(alert -> {
+            for (Map<String, Object> alert : lowStockAlerts) {
                 alert.put("type", "low_stock");
                 alert.put("level", "warning");
                 alerts.add(alert);
-            });
+            }
             
             List<Map<String, Object>> pendingOrderAlerts = fetchPendingOrderAlerts(limit / 3);
-            pendingOrderAlerts.forEach(alert -> {
+            for (Map<String, Object> alert : pendingOrderAlerts) {
                 alert.put("type", "pending_order");
                 alert.put("level", "info");
                 alerts.add(alert);
-            });
+            }
             
             List<Map<String, Object>> negativeReviewAlerts = fetchNegativeReviewAlerts(limit / 3);
-            negativeReviewAlerts.forEach(alert -> {
+            for (Map<String, Object> alert : negativeReviewAlerts) {
                 alert.put("type", "negative_review");
                 alert.put("level", "danger");
                 alerts.add(alert);
-            });
+            }
             
             alerts.sort(Comparator.comparing(alert -> (String) ((Map<?, ?>) alert).get("level")));
             

@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -160,7 +161,7 @@ public interface BrushOrderDetectionMapper extends BaseMapper<RiskBrushOrderDete
      */
     @Select("SELECT * FROM risk_brush_order_detection WHERE confidence_score >= #{confidenceScore} " +
             "ORDER BY confidence_score DESC")
-    List<RiskBrushOrderDetection> selectByConfidenceScore(@Param("confidenceScore") Integer confidenceScore);
+    List<RiskBrushOrderDetection> selectByConfidenceScore(@Param("confidenceScore") BigDecimal confidenceScore);
 
     /**
      * 统计每日刷单检测数量

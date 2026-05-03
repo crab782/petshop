@@ -1,30 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import {
-  ElCard,
-  ElUpload,
-  ElButton,
-  ElMessage,
-  ElDialog,
-  ElImage,
-  ElIcon,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElTable,
-  ElTableColumn,
-  ElTag,
-  ElMessageBox,
-  type UploadUserFile,
-  type UploadFile
-} from 'element-plus'
-import {
-  Document,
-  Upload,
-  ZoomIn,
-  Delete,
-  Check,
-  Refresh
-} from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { FileText, Upload, ZoomIn, Trash2, RefreshCw } from 'lucide-vue-next'
 import { useAsync } from '@/composables'
 import {
   getMerchantQualifications,
@@ -33,6 +10,25 @@ import {
   type MerchantQualification,
   type QualificationImage
 } from '@/api/merchant'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
 
 interface UploadImage {
   name: string
@@ -60,7 +56,7 @@ const qualificationsAsync = useAsync<MerchantQualification[]>(async () => {
     const result = await getMerchantQualifications()
     return result
   } catch (error) {
-    ElMessage.error('获取资质信息失败')
+    toast.error('获取资质信息失败')
     return []
   }
 })
@@ -90,22 +86,26 @@ const processQualifications = (quals: MerchantQualification[]) => {
   })
 }
 
-const handleBusinessLicenseUpload = async (file: UploadFile) => {
-  const isImage = file.raw?.type.startsWith('image/')
-  const isLt2M = (file.raw?.size || 0) / 1024 / 1024 < 2
+const handleBusinessLicenseUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 < 2
 
   if (!isImage) {
-    ElMessage.error('只能上传图片文件!')
-    return false
+    toast.error('只能上传图片文件!')
+    return
   }
   if (!isLt2M) {
-    ElMessage.error('图片大小不能超过 2MB!')
-    return false
+    toast.error('图片大小不能超过 2MB!')
+    return
   }
 
   try {
     const formData = new FormData()
-    formData.append('file', file.raw!)
+    formData.append('file', file)
     formData.append('type', 'business_license')
     
     const result = await uploadQualificationImage(formData)
@@ -115,26 +115,30 @@ const handleBusinessLicenseUpload = async (file: UploadFile) => {
       url: result.imageUrl
     })
     
-    ElMessage.success('上传成功')
+    toast.success('上传成功')
     await fetchQualifications()
   } catch (error) {
-    ElMessage.error('上传失败，请稍后重试')
+    toast.error('上传失败，请稍后重试')
   }
   
-  return false
+  input.value = ''
 }
 
-const handleOtherQualificationUpload = async (file: UploadFile) => {
-  const isImage = file.raw?.type.startsWith('image/')
-  const isLt2M = (file.raw?.size || 0) / 1024 / 1024 < 2
+const handleOtherQualificationUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 < 2
 
   if (!isImage) {
-    ElMessage.error('只能上传图片文件!')
-    return false
+    toast.error('只能上传图片文件!')
+    return
   }
   if (!isLt2M) {
-    ElMessage.error('图片大小不能超过 2MB!')
-    return false
+    toast.error('图片大小不能超过 2MB!')
+    return
   }
 
   cropData.value = {
@@ -143,10 +147,10 @@ const handleOtherQualificationUpload = async (file: UploadFile) => {
     width: 0,
     height: 0
   }
-  currentImage.value = URL.createObjectURL(file.raw!)
+  currentImage.value = URL.createObjectURL(file)
   cropDialogVisible.value = true
   
-  return false
+  input.value = ''
 }
 
 const handleCropConfirm = async () => {
@@ -166,11 +170,11 @@ const handleCropConfirm = async () => {
       uploadedAt: new Date().toISOString()
     })
     
-    ElMessage.success('上传成功')
+    toast.success('上传成功')
     cropDialogVisible.value = false
     await fetchQualifications()
   } catch (error) {
-    ElMessage.error('上传失败，请稍后重试')
+    toast.error('上传失败，请稍后重试')
   }
 }
 
@@ -180,27 +184,17 @@ const handlePreview = (url: string) => {
 }
 
 const handleDelete = async (qualification: MerchantQualification) => {
+  if (!confirm('确定要删除该资质吗？')) return
+  
   try {
-    await ElMessageBox.confirm(
-      '确定要删除该资质吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
     await updateMerchantQualifications(qualification.id, {
       status: 'deleted'
     })
     
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     await fetchQualifications()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败，请稍后重试')
-    }
+    toast.error('删除失败，请稍后重试')
   }
 }
 
@@ -208,9 +202,9 @@ const getStatusType = (status: string) => {
   const statusMap: Record<string, any> = {
     pending: 'warning',
     approved: 'success',
-    rejected: 'danger'
+    rejected: 'destructive'
   }
-  return statusMap[status] || 'info'
+  return statusMap[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -241,338 +235,249 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shop-qualification">
+  <div class="shop-qualification p-6 space-y-6">
     <div class="page-header">
-      <h2 class="page-title">资质管理</h2>
+      <h2 class="text-2xl font-semibold">资质管理</h2>
     </div>
 
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-card v-loading="loading" class="qualification-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Document /></el-icon>
-              <span>营业执照</span>
-            </div>
-          </template>
-
-          <div class="upload-section">
-            <el-upload
-              :show-file-list="false"
-              :on-change="handleBusinessLicenseUpload"
-              accept="image/*"
-              :disabled="loading"
-            >
-              <el-button type="primary" :icon="Upload" :disabled="loading">
-                上传营业执照
-              </el-button>
-            </el-upload>
-            <div class="upload-tip">
-              支持 JPG、PNG 格式，大小不超过 2MB
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <FileText class="h-5 w-5" />
+            营业执照
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="loading" class="flex items-center justify-center py-12">
+            <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
           </div>
+          <div v-else>
+            <div class="text-center py-4">
+              <label class="cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  :disabled="loading"
+                  @change="handleBusinessLicenseUpload"
+                />
+                <Button :disabled="loading">
+                  <Upload class="mr-1 h-4 w-4" />
+                  上传营业执照
+                </Button>
+              </label>
+              <div class="mt-2 text-sm text-muted-foreground">
+                支持 JPG、PNG 格式，大小不超过 2MB
+              </div>
+            </div>
 
-          <el-divider />
+            <div class="border-t my-4"></div>
 
-          <div class="image-list">
-            <div
-              v-for="(img, index) in businessLicenseImages"
-              :key="index"
-              class="image-item"
-            >
-              <el-image
-                :src="img.url"
-                fit="cover"
-                class="qualification-image"
-                :preview-src-list="[img.url]"
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div
+                v-for="(img, index) in businessLicenseImages"
+                :key="index"
+                class="border rounded-lg overflow-hidden hover:shadow-md transition-shadow"
               >
-                <template #placeholder>
-                  <div class="image-loading">
-                    <el-icon class="is-loading"><Refresh /></el-icon>
-                  </div>
-                </template>
-              </el-image>
-              <div class="image-info">
-                <span class="image-name">{{ img.name }}</span>
-                <div class="image-actions">
-                  <el-button
-                    type="primary"
-                    :icon="ZoomIn"
-                    circle
-                    size="small"
+                <img
+                  :src="img.url"
+                  :alt="img.name"
+                  class="w-full h-[200px] object-cover cursor-pointer"
+                  @click="handlePreview(img.url)"
+                />
+                <div class="p-3 flex justify-between items-center bg-white">
+                  <span class="text-sm truncate flex-1">{{ img.name }}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     @click="handlePreview(img.url)"
-                  />
+                  >
+                    <ZoomIn class="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
             </div>
-            <el-empty v-if="businessLicenseImages.length === 0" description="暂无营业执照" />
-          </div>
-        </el-card>
-      </el-col>
 
-      <el-col :span="12">
-        <el-card v-loading="loading" class="qualification-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Document /></el-icon>
-              <span>其他资质认证</span>
-            </div>
-          </template>
-
-          <div class="upload-section">
-            <el-upload
-              :show-file-list="false"
-              :on-change="handleOtherQualificationUpload"
-              accept="image/*"
-              :disabled="loading"
-            >
-              <el-button type="primary" :icon="Upload" :disabled="loading">
-                上传资质
-              </el-button>
-            </el-upload>
-            <div class="upload-tip">
-              支持 JPG、PNG 格式，大小不超过 2MB
+            <div v-if="businessLicenseImages.length === 0" class="text-center py-8 text-muted-foreground">
+              暂无营业执照
             </div>
           </div>
+        </CardContent>
+      </Card>
 
-          <el-divider />
-
-          <el-table :data="otherQualifications" style="width: 100%">
-            <el-table-column prop="name" label="资质名称" />
-            <el-table-column label="预览" width="100">
-              <template #default="{ row }">
-                <el-image
-                  :src="row.imageUrl"
-                  fit="cover"
-                  style="width: 60px; height: 60px; cursor: pointer;"
-                  :preview-src-list="[row.imageUrl]"
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <FileText class="h-5 w-5" />
+            其他资质认证
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="loading" class="flex items-center justify-center py-12">
+            <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
+          </div>
+          <div v-else>
+            <div class="text-center py-4">
+              <label class="cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  :disabled="loading"
+                  @change="handleOtherQualificationUpload"
                 />
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)">
-                  {{ getStatusText(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="uploadedAt" label="上传时间">
-              <template #default="{ row }">
-                {{ formatDate(row.uploadedAt) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150">
-              <template #default="{ row }">
-                <el-button
-                  type="primary"
-                  :icon="ZoomIn"
-                  circle
-                  size="small"
-                  @click="handlePreview(row.imageUrl)"
-                />
-                <el-button
-                  v-if="row.status !== 'deleted'"
-                  type="danger"
-                  :icon="Delete"
-                  circle
-                  size="small"
-                  @click="handleDelete(row)"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
+                <Button :disabled="loading">
+                  <Upload class="mr-1 h-4 w-4" />
+                  上传资质
+                </Button>
+              </label>
+              <div class="mt-2 text-sm text-muted-foreground">
+                支持 JPG、PNG 格式，大小不超过 2MB
+              </div>
+            </div>
 
-          <el-empty v-if="otherQualifications.length === 0" description="暂无其他资质" />
-        </el-card>
-      </el-col>
-    </el-row>
+            <div class="border-t my-4"></div>
 
-    <el-card v-loading="loading" class="qualification-card mt-4">
-      <template #header>
-        <div class="card-header">
-          <el-icon><Document /></el-icon>
-          <span>资质审核状态</span>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>资质名称</TableHead>
+                  <TableHead class="w-[100px]">预览</TableHead>
+                  <TableHead class="w-[100px]">状态</TableHead>
+                  <TableHead>上传时间</TableHead>
+                  <TableHead class="w-[100px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in otherQualifications" :key="row.id">
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>
+                    <img
+                      :src="row.imageUrl"
+                      :alt="row.name"
+                      class="w-[60px] h-[60px] object-cover cursor-pointer rounded"
+                      @click="handlePreview(row.imageUrl)"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="getStatusType(row.status)">
+                      {{ getStatusText(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ formatDate(row.uploadedAt) }}</TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        @click="handlePreview(row.imageUrl)"
+                      >
+                        <ZoomIn class="h-4 w-4" />
+                      </Button>
+                      <Button
+                        v-if="row.status !== 'deleted'"
+                        variant="ghost"
+                        size="icon"
+                        class="text-red-600"
+                        @click="handleDelete(row)"
+                      >
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="otherQualifications.length === 0">
+                  <TableCell colspan="5" class="text-center py-8 text-muted-foreground">
+                    暂无其他资质
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <FileText class="h-5 w-5" />
+          资质审核状态
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex items-center justify-center py-12">
+          <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
         </div>
-      </template>
+        <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="border rounded-lg p-4">
+            <div class="text-sm text-muted-foreground">营业执照数量</div>
+            <div class="text-2xl font-bold mt-1">{{ businessLicenseImages.length }}</div>
+          </div>
+          <div class="border rounded-lg p-4">
+            <div class="text-sm text-muted-foreground">其他资质数量</div>
+            <div class="text-2xl font-bold mt-1">{{ otherQualifications.length }}</div>
+          </div>
+          <div class="border rounded-lg p-4">
+            <div class="text-sm text-muted-foreground">已通过数量</div>
+            <div class="text-2xl font-bold mt-1 text-green-600">{{ otherQualifications.filter(q => q.status === 'approved').length }}</div>
+          </div>
+          <div class="border rounded-lg p-4">
+            <div class="text-sm text-muted-foreground">审核中数量</div>
+            <div class="text-2xl font-bold mt-1 text-orange-600">{{ otherQualifications.filter(q => q.status === 'pending').length }}</div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="营业执照数量">
-          {{ businessLicenseImages.length }}
-        </el-descriptions-item>
-        <el-descriptions-item label="其他资质数量">
-          {{ otherQualifications.length }}
-        </el-descriptions-item>
-        <el-descriptions-item label="已通过数量">
-          {{ otherQualifications.filter(q => q.status === 'approved').length }}
-        </el-descriptions-item>
-        <el-descriptions-item label="审核中数量">
-          {{ otherQualifications.filter(q => q.status === 'pending').length }}
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-card>
-
-    <el-dialog
-      v-model="previewVisible"
-      title="图片预览"
-      width="800px"
-      :close-on-click-modal="false"
-    >
-      <div class="preview-container">
-        <el-image
-          :src="currentImage"
-          fit="contain"
-          style="width: 100%; max-height: 600px;"
-        />
-      </div>
-    </el-dialog>
-
-    <el-dialog
-      v-model="cropDialogVisible"
-      title="裁剪图片"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <div class="crop-container">
-        <div class="crop-placeholder">
-          <el-image
+    <Dialog v-model:open="previewVisible">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>图片预览</DialogTitle>
+        </DialogHeader>
+        <div class="flex justify-center">
+          <img
             :src="currentImage"
-            fit="contain"
-            style="width: 100%; max-height: 400px;"
+            alt="预览"
+            class="max-w-full max-h-[600px] object-contain"
           />
-          <p class="tip">图片裁剪功能占位符</p>
-          <p class="tip">实际项目中可使用 vue-cropper 等库实现</p>
         </div>
-      </div>
-      <template #footer>
-        <el-button @click="cropDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleCropConfirm">
-          确认裁剪
-        </el-button>
-      </template>
-    </el-dialog>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="cropDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>裁剪图片</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <img
+            :src="currentImage"
+            alt="裁剪预览"
+            class="max-w-full max-h-[400px] object-contain mx-auto"
+          />
+          <p class="text-sm text-muted-foreground text-center">
+            图片裁剪功能占位符
+          </p>
+          <p class="text-sm text-muted-foreground text-center">
+            实际项目中可使用 vue-cropper 等库实现
+          </p>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="cropDialogVisible = false">取消</Button>
+          <Button @click="handleCropConfirm">确认裁剪</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.shop-qualification {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.qualification-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 16px;
-  color: #303133;
-}
-
-.upload-section {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.upload-tip {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.image-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 20px 0;
-}
-
-.image-item {
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.3s;
-}
-
-.image-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.qualification-image {
-  width: 100%;
-  height: 200px;
-}
-
-.image-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 200px;
-  background: #f5f7fa;
-}
-
-.image-info {
-  padding: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-}
-
-.image-name {
-  font-size: 14px;
-  color: #303133;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.image-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.preview-container {
-  text-align: center;
-}
-
-.crop-container {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.crop-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.crop-placeholder .tip {
-  font-size: 12px;
-  color: #909399;
-}
-
-.mt-4 {
-  margin-top: 20px;
-}
-
-:deep(.el-empty__description) {
-  color: #909399;
-  font-size: 14px;
-}
-</style>

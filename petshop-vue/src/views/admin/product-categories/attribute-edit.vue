@@ -1,298 +1,315 @@
-<template>
-  <el-dialog
-    v-model="dialogVisible"
-    :title="isEdit ? '编辑属性' : '添加属性'"
-    width="600px"
-    :close-on-click-modal="false"
-    @closed="handleClosed"
-  >
-    <el-form
-      ref="formRef"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-      label-position="right"
-    >
-      <el-form-item label="属性名" prop="name">
-        <el-input
-          v-model="formData.name"
-          placeholder="请输入属性名"
-          maxlength="50"
-          show-word-limit
-        />
-      </el-form-item>
-
-      <el-form-item label="属性编码" prop="code">
-        <el-input
-          v-model="formData.code"
-          placeholder="请输入属性编码（英文或数字）"
-          maxlength="50"
-          :disabled="isEdit"
-        />
-        <div class="form-tip">属性编码唯一，新增后不可修改</div>
-      </el-form-item>
-
-      <el-form-item label="属性类型" prop="type">
-        <el-select v-model="formData.type" placeholder="请选择属性类型" style="width: 100%">
-          <el-option label="文本" value="text" />
-          <el-option label="单选下拉" value="select" />
-          <el-option label="多选下拉" value="multiselect" />
-          <el-option label="数字" value="number" />
-          <el-option label="日期" value="date" />
-          <el-option label="布尔值" value="boolean" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="是否必填" prop="required">
-        <el-radio-group v-model="formData.required">
-          <el-radio :label="true">必填</el-radio>
-          <el-radio :label="false">选填</el-radio>
-        </el-radio-group>
-      </el-form-item>
-
-      <el-form-item label="可搜索" prop="searchable">
-        <el-switch v-model="formData.searchable" />
-        <div class="form-tip">开启后该属性可用于商品搜索</div>
-      </el-form-item>
-
-      <el-form-item label="可筛选" prop="filterable">
-        <el-switch v-model="formData.filterable" />
-        <div class="form-tip">开启后该属性可用于商品筛选</div>
-      </el-form-item>
-
-      <el-form-item
-        v-if="formData.type === 'select' || formData.type === 'multiselect'"
-        label="可选值"
-        prop="values"
-      >
-        <div class="values-input">
-          <el-tag
-            v-for="(tag, index) in formData.values"
-            :key="index"
-            closable
-            @close="handleCloseTag(index)"
-            style="margin-right: 10px; margin-bottom: 10px"
-          >
-            {{ tag }}
-          </el-tag>
-          <el-input
-            v-if="inputVisible"
-            ref="inputRef"
-            v-model="inputValue"
-            size="small"
-            style="width: 150px"
-            @blur="handleInputConfirm"
-            @keyup.enter="handleInputConfirm"
-          />
-          <el-button v-else size="small" @click="showInput">
-            <el-icon><Plus /></el-icon>
-            添加
-          </el-button>
-        </div>
-      </el-form-item>
-
-      <el-form-item label="排序" prop="sortOrder">
-        <el-input-number v-model="formData.sortOrder" :min="0" :max="999" />
-        <div class="form-tip">数字越小越靠前</div>
-      </el-form-item>
-
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio label="enabled">启用</el-radio>
-          <el-radio label="disabled">禁用</el-radio>
-        </el-radio-group>
-      </el-form-item>
-    </el-form>
-
-    <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleSubmit">
-        确定
-      </el-button>
-    </template>
-  </el-dialog>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, computed, watch, nextTick } from 'vue'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
 import {
-  saveProductCategoryAttributes,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  getCategoryAttributeDetail,
+  createCategoryAttribute,
   updateCategoryAttribute
 } from '@/api/productCategory'
-import type { CategoryAttribute } from '@/api/productCategory'
 
-interface Props {
-  visible: boolean
-  attribute?: CategoryAttribute | null
+interface AttributeValue {
+  id?: number
+  value: string
+  sort: number
 }
 
-interface Emits {
-  (e: 'update:visible', value: boolean): void
-  (e: 'success'): void
+interface FormData {
+  name: string
+  categoryId: number | null
+  categoryName: string
+  type: string
+  required: boolean
+  searchable: boolean
+  sortable: boolean
+  filterable: boolean
+  values: AttributeValue[]
+  sort: number
+  status: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  attribute: null
-})
-
-const emit = defineEmits<Emits>()
-
-const formRef = ref<FormInstance>()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
-const inputVisible = ref(false)
-const inputValue = ref('')
-const inputRef = ref()
+const submitLoading = ref(false)
 
-const formData = reactive<Partial<CategoryAttribute>>({
+const isEdit = computed(() => !!route.query.id)
+
+const formData = reactive<FormData>({
   name: '',
-  code: '',
+  categoryId: null,
+  categoryName: '',
   type: 'text',
   required: false,
-  searchable: false,
+  searchable: true,
+  sortable: false,
   filterable: false,
   values: [],
-  sortOrder: 0,
-  status: 'enabled'
+  sort: 0,
+  status: true
 })
 
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入属性名', trigger: 'blur' },
-    { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入属性编码', trigger: 'blur' },
-    {
-      pattern: /^[a-zA-Z0-9_-]+$/,
-      message: '只能包含字母、数字、下划线和横杠',
-      trigger: 'blur'
-    }
-  ],
-  type: [
-    { required: true, message: '请选择属性类型', trigger: 'change' }
-  ],
-  required: [
-    { required: true, message: '请选择是否必填', trigger: 'change' }
-  ],
-  sortOrder: [
-    { required: true, message: '请输入排序', trigger: 'change' }
-  ],
-  status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
-  ]
-}
+const attributeTypes = [
+  { value: 'text', label: '文本' },
+  { value: 'number', label: '数字' },
+  { value: 'select', label: '单选' },
+  { value: 'multi_select', label: '多选' },
+  { value: 'date', label: '日期' },
+  { value: 'datetime', label: '日期时间' },
+  { value: 'boolean', label: '布尔值' },
+  { value: 'color', label: '颜色' },
+  { value: 'image', label: '图片' }
+]
 
-const dialogVisible = computed({
-  get: () => props.visible,
-  set: (value) => emit('update:visible', value)
-})
+const loadAttributeDetail = async () => {
+  const id = route.query.id as string
+  if (!id) return
 
-const isEdit = computed(() => !!props.attribute?.id)
-
-const resetForm = () => {
-  formData.name = ''
-  formData.code = ''
-  formData.type = 'text'
-  formData.required = false
-  formData.searchable = false
-  formData.filterable = false
-  formData.values = []
-  formData.sortOrder = 0
-  formData.status = 'enabled'
-}
-
-const initForm = () => {
-  if (props.attribute) {
-    Object.assign(formData, {
-      id: props.attribute.id,
-      name: props.attribute.name,
-      code: props.attribute.code,
-      type: props.attribute.type || 'text',
-      required: props.attribute.required || false,
-      searchable: props.attribute.searchable || false,
-      filterable: props.attribute.filterable || false,
-      values: props.attribute.values || [],
-      sortOrder: props.attribute.sortOrder || 0,
-      status: props.attribute.status || 'enabled'
-    })
+  loading.value = true
+  try {
+    const data = await getCategoryAttributeDetail(id)
+    Object.assign(formData, data)
+  } catch (error: any) {
+    toast.error(error.message || '加载属性详情失败')
+    console.error('Error loading attribute detail:', error)
+  } finally {
+    loading.value = false
   }
 }
 
-const showInput = () => {
-  inputVisible.value = true
-  nextTick(() => {
-    inputRef.value?.focus()
+const handleBack = () => {
+  router.push({ 
+    path: '/admin/product-categories/attributes',
+    query: { categoryId: formData.categoryId }
   })
 }
 
-const handleInputConfirm = () => {
-  if (inputValue.value && !formData.values?.includes(inputValue.value)) {
-    if (!formData.values) {
-      formData.values = []
-    }
-    formData.values.push(inputValue.value)
-  }
-  inputVisible.value = false
-  inputValue.value = ''
+const handleAddValue = () => {
+  formData.values.push({
+    value: '',
+    sort: formData.values.length
+  })
 }
 
-const handleCloseTag = (index: number) => {
-  if (formData.values) {
-    formData.values.splice(index, 1)
-  }
+const handleRemoveValue = (index: number) => {
+  formData.values.splice(index, 1)
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!formData.name) {
+    toast.warning('请输入属性名称')
+    return
+  }
+  if (!formData.categoryId) {
+    toast.warning('请选择所属类目')
+    return
+  }
 
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
+  if ((formData.type === 'select' || formData.type === 'multi_select') && formData.values.length === 0) {
+    toast.warning('请至少添加一个属性值')
+    return
+  }
 
-    loading.value = true
-    try {
-      if (isEdit.value && props.attribute?.id) {
-        await updateCategoryAttribute(props.attribute.id, formData)
-        ElMessage.success('更新成功')
-      } else {
-        await saveProductCategoryAttributes(props.attribute?.categoryId || 0, [formData])
-        ElMessage.success('添加成功')
-      }
-      dialogVisible.value = false
-      emit('success')
-    } catch (error: any) {
-      ElMessage.error(isEdit.value ? '更新失败：' + error.message : '添加失败：' + error.message)
-    } finally {
-      loading.value = false
+  submitLoading.value = true
+  try {
+    const data = {
+      ...formData,
+      values: formData.values.map((v, index) => ({
+        ...v,
+        sort: index
+      }))
     }
-  })
+
+    if (isEdit.value && route.query.id) {
+      await updateCategoryAttribute(route.query.id, data)
+      toast.success('更新成功')
+    } else {
+      await createCategoryAttribute(data)
+      toast.success('创建成功')
+    }
+
+    handleBack()
+  } catch (error: any) {
+    toast.error(error.message || '保存失败')
+    console.error('Error saving attribute:', error)
+  } finally {
+    submitLoading.value = false
+  }
 }
 
-const handleClosed = () => {
-  formRef.value?.resetFields()
-  resetForm()
-  inputVisible.value = false
-  inputValue.value = ''
-}
-
-watch(() => props.visible, (val) => {
-  if (val) {
-    initForm()
+onMounted(() => {
+  if (route.query.categoryId) {
+    formData.categoryId = Number(route.query.categoryId)
+  }
+  if (route.query.categoryName) {
+    formData.categoryName = route.query.categoryName as string
+  }
+  
+  if (isEdit.value) {
+    loadAttributeDetail()
   }
 })
 </script>
 
-<style scoped lang="scss">
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 5px;
-}
+<template>
+  <div class="p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <Button variant="ghost" @click="handleBack">
+        <ArrowLeft class="h-4 w-4 mr-2" />
+        返回
+      </Button>
+      <h2 class="text-xl font-semibold">{{ isEdit ? '编辑属性' : '新建属性' }}</h2>
+    </div>
 
-.values-input {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-</style>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <form v-else class="space-y-6 max-w-[800px]">
+          <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <Label required>属性名称</Label>
+              <Input
+                v-model="formData.name"
+                placeholder="请输入属性名称"
+                maxlength="50"
+              />
+            </div>
+            <div class="space-y-2">
+              <Label required>所属类目</Label>
+              <Input
+                :model-value="formData.categoryName"
+                disabled
+                placeholder="请选择所属类目"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <Label required>属性类型</Label>
+              <Select v-model="formData.type">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择属性类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="type in attributeTypes"
+                    :key="type.value"
+                    :value="type.value"
+                  >
+                    {{ type.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <Label>排序</Label>
+              <Input
+                v-model.number="formData.sort"
+                type="number"
+                placeholder="请输入排序值"
+                min="0"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-4">
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+              <Label class="cursor-pointer">是否必填</Label>
+              <Switch v-model="formData.required" />
+            </div>
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+              <Label class="cursor-pointer">可搜索</Label>
+              <Switch v-model="formData.searchable" />
+            </div>
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+              <Label class="cursor-pointer">可排序</Label>
+              <Switch v-model="formData.sortable" />
+            </div>
+            <div class="flex items-center justify-between p-4 border rounded-lg">
+              <Label class="cursor-pointer">可筛选</Label>
+              <Switch v-model="formData.filterable" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between p-4 border rounded-lg w-48">
+            <Label class="cursor-pointer">启用状态</Label>
+            <Switch v-model="formData.status" />
+          </div>
+
+          <div v-if="formData.type === 'select' || formData.type === 'multi_select'">
+            <div class="flex justify-between items-center mb-4">
+              <Label class="text-base">属性值列表</Label>
+              <Button type="button" size="sm" @click="handleAddValue">
+                <Plus class="h-4 w-4 mr-2" />
+                添加属性值
+              </Button>
+            </div>
+
+            <div v-if="formData.values.length > 0" class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="border-b">
+                    <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-16">序号</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">属性值</th>
+                    <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(value, index) in formData.values" :key="index" class="border-b last:border-0">
+                    <td class="py-3 px-4 text-sm text-center">{{ index + 1 }}</td>
+                    <td class="py-3 px-4">
+                      <Input v-model="value.value" placeholder="请输入属性值" />
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive hover:text-destructive"
+                        @click="handleRemoveValue(index)"
+                      >
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="py-8 text-center text-muted-foreground border rounded-lg">
+              暂无属性值，请点击上方按钮添加
+            </div>
+          </div>
+
+          <hr class="border-border" />
+
+          <div class="flex gap-3">
+            <Button type="button" :disabled="submitLoading" @click="handleSubmit">
+              {{ submitLoading ? '保存中...' : '保存' }}
+            </Button>
+            <Button type="button" variant="outline" @click="handleBack">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  </div>
+</template>

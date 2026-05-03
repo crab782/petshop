@@ -5,12 +5,14 @@ import com.petshop.entity.Merchant;
 import com.petshop.entity.Appointment;
 import com.petshop.entity.ProductOrder;
 import com.petshop.entity.Review;
+import com.petshop.entity.Product;
 import com.petshop.exception.UnauthorizedException;
 import com.petshop.service.MerchantStatsService;
 import com.petshop.service.AppointmentService;
 import com.petshop.service.ProductOrderService;
 import com.petshop.service.ReviewService;
 import com.petshop.mapper.MerchantMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -102,7 +104,8 @@ public class ShopStatisticsController {
             LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? endDate : LocalDate.now();
             
-            Map<String, Object> revenueStats = merchantStatsService.getRevenueStats(merchant.getId(), start, end);
+            ApiResponse<Map<String, Object>> revenueStatsResponse = merchantStatsService.getRevenueStats(merchant.getId(), start, end);
+            Map<String, Object> revenueStats = revenueStatsResponse != null ? revenueStatsResponse.getData() : new HashMap<>();
             
             Map<String, Object> result = new HashMap<>();
             result.put("totalRevenue", revenueStats.get("totalRevenue") != null ? revenueStats.get("totalRevenue") : new BigDecimal("0"));

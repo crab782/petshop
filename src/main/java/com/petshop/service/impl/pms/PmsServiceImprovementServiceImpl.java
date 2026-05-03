@@ -5,7 +5,7 @@ import com.petshop.dto.ServiceImprovementRequest;
 import com.petshop.dto.ServiceImprovementUpdateRequest;
 import com.petshop.entity.pms.PmsServiceImprovement;
 import com.petshop.exception.BadRequestException;
-import com.petshop.exception.NotFoundException;
+import com.petshop.exception.ResourceNotFoundException;
 import com.petshop.mapper.pms.PmsServiceImprovementMapper;
 import com.petshop.service.pms.PmsServiceImprovementService;
 import lombok.extern.slf4j.Slf4j;

@@ -49,6 +49,9 @@ public class ApiCallLog implements Serializable {
     @TableField("response_time")
     private Long responseTime;
 
+    @TableField("duration")
+    private Long duration;
+
     @TableField("client_ip")
     private String clientIp;
 

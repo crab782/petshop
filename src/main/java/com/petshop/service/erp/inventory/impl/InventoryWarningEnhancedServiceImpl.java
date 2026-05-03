@@ -397,7 +397,7 @@ public class InventoryWarningEnhancedServiceImpl implements com.petshop.service.
         warning.setBusinessId(businessId);
         warning.setWarningType(warningType);
         warning.setWarningLevel(level);
-        warning.setWarningValue(warningValue);
+        warning.setWarningValue(BigDecimal.valueOf(warningValue));
         warning.setWarningThreshold(threshold.intValue());
         warning.setWarningContent(content);
         warning.setHandleStatus("pending");

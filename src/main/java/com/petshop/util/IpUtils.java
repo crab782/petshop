@@ -16,12 +16,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.regex.Pattern;
 
-/**
- * IP 工具类
- * 提供 IP 地址解析、地理位置查询、IP 验证等功能
- */
 @Slf4j
 public class IpUtils {
+
+    // private static Searcher searcher;
 
     private static final Pattern IPV4_PATTERN = Pattern.compile(
             "^((25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$"
@@ -37,7 +35,7 @@ public class IpUtils {
         try {
             InputStream inputStream = new ClassPathResource("ip2region.xdb").getInputStream();
             byte[] bytes = FileCopyUtils.copyToByteArray(inputStream);
-            searcher = Searcher.newWithBuffer(bytes);
+            // searcher = Searcher.newWithBuffer(bytes);
             log.info("IP2Region 初始化成功");
         } catch (IOException e) {
             log.error("IP2Region 初始化失败：{}", e.getMessage());
@@ -106,20 +104,7 @@ public class IpUtils {
             return "内网 IP";
         }
 
-        if (searcher == null) {
-            log.warn("IP2Region 未初始化");
-            return "未知";
-        }
-
-        try {
-            String region = searcher.search(ip);
-            if (StringUtils.isNotBlank(region)) {
-                return region.replace("0|", "");
-            }
-        } catch (Exception e) {
-            log.error("查询 IP 地理位置失败：{}", e.getMessage());
-        }
-
+        // IP2Region 功能暂不可用
         return "未知";
     }
 

@@ -42,4 +42,11 @@ public class AppointmentExceptionDTO {
     private LocalDateTime exceptionTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
+
+    // 统计概览字段
+    private Long totalCount;
+    private Long pendingCount;
+    private Long handledCount;
+    private Long closedCount;
+    private BigDecimal totalCompensation;
 }

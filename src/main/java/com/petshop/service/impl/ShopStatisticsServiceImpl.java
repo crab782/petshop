@@ -338,10 +338,10 @@ public class ShopStatisticsServiceImpl implements ShopStatisticsService {
         
         List<Appointment> appointments = appointmentMapper.selectList(wrapper);
         
-        Map<Long, Long> serviceCountMap = appointments.stream()
+        Map<Integer, Long> serviceCountMap = appointments.stream()
                 .collect(Collectors.groupingBy(Appointment::getServiceId, Collectors.counting()));
         
-        for (Map.Entry<Long, Long> entry : serviceCountMap.entrySet()) {
+        for (Map.Entry<Integer, Long> entry : serviceCountMap.entrySet()) {
             Map<String, Object> data = new HashMap<>();
             data.put("serviceId", entry.getKey());
             data.put("count", entry.getValue());
@@ -362,11 +362,11 @@ public class ShopStatisticsServiceImpl implements ShopStatisticsService {
         }
         
         for (Map<String, Object> data : topServices) {
-            Long serviceId = (Long) data.get("serviceId");
-            Service service = serviceMapper.selectById(serviceId);
-            if (service != null) {
-                data.put("serviceName", service.getName());
-                data.put("price", service.getPrice());
+            Integer serviceId = (Integer) data.get("serviceId");
+            com.petshop.entity.PetService petService = serviceMapper.selectById(serviceId);
+            if (petService != null) {
+                data.put("serviceName", petService.getName());
+                data.put("price", petService.getPrice());
             }
         }
         
@@ -432,11 +432,11 @@ public class ShopStatisticsServiceImpl implements ShopStatisticsService {
         
         List<ProductOrderItem> orderItems = productOrderItemMapper.selectList(wrapper);
         
-        Map<Long, Long> productSalesMap = orderItems.stream()
+        Map<Integer, Long> productSalesMap = orderItems.stream()
                 .collect(Collectors.groupingBy(ProductOrderItem::getProductId, Collectors.summingLong(ProductOrderItem::getQuantity)));
         
         List<Map<String, Object>> sortedProducts = new ArrayList<>();
-        for (Map.Entry<Long, Long> entry : productSalesMap.entrySet()) {
+        for (Map.Entry<Integer, Long> entry : productSalesMap.entrySet()) {
             Map<String, Object> data = new HashMap<>();
             data.put("productId", entry.getKey());
             data.put("quantitySold", entry.getValue());
@@ -450,7 +450,7 @@ public class ShopStatisticsServiceImpl implements ShopStatisticsService {
         }
         
         for (Map<String, Object> data : sortedProducts) {
-            Long productId = (Long) data.get("productId");
+            Integer productId = (Integer) data.get("productId");
             Product product = productMapper.selectById(productId);
             if (product != null) {
                 data.put("productName", product.getName());

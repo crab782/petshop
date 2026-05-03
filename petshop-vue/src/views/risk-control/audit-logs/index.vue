@@ -1,148 +1,142 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Eye, Download, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 interface AuditLog {
   id: number
-  operator: string
-  operatorId: number
+  module: string
   action: string
-  targetType: string
-  targetId?: number
-  detail: string
-  ipAddress: string
+  operator: string
+  target: string
+  detail?: string
+  ip: string
+  status: string
   createdAt: string
 }
 
 const loading = ref(false)
-const statsLoading = ref(false)
-const detailDialogVisible = ref(false)
+const detailVisible = ref(false)
 const currentLog = ref<AuditLog | null>(null)
 
 const searchForm = reactive({
-  operator: '',
+  module: '',
   action: '',
-  targetType: '',
-  startDate: '',
-  endDate: ''
+  operator: '',
+  startTime: '',
+  endTime: ''
 })
 
 const pagination = reactive({
-  page: 0,
+  page: 1,
   pageSize: 10,
   total: 0
 })
 
 const tableData = ref<AuditLog[]>([])
-const stats = ref({
-  total: 0,
-  today: 0,
-  thisWeek: 0,
-  thisMonth: 0
-})
 
-const actionTypeOptions = [
+const moduleOptions = [
+  { value: 'user', label: '用户管理' },
+  { value: 'order', label: '订单管理' },
+  { value: 'product', label: '商品管理' },
+  { value: 'merchant', label: '商家管理' },
+  { value: 'risk', label: '风控管理' },
+  { value: 'system', label: '系统管理' }
+]
+
+const actionOptions = [
   { value: 'create', label: '创建' },
   { value: 'update', label: '更新' },
   { value: 'delete', label: '删除' },
   { value: 'query', label: '查询' },
   { value: 'export', label: '导出' },
   { value: 'import', label: '导入' },
-  { value: 'audit', label: '审核' },
-  { value: 'approve', label: '批准' },
-  { value: 'reject', label: '拒绝' },
-  { value: 'other', label: '其他' }
+  { value: 'login', label: '登录' },
+  { value: 'logout', label: '登出' }
 ]
 
-const targetTypeOptions = [
-  { value: 'sensitive_word', label: '敏感词' },
-  { value: 'image', label: '图片' },
-  { value: 'brush_order', label: '刷单订单' },
-  { value: 'price', label: '价格' },
-  { value: 'rule', label: '规则' },
-  { value: 'user', label: '用户' },
-  { value: 'merchant', label: '商家' },
-  { value: 'product', label: '商品' },
-  { value: 'service', label: '服务' },
-  { value: 'other', label: '其他' }
-]
+const totalPages = computed(() => {
+  return Math.ceil(pagination.total / pagination.pageSize)
+})
 
 const fetchAuditLogs = async () => {
   loading.value = true
   try {
     const params = new URLSearchParams({
-      page: pagination.page.toString(),
+      page: (pagination.page - 1).toString(),
       pageSize: pagination.pageSize.toString(),
-      ...(searchForm.operator && { operator: searchForm.operator }),
+      ...(searchForm.module && { module: searchForm.module }),
       ...(searchForm.action && { action: searchForm.action }),
-      ...(searchForm.targetType && { targetType: searchForm.targetType }),
-      ...(searchForm.startDate && { startDate: searchForm.startDate }),
-      ...(searchForm.endDate && { endDate: searchForm.endDate })
+      ...(searchForm.operator && { operator: searchForm.operator }),
+      ...(searchForm.startTime && { startTime: searchForm.startTime }),
+      ...(searchForm.endTime && { endTime: searchForm.endTime })
     })
     
     const response = await fetch(`/api/risk-control/audit-logs?${params}`)
-    if (!response.ok) throw new Error('获取日志列表失败')
+    if (!response.ok) throw new Error('获取审计日志失败')
     const data = await response.json()
     if (data.code === 200 && data.data) {
       tableData.value = data.data.data || []
       pagination.total = data.data.total || 0
     }
   } catch (error) {
-    ElMessage.error('获取日志列表失败')
+    toast.error('获取审计日志失败')
     console.error('Error fetching audit logs:', error)
   } finally {
     loading.value = false
   }
 }
 
-const fetchStats = async () => {
-  statsLoading.value = true
-  try {
-    const response = await fetch('/api/risk-control/audit-logs/stats')
-    if (!response.ok) throw new Error('获取统计数据失败')
-    const data = await response.json()
-    if (data.code === 200 && data.data) {
-      stats.value = data.data
-    }
-  } catch (error) {
-    console.error('Error fetching stats:', error)
-  } finally {
-    statsLoading.value = false
-  }
-}
-
 const handleSearch = () => {
-  pagination.page = 0
+  pagination.page = 1
   fetchAuditLogs()
 }
 
 const handleReset = () => {
-  searchForm.operator = ''
+  searchForm.module = ''
   searchForm.action = ''
-  searchForm.targetType = ''
-  searchForm.startDate = ''
-  searchForm.endDate = ''
-  pagination.page = 0
+  searchForm.operator = ''
+  searchForm.startTime = ''
+  searchForm.endTime = ''
+  pagination.page = 1
   fetchAuditLogs()
 }
 
 const handleViewDetail = (row: AuditLog) => {
   currentLog.value = row
-  detailDialogVisible.value = true
+  detailVisible.value = true
 }
 
 const handleExport = async () => {
   try {
-    const response = await fetch('/api/risk-control/audit-logs/export', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(searchForm.operator && { operator: searchForm.operator }),
-        ...(searchForm.action && { action: searchForm.action }),
-        ...(searchForm.targetType && { targetType: searchForm.targetType }),
-        ...(searchForm.startDate && { startDate: searchForm.startDate }),
-        ...(searchForm.endDate && { endDate: searchForm.endDate })
-      })
+    const params = new URLSearchParams({
+      ...(searchForm.module && { module: searchForm.module }),
+      ...(searchForm.action && { action: searchForm.action }),
+      ...(searchForm.operator && { operator: searchForm.operator }),
+      ...(searchForm.startTime && { startTime: searchForm.startTime }),
+      ...(searchForm.endTime && { endTime: searchForm.endTime })
+    })
+    
+    const response = await fetch(`/api/risk-control/audit-logs/export?${params}`, {
+      method: 'POST'
     })
     
     if (!response.ok) throw new Error('导出失败')
@@ -151,378 +145,322 @@ const handleExport = async () => {
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `风控日志_${new Date().getTime()}.xlsx`
+    link.download = `审计日志_${new Date().getTime()}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
     console.error('Error exporting:', error)
   }
 }
 
 const handlePageChange = (page: number) => {
-  pagination.page = page - 1
+  pagination.page = page
   fetchAuditLogs()
 }
 
-const handleSizeChange = (size: number) => {
+const handlePageSizeChange = (size: number) => {
   pagination.pageSize = size
-  pagination.page = 0
+  pagination.page = 1
   fetchAuditLogs()
+}
+
+const getModuleLabel = (module: string) => {
+  const option = moduleOptions.find(opt => opt.value === module)
+  return option?.label || module
+}
+
+const getModuleColor = (module: string) => {
+  const colorMap: Record<string, string> = {
+    'user': 'bg-blue-100 text-blue-800',
+    'order': 'bg-green-100 text-green-800',
+    'product': 'bg-purple-100 text-purple-800',
+    'merchant': 'bg-orange-100 text-orange-800',
+    'risk': 'bg-red-100 text-red-800',
+    'system': 'bg-gray-100 text-gray-800'
+  }
+  return colorMap[module] || 'bg-gray-100 text-gray-800'
 }
 
 const getActionLabel = (action: string) => {
-  const option = actionTypeOptions.find(opt => opt.value === action)
+  const option = actionOptions.find(opt => opt.value === action)
   return option?.label || action
 }
 
-const getTargetTypeLabel = (targetType: string) => {
-  const option = targetTypeOptions.find(opt => opt.value === targetType)
-  return option?.label || targetType
+const getActionColor = (action: string) => {
+  const colorMap: Record<string, string> = {
+    'create': 'bg-green-100 text-green-800',
+    'update': 'bg-blue-100 text-blue-800',
+    'delete': 'bg-red-100 text-red-800',
+    'query': 'bg-gray-100 text-gray-800',
+    'export': 'bg-purple-100 text-purple-800',
+    'import': 'bg-purple-100 text-purple-800',
+    'login': 'bg-green-100 text-green-800',
+    'logout': 'bg-gray-100 text-gray-800'
+  }
+  return colorMap[action] || 'bg-gray-100 text-gray-800'
 }
 
-const getActionType = (action: string) => {
-  const typeMap: Record<string, string> = {
-    'create': 'success',
-    'update': 'primary',
-    'delete': 'danger',
-    'query': 'info',
-    'export': 'warning',
-    'import': 'warning',
-    'audit': 'primary',
-    'approve': 'success',
-    'reject': 'danger',
-    'other': 'info'
+const getStatusColor = (status: string) => {
+  const colorMap: Record<string, string> = {
+    'success': 'bg-green-100 text-green-800',
+    'failed': 'bg-red-100 text-red-800'
   }
-  return typeMap[action] || 'info'
+  return colorMap[status] || 'bg-gray-100 text-gray-800'
+}
+
+const getStatusLabel = (status: string) => {
+  const labelMap: Record<string, string> = {
+    'success': '成功',
+    'failed': '失败'
+  }
+  return labelMap[status] || status
 }
 
 onMounted(() => {
   fetchAuditLogs()
-  fetchStats()
 })
 </script>
 
 <template>
-  <div class="audit-logs-page">
-    <div class="stats-section" v-loading="statsLoading">
-      <el-row :gutter="16">
-        <el-col :span="6">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon bg-blue-500/20">
-                <i class="fa fa-list text-blue-500"></i>
-              </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ stats.total }}</div>
-                <div class="stat-label">总日志数</div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :span="6">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon bg-green-500/20">
-                <i class="fa fa-calendar-day text-green-500"></i>
-              </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ stats.today }}</div>
-                <div class="stat-label">今日日志</div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :span="6">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon bg-orange-500/20">
-                <i class="fa fa-calendar-week text-orange-500"></i>
-              </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ stats.thisWeek }}</div>
-                <div class="stat-label">本周日志</div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-        <el-col :span="6">
-          <el-card shadow="hover" class="stat-card">
-            <div class="stat-content">
-              <div class="stat-icon bg-purple-500/20">
-                <i class="fa fa-calendar text-purple-500"></i>
-              </div>
-              <div class="stat-info">
-                <div class="stat-value">{{ stats.thisMonth }}</div>
-                <div class="stat-label">本月日志</div>
-              </div>
-            </div>
-          </el-card>
-        </el-col>
-      </el-row>
-    </div>
+  <div class="audit-logs-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-xl">审计日志</CardTitle>
+          <Button variant="outline" @click="handleExport">
+            <Download class="h-4 w-4 mr-2" />
+            导出
+          </Button>
+        </div>
+      </CardHeader>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">风控日志审计</h2>
-          <div class="header-actions">
-            <el-button @click="handleExport">
-              <i class="fa fa-download"></i> 导出日志
-            </el-button>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-6">
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">模块</Label>
+            <Select v-model="searchForm.module">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择模块" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in moduleOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">操作类型</Label>
+            <Select v-model="searchForm.action">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in actionOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex-1 min-w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">操作人</Label>
+            <Input v-model="searchForm.operator" placeholder="请输入操作人" />
+          </div>
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">开始时间</Label>
+            <Input v-model="searchForm.startTime" type="datetime-local" />
+          </div>
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">结束时间</Label>
+            <Input v-model="searchForm.endTime" type="datetime-local" />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
 
-      <div class="search-form">
-        <el-form :inline="true" :model="searchForm">
-          <el-form-item label="操作人">
-            <el-input 
-              v-model="searchForm.operator" 
-              placeholder="请输入操作人" 
-              clearable
-              style="width: 150px"
-            />
-          </el-form-item>
-          <el-form-item label="操作类型">
-            <el-select v-model="searchForm.action" placeholder="请选择类型" clearable style="width: 120px">
-              <el-option
-                v-for="option in actionTypeOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="内容类型">
-            <el-select v-model="searchForm.targetType" placeholder="请选择类型" clearable style="width: 120px">
-              <el-option
-                v-for="option in targetTypeOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="时间范围">
-            <el-date-picker
-              v-model="searchForm.startDate"
-              type="date"
-              placeholder="开始日期"
-              value-format="YYYY-MM-DD"
-              style="width: 140px"
-            />
-          </el-form-item>
-          <el-form-item label="至">
-            <el-date-picker
-              v-model="searchForm.endDate"
-              type="date"
-              placeholder="结束日期"
-              value-format="YYYY-MM-DD"
-              style="width: 140px"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <i class="fa fa-search"></i> 搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <i class="fa fa-redo"></i> 重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="table-container" v-loading="loading">
-        <el-table :data="tableData" style="width: 100%">
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column prop="operator" label="操作人" width="120" />
-          <el-table-column prop="action" label="操作类型" width="100">
-            <template #default="{ row }">
-              <el-tag :type="getActionType(row.action)" size="small">
-                {{ getActionLabel(row.action) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="targetType" label="内容类型" width="100">
-            <template #default="{ row }">
-              <span>{{ getTargetTypeLabel(row.targetType) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="targetId" label="目标 ID" width="80" />
-          <el-table-column prop="ipAddress" label="IP 地址" width="140" />
-          <el-table-column prop="detail" label="详情" min-width="200" show-overflow-tooltip />
-          <el-table-column prop="createdAt" label="操作时间" width="160" />
-          <el-table-column label="操作" width="100" fixed="right">
-            <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleViewDetail(row)">
-                <i class="fa fa-eye"></i> 详情
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="pagination.page"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
-          />
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">模块</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">操作类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">操作人</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">操作对象</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[140px]">IP地址</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">操作时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4">
+                    <Badge :class="getModuleColor(row.module)">
+                      {{ getModuleLabel(row.module) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">
+                    <Badge :class="getActionColor(row.action)">
+                      {{ getActionLabel(row.action) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">{{ row.operator }}</td>
+                  <td class="p-4 truncate max-w-[150px]" :title="row.target">{{ row.target }}</td>
+                  <td class="p-4 font-mono text-sm">{{ row.ip }}</td>
+                  <td class="p-4">
+                    <Badge :class="getStatusColor(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <Button variant="outline" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="9" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </el-card>
 
-    <el-dialog 
-      v-model="detailDialogVisible" 
-      title="日志详情" 
-      width="700px"
-    >
-      <div v-if="currentLog" class="detail-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="日志 ID">
-            {{ currentLog.id }}
-          </el-descriptions-item>
-          <el-descriptions-item label="操作人">
-            {{ currentLog.operator }} (ID: {{ currentLog.operatorId }})
-          </el-descriptions-item>
-          <el-descriptions-item label="操作类型">
-            <el-tag :type="getActionType(currentLog.action)" size="small">
-              {{ getActionLabel(currentLog.action) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="内容类型">
-            {{ getTargetTypeLabel(currentLog.targetType) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="目标 ID">
-            {{ currentLog.targetId || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="IP 地址">
-            {{ currentLog.ipAddress }}
-          </el-descriptions-item>
-          <el-descriptions-item label="操作时间">
-            {{ currentLog.createdAt }}
-          </el-descriptions-item>
-        </el-descriptions>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ pagination.total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pagination.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ pagination.page }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-divider content-position="left">操作详情</el-divider>
-        <pre class="detail-json">{{ currentLog.detail }}</pre>
-      </div>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="detailVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>日志详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentLog" class="space-y-4 py-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">模块</Label>
+              <div class="font-medium">{{ getModuleLabel(currentLog.module) }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">操作类型</Label>
+              <div class="font-medium">{{ getActionLabel(currentLog.action) }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">操作人</Label>
+              <div class="font-medium">{{ currentLog.operator }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">IP地址</Label>
+              <div class="font-medium font-mono">{{ currentLog.ip }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">操作对象</Label>
+              <div class="font-medium">{{ currentLog.target }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">状态</Label>
+              <Badge :class="getStatusColor(currentLog.status)">
+                {{ getStatusLabel(currentLog.status) }}
+              </Badge>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <Label class="text-muted-foreground">操作时间</Label>
+              <div class="font-medium">{{ currentLog.createdAt }}</div>
+            </div>
+            <div class="space-y-1 col-span-2" v-if="currentLog.detail">
+              <Label class="text-muted-foreground">详细信息</Label>
+              <pre class="bg-muted p-4 rounded-md text-sm font-mono overflow-auto max-h-[300px]">{{ currentLog.detail }}</pre>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.audit-logs-page {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.stats-section {
-  margin-bottom: 8px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stat-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #333333;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #999999;
-  margin-top: 4px;
-}
-
-.table-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.table-container {
-  margin-top: 20px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.detail-content {
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.detail-json {
-  background: #f5f7fa;
-  padding: 16px;
-  border-radius: 4px;
-  font-family: 'Courier New', monospace;
-  font-size: 13px;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  max-height: 300px;
-  overflow-y: auto;
-  margin: 0;
-}
-</style>

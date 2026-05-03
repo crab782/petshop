@@ -56,10 +56,10 @@ public class MerchantCategoryAccessRuleController {
 
     @Operation(summary = "获取类目准入要求", description = "获取指定类目的准入规则列表")
     @GetMapping("/requirements/{categoryId}")
-    public ResponseEntity<ApiResponse<List<Object>>> getCategoryRequirements(
+    public ResponseEntity<ApiResponse<List<com.petshop.dto.category.CategoryAccessRuleDTO>>> getCategoryRequirements(
             @PathVariable Integer categoryId,
             @RequestParam String categoryType) {
-        List<Object> requirements = (List<Object>) categoryAccessRuleService.findByCategoryId(categoryId, categoryType);
+        List<com.petshop.dto.category.CategoryAccessRuleDTO> requirements = categoryAccessRuleService.findByCategoryId(categoryId, categoryType);
         return ResponseEntity.ok(ApiResponse.success(requirements));
     }
 }

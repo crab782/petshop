@@ -74,7 +74,7 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
         depositManagement.setPaymentType(paymentType);
         depositManagement.setTransactionNo(transactionNo);
         depositManagement.setType(1);
-        depositManagement.setStatus(0);
+        depositManagement.setStatus("0");
         depositManagement.setCreatedAt(LocalDateTime.now());
         depositManagement.setUpdatedAt(LocalDateTime.now());
         
@@ -90,7 +90,7 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
             return ApiResponse.error("保证金记录不存在");
         }
         
-        depositManagement.setStatus(approved ? 1 : 2);
+        depositManagement.setStatus(approved ? "1" : "2");
         depositManagement.setAuditOpinion(opinion);
         depositManagement.setAuditTime(LocalDateTime.now());
         depositManagement.setUpdatedAt(LocalDateTime.now());
@@ -104,7 +104,7 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
     public ApiResponse<String> applyRefund(Long merchantId, String reason) {
         LambdaQueryWrapper<DepositManagement> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(DepositManagement::getMerchantId, merchantId)
-                .eq(DepositManagement::getStatus, 1)
+                .eq(DepositManagement::getStatus, "1")
                 .orderByDesc(DepositManagement::getCreatedAt);
         
         DepositManagement depositManagement = this.getOne(wrapper);
@@ -116,7 +116,7 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
         refundRecord.setMerchantId(merchantId);
         refundRecord.setAmount(-depositManagement.getAmount());
         refundRecord.setType(2);
-        refundRecord.setStatus(0);
+        refundRecord.setStatus("0");
         refundRecord.setRefundReason(reason);
         refundRecord.setCreatedAt(LocalDateTime.now());
         refundRecord.setUpdatedAt(LocalDateTime.now());
@@ -133,7 +133,7 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
             return ApiResponse.error("保证金记录不存在");
         }
         
-        depositManagement.setStatus(3);
+        depositManagement.setStatus("3");
         depositManagement.setRefundAmount(refundAmount);
         depositManagement.setRefundTransactionNo(transactionNo);
         depositManagement.setRefundTime(LocalDateTime.now());
@@ -165,5 +165,116 @@ public class DepositManagementServiceImpl extends ServiceImpl<DepositManagementM
                 .orderByAsc(DepositManagement::getCreatedAt);
         List<DepositManagement> list = this.list(wrapper);
         return ApiResponse.success(list);
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getDepositManagementPage(Long merchantId, Integer depositType, Integer paymentStatus, Integer pageNum, Integer pageSize) {
+        Page<DepositManagement> page = new Page<>(pageNum, pageSize);
+        LambdaQueryWrapper<DepositManagement> wrapper = new LambdaQueryWrapper<>();
+        if (merchantId != null) {
+            wrapper.eq(DepositManagement::getMerchantId, merchantId);
+        }
+        if (depositType != null) {
+            wrapper.eq(DepositManagement::getDepositType, depositType);
+        }
+        if (paymentStatus != null) {
+            wrapper.eq(DepositManagement::getPaymentStatus, paymentStatus);
+        }
+        wrapper.orderByDesc(DepositManagement::getCreatedAt);
+        Page<DepositManagement> resultPage = this.page(page, wrapper);
+        Map<String, Object> response = new HashMap<>();
+        response.put("list", resultPage.getRecords());
+        response.put("total", resultPage.getTotal());
+        response.put("pageNum", pageNum);
+        response.put("pageSize", pageSize);
+        return ApiResponse.success(response);
+    }
+
+    @Override
+    public ApiResponse<DepositManagement> getDepositManagementDetail(Long id) {
+        DepositManagement dm = this.getById(id);
+        if (dm == null) {
+            return ApiResponse.error("保证金记录不存在");
+        }
+        return ApiResponse.success(dm);
+    }
+
+    @Override
+    public ApiResponse<DepositManagement> createDepositManagement(DepositManagement depositManagement) {
+        depositManagement.setCreatedAt(LocalDateTime.now());
+        depositManagement.setUpdatedAt(LocalDateTime.now());
+        this.save(depositManagement);
+        return ApiResponse.success(depositManagement);
+    }
+
+    @Override
+    public ApiResponse<DepositManagement> updateDepositManagement(DepositManagement depositManagement) {
+        depositManagement.setUpdatedAt(LocalDateTime.now());
+        this.updateById(depositManagement);
+        return ApiResponse.success(depositManagement);
+    }
+
+    @Override
+    public ApiResponse<String> deleteDepositManagement(Long id) {
+        this.removeById(id);
+        return ApiResponse.success("删除成功");
+    }
+
+    @Override
+    public ApiResponse<String> confirmPayment(Long id, String paymentVoucher) {
+        DepositManagement dm = this.getById(id);
+        if (dm == null) {
+            return ApiResponse.error("保证金记录不存在");
+        }
+        dm.setPaymentStatus(2);
+        dm.setPaymentVoucher(paymentVoucher);
+        dm.setUpdatedAt(LocalDateTime.now());
+        this.updateById(dm);
+        return ApiResponse.success("缴纳已确认");
+    }
+
+    @Override
+    public ApiResponse<String> auditRefund(Long id, Boolean approved, String opinion) {
+        DepositManagement dm = this.getById(id);
+        if (dm == null) {
+            return ApiResponse.error("保证金记录不存在");
+        }
+        dm.setStatus(approved ? "1" : "2");
+        dm.setAuditOpinion(opinion);
+        dm.setAuditTime(LocalDateTime.now());
+        dm.setUpdatedAt(LocalDateTime.now());
+        this.updateById(dm);
+        return ApiResponse.success(approved ? "审核通过" : "审核驳回");
+    }
+
+    @Override
+    public ApiResponse<String> deductDeposit(Long id, Double amount, String reason) {
+        DepositManagement dm = this.getById(id);
+        if (dm == null) {
+            return ApiResponse.error("保证金记录不存在");
+        }
+        dm.setStatus("4");
+        dm.setDeductReason(reason);
+        dm.setUpdatedAt(LocalDateTime.now());
+        this.updateById(dm);
+        return ApiResponse.success("保证金已扣除");
+    }
+
+    @Override
+    public ApiResponse<List<DepositManagement>> getInsufficientDeposits() {
+        LambdaQueryWrapper<DepositManagement> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(DepositManagement::getPaymentStatus, 0);
+        List<DepositManagement> list = this.list(wrapper);
+        return ApiResponse.success(list);
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getDepositStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("total", this.count());
+        stats.put("paid", this.count(new LambdaQueryWrapper<DepositManagement>().eq(DepositManagement::getPaymentStatus, 2)));
+        stats.put("pending", this.count(new LambdaQueryWrapper<DepositManagement>().eq(DepositManagement::getPaymentStatus, 0)));
+        stats.put("refunded", this.count(new LambdaQueryWrapper<DepositManagement>().eq(DepositManagement::getPaymentStatus, 3)));
+        return ApiResponse.success(stats);
     }
 }

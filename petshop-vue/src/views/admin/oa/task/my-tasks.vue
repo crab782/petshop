@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getMyTask,
   updateProgress,
@@ -8,8 +8,16 @@ import {
   type Task,
   type TaskStatus
 } from '@/api/admin/oa/task'
-import { View, Check, Clock } from '@element-plus/icons-vue'
+import { Eye, Check, Clock } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Progress } from '@/components/ui/progress'
+import { Badge } from '@/components/ui/badge'
 
 const router = useRouter()
 
@@ -81,7 +89,7 @@ const loadMyTasks = async () => {
     filteredList.value = taskList.value
     pagination.value.total = response.total || taskList.value.length
   } catch (error) {
-    ElMessage.error('加载我的任务列表失败')
+    toast.error('加载我的任务列表失败')
     console.error('Error loading my tasks:', error)
   } finally {
     loading.value = false
@@ -107,12 +115,12 @@ const confirmProgressUpdate = async () => {
   submitLoading.value = true
   try {
     await updateProgress(currentTaskId.value, progressValue.value)
-    ElMessage.success('进度更新成功')
+    toast.success('进度更新成功')
     showProgressSlider.value = false
     currentTaskId.value = null
     await loadMyTasks()
   } catch (error) {
-    ElMessage.error('进度更新失败')
+    toast.error('进度更新失败')
     console.error('Error updating progress:', error)
   } finally {
     submitLoading.value = false
@@ -123,10 +131,10 @@ const handleCompleteTask = async (row: Task) => {
   submitLoading.value = true
   try {
     await completeTask(row.id)
-    ElMessage.success('任务已完成')
+    toast.success('任务已完成')
     await loadMyTasks()
   } catch (error) {
-    ElMessage.error('完成任务失败')
+    toast.error('完成任务失败')
     console.error('Error completing task:', error)
   } finally {
     submitLoading.value = false
@@ -145,16 +153,16 @@ const getStatusLabel = (status: TaskStatus) => {
   return map[status] || status
 }
 
-const getStatusClass = (status: TaskStatus) => {
-  const map: Record<TaskStatus, string> = {
-    todo: 'status-todo',
-    in_progress: 'status-in-progress',
-    pending_review: 'status-pending',
-    completed: 'status-completed',
-    cancelled: 'status-cancelled',
-    paused: 'status-paused'
+const getStatusVariant = (status: TaskStatus): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<TaskStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    todo: 'secondary',
+    in_progress: 'default',
+    pending_review: 'outline',
+    completed: 'default',
+    cancelled: 'destructive',
+    paused: 'secondary'
   }
-  return map[status] || ''
+  return map[status] || 'secondary'
 }
 
 const getPriorityLabel = (priority: string) => {
@@ -167,26 +175,14 @@ const getPriorityLabel = (priority: string) => {
   return map[priority] || priority
 }
 
-const getPriorityClass = (priority: string) => {
-  const map: Record<string, string> = {
-    low: 'priority-low',
-    medium: 'priority-medium',
-    high: 'priority-high',
-    urgent: 'priority-urgent'
+const getPriorityVariant = (priority: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    low: 'secondary',
+    medium: 'default',
+    high: 'outline',
+    urgent: 'destructive'
   }
-  return map[priority] || ''
-}
-
-const formatDateTime = (date: string) => {
-  if (!date) return '-'
-  const d = new Date(date)
-  return d.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return map[priority] || 'secondary'
 }
 
 const formatDate = (date: string) => {
@@ -224,332 +220,220 @@ const updateStatistics = () => {
   statistics.value.overdue = taskList.value.filter(t => isOverdue(t)).length
 }
 
+const paginatedList = () => {
+  const start = (pagination.value.current - 1) * pagination.value.pageSize
+  const end = start + pagination.value.pageSize
+  return filteredList.value.slice(start, end)
+}
+
+const totalPages = () => {
+  return Math.ceil(pagination.value.total / pagination.value.pageSize)
+}
+
 onMounted(() => {
   loadMyTasks()
 })
 </script>
 
 <template>
-  <div class="my-tasks">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>我的任务</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <span class="text-foreground">我的任务</span>
+    </div>
 
-    <el-card shadow="hover" class="statistics-card">
-      <div class="statistics-container">
-        <div class="stat-item">
-          <div class="stat-value">{{ statistics.total }}</div>
-          <div class="stat-label">总任务数</div>
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex justify-around flex-wrap gap-5">
+          <div class="text-center min-w-[120px]">
+            <div class="text-3xl font-semibold text-blue-500 mb-2">{{ statistics.total }}</div>
+            <div class="text-sm text-muted-foreground">总任务数</div>
+          </div>
+          <div class="text-center min-w-[120px]">
+            <div class="text-3xl font-semibold text-gray-500 mb-2">{{ statistics.todo }}</div>
+            <div class="text-sm text-muted-foreground">待处理</div>
+          </div>
+          <div class="text-center min-w-[120px]">
+            <div class="text-3xl font-semibold text-blue-500 mb-2">{{ statistics.inProgress }}</div>
+            <div class="text-sm text-muted-foreground">进行中</div>
+          </div>
+          <div class="text-center min-w-[120px]">
+            <div class="text-3xl font-semibold text-green-500 mb-2">{{ statistics.completed }}</div>
+            <div class="text-sm text-muted-foreground">已完成</div>
+          </div>
+          <div class="text-center min-w-[120px]">
+            <div class="text-3xl font-semibold text-red-500 mb-2">{{ statistics.overdue }}</div>
+            <div class="text-sm text-muted-foreground">已逾期</div>
+          </div>
         </div>
-        <div class="stat-item">
-          <div class="stat-value todo">{{ statistics.todo }}</div>
-          <div class="stat-label">待处理</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value in-progress">{{ statistics.inProgress }}</div>
-          <div class="stat-label">进行中</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value completed">{{ statistics.completed }}</div>
-          <div class="stat-label">已完成</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value overdue">{{ statistics.overdue }}</div>
-          <div class="stat-label">已逾期</div>
-        </div>
-      </div>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :inline="true" class="filter-form">
-        <el-form-item label="任务状态">
-          <el-select
-            v-model="filterStatus"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-            @change="handleSearch"
-          >
-            <el-option
-              v-for="item in statusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex flex-col gap-2">
+            <Label>任务状态</Label>
+            <Select v-model="filterStatus" @update:model-value="handleSearch">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in statusOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button variant="outline" @click="handleReset">重置</Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">任务 ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">任务标题</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">优先级</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">截止日期</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">进度</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr v-if="loading">
+                <td colspan="7" class="px-6 py-4 text-center text-gray-500">加载中...</td>
+              </tr>
+              <tr v-else-if="paginatedList().length === 0">
+                <td colspan="7" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+              </tr>
+              <tr v-for="row in paginatedList()" :key="row.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ row.title }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="getPriorityVariant(row.priority)">
+                    {{ getPriorityLabel(row.priority) }}
+                  </Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <span :class="{ 'text-red-500 font-medium': isOverdue(row) }">
+                    {{ formatDate(row.dueDate) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center gap-2">
+                    <Progress :model-value="row.progress" class="w-24 h-3" />
+                    <span class="text-sm text-gray-500">{{ row.progress }}%</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <Badge :variant="getStatusVariant(row.status)">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                  <Button variant="outline" size="sm" @click="handleViewDetail(row)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                  <Button
+                    v-if="row.status === 'in_progress' || row.status === 'todo'"
+                    variant="default"
+                    size="sm"
+                    class="bg-green-600 hover:bg-green-700"
+                    @click="handleCompleteTask(row)"
+                  >
+                    <Check class="w-4 h-4 mr-1" />
+                    完成
+                  </Button>
+                  <Button
+                    v-if="row.status !== 'completed' && row.status !== 'cancelled'"
+                    variant="outline"
+                    size="sm"
+                    @click="handleUpdateProgress(row)"
+                  >
+                    <Clock class="w-4 h-4 mr-1" />
+                    进度
+                  </Button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between">
+          <div class="text-sm text-gray-500">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center space-x-2">
+            <select
+              v-model="pagination.pageSize"
+              @change="handlePageSizeChange(pagination.pageSize)"
+              class="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option :value="10">10条/页</option>
+              <option :value="20">20条/页</option>
+              <option :value="50">50条/页</option>
+              <option :value="100">100条/页</option>
+            </select>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current === 1"
+              @click="handlePageChange(pagination.current - 1)"
+            >
+              上一页
+            </Button>
+            <span class="text-sm text-gray-500">第 {{ pagination.current }} / {{ totalPages() }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.current >= totalPages()"
+              @click="handlePageChange(pagination.current + 1)"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog :open="showProgressSlider" @update:open="showProgressSlider = $event">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>更新任务进度</DialogTitle>
+        </DialogHeader>
+        <div class="py-5">
+          <p class="text-gray-600 mb-6">请拖动滑块调整任务进度：</p>
+          <div class="space-y-4">
+            <Input
+              type="range"
+              :model-value="progressValue"
+              @update:model-value="progressValue = $event"
+              min="0"
+              max="100"
+              step="5"
+              class="w-full"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="filteredList.slice((pagination.current - 1) * pagination.pageSize, pagination.current * pagination.pageSize)"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="任务 ID" width="80" />
-        <el-table-column prop="title" label="任务标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="priority" label="优先级" width="100">
-          <template #default="{ row }">
-            <span :class="['priority-tag', getPriorityClass(row.priority)]">
-              {{ getPriorityLabel(row.priority) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="dueDate" label="截止日期" width="120">
-          <template #default="{ row }">
-            <span :class="{ 'overdue-text': isOverdue(row) }">
-              {{ formatDate(row.dueDate) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="progress" label="进度" width="150">
-          <template #default="{ row }">
-            <el-progress
-              :percentage="row.progress"
-              :stroke-width="12"
-              :color="row.progress === 100 ? '#67c23a' : '#409eff'"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <span :class="['status-tag', getStatusClass(row.status)]">
-              {{ getStatusLabel(row.status) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'in_progress' || row.status === 'todo'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleCompleteTask(row)"
-            >
-              完成
-            </el-button>
-            <el-button
-              v-if="row.status !== 'completed' && row.status !== 'cancelled'"
-              type="primary"
-              size="small"
-              :icon="Clock"
-              @click="handleUpdateProgress(row)"
-            >
-              进度
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="pagination.current"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="showProgressSlider"
-      title="更新任务进度"
-      width="400px"
-    >
-      <div class="progress-dialog-content">
-        <p class="dialog-hint">请拖动滑块调整任务进度：</p>
-        <el-slider
-          v-model="progressValue"
-          :min="0"
-          :max="100"
-          :step="5"
-          show-input
-        />
-        <div class="progress-preview">
-          <el-progress
-            :percentage="progressValue"
-            :stroke-width="16"
-          />
+            <div class="flex items-center gap-2">
+              <Progress :model-value="progressValue" class="flex-1 h-4" />
+              <span class="text-sm font-medium">{{ progressValue }}%</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <template #footer>
-        <el-button @click="showProgressSlider = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="confirmProgressUpdate">
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="showProgressSlider = false">取消</Button>
+          <Button :disabled="submitLoading" @click="confirmProgressUpdate">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.my-tasks {
-  padding: 0;
-}
-
-.statistics-card {
-  margin-top: 20px;
-}
-
-.statistics-container {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 20px 0;
-}
-
-.stat-item {
-  text-align: center;
-  min-width: 120px;
-}
-
-.stat-value {
-  font-size: 32px;
-  font-weight: 600;
-  color: #409eff;
-  margin-bottom: 8px;
-}
-
-.stat-value.todo {
-  color: #909399;
-}
-
-.stat-value.in-progress {
-  color: #409eff;
-}
-
-.stat-value.completed {
-  color: #67c23a;
-}
-
-.stat-value.overdue {
-  color: #f56c6c;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.filter-card {
-  margin-top: 20px;
-}
-
-.filter-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.status-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.status-todo {
-  background-color: #f4f4f5;
-  color: #909399;
-}
-
-.status-in-progress {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-
-.status-pending {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-}
-
-.status-completed {
-  background-color: #e1f3d8;
-  color: #67c23a;
-}
-
-.status-cancelled {
-  background-color: #fef0f0;
-  color: #f56c6c;
-}
-
-.status-paused {
-  background-color: #ebeef5;
-  color: #606266;
-}
-
-.priority-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.priority-low {
-  background-color: #f4f4f5;
-  color: #909399;
-}
-
-.priority-medium {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-
-.priority-high {
-  background-color: #fdf6ec;
-  color: #e6a23c;
-}
-
-.priority-urgent {
-  background-color: #fef0f0;
-  color: #f56c6c;
-}
-
-.overdue-text {
-  color: #f56c6c;
-  font-weight: 500;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.progress-dialog-content {
-  padding: 20px 0;
-}
-
-.dialog-hint {
-  margin-bottom: 24px;
-  color: #606266;
-  font-size: 14px;
-}
-
-.progress-preview {
-  margin-top: 24px;
-}
-</style>

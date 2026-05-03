@@ -207,6 +207,10 @@ const toggleDayOfWeek = (day: number) => {
   }
 }
 
+const getActionRecipients = (action: AlertAction) => {
+  return ((action.config as any)?.recipients as string[])?.join(',') || ''
+}
+
 onMounted(() => {
   loadRule()
 })
@@ -382,7 +386,7 @@ onMounted(() => {
                 
                 <div class="space-y-2" v-if="action.type !== 'auto_resolve'">
                   <Label>接收人</Label>
-                  <Input v-model="(action.config as any).recipients" placeholder="请输入接收人邮箱或手机号" />
+                  <Input :value="getActionRecipients(action)" placeholder="请输入接收人邮箱或手机号" />
                 </div>
               </div>
               

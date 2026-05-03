@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 import { 
-  ElCard, ElButton, ElTable, ElTableColumn, ElMessage, ElTag, ElEmpty,
-  ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElDatePicker,
-  ElRadioGroup, ElRadio, ElDescriptions, ElDescriptionsItem, ElMessageBox
-} from 'element-plus'
-import { 
-  Search, Download, View, Edit, Check, CircleClose, FileChecked, 
-  Money, Wallet, CreditCard, Notebook
-} from '@element-plus/icons-vue'
+  Search, Download, Eye, Edit, Check, XCircle, FileCheck, 
+  Wallet, CreditCard, Banknote, BanknoteIcon, Loader2
+} from 'lucide-vue-next'
 import type { Component } from 'vue'
 import dayjs from 'dayjs'
 
@@ -38,6 +43,8 @@ const dialogVisible = ref(false)
 const currentRecord = ref<ReconciliationItem | null>(null)
 const detailDialogVisible = ref(false)
 const orderDetails = ref<OrderDetail[]>([])
+const adjustmentType = ref('fee')
+const adjustmentNotes = ref('')
 
 const searchForm = ref({
   channel: '' as string,
@@ -50,9 +57,9 @@ const reconciliationData = ref<ReconciliationItem[]>([])
 
 const channelOptions = [
   { value: 'wechat', label: '微信支付', icon: Wallet as Component },
-  { value: 'alipay', label: '支付宝', icon: Money as Component },
-  { value: 'bank', label: '银行卡', icon: CreditCard as Component },
-  { value: 'cash', label: '现金', icon: Notebook as Component }
+  { value: 'alipay', label: '支付宝', icon: CreditCard as Component },
+  { value: 'bank', label: '银行卡', icon: Banknote as Component },
+  { value: 'cash', label: '现金', icon: BanknoteIcon as Component }
 ]
 
 const statusOptions = [
@@ -63,14 +70,14 @@ const statusOptions = [
   { value: 'adjusted', label: '已调整' }
 ]
 
-const channelTagType = (channel: string) => {
-  const map: Record<string, any> = {
-    wechat: '',
-    alipay: 'success',
-    bank: 'warning',
-    cash: 'info'
+const channelBadgeVariant = (channel: string) => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    wechat: 'default',
+    alipay: 'secondary',
+    bank: 'outline',
+    cash: 'outline'
   }
-  return map[channel] || 'info'
+  return map[channel] || 'default'
 }
 
 const channelText = (channel: string) => {
@@ -83,14 +90,14 @@ const channelText = (channel: string) => {
   return map[channel] || channel
 }
 
-const statusTagType = (status: string) => {
-  const map: Record<string, any> = {
-    matched: 'success',
-    mismatch: 'danger',
-    pending: 'warning',
-    adjusted: 'info'
+const statusBadgeVariant = (status: string) => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    matched: 'secondary',
+    mismatch: 'destructive',
+    pending: 'default',
+    adjusted: 'outline'
   }
-  return map[status] || 'info'
+  return map[status] || 'default'
 }
 
 const statusText = (status: string) => {
@@ -118,7 +125,7 @@ const fetchData = async () => {
       { id: 8, date: '2026-04-23', channel: 'bank', orderAmount: 15600.00, actualAmount: 15600.00, difference: 0, status: 'adjusted', orderCount: 18, notes: '已确认无误' }
     ]
   } catch (error) {
-    ElMessage.error('获取对账数据失败')
+    toast.error('获取对账数据失败')
   } finally {
     loading.value = false
   }
@@ -128,9 +135,9 @@ const handleSearch = async () => {
   searchLoading.value = true
   try {
     await new Promise(resolve => setTimeout(resolve, 300))
-    ElMessage.success('搜索完成')
+    toast.success('搜索完成')
   } catch (error) {
-    ElMessage.error('搜索失败')
+    toast.error('搜索失败')
   } finally {
     searchLoading.value = false
   }
@@ -158,45 +165,41 @@ const handleViewDetail = async (row: ReconciliationItem) => {
       { id: 4, orderNo: 'SO202604250004', amount: 890.00, payTime: '2026-04-25 16:10:20', status: 'paid' }
     ]
   } catch (error) {
-    ElMessage.error('加载订单详情失败')
+    toast.error('加载订单详情失败')
   }
 }
 
 const handleAdjust = async (row: ReconciliationItem) => {
   currentRecord.value = row
+  adjustmentType.value = 'fee'
+  adjustmentNotes.value = row.notes || ''
   dialogVisible.value = true
 }
 
 const submitAdjustment = async () => {
   try {
     await new Promise(resolve => setTimeout(resolve, 500))
-    ElMessage.success('账目调整成功')
+    toast.success('账目调整成功')
     dialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.error('调整失败')
+    toast.error('调整失败')
   }
 }
 
 const handleConfirm = async (row: ReconciliationItem) => {
-  try {
-    await ElMessageBox.confirm('确认该差异原因为手续费扣除，是否继续？', '确认差异', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    ElMessage.success('差异已确认')
+  if (confirm('确认该差异原因为手续费扣除，是否继续？')) {
+    toast.success('差异已确认')
     fetchData()
-  } catch {
   }
 }
 
 const handleExport = async () => {
   try {
     await new Promise(resolve => setTimeout(resolve, 800))
-    ElMessage.success('对账报告已导出')
+    toast.success('对账报告已导出')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   }
 }
 
@@ -233,338 +236,298 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="reconciliation">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">营收对账</span>
-          <el-button type="success" :icon="Download" @click="handleExport">
-            导出报告
-          </el-button>
+  <div class="space-y-4">
+    <Card class="rounded-xl">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-xl font-semibold">营收对账</CardTitle>
+        <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="handleExport">
+          <Download class="w-4 h-4 mr-2" />
+          导出报告
+        </Button>
+      </CardHeader>
+    </Card>
+
+    <Card class="rounded-xl">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <Label>支付渠道</Label>
+            <Select v-model="searchForm.channel">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部渠道" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in channelOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>开始日期</Label>
+            <Input type="date" v-model="searchForm.startDate" class="w-[150px]" />
+          </div>
+          <div class="space-y-2">
+            <Label>结束日期</Label>
+            <Input type="date" v-model="searchForm.endDate" class="w-[150px]" />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch" :disabled="searchLoading">
+              <Loader2 v-if="searchLoading" class="w-4 h-4 mr-2 animate-spin" />
+              <Search v-else class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <XCircle class="w-4 h-4 mr-2" />
+              重置
+            </Button>
+          </div>
         </div>
-      </template>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="searchForm" :inline="true">
-        <el-form-item label="支付渠道">
-          <el-select v-model="searchForm.channel" placeholder="全部渠道" clearable style="width: 150px">
-            <el-option
-              v-for="opt in channelOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            >
-              <el-icon style="margin-right: 8px"><component :is="opt.icon" /></el-icon>
-              {{ opt.label }}
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="全部状态" clearable style="width: 120px">
-            <el-option
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="至">
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" :loading="searchLoading" @click="handleSearch">
-            搜索
-          </el-button>
-          <el-button :icon="CircleClose" @click="handleReset">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-label">订单总金额</div>
-          <div class="stat-value">¥{{ totalStats.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-label">实际到账</div>
-          <div class="stat-value">¥{{ totalStats.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-label">差异金额</div>
-          <div class="stat-value" :class="totalStats.difference !== 0 ? 'warning' : 'success'">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">订单总金额</div>
+          <div class="text-2xl font-semibold">¥{{ totalStats.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">实际到账</div>
+          <div class="text-2xl font-semibold">¥{{ totalStats.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">差异金额</div>
+          <div class="text-2xl font-semibold" :class="totalStats.difference !== 0 ? 'text-red-500' : 'text-green-500'">
             {{ totalStats.difference >= 0 ? '+' : '' }}¥{{ totalStats.difference.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
           </div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-label">订单总数</div>
-          <div class="stat-value">{{ totalStats.orderCount }}</div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">订单总数</div>
+          <div class="text-2xl font-semibold">{{ totalStats.orderCount }}</div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <span class="card-title">对账列表</span>
-      </template>
-      <el-table
-        :data="filteredData"
-        v-loading="loading"
-        style="width: 100%"
-      >
-        <el-table-column prop="date" label="对账日期" width="120" />
-        <el-table-column label="支付渠道" width="120">
-          <template #default="{ row }">
-            <el-tag :type="channelTagType(row.channel)">
-              {{ channelText(row.channel) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="orderCount" label="订单数" width="100" align="right" />
-        <el-table-column label="订单金额" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount">¥{{ row.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="实际到账" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount">¥{{ row.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="差异金额" width="140" align="right">
-          <template #default="{ row }">
-            <span :class="['amount', row.difference !== 0 ? 'warning' : 'success']">
-              {{ row.difference >= 0 ? '+' : '' }}¥{{ row.difference.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="statusTagType(row.status)" size="small">
-              {{ statusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="notes" label="备注" min-width="150" show-overflow-tooltip />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link :icon="View" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button 
-              v-if="row.status === 'mismatch'" 
-              type="warning" 
-              link 
-              :icon="Edit"
-              @click="handleAdjust(row)"
-            >
-              调整
-            </el-button>
-            <el-button 
-              v-if="row.status === 'mismatch'" 
-              type="success" 
-              link 
-              :icon="Check"
-              @click="handleConfirm(row)"
-            >
-              确认
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!filteredData.length" description="暂无对账记录" />
-    </el-card>
+    <Card class="rounded-xl">
+      <CardHeader>
+        <CardTitle class="text-base font-semibold">对账列表</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">对账日期</th>
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">支付渠道</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">订单数</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">订单金额</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">实际到账</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">差异金额</th>
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">状态</th>
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">备注</th>
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="9" class="text-center py-8">
+                  <Loader2 class="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                </td>
+              </tr>
+              <tr v-else-if="!filteredData.length">
+                <td colspan="9" class="text-center py-8 text-muted-foreground">暂无对账记录</td>
+              </tr>
+              <tr v-else v-for="row in filteredData" :key="row.id" class="border-b hover:bg-muted/50">
+                <td class="py-3 px-4">{{ row.date }}</td>
+                <td class="py-3 px-4">
+                  <Badge :variant="channelBadgeVariant(row.channel)">
+                    {{ channelText(row.channel) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-right">{{ row.orderCount }}</td>
+                <td class="py-3 px-4 text-right font-medium">¥{{ row.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</td>
+                <td class="py-3 px-4 text-right font-medium">¥{{ row.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</td>
+                <td class="py-3 px-4 text-right font-medium" :class="row.difference !== 0 ? 'text-red-500' : 'text-green-500'">
+                  {{ row.difference >= 0 ? '+' : '' }}¥{{ row.difference.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
+                </td>
+                <td class="py-3 px-4">
+                  <Badge :variant="statusBadgeVariant(row.status)">
+                    {{ statusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-muted-foreground">{{ row.notes || '-' }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-1">
+                    <Button variant="ghost" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button v-if="row.status === 'mismatch'" variant="ghost" size="sm" @click="handleAdjust(row)">
+                      <Edit class="w-4 h-4 mr-1" />
+                      调整
+                    </Button>
+                    <Button v-if="row.status === 'mismatch'" variant="ghost" size="sm" class="text-green-600" @click="handleConfirm(row)">
+                      <Check class="w-4 h-4 mr-1" />
+                      确认
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="对账详情"
-      width="800px"
-    >
-      <el-descriptions :column="2" border v-if="currentRecord">
-        <el-descriptions-item label="对账日期">{{ currentRecord.date }}</el-descriptions-item>
-        <el-descriptions-item label="支付渠道">{{ channelText(currentRecord.channel) }}</el-descriptions-item>
-        <el-descriptions-item label="订单总数">{{ currentRecord.orderCount }}</el-descriptions-item>
-        <el-descriptions-item label="订单金额">¥{{ currentRecord.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</el-descriptions-item>
-        <el-descriptions-item label="实际到账">¥{{ currentRecord.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</el-descriptions-item>
-        <el-descriptions-item label="差异金额">
-          <span :class="currentRecord.difference !== 0 ? 'warning' : 'success'">
-            {{ currentRecord.difference >= 0 ? '+' : '' }}¥{{ currentRecord.difference.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="statusTagType(currentRecord.status)">
-            {{ statusText(currentRecord.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentRecord.notes || '-' }}</el-descriptions-item>
-      </el-descriptions>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>对账详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentRecord" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">对账日期</Label>
+              <div>{{ currentRecord.date }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">支付渠道</Label>
+              <div>{{ channelText(currentRecord.channel) }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">订单总数</Label>
+              <div>{{ currentRecord.orderCount }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">订单金额</Label>
+              <div>¥{{ currentRecord.orderAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">实际到账</Label>
+              <div>¥{{ currentRecord.actualAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">差异金额</Label>
+              <div :class="currentRecord.difference !== 0 ? 'text-red-500' : 'text-green-500'">
+                {{ currentRecord.difference >= 0 ? '+' : '' }}¥{{ currentRecord.difference.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
+              </div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">状态</Label>
+              <Badge :variant="statusBadgeVariant(currentRecord.status)">
+                {{ statusText(currentRecord.status) }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">备注</Label>
+              <div>{{ currentRecord.notes || '-' }}</div>
+            </div>
+          </div>
 
-      <el-divider content-position="left">订单明细</el-divider>
-      <el-table :data="orderDetails" style="width: 100%" max-height="300">
-        <el-table-column prop="orderNo" label="订单号" width="180" />
-        <el-table-column label="金额" width="120" align="right">
-          <template #default="{ row }">
-            ¥{{ row.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="payTime" label="支付时间" width="180" />
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag type="success" size="small">{{ row.status === 'paid' ? '已支付' : row.status }}</el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-dialog>
+          <div class="border-t pt-4">
+            <h4 class="font-medium mb-3">订单明细</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="border-b">
+                    <th class="text-left py-2 px-3 font-medium text-muted-foreground">订单号</th>
+                    <th class="text-right py-2 px-3 font-medium text-muted-foreground">金额</th>
+                    <th class="text-left py-2 px-3 font-medium text-muted-foreground">支付时间</th>
+                    <th class="text-left py-2 px-3 font-medium text-muted-foreground">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="order in orderDetails" :key="order.id" class="border-b">
+                    <td class="py-2 px-3">{{ order.orderNo }}</td>
+                    <td class="py-2 px-3 text-right">¥{{ order.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</td>
+                    <td class="py-2 px-3">{{ order.payTime }}</td>
+                    <td class="py-2 px-3">
+                      <Badge variant="secondary">{{ order.status === 'paid' ? '已支付' : order.status }}</Badge>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="dialogVisible"
-      title="账目调整"
-      width="500px"
-    >
-      <el-form label-width="100px">
-        <el-form-item label="对账日期">
-          <span>{{ currentRecord?.date }}</span>
-        </el-form-item>
-        <el-form-item label="支付渠道">
-          <span>{{ currentRecord ? channelText(currentRecord.channel) : '' }}</span>
-        </el-form-item>
-        <el-form-item label="差异金额">
-          <span :class="currentRecord?.difference !== 0 ? 'warning' : 'success'">
-            {{ currentRecord?.difference >= 0 ? '+' : '' }}¥{{ (currentRecord?.difference || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
-          </span>
-        </el-form-item>
-        <el-form-item label="调整类型" required>
-          <el-radio-group>
-            <el-radio label="fee">手续费</el-radio>
-            <el-radio label="refund">退款</el-radio>
-            <el-radio label="error">差错</el-radio>
-            <el-radio label="other">其他</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="调整说明" required>
-          <el-input
-            v-model="currentRecord!.notes"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入调整说明"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitAdjustment">确认调整</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>账目调整</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">对账日期</Label>
+              <div>{{ currentRecord?.date }}</div>
+            </div>
+            <div class="space-y-1">
+              <Label class="text-muted-foreground">支付渠道</Label>
+              <div>{{ currentRecord ? channelText(currentRecord.channel) : '' }}</div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <Label class="text-muted-foreground">差异金额</Label>
+            <div :class="currentRecord?.difference !== 0 ? 'text-red-500' : 'text-green-500'">
+              {{ currentRecord?.difference >= 0 ? '+' : '' }}¥{{ (currentRecord?.difference || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>调整类型 <span class="text-red-500">*</span></Label>
+            <RadioGroup v-model="adjustmentType">
+              <div class="flex flex-wrap gap-4">
+                <div class="flex items-center space-x-2">
+                  <RadioGroupItem value="fee" id="fee" />
+                  <Label for="fee">手续费</Label>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <RadioGroupItem value="refund" id="refund" />
+                  <Label for="refund">退款</Label>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <RadioGroupItem value="error" id="error" />
+                  <Label for="error">差错</Label>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <RadioGroupItem value="other" id="other" />
+                  <Label for="other">其他</Label>
+                </div>
+              </div>
+            </RadioGroup>
+          </div>
+          <div class="space-y-2">
+            <Label>调整说明 <span class="text-red-500">*</span></Label>
+            <Textarea v-model="adjustmentNotes" :rows="3" placeholder="请输入调整说明" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="submitAdjustment">确认调整</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.reconciliation {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  text-align: center;
-  padding: 20px 0;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 12px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.stat-value.success {
-  color: #67c23a;
-}
-
-.stat-value.warning {
-  color: #f56c6c;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.amount {
-  font-weight: 600;
-}
-
-.amount.success {
-  color: #67c23a;
-}
-
-.amount.warning {
-  color: #f56c6c;
-}
-
-.warning {
-  color: #f56c6c;
-}
-
-.success {
-  color: #67c23a;
-}
-</style>

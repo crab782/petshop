@@ -240,9 +240,13 @@ public class InstallmentOrderController {
      * @return 用户ID
      */
     private Integer getCurrentUserId(HttpServletRequest httpRequest) {
-        String token = jwtTokenProvider.resolveToken(httpRequest);
-        if (token != null && jwtTokenProvider.validateToken(token)) {
-            return jwtTokenProvider.getUserId(token);
+        String bearerToken = httpRequest.getHeader("Authorization");
+        if (bearerToken != null && bearerToken.startsWith("Bearer ")) {
+            String token = bearerToken.substring(7);
+            if (jwtTokenProvider.validateToken(token)) {
+                Long userId = jwtTokenProvider.getUserIdFromToken(token);
+                return userId.intValue();
+            }
         }
         throw new RuntimeException("未授权访问");
     }

@@ -246,9 +246,9 @@ public class RiskAuditLogController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<RiskAuditLogDTO>> createLog(
-            @RequestBody RiskAuditLog log) {
+            @RequestBody RiskAuditLog auditLog) {
         try {
-            RiskAuditLog savedLog = riskAuditLogService.createLog(log);
+            RiskAuditLog savedLog = riskAuditLogService.createLog(auditLog);
             RiskAuditLogDTO dto = convertToDTO(savedLog);
             return ResponseEntity.ok(ApiResponse.success("创建成功", dto));
         } catch (Exception e) {

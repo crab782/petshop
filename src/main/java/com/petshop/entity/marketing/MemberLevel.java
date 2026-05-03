@@ -45,6 +45,15 @@ public class MemberLevel implements Serializable {
     @TableField("upgrade_amount")
     private BigDecimal upgradeAmount;
 
+    @TableField("min_consumption")
+    private BigDecimal minConsumption;
+
+    @TableField("min_points")
+    private BigDecimal minPoints;
+
+    @TableField("sort")
+    private Integer sort;
+
     @TableField("upgrade_orders")
     private Integer upgradeOrders;
 

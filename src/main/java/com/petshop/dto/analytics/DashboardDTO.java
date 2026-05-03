@@ -20,6 +20,7 @@ public class DashboardDTO {
     private Boolean autoRefresh;
     private Boolean isPublic;
     private Boolean isDefault;
+    private Integer sortOrder;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

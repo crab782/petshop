@@ -54,4 +54,7 @@ public class ApiKeyDTO {
 
     @Schema(description = "更新时间")
     private java.time.LocalDateTime updatedAt;
+
+    @Schema(description = "原始密钥（仅创建/轮换时返回）")
+    private String secretKey;
 }

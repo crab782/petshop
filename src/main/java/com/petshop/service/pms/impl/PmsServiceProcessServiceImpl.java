@@ -322,4 +322,18 @@ public class PmsServiceProcessServiceImpl implements PmsServiceProcessService {
         log.info("默认服务流程设置成功：id={}", id);
         return process;
     }
+
+    @Override
+    public List<PmsServiceProcess> listByServiceItemId(Integer serviceItemId) {
+        LambdaQueryWrapper<PmsServiceProcess> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceProcess::getServiceItemId, serviceItemId);
+        return pmsServiceProcessMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<PmsServiceProcess> listByMerchantId(Integer merchantId) {
+        LambdaQueryWrapper<PmsServiceProcess> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceProcess::getMerchantId, merchantId);
+        return pmsServiceProcessMapper.selectList(wrapper);
+    }
 }

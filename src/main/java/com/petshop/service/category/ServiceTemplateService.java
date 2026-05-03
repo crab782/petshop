@@ -134,9 +134,18 @@ public class ServiceTemplateService {
                         .orderByAsc(ServiceTemplateItem::getSortOrder)
         );
 
-        List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-            ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-            BeanUtils.copyProperties(item, itemDTO);
+        List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+            ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+            itemDTO.setId(item.getId());
+            itemDTO.setTemplateId(item.getTemplateId());
+            itemDTO.setItemName(item.getItemName());
+            itemDTO.setDescription(item.getItemDescription());
+            itemDTO.setPrice(item.getPriceAdjustment());
+            itemDTO.setDuration(item.getDurationAdjustment());
+            itemDTO.setSortOrder(item.getSortOrder());
+            itemDTO.setStatus(item.getStatus());
+            itemDTO.setCreatedAt(item.getCreatedAt());
+            itemDTO.setUpdatedAt(item.getUpdatedAt());
             return itemDTO;
         }).collect(Collectors.toList());
 
@@ -200,9 +209,18 @@ public class ServiceTemplateService {
                             .orderByAsc(ServiceTemplateItem::getSortOrder)
             );
 
-            List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-                ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-                BeanUtils.copyProperties(item, itemDTO);
+            List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+                ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+                itemDTO.setId(item.getId());
+                itemDTO.setTemplateId(item.getTemplateId());
+                itemDTO.setItemName(item.getItemName());
+                itemDTO.setDescription(item.getItemDescription());
+                itemDTO.setPrice(item.getPriceAdjustment());
+                itemDTO.setDuration(item.getDurationAdjustment());
+                itemDTO.setSortOrder(item.getSortOrder());
+                itemDTO.setStatus(item.getStatus());
+                itemDTO.setCreatedAt(item.getCreatedAt());
+                itemDTO.setUpdatedAt(item.getUpdatedAt());
                 return itemDTO;
             }).collect(Collectors.toList());
 
@@ -234,9 +252,18 @@ public class ServiceTemplateService {
                             .orderByAsc(ServiceTemplateItem::getSortOrder)
             );
 
-            List<ServiceTemplateItemDTO> itemDTOs = items.stream().map(item -> {
-                ServiceTemplateItemDTO itemDTO = new ServiceTemplateItemDTO();
-                BeanUtils.copyProperties(item, itemDTO);
+            List<ServiceTemplateDTO.TemplateItemDTO> itemDTOs = items.stream().map(item -> {
+                ServiceTemplateDTO.TemplateItemDTO itemDTO = new ServiceTemplateDTO.TemplateItemDTO();
+                itemDTO.setId(item.getId());
+                itemDTO.setTemplateId(item.getTemplateId());
+                itemDTO.setItemName(item.getItemName());
+                itemDTO.setDescription(item.getItemDescription());
+                itemDTO.setPrice(item.getPriceAdjustment());
+                itemDTO.setDuration(item.getDurationAdjustment());
+                itemDTO.setSortOrder(item.getSortOrder());
+                itemDTO.setStatus(item.getStatus());
+                itemDTO.setCreatedAt(item.getCreatedAt());
+                itemDTO.setUpdatedAt(item.getUpdatedAt());
                 return itemDTO;
             }).collect(Collectors.toList());
 
@@ -341,10 +368,9 @@ public class ServiceTemplateService {
     }
 
     private Integer countUsage(Integer templateId) {
-        Map<String, Object> params = new HashMap<>();
-        params.put("templateId", templateId);
-        return serviceTemplateMapper.selectCount(new LambdaQueryWrapper<ServiceTemplate>()
+        Long count = serviceTemplateMapper.selectCount(new LambdaQueryWrapper<ServiceTemplate>()
                 .eq(ServiceTemplate::getId, templateId));
+        return count != null ? count.intValue() : 0;
     }
 
     private Integer countActiveServices(Integer templateId) {

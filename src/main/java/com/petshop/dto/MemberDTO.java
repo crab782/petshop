@@ -24,6 +24,11 @@ public class MemberDTO {
     private Integer id;
     
     /**
+     * 会员名称 (别名，映射到 memberName)
+     */
+    private String name;
+    
+    /**
      * 用户 ID
      */
     private Integer userId;

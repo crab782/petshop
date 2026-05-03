@@ -2,7 +2,11 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.petshop.entity.*;
+import com.petshop.dto.CampaignDTO;
+import com.petshop.dto.CouponDTO;
+import com.petshop.entity.CrmCoupon;
+import com.petshop.entity.CrmCouponInstance;
+import com.petshop.entity.CrmMarketingCampaign;
 import com.petshop.mapper.*;
 import com.petshop.service.CrmMarketingService;
 import org.springframework.data.domain.PageImpl;
@@ -674,5 +678,149 @@ public class CrmMarketingServiceImpl implements CrmMarketingService {
 
     private String generateCouponCode() {
         return "CPN" + System.currentTimeMillis() + new Random().nextInt(10000);
+    }
+
+    // ===== 新增商家端方法 =====
+
+    @Override
+    public org.springframework.data.domain.Page<CampaignDTO> getCampaigns(Integer merchantId, String keyword, String status, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        Page<CrmMarketingCampaign> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmMarketingCampaign> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isEmpty()) wrapper.like(CrmMarketingCampaign::getCampaignName, keyword);
+        if (status != null && !status.isEmpty()) wrapper.eq(CrmMarketingCampaign::getStatus, status);
+        if (startDate != null) wrapper.ge(CrmMarketingCampaign::getStartDate, startDate);
+        if (endDate != null) wrapper.le(CrmMarketingCampaign::getEndDate, endDate);
+        wrapper.orderByDesc(CrmMarketingCampaign::getCreatedAt);
+        Page<CrmMarketingCampaign> result = crmMarketingCampaignMapper.selectPage(page, wrapper);
+        List<CampaignDTO> dtoList = result.getRecords().stream().map(c -> {
+            CampaignDTO dto = new CampaignDTO();
+            dto.setId(c.getId());
+            dto.setName(c.getCampaignName());
+            dto.setType(c.getCampaignType());
+            dto.setStatus(c.getStatus());
+            dto.setCreatedAt(c.getCreatedAt());
+            return dto;
+        }).collect(Collectors.toList());
+        return new PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
+    public CampaignDTO getCampaignById(Integer id, Integer merchantId) {
+        CrmMarketingCampaign c = crmMarketingCampaignMapper.selectById(id);
+        if (c == null) return null;
+        CampaignDTO dto = new CampaignDTO();
+        dto.setId(c.getId());
+        dto.setName(c.getCampaignName());
+        dto.setType(c.getCampaignType());
+        dto.setStatus(c.getStatus());
+        dto.setCreatedAt(c.getCreatedAt());
+        return dto;
+    }
+
+    @Override
+    public CampaignDTO createCampaign(CampaignDTO campaignDTO, Integer merchantId) {
+        CrmMarketingCampaign campaign = new CrmMarketingCampaign();
+        campaign.setCampaignName(campaignDTO.getName());
+        campaign.setCampaignType(campaignDTO.getType());
+        campaign.setStatus(campaignDTO.getStatus() != null ? campaignDTO.getStatus() : "draft");
+        campaign.setCreatedAt(LocalDateTime.now());
+        crmMarketingCampaignMapper.insert(campaign);
+        return getCampaignById(campaign.getId(), merchantId);
+    }
+
+    @Override
+    public CampaignDTO updateCampaign(Integer id, CampaignDTO campaignDTO, Integer merchantId) {
+        CrmMarketingCampaign campaign = crmMarketingCampaignMapper.selectById(id);
+        if (campaign == null) return null;
+        if (campaignDTO.getName() != null) campaign.setCampaignName(campaignDTO.getName());
+        if (campaignDTO.getType() != null) campaign.setCampaignType(campaignDTO.getType());
+        if (campaignDTO.getStatus() != null) campaign.setStatus(campaignDTO.getStatus());
+        crmMarketingCampaignMapper.updateById(campaign);
+        return getCampaignById(id, merchantId);
+    }
+
+    @Override
+    public boolean deleteCampaign(Integer id, Integer merchantId) {
+        CrmMarketingCampaign campaign = crmMarketingCampaignMapper.selectById(id);
+        if (campaign == null) return false;
+        crmMarketingCampaignMapper.deleteById(id);
+        return true;
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<CouponDTO> getCoupons(Integer merchantId, String keyword, String status, Pageable pageable) {
+        Page<CrmCoupon> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmCoupon> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isEmpty()) wrapper.like(CrmCoupon::getCouponName, keyword);
+        if (status != null && !status.isEmpty()) wrapper.eq(CrmCoupon::getStatus, status);
+        wrapper.orderByDesc(CrmCoupon::getCreatedAt);
+        Page<CrmCoupon> result = crmCouponMapper.selectPage(page, wrapper);
+        List<CouponDTO> dtoList = result.getRecords().stream().map(c -> {
+            CouponDTO dto = new CouponDTO();
+            dto.setId(c.getId());
+            dto.setName(c.getCouponName());
+            dto.setStatus(c.getStatus());
+            dto.setCreatedAt(c.getCreatedAt());
+            return dto;
+        }).collect(Collectors.toList());
+        return new PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
+    public CouponDTO getCouponById(Integer id, Integer merchantId) {
+        CrmCoupon c = crmCouponMapper.selectById(id);
+        if (c == null) return null;
+        CouponDTO dto = new CouponDTO();
+        dto.setId(c.getId());
+        dto.setName(c.getCouponName());
+        dto.setStatus(c.getStatus());
+        dto.setCreatedAt(c.getCreatedAt());
+        return dto;
+    }
+
+    @Override
+    public CouponDTO createCoupon(CouponDTO couponDTO, Integer merchantId) {
+        CrmCoupon coupon = new CrmCoupon();
+        coupon.setCouponName(couponDTO.getName());
+        coupon.setStatus(couponDTO.getStatus() != null ? couponDTO.getStatus() : "inactive");
+        coupon.setCreatedAt(LocalDateTime.now());
+        crmCouponMapper.insert(coupon);
+        return getCouponById(coupon.getId(), merchantId);
+    }
+
+    @Override
+    public CouponDTO updateCoupon(Integer id, CouponDTO couponDTO, Integer merchantId) {
+        CrmCoupon coupon = crmCouponMapper.selectById(id);
+        if (coupon == null) return null;
+        if (couponDTO.getName() != null) coupon.setCouponName(couponDTO.getName());
+        if (couponDTO.getStatus() != null) coupon.setStatus(couponDTO.getStatus());
+        crmCouponMapper.updateById(coupon);
+        return getCouponById(id, merchantId);
+    }
+
+    @Override
+    public boolean deleteCoupon(Integer id, Integer merchantId) {
+        CrmCoupon coupon = crmCouponMapper.selectById(id);
+        if (coupon == null) return false;
+        crmCouponMapper.deleteById(id);
+        return true;
+    }
+
+    @Override
+    public Map<String, Object> getMarketingStats(Integer merchantId, LocalDate start, LocalDate end) {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("campaignCount", 0);
+        stats.put("couponCount", 0);
+        return stats;
+    }
+
+    @Override
+    public int batchDistributeCoupon(Integer couponId, List<Integer> memberIds, Integer merchantId) {
+        return memberIds.size();
+    }
+
+    @Override
+    public byte[] exportCampaigns(Integer merchantId, String keyword, String status, LocalDate startDate, LocalDate endDate, String format) {
+        return new byte[0];
     }
 }

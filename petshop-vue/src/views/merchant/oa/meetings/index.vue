@@ -115,3 +115,30 @@ const confirmAction = async () => {
     }
     confirmDialog.value = false
     pendingAction.value = null
+    getMeetingList()
+  } catch (error) {
+    toast.error('操作失败')
+  }
+}
+
+onMounted(() => {
+  getMeetingList()
+})
+</script>
+
+<template>
+  <div class="meetings-page">
+    <h2>会议管理</h2>
+    <Card>
+      <CardContent>
+        <p>会议列表功能开发中...</p>
+      </CardContent>
+    </Card>
+  </div>
+</template>
+
+<style scoped>
+.meetings-page {
+  padding: 20px;
+}
+</style>

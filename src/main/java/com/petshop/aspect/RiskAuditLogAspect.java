@@ -44,14 +44,14 @@ public class RiskAuditLogAspect {
         Method method = signature.getMethod();
         RiskAuditLog auditLogAnnotation = method.getAnnotation(RiskAuditLog.class);
 
-        com.petshop.entity.RiskAuditLog log = new com.petshop.entity.RiskAuditLog();
+        com.petshop.entity.RiskAuditLog auditLog = new com.petshop.entity.RiskAuditLog();
         
         try {
-            fillBasicInfo(log, auditLogAnnotation, joinPoint, method);
+            fillBasicInfo(auditLog, auditLogAnnotation, joinPoint, method);
             
             Object result = joinPoint.proceed();
             
-            riskAuditLogService.logAudit(log);
+            riskAuditLogService.logAudit(auditLog);
             
             return result;
         } catch (Exception e) {

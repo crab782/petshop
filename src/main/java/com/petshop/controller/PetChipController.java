@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 宠物芯片管理控制器
@@ -50,14 +51,15 @@ public class PetChipController {
                 return ApiResponse.error(401, "未授权访问");
             }
 
-            if (!petChipService.validateChipCode(petChip.getChipCode())) {
+            Map<String, Object> validationResult = petChipService.validateChipCode(petChip.getChipCode());
+            if (!(Boolean) validationResult.get("valid")) {
                 return ApiResponse.error(400, "芯片编码格式不正确，应为 15 位数字");
             }
 
             petChip.setCreatedAt(LocalDateTime.now());
             petChip.setUpdatedAt(LocalDateTime.now());
 
-            PetChip created = petChipService.createChip(petChip);
+            PetChip created = petChipService.create(petChip);
             PetChipDTO dto = convertToDTO(created);
 
             return ApiResponse.success("芯片录入成功", dto);
@@ -162,7 +164,8 @@ public class PetChipController {
             petChip.setCreatedAt(existing.getCreatedAt());
             petChip.setUpdatedAt(LocalDateTime.now());
 
-            PetChip updated = petChipService.updateById(petChip);
+            petChipService.updateById(petChip);
+            PetChip updated = petChipService.getById(id);
             PetChipDTO dto = convertToDTO(updated);
 
             return ApiResponse.success("芯片信息更新成功", dto);

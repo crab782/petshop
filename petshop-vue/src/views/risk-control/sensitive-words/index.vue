@@ -1,7 +1,29 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Plus, Upload, Download, Trash2, Search, Refresh, Edit, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Switch } from '@/components/ui/switch'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 interface SensitiveWord {
   id: number
@@ -17,7 +39,6 @@ const loading = ref(false)
 const dialogVisible = ref(false)
 const importDialogVisible = ref(false)
 const editMode = ref(false)
-const formRef = ref<FormInstance>()
 
 const searchForm = reactive({
   keyword: '',
@@ -26,7 +47,7 @@ const searchForm = reactive({
 })
 
 const pagination = reactive({
-  page: 0,
+  page: 1,
   pageSize: 10,
   total: 0
 })
@@ -43,22 +64,12 @@ const formData = reactive({
   status: 'enabled'
 })
 
-const formRules: FormRules = {
-  word: [
-    { required: true, message: '请输入敏感词', trigger: 'blur' },
-    { max: 100, message: '长度不能超过 100 个字符', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择类型', trigger: 'change' }
-  ],
-  level: [
-    { required: true, message: '请选择级别', trigger: 'change' }
-  ],
-  priority: [
-    { required: true, message: '请输入优先级', trigger: 'blur' },
-    { type: 'number', min: 0, max: 100, message: '优先级范围 0-100', trigger: 'blur' }
-  ]
-}
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
 
 const typeOptions = [
   { value: 'political', label: '政治敏感' },
@@ -81,11 +92,15 @@ const statusOptions = [
   { value: 'disabled', label: '禁用' }
 ]
 
+const totalPages = computed(() => {
+  return Math.ceil(pagination.total / pagination.pageSize)
+})
+
 const fetchSensitiveWords = async () => {
   loading.value = true
   try {
     const params = new URLSearchParams({
-      page: pagination.page.toString(),
+      page: (pagination.page - 1).toString(),
       pageSize: pagination.pageSize.toString(),
       ...(searchForm.keyword && { keyword: searchForm.keyword }),
       ...(searchForm.type && { type: searchForm.type }),
@@ -100,7 +115,7 @@ const fetchSensitiveWords = async () => {
       pagination.total = data.data.total || 0
     }
   } catch (error) {
-    ElMessage.error('获取敏感词列表失败')
+    toast.error('获取敏感词列表失败')
     console.error('Error fetching sensitive words:', error)
   } finally {
     loading.value = false
@@ -108,7 +123,7 @@ const fetchSensitiveWords = async () => {
 }
 
 const handleSearch = () => {
-  pagination.page = 0
+  pagination.page = 1
   fetchSensitiveWords()
 }
 
@@ -116,7 +131,7 @@ const handleReset = () => {
   searchForm.keyword = ''
   searchForm.type = ''
   searchForm.level = ''
-  pagination.page = 0
+  pagination.page = 1
   fetchSensitiveWords()
 }
 
@@ -143,56 +158,69 @@ const handleEdit = (row: SensitiveWord) => {
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!formData.word.trim()) {
+    toast.error('请输入敏感词')
+    return
+  }
   
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
+  try {
+    const url = editMode.value 
+      ? `/api/risk-control/sensitive-words/${formData.id}`
+      : '/api/risk-control/sensitive-words'
     
-    try {
-      const url = editMode.value 
-        ? `/api/risk-control/sensitive-words/${formData.id}`
-        : '/api/risk-control/sensitive-words'
-      
-      const method = editMode.value ? 'PUT' : 'POST'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      })
-      
-      if (!response.ok) throw new Error('操作失败')
-      
-      ElMessage.success(editMode.value ? '更新成功' : '添加成功')
-      dialogVisible.value = false
-      fetchSensitiveWords()
-    } catch (error) {
-      ElMessage.error(editMode.value ? '更新失败' : '添加失败')
-      console.error('Error submitting form:', error)
-    }
-  })
+    const method = editMode.value ? 'PUT' : 'POST'
+    
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData)
+    })
+    
+    if (!response.ok) throw new Error('操作失败')
+    
+    toast.success(editMode.value ? '更新成功' : '添加成功')
+    dialogVisible.value = false
+    fetchSensitiveWords()
+  } catch (error) {
+    toast.error(editMode.value ? '更新失败' : '添加失败')
+    console.error('Error submitting form:', error)
+  }
+}
+
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
+}
+
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
 }
 
 const handleDelete = (row: SensitiveWord) => {
-  ElMessageBox.confirm('确定要删除该敏感词吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const response = await fetch(`/api/risk-control/sensitive-words/${row.id}`, {
-        method: 'DELETE'
-      })
-      
-      if (!response.ok) throw new Error('删除失败')
-      
-      ElMessage.success('删除成功')
-      fetchSensitiveWords()
-    } catch (error) {
-      ElMessage.error('删除失败')
-      console.error('Error deleting:', error)
+  showConfirm(
+    '删除确认',
+    '确定要删除该敏感词吗？',
+    async () => {
+      try {
+        const response = await fetch(`/api/risk-control/sensitive-words/${row.id}`, {
+          method: 'DELETE'
+        })
+        
+        if (!response.ok) throw new Error('删除失败')
+        
+        toast.success('删除成功')
+        fetchSensitiveWords()
+      } catch (error) {
+        toast.error('删除失败')
+        console.error('Error deleting:', error)
+      }
     }
-  })
+  )
 }
 
 const handleStatusChange = async (row: SensitiveWord) => {
@@ -205,9 +233,9 @@ const handleStatusChange = async (row: SensitiveWord) => {
     
     if (!response.ok) throw new Error('更新状态失败')
     
-    ElMessage.success('更新状态成功')
+    toast.success('更新状态成功')
   } catch (error) {
-    ElMessage.error('更新状态失败')
+    toast.error('更新状态失败')
     row.status = row.status === 'enabled' ? 'disabled' : 'enabled'
     console.error('Error updating status:', error)
   }
@@ -215,33 +243,33 @@ const handleStatusChange = async (row: SensitiveWord) => {
 
 const handleBatchDelete = () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请选择要删除的记录')
+    toast.warning('请选择要删除的记录')
     return
   }
   
-  ElMessageBox.confirm(`确定要删除选中的 ${selectedRows.value.length} 条记录吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const ids = selectedRows.value.map(item => item.id)
-      const response = await fetch('/api/risk-control/sensitive-words/batch-delete', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids })
-      })
-      
-      if (!response.ok) throw new Error('批量删除失败')
-      
-      ElMessage.success('批量删除成功')
-      selectedRows.value = []
-      fetchSensitiveWords()
-    } catch (error) {
-      ElMessage.error('批量删除失败')
-      console.error('Error batch deleting:', error)
+  showConfirm(
+    '批量删除确认',
+    `确定要删除选中的 ${selectedRows.value.length} 条记录吗？`,
+    async () => {
+      try {
+        const ids = selectedRows.value.map(item => item.id)
+        const response = await fetch('/api/risk-control/sensitive-words/batch-delete', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids })
+        })
+        
+        if (!response.ok) throw new Error('批量删除失败')
+        
+        toast.success('批量删除成功')
+        selectedRows.value = []
+        fetchSensitiveWords()
+      } catch (error) {
+        toast.error('批量删除失败')
+        console.error('Error batch deleting:', error)
+      }
     }
-  })
+  )
 }
 
 const handleImport = () => {
@@ -270,25 +298,41 @@ const handleExport = async () => {
     link.click()
     window.URL.revokeObjectURL(url)
     
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
     console.error('Error exporting:', error)
   }
 }
 
-const handleSelectionChange = (selection: SensitiveWord[]) => {
-  selectedRows.value = selection
+const isRowSelected = (row: SensitiveWord) => {
+  return selectedRows.value.some(r => r.id === row.id)
+}
+
+const toggleRowSelection = (row: SensitiveWord) => {
+  if (isRowSelected(row)) {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  } else {
+    selectedRows.value.push(row)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedRows.value.length === tableData.value.length) {
+    selectedRows.value = []
+  } else {
+    selectedRows.value = [...tableData.value]
+  }
 }
 
 const handlePageChange = (page: number) => {
-  pagination.page = page - 1
+  pagination.page = page
   fetchSensitiveWords()
 }
 
-const handleSizeChange = (size: number) => {
+const handlePageSizeChange = (size: number) => {
   pagination.pageSize = size
-  pagination.page = 0
+  pagination.page = 1
   fetchSensitiveWords()
 }
 
@@ -297,19 +341,29 @@ const getTypeLabel = (type: string) => {
   return option?.label || type
 }
 
-const getLevelType = (level: string) => {
-  const typeMap: Record<string, string> = {
-    'low': 'info',
-    'medium': 'warning',
-    'high': 'danger',
-    'critical': 'danger'
+const getLevelVariant = (level: string) => {
+  const variantMap: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    'low': 'secondary',
+    'medium': 'default',
+    'high': 'destructive',
+    'critical': 'destructive'
   }
-  return typeMap[level] || 'info'
+  return variantMap[level] || 'secondary'
 }
 
 const getLevelLabel = (level: string) => {
   const option = levelOptions.find(opt => opt.value === level)
   return option?.label || level
+}
+
+const getLevelColor = (level: string) => {
+  const colorMap: Record<string, string> = {
+    'low': 'bg-gray-100 text-gray-800',
+    'medium': 'bg-yellow-100 text-yellow-800',
+    'high': 'bg-red-100 text-red-800',
+    'critical': 'bg-red-200 text-red-900'
+  }
+  return colorMap[level] || 'bg-gray-100 text-gray-800'
 }
 
 onMounted(() => {
@@ -318,244 +372,326 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="sensitive-words-page">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">敏感词管理</h2>
-          <div class="header-actions">
-            <el-button type="primary" @click="handleAdd">
-              <i class="fa fa-plus"></i> 添加
-            </el-button>
-            <el-button @click="handleImport">
-              <i class="fa fa-upload"></i> 导入
-            </el-button>
-            <el-button @click="handleExport">
-              <i class="fa fa-download"></i> 导出
-            </el-button>
-            <el-button 
-              type="danger" 
+  <div class="sensitive-words-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-xl">敏感词管理</CardTitle>
+          <div class="flex gap-2">
+            <Button @click="handleAdd">
+              <Plus class="h-4 w-4 mr-2" />
+              添加
+            </Button>
+            <Button variant="outline" @click="handleImport">
+              <Upload class="h-4 w-4 mr-2" />
+              导入
+            </Button>
+            <Button variant="outline" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" />
+              导出
+            </Button>
+            <Button 
+              variant="destructive" 
               @click="handleBatchDelete" 
               :disabled="selectedRows.length === 0"
             >
-              <i class="fa fa-trash"></i> 批量删除
-            </el-button>
+              <Trash2 class="h-4 w-4 mr-2" />
+              批量删除
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
 
-      <div class="search-form">
-        <el-form :inline="true" :model="searchForm">
-          <el-form-item label="关键词">
-            <el-input 
-              v-model="searchForm.keyword" 
-              placeholder="请输入敏感词" 
-              clearable
-              style="width: 200px"
-            />
-          </el-form-item>
-          <el-form-item label="类型">
-            <el-select v-model="searchForm.type" placeholder="请选择类型" clearable style="width: 150px">
-              <el-option
-                v-for="option in typeOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-6">
+          <div class="flex-1 min-w-[200px]">
+            <Label class="text-sm font-medium mb-2 block">关键词</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入敏感词"
+                class="pl-10"
               />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="级别">
-            <el-select v-model="searchForm.level" placeholder="请选择级别" clearable style="width: 120px">
-              <el-option
-                v-for="option in levelOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <i class="fa fa-search"></i> 搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <i class="fa fa-redo"></i> 重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="table-container" v-loading="loading">
-        <el-table
-          :data="tableData"
-          style="width: 100%"
-          @selection-change="handleSelectionChange"
-        >
-          <el-table-column type="selection" width="55" />
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column prop="word" label="敏感词" min-width="150" />
-          <el-table-column prop="type" label="类型" width="120">
-            <template #default="{ row }">
-              <span>{{ getTypeLabel(row.type) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="level" label="级别" width="80">
-            <template #default="{ row }">
-              <el-tag :type="getLevelType(row.level)" size="small">
-                {{ getLevelLabel(row.level) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="priority" label="优先级" width="80" />
-          <el-table-column prop="status" label="状态" width="80">
-            <template #default="{ row }">
-              <el-switch
-                v-model="row.status"
-                :active-value="'enabled'"
-                :inactive-value="'disabled'"
-                @change="handleStatusChange(row)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdAt" label="创建时间" width="160" />
-          <el-table-column label="操作" width="180" fixed="right">
-            <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleEdit(row)">
-                <i class="fa fa-edit"></i> 编辑
-              </el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(row)">
-                <i class="fa fa-trash"></i> 删除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="pagination.page"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
-          />
-        </div>
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="editMode ? '编辑敏感词' : '添加敏感词'"
-      width="500px"
-    >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-form-item label="敏感词" prop="word">
-          <el-input v-model="formData.word" placeholder="请输入敏感词" />
-        </el-form-item>
-        <el-form-item label="类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择类型" style="width: 100%">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="级别" prop="level">
-          <el-select v-model="formData.level" placeholder="请选择级别" style="width: 100%">
-            <el-option
-              v-for="option in levelOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="优先级" prop="priority">
-          <el-input-number 
-            v-model="formData.priority" 
-            :min="0" 
-            :max="100" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="enabled">启用</el-radio>
-            <el-radio label="disabled">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="importDialogVisible" title="批量导入敏感词" width="600px">
-      <el-upload
-        drag
-        action="/api/risk-control/sensitive-words/import"
-        :multiple="false"
-        :show-file-list="true"
-        accept=".xlsx,.xls,.csv"
-        :on-success="() => {
-          ElMessage.success('导入成功')
-          importDialogVisible.value = false
-          fetchSensitiveWords()
-        }"
-        :on-error="() => ElMessage.error('导入失败')"
-      >
-        <i class="fa fa-upload fa-2x"></i>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击上传</em>
-        </div>
-        <template #tip>
-          <div class="el-upload__tip">
-            只能上传 xlsx/xls/csv 文件
+            </div>
           </div>
-        </template>
-      </el-upload>
-    </el-dialog>
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="w-[150px]">
+            <Label class="text-sm font-medium mb-2 block">级别</Label>
+            <Select v-model="searchForm.level">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择级别" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in levelOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[55px]">
+                    <Checkbox
+                      :model-value="selectedRows.length === tableData.length && tableData.length > 0"
+                      @update:model-value="toggleSelectAll"
+                    />
+                  </th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">敏感词</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">级别</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">优先级</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">创建时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[180px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">
+                    <Checkbox
+                      :model-value="isRowSelected(row)"
+                      @update:model-value="toggleRowSelection(row)"
+                    />
+                  </td>
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4 font-medium">{{ row.word }}</td>
+                  <td class="p-4">{{ getTypeLabel(row.type) }}</td>
+                  <td class="p-4">
+                    <Badge :class="getLevelColor(row.level)">
+                      {{ getLevelLabel(row.level) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">{{ row.priority }}</td>
+                  <td class="p-4">
+                    <Switch
+                      :model-value="row.status === 'enabled'"
+                      @update:model-value="(val: boolean) => { row.status = val ? 'enabled' : 'disabled'; handleStatusChange(row) }"
+                    />
+                  </td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4 mr-1" />
+                        编辑
+                      </Button>
+                      <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="9" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ pagination.total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pagination.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ pagination.page }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>{{ editMode ? '编辑敏感词' : '添加敏感词' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label for="word">敏感词</Label>
+            <Input id="word" v-model="formData.word" placeholder="请输入敏感词" />
+          </div>
+          <div class="space-y-2">
+            <Label>类型</Label>
+            <Select v-model="formData.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>级别</Label>
+            <Select v-model="formData.level">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择级别" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in levelOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label for="priority">优先级 (0-100)</Label>
+            <Input id="priority" v-model.number="formData.priority" type="number" :min="0" :max="100" />
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="enabled" class="h-4 w-4" />
+                <span>启用</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="disabled" class="h-4 w-4" />
+                <span>禁用</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="importDialogVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>批量导入敏感词</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <div class="border-2 border-dashed rounded-lg p-8 text-center">
+            <Upload class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <p class="text-sm text-muted-foreground mb-2">
+              将文件拖到此处，或<em class="text-primary cursor-pointer">点击上传</em>
+            </p>
+            <p class="text-xs text-muted-foreground">
+              只能上传 xlsx/xls/csv 文件
+            </p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="importDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button variant="destructive" @click="handleConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.sensitive-words-page {
-  min-height: 100%;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.table-container {
-  margin-top: 20px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-</style>

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
+import { AlertTriangle, ClipboardList, CheckCircle, TrendingUp, Ban, Image, ShoppingCart, Settings, Eye, ChevronRight } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 import AdminCard from '@/components/AdminCard.vue'
 
 const currentDate = ref('')
@@ -48,29 +53,33 @@ const riskTypeDistribution = ref([
 const quickActions = [
   {
     title: '敏感词管理',
-    icon: 'fa fa-ban',
-    iconColor: 'red-500',
+    icon: Ban,
+    iconColor: 'text-red-500',
+    iconBg: 'bg-red-100',
     path: '/risk-control/sensitive-words',
     description: '管理敏感词库'
   },
   {
     title: '图片审核',
-    icon: 'fa fa-image',
-    iconColor: 'orange-500',
+    icon: Image,
+    iconColor: 'text-orange-500',
+    iconBg: 'bg-orange-100',
     path: '/risk-control/image-audits',
     description: '审核违规图片'
   },
   {
     title: '刷单监控',
-    icon: 'fa fa-shopping-cart',
-    iconColor: 'blue-500',
+    icon: ShoppingCart,
+    iconColor: 'text-blue-500',
+    iconBg: 'bg-blue-100',
     path: '/risk-control/brush-orders',
     description: '监控刷单行为'
   },
   {
     title: '规则配置',
-    icon: 'fa fa-cog',
-    iconColor: 'gray-500',
+    icon: Settings,
+    iconColor: 'text-gray-500',
+    iconBg: 'bg-gray-100',
     path: '/risk-control/rules',
     description: '配置风控规则'
   }
@@ -178,24 +187,49 @@ const fetchAllData = async () => {
   }
 }
 
-const getLevelType = (level: string) => {
-  const typeMap: Record<string, string> = {
-    'low': 'info',
-    'medium': 'warning',
-    'high': 'danger',
-    'critical': 'danger'
+const getLevelColor = (level: string) => {
+  const colorMap: Record<string, string> = {
+    'low': 'bg-gray-100 text-gray-800',
+    'medium': 'bg-yellow-100 text-yellow-800',
+    'high': 'bg-orange-100 text-orange-800',
+    'critical': 'bg-red-100 text-red-800'
   }
-  return typeMap[level] || 'info'
+  return colorMap[level] || 'bg-gray-100 text-gray-800'
 }
 
-const getStatusType = (status: string) => {
-  const statusMap: Record<string, string> = {
-    'pending': 'warning',
-    'processing': 'primary',
-    'processed': 'success',
-    'ignored': 'info'
+const getLevelLabel = (level: string) => {
+  const labelMap: Record<string, string> = {
+    'low': '低',
+    'medium': '中',
+    'high': '高',
+    'critical': '危急'
   }
-  return statusMap[status] || 'info'
+  return labelMap[level] || level
+}
+
+const getStatusColor = (status: string) => {
+  const colorMap: Record<string, string> = {
+    'pending': 'bg-yellow-100 text-yellow-800',
+    'processing': 'bg-blue-100 text-blue-800',
+    'processed': 'bg-green-100 text-green-800',
+    'ignored': 'bg-gray-100 text-gray-800'
+  }
+  return colorMap[status] || 'bg-gray-100 text-gray-800'
+}
+
+const getStatusLabel = (status: string) => {
+  const labelMap: Record<string, string> = {
+    'pending': '待处理',
+    'processing': '处理中',
+    'processed': '已处理',
+    'ignored': '已忽略'
+  }
+  return labelMap[status] || status
+}
+
+const getProgressColor = (index: number) => {
+  const colors = ['bg-red-500', 'bg-orange-500', 'bg-blue-500', 'bg-gray-500']
+  return colors[index] || 'bg-gray-500'
 }
 
 onMounted(() => {
@@ -205,310 +239,138 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="risk-control-dashboard">
-    <div class="welcome-section">
-      <el-card shadow="hover" class="welcome-card">
-        <h1 class="welcome-title">风控管理仪表盘</h1>
-        <p class="welcome-text">今天是 {{ currentDate }}，请及时处理风险预警！</p>
-      </el-card>
-    </div>
+  <div class="risk-control-dashboard space-y-6">
+    <Card>
+      <CardContent class="pt-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">风控管理仪表盘</h1>
+        <p class="text-gray-600">今天是 {{ currentDate }}，请及时处理风险预警！</p>
+      </CardContent>
+    </Card>
 
-    <div class="stats-section" v-loading="loading">
-      <div class="stats-grid">
-        <div v-for="(stat, index) in stats" :key="index" class="stat-item">
-          <AdminCard
-            :title="stat.title"
-            :value="stat.value"
-            :subtitle="stat.subtitle"
-            :icon="stat.icon"
-            :icon-color="stat.iconColor"
-          />
-        </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div v-for="(stat, index) in stats" :key="index">
+        <AdminCard
+          :title="stat.title"
+          :value="stat.value"
+          :subtitle="stat.subtitle"
+          :icon="stat.icon"
+          :icon-color="stat.iconColor"
+        />
       </div>
     </div>
 
-    <div class="main-content">
-      <div class="left-content">
-        <div class="warnings-section">
-          <el-card shadow="hover" class="warnings-card">
-            <template #header>
-              <div class="section-header">
-                <h2 class="section-title">最新预警</h2>
-                <el-button type="primary" link @click="handleQuickAction({ path: '/risk-control' })">
-                  查看全部
-                </el-button>
-              </div>
-            </template>
-            <div class="warnings-table">
-              <el-table :data="recentWarnings" style="width: 100%" v-loading="loading">
-                <el-table-column prop="type" label="类型" width="100" />
-                <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />
-                <el-table-column prop="level" label="级别" width="80">
-                  <template #default="{ row }">
-                    <el-tag :type="getLevelType(row.level)" size="small">
-                      {{ row.level === 'low' ? '低' : row.level === 'medium' ? '中' : row.level === 'high' ? '高' : '危急' }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="status" label="状态" width="80">
-                  <template #default="{ row }">
-                    <el-tag :type="getStatusType(row.status)" size="small">
-                      {{ row.status === 'pending' ? '待处理' : row.status === 'processing' ? '处理中' : row.status === 'processed' ? '已处理' : '已忽略' }}
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="createdAt" label="时间" width="160" />
-                <el-table-column label="操作" width="80">
-                  <template #default="{ row }">
-                    <el-button type="primary" link size="small" @click="handleWarningClick(row)">
-                      详情
-                    </el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-              <el-empty v-if="!loading && recentWarnings.length === 0" description="暂无预警信息" />
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2">
+        <Card>
+          <CardHeader class="pb-2">
+            <div class="flex justify-between items-center">
+              <CardTitle class="text-lg">最新预警</CardTitle>
+              <Button variant="ghost" size="sm" class="text-primary">
+                查看全部
+                <ChevronRight class="h-4 w-4 ml-1" />
+              </Button>
             </div>
-          </el-card>
-        </div>
+          </CardHeader>
+          <CardContent>
+            <div class="relative">
+              <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+                <div class="flex items-center gap-2">
+                  <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                  <span class="text-sm text-muted-foreground">加载中...</span>
+                </div>
+              </div>
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b bg-muted/50">
+                    <th class="h-10 px-3 text-left align-middle font-medium w-[100px]">类型</th>
+                    <th class="h-10 px-3 text-left align-middle font-medium min-w-[200px]">内容</th>
+                    <th class="h-10 px-3 text-left align-middle font-medium w-[80px]">级别</th>
+                    <th class="h-10 px-3 text-left align-middle font-medium w-[80px]">状态</th>
+                    <th class="h-10 px-3 text-left align-middle font-medium w-[160px]">时间</th>
+                    <th class="h-10 px-3 text-left align-middle font-medium w-[80px]">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="warning in recentWarnings"
+                    :key="warning.id"
+                    class="border-b transition-colors hover:bg-muted/50"
+                  >
+                    <td class="p-3">{{ warning.type }}</td>
+                    <td class="p-3 truncate max-w-[200px]" :title="warning.content">{{ warning.content }}</td>
+                    <td class="p-3">
+                      <Badge :class="getLevelColor(warning.level)">
+                        {{ getLevelLabel(warning.level) }}
+                      </Badge>
+                    </td>
+                    <td class="p-3">
+                      <Badge :class="getStatusColor(warning.status)">
+                        {{ getStatusLabel(warning.status) }}
+                      </Badge>
+                    </td>
+                    <td class="p-3 text-muted-foreground">{{ warning.createdAt }}</td>
+                    <td class="p-3">
+                      <Button variant="ghost" size="sm" @click="handleWarningClick(warning)">
+                        <Eye class="h-4 w-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                  <tr v-if="recentWarnings.length === 0 && !loading">
+                    <td colspan="6" class="p-8 text-center text-muted-foreground">
+                      暂无预警信息
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      <div class="right-content">
-        <div class="distribution-section">
-          <el-card shadow="hover" class="distribution-card">
-            <template #header>
-              <h2 class="section-title">风险类型分布</h2>
-            </template>
-            <div class="distribution-list">
+      <div class="space-y-6">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-lg">风险类型分布</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-4">
               <div
                 v-for="(item, index) in riskTypeDistribution"
                 :key="index"
-                class="distribution-item"
+                class="space-y-2"
               >
-                <div class="distribution-info">
-                  <span class="distribution-type">{{ item.type }}</span>
-                  <span class="distribution-count">{{ item.count }} 个</span>
+                <div class="flex justify-between items-center text-sm">
+                  <span class="font-medium">{{ item.type }}</span>
+                  <span class="text-muted-foreground">{{ item.count }} 个</span>
                 </div>
-                <el-progress
-                  :percentage="item.percentage"
-                  :color="index === 0 ? '#F56C6C' : index === 1 ? '#E6A23C' : index === 2 ? '#409EFF' : '#909399'"
-                />
+                <Progress :model-value="item.percentage" :class="getProgressColor(index)" />
               </div>
             </div>
-          </el-card>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div class="quick-actions-section">
-          <el-card shadow="hover" class="quick-card">
-            <template #header>
-              <h2 class="section-title">快捷操作</h2>
-            </template>
-            <div class="quick-actions">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-lg">快捷操作</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="grid grid-cols-2 gap-3">
               <div
                 v-for="(action, index) in quickActions"
                 :key="index"
-                class="quick-action-item"
+                class="flex flex-col items-center p-4 border rounded-lg cursor-pointer hover:shadow-md hover:border-primary transition-all"
                 @click="handleQuickAction(action)"
               >
-                <div class="action-icon" :class="`bg-${action.iconColor}/20`">
-                  <i :class="`${action.icon} text-${action.iconColor} text-xl`"></i>
+                <div :class="['w-12 h-12 rounded-full flex items-center justify-center mb-3', action.iconBg]">
+                  <component :is="action.icon" :class="['h-6 w-6', action.iconColor]" />
                 </div>
-                <div class="action-info">
-                  <h3 class="action-title">{{ action.title }}</h3>
-                  <p class="action-desc">{{ action.description }}</p>
-                </div>
+                <h3 class="text-sm font-medium text-center">{{ action.title }}</h3>
+                <p class="text-xs text-muted-foreground text-center mt-1">{{ action.description }}</p>
               </div>
             </div>
-          </el-card>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.risk-control-dashboard {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.welcome-section {
-  margin-bottom: 8px;
-}
-
-.welcome-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.welcome-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0 0 8px 0;
-}
-
-.welcome-text {
-  font-size: 16px;
-  color: #666666;
-  margin: 0;
-}
-
-.stats-section {
-  margin-bottom: 8px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.main-content {
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 24px;
-}
-
-.left-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.right-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.warnings-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.warnings-table {
-  margin-top: 16px;
-}
-
-.distribution-card,
-.quick-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.distribution-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.distribution-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.distribution-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.distribution-type {
-  font-size: 14px;
-  font-weight: semibold;
-  color: #333333;
-}
-
-.distribution-count {
-  font-size: 13px;
-  color: #666666;
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.quick-action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.quick-action-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-  border-color: var(--el-color-primary);
-}
-
-.action-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.action-info {
-  text-align: center;
-}
-
-.action-title {
-  font-size: 14px;
-  font-weight: semibold;
-  color: #333333;
-  margin: 0 0 4px 0;
-}
-
-.action-desc {
-  font-size: 12px;
-  color: #999999;
-  margin: 0;
-}
-
-@media (max-width: 1200px) {
-  .main-content {
-    grid-template-columns: 1fr;
-  }
-
-  .right-content {
-    flex-direction: row;
-  }
-}
-
-@media (max-width: 768px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .right-content {
-    flex-direction: column;
-  }
-}
-</style>

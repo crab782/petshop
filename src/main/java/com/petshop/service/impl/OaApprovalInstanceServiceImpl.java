@@ -14,6 +14,7 @@ import com.petshop.mapper.OaApprovalInstanceMapper;
 import com.petshop.mapper.OaApprovalMapper;
 import com.petshop.mapper.OaApprovalRecordMapper;
 import com.petshop.service.OaApprovalInstanceService;
+import com.petshop.enums.ApprovalStatus;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,11 +35,14 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
     
     private final OaApprovalMapper approvalMapper;
     private final OaApprovalRecordMapper approvalRecordMapper;
+    private final com.petshop.mapper.OaApprovalProcessMapper approvalProcessMapper;
 
     public OaApprovalInstanceServiceImpl(OaApprovalMapper approvalMapper,
-                                          OaApprovalRecordMapper approvalRecordMapper) {
+                                          OaApprovalRecordMapper approvalRecordMapper,
+                                          com.petshop.mapper.OaApprovalProcessMapper approvalProcessMapper) {
         this.approvalMapper = approvalMapper;
         this.approvalRecordMapper = approvalRecordMapper;
+        this.approvalProcessMapper = approvalProcessMapper;
     }
 
     @Override
@@ -222,7 +226,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
                     // 所有节点已审批完成
                     OaApproval approval = approvalMapper.selectById(instance.getApprovalId());
                     if (approval != null) {
-                        approval.setStatus("approved");
+                        approval.setStatus(ApprovalStatus.APPROVED);
                         approval.setEndTime(LocalDateTime.now());
                         approvalMapper.updateById(approval);
                     }
@@ -272,7 +276,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
         // 更新审批单状态
         OaApproval approval = approvalMapper.selectById(instance.getApprovalId());
         if (approval != null) {
-            approval.setStatus("rejected");
+            approval.setStatus(ApprovalStatus.REJECTED);
             approval.setEndTime(LocalDateTime.now());
             approvalMapper.updateById(approval);
         }
@@ -354,7 +358,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
         approvalRecordMapper.insert(record);
         
         // 更新审批单状态
-        approval.setStatus("withdrawn");
+        approval.setStatus(ApprovalStatus.WITHDRAWN);
         approval.setEndTime(LocalDateTime.now());
         approvalMapper.updateById(approval);
         
@@ -380,7 +384,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
         LambdaQueryWrapper<OaApprovalInstance> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OaApprovalInstance::getNodeApprover, userId)
                .eq(OaApprovalInstance::getNodeStatus, "approved");
-        return count(wrapper);
+        return Math.toIntExact(count(wrapper));
     }
 
     @Override
@@ -388,7 +392,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
         // 统计我发起的审批数量
         LambdaQueryWrapper<OaApproval> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(OaApproval::getCreatorId, userId);
-        return approvalMapper.selectCount(wrapper);
+        return Math.toIntExact(approvalMapper.selectCount(wrapper));
     }
 
     @Override
@@ -410,7 +414,7 @@ public class OaApprovalInstanceServiceImpl extends ServiceImpl<OaApprovalInstanc
         if (instance == null || instance.getProcessId() == null) {
             return null;
         }
-        return getBaseMapper().selectById(instance.getProcessId());
+        return approvalProcessMapper.selectById(instance.getProcessId());
     }
 
     /**

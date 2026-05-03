@@ -46,7 +46,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(biAuthInterceptor);
         registration.taskExecutor().corePoolSize(10).maxPoolSize(100);
     }
 

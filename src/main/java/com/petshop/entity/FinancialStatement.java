@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -28,168 +29,65 @@ public class FinancialStatement implements Serializable {
     private Long id;
 
     /**
-     * 报表类型：1-日报，2-周报，3-月报，4-季报，5-年报
-     */
-    @TableField("statement_type")
-    private Integer statementType;
-
-    /**
      * 报表名称
      */
     @TableField("statement_name")
     private String statementName;
 
     /**
-     * 报表周期开始日期
+     * 报表类型：1-日报，2-周报，3-月报，4-季报，5-年报
      */
-    @TableField("period_start_date")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDateTime periodStartDate;
+    @TableField("statement_type")
+    private Integer statementType;
 
     /**
-     * 报表周期结束日期
+     * 统计周期：1-日，2-周，3-月，4-季，5-年
      */
-    @TableField("period_end_date")
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDateTime periodEndDate;
+    @TableField("period_type")
+    private Integer periodType;
 
     /**
-     * 服务订单总数
+     * 统计日期
      */
-    @TableField("service_order_count")
-    private Integer serviceOrderCount;
+    @TableField("statement_date")
+    private LocalDate statementDate;
 
     /**
-     * 服务订单总金额
+     * 开始日期
      */
-    @TableField("service_order_amount")
-    private BigDecimal serviceOrderAmount;
+    @TableField("start_date")
+    private LocalDate startDate;
 
     /**
-     * 商品订单总数
+     * 结束日期
      */
-    @TableField("product_order_count")
-    private Integer productOrderCount;
-
-    /**
-     * 商品订单总金额
-     */
-    @TableField("product_order_amount")
-    private BigDecimal productOrderAmount;
-
-    /**
-     * 订单总金额
-     */
-    @TableField("total_order_amount")
-    private BigDecimal totalOrderAmount;
-
-    /**
-     * 退款订单总数
-     */
-    @TableField("refund_order_count")
-    private Integer refundOrderCount;
-
-    /**
-     * 退款总金额
-     */
-    @TableField("total_refund_amount")
-    private BigDecimal totalRefundAmount;
-
-    /**
-     * 实际收入总额
-     */
-    @TableField("total_revenue")
-    private BigDecimal totalRevenue;
-
-    /**
-     * 佣金收入
-     */
-    @TableField("commission_revenue")
-    private BigDecimal commissionRevenue;
-
-    /**
-     * 广告收入
-     */
-    @TableField("advertising_revenue")
-    private BigDecimal advertisingRevenue;
-
-    /**
-     * 会员收入
-     */
-    @TableField("membership_revenue")
-    private BigDecimal membershipRevenue;
-
-    /**
-     * 其他收入
-     */
-    @TableField("other_revenue")
-    private BigDecimal otherRevenue;
-
-    /**
-     * 平台运营成本
-     */
-    @TableField("operating_cost")
-    private BigDecimal operatingCost;
-
-    /**
-     * 营销支出
-     */
-    @TableField("marketing_expense")
-    private BigDecimal marketingExpense;
-
-    /**
-     * 人力成本
-     */
-    @TableField("labor_cost")
-    private BigDecimal laborCost;
-
-    /**
-     * 税费支出
-     */
-    @TableField("tax_expense")
-    private BigDecimal taxExpense;
-
-    /**
-     * 其他支出
-     */
-    @TableField("other_expense")
-    private BigDecimal otherExpense;
-
-    /**
-     * 总支出
-     */
-    @TableField("total_expense")
-    private BigDecimal totalExpense;
-
-    /**
-     * 净利润
-     */
-    @TableField("net_profit")
-    private BigDecimal netProfit;
-
-    /**
-     * 利润率（百分比）
-     */
-    @TableField("profit_rate")
-    private BigDecimal profitRate;
-
-    /**
-     * 环比增长率（百分比）
-     */
-    @TableField("growth_rate")
-    private BigDecimal growthRate;
-
-    /**
-     * 同比增长率（百分比）
-     */
-    @TableField("yoy_growth_rate")
-    private BigDecimal yoyGrowthRate;
+    @TableField("end_date")
+    private LocalDate endDate;
 
     /**
      * 报表状态：0-草稿，1-已生成，2-已审核，3-已发布
      */
     @TableField("statement_status")
     private Integer statementStatus;
+
+    /**
+     * 状态：0-草稿，1-待审核，2-审核通过，3-审核驳回，4-已发布
+     */
+    @TableField("status")
+    private Integer status;
+
+    /**
+     * 审核意见
+     */
+    @TableField("audit_opinion")
+    private String auditOpinion;
+
+    /**
+     * 发布时间
+     */
+    @TableField("publish_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime publishTime;
 
     /**
      * 生成人 ID

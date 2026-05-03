@@ -60,6 +60,18 @@ public class OaApprovalNode {
     private String approverName;
 
     /**
+     * 节点审批人 ID（别名）
+     */
+    @Schema(description = "节点审批人 ID")
+    private Integer nodeApprover;
+
+    /**
+     * 节点状态：pending/approved/rejected
+     */
+    @Schema(description = "节点状态")
+    private String nodeStatus;
+
+    /**
      * 审批角色（经理、财务、人事等）
      */
     @Schema(description = "审批角色")
@@ -82,6 +94,12 @@ public class OaApprovalNode {
      */
     @Schema(description = "审批时间")
     private LocalDateTime approvedAt;
+
+    /**
+     * 审批时间（别名）
+     */
+    @Schema(description = "审批时间")
+    private LocalDateTime approveTime;
 
     /**
      * 创建时间

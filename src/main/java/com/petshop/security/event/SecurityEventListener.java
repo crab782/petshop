@@ -80,7 +80,7 @@ public class SecurityEventListener {
         notification.setContent(buildNotificationContent(event, securityEvent));
         notification.setIsRead(false);
         
-        notificationService.createNotification(notification);
+        notificationService.save(notification);
         log.info("已发送站内信通知：userId={}, eventId={}", event.getUserId(), securityEvent.getId());
     }
 

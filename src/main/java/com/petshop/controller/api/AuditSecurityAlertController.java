@@ -33,7 +33,10 @@ public class AuditSecurityAlertController {
     public ApiResponse<PageResult<AuditSecurityAlertDTO>> pageQuery(AuditAlertQuery query) {
         List<AuditSecurityAlertDTO> list = auditSecurityAlertService.pageQuery(query);
         Long total = auditSecurityAlertService.countQuery(query);
-        PageResult<AuditSecurityAlertDTO> pageResult = new PageResult<>(list, total);
+        PageResult<AuditSecurityAlertDTO> pageResult = PageResult.<AuditSecurityAlertDTO>builder()
+                .list(list)
+                .total(total)
+                .build();
         return ApiResponse.success(pageResult);
     }
 

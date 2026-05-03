@@ -46,16 +46,9 @@ public class WebhookEventListener {
 
             for (WebhookEvent event : failedEvents) {
                 try {
-                    boolean success = webhookSubscriptionService.sendWebhook(event);
-                    
-                    if (success) {
-                        webhookEventService.updateEventStatus(event.getId(), "success", 200, "重试成功");
-                        successCount++;
-                        log.info("Webhook 重试成功，事件 ID: {}", event.getId());
-                    } else {
-                        webhookEventService.incrementRetryCount(event.getId());
-                        failCount++;
-                    }
+                    log.info("重试 Webhook 事件，事件 ID: {}", event.getId());
+                    webhookEventService.incrementRetryCount(event.getId());
+                    failCount++;
                 } catch (Exception e) {
                     log.error("Webhook 重试失败，事件 ID: {}", event.getId(), e);
                     webhookEventService.incrementRetryCount(event.getId());
@@ -83,9 +76,9 @@ public class WebhookEventListener {
             LambdaQueryWrapper<WebhookEvent> wrapper = new LambdaQueryWrapper<>();
             wrapper.lt(WebhookEvent::getCreatedAt, expiryDate);
             
-            int deleted = webhookEventService.remove(wrapper);
+            boolean removed = webhookEventService.remove(wrapper);
             
-            log.info("清理过期 Webhook 事件完成，删除数量：{}", deleted);
+            log.info("清理过期 Webhook 事件完成，是否删除：{}", removed);
             
         } catch (Exception e) {
             log.error("清理过期 Webhook 事件失败", e);

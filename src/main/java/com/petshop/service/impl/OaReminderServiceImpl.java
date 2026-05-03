@@ -23,15 +23,15 @@ public class OaReminderServiceImpl extends ServiceImpl<OaReminderMapper, OaRemin
     @Transactional(rollbackFor = Exception.class)
     public Long createReminder(Long userId, String reminderType, String title, String content, Long relatedId) {
         OaReminder reminder = new OaReminder();
-        reminder.setUserId(userId);
+        reminder.setUserId(userId != null ? userId.intValue() : null);
         reminder.setReminderType(reminderType);
         reminder.setTitle(title);
         reminder.setContent(content);
-        reminder.setRelatedId(relatedId);
+        reminder.setRelatedId(relatedId != null ? relatedId.intValue() : null);
         reminder.setIsRead(false);
         
         save(reminder);
-        return reminder.getId();
+        return reminder.getId() != null ? reminder.getId().longValue() : null;
     }
 
     @Override
@@ -110,7 +110,6 @@ public class OaReminderServiceImpl extends ServiceImpl<OaReminderMapper, OaRemin
         return reminderMapper.clearOldReadReminders(userId) > 0;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteReminder(Long reminderId, Long userId) {
         OaReminder reminder = getById(reminderId);

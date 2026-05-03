@@ -1,11 +1,11 @@
 package com.petshop.finance.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.ApiResponse;
 import com.petshop.finance.dto.InsurancePolicyDTO;
 import com.petshop.finance.dto.PurchaseInsuranceRequest;
 import com.petshop.finance.service.InsurancePolicyService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -87,9 +87,9 @@ public class InsurancePolicyController {
             Pageable pageable = PageRequest.of(page, size);
             Page<InsurancePolicyDTO> policies;
             if (status != null && !status.trim().isEmpty()) {
-                policies = insurancePolicyService.findByUserIdAndStatus(userId, status, pageable);
+                policies = insurancePolicyService.findByUserIdAndStatus(userId, status, pageable.getPageNumber() + 1, pageable.getPageSize());
             } else {
-                policies = insurancePolicyService.findByUserId(userId, pageable);
+                policies = insurancePolicyService.findByUserId(userId, pageable.getPageNumber() + 1, pageable.getPageSize());
             }
             return ResponseEntity.ok(ApiResponse.success(policies));
         } catch (Exception e) {
@@ -111,7 +111,7 @@ public class InsurancePolicyController {
             @RequestParam(defaultValue = "10") int size) {
         try {
             Pageable pageable = PageRequest.of(page, size);
-            Page<InsurancePolicyDTO> policies = insurancePolicyService.findAll(pageable);
+            Page<InsurancePolicyDTO> policies = insurancePolicyService.findAll(pageable.getPageNumber() + 1, pageable.getPageSize());
             return ResponseEntity.ok(ApiResponse.success(policies));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

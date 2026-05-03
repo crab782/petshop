@@ -40,7 +40,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         HisMedicalRecord record = medicalRecordService.createMedicalRecord(
-            request, userDetails.getMerchantId(), userDetails.getUserId());
+            request, userDetails.getMerchantId().longValue(), userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -57,7 +57,7 @@ public class HisMedicalRecordController {
             @RequestBody HisMedicalRecordUpdateRequest request,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisMedicalRecord record = medicalRecordService.updateMedicalRecord(id, request, userDetails.getUserId());
+        HisMedicalRecord record = medicalRecordService.updateMedicalRecord(id, request, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -73,7 +73,7 @@ public class HisMedicalRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisMedicalRecord record = medicalRecordService.getMedicalRecordById(id, userDetails.getUserId());
+        HisMedicalRecord record = medicalRecordService.getMedicalRecordById(id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -89,7 +89,7 @@ public class HisMedicalRecordController {
             @PathVariable String recordNumber,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisMedicalRecord record = medicalRecordService.getMedicalRecordByNumber(recordNumber, userDetails.getUserId());
+        HisMedicalRecord record = medicalRecordService.getMedicalRecordByNumber(recordNumber, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -106,7 +106,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         Page<HisMedicalRecord> page = medicalRecordService.searchMedicalRecords(
-            request, userDetails.getMerchantId(), userDetails.getUserId());
+            request, userDetails.getMerchantId().longValue(), userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -125,7 +125,7 @@ public class HisMedicalRecordController {
             @PathVariable Long petId,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        List<HisMedicalRecord> records = medicalRecordService.getMedicalRecordsByPetId(petId, userDetails.getUserId());
+        List<HisMedicalRecord> records = medicalRecordService.getMedicalRecordsByPetId(petId, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -141,7 +141,7 @@ public class HisMedicalRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.deleteMedicalRecord(id, userDetails.getUserId());
+        medicalRecordService.deleteMedicalRecord(id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -156,7 +156,7 @@ public class HisMedicalRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.archiveMedicalRecord(id, userDetails.getUserId());
+        medicalRecordService.archiveMedicalRecord(id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -171,7 +171,7 @@ public class HisMedicalRecordController {
             @RequestBody List<Long> ids,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.batchArchiveMedicalRecords(ids, userDetails.getUserId());
+        medicalRecordService.batchArchiveMedicalRecords(ids, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -186,7 +186,7 @@ public class HisMedicalRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.unarchiveMedicalRecord(id, userDetails.getUserId());
+        medicalRecordService.unarchiveMedicalRecord(id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -201,7 +201,7 @@ public class HisMedicalRecordController {
             @PathVariable Long id,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.completeMedicalRecord(id, userDetails.getUserId());
+        medicalRecordService.completeMedicalRecord(id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -217,7 +217,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         List<HisMedicalRecord> records = medicalRecordService.getPendingArchiveRecords(
-            userDetails.getMerchantId(), daysThreshold);
+            userDetails.getMerchantId().longValue(), daysThreshold);
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -244,7 +244,7 @@ public class HisMedicalRecordController {
         request.setFileUrl(fileUrl);
         
         HisMedicalRecordAttachment attachment = medicalRecordService.uploadAttachment(
-            id, request, userDetails.getUserId());
+            id, request, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -261,7 +261,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         List<HisMedicalRecordAttachment> attachments = medicalRecordService.getAttachments(
-            id, userDetails.getUserId());
+            id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -277,7 +277,7 @@ public class HisMedicalRecordController {
             @PathVariable Long attachmentId,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.deleteAttachment(attachmentId, userDetails.getUserId());
+        medicalRecordService.deleteAttachment(attachmentId, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -294,7 +294,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         HisMedicalRecordPermission permission = medicalRecordService.grantPermission(
-            id, request, userDetails.getUserId());
+            id, request, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -311,7 +311,7 @@ public class HisMedicalRecordController {
             @PathVariable Long userId,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.revokePermission(id, userId, userDetails.getUserId());
+        medicalRecordService.revokePermission(id, userId, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -327,7 +327,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         List<HisMedicalRecordPermission> permissions = medicalRecordService.getPermissions(
-            id, userDetails.getUserId());
+            id, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -344,7 +344,7 @@ public class HisMedicalRecordController {
             @RequestParam Long targetMerchantId,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        HisMedicalRecord record = medicalRecordService.getMedicalRecordById(id, userDetails.getUserId());
+        HisMedicalRecord record = medicalRecordService.getMedicalRecordById(id, userDetails.getUserId().longValue());
         medicalRecordService.syncMedicalRecord(record, targetMerchantId);
         
         Map<String, Object> response = new HashMap<>();
@@ -362,7 +362,7 @@ public class HisMedicalRecordController {
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
         HisMedicalRecordPrintData printData = medicalRecordService.preparePrintData(
-            id, request, userDetails.getUserId());
+            id, request, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);
@@ -379,7 +379,7 @@ public class HisMedicalRecordController {
             @RequestBody HisMedicalRecordSyncRequest request,
             @AuthenticationPrincipal MerchantUserDetails userDetails) {
         
-        medicalRecordService.syncMedicalRecordToUser(id, request, userDetails.getUserId());
+        medicalRecordService.syncMedicalRecordToUser(id, request, userDetails.getUserId().longValue());
         
         Map<String, Object> response = new HashMap<>();
         response.put("code", 200);

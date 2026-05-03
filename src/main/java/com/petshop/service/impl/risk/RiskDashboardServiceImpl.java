@@ -43,7 +43,13 @@ public class RiskDashboardServiceImpl implements RiskDashboardService {
 
     @Override
     public PageResult<Object> getHighRiskEvents(RiskQueryRequest request) {
-        return new PageResult<>(Collections.emptyList(), 0L, 1, 10, 0);
+        return PageResult.<Object>builder()
+                .list(Collections.emptyList())
+                .total(0L)
+                .pageNum(1)
+                .pageSize(10)
+                .pages(0)
+                .build();
     }
 
     @Override

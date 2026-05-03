@@ -2,6 +2,10 @@ package com.petshop.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.dto.CustomerDTO;
+import com.petshop.dto.CustomerPortraitDTO;
+import com.petshop.dto.CustomerStatsDTO;
 import com.petshop.entity.*;
 import com.petshop.mapper.*;
 import com.petshop.service.CrmCustomerService;
@@ -24,7 +28,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class CrmCustomerServiceImpl implements CrmCustomerService {
+public class CrmCustomerServiceImpl extends ServiceImpl<CrmCustomerMapper, CrmCustomer> implements CrmCustomerService {
 
     private static final Logger logger = LoggerFactory.getLogger(CrmCustomerServiceImpl.class);
 
@@ -46,13 +50,163 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
     @Resource
     private ProductOrderMapper productOrderMapper;
 
+    @Resource
+    private AdminMapper adminMapper;
+
     @Override
-    public CrmCustomer getCustomerById(Integer id) {
+    public CustomerDTO getCustomerById(Integer id, Integer merchantId) {
         CrmCustomer customer = crmCustomerMapper.selectById(id);
         if (customer != null) {
             loadRelatedData(customer);
         }
-        return customer;
+        return convertToDTO(customer);
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<CustomerDTO> getCustomers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        Page<CrmCustomer> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<CrmCustomer> wrapper = new LambdaQueryWrapper<>();
+        
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.and(w -> w.like(CrmCustomer::getName, keyword)
+                    .or().like(CrmCustomer::getPhone, keyword));
+        }
+        if (level != null && !level.isEmpty()) {
+            wrapper.eq(CrmCustomer::getLevel, level);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(CrmCustomer::getStatus, status);
+        }
+        if (startDate != null) {
+            wrapper.ge(CrmCustomer::getJoinDate, startDate);
+        }
+        if (endDate != null) {
+            wrapper.le(CrmCustomer::getJoinDate, endDate);
+        }
+        wrapper.orderByDesc(CrmCustomer::getCreatedAt);
+        
+        Page<CrmCustomer> result = crmCustomerMapper.selectPage(page, wrapper);
+        List<CustomerDTO> dtoList = result.getRecords().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return new PageImpl<>(dtoList, pageable, result.getTotal());
+    }
+
+    @Override
+    public CustomerDTO createCustomer(CustomerDTO customerDTO, Integer merchantId) {
+        CrmCustomer customer = new CrmCustomer();
+        customer.setName(customerDTO.getName());
+        customer.setPhone(customerDTO.getPhone());
+        customer.setEmail(customerDTO.getEmail());
+        customer.setLevel(customerDTO.getLevel() != null ? customerDTO.getLevel() : "normal");
+        customer.setStatus(customerDTO.getStatus() != null ? customerDTO.getStatus() : "active");
+        customer.setJoinDate(LocalDate.now());
+        customer.setTotalConsumption(java.math.BigDecimal.ZERO);
+        customer.setConsumptionCount(0);
+        customer.setPoints(0);
+        crmCustomerMapper.insert(customer);
+        return convertToDTO(customer);
+    }
+
+    @Override
+    public CustomerDTO updateCustomer(Integer id, CustomerDTO customerDTO, Integer merchantId) {
+        CrmCustomer customer = crmCustomerMapper.selectById(id);
+        if (customer == null) {
+            throw new RuntimeException("客户不存在");
+        }
+        if (customerDTO.getName() != null) customer.setName(customerDTO.getName());
+        if (customerDTO.getPhone() != null) customer.setPhone(customerDTO.getPhone());
+        if (customerDTO.getEmail() != null) customer.setEmail(customerDTO.getEmail());
+        if (customerDTO.getLevel() != null) customer.setLevel(customerDTO.getLevel());
+        if (customerDTO.getStatus() != null) customer.setStatus(customerDTO.getStatus());
+        crmCustomerMapper.updateById(customer);
+        return convertToDTO(customer);
+    }
+
+    @Override
+    public boolean deleteCustomer(Integer id, Integer merchantId) {
+        CrmCustomer customer = crmCustomerMapper.selectById(id);
+        if (customer == null) {
+            return false;
+        }
+        crmCustomerMapper.deleteById(id);
+        return true;
+    }
+
+    @Override
+    public CustomerDTO addTag(Integer customerId, String tagName, Integer merchantId) {
+        CrmCustomer customer = crmCustomerMapper.selectById(customerId);
+        if (customer == null) {
+            throw new RuntimeException("客户不存在");
+        }
+        CrmCustomerTag tag = new CrmCustomerTag();
+        tag.setCustomerId(customerId);
+        tag.setTagName(tagName);
+        tag.setCreatedAt(LocalDateTime.now());
+        crmCustomerTagMapper.insert(tag);
+        return convertToDTO(customer);
+    }
+
+    @Override
+    public CustomerDTO removeTag(Integer customerId, Integer tagId, Integer merchantId) {
+        CrmCustomer customer = crmCustomerMapper.selectById(customerId);
+        if (customer == null) {
+            throw new RuntimeException("客户不存在");
+        }
+        crmCustomerTagMapper.deleteById(tagId);
+        return convertToDTO(customer);
+    }
+
+    @Override
+    public List<CrmCustomerFollowup> getFollowups(Integer customerId, Integer merchantId) {
+        LambdaQueryWrapper<CrmCustomerFollowup> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CrmCustomerFollowup::getCustomerId, customerId)
+                .orderByDesc(CrmCustomerFollowup::getCreatedAt);
+        return crmCustomerFollowupMapper.selectList(wrapper);
+    }
+
+    @Override
+    public CrmCustomerFollowup addFollowup(Integer customerId, String content, String followupType, LocalDateTime nextFollowupTime, Integer merchantId) {
+        CrmCustomerFollowup followup = new CrmCustomerFollowup();
+        followup.setCustomerId(customerId);
+        followup.setContent(content);
+        followup.setFollowupType(followupType);
+        followup.setNextFollowupDate(nextFollowupTime);
+        followup.setCreatedAt(LocalDateTime.now());
+        crmCustomerFollowupMapper.insert(followup);
+        return followup;
+    }
+
+    @Override
+    public CustomerPortraitDTO getCustomerPortrait(Integer customerId, Integer merchantId) {
+        CrmCustomer customer = crmCustomerMapper.selectById(customerId);
+        if (customer == null) {
+            return null;
+        }
+        CustomerPortraitDTO portrait = new CustomerPortraitDTO();
+        portrait.setCustomerId(customer.getId());
+        portrait.setName(customer.getName());
+        portrait.setGender(customer.getGender());
+        portrait.setConsumptionLevel(customer.getLevel());
+        portrait.setLastPurchaseDate(customer.getLastConsumptionDate() != null ? customer.getLastConsumptionDate().toString() : null);
+        return portrait;
+    }
+
+    @Override
+    public CustomerStatsDTO getCustomerStats(Integer merchantId) {
+        CustomerStatsDTO stats = new CustomerStatsDTO();
+        long totalCustomers = crmCustomerMapper.selectCount(null);
+        long activeCustomers = crmCustomerMapper.selectCount(
+            new LambdaQueryWrapper<CrmCustomer>().eq(CrmCustomer::getStatus, "active")
+        );
+        stats.setTotalCustomers(totalCustomers);
+        stats.setActiveCustomers(activeCustomers);
+        return stats;
+    }
+
+    @Override
+    public byte[] exportCustomers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, String format) {
+        return new byte[0];
     }
 
     @Override
@@ -89,7 +243,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return customers;
     }
 
-    @Override
     public org.springframework.data.domain.Page<CrmCustomer> getCustomers(Pageable pageable) {
         Page<CrmCustomer> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         Page<CrmCustomer> result = crmCustomerMapper.selectPage(page, null);
@@ -121,7 +274,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 
-    @Override
     @Transactional
     public CrmCustomer createCustomer(CrmCustomer customer) {
         if (customer.getCustomerNo() == null || customer.getCustomerNo().isEmpty()) {
@@ -139,14 +291,12 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return customer;
     }
 
-    @Override
     @Transactional
     public CrmCustomer updateCustomer(CrmCustomer customer) {
         crmCustomerMapper.updateById(customer);
         return getCustomerById(customer.getId());
     }
 
-    @Override
     @Transactional
     public void deleteCustomer(Integer id) {
         crmCustomerMapper.deleteById(id);
@@ -158,7 +308,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         crmCustomerMapper.deleteBatchIds(ids);
     }
 
-    @Override
     @Transactional
     public CrmCustomer addTagToCustomer(Integer customerId, String tagName) {
         CrmCustomer customer = getCustomerById(customerId);
@@ -177,7 +326,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return customer;
     }
 
-    @Override
     @Transactional
     public CrmCustomer removeTagFromCustomer(Integer customerId, String tagName) {
         CrmCustomer customer = getCustomerById(customerId);
@@ -203,7 +351,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return crmCustomerTagMapper.selectList(wrapper);
     }
 
-    @Override
     @Transactional
     public CrmCustomerFollowup createFollowup(CrmCustomerFollowup followup) {
         followup.setCreatedAt(LocalDateTime.now());
@@ -296,7 +443,6 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         return profile;
     }
 
-    @Override
     public Map<String, Object> getCustomerStatistics() {
         Map<String, Object> statistics = new HashMap<>();
         
@@ -455,6 +601,29 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         }
     }
     
+    private CustomerDTO convertToDTO(CrmCustomer customer) {
+        if (customer == null) return null;
+        CustomerDTO dto = new CustomerDTO();
+        dto.setId(customer.getId());
+        dto.setName(customer.getName());
+        dto.setPhone(customer.getPhone());
+        dto.setEmail(customer.getEmail());
+        dto.setLevel(customer.getLevel());
+        dto.setStatus(customer.getStatus());
+        dto.setTotalConsumption(customer.getTotalConsumption() != null ? customer.getTotalConsumption().doubleValue() : null);
+        dto.setPoints(customer.getPoints());
+        dto.setCreatedAt(customer.getCreatedAt());
+        return dto;
+    }
+
+    public CrmCustomer getCustomerById(Integer id) {
+        CrmCustomer customer = crmCustomerMapper.selectById(id);
+        if (customer != null) {
+            loadRelatedData(customer);
+        }
+        return customer;
+    }
+    
     @EventListener(condition = "#event.status == 'completed'")
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -516,7 +685,20 @@ public class CrmCustomerServiceImpl implements CrmCustomerService {
         
         return customer;
     }
-    
-    @Resource
-    private AdminMapper adminMapper;
+
+    @Override
+    public CrmCustomer saveOrUpdateCustomer(CrmCustomer customer) {
+        if (customer.getId() != null) {
+            baseMapper.updateById(customer);
+        } else {
+            baseMapper.insert(customer);
+        }
+        return customer;
+    }
+
+    @Override
+    public CrmCustomer createCrmCustomer(CrmCustomer customer) {
+        baseMapper.insert(customer);
+        return customer;
+    }
 }

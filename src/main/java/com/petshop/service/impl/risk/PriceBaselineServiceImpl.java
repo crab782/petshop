@@ -37,20 +37,19 @@ public class PriceBaselineServiceImpl implements PriceBaselineService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public RiskPriceBaseline create(PriceBaselineRequest.CreateRequest request) {
-        RiskPriceBaseline baseline = RiskPriceBaseline.builder()
-                .productType(request.getProductType())
-                .categoryId(request.getCategoryId())
-                .productName(request.getProductName())
-                .baselineType(request.getBaselineType())
-                .baselinePrice(request.getBaselinePrice())
-                .minPrice(request.getMinPrice())
-                .maxPrice(request.getMaxPrice())
-                .sampleSize(request.getSampleSize() != null ? request.getSampleSize() : 0)
-                .dataSource(request.getDataSource() != null ? request.getDataSource() : "platform")
-                .updateFrequency(request.getUpdateFrequency() != null ? request.getUpdateFrequency() : "weekly")
-                .status("active")
-                .lastUpdatedAt(LocalDateTime.now())
-                .build();
+        RiskPriceBaseline baseline = new RiskPriceBaseline();
+        baseline.setProductType(request.getProductType())
+                .setCategoryId(request.getCategoryId())
+                .setProductName(request.getProductName())
+                .setBaselineType(request.getBaselineType())
+                .setBaselinePrice(request.getBaselinePrice())
+                .setMinPrice(request.getMinPrice())
+                .setMaxPrice(request.getMaxPrice())
+                .setSampleSize(request.getSampleSize() != null ? request.getSampleSize() : 0)
+                .setDataSource(request.getDataSource() != null ? request.getDataSource() : "platform")
+                .setUpdateFrequency(request.getUpdateFrequency() != null ? request.getUpdateFrequency() : "weekly")
+                .setStatus("active")
+                .setLastUpdatedAt(LocalDateTime.now());
 
         priceBaselineMapper.insert(baseline);
         log.info("创建价格基准成功，ID: {}, 商品类型：{}, 基准价格：{}", 
@@ -124,20 +123,19 @@ public class PriceBaselineServiceImpl implements PriceBaselineService {
     public void batchImport(PriceBaselineRequest.BatchImportRequest request) {
         List<RiskPriceBaseline> baselines = new ArrayList<>();
         for (PriceBaselineRequest.CreateRequest createRequest : request.getBaselines()) {
-            RiskPriceBaseline baseline = RiskPriceBaseline.builder()
-                    .productType(createRequest.getProductType())
-                    .categoryId(createRequest.getCategoryId())
-                    .productName(createRequest.getProductName())
-                    .baselineType(createRequest.getBaselineType())
-                    .baselinePrice(createRequest.getBaselinePrice())
-                    .minPrice(createRequest.getMinPrice())
-                    .maxPrice(createRequest.getMaxPrice())
-                    .sampleSize(createRequest.getSampleSize() != null ? createRequest.getSampleSize() : 0)
-                    .dataSource(createRequest.getDataSource() != null ? createRequest.getDataSource() : "platform")
-                    .updateFrequency(createRequest.getUpdateFrequency() != null ? createRequest.getUpdateFrequency() : "weekly")
-                    .status("active")
-                    .lastUpdatedAt(LocalDateTime.now())
-                    .build();
+            RiskPriceBaseline baseline = new RiskPriceBaseline();
+            baseline.setProductType(createRequest.getProductType())
+                    .setCategoryId(createRequest.getCategoryId())
+                    .setProductName(createRequest.getProductName())
+                    .setBaselineType(createRequest.getBaselineType())
+                    .setBaselinePrice(createRequest.getBaselinePrice())
+                    .setMinPrice(createRequest.getMinPrice())
+                    .setMaxPrice(createRequest.getMaxPrice())
+                    .setSampleSize(createRequest.getSampleSize() != null ? createRequest.getSampleSize() : 0)
+                    .setDataSource(createRequest.getDataSource() != null ? createRequest.getDataSource() : "platform")
+                    .setUpdateFrequency(createRequest.getUpdateFrequency() != null ? createRequest.getUpdateFrequency() : "weekly")
+                    .setStatus("active")
+                    .setLastUpdatedAt(LocalDateTime.now());
             baselines.add(baseline);
         }
 

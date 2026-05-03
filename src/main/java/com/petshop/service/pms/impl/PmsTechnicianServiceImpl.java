@@ -12,8 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +20,6 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class PmsTechnicianServiceImpl implements PmsTechnicianService {
-
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @Autowired
     private PmsTechnicianMapper technicianMapper;
@@ -85,20 +80,8 @@ public class PmsTechnicianServiceImpl implements PmsTechnicianService {
         technician.setTotalRevenue(java.math.BigDecimal.ZERO);
         technician.setAvgRating(java.math.BigDecimal.ZERO);
 
-        if (request.getSpecialization() != null) {
-            try {
-                technician.setSpecialization(objectMapper.writeValueAsString(request.getSpecialization()));
-            } catch (JsonProcessingException e) {
-                log.warn("序列化专长失败：{}", e.getMessage());
-            }
-        }
-        if (request.getCertificates() != null) {
-            try {
-                technician.setCertificates(objectMapper.writeValueAsString(request.getCertificates()));
-            } catch (JsonProcessingException e) {
-                log.warn("序列化资质证书失败：{}", e.getMessage());
-            }
-        }
+        technician.setSpecialization(request.getSpecialization());
+        technician.setCertificates(request.getCertificates());
 
         technicianMapper.insert(technician);
         log.info("技师创建成功：id={}", technician.getId());

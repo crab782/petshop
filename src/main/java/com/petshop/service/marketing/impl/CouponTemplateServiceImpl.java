@@ -15,7 +15,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public List<CouponTemplate> findByType(String type) {
         return lambdaQuery()
-                .eq(CouponTemplate::getType, type)
+                .eq(CouponTemplate::getCouponType, type)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -32,8 +32,8 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     public List<CouponTemplate> findValidTemplates(LocalDateTime now) {
         return lambdaQuery()
                 .eq(CouponTemplate::getStatus, "enabled")
-                .le(CouponTemplate::getValidStart, now)
-                .ge(CouponTemplate::getValidEnd, now)
+                .le(CouponTemplate::getValidStartTime, now)
+                .ge(CouponTemplate::getValidEndTime, now)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -41,7 +41,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public List<CouponTemplate> findByApplicableScope(String scope) {
         return lambdaQuery()
-                .eq(CouponTemplate::getApplicableScope, scope)
+                .eq(CouponTemplate::getApplyScope, scope)
                 .orderByDesc(CouponTemplate::getCreatedAt)
                 .list();
     }
@@ -49,7 +49,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateIssuedQuantity(Integer templateId, Integer quantity) {
-        CouponTemplate template = getById(templateId);
+        CouponTemplate template = getById(templateId.longValue());
         if (template == null) {
             return false;
         }
@@ -60,7 +60,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateUsedQuantity(Integer templateId, Integer quantity) {
-        CouponTemplate template = getById(templateId);
+        CouponTemplate template = getById(templateId.longValue());
         if (template == null) {
             return false;
         }
@@ -70,7 +70,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     
     @Override
     public boolean checkCanIssue(Integer templateId, Integer quantity) {
-        CouponTemplate template = getById(templateId);
+        CouponTemplate template = getById(templateId.longValue());
         if (template == null) {
             return false;
         }
@@ -84,7 +84,7 @@ public class CouponTemplateServiceImpl extends ServiceImpl<CouponTemplateMapper,
     @Override
     public CouponTemplate findByCouponCode(String couponCode) {
         return lambdaQuery()
-                .eq(CouponTemplate::getName, couponCode)
+                .eq(CouponTemplate::getTemplateName, couponCode)
                 .one();
     }
 }

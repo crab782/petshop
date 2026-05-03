@@ -1,253 +1,31 @@
-<template>
-  <div class="service-template-preview">
-    <div class="preview-header">
-      <el-page-header @back="handleBack">
-        <template #content>
-          <span class="page-title">模板预览</span>
-        </template>
-      </el-page-header>
-      <div class="header-actions">
-        <el-button @click="handleEdit">
-          <el-icon><Edit /></el-icon>
-          编辑模板
-        </el-button>
-        <el-button type="primary" @click="handleApply">
-          <el-icon><Check /></el-icon>
-          应用此模板
-        </el-button>
-      </div>
-    </div>
-
-    <div v-loading="loading" class="preview-body">
-      <el-row :gutter="20">
-        <el-col :span="16">
-          <el-card class="template-card">
-            <template #header>
-              <div class="template-header">
-                <div class="template-title">
-                  <h2>{{ templateData.name }}</h2>
-                  <el-tag :type="getCategoryTagType(templateData.category)">
-                    {{ getCategoryLabel(templateData.category) }}
-                  </el-tag>
-                </div>
-              </div>
-            </template>
-
-            <div class="template-description">
-              <el-icon><Document /></el-icon>
-              <span>{{ templateData.description || '暂无描述' }}</span>
-            </div>
-
-            <el-divider />
-
-            <div class="template-stats">
-              <el-statistic title="服务项数量" :value="templateData.serviceItems.length" />
-              <el-statistic title="总时长" :value="formatDuration(totalDuration)" />
-              <el-statistic title="总价格" :value="totalPrice" :precision="2">
-                <template #suffix>
-                  <span style="font-size: 14px">元</span>
-                </template>
-              </el-statistic>
-              <el-statistic title="使用次数" :value="templateData.usageCount" />
-            </div>
-
-            <el-divider content-position="left">
-              <span class="section-title">服务项明细</span>
-            </el-divider>
-
-            <el-table :data="sortedServiceItems" border stripe class="service-items-table">
-              <el-table-column label="序号" width="60" type="index" align="center" />
-              <el-table-column prop="name" label="服务名称" min-width="180" />
-              <el-table-column prop="description" label="服务描述" min-width="250" show-overflow-tooltip />
-              <el-table-column prop="price" label="价格" width="120" align="right">
-                <template #default="{ row }">
-                  <span class="price">¥{{ row.price.toFixed(2) }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="duration" label="时长" width="120" align="right">
-                <template #default="{ row }">
-                  {{ row.duration }}分钟
-                </template>
-              </el-table-column>
-            </el-table>
-
-            <div class="price-breakdown">
-              <h4>价格明细</h4>
-              <el-descriptions :column="1" border size="small">
-                <el-descriptions-item label="服务项数量">
-                  {{ templateData.serviceItems.length }} 个
-                </el-descriptions-item>
-                <el-descriptions-item label="总时长">
-                  {{ formatDuration(totalDuration) }}
-                </el-descriptions-item>
-                <el-descriptions-item label="原价总计">
-                  <span class="original-price">¥{{ totalPrice.toFixed(2) }}</span>
-                </el-descriptions-item>
-                <el-descriptions-item label="优惠">
-                  <span class="discount">-¥0.00</span>
-                </el-descriptions-item>
-                <el-descriptions-item label="应付总额" label-class-name="total-label">
-                  <span class="total-price">¥{{ totalPrice.toFixed(2) }}</span>
-                </el-descriptions-item>
-              </el-descriptions>
-            </div>
-          </el-card>
-
-          <el-card class="usage-info-card" style="margin-top: 20px">
-            <template #header>
-              <span class="card-title">模板使用说明</span>
-            </template>
-
-            <el-timeline>
-              <el-timeline-item timestamp="步骤 1" placement="top" type="primary">
-                <el-card>
-                  <h4>确认模板信息</h4>
-                  <p>仔细查看模板包含的服务项、价格和时长，确保符合您的需求。</p>
-                </el-card>
-              </el-timeline-item>
-              <el-timeline-item timestamp="步骤 2" placement="top" type="primary">
-                <el-card>
-                  <h4>点击应用模板</h4>
-                  <p>点击右上角"应用此模板"按钮，开始创建服务。</p>
-                </el-card>
-              </el-timeline-item>
-              <el-timeline-item timestamp="步骤 3" placement="top" type="primary">
-                <el-card>
-                  <h4>自定义配置</h4>
-                  <p>根据实际需求调整服务项的价格、时长等信息。</p>
-                </el-card>
-              </el-timeline-item>
-              <el-timeline-item timestamp="步骤 4" placement="top" type="primary">
-                <el-card>
-                  <h4>完成创建</h4>
-                  <p>确认信息无误后保存，模板将自动应用到您的店铺。</p>
-                </el-card>
-              </el-timeline-item>
-            </el-timeline>
-          </el-card>
-        </el-col>
-
-        <el-col :span="8">
-          <el-card class="apply-card">
-            <template #header>
-              <span class="card-title">应用模板</span>
-            </template>
-
-            <div class="apply-form">
-              <el-form label-width="100px" size="default">
-                <el-form-item label="模板名称">
-                  <span>{{ templateData.name }}</span>
-                </el-form-item>
-                <el-form-item label="适用类目">
-                  <el-tag :type="getCategoryTagType(templateData.category)">
-                    {{ getCategoryLabel(templateData.category) }}
-                  </el-tag>
-                </el-form-item>
-                <el-form-item label="服务项数量">
-                  <span>{{ templateData.serviceItems.length }} 个</span>
-                </el-form-item>
-                <el-form-item label="总时长">
-                  <span>{{ formatDuration(totalDuration) }}</span>
-                </el-form-item>
-                <el-form-item label="总价格">
-                  <span class="total-price">¥{{ totalPrice.toFixed(2) }}</span>
-                </el-form-item>
-                <el-form-item label="使用次数">
-                  <span>{{ templateData.usageCount }} 次</span>
-                </el-form-item>
-              </el-form>
-
-              <el-divider />
-
-              <el-alert
-                title="应用提示"
-                description="应用模板后，您可以根据实际需求对服务项进行个性化调整。"
-                type="info"
-                :closable="false"
-                show-icon
-                style="margin-bottom: 20px"
-              />
-
-              <el-button
-                type="primary"
-                size="large"
-                style="width: 100%"
-                @click="handleApply"
-              >
-                <el-icon><Check /></el-icon>
-                立即应用
-              </el-button>
-            </div>
-          </el-card>
-
-          <el-card class="tips-card" style="margin-top: 20px">
-            <template #header>
-              <span class="card-title">温馨提示</span>
-            </template>
-
-            <ul class="tips-list">
-              <li>模板应用后会自动创建相应的服务项目</li>
-              <li>您可以根据实际需求调整价格和服务内容</li>
-              <li>同一模板可以多次应用创建不同服务</li>
-              <li>模板使用次数越多，说明越受商家欢迎</li>
-              <li>如有疑问，可联系客服获取帮助</li>
-            </ul>
-          </el-card>
-        </el-col>
-      </el-row>
-    </div>
-
-    <el-dialog v-model="applyDialogVisible" title="应用模板" width="600px">
-      <div class="apply-dialog-content">
-        <el-form :model="applyForm" label-width="100px">
-          <el-form-item label="选择店铺">
-            <el-select
-              v-model="applyForm.merchantId"
-              placeholder="请选择要应用的店铺"
-              style="width: 100%"
-            >
-              <el-option
-                v-for="merchant in merchantList"
-                :key="merchant.id"
-                :label="merchant.name"
-                :value="merchant.id"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="价格调整">
-            <el-radio-group v-model="applyForm.priceAdjustment">
-              <el-radio :label="1">不调整</el-radio>
-              <el-radio :label="0.9">9 折</el-radio>
-              <el-radio :label="0.85">85 折</el-radio>
-              <el-radio :label="0.8">8 折</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-form-item label="备注说明">
-            <el-input
-              v-model="applyForm.remark"
-              type="textarea"
-              :rows="3"
-              placeholder="请输入备注说明（选填）"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <el-button @click="applyDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="applyLoading" @click="confirmApply">
-          确定应用
-        </el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { Edit, Check, Document } from '@element-plus/icons-vue'
-import type { Component } from 'vue'
+import { toast } from 'sonner'
+import { Edit, Check, FileText, ArrowLeft, Clock, DollarSign, BarChart3, Info, Store, Percent, MessageSquare } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import {
   getServiceTemplateDetail,
   applyServiceTemplate
@@ -327,21 +105,21 @@ const sortedServiceItems = computed(() => {
   return [...templateData.serviceItems].sort((a, b) => a.sort - b.sort)
 })
 
-const categoryMap: Record<string, { label: string; type: string }> = {
-  grooming: { label: '宠物美容', type: 'primary' },
-  medical: { label: '宠物医疗', type: 'danger' },
-  training: { label: '宠物训练', type: 'warning' },
-  boarding: { label: '宠物寄养', type: 'info' },
-  photography: { label: '宠物摄影', type: 'success' },
-  other: { label: '其他', type: 'info' }
+const categoryMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' }> = {
+  grooming: { label: '宠物美容', variant: 'default' },
+  medical: { label: '宠物医疗', variant: 'destructive' },
+  training: { label: '宠物训练', variant: 'warning' },
+  boarding: { label: '宠物寄养', variant: 'secondary' },
+  photography: { label: '宠物摄影', variant: 'success' },
+  other: { label: '其他', variant: 'outline' }
 }
 
 const getCategoryLabel = (category: string): string => {
   return categoryMap[category]?.label || category
 }
 
-const getCategoryTagType = (category: string): string => {
-  return categoryMap[category]?.type || 'info'
+const getCategoryVariant = (category: string): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' => {
+  return categoryMap[category]?.variant || 'outline'
 }
 
 const formatDuration = (minutes: number): string => {
@@ -360,7 +138,7 @@ const loadTemplateDetail = async () => {
     const data = res.data
     Object.assign(templateData, data)
   } catch (error) {
-    ElMessage.error('加载模板详情失败')
+    toast.error('加载模板详情失败')
   } finally {
     loading.value = false
   }
@@ -376,7 +154,7 @@ const handleEdit = () => {
 
 const handleApply = () => {
   if (templateData.status !== 'enabled') {
-    ElMessage.warning('该模板已禁用，无法应用')
+    toast.warning('该模板已禁用，无法应用')
     return
   }
   applyDialogVisible.value = true
@@ -384,7 +162,7 @@ const handleApply = () => {
 
 const confirmApply = async () => {
   if (!applyForm.merchantId) {
-    ElMessage.warning('请选择要应用的店铺')
+    toast.warning('请选择要应用的店铺')
     return
   }
 
@@ -398,11 +176,11 @@ const confirmApply = async () => {
       }
     })
     
-    ElMessage.success('模板应用成功')
+    toast.success('模板应用成功')
     applyDialogVisible.value = false
     router.push('/admin/service-templates')
   } catch (error) {
-    ElMessage.error('模板应用失败')
+    toast.error('模板应用失败')
   } finally {
     applyLoading.value = false
   }
@@ -412,136 +190,311 @@ onMounted(() => {
   if (route.query.id) {
     loadTemplateDetail()
   } else {
-    ElMessage.error('模板 ID 不能为空')
+    toast.error('模板 ID 不能为空')
     router.back()
   }
 })
 </script>
 
-<style scoped lang="scss">
-.service-template-preview {
-  padding: 20px;
-}
+<template>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" @click="handleBack">
+          <ArrowLeft class="h-4 w-4 mr-2" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">模板预览</h2>
+      </div>
+      <div class="flex gap-3">
+        <Button variant="outline" @click="handleEdit">
+          <Edit class="h-4 w-4 mr-2" />
+          编辑模板
+        </Button>
+        <Button @click="handleApply">
+          <Check class="h-4 w-4 mr-2" />
+          应用此模板
+        </Button>
+      </div>
+    </div>
 
-.preview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
+    <div v-if="loading" class="flex items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>
 
-  .header-actions {
-    display: flex;
-    gap: 10px;
-  }
-}
+    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <Card>
+          <CardHeader>
+            <div class="flex items-center gap-4">
+              <h2 class="text-xl font-semibold">{{ templateData.name }}</h2>
+              <Badge :variant="getCategoryVariant(templateData.category)">
+                {{ getCategoryLabel(templateData.category) }}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent class="space-y-6">
+            <div class="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
+              <FileText class="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+              <span class="text-muted-foreground">{{ templateData.description || '暂无描述' }}</span>
+            </div>
 
-.preview-body {
-  min-height: 500px;
-}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold text-foreground">{{ templateData.serviceItems.length }}</div>
+                <div class="text-sm text-muted-foreground">服务项数量</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-foreground">{{ formatDuration(totalDuration) }}</div>
+                <div class="text-sm text-muted-foreground">总时长</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-red-500">¥{{ totalPrice.toFixed(2) }}</div>
+                <div class="text-sm text-muted-foreground">总价格</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-foreground">{{ templateData.usageCount }}</div>
+                <div class="text-sm text-muted-foreground">使用次数</div>
+              </div>
+            </div>
 
-.template-header {
-  .template-title {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+            <hr class="border-border" />
 
-    h2 {
-      margin: 0;
-      font-size: 20px;
-      color: var(--el-text-color-primary);
-    }
-  }
-}
+            <div>
+              <h3 class="text-lg font-semibold mb-4">服务项明细</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full">
+                  <thead>
+                    <tr class="border-b">
+                      <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-16">序号</th>
+                      <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">服务名称</th>
+                      <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">服务描述</th>
+                      <th class="py-3 px-4 text-right text-sm font-medium text-muted-foreground w-28">价格</th>
+                      <th class="py-3 px-4 text-right text-sm font-medium text-muted-foreground w-28">时长</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(item, index) in sortedServiceItems" :key="index" class="border-b last:border-0 hover:bg-muted/50">
+                      <td class="py-3 px-4 text-sm text-center">{{ index + 1 }}</td>
+                      <td class="py-3 px-4 text-sm font-medium">{{ item.name }}</td>
+                      <td class="py-3 px-4 text-sm text-muted-foreground">{{ item.description || '-' }}</td>
+                      <td class="py-3 px-4 text-sm text-right text-red-500 font-medium">¥{{ item.price.toFixed(2) }}</td>
+                      <td class="py-3 px-4 text-sm text-right">{{ item.duration }}分钟</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
-.template-description {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 15px;
-  background: var(--el-fill-color-light);
-  border-radius: 4px;
-  color: var(--el-text-color-regular);
-  margin-bottom: 20px;
+            <hr class="border-border" />
 
-  .el-icon {
-    flex-shrink: 0;
-    color: var(--el-color-primary);
-  }
-}
+            <div>
+              <h4 class="text-base font-semibold mb-4">价格明细</h4>
+              <div class="space-y-2">
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-muted-foreground">服务项数量</span>
+                  <span>{{ templateData.serviceItems.length }} 个</span>
+                </div>
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-muted-foreground">总时长</span>
+                  <span>{{ formatDuration(totalDuration) }}</span>
+                </div>
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-muted-foreground">原价总计</span>
+                  <span class="line-through text-muted-foreground">¥{{ totalPrice.toFixed(2) }}</span>
+                </div>
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-muted-foreground">优惠</span>
+                  <span class="text-red-500">-¥0.00</span>
+                </div>
+                <div class="flex justify-between py-2 font-semibold">
+                  <span>应付总额</span>
+                  <span class="text-red-500 text-lg">¥{{ totalPrice.toFixed(2) }}</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-.template-stats {
-  display: flex;
-  justify-content: space-around;
-  padding: 20px 0;
-  margin-bottom: 20px;
-}
+        <Card>
+          <CardHeader>
+            <CardTitle>模板使用说明</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-4">
+              <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">1</div>
+                <div>
+                  <h4 class="font-medium">确认模板信息</h4>
+                  <p class="text-sm text-muted-foreground">仔细查看模板包含的服务项、价格和时长，确保符合您的需求。</p>
+                </div>
+              </div>
+              <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">2</div>
+                <div>
+                  <h4 class="font-medium">点击应用模板</h4>
+                  <p class="text-sm text-muted-foreground">点击右上角"应用此模板"按钮，开始创建服务。</p>
+                </div>
+              </div>
+              <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">3</div>
+                <div>
+                  <h4 class="font-medium">自定义配置</h4>
+                  <p class="text-sm text-muted-foreground">根据实际需求调整服务项的价格、时长等信息。</p>
+                </div>
+              </div>
+              <div class="flex gap-4">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">4</div>
+                <div>
+                  <h4 class="font-medium">完成创建</h4>
+                  <p class="text-sm text-muted-foreground">确认信息无误后保存，模板将自动应用到您的店铺。</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-.section-title {
-  font-size: 16px;
-  font-weight: 500;
-}
+      <div class="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>应用模板</CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="space-y-2">
+              <Label>模板名称</Label>
+              <div class="text-sm">{{ templateData.name }}</div>
+            </div>
+            <div class="space-y-2">
+              <Label>适用类目</Label>
+              <Badge :variant="getCategoryVariant(templateData.category)">
+                {{ getCategoryLabel(templateData.category) }}
+              </Badge>
+            </div>
+            <div class="space-y-2">
+              <Label>服务项数量</Label>
+              <div class="text-sm">{{ templateData.serviceItems.length }} 个</div>
+            </div>
+            <div class="space-y-2">
+              <Label>总时长</Label>
+              <div class="text-sm">{{ formatDuration(totalDuration) }}</div>
+            </div>
+            <div class="space-y-2">
+              <Label>总价格</Label>
+              <div class="text-lg font-bold text-red-500">¥{{ totalPrice.toFixed(2) }}</div>
+            </div>
+            <div class="space-y-2">
+              <Label>使用次数</Label>
+              <div class="text-sm">{{ templateData.usageCount }} 次</div>
+            </div>
 
-.service-items-table {
-  margin-bottom: 20px;
-}
+            <hr class="border-border" />
 
-.price-breakdown {
-  h4 {
-    margin: 0 0 15px;
-    font-size: 14px;
-    font-weight: 500;
-  }
+            <div class="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
+              <Info class="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
+              <p class="text-sm text-blue-700 dark:text-blue-300">应用模板后，您可以根据实际需求对服务项进行个性化调整。</p>
+            </div>
 
-  .original-price {
-    text-decoration: line-through;
-    color: var(--el-text-color-secondary);
-  }
+            <Button class="w-full" size="lg" @click="handleApply">
+              <Check class="h-4 w-4 mr-2" />
+              立即应用
+            </Button>
+          </CardContent>
+        </Card>
 
-  .discount {
-    color: var(--el-color-danger);
-  }
+        <Card>
+          <CardHeader>
+            <CardTitle>温馨提示</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul class="space-y-2 text-sm text-muted-foreground">
+              <li class="flex items-start gap-2">
+                <span class="text-primary">•</span>
+                模板应用后会自动创建相应的服务项目
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-primary">•</span>
+                您可以根据实际需求调整价格和服务内容
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-primary">•</span>
+                同一模板可以多次应用创建不同服务
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-primary">•</span>
+                模板使用次数越多，说明越受商家欢迎
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-primary">•</span>
+                如有疑问，可联系客服获取帮助
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
 
-  .total-label {
-    font-weight: 500;
-  }
-
-  .total-price {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--el-color-danger);
-  }
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.apply-form {
-  .total-price {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--el-color-danger);
-  }
-}
-
-.tips-list {
-  margin: 0;
-  padding-left: 20px;
-
-  li {
-    margin-bottom: 10px;
-    color: var(--el-text-color-regular);
-    line-height: 1.6;
-  }
-}
-
-.apply-dialog-content {
-  padding: 10px 0;
-}
-
-.price {
-  color: var(--el-color-danger);
-  font-weight: 500;
-}
-</style>
+    <Dialog v-model:open="applyDialogVisible">
+      <DialogContent class="max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>应用模板</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label required>选择店铺</Label>
+            <Select v-model="applyForm.merchantId">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择要应用的店铺" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="merchant in merchantList"
+                  :key="merchant.id"
+                  :value="String(merchant.id)"
+                >
+                  {{ merchant.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>价格调整</Label>
+            <div class="flex flex-col gap-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="applyForm.priceAdjustment" :value="1" class="h-4 w-4" />
+                <span class="text-sm">不调整</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="applyForm.priceAdjustment" :value="0.9" class="h-4 w-4" />
+                <span class="text-sm">9 折</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="applyForm.priceAdjustment" :value="0.85" class="h-4 w-4" />
+                <span class="text-sm">85 折</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="applyForm.priceAdjustment" :value="0.8" class="h-4 w-4" />
+                <span class="text-sm">8 折</span>
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <Label>备注说明</Label>
+            <textarea
+              v-model="applyForm.remark"
+              placeholder="请输入备注说明（选填）"
+              rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="applyDialogVisible = false">取消</Button>
+          <Button :disabled="applyLoading" @click="confirmApply">
+            {{ applyLoading ? '应用中...' : '确定应用' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

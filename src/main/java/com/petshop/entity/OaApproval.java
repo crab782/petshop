@@ -61,6 +61,21 @@ public class OaApproval {
     @Schema(description = "申请部门")
     private String department;
 
+    @Schema(description = "商家 ID")
+    private Integer merchantId;
+
+    @Schema(description = "创建人 ID")
+    private Integer creatorId;
+
+    @Schema(description = "审批标题")
+    private String title;
+
+    @Schema(description = "当前节点")
+    private Integer currentNode;
+
+    @Schema(description = "结束时间")
+    private LocalDateTime endTime;
+
     /**
      * 申请原因
      */

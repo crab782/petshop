@@ -1,143 +1,27 @@
-<template>
-  <div class="loan-apply">
-    <el-card class="page-header">
-      <template #header>
-        <div class="header-content">
-          <el-page-header @back="goBack">
-            <template #content>
-              <span class="text-large font-600 mr-3">申请贷款</span>
-            </template>
-          </el-page-header>
-        </div>
-      </template>
-    </el-card>
-
-    <el-row :gutter="20">
-      <el-col :span="16">
-        <el-card>
-          <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" v-loading="loading">
-            <el-form-item label="选择产品" prop="productId">
-              <el-select v-model="form.productId" placeholder="请选择贷款产品" @change="onProductChange" style="width: 100%">
-                <el-option v-for="product in products" :key="product.id" :label="product.name" :value="product.id">
-                  <span>{{ product.name }}</span>
-                  <span style="float: right; color: #999; font-size: 12px">
-                    {{ formatMoney(product.minAmount) }}-{{ formatMoney(product.maxAmount) }}
-                  </span>
-                </el-option>
-              </el-select>
-            </el-form-item>
-
-            <el-form-item label="申请金额" prop="applyAmount">
-              <el-input-number v-model="form.applyAmount" :min="minAmount" :max="maxAmount" :step="1000" style="width: 100%" />
-              <div class="form-tip">
-                可申请额度：{{ formatMoney(minAmount) }} - {{ formatMoney(maxAmount) }}
-              </div>
-            </el-form-item>
-
-            <el-form-item label="申请期限" prop="applyPeriod">
-              <el-select v-model="form.applyPeriod" placeholder="请选择贷款期限" style="width: 100%">
-                <el-option v-for="n in periodOptions" :key="n" :label="`${n}个月`" :value="n" />
-              </el-select>
-            </el-form-item>
-
-            <el-divider content-position="left">经营信息</el-divider>
-
-            <el-form-item label="年营业额" prop="annualRevenue">
-              <el-input-number v-model="form.annualRevenue" :min="0" :step="10000" style="width: 100%" />
-            </el-form-item>
-
-            <el-form-item label="月均流水" prop="monthlyAvgRevenue">
-              <el-input-number v-model="form.monthlyAvgRevenue" :min="0" :step="1000" style="width: 100%" />
-            </el-form-item>
-
-            <el-form-item label="信用评分" prop="creditScore">
-              <el-input-number v-model="form.creditScore" :min="300" :max="850" style="width: 100%" />
-              <div class="form-tip">信用评分范围：300-850，评分越高利率越低</div>
-            </el-form-item>
-
-            <el-form-item>
-              <el-button type="primary" @click="submitForm" :loading="submitting">提交申请</el-button>
-              <el-button @click="goBack">取消</el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card class="product-info-card" v-if="selectedProduct">
-          <template #header>
-            <span>产品信息</span>
-          </template>
-          <el-descriptions :column="1" size="small">
-            <el-descriptions-item label="产品名称">{{ selectedProduct.name }}</el-descriptions-item>
-            <el-descriptions-item label="贷款额度">
-              {{ formatMoney(selectedProduct.minAmount) }} - {{ formatMoney(selectedProduct.maxAmount) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="贷款期限">
-              {{ selectedProduct.minPeriod }} - {{ selectedProduct.maxPeriod }} 个月
-            </el-descriptions-item>
-            <el-descriptions-item label="年化利率">
-              {{ (selectedProduct.minInterestRate * 100).toFixed(2) }}% - {{ (selectedProduct.maxInterestRate * 100).toFixed(2) }}%
-            </el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-
-        <el-card class="calc-card" v-if="form.applyAmount && form.applyPeriod">
-          <template #header>
-            <span>还款预估</span>
-          </template>
-          <div class="calc-item">
-            <span class="label">贷款金额</span>
-            <span class="value">{{ formatMoney(form.applyAmount) }}</span>
-          </div>
-          <div class="calc-item">
-            <span class="label">贷款期限</span>
-            <span class="value">{{ form.applyPeriod }} 个月</span>
-          </div>
-          <div class="calc-item">
-            <span class="label">预计利率</span>
-            <span class="value rate">{{ estimatedRate }}%</span>
-          </div>
-          <el-divider />
-          <div class="calc-item total">
-            <span class="label">预计月供</span>
-            <span class="value">{{ formatMoney(estimatedMonthlyPayment) }}</span>
-          </div>
-          <div class="calc-item total">
-            <span class="label">还款总额</span>
-            <span class="value">{{ formatMoney(estimatedTotalRepayment) }}</span>
-          </div>
-        </el-card>
-
-        <el-card class="tips-card">
-          <template #header>
-            <span>申请须知</span>
-          </template>
-          <ul class="tips-list">
-            <li>请确保填写信息真实有效</li>
-            <li>贷款申请提交后需等待审核</li>
-            <li>审核通过后资金将在1-3个工作日内到账</li>
-            <li>请按时还款，逾期将产生罚息</li>
-          </ul>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
+import { ArrowLeft, Check } from 'lucide-vue-next'
 import { getLoanProducts, applyLoan, type MerchantLoanProduct } from '@/api/merchant-loan'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
+import { Progress } from '@/components/ui/progress'
 
 const router = useRouter()
 const route = useRoute()
 
 const loading = ref(false)
 const submitting = ref(false)
-const formRef = ref<FormInstance>()
 const products = ref<MerchantLoanProduct[]>([])
 const selectedProduct = ref<MerchantLoanProduct | null>(null)
 
@@ -149,15 +33,6 @@ const form = ref({
   monthlyAvgRevenue: 0,
   creditScore: 650
 })
-
-const rules: FormRules = {
-  productId: [{ required: true, message: '请选择贷款产品', trigger: 'change' }],
-  applyAmount: [{ required: true, message: '请输入申请金额', trigger: 'blur' }],
-  applyPeriod: [{ required: true, message: '请选择贷款期限', trigger: 'change' }],
-  annualRevenue: [{ required: true, message: '请输入年营业额', trigger: 'blur' }],
-  monthlyAvgRevenue: [{ required: true, message: '请输入月均流水', trigger: 'blur' }],
-  creditScore: [{ required: true, message: '请输入信用评分', trigger: 'blur' }]
-}
 
 const minAmount = computed(() => selectedProduct.value?.minAmount || 1000)
 const maxAmount = computed(() => selectedProduct.value?.maxAmount || 10000000)
@@ -208,14 +83,14 @@ const loadProducts = async () => {
   loading.value = true
   try {
     const res = await getLoanProducts()
-    products.value = (res.data || []).filter(p => p.status === 'active')
+    products.value = (res.data || []).filter((p: MerchantLoanProduct) => p.status === 'active')
     
     if (route.query.productId) {
       form.value.productId = parseInt(route.query.productId as string)
       onProductChange(form.value.productId)
     }
   } catch (error) {
-    ElMessage.error('加载贷款产品失败')
+    toast.error('加载贷款产品失败')
   } finally {
     loading.value = false
   }
@@ -240,22 +115,29 @@ const onProductChange = (productId: number) => {
 }
 
 const submitForm = async () => {
-  if (!formRef.value) return
-  
-  await formRef.value.validate(async (valid) => {
-    if (valid) {
-      submitting.value = true
-      try {
-        await applyLoan(form.value)
-        ElMessage.success('贷款申请提交成功')
-        router.push('/finance/merchant-loan/my-loans')
-      } catch (error: any) {
-        ElMessage.error(error.message || '提交失败')
-      } finally {
-        submitting.value = false
-      }
-    }
-  })
+  if (!form.value.productId) {
+    toast.error('请选择贷款产品')
+    return
+  }
+  if (!form.value.annualRevenue) {
+    toast.error('请输入年营业额')
+    return
+  }
+  if (!form.value.monthlyAvgRevenue) {
+    toast.error('请输入月均流水')
+    return
+  }
+
+  submitting.value = true
+  try {
+    await applyLoan(form.value)
+    toast.success('贷款申请提交成功')
+    router.push('/finance/merchant-loan/my-loans')
+  } catch (error: any) {
+    toast.error(error.message || '提交失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 const goBack = () => {
@@ -267,58 +149,201 @@ onMounted(() => {
 })
 </script>
 
+<template>
+  <div class="loan-apply p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">申请贷款</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2">
+        <div class="p-6 rounded-lg border bg-card">
+          <div v-if="loading" class="flex justify-center py-12">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
+
+          <div v-else class="space-y-6">
+            <div class="grid gap-2">
+              <Label>选择产品</Label>
+              <Select v-model="form.productId" @update:model-value="onProductChange">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择贷款产品" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="product in products" :key="product.id" :value="product.id">
+                    <div class="flex justify-between items-center w-full">
+                      <span>{{ product.name }}</span>
+                      <span class="text-muted-foreground text-xs ml-4">
+                        {{ formatMoney(product.minAmount) }}-{{ formatMoney(product.maxAmount) }}
+                      </span>
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div class="grid gap-2">
+              <Label>申请金额</Label>
+              <Input
+                v-model.number="form.applyAmount"
+                type="number"
+                :min="minAmount"
+                :max="maxAmount"
+                step="1000"
+              />
+              <p class="text-xs text-muted-foreground">
+                可申请额度：{{ formatMoney(minAmount) }} - {{ formatMoney(maxAmount) }}
+              </p>
+            </div>
+
+            <div class="grid gap-2">
+              <Label>申请期限</Label>
+              <Select v-model="form.applyPeriod">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择贷款期限" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="n in periodOptions" :key="n" :value="n">
+                    {{ n }}个月
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div class="border-t pt-6">
+              <h3 class="text-base font-semibold mb-4">经营信息</h3>
+              
+              <div class="grid gap-4">
+                <div class="grid gap-2">
+                  <Label>年营业额</Label>
+                  <Input
+                    v-model.number="form.annualRevenue"
+                    type="number"
+                    :min="0"
+                    step="10000"
+                  />
+                </div>
+
+                <div class="grid gap-2">
+                  <Label>月均流水</Label>
+                  <Input
+                    v-model.number="form.monthlyAvgRevenue"
+                    type="number"
+                    :min="0"
+                    step="1000"
+                  />
+                </div>
+
+                <div class="grid gap-2">
+                  <Label>信用评分</Label>
+                  <Input
+                    v-model.number="form.creditScore"
+                    type="number"
+                    :min="300"
+                    :max="850"
+                  />
+                  <p class="text-xs text-muted-foreground">信用评分范围：300-850，评分越高利率越低</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-3 pt-4">
+              <Button variant="outline" @click="goBack">取消</Button>
+              <Button :loading="submitting" @click="submitForm">
+                <Check class="w-4 h-4 mr-1" />
+                提交申请
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div v-if="selectedProduct" class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">产品信息</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">产品名称</span>
+              <span class="font-medium">{{ selectedProduct.name }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">贷款额度</span>
+              <span class="font-medium">{{ formatMoney(selectedProduct.minAmount) }} - {{ formatMoney(selectedProduct.maxAmount) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">贷款期限</span>
+              <span class="font-medium">{{ selectedProduct.minPeriod }} - {{ selectedProduct.maxPeriod }} 个月</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">年化利率</span>
+              <span class="font-medium">{{ (selectedProduct.minInterestRate * 100).toFixed(2) }}% - {{ (selectedProduct.maxInterestRate * 100).toFixed(2) }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="form.applyAmount && form.applyPeriod" class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">还款预估</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">贷款金额</span>
+              <span class="font-medium">{{ formatMoney(form.applyAmount) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">贷款期限</span>
+              <span class="font-medium">{{ form.applyPeriod }} 个月</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">预计利率</span>
+              <span class="font-medium text-red-500">{{ estimatedRate }}%</span>
+            </div>
+            <div class="border-t pt-3 mt-3">
+              <div class="flex justify-between mb-2">
+                <span class="text-muted-foreground">预计月供</span>
+                <span class="font-semibold text-lg text-primary">{{ formatMoney(estimatedMonthlyPayment) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-muted-foreground">还款总额</span>
+                <span class="font-semibold text-lg text-primary">{{ formatMoney(estimatedTotalRepayment) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">申请须知</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground">
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请确保填写信息真实有效
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              贷款申请提交后需等待审核
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              审核通过后资金将在1-3个工作日内到账
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请按时还款，逾期将产生罚息
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
 <style scoped>
 .loan-apply {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #999;
-  margin-top: 5px;
-}
-
-.product-info-card,
-.calc-card,
-.tips-card {
-  margin-bottom: 20px;
-}
-
-.calc-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-}
-
-.calc-item .label {
-  color: #666;
-}
-
-.calc-item .value {
-  font-weight: 500;
-}
-
-.calc-item .value.rate {
-  color: #f56c6c;
-}
-
-.calc-item.total .value {
-  font-size: 18px;
-  color: #409eff;
-}
-
-.tips-list {
-  margin: 0;
-  padding-left: 20px;
-  color: #666;
-  font-size: 14px;
-}
-
-.tips-list li {
-  margin-bottom: 8px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 </style>

@@ -1,9 +1,8 @@
 package com.petshop.finance.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.dto.InsurancePolicyDTO;
 import com.petshop.finance.dto.PurchaseInsuranceRequest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -18,11 +17,11 @@ public interface InsurancePolicyService {
 
     InsurancePolicyDTO findByPolicyNumber(String policyNumber);
 
-    Page<InsurancePolicyDTO> findByUserId(Integer userId, Pageable pageable);
+    Page<InsurancePolicyDTO> findByUserId(Integer userId, int page, int size);
 
-    Page<InsurancePolicyDTO> findByUserIdAndStatus(Integer userId, String status, Pageable pageable);
+    Page<InsurancePolicyDTO> findByUserIdAndStatus(Integer userId, String status, int page, int size);
 
-    Page<InsurancePolicyDTO> findAll(Pageable pageable);
+    Page<InsurancePolicyDTO> findAll(int page, int size);
 
     InsurancePolicyDTO cancelPolicy(Integer id, String reason);
 

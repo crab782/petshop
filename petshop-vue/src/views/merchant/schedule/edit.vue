@@ -1,530 +1,280 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Save, Calendar, Clock, User } from 'lucide-vue-next'
+import { getSchedule, createSchedule, updateSchedule, type ScheduleRequest } from '@/api/schedule'
+import { getDoctors } from '@/api/staff'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import {
-  ElCard,
-  ElForm,
-  ElFormItem,
-  ElSelect,
-  ElOption,
-  ElDatePicker,
-  ElSwitch,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElInputNumber,
-  ElTimePicker,
-  ElDialog,
-  ElMessage,
-  ElMessageBox,
-  ElTag,
-  ElEmpty,
-  ElDivider
-} from 'element-plus'
-import { Plus, Trash2, Refresh } from 'lucide-vue-next'
-import { scheduleApi, type Schedule, type TimeSlot, type CreateTimeSlotData } from '@/api/schedule'
-import { getMerchantServices, type MerchantService } from '@/api/merchant'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 
-const route = useRoute()
 const router = useRouter()
+const route = useRoute()
 
-const scheduleId = computed(() => {
-  const id = route.params.id
-  return id ? Number(id) : null
-})
-const isEdit = computed(() => !!scheduleId.value)
-const pageTitle = computed(() => isEdit.value ? '编辑排班' : '创建排班')
-
-const formRef = ref<FormInstance>()
 const loading = ref(false)
 const submitting = ref(false)
-const services = ref<MerchantService[]>([])
+const isEdit = computed(() => !!route.params.id)
+const doctors = ref<{ id: number; name: string }[]>([])
 
-const formData = ref({
-  serviceId: null as number | null,
+const form = ref<ScheduleRequest>({
+  doctorId: 0,
   scheduleDate: '',
-  status: 'active' as 'active' | 'inactive'
+  startTime: '08:00',
+  endTime: '18:00',
+  maxAppointments: 20,
+  status: 1,
+  notes: ''
 })
 
-const timeSlots = ref<TimeSlot[]>([])
-const generateDialogVisible = ref(false)
-const generateForm = ref({
-  startTime: '',
-  endTime: '',
-  durationMinutes: 60,
-  slotsPerHour: 1
+const timeSlots = computed(() => {
+  const slots = []
+  for (let h = 6; h <= 22; h++) {
+    const hour = h.toString().padStart(2, '0')
+    slots.push(`${hour}:00`)
+  }
+  return slots
 })
 
-const addSlotDialogVisible = ref(false)
-const addSlotForm = ref({
-  startTime: '',
-  endTime: '',
-  totalSlots: 1
-})
-
-const rules: FormRules = {
-  serviceId: [{ required: true, message: '请选择服务', trigger: 'change' }],
-  scheduleDate: [{ required: true, message: '请选择日期', trigger: 'change' }]
-}
-
-const fetchServices = async () => {
+const loadDoctors = async () => {
   try {
-    const res = await getMerchantServices()
-    // request.ts拦截器已解包，res直接是数据数组
-    services.value = res || []
+    doctors.value = await getDoctors()
   } catch (error) {
-    console.error('获取服务列表失败:', error)
-    services.value = []
+    console.error('加载医生列表失败:', error)
   }
 }
 
-const fetchSchedule = async () => {
-  if (!scheduleId.value) return
+const loadSchedule = async () => {
+  const id = route.params.id as string
+  if (!id) return
 
   loading.value = true
   try {
-    const res = await scheduleApi.getSchedule(scheduleId.value)
-    formData.value = {
-      serviceId: res.serviceId,
-      scheduleDate: res.scheduleDate,
-      status: res.status
+    const schedule = await getSchedule(parseInt(id))
+    form.value = {
+      doctorId: schedule.doctorId,
+      scheduleDate: schedule.scheduleDate,
+      startTime: schedule.startTime,
+      endTime: schedule.endTime,
+      maxAppointments: schedule.maxAppointments,
+      status: schedule.status,
+      notes: schedule.notes || ''
     }
-    timeSlots.value = res.timeSlots || []
   } catch (error) {
-    console.error('获取排班详情失败:', error)
-    ElMessage.error('获取排班详情失败')
-    router.push('/merchant/schedule')
+    toast.error('加载排班信息失败')
+    console.error('加载排班信息失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleDateFromQuery = () => {
-  const date = route.query.date as string
-  if (date && !isEdit.value) {
-    formData.value.scheduleDate = date
-  }
-}
-
-const handleGenerateTimeSlots = async () => {
-  if (!generateForm.value.startTime || !generateForm.value.endTime) {
-    ElMessage.warning('请选择开始时间和结束时间')
-    return
-  }
-
-  if (!scheduleId.value) {
-    ElMessage.warning('请先保存排班基本信息')
-    return
-  }
-
-  try {
-    submitting.value = true
-    const res = await scheduleApi.generateTimeSlots(scheduleId.value, {
-      startTime: generateForm.value.startTime,
-      endTime: generateForm.value.endTime,
-      durationMinutes: generateForm.value.durationMinutes,
-      slotsPerHour: generateForm.value.slotsPerHour
-    })
-    // request.ts拦截器已解包，res直接是数据数组
-    timeSlots.value = res || []
-    ElMessage.success('时间段生成成功')
-    generateDialogVisible.value = false
-    resetGenerateForm()
-  } catch (error) {
-    console.error('生成时间段失败:', error)
-    ElMessage.error('生成时间段失败')
-  } finally {
-    submitting.value = false
-  }
-}
-
-const handleAddTimeSlot = async () => {
-  if (!addSlotForm.value.startTime || !addSlotForm.value.endTime) {
-    ElMessage.warning('请选择开始时间和结束时间')
-    return
-  }
-
-  if (!scheduleId.value) {
-    ElMessage.warning('请先保存排班基本信息')
-    return
-  }
-
-  try {
-    submitting.value = true
-    const newSlot: CreateTimeSlotData = {
-      startTime: addSlotForm.value.startTime,
-      endTime: addSlotForm.value.endTime,
-      totalSlots: addSlotForm.value.totalSlots
-    }
-    const res = await scheduleApi.createTimeSlots(scheduleId.value, [newSlot])
-    timeSlots.value.push(...(res || []))
-    ElMessage.success('添加时间段成功')
-    addSlotDialogVisible.value = false
-    resetAddSlotForm()
-  } catch (error) {
-    console.error('添加时间段失败:', error)
-    ElMessage.error('添加时间段失败')
-  } finally {
-    submitting.value = false
-  }
-}
-
-const handleUpdateTimeSlot = async (slot: TimeSlot, totalSlots: number) => {
-  try {
-    await scheduleApi.updateTimeSlot(slot.id, totalSlots)
-    slot.totalSlots = totalSlots
-    slot.availableSlots = totalSlots - slot.bookedSlots
-    ElMessage.success('更新成功')
-  } catch (error) {
-    console.error('更新时间段失败:', error)
-    ElMessage.error('更新失败')
-  }
-}
-
-const handleDeleteTimeSlot = async (slot: TimeSlot) => {
-  try {
-    await ElMessageBox.confirm('确定要删除该时间段吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await scheduleApi.deleteTimeSlot(slot.id)
-    timeSlots.value = timeSlots.value.filter(s => s.id !== slot.id)
-    ElMessage.success('删除成功')
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('删除时间段失败:', error)
-      ElMessage.error('删除失败')
-    }
-  }
-}
-
-const resetGenerateForm = () => {
-  generateForm.value = {
-    startTime: '',
-    endTime: '',
-    durationMinutes: 60,
-    slotsPerHour: 1
-  }
-}
-
-const resetAddSlotForm = () => {
-  addSlotForm.value = {
-    startTime: '',
-    endTime: '',
-    totalSlots: 1
-  }
-}
-
 const handleSubmit = async () => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
+  if (!form.value.doctorId) {
+    toast.error('请选择医生')
+    return
+  }
+  if (!form.value.scheduleDate) {
+    toast.error('请选择排班日期')
+    return
+  }
+  if (!form.value.startTime || !form.value.endTime) {
+    toast.error('请选择工作时间')
     return
   }
 
   submitting.value = true
   try {
-    if (isEdit.value && scheduleId.value) {
-      await scheduleApi.updateSchedule(scheduleId.value, {
-        serviceId: formData.value.serviceId!,
-        scheduleDate: formData.value.scheduleDate,
-        status: formData.value.status
-      })
-      ElMessage.success('更新成功')
+    if (isEdit.value) {
+      await updateSchedule(parseInt(route.params.id as string), form.value)
+      toast.success('排班更新成功')
     } else {
-      const res = await scheduleApi.createSchedule({
-        serviceId: formData.value.serviceId!,
-        scheduleDate: formData.value.scheduleDate,
-        status: formData.value.status
-      })
-      ElMessage.success('创建成功')
-      if (res.id) {
-        router.replace(`/merchant/schedule/edit/${res.id}`)
-      } else {
-        router.push('/merchant/schedule')
-      }
+      await createSchedule(form.value)
+      toast.success('排班创建成功')
     }
-  } catch (error) {
-    console.error('保存失败:', error)
-    ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
+    router.push('/merchant/schedule')
+  } catch (error: any) {
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
 }
 
-const handleCancel = () => {
-  router.push('/merchant/schedule')
-}
-
-const formatDate = (date: Date): string => {
-  return date.toISOString().split('T')[0]
+const goBack = () => {
+  router.back()
 }
 
 onMounted(() => {
-  fetchServices()
+  loadDoctors()
   if (isEdit.value) {
-    fetchSchedule()
-  } else {
-    handleDateFromQuery()
-  }
-})
-
-watch(() => route.query.date, () => {
-  if (!isEdit.value) {
-    handleDateFromQuery()
+    loadSchedule()
   }
 })
 </script>
 
 <template>
-  <div class="schedule-edit">
-    <div class="page-header">
-      <h2 class="page-title">{{ pageTitle }}</h2>
+  <div class="schedule-edit p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">{{ isEdit ? '编辑排班' : '新建排班' }}</h2>
+      </div>
     </div>
 
-    <el-card class="form-card" v-loading="loading">
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-        class="schedule-form"
-      >
-        <el-form-item label="服务" prop="serviceId">
-          <el-select
-            v-model="formData.serviceId"
-            placeholder="请选择服务"
-            style="width: 100%"
-            :disabled="loading"
-          >
-            <el-option
-              v-for="service in services"
-              :key="service.id"
-              :label="service.name"
-              :value="service.id"
-            />
-          </el-select>
-        </el-form-item>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">排班信息</h3>
+          
+          <div class="space-y-4">
+            <div class="grid gap-2">
+              <Label>选择医生</Label>
+              <Select v-model="form.doctorId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择医生" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                    <div class="flex items-center gap-2">
+                      <User class="w-4 h-4" />
+                      {{ doctor.name }}
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <el-form-item label="日期" prop="scheduleDate">
-          <el-date-picker
-            v-model="formData.scheduleDate"
-            type="date"
-            placeholder="请选择日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            :disabled="loading"
-          />
-        </el-form-item>
+            <div class="grid gap-2">
+              <Label for="scheduleDate">排班日期</Label>
+              <Input id="scheduleDate" v-model="form.scheduleDate" type="date" />
+            </div>
 
-        <el-form-item label="状态">
-          <el-switch
-            v-model="formData.status"
-            active-value="active"
-            inactive-value="inactive"
-            active-text="启用"
-            inactive-text="禁用"
-            :disabled="loading"
-          />
-        </el-form-item>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="grid gap-2">
+                <Label>开始时间</Label>
+                <Select v-model="form.startTime">
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择开始时间" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="slot in timeSlots" :key="slot" :value="slot">
+                      {{ slot }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="grid gap-2">
+                <Label>结束时间</Label>
+                <Select v-model="form.endTime">
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择结束时间" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="slot in timeSlots" :key="slot" :value="slot">
+                      {{ slot }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-        <el-form-item>
-          <el-button @click="handleCancel" :disabled="submitting">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :loading="submitting">
-            {{ isEdit ? '更新' : '创建' }}
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+            <div class="grid gap-2">
+              <Label for="maxAppointments">最大预约数</Label>
+              <Input
+                id="maxAppointments"
+                v-model.number="form.maxAppointments"
+                type="number"
+                min="1"
+                max="100"
+              />
+            </div>
 
-    <el-card v-if="isEdit" class="time-slots-card">
-      <template #header>
-        <div class="card-header">
-          <span>时间段管理</span>
-          <div class="header-actions">
-            <el-button type="primary" size="small" @click="generateDialogVisible = true">
-              <el-icon><Refresh /></el-icon>
-              自动生成
-            </el-button>
-            <el-button type="success" size="small" @click="addSlotDialogVisible = true">
-              <el-icon><Plus /></el-icon>
-              添加时间段
-            </el-button>
+            <div class="flex items-center justify-between">
+              <Label>启用状态</Label>
+              <div class="flex items-center gap-2">
+                <Switch
+                  :checked="form.status === 1"
+                  @update:checked="form.status = $event ? 1 : 0"
+                />
+                <span class="text-sm text-muted-foreground">
+                  {{ form.status === 1 ? '启用' : '禁用' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="grid gap-2">
+              <Label for="notes">备注</Label>
+              <textarea
+                id="notes"
+                v-model="form.notes"
+                placeholder="请输入备注信息"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="flex gap-3 mt-6 pt-4 border-t">
+            <Button variant="outline" @click="goBack">取消</Button>
+            <Button :loading="submitting" @click="handleSubmit">
+              <Save class="w-4 h-4 mr-1" />
+              保存
+            </Button>
           </div>
         </div>
-      </template>
+      </div>
 
-      <el-table :data="timeSlots" border style="width: 100%">
-        <el-table-column prop="startTime" label="开始时间" width="120" />
-        <el-table-column prop="endTime" label="结束时间" width="120" />
-        <el-table-column prop="totalSlots" label="总名额" width="150">
-          <template #default="{ row }">
-            <el-input-number
-              v-model="row.totalSlots"
-              :min="1"
-              :max="100"
-              size="small"
-              @change="(val: number) => handleUpdateTimeSlot(row, val)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="availableSlots" label="可预约名额" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.availableSlots > 0 ? 'success' : 'danger'" size="small">
-              {{ row.availableSlots }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="bookedSlots" label="已预约" width="100" />
-        <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{ row }">
-            <el-button type="danger" link @click="handleDeleteTimeSlot(row)">
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty description="暂无时间段，请添加或自动生成" />
-        </template>
-      </el-table>
-    </el-card>
+      <div class="space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">排班须知</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground">
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请确保排班时间不冲突
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              最大预约数建议根据实际情况设置
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              禁用状态将不接受新的预约
+            </li>
+          </ul>
+        </div>
 
-    <el-dialog v-model="generateDialogVisible" title="自动生成时间段" width="500px" destroy-on-close>
-      <el-form :model="generateForm" label-width="120px">
-        <el-form-item label="开始时间">
-          <el-time-picker
-            v-model="generateForm.startTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            placeholder="请选择开始时间"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="结束时间">
-          <el-time-picker
-            v-model="generateForm.endTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            placeholder="请选择结束时间"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="时间段时长">
-          <el-input-number
-            v-model="generateForm.durationMinutes"
-            :min="15"
-            :max="240"
-            :step="15"
-            style="width: 100%"
-          />
-          <span class="input-suffix">分钟</span>
-        </el-form-item>
-        <el-form-item label="每小时名额">
-          <el-input-number
-            v-model="generateForm.slotsPerHour"
-            :min="1"
-            :max="10"
-            style="width: 100%"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="generateDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleGenerateTimeSlots" :loading="submitting">
-          生成
-        </el-button>
-      </template>
-    </el-dialog>
-
-    <el-dialog v-model="addSlotDialogVisible" title="添加时间段" width="500px" destroy-on-close>
-      <el-form :model="addSlotForm" label-width="100px">
-        <el-form-item label="开始时间">
-          <el-time-picker
-            v-model="addSlotForm.startTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            placeholder="请选择开始时间"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="结束时间">
-          <el-time-picker
-            v-model="addSlotForm.endTime"
-            format="HH:mm"
-            value-format="HH:mm"
-            placeholder="请选择结束时间"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="名额数量">
-          <el-input-number
-            v-model="addSlotForm.totalSlots"
-            :min="1"
-            :max="100"
-            style="width: 100%"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="addSlotDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleAddTimeSlot" :loading="submitting">
-          添加
-        </el-button>
-      </template>
-    </el-dialog>
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">工作时间</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2">
+              <Clock class="w-4 h-4 text-muted-foreground" />
+              <span>{{ form.startTime || '08:00' }} - {{ form.endTime || '18:00' }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <Calendar class="w-4 h-4 text-muted-foreground" />
+              <span>{{ form.scheduleDate || '未选择日期' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .schedule-edit {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.form-card {
-  margin-bottom: 20px;
-}
-
-.schedule-form {
-  max-width: 500px;
-}
-
-.time-slots-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.input-suffix {
-  margin-left: 8px;
-  color: #909399;
+  max-width: 1000px;
+  margin: 0 auto;
 }
 </style>

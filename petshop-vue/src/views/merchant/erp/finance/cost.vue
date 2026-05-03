@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import {
-  ElCard, ElButton, ElTable, ElTableColumn, ElMessage, ElTag, ElEmpty,
-  ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElDatePicker,
-  ElRadioGroup, ElRadio, ElDescriptions, ElDescriptionsItem, ElRow, ElCol,
-  ElSlider
-} from 'element-plus'
-import {
-  Search, Plus, Edit, Delete, PieChart, TrendCharts, Download, CircleClose
-} from '@element-plus/icons-vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import { 
+  Search, Plus, Edit, Trash2, PieChart, TrendingUp, Download, XCircle, Loader2
+} from 'lucide-vue-next'
 import dayjs from 'dayjs'
 
 interface CostItem {
@@ -57,14 +60,14 @@ const costTypeMap: Record<string, string> = {
   other: '其他成本'
 }
 
-const typeTagType = (type: string) => {
-  const map: Record<string, any> = {
-    purchase: '',
-    operation: 'success',
-    labor: 'warning',
-    other: 'info'
+const typeBadgeVariant = (type: string) => {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    purchase: 'default',
+    operation: 'secondary',
+    labor: 'default',
+    other: 'outline'
   }
-  return map[type] || 'info'
+  return map[type] || 'outline'
 }
 
 const form = ref({
@@ -75,16 +78,6 @@ const form = ref({
   relatedBusiness: '',
   notes: ''
 })
-
-const rules = {
-  type: [{ required: true, message: '请选择成本类型', trigger: 'change' }],
-  name: [{ required: true, message: '请输入成本名称', trigger: 'blur' }],
-  amount: [
-    { required: true, message: '请输入金额', trigger: 'blur' },
-    { type: 'number', min: 0, message: '金额必须大于 0', trigger: 'blur' }
-  ],
-  date: [{ required: true, message: '请选择日期', trigger: 'change' }]
-}
 
 const fetchData = async () => {
   loading.value = true
@@ -116,14 +109,14 @@ const fetchData = async () => {
       { month: '12 月', amount: 49200 }
     ]
   } catch (error) {
-    ElMessage.error('获取成本数据失败')
+    toast.error('获取成本数据失败')
   } finally {
     loading.value = false
   }
 }
 
 const handleSearch = () => {
-  ElMessage.success('搜索完成')
+  toast.success('搜索完成')
 }
 
 const handleReset = () => {
@@ -165,32 +158,28 @@ const handleEdit = (row: CostItem) => {
 }
 
 const handleDelete = async (row: CostItem) => {
-  try {
-    await new Promise(resolve => setTimeout(resolve, 300))
-    ElMessage.success('删除成功')
-    fetchData()
-  } catch (error) {
-    ElMessage.error('删除失败')
-  }
+  await new Promise(resolve => setTimeout(resolve, 300))
+  toast.success('删除成功')
+  fetchData()
 }
 
 const handleSubmit = async () => {
   try {
     await new Promise(resolve => setTimeout(resolve, 500))
-    ElMessage.success(editMode.value ? '更新成功' : '添加成功')
+    toast.success(editMode.value ? '更新成功' : '添加成功')
     dialogVisible.value = false
     fetchData()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
 const handleExport = async () => {
   try {
     await new Promise(resolve => setTimeout(resolve, 800))
-    ElMessage.success('成本数据已导出')
+    toast.success('成本数据已导出')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   }
 }
 
@@ -246,505 +235,292 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="cost">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">成本核算</span>
-          <div class="actions">
-            <el-button type="success" :icon="Download" @click="handleExport">
-              导出
-            </el-button>
-            <el-button type="primary" :icon="Plus" @click="handleAdd">
-              录入成本
-            </el-button>
+  <div class="space-y-4">
+    <Card class="rounded-xl">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-xl font-semibold">成本核算</CardTitle>
+        <div class="flex gap-2">
+          <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出
+          </Button>
+          <Button @click="handleAdd">
+            <Plus class="w-4 h-4 mr-2" />
+            录入成本
+          </Button>
+        </div>
+      </CardHeader>
+    </Card>
+
+    <Card class="rounded-xl">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <Label>关键字</Label>
+            <Input v-model="searchForm.keyword" placeholder="成本名称/关联业务" class="w-[200px]" />
+          </div>
+          <div class="space-y-2">
+            <Label>成本类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>开始日期</Label>
+            <Input type="date" v-model="searchForm.startDate" class="w-[150px]" />
+          </div>
+          <div class="space-y-2">
+            <Label>结束日期</Label>
+            <Input type="date" v-model="searchForm.endDate" class="w-[150px]" />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <XCircle class="w-4 h-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
-    </el-card>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form :model="searchForm" :inline="true">
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="成本名称/关联业务"
-            style="width: 200px"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item label="成本类型">
-          <el-select v-model="searchForm.type" placeholder="全部类型" style="width: 150px">
-            <el-option
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="至">
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" @click="handleSearch">
-            搜索
-          </el-button>
-          <el-button :icon="CircleClose" @click="handleReset">
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">总成本</div>
+          <div class="text-xl font-semibold text-red-500">¥{{ costStats.total.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">采购成本</div>
+          <div class="text-xl font-semibold text-blue-500 mb-2">¥{{ costStats.purchase.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+          <div class="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div class="h-full bg-blue-500 rounded-full" :style="{ width: `${costStats.purchasePercent}%` }"></div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">运营成本</div>
+          <div class="text-xl font-semibold text-green-500 mb-2">¥{{ costStats.operation.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+          <div class="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div class="h-full bg-green-500 rounded-full" :style="{ width: `${costStats.operationPercent}%` }"></div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6 text-center">
+          <div class="text-sm text-muted-foreground mb-3">人力成本</div>
+          <div class="text-xl font-semibold text-amber-500 mb-2">¥{{ costStats.labor.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+          <div class="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 rounded-full" :style="{ width: `${costStats.laborPercent}%` }"></div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="stats-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card total-card">
-          <div class="stat-label">总成本</div>
-          <div class="stat-value">¥{{ costStats.total.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card purchase-card">
-          <div class="stat-label">采购成本</div>
-          <div class="stat-value">¥{{ costStats.purchase.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-          <el-progress :percentage="costStats.purchasePercent" :stroke-width="6" color="#409eff" />
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card operation-card">
-          <div class="stat-label">运营成本</div>
-          <div class="stat-value">¥{{ costStats.operation.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-          <el-progress :percentage="costStats.operationPercent" :stroke-width="6" color="#67c23a" />
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card labor-card">
-          <div class="stat-label">人力成本</div>
-          <div class="stat-value">¥{{ costStats.labor.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-          <el-progress :percentage="costStats.laborPercent" :stroke-width="6" color="#e6a23c" />
-        </el-card>
-      </el-col>
-    </el-row>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <Card class="rounded-xl lg:col-span-2">
+        <CardHeader>
+          <CardTitle class="text-base font-semibold">成本列表</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b">
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">发生日期</th>
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">成本类型</th>
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">成本名称</th>
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">关联业务</th>
+                  <th class="text-right py-3 px-4 font-medium text-muted-foreground">金额</th>
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">状态</th>
+                  <th class="text-left py-3 px-4 font-medium text-muted-foreground">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-if="loading">
+                  <td colspan="7" class="text-center py-8">
+                    <Loader2 class="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                  </td>
+                </tr>
+                <tr v-else-if="!filteredData.length">
+                  <td colspan="7" class="text-center py-8 text-muted-foreground">暂无成本记录</td>
+                </tr>
+                <tr v-else v-for="row in filteredData" :key="row.id" class="border-b hover:bg-muted/50">
+                  <td class="py-3 px-4">{{ row.date }}</td>
+                  <td class="py-3 px-4">
+                    <Badge :variant="typeBadgeVariant(row.type)" class="text-xs">
+                      {{ costTypeMap[row.type] }}
+                    </Badge>
+                  </td>
+                  <td class="py-3 px-4">{{ row.name }}</td>
+                  <td class="py-3 px-4">{{ row.relatedBusiness || '-' }}</td>
+                  <td class="py-3 px-4 text-right font-medium">¥{{ row.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</td>
+                  <td class="py-3 px-4">
+                    <Badge :variant="row.status === 'active' ? 'secondary' : 'outline'" class="text-xs">
+                      {{ row.status === 'active' ? '启用' : '禁用' }}
+                    </Badge>
+                  </td>
+                  <td class="py-3 px-4">
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="sm" @click="handleEdit(row)">
+                        <Edit class="w-4 h-4 mr-1" />
+                        编辑
+                      </Button>
+                      <Button variant="ghost" size="sm" class="text-red-500" @click="handleDelete(row)">
+                        <Trash2 class="w-4 h-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="16">
-        <el-card shadow="hover" class="table-card">
-          <template #header>
-            <span class="card-title">成本列表</span>
-          </template>
-          <el-table
-            :data="filteredData"
-            v-loading="loading"
-            style="width: 100%"
-          >
-            <el-table-column prop="date" label="发生日期" width="120" />
-            <el-table-column label="成本类型" width="120">
-              <template #default="{ row }">
-                <el-tag :type="typeTagType(row.type)" size="small">
-                  {{ costTypeMap[row.type] }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="成本名称" min-width="180" />
-            <el-table-column prop="relatedBusiness" label="关联业务" min-width="150" />
-            <el-table-column label="金额" width="140" align="right">
-              <template #default="{ row }">
-                <span class="amount">¥{{ row.amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="状态" width="80">
-              <template #default="{ row }">
-                <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-                  {{ row.status === 'active' ? '启用' : '禁用' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" link :icon="Edit" @click="handleEdit(row)">
-                  编辑
-                </el-button>
-                <el-button type="danger" link :icon="Delete" @click="handleDelete(row)">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-empty v-if="!filteredData.length" description="暂无成本记录" />
-        </el-card>
-      </el-col>
-
-      <el-col :span="8">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
+      <div class="space-y-4">
+        <Card class="rounded-xl">
+          <CardHeader>
+            <CardTitle class="text-base font-semibold flex items-center gap-2">
+              <TrendingUp class="w-5 h-5 text-blue-500" />
               成本趋势
-            </span>
-          </template>
-          <div class="trend-chart">
-            <div v-if="costTrendData.length > 0" class="chart-container">
-              <div class="chart-bars">
-                <div v-for="(item, index) in costTrendData" :key="index" class="bar-group">
-                  <div class="bar-wrapper">
-                    <div 
-                      class="bar" 
-                      :style="{ height: `${(item.amount / maxCost) * 150}px` }"
-                      :title="`¥${item.amount.toLocaleString()}`"
-                    ></div>
-                  </div>
-                  <div class="bar-label">{{ item.month }}</div>
-                  <div class="bar-value">¥{{ (item.amount / 1000).toFixed(0) }}k</div>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div v-if="costTrendData.length > 0" class="space-y-2">
+              <div class="flex items-end justify-around h-48 pt-4">
+                <div v-for="(item, index) in costTrendData" :key="index" class="flex flex-col items-center flex-1 max-w-[50px]">
+                  <div 
+                    class="w-6 rounded-t bg-gradient-to-t from-red-500 to-red-400 transition-all hover:opacity-80"
+                    :style="{ height: `${(item.amount / maxCost) * 150}px`, minHeight: '4px' }"
+                    :title="`¥${item.amount.toLocaleString()}`"
+                  ></div>
+                  <div class="text-xs text-muted-foreground mt-2">{{ item.month }}</div>
+                  <div class="text-xs font-medium">¥{{ (item.amount / 1000).toFixed(0) }}k</div>
                 </div>
               </div>
             </div>
-            <el-empty v-else description="暂无趋势数据" />
-          </div>
-        </el-card>
+            <div v-else class="text-center py-8 text-muted-foreground">暂无趋势数据</div>
+          </CardContent>
+        </Card>
 
-        <el-card shadow="hover" class="structure-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><PieChart /></el-icon>
+        <Card class="rounded-xl">
+          <CardHeader>
+            <CardTitle class="text-base font-semibold flex items-center gap-2">
+              <PieChart class="w-5 h-5 text-blue-500" />
               成本结构
-            </span>
-          </template>
-          <div class="cost-structure">
-            <div class="structure-item">
-              <div class="structure-label">
-                <span class="dot purchase-dot"></span>
-                <span>采购成本</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="space-y-5">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
+                  <span class="text-sm">采购成本</span>
+                </div>
+                <div class="relative h-2 bg-muted rounded-full overflow-hidden">
+                  <div class="absolute h-full bg-blue-500 rounded-full" :style="{ width: `${costStats.purchasePercent}%` }"></div>
+                </div>
+                <div class="text-right text-sm font-medium">¥{{ costStats.purchase.toLocaleString() }}</div>
               </div>
-              <el-slider
-                :model-value="costStats.purchasePercent"
-                :format-tooltip="(val: number) => val + '%'"
-                :disabled="true"
-                :marks="{ 0: '0%', 100: '100%' }"
-              />
-              <div class="structure-value">¥{{ costStats.purchase.toLocaleString() }}</div>
-            </div>
-            <div class="structure-item">
-              <div class="structure-label">
-                <span class="dot operation-dot"></span>
-                <span>运营成本</span>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                  <span class="text-sm">运营成本</span>
+                </div>
+                <div class="relative h-2 bg-muted rounded-full overflow-hidden">
+                  <div class="absolute h-full bg-green-500 rounded-full" :style="{ width: `${costStats.operationPercent}%` }"></div>
+                </div>
+                <div class="text-right text-sm font-medium">¥{{ costStats.operation.toLocaleString() }}</div>
               </div>
-              <el-slider
-                :model-value="costStats.operationPercent"
-                :format-tooltip="(val: number) => val + '%'"
-                :disabled="true"
-              />
-              <div class="structure-value">¥{{ costStats.operation.toLocaleString() }}</div>
-            </div>
-            <div class="structure-item">
-              <div class="structure-label">
-                <span class="dot labor-dot"></span>
-                <span>人力成本</span>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                  <span class="text-sm">人力成本</span>
+                </div>
+                <div class="relative h-2 bg-muted rounded-full overflow-hidden">
+                  <div class="absolute h-full bg-amber-500 rounded-full" :style="{ width: `${costStats.laborPercent}%` }"></div>
+                </div>
+                <div class="text-right text-sm font-medium">¥{{ costStats.labor.toLocaleString() }}</div>
               </div>
-              <el-slider
-                :model-value="costStats.laborPercent"
-                :format-tooltip="(val: number) => val + '%'"
-                :disabled="true"
-              />
-              <div class="structure-value">¥{{ costStats.labor.toLocaleString() }}</div>
-            </div>
-            <div class="structure-item">
-              <div class="structure-label">
-                <span class="dot other-dot"></span>
-                <span>其他成本</span>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-2.5 h-2.5 rounded-full bg-gray-400"></div>
+                  <span class="text-sm">其他成本</span>
+                </div>
+                <div class="relative h-2 bg-muted rounded-full overflow-hidden">
+                  <div class="absolute h-full bg-gray-400 rounded-full" :style="{ width: `${costStats.otherPercent}%` }"></div>
+                </div>
+                <div class="text-right text-sm font-medium">¥{{ costStats.other.toLocaleString() }}</div>
               </div>
-              <el-slider
-                :model-value="costStats.otherPercent"
-                :format-tooltip="(val: number) => val + '%'"
-                :disabled="true"
-              />
-              <div class="structure-value">¥{{ costStats.other.toLocaleString() }}</div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="editMode ? '编辑成本' : '录入成本'"
-      width="600px"
-    >
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="100px"
-      >
-        <el-form-item label="成本类型" prop="type">
-          <el-select v-model="form.type" placeholder="请选择成本类型" style="width: 100%">
-            <el-option label="采购成本" value="purchase" />
-            <el-option label="运营成本" value="operation" />
-            <el-option label="人力成本" value="labor" />
-            <el-option label="其他成本" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="成本名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入成本名称" />
-        </el-form-item>
-        <el-form-item label="金额" prop="amount">
-          <el-input-number
-            v-model="form.amount"
-            :min="0"
-            :precision="2"
-            :step="100"
-            placeholder="请输入金额"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="发生日期" prop="date">
-          <el-date-picker
-            v-model="form.date"
-            type="date"
-            placeholder="选择日期"
-            style="width: 100%"
-            value-format="YYYY-MM-DD"
-          />
-        </el-form-item>
-        <el-form-item label="关联业务">
-          <el-input v-model="form.relatedBusiness" placeholder="请输入关联业务" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input
-            v-model="form.notes"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注信息"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">
-          {{ editMode ? '更新' : '确认' }}
-        </el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ editMode ? '编辑成本' : '录入成本' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <Label>成本类型 <span class="text-red-500">*</span></Label>
+            <Select v-model="form.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择成本类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="purchase">采购成本</SelectItem>
+                <SelectItem value="operation">运营成本</SelectItem>
+                <SelectItem value="labor">人力成本</SelectItem>
+                <SelectItem value="other">其他成本</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label>成本名称 <span class="text-red-500">*</span></Label>
+            <Input v-model="form.name" placeholder="请输入成本名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>金额 <span class="text-red-500">*</span></Label>
+            <Input type="number" v-model.number="form.amount" placeholder="请输入金额" step="100" />
+          </div>
+          <div class="space-y-2">
+            <Label>发生日期 <span class="text-red-500">*</span></Label>
+            <Input type="date" v-model="form.date" />
+          </div>
+          <div class="space-y-2">
+            <Label>关联业务</Label>
+            <Input v-model="form.relatedBusiness" placeholder="请输入关联业务" />
+          </div>
+          <div class="space-y-2">
+            <Label>备注</Label>
+            <Textarea v-model="form.notes" :rows="3" placeholder="请输入备注信息" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">
+            {{ editMode ? '更新' : '确认' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.cost {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-}
-
-.filter-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.stats-row {
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  border-radius: 12px;
-  text-align: center;
-  padding: 20px 0;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 12px;
-}
-
-.stat-value {
-  font-size: 22px;
-  font-weight: 600;
-  color: #303133;
-  margin-bottom: 12px;
-}
-
-.total-card .stat-value {
-  color: #f56c6c;
-}
-
-.purchase-card .stat-value {
-  color: #409eff;
-}
-
-.operation-card .stat-value {
-  color: #67c23a;
-}
-
-.labor-card .stat-value {
-  color: #e6a23c;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.table-card,
-.chart-card,
-.structure-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.title-icon {
-  color: #409eff;
-}
-
-.amount {
-  font-weight: 600;
-  color: #303133;
-}
-
-.trend-chart {
-  min-height: 200px;
-}
-
-.chart-container {
-  padding: 10px 0;
-}
-
-.chart-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 190px;
-  padding-top: 20px;
-}
-
-.bar-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  max-width: 50px;
-}
-
-.bar-wrapper {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.bar {
-  width: 24px;
-  height: 100px;
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(180deg, #f56c6c 0%, #f78989 100%);
-  transition: height 0.3s ease;
-  min-height: 4px;
-}
-
-.bar-label {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.bar-value {
-  font-size: 11px;
-  color: #606266;
-  margin-top: 4px;
-}
-
-.cost-structure {
-  padding: 10px 0;
-}
-
-.structure-item {
-  margin-bottom: 20px;
-}
-
-.structure-item:last-child {
-  margin-bottom: 0;
-}
-
-.structure-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.purchase-dot {
-  background: #409eff;
-}
-
-.operation-dot {
-  background: #67c23a;
-}
-
-.labor-dot {
-  background: #e6a23c;
-}
-
-.other-dot {
-  background: #909399;
-}
-
-.structure-value {
-  text-align: right;
-  font-size: 13px;
-  font-weight: 600;
-  color: #303133;
-  margin-top: 4px;
-}
-
-:deep(.el-slider) {
-  margin: 0;
-}
-
-:deep(.el-slider__marks-text) {
-  font-size: 10px;
-}
-</style>

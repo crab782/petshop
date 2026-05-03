@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 @Data
 public class FlashSaleDTO {
     private Integer id;
+    private String activityName;
     private Integer merchantId;
     private String merchantName;
     private Integer productId;

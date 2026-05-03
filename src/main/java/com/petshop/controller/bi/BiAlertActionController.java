@@ -244,15 +244,14 @@ public class BiAlertActionController {
             Map<Long, BiAlertActionStatsDTO.ExecutorStat> executorMap = new HashMap<>();
             
             for (BiAlertAction action : actions) {
-                Long executorId = action.getExecutorId();
-                if (executorId == null) {
-                    executorId = 0L;
-                }
+                Long rawExecutorId = action.getExecutorId();
+                final Long executorId = rawExecutorId != null ? rawExecutorId : 0L;
+                final String executorName = action.getExecutorName() != null ? action.getExecutorName() : "系统";
                 
                 BiAlertActionStatsDTO.ExecutorStat stat = executorMap.computeIfAbsent(executorId, k -> {
                     BiAlertActionStatsDTO.ExecutorStat es = new BiAlertActionStatsDTO.ExecutorStat();
                     es.setExecutorId(executorId);
-                    es.setExecutorName(action.getExecutorName() != null ? action.getExecutorName() : "系统");
+                    es.setExecutorName(executorName);
                     es.setActionCount(0);
                     return es;
                 });

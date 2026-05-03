@@ -18,13 +18,14 @@ public interface FinancialStatementService extends IService<FinancialStatement> 
      * 分页查询财务报表
      *
      * @param statementType 报表类型
+     * @param statementStatus 报表状态
      * @param startDate     开始日期
      * @param endDate       结束日期
      * @param pageNum       页码
      * @param pageSize      每页大小
      * @return 财务报表分页数据
      */
-    ApiResponse<Map<String, Object>> getFinancialStatementPage(Integer statementType, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize);
+    ApiResponse<Map<String, Object>> getFinancialStatementPage(Integer statementType, Integer statementStatus, LocalDate startDate, LocalDate endDate, Integer pageNum, Integer pageSize);
 
     /**
      * 查询财务报表详情
@@ -41,6 +42,67 @@ public interface FinancialStatementService extends IService<FinancialStatement> 
      * @return 创建的财务报表
      */
     ApiResponse<FinancialStatement> createFinancialStatement(FinancialStatement financialStatement);
+
+    /**
+     * 更新财务报表
+     *
+     * @param financialStatement 财务报表信息
+     * @return 更新后的财务报表
+     */
+    ApiResponse<FinancialStatement> updateFinancialStatement(FinancialStatement financialStatement);
+
+    /**
+     * 删除财务报表
+     *
+     * @param id 报表 ID
+     * @return 删除结果
+     */
+    ApiResponse<String> deleteFinancialStatement(Long id);
+
+    /**
+     * 生成财务报表
+     *
+     * @param type 报表类型
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 生成的财务报表
+     */
+    ApiResponse<FinancialStatement> generateFinancialStatement(Integer type, LocalDate startDate, LocalDate endDate);
+
+    /**
+     * 审核财务报表
+     *
+     * @param id 报表 ID
+     * @param approved 是否通过
+     * @param opinion 审核意见
+     * @return 审核结果
+     */
+    ApiResponse<String> auditStatement(Long id, boolean approved, String opinion);
+
+    /**
+     * 发布财务报表
+     *
+     * @param id 报表 ID
+     * @return 发布结果
+     */
+    ApiResponse<String> publishStatement(Long id);
+
+    /**
+     * 下载财务报表文件
+     *
+     * @param id 报表 ID
+     * @return 下载结果
+     */
+    ApiResponse<String> downloadStatement(Long id);
+
+    /**
+     * 获取财务数据概览
+     *
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 概览统计数据
+     */
+    ApiResponse<Map<String, Object>> getFinancialOverview(LocalDate startDate, LocalDate endDate);
 
     /**
      * 生成日报表

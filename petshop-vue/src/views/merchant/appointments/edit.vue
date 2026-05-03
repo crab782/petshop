@@ -1,357 +1,373 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Save, Search, User, PawPrint, Calendar, Clock } from 'lucide-vue-next'
+import { searchPets, type Pet } from '@/api/pet'
+import { getAppointment, createAppointment, updateAppointment, type AppointmentRequest } from '@/api/appointment'
+import { getDoctors } from '@/api/staff'
+import { getServices } from '@/api/service'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import {
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElButton,
-  ElCard,
-  ElMessage,
-  ElDatePicker,
-  ElTimePicker,
-  ElRadioGroup,
-  ElRadioButton
-} from 'element-plus'
-import { getAppointmentDetail, updateAppointment, createAppointment } from '@/api/merchant/pms/appointment'
-import dayjs from 'dayjs'
-
-interface Appointment {
-  id?: number
-  userId?: number
-  userName?: string
-  userPhone?: string
-  petId?: number
-  petName?: string
-  serviceItemId?: number
-  serviceItemName?: string
-  technicianId?: number
-  technicianName?: string
-  veterinarianId?: number
-  veterinarianName?: string
-  appointmentTime?: string
-  duration?: number
-  status?: string
-  source?: string
-  totalPrice?: number
-  remark?: string
-}
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 const router = useRouter()
 const route = useRoute()
-const appointmentId = route.params.id as string
-const isEdit = !!appointmentId
 
-const formRef = ref()
 const loading = ref(false)
 const submitting = ref(false)
+const isEdit = computed(() => !!route.params.id)
+const pets = ref<Pet[]>([])
+const doctors = ref<{ id: number; name: string }[]>([])
+const services = ref<{ id: number; name: string; price: number }[]>([])
+const selectedPet = ref<Pet | null>(null)
+const petSearchKeyword = ref('')
+const showPetSearch = ref(false)
 
-const formData = ref<Appointment>({
-  userId: undefined,
-  userName: '',
-  userPhone: '',
-  petId: undefined,
-  petName: '',
-  serviceItemId: undefined,
-  serviceItemName: '',
-  technicianId: undefined,
-  technicianName: '',
-  veterinarianId: undefined,
-  veterinarianName: '',
-  appointmentTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  duration: 60,
-  status: 'pending',
-  source: 'offline',
-  totalPrice: 0,
-  remark: ''
+const form = ref<AppointmentRequest>({
+  petId: 0,
+  ownerName: '',
+  ownerPhone: '',
+  serviceId: 0,
+  doctorId: 0,
+  appointmentDate: '',
+  appointmentTime: '',
+  notes: ''
 })
 
-const serviceOptions = ref([
-  { value: 1, label: '宠物洗澡' },
-  { value: 2, label: '宠物美容' },
-  { value: 3, label: '宠物医疗' },
-  { value: 4, label: '宠物寄养' }
-])
+const timeSlots = computed(() => {
+  const slots = []
+  for (let h = 8; h <= 18; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      const hour = h.toString().padStart(2, '0')
+      const minute = m.toString().padStart(2, '0')
+      slots.push(`${hour}:${minute}`)
+    }
+  }
+  return slots
+})
 
-const technicianOptions = ref([
-  { value: 1, label: '张技师', skills: ['洗澡', '美容'] },
-  { value: 2, label: '李技师', skills: ['洗澡', '医疗'] },
-  { value: 3, label: '王兽医', skills: ['医疗', '手术'] }
-])
-
-const sourceOptions = [
-  { value: 'online', label: '线上预约' },
-  { value: 'offline', label: '到店预约' },
-  { value: 'phone', label: '电话预约' }
-]
-
-const statusOptions = [
-  { value: 'pending', label: '待确认' },
-  { value: 'confirmed', label: '已确认' }
-]
-
-const rules = {
-  userName: [{ required: true, message: '请输入用户名称', trigger: 'blur' }],
-  userPhone: [{ required: true, message: '请输入用户电话', trigger: 'blur' }],
-  petName: [{ required: true, message: '请输入宠物名称', trigger: 'blur' }],
-  serviceItemId: [{ required: true, message: '请选择服务项目', trigger: 'change' }],
-  appointmentTime: [{ required: true, message: '请选择预约时间', trigger: 'change' }],
-  duration: [{ required: true, message: '请输入服务时长', trigger: 'blur' }]
+const searchPetsList = async () => {
+  if (!petSearchKeyword.value) {
+    pets.value = []
+    return
+  }
+  
+  try {
+    pets.value = await searchPets(petSearchKeyword.value)
+  } catch (error) {
+    console.error('搜索宠物失败:', error)
+  }
 }
 
-const fetchAppointment = async () => {
-  if (!isEdit) return
-  
+const selectPet = (pet: Pet) => {
+  selectedPet.value = pet
+  form.value.petId = pet.id
+  form.value.ownerName = pet.ownerName
+  form.value.ownerPhone = pet.ownerPhone
+  showPetSearch.value = false
+}
+
+const loadDoctors = async () => {
+  try {
+    doctors.value = await getDoctors()
+  } catch (error) {
+    console.error('加载医生列表失败:', error)
+  }
+}
+
+const loadServices = async () => {
+  try {
+    services.value = await getServices()
+  } catch (error) {
+    console.error('加载服务列表失败:', error)
+  }
+}
+
+const loadAppointment = async () => {
+  const id = route.params.id as string
+  if (!id) return
+
   loading.value = true
   try {
-    const res = await getAppointmentDetail(parseInt(appointmentId))
-    formData.value = {
-      ...formData.value,
-      ...res
+    const appointment = await getAppointment(parseInt(id))
+    form.value = {
+      petId: appointment.petId,
+      ownerName: appointment.ownerName,
+      ownerPhone: appointment.ownerPhone,
+      serviceId: appointment.serviceId,
+      doctorId: appointment.doctorId,
+      appointmentDate: appointment.appointmentDate,
+      appointmentTime: appointment.appointmentTime,
+      notes: appointment.notes || ''
     }
+    selectedPet.value = {
+      id: appointment.petId,
+      name: appointment.petName,
+      species: appointment.petType,
+      breed: '',
+      gender: 'male',
+      age: 0,
+      ownerName: appointment.ownerName,
+      ownerPhone: appointment.ownerPhone
+    } as Pet
   } catch (error) {
-    console.error('获取预约详情失败:', error)
-    ElMessage.error('获取预约详情失败')
+    toast.error('加载预约信息失败')
+    console.error('加载预约信息失败:', error)
   } finally {
     loading.value = false
   }
 }
 
 const handleSubmit = async () => {
+  if (!form.value.petId) {
+    toast.error('请选择宠物')
+    return
+  }
+  if (!form.value.serviceId) {
+    toast.error('请选择服务项目')
+    return
+  }
+  if (!form.value.appointmentDate) {
+    toast.error('请选择预约日期')
+    return
+  }
+  if (!form.value.appointmentTime) {
+    toast.error('请选择预约时间')
+    return
+  }
+
+  submitting.value = true
   try {
-    await formRef.value.validate()
-    submitting.value = true
-    
-    if (isEdit) {
-      await updateAppointment(parseInt(appointmentId), formData.value)
-      ElMessage.success('预约更新成功')
+    if (isEdit.value) {
+      await updateAppointment(parseInt(route.params.id as string), form.value)
+      toast.success('预约更新成功')
     } else {
-      await createAppointment(formData.value)
-      ElMessage.success('预约创建成功')
+      await createAppointment(form.value)
+      toast.success('预约创建成功')
     }
-    
     router.push('/merchant/appointments')
   } catch (error: any) {
-    if (error !== false) {
-      console.error('提交失败:', error)
-      ElMessage.error(isEdit ? '更新失败' : '创建失败')
-    }
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
 }
 
-const handleCancel = () => {
-  router.push('/merchant/appointments')
-}
-
-const handleServiceChange = (serviceId: number) => {
-  const service = serviceOptions.value.find(opt => opt.value === serviceId)
-  if (service) {
-    formData.value.serviceItemName = service.label
-  }
-}
-
-const handleTechnicianChange = (technicianId: number) => {
-  const technician = technicianOptions.value.find(opt => opt.value === technicianId)
-  if (technician) {
-    formData.value.technicianName = technician.label
-  }
+const goBack = () => {
+  router.back()
 }
 
 onMounted(() => {
-  fetchAppointment()
+  loadDoctors()
+  loadServices()
+  if (isEdit.value) {
+    loadAppointment()
+  }
 })
 </script>
 
 <template>
-  <div class="appointment-edit">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">{{ isEdit ? '编辑预约' : '创建预约' }}</span>
-          <el-button @click="handleCancel">返回列表</el-button>
+  <div class="appointment-edit p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">{{ isEdit ? '编辑预约' : '新建预约' }}</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">宠物信息</h3>
+          
+          <div v-if="!selectedPet && !isEdit" class="mb-6">
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="petSearchKeyword"
+                placeholder="搜索宠物名称或主人姓名"
+                class="pl-9"
+                @focus="showPetSearch = true"
+                @input="searchPetsList"
+              />
+            </div>
+            
+            <div v-if="showPetSearch && pets.length > 0" class="mt-2 border rounded-lg overflow-hidden">
+              <div
+                v-for="pet in pets"
+                :key="pet.id"
+                class="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                @click="selectPet(pet)"
+              >
+                <div class="flex items-center gap-2">
+                  <PawPrint class="w-4 h-4 text-muted-foreground" />
+                  <span class="font-medium">{{ pet.name }}</span>
+                  <span class="text-muted-foreground text-sm">{{ pet.species }}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  <User class="w-3 h-3" />
+                  主人: {{ pet.ownerName }} ({{ pet.ownerPhone }})
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="selectedPet" class="mb-6 p-4 rounded-lg bg-gray-50/50">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <PawPrint class="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <div class="font-semibold">{{ selectedPet.name }}</div>
+                  <div class="text-sm text-muted-foreground">{{ selectedPet.species }}</div>
+                </div>
+              </div>
+              <Button v-if="!isEdit" variant="outline" size="sm" @click="selectedPet = null; form.petId = 0">
+                更换
+              </Button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="grid gap-2">
+              <Label for="ownerName">主人姓名</Label>
+              <Input id="ownerName" v-model="form.ownerName" placeholder="请输入主人姓名" />
+            </div>
+            <div class="grid gap-2">
+              <Label for="ownerPhone">联系电话</Label>
+              <Input id="ownerPhone" v-model="form.ownerPhone" placeholder="请输入联系电话" />
+            </div>
+          </div>
         </div>
-      </template>
 
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="120px"
-        v-loading="loading"
-      >
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="用户名称" prop="userName">
-              <el-input v-model="formData.userName" placeholder="请输入用户名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="用户电话" prop="userPhone">
-              <el-input v-model="formData.userPhone" placeholder="请输入用户电话" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">预约信息</h3>
+          
+          <div class="space-y-4">
+            <div class="grid gap-2">
+              <Label>服务项目</Label>
+              <Select v-model="form.serviceId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择服务项目" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="service in services" :key="service.id" :value="service.id">
+                    {{ service.name }} - ¥{{ service.price }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="宠物名称" prop="petName">
-              <el-input v-model="formData.petName" placeholder="请输入宠物名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="预约来源" prop="source">
-              <el-radio-group v-model="formData.source">
-                <el-radio-button
-                  v-for="option in sourceOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
+            <div class="grid gap-2">
+              <Label>预约医生</Label>
+              <Select v-model="form.doctorId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择医生（可选）" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="0">不指定</SelectItem>
+                  <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                    {{ doctor.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="服务项目" prop="serviceItemId">
-              <el-select
-                v-model="formData.serviceItemId"
-                placeholder="请选择服务项目"
-                style="width: 100%"
-                @change="handleServiceChange"
-              >
-                <el-option
-                  v-for="option in serviceOptions"
-                  :key="option.value"
-                  :value="option.value"
-                  :label="option.label"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="服务时长 (分钟)" prop="duration">
-              <el-input-number
-                v-model="formData.duration"
-                :min="15"
-                :step="15"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="grid gap-2">
+                <Label for="appointmentDate">预约日期</Label>
+                <Input id="appointmentDate" v-model="form.appointmentDate" type="date" />
+              </div>
+              <div class="grid gap-2">
+                <Label>预约时间</Label>
+                <Select v-model="form.appointmentTime">
+                  <SelectTrigger>
+                    <SelectValue placeholder="选择时间" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="slot in timeSlots" :key="slot" :value="slot">
+                      {{ slot }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="预约时间" prop="appointmentTime">
-              <el-date-picker
-                v-model="formData.appointmentTime"
-                type="datetime"
-                placeholder="选择预约时间"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="预约状态" prop="status">
-              <el-select
-                v-model="formData.status"
-                placeholder="请选择状态"
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="option in statusOptions"
-                  :key="option.value"
-                  :value="option.value"
-                  :label="option.label"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+            <div class="grid gap-2">
+              <Label for="notes">备注</Label>
+              <textarea
+                id="notes"
+                v-model="form.notes"
+                placeholder="请输入备注信息"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+          </div>
+        </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="分配技师" prop="technicianId">
-              <el-select
-                v-model="formData.technicianId"
-                placeholder="请选择技师"
-                style="width: 100%"
-                clearable
-                @change="handleTechnicianChange"
-              >
-                <el-option
-                  v-for="option in technicianOptions"
-                  :key="option.value"
-                  :value="option.value"
-                  :label="option.label"
-                >
-                  <span>{{ option.label }}</span>
-                  <span style="float: right; color: #8492a6; font-size: 12px">
-                    {{ option.skills.join(', ') }}
-                  </span>
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="服务总价" prop="totalPrice">
-              <el-input-number
-                v-model="formData.totalPrice"
-                :min="0"
-                :precision="2"
-                :step="10"
-                style="width: 100%"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <div class="flex gap-3">
+          <Button variant="outline" @click="goBack">取消</Button>
+          <Button :loading="submitting" @click="handleSubmit">
+            <Save class="w-4 h-4 mr-1" />
+            保存
+          </Button>
+        </div>
+      </div>
 
-        <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="formData.remark"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入备注信息"
-          />
-        </el-form-item>
+      <div class="space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">预约须知</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground">
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请提前确认预约时间
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              如需取消请提前通知
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请准时到达，过时可能需要重新排队
+            </li>
+          </ul>
+        </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">
-            {{ isEdit ? '保存' : '创建' }}
-          </el-button>
-          <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">预约时间</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2">
+              <Calendar class="w-4 h-4 text-muted-foreground" />
+              <span>{{ form.appointmentDate || '未选择日期' }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <Clock class="w-4 h-4 text-muted-foreground" />
+              <span>{{ form.appointmentTime || '未选择时间' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .appointment-edit {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-:deep(.el-form-item__label) {
-  font-weight: 500;
+  max-width: 1000px;
+  margin: 0 auto;
 }
 </style>

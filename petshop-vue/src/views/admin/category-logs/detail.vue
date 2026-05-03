@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { getCategoryLogDetail } from '@/api/categoryLog'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { ArrowLeft, Loader2, AlertCircle, Database, Code, FileText } from 'lucide-vue-next'
 
 interface CategoryLog {
   id: number
@@ -54,15 +58,15 @@ const operationModuleMap: Record<string, string> = {
   SYSTEM: '系统管理'
 }
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  success: { label: '成功', type: 'success' },
-  failure: { label: '失败', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: string }> = {
+  success: { label: '成功', variant: 'success' },
+  failure: { label: '失败', variant: 'destructive' }
 }
 
 const loadLogDetail = async () => {
   const id = route.query.id as string
   if (!id) {
-    ElMessage.error('日志 ID 不能为空')
+    toast.error('日志 ID 不能为空')
     return
   }
 
@@ -72,10 +76,10 @@ const loadLogDetail = async () => {
     if (res.code === 200) {
       logDetail.value = res.data
     } else {
-      ElMessage.error(res.message || '加载日志详情失败')
+      toast.error(res.message || '加载日志详情失败')
     }
   } catch (error: any) {
-    ElMessage.error(error.message || '加载日志详情失败')
+    toast.error(error.message || '加载日志详情失败')
     console.error('Error loading log detail:', error)
   } finally {
     loading.value = false
@@ -96,159 +100,141 @@ const formatJSON = (jsonString: string) => {
   }
 }
 
+const getOperationTypeVariant = (type: string) => {
+  if (type === 'DELETE') return 'destructive'
+  if (type === 'CREATE') return 'success'
+  return 'warning'
+}
+
 onMounted(() => {
   loadLogDetail()
 })
 </script>
 
 <template>
-  <div class="category-log-detail-container">
-    <div class="page-header">
-      <div class="header-left">
-        <el-button link @click="handleBack">
-          <el-icon><ArrowLeft /></el-icon>
-        </el-button>
-        <h2 class="page-title">操作日志详情</h2>
+  <div class="category-log-detail-container space-y-6">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="icon" @click="handleBack">
+          <ArrowLeft class="h-5 w-5" />
+        </Button>
+        <h2 class="text-xl font-bold">操作日志详情</h2>
       </div>
     </div>
 
-    <el-card shadow="hover" v-loading="loading">
-      <el-descriptions
-        v-if="logDetail"
-        :column="2"
-        border
-      >
-        <el-descriptions-item label="日志 ID">
-          {{ logDetail.id }}
-        </el-descriptions-item>
-        <el-descriptions-item label="操作人">
-          {{ logDetail.operatorName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="操作人 ID">
-          {{ logDetail.operatorId }}
-        </el-descriptions-item>
-        <el-descriptions-item label="操作模块">
-          <el-tag size="small" type="info">
-            {{ operationModuleMap[logDetail.operationModule] || logDetail.operationModule }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="操作类型">
-          <el-tag
-            size="small"
-            :type="logDetail.operationType === 'DELETE' ? 'danger' : logDetail.operationType === 'CREATE' ? 'success' : 'warning'"
-          >
-            {{ operationTypeMap[logDetail.operationType] || logDetail.operationType }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="操作状态">
-          <el-tag :type="statusMap[logDetail.status]?.type || 'info'" size="small">
-            {{ statusMap[logDetail.status]?.label || logDetail.status }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="请求 URL" :span="2">
-          <el-tag size="small">{{ logDetail.requestMethod }}</el-tag>
-          <span style="margin-left: 10px">{{ logDetail.requestUrl }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="IP 地址">
-          {{ logDetail.ipAddress }}
-        </el-descriptions-item>
-        <el-descriptions-item label="地理位置">
-          {{ logDetail.location || '未知' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="执行耗时">
-          {{ logDetail.executionTime }} ms
-        </el-descriptions-item>
-        <el-descriptions-item label="响应状态">
-          <el-tag :type="logDetail.responseStatus === 200 ? 'success' : 'danger'" size="small">
-            {{ logDetail.responseStatus }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="操作时间">
-          {{ logDetail.createdAt }}
-        </el-descriptions-item>
-        <el-descriptions-item label="操作描述" :span="2">
-          {{ logDetail.operationDescription || '无' }}
-        </el-descriptions-item>
-      </el-descriptions>
+    <Card>
+      <div class="relative">
+        <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10 rounded-lg">
+          <div class="flex items-center gap-2">
+            <Loader2 class="h-4 w-4 animate-spin" />
+            <span class="text-sm text-muted-foreground">加载中...</span>
+          </div>
+        </div>
 
-      <el-divider v-if="logDetail" />
+        <div v-if="logDetail" class="p-6 space-y-6">
+          <dl class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">日志 ID</dt>
+              <dd class="font-medium">{{ logDetail.id }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作人</dt>
+              <dd class="font-medium">{{ logDetail.operatorName }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作人 ID</dt>
+              <dd class="font-medium">{{ logDetail.operatorId }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作模块</dt>
+              <dd>
+                <Badge variant="outline">
+                  {{ operationModuleMap[logDetail.operationModule] || logDetail.operationModule }}
+                </Badge>
+              </dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作类型</dt>
+              <dd>
+                <Badge :variant="getOperationTypeVariant(logDetail.operationType)">
+                  {{ operationTypeMap[logDetail.operationType] || logDetail.operationType }}
+                </Badge>
+              </dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作状态</dt>
+              <dd>
+                <Badge :variant="statusMap[logDetail.status]?.variant || 'secondary'">
+                  {{ statusMap[logDetail.status]?.label || logDetail.status }}
+                </Badge>
+              </dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">请求 URL</dt>
+              <dd class="flex items-center gap-2">
+                <Badge variant="outline" :class="logDetail.requestMethod === 'GET' ? 'bg-green-100 text-green-800' : logDetail.requestMethod === 'POST' ? 'bg-blue-100 text-blue-800' : logDetail.requestMethod === 'PUT' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'">
+                  {{ logDetail.requestMethod }}
+                </Badge>
+                <span class="font-mono text-sm">{{ logDetail.requestUrl }}</span>
+              </dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">IP 地址</dt>
+              <dd class="font-mono text-sm">{{ logDetail.ipAddress }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">地理位置</dt>
+              <dd>{{ logDetail.location || '未知' }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">执行耗时</dt>
+              <dd>{{ logDetail.executionTime }} ms</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">响应状态</dt>
+              <dd>
+                <Badge :variant="logDetail.responseStatus === 200 ? 'success' : 'destructive'">
+                  {{ logDetail.responseStatus }}
+                </Badge>
+              </dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">操作时间</dt>
+              <dd>{{ logDetail.createdAt }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">操作描述</dt>
+              <dd>{{ logDetail.operationDescription || '无' }}</dd>
+            </div>
+          </dl>
 
-      <div v-if="logDetail" class="detail-section">
-        <h3 class="section-title">请求参数</h3>
-        <el-input
-          type="textarea"
-          :model-value="formatJSON(logDetail.requestParams)"
-          :rows="6"
-          readonly
-          class="json-content"
-        />
+          <div class="border-t pt-6">
+            <div class="flex items-center gap-2 mb-4">
+              <Code class="h-5 w-5 text-primary" />
+              <h3 class="text-base font-semibold">请求参数</h3>
+            </div>
+            <pre class="bg-muted/50 p-4 rounded-lg font-mono text-xs leading-relaxed overflow-x-auto max-h-[300px] overflow-y-auto">{{ formatJSON(logDetail.requestParams) }}</pre>
+          </div>
+
+          <div v-if="logDetail.errorMessage" class="border-t pt-6">
+            <div class="flex items-center gap-2 mb-4">
+              <AlertCircle class="h-5 w-5 text-red-500" />
+              <h3 class="text-base font-semibold text-red-500">错误信息</h3>
+            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{{ logDetail.errorMessage }}</AlertDescription>
+            </Alert>
+          </div>
+
+          <div v-if="logDetail.operationDetail" class="border-t pt-6">
+            <div class="flex items-center gap-2 mb-4">
+              <FileText class="h-5 w-5 text-primary" />
+              <h3 class="text-base font-semibold">操作详情</h3>
+            </div>
+            <pre class="bg-muted/50 p-4 rounded-lg font-mono text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">{{ logDetail.operationDetail }}</pre>
+          </div>
+        </div>
       </div>
-
-      <el-divider v-if="logDetail && logDetail.errorMessage" />
-
-      <div v-if="logDetail && logDetail.errorMessage" class="detail-section">
-        <h3 class="section-title" style="color: #f56c6c">错误信息</h3>
-        <el-alert
-          :title="logDetail.errorMessage"
-          type="error"
-          :closable="false"
-          show-icon
-        />
-      </div>
-
-      <el-divider v-if="logDetail && logDetail.operationDetail" />
-
-      <div v-if="logDetail && logDetail.operationDetail" class="detail-section">
-        <h3 class="section-title">操作详情</h3>
-        <el-input
-          type="textarea"
-          :model-value="logDetail.operationDetail"
-          :rows="4"
-          readonly
-        />
-      </div>
-    </el-card>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.category-log-detail-container {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.detail-section {
-  margin-top: 20px;
-}
-
-.section-title {
-  margin: 0 0 15px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.json-content {
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 13px;
-}
-</style>

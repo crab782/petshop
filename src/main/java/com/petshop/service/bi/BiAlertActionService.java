@@ -3,6 +3,7 @@ package com.petshop.service.bi;
 import com.petshop.entity.bi.BiAlertAction;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface BiAlertActionService {
 
@@ -17,4 +18,8 @@ public interface BiAlertActionService {
     void confirmAction(Long actionId, String confirmedBy);
 
     void undoAction(Long actionId, String reason);
+
+    List<BiAlertAction> getAllActions();
+
+    BiAlertAction getActionById(Long id);
 }

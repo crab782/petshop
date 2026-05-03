@@ -14,6 +14,11 @@ public class PaymentCallbackHandler {
     private final Map<String, PaymentCallbackRecord> processedCallbacks = new ConcurrentHashMap<>();
     private static final long CALLBACK_EXPIRE_HOURS = 24;
 
+    public void handleCallback(PaymentCallback callback) {
+        log.info("Handling payment callback: orderId={}, status={}", callback.getOrderId(), callback.getStatus());
+        processedCallbacks.put(callback.getOrderId(), new PaymentCallbackRecord());
+    }
+
     public boolean processCallback(String paymentId, String callbackId, Map<String, Object> callbackData) {
         if (isCallbackProcessed(callbackId)) {
             log.warn("Callback already processed: {}", callbackId);

@@ -31,4 +31,10 @@ public class PageResult<T> {
     
     @Schema(description = "总页数")
     private Integer pages;
+
+    @Schema(description = "当前页")
+    private Long current;
+
+    @Schema(description = "每页大小")
+    private Long size;
 }

@@ -46,6 +46,15 @@ public class Pet implements Serializable {
     @TableField("weight")
     private java.math.BigDecimal weight;
 
+    @TableField("health_condition")
+    private String healthCondition;
+
+    @TableField("pet_type")
+    private String petType;
+
+    @TableField("category_id")
+    private Integer categoryId;
+
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
@@ -79,4 +88,10 @@ public class Pet implements Serializable {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public String getHealthCondition() { return healthCondition; }
+    public void setHealthCondition(String healthCondition) { this.healthCondition = healthCondition; }
+    public String getPetType() { return petType; }
+    public void setPetType(String petType) { this.petType = petType; }
+    public Integer getCategoryId() { return categoryId; }
+    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
 }

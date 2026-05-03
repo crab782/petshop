@@ -5,6 +5,9 @@ import com.petshop.orderhub.entity.EscrowAccount;
 import com.petshop.orderhub.service.EscrowAccountService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeansException;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -13,9 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class PaymentSuccessListener {
+public class PaymentSuccessListener implements ApplicationContextAware {
 
     private final EscrowAccountService escrowAccountService;
+    private ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(ApplicationContext ctx) throws BeansException {
+        this.applicationContext = ctx;
+    }
 
     /**
      * 处理支付成功事件
@@ -65,20 +74,22 @@ public class PaymentSuccessListener {
     private void updateOrderEscrowStatus(Integer orderId, String orderType, String escrowStatus) {
         try {
             if ("APPOINTMENT".equals(orderType)) {
-                com.petshop.entity.Appointment appointment = 
-                        new com.petshop.entity.Appointment().setId(orderId).setEscrowStatus(escrowStatus);
+                com.petshop.entity.Appointment appointment = new com.petshop.entity.Appointment();
+                appointment.setId(orderId);
+                appointment.setEscrowStatus(escrowStatus);
                 com.petshop.service.AppointmentService appointmentService = 
                         (com.petshop.service.AppointmentService) getSpringBean("appointmentService");
                 if (appointmentService != null) {
-                    appointmentService.updateById(appointment);
+                    appointmentService.updateAppointment(appointment);
                 }
             } else if ("PRODUCT".equals(orderType)) {
-                com.petshop.entity.ProductOrder order = 
-                        new com.petshop.entity.ProductOrder().setId(orderId).setEscrowStatus(escrowStatus);
+                com.petshop.entity.ProductOrder order = new com.petshop.entity.ProductOrder();
+                order.setId(orderId);
+                order.setEscrowStatus(escrowStatus);
                 com.petshop.service.ProductOrderService productOrderService = 
                         (com.petshop.service.ProductOrderService) getSpringBean("productOrderService");
                 if (productOrderService != null) {
-                    productOrderService.updateById(order);
+                    productOrderService.updateProductOrder(order);
                 }
             }
         } catch (Exception e) {
@@ -88,7 +99,10 @@ public class PaymentSuccessListener {
 
     private Object getSpringBean(String beanName) {
         try {
-            return com.petshop.config.SpringContextUtils.getBean(beanName);
+            if (applicationContext != null) {
+                return applicationContext.getBean(beanName);
+            }
+            return null;
         } catch (Exception e) {
             log.warn("获取 Spring Bean 失败：{}", beanName);
             return null;

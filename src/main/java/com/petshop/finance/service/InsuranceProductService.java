@@ -1,8 +1,7 @@
 package com.petshop.finance.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.InsuranceProduct;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -30,10 +29,11 @@ public interface InsuranceProductService {
     /**
      * 分页查询所有保险产品
      *
-     * @param pageable 分页参数
+     * @param current 当前页
+     * @param size 每页大小
      * @return 分页结果
      */
-    Page<InsuranceProduct> findAll(Pageable pageable);
+    Page<InsuranceProduct> findAll(int current, int size);
 
     /**
      * 根据保险类型查询产品列表
@@ -114,7 +114,8 @@ public interface InsuranceProductService {
      * @param type              保险类型
      * @param status            产品状态
      * @param insuranceCompany  保险公司
-     * @param pageable          分页参数
+     * @param current           当前页
+     * @param size              每页大小
      * @return 分页结果
      */
     Page<InsuranceProduct> searchProducts(
@@ -122,7 +123,8 @@ public interface InsuranceProductService {
             String type,
             String status,
             String insuranceCompany,
-            Pageable pageable);
+            int current,
+            int size);
 
     /**
      * 统计指定状态的保险产品数量

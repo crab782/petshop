@@ -302,16 +302,15 @@ public class PlatformFinanceController {
     }
 
     @GetMapping("/insurance/products")
-    public ResponseEntity<ApiResponse<Page<InsuranceProduct>>> getInsuranceProducts(
+    public ResponseEntity<ApiResponse<com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct>>> getInsuranceProducts(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         try {
-            Pageable pageable = PageRequest.of(page, size);
-            Page<InsuranceProduct> products = insuranceProductService.searchProducts(
-                    name, type, status, null, pageable);
+            com.baomidou.mybatisplus.extension.plugins.pagination.Page<InsuranceProduct> products = insuranceProductService.searchProducts(
+                    name, type, status, null, page + 1, size);
             return ResponseEntity.ok(ApiResponse.success(products));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

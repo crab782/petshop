@@ -1,8 +1,33 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import { getAllReviews, deleteReview, type Review } from '@/api/admin'
-import { Search, Refresh, View, Delete } from '@element-plus/icons-vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Search,
+  Refresh,
+  Eye,
+  Trash2,
+  Loader2,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Home,
+  MessageSquare
+} from 'lucide-vue-next'
 
 const loading = ref(false)
 const reviewList = ref<Review[]>([])
@@ -14,6 +39,12 @@ const total = ref(0)
 
 const detailDialogVisible = ref(false)
 const currentReview = ref<Review | null>(null)
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
 
 const filteredList = computed(() => {
   if (!searchQuery.value) return reviewList.value
@@ -29,6 +60,10 @@ const paginatedList = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
   return filteredList.value.slice(start, end)
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(filteredList.value.length / pageSize.value)
 })
 
 const stats = computed(() => {
@@ -63,7 +98,7 @@ const loadReviews = async () => {
     }))
     total.value = filteredList.value.length
   } catch (error) {
-    ElMessage.error('加载评价列表失败')
+    toast.error('加载评价列表失败')
     console.error('Error loading reviews:', error)
   } finally {
     loading.value = false
@@ -94,36 +129,50 @@ const handleView = (row: Review) => {
   detailDialogVisible.value = true
 }
 
-const handleDelete = (row: Review) => {
-  ElMessageBox.confirm(
-    `确定要删除该评价吗？删除后将无法恢复。`,
-    '删除确认',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
-    try {
-      await deleteReview(row.id)
-      ElMessage.success('删除成功')
-      loadReviews()
-    } catch (error) {
-      ElMessage.error('删除失败，请重试')
-      console.error('Error deleting review:', error)
-    }
-  }).catch(() => {})
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
 }
 
-const getRatingType = (rating: number) => {
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
+}
+
+const handleDelete = (row: Review) => {
+  showConfirm(
+    '删除确认',
+    `确定要删除该评价吗？删除后将无法恢复。`,
+    async () => {
+      try {
+        await deleteReview(row.id)
+        toast.success('删除成功')
+        loadReviews()
+      } catch (error) {
+        toast.error('删除失败，请重试')
+        console.error('Error deleting review:', error)
+      }
+    }
+  )
+}
+
+const getRatingVariant = (rating: number) => {
   if (rating >= 4) return 'success'
   if (rating >= 3) return 'warning'
-  return 'danger'
+  return 'destructive'
 }
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
   return dateStr
+}
+
+const renderStars = (rating: number) => {
+  return Array.from({ length: 5 }, (_, i) => i < rating)
 }
 
 onMounted(() => {
@@ -132,180 +181,271 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="reviews-container">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>评价管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="reviews-container space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="flex items-center hover:text-foreground transition-colors">
+        <Home class="h-4 w-4" />
+      </router-link>
+      <span>/</span>
+      <span class="flex items-center text-foreground font-medium">
+        <MessageSquare class="h-4 w-4 mr-1" />
+        评价管理
+      </span>
+    </nav>
 
-    <el-card shadow="hover" class="stats-card">
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <div class="stat-item">
-            <div class="stat-value">{{ stats.totalReviews }}</div>
-            <div class="stat-label">总评价数</div>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="grid grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary mb-2">{{ stats.totalReviews }}</div>
+            <div class="text-sm text-muted-foreground">总评价数</div>
           </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="stat-item">
-            <div class="stat-value">{{ stats.avgRating }}</div>
-            <div class="stat-label">平均评分</div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary mb-2">{{ stats.avgRating }}</div>
+            <div class="text-sm text-muted-foreground">平均评分</div>
           </div>
-        </el-col>
-        <el-col :span="8">
-          <div class="stat-item">
-            <div class="stat-value">{{ stats.goodRatingRate }}%</div>
-            <div class="stat-label">好评率</div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary mb-2">{{ stats.goodRatingRate }}%</div>
+            <div class="text-sm text-muted-foreground">好评率</div>
           </div>
-        </el-col>
-      </el-row>
-    </el-card>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form inline>
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="服务名称/商家名称/用户名称"
-            clearable
-            style="width: 280px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <Card>
+      <CardHeader class="pb-4">
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex-1 min-w-[280px]">
+            <label class="text-sm font-medium mb-2 block">关键词搜索</label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="服务名称/商家名称/用户名称"
+                class="pl-10"
+                @keyup.enter="handleSearch"
+              />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="评价ID" width="80" />
-        <el-table-column prop="serviceName" label="服务名称" min-width="150" />
-        <el-table-column prop="merchantName" label="商家名称" min-width="150" />
-        <el-table-column prop="userName" label="用户名称" min-width="120" />
-        <el-table-column label="评分" width="150">
-          <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled text-color="#ff9900" />
-          </template>
-        </el-table-column>
-        <el-table-column prop="comment" label="评价内容" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="createdAt" label="评价时间" width="180" />
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="handleView(row)">
-              <el-icon><View /></el-icon> 查看
-            </el-button>
-            <el-button type="danger" size="small" @click="handleDelete(row)">
-              <el-icon><Delete /></el-icon> 删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardContent class="pt-6">
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <Loader2 class="h-4 w-4 animate-spin" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">评价ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">服务名称</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">商家名称</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[120px]">用户名称</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[150px]">评分</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[200px]">评价内容</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[180px]">评价时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[150px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in paginatedList"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4 font-medium">{{ row.serviceName }}</td>
+                  <td class="p-4">{{ row.merchantName }}</td>
+                  <td class="p-4">{{ row.userName }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-1">
+                      <Star
+                        v-for="(filled, index) in renderStars(row.rating)"
+                        :key="index"
+                        class="h-4 w-4"
+                        :class="filled ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'"
+                      />
+                    </div>
+                  </td>
+                  <td class="p-4 text-muted-foreground truncate max-w-[200px]" :title="row.comment">{{ row.comment || '-' }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handleView(row)">
+                        <Eye class="h-4 w-4 mr-1" />
+                        查看
+                      </Button>
+                      <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="paginatedList.length === 0 && !loading">
+                  <td colspan="8" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ filteredList.length }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handleSizeChange(pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="currentPage === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="currentPage === 1"
+              @click="handlePageChange(currentPage - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ currentPage }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="currentPage >= totalPages"
+              @click="handlePageChange(currentPage + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="currentPage >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      title="评价详情"
-      width="600px"
-    >
-      <div v-if="currentReview" class="review-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="评价ID">{{ currentReview.id }}</el-descriptions-item>
-          <el-descriptions-item label="评分">
-            <el-rate v-model="currentReview.rating" disabled text-color="#ff9900" />
-          </el-descriptions-item>
-          <el-descriptions-item label="服务名称" :span="2">{{ currentReview.serviceName }}</el-descriptions-item>
-          <el-descriptions-item label="商家名称" :span="2">{{ currentReview.merchantName }}</el-descriptions-item>
-          <el-descriptions-item label="用户名称" :span="2">{{ currentReview.userName }}</el-descriptions-item>
-          <el-descriptions-item label="评价时间" :span="2">{{ formatDate(currentReview.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="订单编号" :span="2">
-            {{ currentReview.orderNo || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="评价内容" :span="2">
-            <div class="comment-content">{{ currentReview.comment || '暂无评价内容' }}</div>
-          </el-descriptions-item>
-        </el-descriptions>
-      </div>
-      <template #footer>
-        <el-button @click="detailDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>评价详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentReview" class="py-4">
+          <dl class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">评价ID</dt>
+              <dd class="font-medium">{{ currentReview.id }}</dd>
+            </div>
+            <div class="space-y-1">
+              <dt class="text-sm text-muted-foreground">评分</dt>
+              <dd>
+                <div class="flex items-center gap-1">
+                  <Star
+                    v-for="(filled, index) in renderStars(currentReview.rating)"
+                    :key="index"
+                    class="h-4 w-4"
+                    :class="filled ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'"
+                  />
+                </div>
+              </dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">服务名称</dt>
+              <dd class="font-medium">{{ currentReview.serviceName }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">商家名称</dt>
+              <dd class="font-medium">{{ currentReview.merchantName }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">用户名称</dt>
+              <dd class="font-medium">{{ currentReview.userName }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">评价时间</dt>
+              <dd class="font-medium">{{ formatDate(currentReview.createdAt) }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">订单编号</dt>
+              <dd class="font-medium">{{ currentReview.orderNo || '-' }}</dd>
+            </div>
+            <div class="col-span-2 space-y-1">
+              <dt class="text-sm text-muted-foreground">评价内容</dt>
+              <dd class="bg-muted/50 p-3 rounded-lg whitespace-pre-wrap break-words">{{ currentReview.comment || '暂无评价内容' }}</dd>
+            </div>
+          </dl>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="detailDialogVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button variant="destructive" @click="handleConfirm">
+            确定删除
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.reviews-container {
-  padding: 0;
-}
-
-.stats-card {
-  margin-top: 20px;
-}
-
-.stat-item {
-  text-align: center;
-  padding: 10px 0;
-}
-
-.stat-value {
-  font-size: 28px;
-  font-weight: bold;
-  color: #409eff;
-  margin-bottom: 8px;
-}
-
-.stat-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.filter-card {
-  margin-top: 20px;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.review-detail {
-  padding: 10px 0;
-}
-
-.comment-content {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-</style>

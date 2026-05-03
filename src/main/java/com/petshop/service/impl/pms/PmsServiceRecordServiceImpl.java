@@ -58,7 +58,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
     public ServiceRecordDTO create(ServiceRecordCreateRequest request, Integer merchantId) {
         Appointment appointment = appointmentMapper.selectById(request.getAppointmentId());
         if (appointment == null) {
-            throw new NotFoundException("预约不存在");
+            throw new ResourceNotFoundException("预约不存在");
         }
         
         if (!appointment.getMerchantId().equals(merchantId)) {
@@ -127,7 +127,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
     public ServiceRecordDTO getById(Integer id, Integer merchantId) {
         PmsServiceRecord record = serviceRecordMapper.selectById(id);
         if (record == null) {
-            throw new NotFoundException("服务记录不存在");
+            throw new ResourceNotFoundException("服务记录不存在");
         }
         
         if (!record.getMerchantId().equals(merchantId)) {
@@ -185,7 +185,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
     public void delete(Integer id, Integer merchantId) {
         PmsServiceRecord record = serviceRecordMapper.selectById(id);
         if (record == null) {
-            throw new NotFoundException("服务记录不存在");
+            throw new ResourceNotFoundException("服务记录不存在");
         }
         
         if (!record.getMerchantId().equals(merchantId)) {
@@ -200,7 +200,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
     public ServiceRecordDTO completeService(Integer id, Integer merchantId) {
         PmsServiceRecord record = serviceRecordMapper.selectById(id);
         if (record == null) {
-            throw new NotFoundException("服务记录不存在");
+            throw new ResourceNotFoundException("服务记录不存在");
         }
         
         if (!record.getMerchantId().equals(merchantId)) {
@@ -228,7 +228,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
     public ServiceRecordDTO calculateQualityScore(Integer id) {
         PmsServiceRecord record = serviceRecordMapper.selectById(id);
         if (record == null) {
-            throw new NotFoundException("服务记录不存在");
+            throw new ResourceNotFoundException("服务记录不存在");
         }
         
         java.math.BigDecimal baseScore = java.math.BigDecimal.valueOf(80);
@@ -297,7 +297,7 @@ public class PmsServiceRecordServiceImpl implements PmsServiceRecordService {
         if (record.getAppointmentId() != null) {
             Appointment appointment = appointmentMapper.selectById(record.getAppointmentId());
             if (appointment != null) {
-                dto.setAppointmentNo(appointment.getAppointmentNo());
+                dto.setAppointmentNo(String.valueOf(appointment.getId()));
             }
         }
         

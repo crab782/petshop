@@ -398,6 +398,6 @@ public class DataWarningServiceImpl implements DataWarningService {
         long retainedUsers = appointmentMapper.selectList(serviceWrapper)
                 .stream().map(Appointment::getUserId).distinct().count();
 
-        return Math.round(retainedUsers * 100.0 / yesterdayUserIds.size());
+        return (double) Math.round((double) retainedUsers * 100.0 / yesterdayUserIds.size());
     }
 }

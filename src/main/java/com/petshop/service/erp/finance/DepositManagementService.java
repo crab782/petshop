@@ -95,4 +95,54 @@ public interface DepositManagementService extends IService<DepositManagement> {
      * @return 待审核保证金列表
      */
     ApiResponse<List<DepositManagement>> getPendingDeposits();
+
+    /**
+     * 分页查询保证金管理
+     */
+    ApiResponse<Map<String, Object>> getDepositManagementPage(Long merchantId, Integer depositType, Integer paymentStatus, Integer pageNum, Integer pageSize);
+
+    /**
+     * 查询保证金管理详情
+     */
+    ApiResponse<DepositManagement> getDepositManagementDetail(Long id);
+
+    /**
+     * 创建保证金管理
+     */
+    ApiResponse<DepositManagement> createDepositManagement(DepositManagement depositManagement);
+
+    /**
+     * 更新保证金管理
+     */
+    ApiResponse<DepositManagement> updateDepositManagement(DepositManagement depositManagement);
+
+    /**
+     * 删除保证金管理
+     */
+    ApiResponse<String> deleteDepositManagement(Long id);
+
+    /**
+     * 确认缴纳
+     */
+    ApiResponse<String> confirmPayment(Long id, String paymentVoucher);
+
+    /**
+     * 审核退还
+     */
+    ApiResponse<String> auditRefund(Long id, Boolean approved, String opinion);
+
+    /**
+     * 扣除保证金
+     */
+    ApiResponse<String> deductDeposit(Long id, Double amount, String reason);
+
+    /**
+     * 查询保证金不足商家
+     */
+    ApiResponse<List<DepositManagement>> getInsufficientDeposits();
+
+    /**
+     * 统计保证金数据
+     */
+    ApiResponse<Map<String, Object>> getDepositStatistics();
 }

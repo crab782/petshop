@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.MerchantLoanProduct;
 import com.petshop.finance.mapper.MerchantLoanProductMapper;
 import com.petshop.finance.service.MerchantLoanProductService;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,10 +12,6 @@ import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * 商户贷款产品服务实现类
- * 实现贷款产品的业务逻辑操作
- */
 @Service
 public class MerchantLoanProductServiceImpl implements MerchantLoanProductService {
 
@@ -35,12 +29,11 @@ public class MerchantLoanProductServiceImpl implements MerchantLoanProductServic
     }
 
     @Override
-    public Page<MerchantLoanProduct> findAll(Pageable pageable) {
-        Page<MerchantLoanProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoanProduct> findAll(int current, int size) {
+        Page<MerchantLoanProduct> page = new Page<>(current, size);
         LambdaQueryWrapper<MerchantLoanProduct> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(MerchantLoanProduct::getCreatedAt);
-        Page<MerchantLoanProduct> result = merchantLoanProductMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanProductMapper.selectPage(page, wrapper);
     }
 
     @Override
@@ -117,8 +110,8 @@ public class MerchantLoanProductServiceImpl implements MerchantLoanProductServic
     }
 
     @Override
-    public Page<MerchantLoanProduct> searchProducts(String name, String status, Pageable pageable) {
-        Page<MerchantLoanProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoanProduct> searchProducts(String name, String status, int current, int size) {
+        Page<MerchantLoanProduct> page = new Page<>(current, size);
         LambdaQueryWrapper<MerchantLoanProduct> wrapper = new LambdaQueryWrapper<>();
 
         if (name != null && !name.trim().isEmpty()) {
@@ -129,8 +122,7 @@ public class MerchantLoanProductServiceImpl implements MerchantLoanProductServic
         }
 
         wrapper.orderByDesc(MerchantLoanProduct::getCreatedAt);
-        Page<MerchantLoanProduct> result = merchantLoanProductMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanProductMapper.selectPage(page, wrapper);
     }
 
     @Override

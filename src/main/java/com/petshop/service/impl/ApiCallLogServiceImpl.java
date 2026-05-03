@@ -38,10 +38,10 @@ public class ApiCallLogServiceImpl extends ServiceImpl<ApiCallLogMapper, ApiCall
         try {
             ApiCallLog log = new ApiCallLog();
             log.setAccessKey(accessKey);
-            log.setApiPath(apiPath);
-            log.setMethod(method);
-            log.setDuration(duration);
-            log.setStatusCode(statusCode);
+            log.setRequestPath(apiPath);
+            log.setRequestMethod(method);
+            log.setResponseTime(duration);
+            log.setResponseCode(statusCode);
             log.setRequestId(requestId);
             log.setClientIp(clientIp);
             log.setUserAgent(userAgent);

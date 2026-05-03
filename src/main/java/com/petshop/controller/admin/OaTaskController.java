@@ -1,8 +1,8 @@
 package com.petshop.controller.admin;
 
 import com.petshop.dto.ApiResponse;
-import com.petshop.dto.oa.CreateTaskRequest;
-import com.petshop.dto.oa.TaskDTO;
+import com.petshop.dto.OaTaskDTO;
+import com.petshop.dto.OaTaskRequest;
 import com.petshop.dto.oa.TaskProgressDTO;
 import com.petshop.dto.oa.TaskStatsDTO;
 import com.petshop.service.OaTaskService;
@@ -14,9 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 平台端任务管理控制器
@@ -45,7 +43,7 @@ public class OaTaskController {
     @Operation(summary = "创建任务", description = "创建新的任务，包含任务标题、描述、负责人、优先级等信息")
     @PostMapping
     public ResponseEntity<ApiResponse<Integer>> createTask(
-            @Valid @RequestBody @Parameter(description = "任务创建请求") CreateTaskRequest request) {
+            @Valid @RequestBody @Parameter(description = "任务创建请求") OaTaskRequest request) {
         Integer taskId = taskService.createTask(request, 0L, 0L).intValue();
         return ResponseEntity.ok(ApiResponse.success("任务创建成功", taskId));
     }
@@ -61,7 +59,7 @@ public class OaTaskController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<Boolean>> updateTask(
             @PathVariable @Parameter(description = "任务 ID") Integer id,
-            @Valid @RequestBody @Parameter(description = "任务更新请求") CreateTaskRequest request) {
+            @Valid @RequestBody @Parameter(description = "任务更新请求") OaTaskRequest request) {
         boolean result = taskService.assignTask(id.longValue(), 0L, 0L);
         return ResponseEntity.ok(ApiResponse.success("任务更新成功", result));
     }
@@ -75,10 +73,10 @@ public class OaTaskController {
      */
     @Operation(summary = "获取任务列表", description = "获取任务列表，支持按状态和优先级筛选")
     @GetMapping("/list")
-    public ResponseEntity<ApiResponse<List<TaskDTO>>> getTaskList(
+    public ResponseEntity<ApiResponse<List<OaTaskDTO>>> getTaskList(
             @RequestParam(required = false) @Parameter(description = "任务状态") String status,
             @RequestParam(required = false) @Parameter(description = "优先级") String priority) {
-        List<TaskDTO> tasks = taskService.getMyTasks(0L, 0L, status);
+        List<OaTaskDTO> tasks = taskService.getMyTasks(0L, 0L, status);
         return ResponseEntity.ok(ApiResponse.success(tasks));
     }
 
@@ -97,7 +95,7 @@ public class OaTaskController {
             @PathVariable @Parameter(description = "任务 ID") Integer id,
             @Valid @RequestBody @Parameter(description = "进度更新请求") TaskProgressDTO progressDTO) {
         boolean result = taskService.updateProgress(id.longValue(), progressDTO.getProgress(), 
-            progressDTO.getDescription(), 0L);
+            progressDTO.getProgressDescription(), 0L);
         return ResponseEntity.ok(ApiResponse.success("进度更新成功", result));
     }
 
@@ -111,9 +109,9 @@ public class OaTaskController {
      */
     @Operation(summary = "我的任务", description = "获取当前用户的任务列表，支持按状态筛选")
     @GetMapping("/my-tasks")
-    public ResponseEntity<ApiResponse<List<TaskDTO>>> getMyTasks(
+    public ResponseEntity<ApiResponse<List<OaTaskDTO>>> getMyTasks(
             @RequestParam(required = false) @Parameter(description = "任务状态") String status) {
-        List<TaskDTO> tasks = taskService.getMyTasks(0L, 0L, status);
+        List<OaTaskDTO> tasks = taskService.getMyTasks(0L, 0L, status);
         return ResponseEntity.ok(ApiResponse.success(tasks));
     }
 
@@ -129,10 +127,10 @@ public class OaTaskController {
     public ResponseEntity<ApiResponse<TaskStatsDTO>> getTaskStats() {
         int count = taskService.getTaskStats(0L, 0L);
         TaskStatsDTO stats = new TaskStatsDTO();
-        stats.setTotalTasks(count);
-        stats.setCompletedTasks(0);
-        stats.setInProgressTasks(0);
-        stats.setOverdueTasks(0);
+        stats.setTotal(count);
+        stats.setCompleted(0);
+        stats.setInProgress(0);
+        stats.setOverdue(0);
         return ResponseEntity.ok(ApiResponse.success(stats));
     }
 
@@ -146,9 +144,9 @@ public class OaTaskController {
      */
     @Operation(summary = "获取任务详情", description = "根据任务 ID 获取任务详细信息")
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<TaskDTO>> getTaskDetail(
+    public ResponseEntity<ApiResponse<OaTaskDTO>> getTaskDetail(
             @PathVariable @Parameter(description = "任务 ID") Integer id) {
-        TaskDTO task = taskService.getTaskDetail(id.longValue(), 0L);
+        OaTaskDTO task = taskService.getTaskDetail(id.longValue(), 0L);
         return ResponseEntity.ok(ApiResponse.success(task));
     }
 }

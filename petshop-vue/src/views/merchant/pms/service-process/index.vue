@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  ElTable, ElTableColumn, ElButton, ElMessage, ElMessageBox, ElDialog,
-  ElForm, ElFormItem, ElInput, ElInputNumber, ElCard, ElTag, ElSpace,
-  ElEmpty, ElDescriptions, ElDescriptionsItem
-} from 'element-plus'
-import { Plus, Edit, Delete, ArrowLeft, Top, Bottom, View } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Plus, Eye, ChevronUp, ChevronDown, Pencil, Trash2 } from 'lucide-vue-next'
 import {
   getServiceProcesses,
   addServiceProcess,
@@ -17,19 +13,27 @@ import {
   type ServiceProcessCreateRequest,
   type PmsServiceItem
 } from '@/api/pms/serviceItem'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 
 const route = useRoute()
 const router = useRouter()
 
-// 服务 ID
 const serviceItemId = ref<number>(0)
-
-// 服务流程列表
 const processes = ref<PmsServiceProcess[]>([])
 const loading = ref(false)
-
-// 编辑弹窗
 const dialogVisible = ref(false)
+const previewVisible = ref(false)
 const dialogTitle = ref('添加流程步骤')
 const isEdit = ref(false)
 const editingIndex = ref(-1)
@@ -41,43 +45,27 @@ const formData = ref<ServiceProcessCreateRequest>({
   estimatedDuration: 0
 })
 
-const formRef = ref()
-
-// 表单验证规则
-const rules = {
-  stepName: [{ required: true, message: '请输入步骤名称', trigger: 'blur' }],
-  stepOrder: [{ required: true, message: '请输入步骤顺序', trigger: 'blur' }],
-  estimatedDuration: [{ required: true, message: '请输入预计时长', trigger: 'blur' }]
-}
-
-// 服务项目信息
 const serviceItem = ref<PmsServiceItem | null>(null)
 
-// 预览弹窗
-const previewVisible = ref(false)
-
-// 获取服务流程列表
 const fetchProcesses = async () => {
   if (!serviceItemId.value) return
 
   loading.value = true
   try {
     processes.value = await getServiceProcesses(serviceItemId.value)
-    // 按步骤顺序排序
     processes.value.sort((a, b) => a.stepOrder - b.stepOrder)
   } catch (error) {
-    ElMessage.error('获取服务流程列表失败')
+    toast.error('获取服务流程列表失败')
     console.error('获取服务流程列表失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 加载服务项目信息
 const loadServiceItem = async () => {
   const id = route.query.serviceItemId as string
   if (!id) {
-    ElMessage.warning('未指定服务项目')
+    toast.warning('未指定服务项目')
     router.back()
     return
   }
@@ -87,14 +75,13 @@ const loadServiceItem = async () => {
   try {
     serviceItem.value = await getServiceItemDetail(serviceItemId.value)
   } catch (error) {
-    ElMessage.error('获取服务项目信息失败')
+    toast.error('获取服务项目信息失败')
     console.error('获取服务项目信息失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 添加流程步骤
 const handleAdd = () => {
   isEdit.value = false
   dialogTitle.value = '添加流程步骤'
@@ -110,7 +97,6 @@ const handleAdd = () => {
   dialogVisible.value = true
 }
 
-// 编辑流程步骤
 const handleEdit = (row: PmsServiceProcess, index: number) => {
   isEdit.value = true
   dialogTitle.value = '编辑流程步骤'
@@ -124,37 +110,19 @@ const handleEdit = (row: PmsServiceProcess, index: number) => {
   dialogVisible.value = true
 }
 
-// 删除流程步骤
 const handleDelete = async (row: PmsServiceProcess, index: number) => {
-  try {
-    await ElMessageBox.confirm(`确定要删除步骤"${row.stepName}"吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+  if (!confirm(`确定要删除步骤"${row.stepName}"吗？`)) return
 
-    // 由于后端 API 未提供删除接口，这里仅从前端列表中移除
-    // 实际项目中需要调用后端删除接口
-    processes.value.splice(index, 1)
-
-    // 重新排序
-    processes.value.forEach((p, i) => {
-      p.stepOrder = i + 1
-    })
-
-    ElMessage.success('删除成功')
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('删除失败:', error)
-    }
-  }
+  processes.value.splice(index, 1)
+  processes.value.forEach((p, i) => {
+    p.stepOrder = i + 1
+  })
+  toast.success('删除成功')
 }
 
-// 上移步骤
 const handleMoveUp = (index: number) => {
   if (index === 0) {
-    ElMessage.warning('已经是第一个步骤')
+    toast.warning('已经是第一个步骤')
     return
   }
 
@@ -162,16 +130,14 @@ const handleMoveUp = (index: number) => {
   processes.value[index] = processes.value[index - 1]
   processes.value[index - 1] = temp
 
-  // 重新排序
   processes.value.forEach((p, i) => {
     p.stepOrder = i + 1
   })
 }
 
-// 下移步骤
 const handleMoveDown = (index: number) => {
   if (index === processes.value.length - 1) {
-    ElMessage.warning('已经是最后一个步骤')
+    toast.warning('已经是最后一个步骤')
     return
   }
 
@@ -179,62 +145,54 @@ const handleMoveDown = (index: number) => {
   processes.value[index] = processes.value[index + 1]
   processes.value[index + 1] = temp
 
-  // 重新排序
   processes.value.forEach((p, i) => {
     p.stepOrder = i + 1
   })
 }
 
-// 保存流程步骤
 const handleSave = async () => {
-  if (!formRef.value) return
+  if (!formData.value.stepName) {
+    toast.error('请输入步骤名称')
+    return
+  }
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
+  loading.value = true
+  try {
+    if (isEdit.value && editingIndex.value >= 0) {
+      const process = processes.value[editingIndex.value]
+      await updateServiceProcess(process.id, formData.value)
 
-    loading.value = true
-    try {
-      if (isEdit.value && editingIndex.value >= 0) {
-        // 编辑模式 - 调用后端更新 API
-        const process = processes.value[editingIndex.value]
-        await updateServiceProcess(process.id, formData.value)
-
-        processes.value[editingIndex.value] = {
-          ...process,
-          ...formData.value
-        }
-        ElMessage.success('流程步骤更新成功')
-      } else {
-        // 新增模式
-        const newProcess: PmsServiceProcess = {
-          id: Date.now(), // 临时 ID
-          serviceItemId: serviceItemId.value,
-          ...formData.value
-        }
-        processes.value.push(newProcess)
-
-        // 调用后端 API
-        await addServiceProcess(serviceItemId.value, formData.value)
-        ElMessage.success('流程步骤添加成功')
+      processes.value[editingIndex.value] = {
+        ...process,
+        ...formData.value
       }
+      toast.success('流程步骤更新成功')
+    } else {
+      const newProcess: PmsServiceProcess = {
+        id: Date.now(),
+        serviceItemId: serviceItemId.value,
+        ...formData.value
+      }
+      processes.value.push(newProcess)
 
-      dialogVisible.value = false
-      fetchProcesses()
-    } catch (error) {
-      ElMessage.error(isEdit.value ? '更新流程步骤失败' : '添加流程步骤失败')
-      console.error('保存流程步骤失败:', error)
-    } finally {
-      loading.value = false
+      await addServiceProcess(serviceItemId.value, formData.value)
+      toast.success('流程步骤添加成功')
     }
-  })
+
+    dialogVisible.value = false
+    fetchProcesses()
+  } catch (error) {
+    toast.error(isEdit.value ? '更新流程步骤失败' : '添加流程步骤失败')
+    console.error('保存流程步骤失败:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
-// 预览流程
 const handlePreview = () => {
   previewVisible.value = true
 }
 
-// 格式化时长
 const formatDuration = (minutes: number | undefined) => {
   if (!minutes) return '-'
   if (minutes >= 60) {
@@ -245,12 +203,10 @@ const formatDuration = (minutes: number | undefined) => {
   return `${minutes}分钟`
 }
 
-// 返回
 const handleBack = () => {
   router.back()
 }
 
-// 初始化
 onMounted(() => {
   loadServiceItem()
   fetchProcesses()
@@ -259,159 +215,202 @@ onMounted(() => {
 
 <template>
   <div class="pms-service-process">
-    <!-- 页面标题 -->
     <div class="page-header">
       <h2 class="page-title">服务流程管理</h2>
       <div class="header-actions">
-        <el-button :icon="ArrowLeft" @click="handleBack">返回</el-button>
-        <el-button type="primary" :icon="Plus" @click="handleAdd">添加步骤</el-button>
-        <el-button type="info" :icon="View" @click="handlePreview">流程预览</el-button>
+        <Button variant="outline" @click="handleBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <Button @click="handleAdd">
+          <Plus class="w-4 h-4 mr-1" />
+          添加步骤
+        </Button>
+        <Button variant="secondary" @click="handlePreview">
+          <Eye class="w-4 h-4 mr-1" />
+          流程预览
+        </Button>
       </div>
     </div>
 
-    <!-- 服务项目信息 -->
-    <el-card v-if="serviceItem" class="service-info-card" shadow="hover">
-      <el-descriptions title="当前服务项目" :column="3" border>
-        <el-descriptions-item label="服务名称">{{ serviceItem.name }}</el-descriptions-item>
-        <el-descriptions-item label="服务编码">{{ serviceItem.code || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="服务价格">¥{{ serviceItem.price }}</el-descriptions-item>
-        <el-descriptions-item label="服务时长">{{ formatDuration(serviceItem.duration) }}</el-descriptions-item>
-        <el-descriptions-item label="服务类型">{{ serviceItem.type || '其他' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="serviceItem.status === 1 ? 'success' : 'info'">
-            {{ serviceItem.status === 1 ? '启用' : '禁用' }}
-          </el-tag>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-card>
-
-    <!-- 流程步骤列表 -->
-    <el-card class="process-card" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">流程步骤</span>
-          <el-tag type="info">共 {{ processes.length }} 个步骤</el-tag>
+    <div v-if="serviceItem" class="service-info-card mb-4 p-4 rounded-lg border bg-card">
+      <h3 class="text-base font-semibold mb-3">当前服务项目</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+        <div>
+          <span class="text-muted-foreground">服务名称：</span>
+          <span class="font-medium">{{ serviceItem.name }}</span>
         </div>
-      </template>
-
-      <el-table
-        :data="processes"
-        v-loading="loading"
-        style="width: 100%"
-        empty-text="暂无流程步骤，请点击"添加步骤"添加"
-      >
-        <el-table-column label="顺序" width="80" align="center">
-          <template #default="{ $index }">
-            <el-tag :type="$index < 3 ? 'warning' : 'info'">{{ $index + 1 }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="stepName" label="步骤名称" min-width="150" />
-        <el-table-column prop="description" label="操作说明" min-width="200" show-overflow-tooltip />
-        <el-table-column label="预计时长" width="120">
-          <template #default="{ row }">
-            {{ formatDuration(row.estimatedDuration) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row, $index }">
-            <el-space>
-              <el-button
-                type="info"
-                :icon="Top"
-                circle
-                size="small"
-                @click="handleMoveUp($index)"
-                :disabled="$index === 0"
-              />
-              <el-button
-                type="info"
-                :icon="Bottom"
-                circle
-                size="small"
-                @click="handleMoveDown($index)"
-                :disabled="$index === processes.length - 1"
-              />
-              <el-button type="primary" :icon="Edit" circle size="small" @click="handleEdit(row, $index)" />
-              <el-button type="danger" :icon="Delete" circle size="small" @click="handleDelete(row, $index)" />
-            </el-space>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <!-- 编辑弹窗 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="600px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-      >
-        <el-form-item label="步骤名称" prop="stepName">
-          <el-input
-            v-model="formData.stepName"
-            placeholder="请输入步骤名称"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="步骤顺序" prop="stepOrder">
-          <el-input-number
-            v-model="formData.stepOrder"
-            :min="1"
-            :step="1"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="操作说明" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入操作说明"
-            maxlength="500"
-            show-word-limit
-          />
-        </el-form-item>
-        <el-form-item label="预计时长" prop="estimatedDuration">
-          <el-input-number
-            v-model="formData.estimatedDuration"
-            :min="1"
-            :step="5"
-            placeholder="请输入预计时长（分钟）"
-            style="width: 100%"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="loading" @click="handleSave">保存</el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 流程预览弹窗 -->
-    <el-dialog v-model="previewVisible" title="流程预览" width="700px">
-      <div v-if="processes.length > 0" class="process-preview">
-        <div v-for="(process, index) in processes" :key="process.id" class="preview-item">
-          <div class="step-number">{{ index + 1 }}</div>
-          <div class="step-content">
-            <div class="step-name">{{ process.stepName }}</div>
-            <div v-if="process.description" class="step-desc">{{ process.description }}</div>
-            <div class="step-duration">{{ formatDuration(process.estimatedDuration) }}</div>
-          </div>
-          <div v-if="index < processes.length - 1" class="arrow">↓</div>
+        <div>
+          <span class="text-muted-foreground">服务编码：</span>
+          <span class="font-medium">{{ serviceItem.code || '-' }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务价格：</span>
+          <span class="font-medium">¥{{ serviceItem.price }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务时长：</span>
+          <span class="font-medium">{{ formatDuration(serviceItem.duration) }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务类型：</span>
+          <span class="font-medium">{{ serviceItem.type || '其他' }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">状态：</span>
+          <Badge :variant="serviceItem.status === 1 ? 'success' : 'secondary'">
+            {{ serviceItem.status === 1 ? '启用' : '禁用' }}
+          </Badge>
         </div>
       </div>
-      <el-empty v-else description="暂无流程步骤" />
-      <template #footer>
-        <el-button @click="previewVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+    </div>
+
+    <div class="process-card p-4 rounded-lg border bg-card">
+      <div class="card-header flex justify-between items-center mb-4">
+        <span class="text-base font-semibold">流程步骤</span>
+        <Badge variant="outline">共 {{ processes.length }} 个步骤</Badge>
+      </div>
+
+      <div v-if="loading" class="flex justify-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+
+      <div v-else-if="processes.length === 0" class="text-center py-12 text-muted-foreground">
+        暂无流程步骤，请点击「添加步骤」添加
+      </div>
+
+      <div v-else class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b bg-gray-50/50">
+              <th class="h-10 px-4 text-center font-medium text-gray-500 w-20">顺序</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">步骤名称</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">操作说明</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500 w-32">预计时长</th>
+              <th class="h-10 px-4 text-center font-medium text-gray-500 w-48">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(process, index) in processes" :key="process.id" class="border-b transition-colors hover:bg-gray-50/30">
+              <td class="px-4 py-3 text-center">
+                <Badge :variant="index < 3 ? 'warning' : 'outline'">{{ index + 1 }}</Badge>
+              </td>
+              <td class="px-4 py-3">{{ process.stepName }}</td>
+              <td class="px-4 py-3 max-w-xs truncate">{{ process.description || '-' }}</td>
+              <td class="px-4 py-3">{{ formatDuration(process.estimatedDuration) }}</td>
+              <td class="px-4 py-3">
+                <div class="flex gap-1 justify-center">
+                  <Button variant="ghost" size="sm" :disabled="index === 0" @click="handleMoveUp(index)">
+                    <ChevronUp class="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" size="sm" :disabled="index === processes.length - 1" @click="handleMoveDown(index)">
+                    <ChevronDown class="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" size="sm" @click="handleEdit(process, index)">
+                    <Pencil class="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" size="sm" @click="handleDelete(process, index)">
+                    <Trash2 class="w-4 h-4 text-destructive" />
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+          <DialogDescription>
+            请填写流程步骤的详细信息
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="grid gap-4 py-4">
+          <div class="grid gap-2">
+            <Label for="stepName">步骤名称</Label>
+            <Input
+              id="stepName"
+              v-model="formData.stepName"
+              placeholder="请输入步骤名称"
+              maxlength="100"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="stepOrder">步骤顺序</Label>
+            <Input
+              id="stepOrder"
+              v-model.number="formData.stepOrder"
+              type="number"
+              min="1"
+              placeholder="请输入步骤顺序"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="description">操作说明</Label>
+            <textarea
+              id="description"
+              v-model="formData.description"
+              placeholder="请输入操作说明"
+              maxlength="500"
+              rows="3"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            ></textarea>
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="estimatedDuration">预计时长（分钟）</Label>
+            <Input
+              id="estimatedDuration"
+              v-model.number="formData.estimatedDuration"
+              type="number"
+              min="1"
+              step="5"
+              placeholder="请输入预计时长"
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="loading" @click="handleSave">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="previewVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>流程预览</DialogTitle>
+        </DialogHeader>
+
+        <div v-if="processes.length > 0" class="process-preview py-4">
+          <div v-for="(process, index) in processes" :key="process.id" class="preview-item flex items-start mb-6 last:mb-0">
+            <div class="step-number w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+              {{ index + 1 }}
+            </div>
+            <div class="step-content flex-1 ml-4 p-3 bg-gray-50 rounded-lg">
+              <div class="step-name font-semibold text-base mb-2">{{ process.stepName }}</div>
+              <div v-if="process.description" class="step-desc text-sm text-muted-foreground mb-2">{{ process.description }}</div>
+              <div class="step-duration text-xs text-muted-foreground">{{ formatDuration(process.estimatedDuration) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="text-center py-8 text-muted-foreground">
+          暂无流程步骤
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="previewVisible = false">关闭</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
@@ -437,90 +436,5 @@ onMounted(() => {
 .header-actions {
   display: flex;
   gap: 10px;
-}
-
-.service-info-card {
-  margin-bottom: 20px;
-}
-
-.process-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.process-preview {
-  padding: 20px;
-}
-
-.preview-item {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 20px;
-}
-
-.step-number {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #409EFF;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: 18px;
-  flex-shrink: 0;
-}
-
-.step-content {
-  flex: 1;
-  margin-left: 16px;
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 8px;
-}
-
-.step-name {
-  font-weight: 600;
-  font-size: 16px;
-  margin-bottom: 8px;
-  color: #303133;
-}
-
-.step-desc {
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 8px;
-}
-
-.step-duration {
-  font-size: 12px;
-  color: #909399;
-}
-
-.arrow {
-  font-size: 24px;
-  color: #909399;
-  margin: 0 10px;
-  animation: bounce 1s infinite;
-}
-
-@keyframes bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(5px);
-  }
 }
 </style>

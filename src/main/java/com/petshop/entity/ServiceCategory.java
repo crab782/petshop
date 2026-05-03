@@ -29,6 +29,15 @@ public class ServiceCategory implements Serializable {
     @TableField("parent_id")
     private Integer parentId;
 
+    @TableField("level")
+    private Integer level;
+
+    @TableField("is_leaf")
+    private Integer isLeaf;
+
+    @TableField("description")
+    private String description;
+
     @TableField("sort_order")
     private Integer sortOrder;
 

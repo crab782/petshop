@@ -1,11 +1,43 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getCategoryLogs,
   exportCategoryLogs
 } from '@/api/categoryLog'
-import { Download, Search, Refresh, View } from '@element-plus/icons-vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Download,
+  Search,
+  Refresh,
+  Eye,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Home,
+  FileText
+} from 'lucide-vue-next'
 import type { CategoryLog } from '@/api/categoryLog'
 
 const loading = ref(false)
@@ -23,16 +55,16 @@ const queryParams = reactive({
   endDate: ''
 })
 
-const operationTypeMap: Record<string, { label: string; type: string }> = {
-  CREATE: { label: '创建', type: 'success' },
-  UPDATE: { label: '修改', type: 'warning' },
-  DELETE: { label: '删除', type: 'danger' },
-  QUERY: { label: '查询', type: 'info' },
-  EXPORT: { label: '导出', type: '' },
-  IMPORT: { label: '导入', type: '' },
-  AUDIT: { label: '审核', type: 'warning' },
-  APPROVE: { label: '通过', type: 'success' },
-  REJECT: { label: '拒绝', type: 'danger' }
+const operationTypeMap: Record<string, { label: string; variant: string }> = {
+  CREATE: { label: '创建', variant: 'success' },
+  UPDATE: { label: '修改', variant: 'warning' },
+  DELETE: { label: '删除', variant: 'destructive' },
+  QUERY: { label: '查询', variant: 'secondary' },
+  EXPORT: { label: '导出', variant: 'outline' },
+  IMPORT: { label: '导入', variant: 'outline' },
+  AUDIT: { label: '审核', variant: 'warning' },
+  APPROVE: { label: '通过', variant: 'success' },
+  REJECT: { label: '拒绝', variant: 'destructive' }
 }
 
 const operationModuleMap: Record<string, string> = {
@@ -47,6 +79,17 @@ const operationModuleMap: Record<string, string> = {
   SYSTEM: '系统管理'
 }
 
+const totalPages = computed(() => {
+  return Math.ceil(total.value / queryParams.pageSize)
+})
+
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
+
 const loadLogs = async () => {
   loading.value = true
   try {
@@ -55,10 +98,10 @@ const loadLogs = async () => {
       tableData.value = res.data.records || []
       total.value = res.data.total || 0
     } else {
-      ElMessage.error(res.message || '加载日志失败')
+      toast.error(res.message || '加载日志失败')
     }
   } catch (error: any) {
-    ElMessage.error(error.message || '加载日志失败')
+    toast.error(error.message || '加载日志失败')
   } finally {
     loading.value = false
   }
@@ -94,6 +137,26 @@ const handleSelectionChange = (rows: CategoryLog[]) => {
   selectedRows.value = rows
 }
 
+const isRowSelected = (row: CategoryLog) => {
+  return selectedRows.value.some(r => r.id === row.id)
+}
+
+const toggleRowSelection = (row: CategoryLog) => {
+  if (isRowSelected(row)) {
+    selectedRows.value = selectedRows.value.filter(r => r.id !== row.id)
+  } else {
+    selectedRows.value.push(row)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedRows.value.length === tableData.value.length) {
+    selectedRows.value = []
+  } else {
+    selectedRows.value = [...tableData.value]
+  }
+}
+
 const handleDetail = (row: CategoryLog) => {
   window.open(`#/admin/category-logs/detail?id=${row.id}`, '_blank')
 }
@@ -109,48 +172,56 @@ const handleExport = async () => {
       link.download = `操作日志_${new Date().getTime()}.xlsx`
       link.click()
       window.URL.revokeObjectURL(url)
-      ElMessage.success('导出成功')
+      toast.success('导出成功')
     }
   } catch (error: any) {
-    ElMessage.error(error.message || '导出失败')
+    toast.error(error.message || '导出失败')
   }
+}
+
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
+}
+
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
 }
 
 const handleBatchExport = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要导出的日志')
+    toast.warning('请先选择要导出的日志')
     return
   }
 
-  try {
-    await ElMessageBox.confirm(
-      `确定要导出选中的 ${selectedRows.value.length} 条日志吗？`,
-      '批量导出确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
+  showConfirm(
+    '批量导出确认',
+    `确定要导出选中的 ${selectedRows.value.length} 条日志吗？`,
+    async () => {
+      try {
+        const ids = selectedRows.value.map(row => row.id).join(',')
+        const res = await exportCategoryLogs({ ids })
+        if (res) {
+          const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+          const url = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = url
+          link.download = `操作日志_批量_${new Date().getTime()}.xlsx`
+          link.click()
+          window.URL.revokeObjectURL(url)
+          toast.success(`成功导出 ${selectedRows.value.length} 条日志`)
+          selectedRows.value = []
+        }
+      } catch (error) {
+        toast.error('批量导出失败')
       }
-    )
-
-    const ids = selectedRows.value.map(row => row.id).join(',')
-    const res = await exportCategoryLogs({ ids })
-    if (res) {
-      const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `操作日志_批量_${new Date().getTime()}.xlsx`
-      link.click()
-      window.URL.revokeObjectURL(url)
-      ElMessage.success(`成功导出 ${selectedRows.value.length} 条日志`)
-      selectedRows.value = []
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量导出失败')
-    }
-  }
+  )
 }
 
 onMounted(() => {
@@ -159,213 +230,278 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="category-log-management">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item>分类日志管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="category-log-management space-y-6">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground">
+      <router-link to="/admin/dashboard" class="flex items-center hover:text-foreground transition-colors">
+        <Home class="h-4 w-4" />
+      </router-link>
+      <span>/</span>
+      <span class="flex items-center text-foreground font-medium">
+        <FileText class="h-4 w-4 mr-1" />
+        分类日志管理
+      </span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="操作人">
-          <el-input
-            v-model="queryParams.operatorName"
-            placeholder="请输入操作人"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleQuery"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="操作类型">
-          <el-select
-            v-model="queryParams.operationType"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="全部" value="" />
-            <el-option label="创建" value="CREATE" />
-            <el-option label="修改" value="UPDATE" />
-            <el-option label="删除" value="DELETE" />
-            <el-option label="查询" value="QUERY" />
-            <el-option label="导入" value="IMPORT" />
-            <el-option label="导出" value="EXPORT" />
-            <el-option label="审核" value="AUDIT" />
-            <el-option label="通过" value="APPROVE" />
-            <el-option label="拒绝" value="REJECT" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="操作模块">
-          <el-select
-            v-model="queryParams.operationModule"
-            placeholder="请选择"
-            clearable
-            style="width: 150px"
-          >
-            <el-option label="全部" value="" />
-            <el-option label="分类管理" value="CATEGORY" />
-            <el-option label="服务管理" value="SERVICE" />
-            <el-option label="商品管理" value="PRODUCT" />
-            <el-option label="用户管理" value="USER" />
-            <el-option label="商家管理" value="MERCHANT" />
-            <el-option label="订单管理" value="ORDER" />
-            <el-option label="预约管理" value="APPOINTMENT" />
-            <el-option label="评价管理" value="REVIEW" />
-            <el-option label="系统管理" value="SYSTEM" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="时间范围">
-          <el-date-picker
-            v-model="queryParams.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 160px"
-          />
-        </el-form-item>
-        <el-form-item label="至">
-          <el-date-picker
-            v-model="queryParams.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 160px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleQuery">
-            <el-icon><Search /></el-icon> 查询
-          </el-button>
-          <el-button @click="resetQuery">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-button
-              type="success"
-              @click="handleExport"
-            >
-              <el-icon><Download /></el-icon> 导出全部
-            </el-button>
-            <el-button
-              type="warning"
-              @click="handleBatchExport"
-              :disabled="selectedRows.length === 0"
-            >
-              批量导出选中
-            </el-button>
+    <Card>
+      <CardHeader class="pb-4">
+        <CardTitle class="text-lg">搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">操作人</label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="queryParams.operatorName"
+                placeholder="请输入操作人"
+                class="w-[200px] pl-10"
+                @keyup.enter="handleQuery"
+              />
+            </div>
           </div>
-          <div class="header-right" v-if="selectedRows.length > 0">
-            <span class="selected-count">已选择 {{ selectedRows.length }} 项</span>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">操作类型</label>
+            <Select v-model="queryParams.operationType">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="CREATE">创建</SelectItem>
+                <SelectItem value="UPDATE">修改</SelectItem>
+                <SelectItem value="DELETE">删除</SelectItem>
+                <SelectItem value="QUERY">查询</SelectItem>
+                <SelectItem value="IMPORT">导入</SelectItem>
+                <SelectItem value="EXPORT">导出</SelectItem>
+                <SelectItem value="AUDIT">审核</SelectItem>
+                <SelectItem value="APPROVE">通过</SelectItem>
+                <SelectItem value="REJECT">拒绝</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">操作模块</label>
+            <Select v-model="queryParams.operationModule">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="请选择" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="CATEGORY">分类管理</SelectItem>
+                <SelectItem value="SERVICE">服务管理</SelectItem>
+                <SelectItem value="PRODUCT">商品管理</SelectItem>
+                <SelectItem value="USER">用户管理</SelectItem>
+                <SelectItem value="MERCHANT">商家管理</SelectItem>
+                <SelectItem value="ORDER">订单管理</SelectItem>
+                <SelectItem value="APPOINTMENT">预约管理</SelectItem>
+                <SelectItem value="REVIEW">评价管理</SelectItem>
+                <SelectItem value="SYSTEM">系统管理</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">时间范围</label>
+            <Input
+              v-model="queryParams.startDate"
+              type="date"
+              class="w-[160px]"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">至</label>
+            <Input
+              v-model="queryParams.endDate"
+              type="date"
+              class="w-[160px]"
+            />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleQuery">
+              <Search class="h-4 w-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="resetQuery">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        :data="tableData"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="日志 ID" width="100" />
-        <el-table-column prop="operatorName" label="操作人" width="120" />
-        <el-table-column prop="operationModule" label="操作模块" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">
-              {{ operationModuleMap[row.operationModule] || row.operationModule }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="operationType" label="操作类型" width="100">
-          <template #default="{ row }">
-            <el-tag
-              :type="operationTypeMap[row.operationType]?.type || 'info'"
-              size="small"
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <div class="flex gap-2">
+            <Button variant="outline" class="bg-green-600 hover:bg-green-700 text-white" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" />
+              导出全部
+            </Button>
+            <Button
+              variant="outline"
+              class="bg-yellow-600 hover:bg-yellow-700 text-white"
+              :disabled="selectedRows.length === 0"
+              @click="handleBatchExport"
             >
-              {{ operationTypeMap[row.operationType]?.label || row.operationType }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="operationDescription" label="操作详情" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="ipAddress" label="IP 地址" width="140" />
-        <el-table-column prop="createdAt" label="操作时间" width="180" />
-        <el-table-column label="操作" width="100" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="handleDetail(row)">
-              <el-icon><View /></el-icon> 详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+              批量导出选中
+            </Button>
+          </div>
+          <div v-if="selectedRows.length > 0" class="text-sm text-primary">
+            已选择 {{ selectedRows.length }} 项
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <Loader2 class="h-4 w-4 animate-spin" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[55px]">
+                    <Checkbox
+                      :model-value="selectedRows.length === tableData.length && tableData.length > 0"
+                      @update:model-value="toggleSelectAll"
+                    />
+                  </th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">日志 ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">操作人</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">操作模块</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">操作类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[200px]">操作详情</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[140px]">IP 地址</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[180px]">操作时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">
+                    <Checkbox
+                      :model-value="isRowSelected(row)"
+                      @update:model-value="toggleRowSelection(row)"
+                    />
+                  </td>
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4">{{ row.operatorName }}</td>
+                  <td class="p-4">
+                    <Badge variant="outline">
+                      {{ operationModuleMap[row.operationModule] || row.operationModule }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">
+                    <Badge :variant="operationTypeMap[row.operationType]?.variant || 'secondary'">
+                      {{ operationTypeMap[row.operationType]?.label || row.operationType }}
+                    </Badge>
+                  </td>
+                  <td class="p-4 text-muted-foreground truncate max-w-[200px]" :title="row.operationDescription">{{ row.operationDescription || '-' }}</td>
+                  <td class="p-4 font-mono text-sm">{{ row.ipAddress }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <Button variant="outline" size="sm" @click="handleDetail(row)">
+                      <Eye class="h-4 w-4 mr-1" />
+                      详情
+                    </Button>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="9" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="queryParams.pageNum"
-          v-model:page-size="queryParams.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="handlePageChange"
-          @size-change="handlePageSizeChange"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="queryParams.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(queryParams.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.pageNum === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.pageNum === 1"
+              @click="handlePageChange(queryParams.pageNum - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ queryParams.pageNum }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.pageNum >= totalPages"
+              @click="handlePageChange(queryParams.pageNum + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="queryParams.pageNum >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button @click="handleConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.category-log-management {
-  padding: 0;
-}
-
-.search-card {
-  margin-top: 20px;
-}
-
-.search-form {
-  margin-bottom: 0;
-}
-
-.table-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  gap: 10px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
-.selected-count {
-  color: #409eff;
-  font-size: 14px;
-}
-
-.pagination-wrapper {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

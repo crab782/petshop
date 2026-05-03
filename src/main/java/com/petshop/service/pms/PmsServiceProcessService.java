@@ -4,6 +4,7 @@ import com.petshop.dto.ServiceRecordDTO;
 import com.petshop.entity.pms.PmsServiceException;
 import com.petshop.entity.pms.PmsServiceFeedback;
 import com.petshop.entity.pms.PmsServiceImprovement;
+import com.petshop.entity.pms.PmsServiceProcess;
 import com.petshop.entity.pms.PmsServiceQualityCheck;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,4 +33,8 @@ public interface PmsServiceProcessService {
     List<PmsServiceException> getActiveExceptions(Integer merchantId);
     
     List<PmsServiceImprovement> getPendingImprovements(Integer merchantId);
+    
+    List<PmsServiceProcess> listByServiceItemId(Integer serviceItemId);
+    
+    List<PmsServiceProcess> listByMerchantId(Integer merchantId);
 }

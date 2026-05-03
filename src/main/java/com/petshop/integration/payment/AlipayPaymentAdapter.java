@@ -243,8 +243,8 @@ public class AlipayPaymentAdapter implements PaymentAdapter {
                     .amount(new BigDecimal(response.getTotalAmount()))
                     .currency("CNY")
                     .paymentMethod(PaymentMethod.ALIPAY)
-                    .payTime(response.getSendPayDate() != null 
-                            ? LocalDateTime.parse(response.getSendPayDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                    .payTime(response.getSendPayDate() != null
+                            ? response.getSendPayDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
                             : null)
                     .buyerId(response.getBuyerUserId())
                     .buyerAccount(response.getBuyerLogonId())

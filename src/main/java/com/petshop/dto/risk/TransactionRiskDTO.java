@@ -38,6 +38,9 @@ public class TransactionRiskDTO {
     @Schema(description = "风险等级：low-低风险，medium-中风险，high-高风险")
     private String riskLevel;
 
+    @Schema(description = "风险类型：brush_order-刷单，fraud-欺诈，chargeback-拒付")
+    private String riskType;
+
     @Schema(description = "风险评分（0-100）")
     private Integer riskScore;
 

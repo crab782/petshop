@@ -1,362 +1,7 @@
-<template>
-  <div class="attendance-container">
-    <el-tabs v-model="activeTab" type="border-card">
-      <el-tab-pane label="考勤记录" name="attendance">
-        <el-card class="search-card">
-          <el-form :model="attendanceForm" :inline="true">
-            <el-form-item label="员工">
-              <el-select v-model="attendanceForm.staffId" placeholder="请选择员工" clearable>
-                <el-option
-                  v-for="staff in staffList"
-                  :key="staff.id"
-                  :label="staff.name"
-                  :value="staff.id"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="日期范围">
-              <el-date-picker
-                v-model="attendanceForm.dateRange"
-                type="daterange"
-                range-separator="至"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                value-format="YYYY-MM-DD"
-              />
-            </el-form-item>
-            <el-form-item label="状态">
-              <el-select v-model="attendanceForm.status" placeholder="请选择状态" clearable>
-                <el-option label="正常" value="normal" />
-                <el-option label="迟到" value="late" />
-                <el-option label="早退" value="early_leave" />
-                <el-option label="缺勤" value="absent" />
-                <el-option label="半天" value="half_day" />
-              </el-select>
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleAttendanceSearch">
-                <el-icon><Search /></el-icon>
-                搜索
-              </el-button>
-              <el-button @click="handleAttendanceReset">
-                <el-icon><Refresh /></el-icon>
-                重置
-              </el-button>
-              <el-button type="success" @click="handleExportAttendance">
-                <el-icon><Download /></el-icon>
-                导出报表
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-
-        <el-card class="table-card">
-          <el-table v-loading="attendanceLoading" :data="attendanceList" border stripe>
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="staffName" label="员工姓名" width="120" />
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column prop="checkInTime" label="签到时间" width="160" />
-            <el-table-column prop="checkOutTime" label="签退时间" width="160" />
-            <el-table-column prop="workHours" label="工作时长" width="100">
-              <template #default="{ row }">
-                {{ row.workHours }}小时
-              </template>
-            </el-table-column>
-            <el-table-column label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getAttendanceStatusType(row.status)">
-                  {{ getAttendanceStatusLabel(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="lateMinutes" label="迟到分钟" width="100" />
-            <el-table-column prop="earlyLeaveMinutes" label="早退分钟" width="100" />
-            <el-table-column prop="remarks" label="备注" width="200" show-overflow-tooltip />
-          </el-table>
-
-          <div class="pagination">
-            <el-pagination
-              v-model:current-page="attendancePagination.page"
-              v-model:page-size="attendancePagination.pageSize"
-              :total="attendancePagination.total"
-              :page-sizes="[10, 20, 50, 100]"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="fetchAttendance"
-              @current-change="fetchAttendance"
-            />
-          </div>
-        </el-card>
-      </el-tab-pane>
-
-      <el-tab-pane label="请假管理" name="leave">
-        <el-card class="search-card">
-          <el-form :model="leaveForm" :inline="true">
-            <el-form-item label="员工">
-              <el-select v-model="leaveForm.staffId" placeholder="请选择员工" clearable>
-                <el-option
-                  v-for="staff in staffList"
-                  :key="staff.id"
-                  :label="staff.name"
-                  :value="staff.id"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="请假类型">
-              <el-select v-model="leaveForm.leaveType" placeholder="请选择类型" clearable>
-                <el-option label="病假" value="sick" />
-                <el-option label="事假" value="personal" />
-                <el-option label="年假" value="annual" />
-                <el-option label="婚假" value="marriage" />
-                <el-option label="产假" value="maternity" />
-                <el-option label="陪产假" value="paternity" />
-                <el-option label="丧假" value="bereavement" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="审批状态">
-              <el-select v-model="leaveForm.status" placeholder="请选择状态" clearable>
-                <el-option label="待审批" value="pending" />
-                <el-option label="已通过" value="approved" />
-                <el-option label="已拒绝" value="rejected" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="日期范围">
-              <el-date-picker
-                v-model="leaveForm.dateRange"
-                type="daterange"
-                range-separator="至"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                value-format="YYYY-MM-DD"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleLeaveSearch">
-                <el-icon><Search /></el-icon>
-                搜索
-              </el-button>
-              <el-button @click="handleLeaveReset">
-                <el-icon><Refresh /></el-icon>
-                重置
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-
-        <el-card class="table-card">
-          <div class="table-header">
-            <el-button type="primary" @click="handleCreateLeave">
-              <el-icon><Plus /></el-icon>
-              申请请假
-            </el-button>
-          </div>
-
-          <el-table v-loading="leaveLoading" :data="leaveList" border stripe>
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="staffName" label="员工姓名" width="120" />
-            <el-table-column label="请假类型" width="100">
-              <template #default="{ row }">
-                {{ getLeaveTypeLabel(row.leaveType) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="startDate" label="开始日期" width="120" />
-            <el-table-column prop="endDate" label="结束日期" width="120" />
-            <el-table-column prop="days" label="天数" width="80" />
-            <el-table-column prop="reason" label="请假原因" width="200" show-overflow-tooltip />
-            <el-table-column label="审批状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getLeaveStatusType(row.status)">
-                  {{ getLeaveStatusLabel(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="approvedByName" label="审批人" width="120" />
-            <el-table-column label="操作" width="200" fixed="right">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="handleViewLeave(row)">详情</el-button>
-                <el-button
-                  v-if="row.status === 'pending'"
-                  link
-                  type="success"
-                  @click="handleApproveLeave(row, true)"
-                >
-                  通过
-                </el-button>
-                <el-button
-                  v-if="row.status === 'pending'"
-                  link
-                  type="danger"
-                  @click="handleApproveLeave(row, false)"
-                >
-                  拒绝
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <div class="pagination">
-            <el-pagination
-              v-model:current-page="leavePagination.page"
-              v-model:page-size="leavePagination.pageSize"
-              :total="leavePagination.total"
-              :page-sizes="[10, 20, 50, 100]"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="fetchLeave"
-              @current-change="fetchLeave"
-            />
-          </div>
-        </el-card>
-      </el-tab-pane>
-
-      <el-tab-pane label="排班管理" name="schedule">
-        <el-card class="search-card">
-          <el-form :model="scheduleForm" :inline="true">
-            <el-form-item label="员工">
-              <el-select v-model="scheduleForm.staffId" placeholder="请选择员工" clearable>
-                <el-option
-                  v-for="staff in staffList"
-                  :key="staff.id"
-                  :label="staff.name"
-                  :value="staff.id"
-                />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="日期范围">
-              <el-date-picker
-                v-model="scheduleForm.dateRange"
-                type="daterange"
-                range-separator="至"
-                start-placeholder="开始日期"
-                end-placeholder="结束日期"
-                value-format="YYYY-MM-DD"
-                @change="fetchSchedule"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleCreateSchedule">
-                <el-icon><Plus /></el-icon>
-                添加排班
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-
-        <el-card class="table-card">
-          <el-table v-loading="scheduleLoading" :data="scheduleList" border stripe>
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="staffName" label="员工姓名" width="120" />
-            <el-table-column prop="date" label="日期" width="120" />
-            <el-table-column label="班次类型" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getShiftTypeType(row.shiftType)">
-                  {{ getShiftTypeLabel(row.shiftType) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="startTime" label="开始时间" width="100" />
-            <el-table-column prop="endTime" label="结束时间" width="100" />
-            <el-table-column prop="workHours" label="工时" width="80" />
-            <el-table-column prop="notes" label="备注" width="200" show-overflow-tooltip />
-            <el-table-column label="操作" width="150" fixed="right">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="handleEditSchedule(row)">编辑</el-button>
-                <el-button link type="danger" @click="handleDeleteSchedule(row)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
-
-      <el-tab-pane label="考勤统计" name="stats">
-        <el-card>
-          <el-form :inline="true">
-            <el-form-item label="统计月份">
-              <el-date-picker
-                v-model="statsMonth"
-                type="month"
-                placeholder="选择月份"
-                value-format="YYYY-MM"
-                @change="fetchAttendanceStats"
-              />
-            </el-form-item>
-          </el-form>
-
-          <el-table v-loading="statsLoading" :data="attendanceStatsList" border stripe>
-            <el-table-column prop="staffName" label="员工姓名" width="120" />
-            <el-table-column prop="totalDays" label="应出勤天数" width="100" />
-            <el-table-column prop="attendanceDays" label="实际出勤" width="100" />
-            <el-table-column prop="leaveDays" label="请假天数" width="100" />
-            <el-table-column prop="absentDays" label="缺勤天数" width="100" />
-            <el-table-column prop="lateCount" label="迟到次数" width="100" />
-            <el-table-column prop="earlyLeaveCount" label="早退次数" width="100" />
-            <el-table-column prop="totalWorkHours" label="总工时" width="100" />
-            <el-table-column prop="overtimeHours" label="加班工时" width="100" />
-            <el-table-column label="出勤率" width="100">
-              <template #default="{ row }">
-                <el-progress :percentage="row.attendanceRate * 100" :status="row.attendanceRate >= 0.9 ? 'success' : 'exception'" />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-tab-pane>
-    </el-tabs>
-
-    <el-dialog v-model="leaveDialogVisible" title="请假申请" width="600px">
-      <el-form :model="leaveCreateForm" label-width="100px">
-        <el-form-item label="员工">
-          <el-select v-model="leaveCreateForm.staffId" placeholder="请选择员工" style="width: 100%">
-            <el-option
-              v-for="staff in staffList"
-              :key="staff.id"
-              :label="staff.name"
-              :value="staff.id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="请假类型">
-          <el-select v-model="leaveCreateForm.leaveType" placeholder="请选择类型" style="width: 100%">
-            <el-option label="病假" value="sick" />
-            <el-option label="事假" value="personal" />
-            <el-option label="年假" value="annual" />
-            <el-option label="婚假" value="marriage" />
-            <el-option label="产假" value="maternity" />
-            <el-option label="陪产假" value="paternity" />
-            <el-option label="丧假" value="bereavement" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="开始日期">
-          <el-date-picker
-            v-model="leaveCreateForm.startDate"
-            type="date"
-            placeholder="选择开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="结束日期">
-          <el-date-picker
-            v-model="leaveCreateForm.endDate"
-            type="date"
-            placeholder="选择结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="请假原因">
-          <el-input v-model="leaveCreateForm.reason" type="textarea" :rows="4" placeholder="请输入请假原因" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="leaveDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="confirmCreateLeave">提交</el-button>
-      </template>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Plus, Download } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Plus, Download } from 'lucide-vue-next'
 import {
   getAttendanceList,
   getLeaveList,
@@ -368,6 +13,36 @@ import {
   exportAttendanceReport
 } from '@/api/merchantAttendance'
 import { getStaffList } from '@/api/merchantStaff'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import Tabs from '@/components/ui/tabs/Tabs.vue'
+import TabsContent from '@/components/ui/tabs/TabsContent.vue'
+import TabsList from '@/components/ui/tabs/TabsList.vue'
+import TabsTrigger from '@/components/ui/tabs/TabsTrigger.vue'
+import Progress from '@/components/ui/progress/Progress.vue'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
 
 const activeTab = ref('attendance')
 const staffList = ref<any[]>([])
@@ -423,7 +98,7 @@ const fetchStaffList = async () => {
     const res = await getStaffList({ page: 1, pageSize: 100 })
     staffList.value = res.data.records || []
   } catch (error) {
-    ElMessage.error('获取员工列表失败')
+    toast.error('获取员工列表失败')
   }
 }
 
@@ -444,7 +119,7 @@ const fetchAttendance = async () => {
     attendanceList.value = res.data.records || []
     attendancePagination.total = res.data.total || 0
   } catch (error) {
-    ElMessage.error('获取考勤记录失败')
+    toast.error('获取考勤记录失败')
   } finally {
     attendanceLoading.value = false
   }
@@ -468,7 +143,7 @@ const fetchLeave = async () => {
     leaveList.value = res.data.records || []
     leavePagination.total = res.data.total || 0
   } catch (error) {
-    ElMessage.error('获取请假记录失败')
+    toast.error('获取请假记录失败')
   } finally {
     leaveLoading.value = false
   }
@@ -488,7 +163,7 @@ const fetchSchedule = async () => {
     const res = await getScheduleList(params)
     scheduleList.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取排班记录失败')
+    toast.error('获取排班记录失败')
   } finally {
     scheduleLoading.value = false
   }
@@ -500,7 +175,7 @@ const fetchAttendanceStats = async () => {
     const res = await getAttendanceStats(statsMonth.value)
     attendanceStatsList.value = res.data || []
   } catch (error) {
-    ElMessage.error('获取考勤统计失败')
+    toast.error('获取考勤统计失败')
   } finally {
     statsLoading.value = false
   }
@@ -539,7 +214,7 @@ const handleCreateLeave = () => {
 
 const confirmCreateLeave = async () => {
   if (!leaveCreateForm.staffId || !leaveCreateForm.leaveType || !leaveCreateForm.startDate || !leaveCreateForm.endDate) {
-    ElMessage.warning('请填写完整信息')
+    toast.warning('请填写完整信息')
     return
   }
 
@@ -551,64 +226,53 @@ const confirmCreateLeave = async () => {
       endDate: leaveCreateForm.endDate,
       reason: leaveCreateForm.reason
     })
-    ElMessage.success('申请成功')
+    toast.success('申请成功')
     leaveDialogVisible.value = false
     fetchLeave()
   } catch (error) {
-    ElMessage.error('申请失败')
+    toast.error('申请失败')
   }
 }
 
 const handleViewLeave = (row: any) => {
-  ElMessageBox.alert(`
-    <div>员工：${row.staffName}</div>
-    <div>类型：${getLeaveTypeLabel(row.leaveType)}</div>
-    <div>时间：${row.startDate} 至 ${row.endDate} (${row.days}天)</div>
-    <div>原因：${row.reason}</div>
-    <div>状态：${getLeaveStatusLabel(row.status)}</div>
-    <div>审批人：${row.approvedByName || '-'}</div>
-  `, '请假详情', {
-    dangerouslyUseHTMLString: true
-  })
+  alert(`
+员工：${row.staffName}
+类型：${getLeaveTypeLabel(row.leaveType)}
+时间：${row.startDate} 至 ${row.endDate} (${row.days}天)
+原因：${row.reason}
+状态：${getLeaveStatusLabel(row.status)}
+审批人：${row.approvedByName || '-'}
+  `.trim())
 }
 
 const handleApproveLeave = async (row: any, approved: boolean) => {
   if (!approved) {
-    const reason = await ElMessageBox.prompt('请输入拒绝原因', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消'
-    }).catch(() => null)
+    const reason = prompt('请输入拒绝原因')
     if (!reason) return
-    await approveLeave(row.id, { approved: false, rejectionReason: reason.value })
+    await approveLeave(row.id, { approved: false, rejectionReason: reason })
   } else {
     await approveLeave(row.id, { approved: true })
   }
-  ElMessage.success('操作成功')
+  toast.success('操作成功')
   fetchLeave()
 }
 
 const handleCreateSchedule = () => {
-  ElMessage.info('排班功能需要跳转到排班编辑页面')
+  toast.info('排班功能需要跳转到排班编辑页面')
 }
 
 const handleEditSchedule = (row: any) => {
-  ElMessage.info('编辑排班功能')
+  toast.info('编辑排班功能')
 }
 
 const handleDeleteSchedule = async (row: any) => {
+  if (!confirm('确定要删除该排班记录吗？')) return
   try {
-    await ElMessageBox.confirm('确定要删除该排班记录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
     await deleteSchedule(row.id)
-    ElMessage.success('删除成功')
+    toast.success('删除成功')
     fetchSchedule()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-    }
+  } catch (error) {
+    toast.error('删除失败')
   }
 }
 
@@ -621,9 +285,9 @@ const handleExportAttendance = async () => {
     link.download = `考勤报表_${statsMonth.value}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   }
 }
 
@@ -632,10 +296,10 @@ const getAttendanceStatusType = (status: string) => {
     normal: 'success',
     late: 'warning',
     early_leave: 'warning',
-    absent: 'danger',
-    half_day: 'info'
+    absent: 'destructive',
+    half_day: 'secondary'
   }
-  return map[status] || ''
+  return map[status] || 'default'
 }
 
 const getAttendanceStatusLabel = (status: string) => {
@@ -666,9 +330,9 @@ const getLeaveStatusType = (status: string) => {
   const map: Record<string, string> = {
     pending: 'warning',
     approved: 'success',
-    rejected: 'danger'
+    rejected: 'destructive'
   }
-  return map[status] || ''
+  return map[status] || 'default'
 }
 
 const getLeaveStatusLabel = (status: string) => {
@@ -694,13 +358,40 @@ const getShiftTypeLabel = (type: string) => {
 const getShiftTypeType = (type: string) => {
   const map: Record<string, string> = {
     morning: 'success',
-    afternoon: '',
+    afternoon: 'default',
     night: 'warning',
     full_day: 'success',
-    rest: 'info'
+    rest: 'secondary'
   }
-  return map[type] || ''
+  return map[type] || 'default'
 }
+
+const attendanceStatusOptions = [
+  { value: '', label: '全部' },
+  { value: 'normal', label: '正常' },
+  { value: 'late', label: '迟到' },
+  { value: 'early_leave', label: '早退' },
+  { value: 'absent', label: '缺勤' },
+  { value: 'half_day', label: '半天' }
+]
+
+const leaveTypeOptions = [
+  { value: '', label: '全部' },
+  { value: 'sick', label: '病假' },
+  { value: 'personal', label: '事假' },
+  { value: 'annual', label: '年假' },
+  { value: 'marriage', label: '婚假' },
+  { value: 'maternity', label: '产假' },
+  { value: 'paternity', label: '陪产假' },
+  { value: 'bereavement', label: '丧假' }
+]
+
+const leaveStatusOptions = [
+  { value: '', label: '全部' },
+  { value: 'pending', label: '待审批' },
+  { value: 'approved', label: '已通过' },
+  { value: 'rejected', label: '已拒绝' }
+]
 
 onMounted(() => {
   fetchStaffList()
@@ -709,31 +400,540 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.attendance-container {
-  padding: 20px;
+<template>
+  <div class="attendance-container p-6 space-y-6">
+    <Tabs v-model="activeTab" class="w-full">
+      <TabsList class="grid w-full grid-cols-4">
+        <TabsTrigger value="attendance">考勤记录</TabsTrigger>
+        <TabsTrigger value="leave">请假管理</TabsTrigger>
+        <TabsTrigger value="schedule">排班管理</TabsTrigger>
+        <TabsTrigger value="stats">考勤统计</TabsTrigger>
+      </TabsList>
 
-  .search-card {
-    margin-bottom: 20px;
+      <TabsContent value="attendance" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>搜索筛选</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex flex-wrap gap-4 items-end">
+              <div class="space-y-2">
+                <label class="text-sm font-medium">员工</label>
+                <Select v-model="attendanceForm.staffId">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择员工" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="staff in staffList" :key="staff.id" :value="staff.id">
+                      {{ staff.name }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">日期范围</label>
+                <div class="flex gap-2 items-center">
+                  <Input
+                    v-model="attendanceForm.dateRange[0]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                  <span>至</span>
+                  <Input
+                    v-model="attendanceForm.dateRange[1]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">状态</label>
+                <Select v-model="attendanceForm.status">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择状态" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="opt in attendanceStatusOptions" :key="opt.value" :value="opt.value">
+                      {{ opt.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="flex gap-2">
+                <Button @click="handleAttendanceSearch">
+                  <Search class="mr-1 h-4 w-4" /> 搜索
+                </Button>
+                <Button variant="outline" @click="handleAttendanceReset">
+                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                </Button>
+                <Button variant="secondary" @click="handleExportAttendance">
+                  <Download class="mr-1 h-4 w-4" /> 导出报表
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-    .el-form {
-      .el-form-item {
-        margin-bottom: 0;
-        margin-right: 20px;
-      }
-    }
-  }
+        <Card>
+          <CardContent class="p-0">
+            <div v-if="attendanceLoading" class="flex items-center justify-center py-12">
+              <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead class="w-[100px]">员工姓名</TableHead>
+                  <TableHead class="w-[100px]">日期</TableHead>
+                  <TableHead class="w-[120px]">签到时间</TableHead>
+                  <TableHead class="w-[120px]">签退时间</TableHead>
+                  <TableHead class="w-[80px]">工作时长</TableHead>
+                  <TableHead class="w-[80px]">状态</TableHead>
+                  <TableHead class="w-[80px]">迟到分钟</TableHead>
+                  <TableHead class="w-[80px]">早退分钟</TableHead>
+                  <TableHead>备注</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in attendanceList" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.staffName }}</TableCell>
+                  <TableCell>{{ row.date }}</TableCell>
+                  <TableCell>{{ row.checkInTime || '-' }}</TableCell>
+                  <TableCell>{{ row.checkOutTime || '-' }}</TableCell>
+                  <TableCell>{{ row.workHours }}小时</TableCell>
+                  <TableCell>
+                    <Badge :variant="getAttendanceStatusType(row.status)">
+                      {{ getAttendanceStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.lateMinutes || '-' }}</TableCell>
+                  <TableCell>{{ row.earlyLeaveMinutes || '-' }}</TableCell>
+                  <TableCell class="max-w-[200px] truncate">{{ row.remarks || '-' }}</TableCell>
+                </TableRow>
+                <TableRow v-if="attendanceList.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            <div v-if="attendancePagination.total > 0" class="flex items-center justify-between p-4 border-t">
+              <span class="text-sm text-muted-foreground">共 {{ attendancePagination.total }} 条</span>
+              <div class="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="attendancePagination.page === 1"
+                  @click="attendancePagination.page--; fetchAttendance()"
+                >
+                  上一页
+                </Button>
+                <span class="flex items-center px-3 text-sm">{{ attendancePagination.page }}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="attendancePagination.page * attendancePagination.pageSize >= attendancePagination.total"
+                  @click="attendancePagination.page++; fetchAttendance()"
+                >
+                  下一页
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
 
-  .table-card {
-    .table-header {
-      margin-bottom: 20px;
-    }
+      <TabsContent value="leave" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>搜索筛选</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex flex-wrap gap-4 items-end">
+              <div class="space-y-2">
+                <label class="text-sm font-medium">员工</label>
+                <Select v-model="leaveForm.staffId">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择员工" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="staff in staffList" :key="staff.id" :value="staff.id">
+                      {{ staff.name }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">请假类型</label>
+                <Select v-model="leaveForm.leaveType">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择类型" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="opt in leaveTypeOptions" :key="opt.value" :value="opt.value">
+                      {{ opt.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">审批状态</label>
+                <Select v-model="leaveForm.status">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择状态" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="opt in leaveStatusOptions" :key="opt.value" :value="opt.value">
+                      {{ opt.label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">日期范围</label>
+                <div class="flex gap-2 items-center">
+                  <Input
+                    v-model="leaveForm.dateRange[0]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                  <span>至</span>
+                  <Input
+                    v-model="leaveForm.dateRange[1]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <Button @click="handleLeaveSearch">
+                  <Search class="mr-1 h-4 w-4" /> 搜索
+                </Button>
+                <Button variant="outline" @click="handleLeaveReset">
+                  <Refresh class="mr-1 h-4 w-4" /> 重置
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-    .pagination {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-}
-</style>
+        <Card>
+          <CardContent class="p-0">
+            <div class="p-4 border-b">
+              <Button @click="handleCreateLeave">
+                <Plus class="mr-1 h-4 w-4" /> 申请请假
+              </Button>
+            </div>
+
+            <div v-if="leaveLoading" class="flex items-center justify-center py-12">
+              <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead class="w-[100px]">员工姓名</TableHead>
+                  <TableHead class="w-[80px]">请假类型</TableHead>
+                  <TableHead class="w-[100px]">开始日期</TableHead>
+                  <TableHead class="w-[100px]">结束日期</TableHead>
+                  <TableHead class="w-[60px]">天数</TableHead>
+                  <TableHead>请假原因</TableHead>
+                  <TableHead class="w-[80px]">审批状态</TableHead>
+                  <TableHead class="w-[100px]">审批人</TableHead>
+                  <TableHead class="w-[150px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in leaveList" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.staffName }}</TableCell>
+                  <TableCell>{{ getLeaveTypeLabel(row.leaveType) }}</TableCell>
+                  <TableCell>{{ row.startDate }}</TableCell>
+                  <TableCell>{{ row.endDate }}</TableCell>
+                  <TableCell>{{ row.days }}</TableCell>
+                  <TableCell class="max-w-[200px] truncate">{{ row.reason }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getLeaveStatusType(row.status)">
+                      {{ getLeaveStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.approvedByName || '-' }}</TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="link" size="sm" @click="handleViewLeave(row)">详情</Button>
+                      <Button v-if="row.status === 'pending'" variant="link" size="sm" class="text-green-600" @click="handleApproveLeave(row, true)">通过</Button>
+                      <Button v-if="row.status === 'pending'" variant="link" size="sm" class="text-red-600" @click="handleApproveLeave(row, false)">拒绝</Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="leaveList.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            <div v-if="leavePagination.total > 0" class="flex items-center justify-between p-4 border-t">
+              <span class="text-sm text-muted-foreground">共 {{ leavePagination.total }} 条</span>
+              <div class="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="leavePagination.page === 1"
+                  @click="leavePagination.page--; fetchLeave()"
+                >
+                  上一页
+                </Button>
+                <span class="flex items-center px-3 text-sm">{{ leavePagination.page }}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="leavePagination.page * leavePagination.pageSize >= leavePagination.total"
+                  @click="leavePagination.page++; fetchLeave()"
+                >
+                  下一页
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="schedule" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>搜索筛选</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex flex-wrap gap-4 items-end">
+              <div class="space-y-2">
+                <label class="text-sm font-medium">员工</label>
+                <Select v-model="scheduleForm.staffId">
+                  <SelectTrigger class="w-[180px]">
+                    <SelectValue placeholder="请选择员工" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem v-for="staff in staffList" :key="staff.id" :value="staff.id">
+                      {{ staff.name }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-sm font-medium">日期范围</label>
+                <div class="flex gap-2 items-center">
+                  <Input
+                    v-model="scheduleForm.dateRange[0]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                  <span>至</span>
+                  <Input
+                    v-model="scheduleForm.dateRange[1]"
+                    type="date"
+                    class="w-[150px]"
+                  />
+                </div>
+              </div>
+              <Button @click="handleCreateSchedule">
+                <Plus class="mr-1 h-4 w-4" /> 添加排班
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent class="p-0">
+            <div v-if="scheduleLoading" class="flex items-center justify-center py-12">
+              <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead class="w-[100px]">员工姓名</TableHead>
+                  <TableHead class="w-[100px]">日期</TableHead>
+                  <TableHead class="w-[80px]">班次类型</TableHead>
+                  <TableHead class="w-[80px]">开始时间</TableHead>
+                  <TableHead class="w-[80px]">结束时间</TableHead>
+                  <TableHead class="w-[60px]">工时</TableHead>
+                  <TableHead>备注</TableHead>
+                  <TableHead class="w-[120px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in scheduleList" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.staffName }}</TableCell>
+                  <TableCell>{{ row.date }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getShiftTypeType(row.shiftType)">
+                      {{ getShiftTypeLabel(row.shiftType) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.startTime }}</TableCell>
+                  <TableCell>{{ row.endTime }}</TableCell>
+                  <TableCell>{{ row.workHours }}</TableCell>
+                  <TableCell class="max-w-[200px] truncate">{{ row.notes || '-' }}</TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="link" size="sm" @click="handleEditSchedule(row)">编辑</Button>
+                      <Button variant="link" size="sm" class="text-red-600" @click="handleDeleteSchedule(row)">删除</Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="scheduleList.length === 0">
+                  <TableCell colspan="9" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="stats" class="space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>考勤统计</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div class="flex gap-4 mb-6">
+              <div class="space-y-2">
+                <label class="text-sm font-medium">统计月份</label>
+                <Input
+                  v-model="statsMonth"
+                  type="month"
+                  class="w-[180px]"
+                  @change="fetchAttendanceStats"
+                />
+              </div>
+            </div>
+
+            <div v-if="statsLoading" class="flex items-center justify-center py-12">
+              <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>员工姓名</TableHead>
+                  <TableHead>应出勤天数</TableHead>
+                  <TableHead>实际出勤</TableHead>
+                  <TableHead>请假天数</TableHead>
+                  <TableHead>缺勤天数</TableHead>
+                  <TableHead>迟到次数</TableHead>
+                  <TableHead>早退次数</TableHead>
+                  <TableHead>总工时</TableHead>
+                  <TableHead>加班工时</TableHead>
+                  <TableHead>出勤率</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in attendanceStatsList" :key="row.id">
+                  <TableCell>{{ row.staffName }}</TableCell>
+                  <TableCell>{{ row.totalDays }}</TableCell>
+                  <TableCell>{{ row.attendanceDays }}</TableCell>
+                  <TableCell>{{ row.leaveDays }}</TableCell>
+                  <TableCell>{{ row.absentDays }}</TableCell>
+                  <TableCell>{{ row.lateCount }}</TableCell>
+                  <TableCell>{{ row.earlyLeaveCount }}</TableCell>
+                  <TableCell>{{ row.totalWorkHours }}</TableCell>
+                  <TableCell>{{ row.overtimeHours }}</TableCell>
+                  <TableCell>
+                    <div class="flex items-center gap-2">
+                      <Progress :model-value="row.attendanceRate * 100" class="w-[100px]" />
+                      <span class="text-sm">{{ (row.attendanceRate * 100).toFixed(0) }}%</span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="attendanceStatsList.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
+
+    <Dialog v-model:open="leaveDialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>请假申请</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">员工</label>
+            <Select v-model="leaveCreateForm.staffId">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择员工" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="staff in staffList" :key="staff.id" :value="staff.id">
+                  {{ staff.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">请假类型</label>
+            <Select v-model="leaveCreateForm.leaveType">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in leaveTypeOptions.filter(o => o.value)" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">开始日期</label>
+            <Input
+              v-model="leaveCreateForm.startDate"
+              type="date"
+              class="col-span-3"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">结束日期</label>
+            <Input
+              v-model="leaveCreateForm.endDate"
+              type="date"
+              class="col-span-3"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">请假原因</label>
+            <textarea
+              v-model="leaveCreateForm.reason"
+              class="col-span-3 flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入请假原因"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="leaveDialogVisible = false">取消</Button>
+          <Button @click="confirmCreateLeave">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>

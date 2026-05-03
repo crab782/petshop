@@ -341,6 +341,7 @@ public class PmsAnalysisController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
         Merchant merchant = getCurrentMerchant();
+        final Integer merchantId = merchant.getId();
         
         if (startDate == null) {
             startDate = LocalDate.now().minusDays(30);
@@ -348,31 +349,33 @@ public class PmsAnalysisController {
         if (endDate == null) {
             endDate = LocalDate.now();
         }
+        final LocalDate finalStartDate = startDate;
+        final LocalDate finalEndDate = endDate;
         
         try {
-            CompletableFuture<PmsAnalysisOverviewDTO> overviewFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getOverview(merchant.getId(), startDate, endDate));
+            CompletableFuture<PmsAnalysisOverviewDTO> overviewFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getOverview(merchantId, finalStartDate, finalEndDate));
             
-            CompletableFuture<ServiceVolumeStatsDTO> volumeFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getServiceVolumeStats(merchant.getId(), startDate, endDate, "service"));
+            CompletableFuture<ServiceVolumeStatsDTO> volumeFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getServiceVolumeStats(merchantId, finalStartDate, finalEndDate, "service"));
             
-            CompletableFuture<RevenueAnalysisDTO> revenueFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getRevenueAnalysis(merchant.getId(), startDate, endDate));
+            CompletableFuture<RevenueAnalysisDTO> revenueFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getRevenueAnalysis(merchantId, finalStartDate, finalEndDate));
             
-            CompletableFuture<SatisfactionAnalysisDTO> satisfactionFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getSatisfactionAnalysis(merchant.getId()));
+            CompletableFuture<SatisfactionAnalysisDTO> satisfactionFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getSatisfactionAnalysis(merchantId));
             
-            CompletableFuture<TechnicianPerformanceDTO> performanceFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getTechnicianPerformance(merchant.getId(), startDate, endDate));
+            CompletableFuture<TechnicianPerformanceDTO> performanceFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getTechnicianPerformance(merchantId, finalStartDate, finalEndDate));
             
-            CompletableFuture<PopularityAnalysisDTO> popularityFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getPopularityAnalysis(merchant.getId(), startDate, endDate));
+            CompletableFuture<PopularityAnalysisDTO> popularityFuture =
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getPopularityAnalysis(merchantId, finalStartDate, finalEndDate));
             
             CompletableFuture<TrendAnalysisDTO> trendsFuture = 
-                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getTrendAnalysis(merchant.getId(), "month"));
+                CompletableFuture.supplyAsync(() -> pmsAnalysisService.getTrendAnalysis(merchantId, "month"));
             
             CompletableFuture<OptimizationSuggestionDTO> suggestionsFuture = 
-                pmsAnalysisService.generateSuggestions(merchant.getId(), startDate, endDate);
+                pmsAnalysisService.generateSuggestions(merchantId, finalStartDate, finalEndDate);
             
             CompletableFuture.allOf(overviewFuture, volumeFuture, revenueFuture, satisfactionFuture,
                 performanceFuture, popularityFuture, trendsFuture, suggestionsFuture).join();

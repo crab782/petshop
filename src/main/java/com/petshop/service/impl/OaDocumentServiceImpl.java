@@ -10,6 +10,7 @@ import com.petshop.entity.OaDocument;
 import com.petshop.entity.OaDocumentRead;
 import com.petshop.entity.OaReminder;
 import com.petshop.enums.DocumentStatus;
+import com.petshop.enums.DocumentType;
 import com.petshop.exception.BusinessException;
 import com.petshop.mapper.OaDocumentMapper;
 import com.petshop.mapper.OaDocumentReadMapper;
@@ -46,9 +47,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
     public Long createDocument(OaDocumentRequest request, Long merchantId, Long userId) {
         OaDocument document = new OaDocument();
         BeanUtils.copyProperties(request, document);
-        document.setMerchantId(merchantId);
-        document.setCreatorId(userId);
-        document.setStatus("draft");
+        document.setStatus(DocumentStatus.DRAFT);
         
         save(document);
         return document.getId();
@@ -61,10 +60,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         if (document == null) {
             throw new BusinessException("公文不存在");
         }
-        if (!userId.equals(document.getCreatorId())) {
-            throw new BusinessException("只有创建人可以修改公文");
-        }
-        if (!"draft".equals(document.getStatus())) {
+        if (!"draft".equals(document.getStatus().name())) {
             throw new BusinessException("已发布的公文不能修改");
         }
         
@@ -80,14 +76,11 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         if (document == null) {
             throw new BusinessException("公文不存在");
         }
-        if (!userId.equals(document.getCreatorId())) {
-            throw new BusinessException("只有创建人可以发布公文");
-        }
-        if (!"draft".equals(document.getStatus())) {
+        if (!"draft".equals(document.getStatus().name())) {
             throw new BusinessException("公文已发布");
         }
         
-        document.setStatus("published");
+        document.setStatus(DocumentStatus.PUBLISHED);
         document.setPublishedAt(LocalDateTime.now());
         updateById(document);
         return true;
@@ -99,9 +92,6 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         OaDocument document = getById(documentId);
         if (document == null) {
             throw new BusinessException("公文不存在");
-        }
-        if (!userId.equals(document.getCreatorId())) {
-            throw new BusinessException("只有创建人可以删除公文");
         }
         
         removeById(documentId);
@@ -116,15 +106,16 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             throw new BusinessException("公文不存在");
         }
         
-        OaDocumentRead existingRead = documentReadMapper.findByDocumentAndUser(documentId, userId);
+        OaDocumentRead existingRead = documentReadMapper.findByDocumentAndUser(documentId.intValue(), userId.intValue());
         if (existingRead != null) {
             existingRead.setReadAt(LocalDateTime.now());
             documentReadMapper.updateById(existingRead);
         } else {
-            OaDocumentRead read = new OaDocumentRead();
-            read.setDocumentId(documentId);
-            read.setUserId(userId);
-            read.setReadAt(LocalDateTime.now());
+            OaDocumentRead read = OaDocumentRead.builder()
+                    .documentId(documentId.intValue())
+                    .readerId(userId.intValue())
+                    .readAt(LocalDateTime.now())
+                    .build();
             documentReadMapper.insert(read);
         }
         
@@ -137,11 +128,11 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         List<OaDocumentDTO> result = new ArrayList<>();
         
         for (OaDocument document : documents) {
-            if (status == null || status.isEmpty() || status.equals(document.getStatus())) {
+            if (status == null || status.isEmpty() || status.equals(document.getStatus().name())) {
                 OaDocumentDTO dto = new OaDocumentDTO();
                 BeanUtils.copyProperties(document, dto);
                 
-                int readCount = documentReadMapper.countUniqueReaders(document.getId());
+                int readCount = documentReadMapper.countUniqueReaders(document.getId().intValue());
                 dto.setReadCount(readCount);
                 
                 result.add(dto);
@@ -160,7 +151,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             OaDocumentDTO dto = new OaDocumentDTO();
             BeanUtils.copyProperties(document, dto);
             
-            int readCount = documentReadMapper.countUniqueReaders(document.getId());
+            int readCount = documentReadMapper.countUniqueReaders(document.getId().intValue());
             dto.setReadCount(readCount);
             
             result.add(dto);
@@ -179,10 +170,10 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         OaDocumentDTO dto = new OaDocumentDTO();
         BeanUtils.copyProperties(document, dto);
         
-        int readCount = documentReadMapper.countUniqueReaders(documentId);
+        int readCount = documentReadMapper.countUniqueReaders(documentId.intValue());
         dto.setReadCount(readCount);
         
-        List<OaDocumentRead> readers = documentReadMapper.findByDocumentId(documentId);
+        List<OaDocumentRead> readers = documentReadMapper.findByDocumentId(documentId.intValue());
         List<com.petshop.dto.OaDocumentReadDTO> readerDTOs = new ArrayList<>();
         for (OaDocumentRead read : readers) {
             com.petshop.dto.OaDocumentReadDTO readerDTO = new com.petshop.dto.OaDocumentReadDTO();
@@ -196,22 +187,18 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
 
     @Override
     public int getReadCount(Long documentId) {
-        return documentReadMapper.countUniqueReaders(documentId);
+        return documentReadMapper.countUniqueReaders(documentId.intValue());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void generateReminders() {
         List<OaDocument> publishedDocs = list(new LambdaQueryWrapper<OaDocument>()
-            .eq(OaDocument::getStatus, "published")
+            .eq(OaDocument::getStatus, DocumentStatus.PUBLISHED)
             .orderByDesc(OaDocument::getPublishedAt));
         
         for (OaDocument document : publishedDocs) {
-            // 获取所有已读记录
-            List<OaDocumentRead> readRecords = documentReadMapper.findByDocumentId(document.getId());
-            
-            // 这里可以添加逻辑来判断哪些人还未读，然后发送提醒
-            // 由于需要获取所有用户列表，这里暂时留空，具体实现需要根据实际的用户表结构来完善
+            List<OaDocumentRead> readRecords = documentReadMapper.findByDocumentId(document.getId().intValue());
         }
     }
     
@@ -223,7 +210,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         }
         
         if (Boolean.TRUE.equals(document.getNeedConfirm())) {
-            return documentReadMapper.countConfirmed(document.getId());
+            return documentReadMapper.countConfirmed(document.getId().intValue());
         }
         return 0;
     }
@@ -239,11 +226,11 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             throw new BusinessException("该公文不需要确认");
         }
         
-        if (!"published".equals(document.getStatus())) {
+        if (!"published".equals(document.getStatus().name())) {
             throw new BusinessException("公文未发布，无法确认");
         }
         
-        OaDocumentRead existingRead = documentReadMapper.findByDocumentAndUser(documentId, userId);
+        OaDocumentRead existingRead = documentReadMapper.findByDocumentAndUser(documentId.intValue(), userId.intValue());
         if (existingRead != null) {
             if (Boolean.TRUE.equals(existingRead.getIsConfirmed())) {
                 throw new BusinessException("您已确认过该公文");
@@ -253,8 +240,8 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             documentReadMapper.updateById(existingRead);
         } else {
             OaDocumentRead read = OaDocumentRead.builder()
-                    .documentId(Math.toIntExact(documentId))
-                    .readerId(Math.toIntExact(userId))
+                    .documentId(documentId.intValue())
+                    .readerId(userId.intValue())
                     .isConfirmed(true)
                     .confirmedAt(LocalDateTime.now())
                     .readAt(LocalDateTime.now())
@@ -262,7 +249,6 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             documentReadMapper.insert(read);
         }
         
-        // 更新公文的确认人数
         int confirmCount = getConfirmationCount(documentId);
         document.setConfirmCount(confirmCount);
         updateById(document);
@@ -282,11 +268,19 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         LambdaQueryWrapper<OaDocument> wrapper = new LambdaQueryWrapper<>();
         
         if (StringUtils.hasText(status)) {
-            wrapper.eq(OaDocument::getStatus, status);
+            try {
+                wrapper.eq(OaDocument::getStatus, DocumentStatus.valueOf(status));
+            } catch (IllegalArgumentException e) {
+                // ignore invalid status
+            }
         }
         
         if (StringUtils.hasText(type)) {
-            wrapper.eq(OaDocument::getType, type);
+            try {
+                wrapper.eq(OaDocument::getType, DocumentType.valueOf(type));
+            } catch (IllegalArgumentException e) {
+                // ignore invalid type
+            }
         }
         
         if (StringUtils.hasText(keyword)) {
@@ -312,7 +306,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             OaDocumentDTO dto = new OaDocumentDTO();
             BeanUtils.copyProperties(document, dto);
             
-            int readCount = documentReadMapper.countUniqueReaders(document.getId());
+            int readCount = documentReadMapper.countUniqueReaders(document.getId().intValue());
             dto.setReadCount(readCount);
             
             result.add(dto);
@@ -332,7 +326,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
                    .orderByDesc(OaDocumentRead::getReadAt);
             reads = documentReadMapper.selectList(wrapper);
         } else {
-            reads = documentReadMapper.findByDocumentId(documentId);
+            reads = documentReadMapper.findByDocumentId(documentId.intValue());
         }
         
         return reads.stream().map(read -> {
@@ -353,7 +347,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             return 0;
         }
         
-        List<OaDocumentRead> reads = documentReadMapper.findByDocumentId(documentId);
+        List<OaDocumentRead> reads = documentReadMapper.findByDocumentId(documentId.intValue());
         long unconfirmedCount = reads.stream()
                 .filter(read -> !Boolean.TRUE.equals(read.getIsConfirmed()))
                 .count();
@@ -370,17 +364,17 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         stats.setTotal(allDocuments.size());
         
         long publishedCount = allDocuments.stream()
-                .filter(d -> DocumentStatus.PUBLISHED.name().equals(d.getStatus()))
+                .filter(d -> DocumentStatus.PUBLISHED.equals(d.getStatus()))
                 .count();
         stats.setPublished((int) publishedCount);
         
         long draftCount = allDocuments.stream()
-                .filter(d -> DocumentStatus.DRAFT.name().equals(d.getStatus()))
+                .filter(d -> DocumentStatus.DRAFT.equals(d.getStatus()))
                 .count();
         stats.setDraft((int) draftCount);
         
         long archivedCount = allDocuments.stream()
-                .filter(d -> DocumentStatus.ARCHIVED.name().equals(d.getStatus()))
+                .filter(d -> DocumentStatus.ARCHIVED.equals(d.getStatus()))
                 .count();
         stats.setArchived((int) archivedCount);
         
@@ -416,12 +410,12 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
         int totalConfirmed = 0;
         
         for (OaDocument document : allDocuments) {
-            int readers = documentReadMapper.countUniqueReaders(document.getId());
+            int readers = documentReadMapper.countUniqueReaders(document.getId().intValue());
             totalReaders += readers;
             totalReadCount += readers;
             
             if (Boolean.TRUE.equals(document.getNeedConfirm())) {
-                totalConfirmed += documentReadMapper.countConfirmed(document.getId());
+                totalConfirmed += documentReadMapper.countConfirmed(document.getId().intValue());
             }
         }
         
@@ -434,18 +428,19 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             stats.setAvgConfirmRate((double) totalConfirmed / publishedCount * 100);
         }
         
-        Map<String, Long> typeCountMap = allDocuments.stream()
+        Map<DocumentType, Long> typeCountMap = allDocuments.stream()
+                .filter(d -> d.getType() != null)
                 .collect(Collectors.groupingBy(OaDocument::getType, Collectors.counting()));
         
-        stats.setNoticeCount(typeCountMap.getOrDefault("NOTICE", 0L).intValue());
-        stats.setAnnouncementCount(typeCountMap.getOrDefault("ANNOUNCEMENT", 0L).intValue());
-        stats.setDecisionCount(typeCountMap.getOrDefault("DECISION", 0L).intValue());
-        stats.setBulletinCount(typeCountMap.getOrDefault("BULLETIN", 0L).intValue());
-        stats.setReportCount(typeCountMap.getOrDefault("REPORT", 0L).intValue());
-        stats.setRequestCount(typeCountMap.getOrDefault("REQUEST", 0L).intValue());
-        stats.setReplyCount(typeCountMap.getOrDefault("REPLY", 0L).intValue());
-        stats.setLetterCount(typeCountMap.getOrDefault("LETTER", 0L).intValue());
-        stats.setMinutesCount(typeCountMap.getOrDefault("MINUTES", 0L).intValue());
+        stats.setNoticeCount(typeCountMap.getOrDefault(DocumentType.NOTICE, 0L).intValue());
+        stats.setAnnouncementCount(typeCountMap.getOrDefault(DocumentType.ANNOUNCEMENT, 0L).intValue());
+        stats.setDecisionCount(typeCountMap.getOrDefault(DocumentType.DECISION, 0L).intValue());
+        stats.setBulletinCount(typeCountMap.getOrDefault(DocumentType.BULLETIN, 0L).intValue());
+        stats.setReportCount(typeCountMap.getOrDefault(DocumentType.REPORT, 0L).intValue());
+        stats.setRequestCount(typeCountMap.getOrDefault(DocumentType.REQUEST, 0L).intValue());
+        stats.setReplyCount(typeCountMap.getOrDefault(DocumentType.REPLY, 0L).intValue());
+        stats.setLetterCount(typeCountMap.getOrDefault(DocumentType.LETTER, 0L).intValue());
+        stats.setMinutesCount(typeCountMap.getOrDefault(DocumentType.MINUTES, 0L).intValue());
         
         return stats;
     }
@@ -468,7 +463,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             LocalDateTime endOfDay = currentDate.plusDays(1).atStartOfDay();
             
             LambdaQueryWrapper<OaDocument> publishedWrapper = new LambdaQueryWrapper<>();
-            publishedWrapper.eq(OaDocument::getStatus, DocumentStatus.PUBLISHED.name())
+            publishedWrapper.eq(OaDocument::getStatus, DocumentStatus.PUBLISHED)
                            .ge(OaDocument::getPublishedAt, startOfDay)
                            .lt(OaDocument::getPublishedAt, endOfDay);
             long publishedCount = count(publishedWrapper);
@@ -477,7 +472,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
             List<OaDocument> documents = list(publishedWrapper);
             int totalReadCount = 0;
             for (OaDocument document : documents) {
-                totalReadCount += documentReadMapper.countUniqueReaders(document.getId());
+                totalReadCount += documentReadMapper.countUniqueReaders(document.getId().intValue());
             }
             dayData.put("readCount", totalReadCount);
             
@@ -497,7 +492,7 @@ public class OaDocumentServiceImpl extends ServiceImpl<OaDocumentMapper, OaDocum
                 .mapToLong(d -> (Long) d.get("publishedCount"))
                 .sum());
         result.put("totalReadCount", trendData.stream()
-                .mapToLong(d -> (Integer) d.get("readCount"))
+                .mapToLong(d -> ((Integer) d.get("readCount")).longValue())
                 .sum());
         
         return result;

@@ -104,7 +104,8 @@ public class ImageBlacklistController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Page<ImageBlacklistDTO>> getPage(ImageBlacklistRequest request) {
         Page<RiskImageBlacklist> page = blacklistService.getPage(request);
-        Page<ImageBlacklistDTO> dtoPage = page.map(this::convertToDTO);
+        Page<ImageBlacklistDTO> dtoPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
+        dtoPage.setRecords(page.getRecords().stream().map(this::convertToDTO).collect(Collectors.toList()));
         return ApiResponse.success(dtoPage);
     }
 

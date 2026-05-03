@@ -12,4 +12,5 @@ public class StandardUpdateRequest {
     private String standardName;
     private BigDecimal newValue;
     private String reason;
+    private String name;
 }

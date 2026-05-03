@@ -1,17 +1,20 @@
 package com.petshop.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.petshop.dto.CustomerDTO;
+import com.petshop.dto.CustomerPortraitDTO;
+import com.petshop.dto.CustomerStatsDTO;
 import com.petshop.entity.CrmCustomer;
 import com.petshop.entity.CrmCustomerTag;
 import com.petshop.entity.CrmCustomerFollowup;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 public interface CrmCustomerService {
 
-    CrmCustomer getCustomerById(Integer id);
+    CustomerDTO getCustomerById(Integer id, Integer merchantId);
 
     CrmCustomer getCustomerByUserId(Integer userId);
 
@@ -21,25 +24,27 @@ public interface CrmCustomerService {
 
     List<CrmCustomer> getAllCustomers();
 
-    org.springframework.data.domain.Page<CrmCustomer> getCustomers(Pageable pageable);
+    org.springframework.data.domain.Page<CustomerDTO> getCustomers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, Pageable pageable);
 
     org.springframework.data.domain.Page<CrmCustomer> searchCustomers(String keyword, String level, String status, Pageable pageable);
 
-    CrmCustomer createCustomer(CrmCustomer customer);
+    CustomerDTO createCustomer(CustomerDTO customerDTO, Integer merchantId);
 
-    CrmCustomer updateCustomer(CrmCustomer customer);
+    CustomerDTO updateCustomer(Integer id, CustomerDTO customerDTO, Integer merchantId);
 
-    void deleteCustomer(Integer id);
+    boolean deleteCustomer(Integer id, Integer merchantId);
 
     void batchDeleteCustomers(List<Integer> ids);
 
-    CrmCustomer addTagToCustomer(Integer customerId, String tagName);
+    CustomerDTO addTag(Integer customerId, String tagName, Integer merchantId);
 
-    CrmCustomer removeTagFromCustomer(Integer customerId, String tagName);
+    CustomerDTO removeTag(Integer customerId, Integer tagId, Integer merchantId);
 
     List<CrmCustomerTag> getCustomerTags(Integer customerId);
 
-    CrmCustomerFollowup createFollowup(CrmCustomerFollowup followup);
+    List<CrmCustomerFollowup> getFollowups(Integer customerId, Integer merchantId);
+
+    CrmCustomerFollowup addFollowup(Integer customerId, String content, String followupType, java.time.LocalDateTime nextFollowupTime, Integer merchantId);
 
     List<CrmCustomerFollowup> getCustomerFollowups(Integer customerId);
 
@@ -47,9 +52,11 @@ public interface CrmCustomerService {
 
     CrmCustomer updateCustomerConsumption(Integer customerId, java.math.BigDecimal amount);
 
+    CustomerPortraitDTO getCustomerPortrait(Integer customerId, Integer merchantId);
+
     Map<String, Object> getCustomerProfile(Integer customerId);
 
-    Map<String, Object> getCustomerStatistics();
+    CustomerStatsDTO getCustomerStats(Integer merchantId);
 
     List<CrmCustomer> getHighValueCustomers();
 
@@ -60,4 +67,10 @@ public interface CrmCustomerService {
     CrmCustomer updateCustomerStatus(Integer customerId, String status);
 
     CrmCustomer autoArchiveCustomer(Integer customerId);
+
+    byte[] exportCustomers(Integer merchantId, String keyword, String level, String status, LocalDate startDate, LocalDate endDate, String format);
+
+    CrmCustomer saveOrUpdateCustomer(CrmCustomer customer);
+
+    CrmCustomer createCrmCustomer(CrmCustomer customer);
 }

@@ -67,6 +67,14 @@ public class LiveActivity implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime scheduledEndTime;
 
+    @TableField(exist = false)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime startTime;
+
+    @TableField(exist = false)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime endTime;
+
     @TableField("actual_start_time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime actualStartTime;
@@ -86,6 +94,12 @@ public class LiveActivity implements Serializable {
 
     @TableField("view_count")
     private Integer viewCount;
+
+    @TableField(exist = false)
+    private Integer viewerCount;
+
+    @TableField(exist = false)
+    private Integer maxViewerCount;
 
     @TableField("like_count")
     private Integer likeCount;

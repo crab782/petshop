@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import { getCategoryAccessRuleDetail } from '@/api/categoryAccessRule'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, Edit } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 
 interface Condition {
   id?: number
@@ -57,7 +63,7 @@ const conditionTypeMap: Record<string, string> = {
 const loadRuleDetail = async () => {
   const id = route.query.id as string
   if (!id) {
-    ElMessage.error('规则 ID 不能为空')
+    toast.error('规则 ID 不能为空')
     return
   }
 
@@ -66,7 +72,7 @@ const loadRuleDetail = async () => {
     const data = await getCategoryAccessRuleDetail(id)
     ruleDetail.value = data
   } catch (error: any) {
-    ElMessage.error(error.message || '加载规则详情失败')
+    toast.error(error.message || '加载规则详情失败')
     console.error('Error loading rule detail:', error)
   } finally {
     loading.value = false
@@ -87,135 +93,112 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="category-access-rule-detail-container">
-    <div class="page-header">
-      <div class="header-left">
-        <el-button link @click="handleBack">
-          <el-icon><ArrowLeft /></el-icon>
-        </el-button>
-        <h2 class="page-title">准入规则详情</h2>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" @click="handleBack">
+          <ArrowLeft class="h-4 w-4 mr-2" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">准入规则详情</h2>
       </div>
-      <div class="header-actions">
-        <el-button type="primary" @click="handleEdit">编辑规则</el-button>
-      </div>
+      <Button @click="handleEdit">
+        <Edit class="h-4 w-4 mr-2" />
+        编辑规则
+      </Button>
     </div>
 
-    <el-card shadow="hover" v-loading="loading">
-      <el-descriptions
-        v-if="ruleDetail"
-        :column="2"
-        border
-      >
-        <el-descriptions-item label="规则 ID">
-          {{ ruleDetail.id }}
-        </el-descriptions-item>
-        <el-descriptions-item label="规则名称">
-          {{ ruleDetail.ruleName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="规则描述" :span="2">
-          {{ ruleDetail.description || '无' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="适用类目" :span="2">
-          <el-tag
-            v-for="(name, index) in ruleDetail.categoryNames"
-            :key="index"
-            size="small"
-            style="margin-right: 5px; margin-bottom: 5px"
-          >
-            {{ name }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="规则类型">
-          {{ ruleTypeMap[ruleDetail.ruleType] || ruleDetail.ruleType }}
-        </el-descriptions-item>
-        <el-descriptions-item label="条件组合方式">
-          <el-tag :type="ruleDetail.conditionCombination === 'AND' ? 'primary' : 'warning'" size="small">
-            {{ ruleDetail.conditionCombination }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="启用状态">
-          <el-tag :type="ruleDetail.enabled ? 'success' : 'info'" size="small">
-            {{ ruleDetail.enabled ? '启用' : '禁用' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
-          {{ ruleDetail.createdAt }}
-        </el-descriptions-item>
-        <el-descriptions-item label="更新时间">
-          {{ ruleDetail.updatedAt }}
-        </el-descriptions-item>
-      </el-descriptions>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <el-divider v-if="ruleDetail" />
+        <div v-else-if="ruleDetail" class="space-y-6">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">规则 ID</span>
+              <div class="font-medium">{{ ruleDetail.id }}</div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">规则名称</span>
+              <div class="font-medium">{{ ruleDetail.ruleName }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <span class="text-sm text-muted-foreground">规则描述</span>
+              <div>{{ ruleDetail.description || '无' }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <span class="text-sm text-muted-foreground">适用类目</span>
+              <div class="flex flex-wrap gap-2">
+                <Badge 
+                  v-for="(name, index) in ruleDetail.categoryNames" 
+                  :key="index"
+                  variant="secondary"
+                >
+                  {{ name }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">规则类型</span>
+              <div>{{ ruleTypeMap[ruleDetail.ruleType] || ruleDetail.ruleType }}</div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">条件组合方式</span>
+              <Badge :variant="ruleDetail.conditionCombination === 'AND' ? 'default' : 'warning'">
+                {{ ruleDetail.conditionCombination }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">启用状态</span>
+              <Badge :variant="ruleDetail.enabled ? 'success' : 'secondary'">
+                {{ ruleDetail.enabled ? '启用' : '禁用' }}
+              </Badge>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">创建时间</span>
+              <div>{{ ruleDetail.createdAt }}</div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-sm text-muted-foreground">更新时间</span>
+              <div>{{ ruleDetail.updatedAt }}</div>
+            </div>
+          </div>
 
-      <div v-if="ruleDetail" class="conditions-section">
-        <h3 class="section-title">规则条件</h3>
-        <el-table
-          v-if="ruleDetail.conditions && ruleDetail.conditions.length > 0"
-          :data="ruleDetail.conditions"
-          border
-        >
-          <el-table-column prop="conditionType" label="条件类型" width="200">
-            <template #default="{ row }">
-              {{ conditionTypeMap[row.conditionType] || row.conditionType }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="operator" label="操作符" width="120" />
-          <el-table-column prop="value" label="条件值" min-width="200">
-            <template #default="{ row }">
-              <span v-if="Array.isArray(row.value)">
-                {{ row.value.join(', ') }}
-              </span>
-              <span v-else>
-                {{ row.value }}
-              </span>
-            </template>
-          </el-table-column>
-        </el-table>
-        <el-empty v-else description="暂无条件" />
-      </div>
-    </el-card>
+          <hr class="border-border" />
+
+          <div>
+            <h3 class="text-lg font-semibold mb-4">规则条件</h3>
+            <div v-if="ruleDetail.conditions && ruleDetail.conditions.length > 0" class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="border-b">
+                    <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-48">条件类型</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-32">操作符</th>
+                    <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">条件值</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(condition, index) in ruleDetail.conditions" :key="index" class="border-b last:border-0 hover:bg-muted/50">
+                    <td class="py-3 px-4 text-sm">{{ conditionTypeMap[condition.conditionType] || condition.conditionType }}</td>
+                    <td class="py-3 px-4 text-sm">{{ condition.operator }}</td>
+                    <td class="py-3 px-4 text-sm">
+                      <span v-if="Array.isArray(condition.value)">
+                        {{ condition.value.join(', ') }}
+                      </span>
+                      <span v-else>{{ condition.value }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div v-else class="py-8 text-center text-muted-foreground">
+              暂无条件
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.category-access-rule-detail-container {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.conditions-section {
-  margin-top: 20px;
-}
-
-.section-title {
-  margin: 0 0 15px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-</style>

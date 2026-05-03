@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -32,6 +33,9 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
 
     @Autowired
     private RefundApplicationMapper refundApplicationMapper;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Autowired
     private RefundTransactionMapper refundTransactionMapper;
@@ -245,7 +249,11 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
             reviewResult.put("rules", reasons);
         }
 
-        refund.setReviewResult(com.fasterxml.jackson.core.JsonUtil.writeValueAsString(reviewResult));
+        try {
+            refund.setReviewResult(objectMapper.writeValueAsString(reviewResult));
+        } catch (Exception e) {
+            log.error("Failed to serialize review result", e);
+        }
         updateById(refund);
 
         log.info("Auto review completed for refund {}: result={}, reasons={}", 
@@ -283,7 +291,7 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
         reviewDetail.put("reviewedAt", refund.getReviewedAt());
 
         try {
-            refund.setReviewResult(com.fasterxml.jackson.core.JsonUtil.writeValueAsString(reviewDetail));
+            refund.setReviewResult(objectMapper.writeValueAsString(reviewDetail));
         } catch (Exception e) {
             log.error("Failed to serialize review result", e);
         }
@@ -356,7 +364,7 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
 
         updateById(refund);
 
-        log.info("Evidence submitted successfully for refund {}", refundId);
+        log.info("Evidence submitted successfully for refund {}", request.getRefundId());
 
         return refund;
     }
@@ -388,8 +396,8 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
 
         updateById(refund);
 
-        log.info("Arbitration decision submitted for refund {}: result={}", 
-                refundId, request.getDecisionResult());
+        log.info("Arbitration decision submitted for refund {}: result={}",
+                request.getRefundId(), request.getDecisionResult());
 
         return refund;
     }
@@ -558,16 +566,16 @@ public class RefundApplicationServiceImpl extends ServiceImpl<RefundApplicationM
 
     private String combineEvidence(String existing, String newEvidence) {
         try {
-            List<String> existingList = com.fasterxml.jackson.core.JsonUtil.readValue(
-                existing != null ? existing : "[]", 
+            List<String> existingList = objectMapper.readValue(
+                existing != null ? existing : "[]",
                 new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}
             );
-            List<String> newList = com.fasterxml.jackson.core.JsonUtil.readValue(
+            List<String> newList = objectMapper.readValue(
                 newEvidence != null ? newEvidence : "[]",
                 new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {}
             );
             existingList.addAll(newList);
-            return com.fasterxml.jackson.core.JsonUtil.writeValueAsString(existingList);
+            return objectMapper.writeValueAsString(existingList);
         } catch (Exception e) {
             log.error("Failed to combine evidence", e);
             return existing;

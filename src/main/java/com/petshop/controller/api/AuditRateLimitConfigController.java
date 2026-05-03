@@ -31,7 +31,12 @@ public class AuditRateLimitConfigController {
     public ApiResponse<PageResult<AuditRateLimitConfigDTO>> pageQuery(AuditRateLimitConfigQuery query) {
         List<AuditRateLimitConfigDTO> list = auditRateLimitConfigService.pageQuery(query);
         Long total = auditRateLimitConfigService.countQuery(query);
-        PageResult<AuditRateLimitConfigDTO> pageResult = new PageResult<>(list, total);
+        PageResult<AuditRateLimitConfigDTO> pageResult = PageResult.<AuditRateLimitConfigDTO>builder()
+                .list(list)
+                .total(total)
+                .pageNum(query.getPageNum())
+                .pageSize(query.getPageSize())
+                .build();
         return ApiResponse.success(pageResult);
     }
 

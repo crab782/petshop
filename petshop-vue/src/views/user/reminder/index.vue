@@ -41,7 +41,6 @@ const searchKeyword = ref('')
 const selectedPetId = ref<string | undefined>()
 const selectedType = ref('')
 const selectedStatus = ref('')
-const isEdit = ref(false)
 
 const currentPage = ref(1)
 const pageSize = ref(10)

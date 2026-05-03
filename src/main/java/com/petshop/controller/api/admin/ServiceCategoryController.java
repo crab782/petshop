@@ -176,7 +176,7 @@ public class ServiceCategoryController {
             result.put("count", count);
             result.put("fileName", file.getOriginalFilename());
             
-            return ResponseEntity.ok(ApiResponse.success(result, "批量导入成功，共导入 " + count + " 条记录"));
+            return ResponseEntity.ok(ApiResponse.success("批量导入成功，共导入 " + count + " 条记录"));
         } catch (Exception e) {
             log.error("批量导入服务类目失败", e);
             return ResponseEntity.ok(ApiResponse.error("批量导入失败：" + e.getMessage()));

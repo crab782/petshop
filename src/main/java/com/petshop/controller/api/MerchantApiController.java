@@ -700,7 +700,7 @@ public class MerchantApiController {
             LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
             Map<String, Object> stats = merchantStatsService.getAppointmentStats(
-                    merchant.getId(), start, end);
+                    merchant.getId(), start, end).getData();
             return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -1868,11 +1868,17 @@ public class MerchantApiController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getDashboardStats() {
         Merchant merchant = getCurrentMerchant();
         try {
-            Map<String, Object> stats = merchantStatsService.getDashboardStats(merchant.getId());
-            List<Appointment> recentAppointments = merchantStatsService.getRecentAppointments(merchant.getId(), 5);
+            ApiResponse<Map<String, Object>> dashboardResponse = merchantStatsService.getDashboardStats(merchant.getId());
+            Map<String, Object> stats = dashboardResponse != null ? dashboardResponse.getData() : new java.util.HashMap<>();
+            
+            ApiResponse<List<Appointment>> appointmentsResponse = merchantStatsService.getRecentAppointments(merchant.getId(), 5);
+            List<Appointment> recentAppointments = appointmentsResponse != null ? appointmentsResponse.getData() : new java.util.ArrayList<>();
             stats.put("recentAppointments", recentAppointments);
-            List<Review> recentReviews = merchantStatsService.getRecentReviews(merchant.getId(), 5);
+            
+            ApiResponse<List<Review>> reviewsResponse = merchantStatsService.getRecentReviews(merchant.getId(), 5);
+            List<Review> recentReviews = reviewsResponse != null ? reviewsResponse.getData() : new java.util.ArrayList<>();
             stats.put("recentReviews", recentReviews);
+            
             return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -1897,7 +1903,7 @@ public class MerchantApiController {
         try {
             LocalDate start = startDate != null ? LocalDate.parse(startDate) : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? LocalDate.parse(endDate) : LocalDate.now();
-            Map<String, Object> stats = merchantStatsService.getRevenueStats(merchant.getId(), start, end);
+            Map<String, Object> stats = merchantStatsService.getRevenueStats(merchant.getId(), start, end).getData();
             return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

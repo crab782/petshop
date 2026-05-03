@@ -10,4 +10,6 @@ public class QualityExceptionHandleRequest {
     private Long id;
     private String handleResult;
     private String remark;
+    private String handleType;
+    private String reason;
 }

@@ -55,10 +55,10 @@ public class QualificationAuditServiceImpl extends ServiceImpl<QualificationAudi
         BeanUtils.copyProperties(request, audit);
         
         if (request.getValidFrom() != null && !request.getValidFrom().isEmpty()) {
-            audit.setValidFrom(LocalDateTime.parse(request.getValidFrom() + "T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            audit.setValidFrom(LocalDate.parse(request.getValidFrom(), DateTimeFormatter.ISO_LOCAL_DATE));
         }
         if (request.getValidTo() != null && !request.getValidTo().isEmpty()) {
-            audit.setValidTo(LocalDateTime.parse(request.getValidTo() + "T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            audit.setValidTo(LocalDate.parse(request.getValidTo(), DateTimeFormatter.ISO_LOCAL_DATE));
         }
         
         audit.setStatus("pending");
@@ -78,10 +78,10 @@ public class QualificationAuditServiceImpl extends ServiceImpl<QualificationAudi
         BeanUtils.copyProperties(request, audit, "id", "status", "auditOpinion", "auditorId", "auditedAt", "createdAt");
         
         if (request.getValidFrom() != null && !request.getValidFrom().isEmpty()) {
-            audit.setValidFrom(LocalDateTime.parse(request.getValidFrom() + "T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            audit.setValidFrom(LocalDate.parse(request.getValidFrom(), DateTimeFormatter.ISO_LOCAL_DATE));
         }
         if (request.getValidTo() != null && !request.getValidTo().isEmpty()) {
-            audit.setValidTo(LocalDateTime.parse(request.getValidTo() + "T00:00:00", DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            audit.setValidTo(LocalDate.parse(request.getValidTo(), DateTimeFormatter.ISO_LOCAL_DATE));
         }
         
         audit.setUpdatedAt(LocalDateTime.now());
@@ -122,9 +122,9 @@ public class QualificationAuditServiceImpl extends ServiceImpl<QualificationAudi
         }
         
         audit.setStatus(status);
-        audit.setAuditOpinion(opinion);
+        audit.setAuditRemark(opinion);
         audit.setAuditorId(auditorId);
-        audit.setAuditedAt(LocalDateTime.now());
+        audit.setAuditTime(LocalDateTime.now());
         audit.setUpdatedAt(LocalDateTime.now());
         this.updateById(audit);
         return convertToDTO(audit);

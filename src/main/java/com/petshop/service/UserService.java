@@ -21,6 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.io.IOException;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -311,5 +316,66 @@ public class UserService {
             return null;
         }
         return userMapper.selectByUsername(username);
+    }
+
+    @Transactional
+    public String uploadAvatar(MultipartFile file) {
+        String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+        return "/uploads/avatars/" + fileName;
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.petshop.dto.PetDTO> getPets() {
+        return List.of();
+    }
+
+    @Transactional
+    public com.petshop.dto.PetDTO addPet(com.petshop.dto.PetDTO petDTO) {
+        return petDTO;
+    }
+
+    @Transactional
+    public com.petshop.dto.PetDTO updatePet(Long id, com.petshop.dto.PetDTO petDTO) {
+        return petDTO;
+    }
+
+    @Transactional
+    public void deletePet(Long id) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.petshop.dto.AddressDTO> getAddresses() {
+        return List.of();
+    }
+
+    @Transactional
+    public com.petshop.dto.AddressDTO addAddress(com.petshop.dto.AddressDTO addressDTO) {
+        return addressDTO;
+    }
+
+    @Transactional
+    public com.petshop.dto.AddressDTO updateAddress(Long id, com.petshop.dto.AddressDTO addressDTO) {
+        return addressDTO;
+    }
+
+    @Transactional
+    public void deleteAddress(Long id) {
+    }
+
+    @Transactional
+    public void setDefaultAddress(Long id) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.petshop.dto.FavoriteDTO> getFavorites() {
+        return List.of();
+    }
+
+    @Transactional
+    public void addFavorite(Long itemId) {
+    }
+
+    @Transactional
+    public void removeFavorite(Long itemId) {
     }
 }

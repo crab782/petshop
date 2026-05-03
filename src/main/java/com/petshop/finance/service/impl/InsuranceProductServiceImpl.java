@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.InsuranceProduct;
 import com.petshop.finance.mapper.InsuranceProductMapper;
 import com.petshop.finance.service.InsuranceProductService;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,12 +32,11 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
     }
 
     @Override
-    public Page<InsuranceProduct> findAll(Pageable pageable) {
-        Page<InsuranceProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<InsuranceProduct> findAll(int current, int size) {
+        Page<InsuranceProduct> page = new Page<>(current, size);
         LambdaQueryWrapper<InsuranceProduct> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(InsuranceProduct::getCreatedAt);
-        Page<InsuranceProduct> result = insuranceProductMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return insuranceProductMapper.selectPage(page, wrapper);
     }
 
     @Override
@@ -121,8 +118,9 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
             String type,
             String status,
             String insuranceCompany,
-            Pageable pageable) {
-        Page<InsuranceProduct> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+            int current,
+            int size) {
+        Page<InsuranceProduct> page = new Page<>(current, size);
         LambdaQueryWrapper<InsuranceProduct> wrapper = new LambdaQueryWrapper<>();
 
         if (name != null && !name.trim().isEmpty()) {
@@ -139,8 +137,7 @@ public class InsuranceProductServiceImpl implements InsuranceProductService {
         }
 
         wrapper.orderByDesc(InsuranceProduct::getCreatedAt);
-        Page<InsuranceProduct> result = insuranceProductMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return insuranceProductMapper.selectPage(page, wrapper);
     }
 
     @Override

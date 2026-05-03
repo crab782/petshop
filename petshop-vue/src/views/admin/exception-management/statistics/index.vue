@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
+import { toast } from 'sonner'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 import {
@@ -13,6 +13,11 @@ import {
   type ExceptionTypeDistribution,
   type ExceptionModuleDistribution
 } from '@/api/admin/exception-management'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Search, Refresh, AlertTriangle, Clock, Loader2, CheckCircle, TrendingUp, Hourglass, AlertCircle, PieChart, BarChart3, Calendar, CalendarDays, CalendarRange } from 'lucide-vue-next'
 
 const loading = ref(false)
 const statistics = ref<ExceptionStatistics | null>(null)
@@ -20,21 +25,17 @@ const trendData = ref<ExceptionTrendData[]>([])
 const typeDistribution = ref<ExceptionTypeDistribution[]>([])
 const moduleDistribution = ref<ExceptionModuleDistribution[]>([])
 
-// 日期范围选择
 const dateRange = reactive({
   startDate: new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().split('T')[0],
   endDate: new Date().toISOString().split('T')[0]
 })
 
-// 时间维度选择
 const timeDimension = ref<'day' | 'week' | 'month'>('day')
 
-// 图表实例
 let trendChart: echarts.ECharts | null = null
 let typeChart: echarts.ECharts | null = null
 let moduleChart: echarts.ECharts | null = null
 
-// 统计卡片数据
 const statCards = computed(() => {
   if (!statistics.value) return []
   
@@ -43,54 +44,53 @@ const statCards = computed(() => {
       title: '异常总数',
       value: statistics.value.totalCount,
       suffix: '个',
-      icon: 'fa fa-exclamation-triangle',
-      color: '#409EFF',
-      bgColor: 'rgba(64, 158, 255, 0.1)'
+      icon: AlertTriangle,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-100'
     },
     {
       title: '待处理',
       value: statistics.value.pendingCount,
       suffix: '个',
-      icon: 'fa fa-clock',
-      color: '#E6A23C',
-      bgColor: 'rgba(230, 162, 60, 0.1)'
+      icon: Clock,
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-100'
     },
     {
       title: '处理中',
       value: statistics.value.processingCount,
       suffix: '个',
-      icon: 'fa fa-spinner',
-      color: '#409EFF',
-      bgColor: 'rgba(64, 158, 255, 0.1)'
+      icon: Loader2,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-100'
     },
     {
       title: '已解决',
       value: statistics.value.resolvedCount,
       suffix: '个',
-      icon: 'fa fa-check-circle',
-      color: '#67C23A',
-      bgColor: 'rgba(103, 194, 58, 0.1)'
+      icon: CheckCircle,
+      color: 'text-green-600',
+      bgColor: 'bg-green-100'
     },
     {
       title: '解决率',
       value: statistics.value.resolutionRate,
       suffix: '%',
-      icon: 'fa fa-chart-line',
-      color: '#909399',
-      bgColor: 'rgba(144, 147, 153, 0.1)'
+      icon: TrendingUp,
+      color: 'text-gray-600',
+      bgColor: 'bg-gray-100'
     },
     {
       title: '平均解决时长',
       value: statistics.value.avgResolutionTime,
       suffix: '小时',
-      icon: 'fa fa-hourglass-half',
-      color: '#F56C6C',
-      bgColor: 'rgba(245, 108, 108, 0.1)'
+      icon: Hourglass,
+      color: 'text-red-600',
+      bgColor: 'bg-red-100'
     }
   ]
 })
 
-// 级别统计卡片
 const levelCards = computed(() => {
   if (!statistics.value) return []
   
@@ -98,37 +98,36 @@ const levelCards = computed(() => {
     {
       title: '严重',
       value: statistics.value.criticalCount,
-      color: '#F56C6C',
-      bgColor: 'rgba(245, 108, 108, 0.1)'
+      color: 'text-red-600',
+      bgColor: 'bg-red-100'
     },
     {
       title: '主要',
       value: statistics.value.majorCount,
-      color: '#E6A23C',
-      bgColor: 'rgba(230, 162, 60, 0.1)'
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-100'
     },
     {
       title: '次要',
       value: statistics.value.minorCount,
-      color: '#409EFF',
-      bgColor: 'rgba(64, 158, 255, 0.1)'
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-100'
     },
     {
       title: '警告',
       value: statistics.value.warningCount,
-      color: '#909399',
-      bgColor: 'rgba(144, 147, 153, 0.1)'
+      color: 'text-gray-600',
+      bgColor: 'bg-gray-100'
     },
     {
       title: '提示',
       value: statistics.value.infoCount,
-      color: '#67C23A',
-      bgColor: 'rgba(103, 194, 58, 0.1)'
+      color: 'text-green-600',
+      bgColor: 'bg-green-100'
     }
   ]
 })
 
-// 获取统计数据
 const fetchStatistics = async () => {
   loading.value = true
   try {
@@ -137,14 +136,13 @@ const fetchStatistics = async () => {
       endDate: dateRange.endDate
     })
   } catch (error) {
-    ElMessage.error('获取统计数据失败')
+    toast.error('获取统计数据失败')
     console.error('Error fetching statistics:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 获取趋势数据
 const fetchTrendData = async () => {
   try {
     trendData.value = await getExceptionTrend({
@@ -158,7 +156,6 @@ const fetchTrendData = async () => {
   }
 }
 
-// 获取类型分布
 const fetchTypeDistribution = async () => {
   try {
     typeDistribution.value = await getExceptionTypeDistribution({
@@ -171,7 +168,6 @@ const fetchTypeDistribution = async () => {
   }
 }
 
-// 获取模块分布
 const fetchModuleDistribution = async () => {
   try {
     moduleDistribution.value = await getExceptionModuleDistribution({
@@ -184,7 +180,6 @@ const fetchModuleDistribution = async () => {
   }
 }
 
-// 渲染趋势图表
 const renderTrendChart = () => {
   if (!trendChart) return
   
@@ -224,7 +219,7 @@ const renderTrendChart = () => {
         type: 'bar',
         data: counts,
         itemStyle: {
-          color: '#409EFF'
+          color: '#3b82f6'
         }
       },
       {
@@ -232,7 +227,7 @@ const renderTrendChart = () => {
         type: 'line',
         data: resolvedCounts,
         itemStyle: {
-          color: '#67C23A'
+          color: '#22c55e'
         },
         smooth: true
       }
@@ -242,7 +237,6 @@ const renderTrendChart = () => {
   trendChart.setOption(option)
 }
 
-// 渲染类型分布图表
 const renderTypeChart = () => {
   if (!typeChart) return
   
@@ -257,7 +251,6 @@ const renderTypeChart = () => {
     }
     return typeMap[item.type] || item.type
   })
-  const percentages = typeDistribution.value.map((item) => item.percentage)
   
   const option: EChartsOption = {
     tooltip: {
@@ -294,7 +287,6 @@ const renderTypeChart = () => {
   typeChart.setOption(option)
 }
 
-// 渲染模块分布图表
 const renderModuleChart = () => {
   if (!moduleChart) return
   
@@ -345,7 +337,6 @@ const renderModuleChart = () => {
   moduleChart.setOption(option)
 }
 
-// 初始化图表
 const initCharts = () => {
   const trendChartDom = document.getElementById('trend-chart')
   const typeChartDom = document.getElementById('type-chart')
@@ -362,26 +353,22 @@ const initCharts = () => {
   }
 }
 
-// 调整图表大小
 const resizeCharts = () => {
   trendChart?.resize()
   typeChart?.resize()
   moduleChart?.resize()
 }
 
-// 查询
 const handleSearch = () => {
   fetchAllData()
 }
 
-// 重置日期范围
 const handleResetDate = () => {
   dateRange.startDate = new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().split('T')[0]
   dateRange.endDate = new Date().toISOString().split('T')[0]
   fetchAllData()
 }
 
-// 获取所有数据
 const fetchAllData = async () => {
   await Promise.all([
     fetchStatistics(),
@@ -406,286 +393,148 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="exception-statistics-page">
-    <el-card shadow="hover" class="filter-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">数据筛选</span>
-        </div>
-      </template>
-
-      <el-form :inline="true">
-        <el-form-item label="开始日期">
-          <el-date-picker
-            v-model="dateRange.startDate"
-            type="date"
-            placeholder="选择开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 180px"
-          />
-        </el-form-item>
-
-        <el-form-item label="结束日期">
-          <el-date-picker
-            v-model="dateRange.endDate"
-            type="date"
-            placeholder="选择结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 180px"
-          />
-        </el-form-item>
-
-        <el-form-item label="时间维度">
-          <el-radio-group v-model="timeDimension">
-            <el-radio-button label="day">按天</el-radio-button>
-            <el-radio-button label="week">按周</el-radio-button>
-            <el-radio-button label="month">按月</el-radio-button>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <i class="fa fa-search"></i>
-            查询
-          </el-button>
-          <el-button @click="handleResetDate">
-            <i class="fa fa-redo"></i>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <div v-loading="loading" class="statistics-content">
-      <!-- 统计卡片 -->
-      <div class="stat-cards">
-        <el-card
-          v-for="(card, index) in statCards"
-          :key="index"
-          shadow="hover"
-          class="stat-card"
-        >
-          <div class="stat-card-content">
-            <div class="stat-icon" :style="{ backgroundColor: card.bgColor }">
-              <i :class="card.icon" :style="{ color: card.color }"></i>
-            </div>
-            <div class="stat-info">
-              <div class="stat-title">{{ card.title }}</div>
-              <div class="stat-value">
-                {{ card.value }}
-                <span class="stat-suffix">{{ card.suffix }}</span>
-              </div>
+  <div class="exception-statistics-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <CardTitle class="text-lg">数据筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">开始日期</label>
+            <Input
+              v-model="dateRange.startDate"
+              type="date"
+              class="w-[180px]"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">结束日期</label>
+            <Input
+              v-model="dateRange.endDate"
+              type="date"
+              class="w-[180px]"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">时间维度</label>
+            <div class="flex rounded-lg border overflow-hidden">
+              <button
+                v-for="opt in [{ value: 'day', label: '按天', icon: Calendar }, { value: 'week', label: '按周', icon: CalendarDays }, { value: 'month', label: '按月', icon: CalendarRange }]"
+                :key="opt.value"
+                class="px-4 py-2 text-sm transition-colors"
+                :class="timeDimension === opt.value ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'"
+                @click="timeDimension = opt.value as 'day' | 'week' | 'month'"
+              >
+                {{ opt.label }}
+              </button>
             </div>
           </div>
-        </el-card>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleResetDate">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <div class="relative">
+      <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10 rounded-lg">
+        <div class="flex items-center gap-2">
+          <Loader2 class="h-4 w-4 animate-spin" />
+          <span class="text-sm text-muted-foreground">加载中...</span>
+        </div>
       </div>
+      
+      <div class="statistics-content space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <Card v-for="(card, index) in statCards" :key="index">
+            <CardContent class="pt-6">
+              <div class="flex items-center gap-4">
+                <div :class="[card.bgColor, 'p-3 rounded-full']">
+                  <component :is="card.icon" :class="[card.color, 'h-6 w-6']" />
+                </div>
+                <div>
+                  <div class="text-sm text-muted-foreground">{{ card.title }}</div>
+                  <div class="text-2xl font-bold">
+                    {{ card.value }}
+                    <span class="text-sm font-normal text-muted-foreground">{{ card.suffix }}</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      <!-- 级别统计 -->
-      <el-card shadow="hover" class="level-card">
-        <template #header>
-          <div class="card-header">
-            <i class="fa fa-exclamation-circle"></i>
-            <span class="card-title">异常级别分布</span>
+        <Card>
+          <CardHeader>
+            <div class="flex items-center gap-2">
+              <AlertCircle class="h-5 w-5 text-primary" />
+              <CardTitle class="text-lg">异常级别分布</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <div
+                v-for="(card, index) in levelCards"
+                :key="index"
+                :class="[card.bgColor, 'p-5 rounded-lg text-center transition-all hover:-translate-y-1 hover:shadow-md']"
+              >
+                <div :class="[card.color, 'text-3xl font-bold mb-2']">{{ card.value }}</div>
+                <div class="text-sm text-muted-foreground">{{ card.title }}</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <Card class="h-full">
+              <CardHeader>
+                <div class="flex items-center gap-2">
+                  <TrendingUp class="h-5 w-5 text-primary" />
+                  <CardTitle class="text-lg">异常趋势图</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div id="trend-chart" class="h-[400px] w-full"></div>
+              </CardContent>
+            </Card>
           </div>
-        </template>
 
-        <div class="level-cards">
-          <div
-            v-for="(card, index) in levelCards"
-            :key="index"
-            class="level-card-item"
-            :style="{ backgroundColor: card.bgColor }"
-          >
-            <div class="level-value" :style="{ color: card.color }">{{ card.value }}</div>
-            <div class="level-title">{{ card.title }}</div>
+          <div>
+            <Card class="h-full">
+              <CardHeader>
+                <div class="flex items-center gap-2">
+                  <PieChart class="h-5 w-5 text-primary" />
+                  <CardTitle class="text-lg">异常类型分布</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div id="type-chart" class="h-[400px] w-full"></div>
+              </CardContent>
+            </Card>
           </div>
         </div>
-      </el-card>
 
-      <!-- 趋势图表 -->
-      <el-row :gutter="24">
-        <el-col :span="16">
-          <el-card shadow="hover" class="chart-card">
-            <template #header>
-              <div class="card-header">
-                <i class="fa fa-line-chart"></i>
-                <span class="card-title">异常趋势图</span>
-              </div>
-            </template>
-
-            <div id="trend-chart" class="chart"></div>
-          </el-card>
-        </el-col>
-
-        <el-col :span="8">
-          <el-card shadow="hover" class="chart-card">
-            <template #header>
-              <div class="card-header">
-                <i class="fa fa-pie-chart"></i>
-                <span class="card-title">异常类型分布</span>
-              </div>
-            </template>
-
-            <div id="type-chart" class="chart"></div>
-          </el-card>
-        </el-col>
-      </el-row>
-
-      <!-- 模块分布图表 -->
-      <el-card shadow="hover" class="chart-card">
-        <template #header>
-          <div class="card-header">
-            <i class="fa fa-bar-chart"></i>
-            <span class="card-title">异常模块分布</span>
-          </div>
-        </template>
-
-        <div id="module-chart" class="chart-large"></div>
-      </el-card>
+        <Card>
+          <CardHeader>
+            <div class="flex items-center gap-2">
+              <BarChart3 class="h-5 w-5 text-primary" />
+              <CardTitle class="text-lg">异常模块分布</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div id="module-chart" class="h-[500px] w-full"></div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.exception-statistics-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.filter-card,
-.level-card,
-.chart-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-header i {
-  color: var(--el-color-primary);
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #333333;
-}
-
-.statistics-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.stat-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.stat-card-content {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stat-icon i {
-  font-size: 28px;
-}
-
-.stat-info {
-  flex: 1;
-}
-
-.stat-title {
-  font-size: 14px;
-  color: #666666;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333333;
-}
-
-.stat-suffix {
-  font-size: 14px;
-  color: #999999;
-  margin-left: 4px;
-}
-
-.level-cards {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
-}
-
-.level-card-item {
-  padding: 20px;
-  border-radius: 8px;
-  text-align: center;
-  transition: all 0.3s ease;
-}
-
-.level-card-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.level-value {
-  font-size: 28px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-.level-title {
-  font-size: 14px;
-  color: #666666;
-}
-
-.chart {
-  height: 400px;
-  width: 100%;
-}
-
-.chart-large {
-  height: 500px;
-  width: 100%;
-}
-
-@media (max-width: 1200px) {
-  .level-cards {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .level-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  
-  .stat-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-</style>

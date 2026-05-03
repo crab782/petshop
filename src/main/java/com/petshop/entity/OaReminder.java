@@ -37,6 +37,18 @@ public class OaReminder {
     private ReminderType type;
 
     /**
+     * 提醒类型字符串
+     */
+    @Schema(description = "提醒类型字符串")
+    private String reminderType;
+
+    /**
+     * 用户ID
+     */
+    @Schema(description = "用户ID")
+    private Integer userId;
+
+    /**
      * 关联 ID（审批 ID、会议 ID、任务 ID、公文 ID 等）
      */
     @Schema(description = "关联 ID")

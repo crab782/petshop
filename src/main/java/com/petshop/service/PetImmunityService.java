@@ -1,28 +1,31 @@
 package com.petshop.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.petshop.dto.PetImmunityDTO;
 import com.petshop.entity.PetImmunity;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-public interface PetImmunityService {
+public interface PetImmunityService extends IService<PetImmunity> {
 
     PetImmunity addImmunityRecord(PetImmunity petImmunity);
 
     List<PetImmunity> getImmunityByPetId(Integer petId);
 
-    List<PetImmunity> getNextImmunityDue(Integer petId);
-
-    List<PetImmunity> getExpiredImmunity(Integer petId);
-
-    PetImmunity findById(Integer id);
+    LocalDateTime getNextImmunityDue(Integer petId);
 
     PetImmunity updateImmunityRecord(PetImmunity petImmunity);
 
-    boolean markInvalid(Integer id);
+    List<PetImmunity> getExpiringImmunity(int days);
 
-    void delete(Integer id);
+    int getValidImmunityCount(Integer petId);
 
-    Map<String, Object> getImmunityStats(Integer petId);
+    PetImmunity invalidateImmunity(Integer id);
+
+    Page<PetImmunity> pageList(int page, int size, Integer petId, Boolean isValid);
+
+    Map<String, Object> generateImmunityReport(Integer petId);
 }

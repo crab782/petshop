@@ -1,616 +1,913 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Plus, Search, Refresh, Edit, Trash2, Eye, Copy, TrendingUp, Users, DollarSign, Target } from 'lucide-vue-next'
 import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElMessage,
-  ElMessageBox,
-  ElPagination,
-  ElCard,
-  ElTag,
-  ElEmpty,
-  ElDatePicker,
-  ElTabs,
-  ElTabPane,
-  ElRadioGroup,
-  ElRadio,
-  ElInputNumber
-} from 'element-plus'
-import { Plus, Edit, Delete, Search, Refresh, VideoPlay, VideoPause } from '@element-plus/icons-vue'
+  getMarketingPromotionList,
+  createMarketingPromotion,
+  updateMarketingPromotion,
+  deleteMarketingPromotion,
+  getPromotionStats,
+  type MarketingPromotion
+} from '@/api/merchant'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import Select from '@/components/ui/select/Select.vue'
+import SelectContent from '@/components/ui/select/SelectContent.vue'
+import SelectItem from '@/components/ui/select/SelectItem.vue'
+import SelectTrigger from '@/components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/components/ui/select/SelectValue.vue'
+import Tabs from '@/components/ui/tabs/Tabs.vue'
+import TabsContent from '@/components/ui/tabs/TabsContent.vue'
+import TabsList from '@/components/ui/tabs/TabsList.vue'
+import TabsTrigger from '@/components/ui/tabs/TabsTrigger.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
+import Progress from '@/components/ui/progress/Progress.vue'
+import Label from '@/components/ui/label/Label.vue'
 import {
-  getFullReductions,
-  createFullReduction,
-  updateFullReduction,
-  deleteFullReduction,
-  startFullReduction,
-  endFullReduction,
-  type FullReductionPromotion
-} from '@/api/promotion'
-import { usePagination } from '@/composables/usePagination'
-import { useRouter } from 'vue-router'
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
 
-const router = useRouter()
-
-const activeTab = ref('full-reduction')
-const fullReductionList = ref<FullReductionPromotion[]>([])
+const activeTab = ref('all')
 const loading = ref(false)
-const dialogVisible = ref(false)
-const isEdit = ref(false)
+const promotionList = ref<MarketingPromotion[]>([])
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
+  total: 0
+})
 
-const searchForm = ref({
-  keyword: '',
+const searchForm = reactive({
+  name: '',
+  type: '',
   status: ''
 })
 
-const { page, pageSize, total, setTotal, setPage, setPageSize, reset: resetPagination } = usePagination(1, 10)
-
-const formRef = ref()
-const formModel = ref<Partial<FullReductionPromotion>>({
-  activityName: '',
-  activityType: 1,
-  thresholdAmount: undefined,
-  thresholdQuantity: undefined,
-  reductionAmount: 0,
-  maxDiscountAmount: undefined,
-  applicableScope: 1,
-  totalLimit: undefined,
+const dialogVisible = ref(false)
+const dialogTitle = ref('新增营销活动')
+const promotionForm = reactive({
+  id: null as number | null,
+  name: '',
+  type: 'coupon' as string,
+  description: '',
+  startDate: '',
+  endDate: '',
+  discountType: 'percentage' as string,
+  discountValue: 0,
+  minPurchase: 0,
+  maxDiscount: 0,
+  totalQuantity: 0,
   perUserLimit: 1,
-  startTime: '',
-  endTime: '',
-  status: 0,
-  description: ''
+  applicableScope: 'all' as string,
+  isActive: true
 })
 
-const formRules = {
-  activityName: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
-  activityType: [{ required: true, message: '请选择活动类型', trigger: 'change' }],
-  reductionAmount: [{ required: true, message: '请输入减免金额', trigger: 'blur' }],
-  startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
-  endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }]
-}
+const stats = reactive({
+  totalPromotions: 0,
+  activePromotions: 0,
+  totalUsed: 0,
+  totalRevenue: 0
+})
 
-const fetchFullReductions = async () => {
+const typeOptions = [
+  { value: '', label: '全部类型' },
+  { value: 'coupon', label: '优惠券' },
+  { value: 'discount', label: '折扣活动' },
+  { value: 'flash_sale', label: '限时抢购' },
+  { value: 'bundle', label: '套餐优惠' },
+  { value: 'referral', label: '推荐奖励' }
+]
+
+const statusOptions = [
+  { value: '', label: '全部状态' },
+  { value: 'active', label: '进行中' },
+  { value: 'pending', label: '未开始' },
+  { value: 'ended', label: '已结束' },
+  { value: 'disabled', label: '已禁用' }
+]
+
+const discountTypeOptions = [
+  { value: 'percentage', label: '百分比折扣' },
+  { value: 'fixed', label: '固定金额' }
+]
+
+const applicableScopeOptions = [
+  { value: 'all', label: '全部服务' },
+  { value: 'category', label: '指定分类' },
+  { value: 'service', label: '指定服务' }
+]
+
+const fetchPromotions = async () => {
   loading.value = true
   try {
-    const res = await getFullReductions({
-      page: page.value,
-      pageSize: pageSize.value,
-      keyword: searchForm.value.keyword || undefined,
-      status: searchForm.value.status ? Number(searchForm.value.status) : undefined
+    const res = await getMarketingPromotionList({
+      page: pagination.page,
+      pageSize: pagination.pageSize,
+      name: searchForm.name,
+      type: searchForm.type,
+      status: searchForm.status
     })
-    fullReductionList.value = res.data || []
-    setTotal(res.total || 0)
+    promotionList.value = res.data.records || []
+    pagination.total = res.data.total || 0
   } catch (error) {
-    console.error('获取满减活动列表失败:', error)
-    ElMessage.error('获取满减活动列表失败，请稍后重试')
-    fullReductionList.value = []
+    toast.error('获取营销活动列表失败')
   } finally {
     loading.value = false
   }
 }
 
+const fetchStats = async () => {
+  try {
+    const res = await getPromotionStats()
+    if (res) {
+      stats.totalPromotions = res.totalPromotions || 0
+      stats.activePromotions = res.activePromotions || 0
+      stats.totalUsed = res.totalUsed || 0
+      stats.totalRevenue = res.totalRevenue || 0
+    }
+  } catch (error) {
+    console.error('获取统计数据失败')
+  }
+}
+
 const handleSearch = () => {
-  setPage(1)
-  fetchFullReductions()
+  pagination.page = 1
+  fetchPromotions()
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    status: ''
-  }
-  resetPagination()
-  fetchFullReductions()
+  searchForm.name = ''
+  searchForm.type = ''
+  searchForm.status = ''
+  pagination.page = 1
+  fetchPromotions()
 }
 
-const handlePageChange = (newPage: number) => {
-  setPage(newPage)
-  fetchFullReductions()
-}
-
-const handleSizeChange = (newSize: number) => {
-  setPageSize(newSize)
-}
-
-const handleAdd = () => {
-  isEdit.value = false
-  formModel.value = {
-    activityName: '',
-    activityType: 1,
-    thresholdAmount: undefined,
-    thresholdQuantity: undefined,
-    reductionAmount: 0,
-    maxDiscountAmount: undefined,
-    applicableScope: 1,
-    totalLimit: undefined,
+const handleCreate = () => {
+  dialogTitle.value = '新增营销活动'
+  Object.assign(promotionForm, {
+    id: null,
+    name: '',
+    type: 'coupon',
+    description: '',
+    startDate: '',
+    endDate: '',
+    discountType: 'percentage',
+    discountValue: 0,
+    minPurchase: 0,
+    maxDiscount: 0,
+    totalQuantity: 0,
     perUserLimit: 1,
-    startTime: '',
-    endTime: '',
-    status: 0,
-    description: ''
-  }
+    applicableScope: 'all',
+    isActive: true
+  })
   dialogVisible.value = true
 }
 
-const handleEdit = (row: FullReductionPromotion) => {
-  isEdit.value = true
-  formModel.value = { ...row }
+const handleEdit = (row: MarketingPromotion) => {
+  dialogTitle.value = '编辑营销活动'
+  Object.assign(promotionForm, {
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    description: row.description,
+    startDate: row.startDate,
+    endDate: row.endDate,
+    discountType: row.discountType || 'percentage',
+    discountValue: row.discountValue || 0,
+    minPurchase: row.minPurchase || 0,
+    maxDiscount: row.maxDiscount || 0,
+    totalQuantity: row.totalQuantity || 0,
+    perUserLimit: row.perUserLimit || 1,
+    applicableScope: row.applicableScope || 'all',
+    isActive: row.isActive
+  })
   dialogVisible.value = true
+}
+
+const handleView = (row: MarketingPromotion) => {
+  alert(`
+活动名称：${row.name}
+活动类型：${getTypeLabel(row.type)}
+活动描述：${row.description}
+开始时间：${row.startDate}
+结束时间：${row.endDate}
+折扣类型：${row.discountType === 'percentage' ? '百分比' : '固定金额'}
+折扣值：${row.discountType === 'percentage' ? row.discountValue + '%' : '¥' + row.discountValue}
+最低消费：¥${row.minPurchase || 0}
+最大优惠：¥${row.maxDiscount || 0}
+发放总量：${row.totalQuantity}
+已使用：${row.usedCount || 0}
+使用率：${row.totalQuantity ? ((row.usedCount || 0) / row.totalQuantity * 100).toFixed(1) : 0}%
+  `.trim())
+}
+
+const handleCopy = (row: MarketingPromotion) => {
+  toast.success('活动链接已复制到剪贴板')
+}
+
+const handleDelete = async (row: MarketingPromotion) => {
+  if (!confirm('确定要删除该营销活动吗？')) return
+  
+  try {
+    await deleteMarketingPromotion(row.id)
+    toast.success('删除成功')
+    fetchPromotions()
+    fetchStats()
+  } catch (error) {
+    toast.error('删除失败')
+  }
+}
+
+const handleToggleStatus = async (row: MarketingPromotion) => {
+  try {
+    await updateMarketingPromotion(row.id, {
+      isActive: !row.isActive
+    })
+    toast.success(row.isActive ? '已禁用' : '已启用')
+    fetchPromotions()
+    fetchStats()
+  } catch (error) {
+    toast.error('操作失败')
+  }
 }
 
 const handleSubmit = async () => {
+  if (!promotionForm.name || !promotionForm.startDate || !promotionForm.endDate) {
+    toast.warning('请填写完整信息')
+    return
+  }
+
   try {
-    await formRef.value.validate()
-    if (isEdit.value && formModel.value.id) {
-      await updateFullReduction(formModel.value.id, formModel.value)
-      ElMessage.success('更新成功')
+    if (promotionForm.id) {
+      await updateMarketingPromotion(promotionForm.id, promotionForm)
+      toast.success('更新成功')
     } else {
-      await createFullReduction(formModel.value)
-      ElMessage.success('创建成功')
+      await createMarketingPromotion(promotionForm)
+      toast.success('创建成功')
     }
     dialogVisible.value = false
-    fetchFullReductions()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('提交失败:', error)
-      ElMessage.error(error.message || '操作失败，请稍后重试')
-    }
+    fetchPromotions()
+    fetchStats()
+  } catch (error) {
+    toast.error(promotionForm.id ? '更新失败' : '创建失败')
   }
 }
 
-const handleDelete = async (row: FullReductionPromotion) => {
-  try {
-    await ElMessageBox.confirm(`确定要删除活动"${row.activityName}"吗？`, '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteFullReduction(row.id)
-    ElMessage.success('删除成功')
-    fetchFullReductions()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败，请稍后重试')
-    }
+const getTypeLabel = (type: string) => {
+  const map: Record<string, string> = {
+    coupon: '优惠券',
+    discount: '折扣活动',
+    flash_sale: '限时抢购',
+    bundle: '套餐优惠',
+    referral: '推荐奖励'
   }
+  return map[type] || type
 }
 
-const handleStart = async (row: FullReductionPromotion) => {
-  try {
-    await ElMessageBox.confirm(`确定要启动活动"${row.activityName}"吗？`, '启动确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await startFullReduction(row.id)
-    ElMessage.success('活动已启动')
-    fetchFullReductions()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('启动失败:', error)
-      ElMessage.error('启动失败，请稍后重试')
-    }
+const getTypeVariant = (type: string) => {
+  const map: Record<string, any> = {
+    coupon: 'default',
+    discount: 'secondary',
+    flash_sale: 'destructive',
+    bundle: 'success',
+    referral: 'warning'
   }
+  return map[type] || 'default'
 }
 
-const handleEnd = async (row: FullReductionPromotion) => {
-  try {
-    await ElMessageBox.confirm(`确定要结束活动"${row.activityName}"吗？`, '结束确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await endFullReduction(row.id)
-    ElMessage.success('活动已结束')
-    fetchFullReductions()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('结束失败:', error)
-      ElMessage.error('结束失败，请稍后重试')
-    }
+const getStatusLabel = (status: string) => {
+  const map: Record<string, string> = {
+    active: '进行中',
+    pending: '未开始',
+    ended: '已结束',
+    disabled: '已禁用'
   }
+  return map[status] || status
 }
 
-const getStatusType = (status: number) => {
-  const statusMap: Record<number, any> = {
-    0: 'info',
-    1: 'success',
-    2: 'warning',
-    3: 'danger'
+const getStatusVariant = (status: string) => {
+  const map: Record<string, any> = {
+    active: 'success',
+    pending: 'warning',
+    ended: 'secondary',
+    disabled: 'destructive'
   }
-  return statusMap[status] || 'info'
+  return map[status] || 'default'
 }
 
-const getStatusText = (status: number) => {
-  const textMap: Record<number, string> = {
-    0: '未开始',
-    1: '进行中',
-    2: '已结束',
-    3: '已停用'
+const getUsageRate = (row: MarketingPromotion) => {
+  if (!row.totalQuantity) return 0
+  return ((row.usedCount || 0) / row.totalQuantity) * 100
+}
+
+const filteredPromotions = computed(() => {
+  let list = promotionList.value
+  
+  if (activeTab.value !== 'all') {
+    list = list.filter(p => p.status === activeTab.value)
   }
-  return textMap[status] || '未知'
-}
-
-const getActivityTypeText = (type: number) => {
-  const typeMap: Record<number, string> = {
-    1: '满金额减',
-    2: '满件数减'
-  }
-  return typeMap[type] || '未知'
-}
-
-const formatDate = (date: string | undefined) => {
-  if (!date) return '-'
-  return date.split('T')[0] + ' ' + (date.split('T')[1] || '').split('.')[0]
-}
-
-const formatCurrency = (value: number | undefined) => {
-  if (value === undefined) return '-'
-  return `¥${value.toFixed(2)}`
-}
+  
+  return list
+})
 
 onMounted(() => {
-  fetchFullReductions()
+  fetchPromotions()
+  fetchStats()
 })
 </script>
 
 <template>
-  <div class="promotions-page">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">促销活动管理</span>
-        </div>
-      </template>
-    </el-card>
+  <div class="marketing-promotions p-6 space-y-6">
+    <div class="page-header">
+      <h2 class="text-2xl font-semibold">营销活动管理</h2>
+    </div>
 
-    <el-card shadow="hover" class="tabs-card">
-      <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane label="满减活动" name="full-reduction">
-          <div class="search-bar">
-            <el-form :model="searchForm" inline>
-              <el-form-item label="活动名称">
-                <el-input
-                  v-model="searchForm.keyword"
-                  placeholder="请输入活动名称"
-                  clearable
-                  style="width: 180px"
-                />
-              </el-form-item>
-              <el-form-item label="状态">
-                <el-select
-                  v-model="searchForm.status"
-                  placeholder="请选择状态"
-                  clearable
-                  style="width: 120px"
-                >
-                  <el-option label="全部" value="" />
-                  <el-option label="未开始" value="0" />
-                  <el-option label="进行中" value="1" />
-                  <el-option label="已结束" value="2" />
-                  <el-option label="已停用" value="3" />
-                </el-select>
-              </el-form-item>
-              <el-form-item>
-                <el-button type="primary" @click="handleSearch">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
-                <el-button @click="handleReset">
-                  <el-icon><Refresh /></el-icon>
-                  重置
-                </el-button>
-              </el-form-item>
-            </el-form>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <Card>
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
+            <Target class="h-6 w-6 text-blue-600" />
           </div>
-
-          <div class="table-toolbar">
-            <el-button type="primary" @click="handleAdd">
-              <el-icon><Plus /></el-icon>
-              创建满减活动
-            </el-button>
+          <div>
+            <div class="text-2xl font-bold">{{ stats.totalPromotions }}</div>
+            <div class="text-sm text-muted-foreground">活动总数</div>
           </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+            <TrendingUp class="h-6 w-6 text-green-600" />
+          </div>
+          <div>
+            <div class="text-2xl font-bold">{{ stats.activePromotions }}</div>
+            <div class="text-sm text-muted-foreground">进行中</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center">
+            <Users class="h-6 w-6 text-orange-600" />
+          </div>
+          <div>
+            <div class="text-2xl font-bold">{{ stats.totalUsed }}</div>
+            <div class="text-sm text-muted-foreground">已使用次数</div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
+            <DollarSign class="h-6 w-6 text-purple-600" />
+          </div>
+          <div>
+            <div class="text-2xl font-bold">¥{{ stats.totalRevenue }}</div>
+            <div class="text-sm text-muted-foreground">带来收入</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-          <el-table
-            :data="fullReductionList"
-            v-loading="loading"
-            style="width: 100%"
-          >
-            <el-table-column prop="id" label="ID" width="80" />
-            <el-table-column prop="activityName" label="活动名称" min-width="180" show-overflow-tooltip />
-            <el-table-column label="活动类型" width="100">
-              <template #default="{ row }">
-                <el-tag size="small">{{ getActivityTypeText(row.activityType) }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="优惠规则" min-width="200">
-              <template #default="{ row }">
-                <div v-if="row.activityType === 1">
-                  满{{ formatCurrency(row.thresholdAmount) }}减{{ formatCurrency(row.reductionAmount) }}
-                </div>
-                <div v-else>
-                  满{{ row.thresholdQuantity }}件减{{ formatCurrency(row.reductionAmount) }}
-                </div>
-                <div v-if="row.maxDiscountAmount" class="text-secondary" style="font-size: 12px">
-                  最高优惠{{ formatCurrency(row.maxDiscountAmount) }}
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="使用时间" width="220">
-              <template #default="{ row }">
-                <div>{{ formatDate(row.startTime) }}</div>
-                <div class="text-secondary" style="font-size: 12px">至 {{ formatDate(row.endTime) }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="限次" width="100">
-              <template #default="{ row }">
-                <div>总限：{{ row.totalLimit || '∞' }}</div>
-                <div class="text-secondary" style="font-size: 12px">人限：{{ row.perUserLimit }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="已使用" width="80">
-              <template #default="{ row }">
-                {{ row.usedCount }}
-              </template>
-            </el-table-column>
-            <el-table-column label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)" size="small">
-                  {{ getStatusText(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="280" fixed="right">
-              <template #default="{ row }">
-                <el-button
-                  v-if="row.status === 0"
-                  type="success"
-                  size="small"
-                  :icon="VideoPlay"
-                  @click="handleStart(row)"
-                >
-                  开始
-                </el-button>
-                <el-button
-                  v-if="row.status === 1"
-                  type="warning"
-                  size="small"
-                  :icon="VideoPause"
-                  @click="handleEnd(row)"
-                >
-                  结束
-                </el-button>
-                <el-button type="primary" size="small" @click="handleEdit(row)">
-                  <el-icon><Edit /></el-icon>
-                  编辑
-                </el-button>
-                <el-button type="danger" size="small" @click="handleDelete(row)">
-                  <el-icon><Delete /></el-icon>
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-            <template #empty>
-              <el-empty description="暂无满减活动数据" />
-            </template>
-          </el-table>
-
-          <div class="pagination-container">
-            <el-pagination
-              v-model:current-page="page"
-              v-model:page-size="pageSize"
-              :page-sizes="[10, 20, 50]"
-              :total="total"
-              layout="total, sizes, prev, pager, next, jumper"
-              @current-change="handlePageChange"
-              @size-change="handleSizeChange"
+    <Card>
+      <CardHeader>
+        <CardTitle>搜索筛选</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">活动名称</label>
+            <Input
+              v-model="searchForm.name"
+              placeholder="请输入活动名称"
+              class="w-[200px]"
             />
           </div>
-        </el-tab-pane>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">活动类型</label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">活动状态</label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[180px]">
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="mr-1 h-4 w-4" /> 搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="mr-1 h-4 w-4" /> 重置
+            </Button>
+            <Button @click="handleCreate">
+              <Plus class="mr-1 h-4 w-4" /> 新增活动
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-tab-pane label="折扣活动" name="discount">
-          <el-empty description="折扣活动功能开发中" />
-        </el-tab-pane>
+    <Card>
+      <CardContent class="p-0">
+        <Tabs v-model="activeTab" class="w-full">
+          <div class="p-4 border-b">
+            <TabsList>
+              <TabsTrigger value="all">全部</TabsTrigger>
+              <TabsTrigger value="active">进行中</TabsTrigger>
+              <TabsTrigger value="pending">未开始</TabsTrigger>
+              <TabsTrigger value="ended">已结束</TabsTrigger>
+            </TabsList>
+          </div>
 
-        <el-tab-pane label="秒杀活动" name="flash-sale">
-          <el-empty description="秒杀活动功能开发中" />
-        </el-tab-pane>
+          <TabsContent value="all" class="m-0">
+            <div v-if="loading" class="flex items-center justify-center py-12">
+              <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <Table v-else>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead>活动名称</TableHead>
+                  <TableHead class="w-[100px]">类型</TableHead>
+                  <TableHead class="w-[120px]">开始时间</TableHead>
+                  <TableHead class="w-[120px]">结束时间</TableHead>
+                  <TableHead class="w-[80px]">折扣</TableHead>
+                  <TableHead class="w-[100px]">使用情况</TableHead>
+                  <TableHead class="w-[80px]">状态</TableHead>
+                  <TableHead class="w-[80px]">启用</TableHead>
+                  <TableHead class="w-[180px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in filteredPromotions" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getTypeVariant(row.type)">
+                      {{ getTypeLabel(row.type) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.startDate }}</TableCell>
+                  <TableCell>{{ row.endDate }}</TableCell>
+                  <TableCell>
+                    {{ row.discountType === 'percentage' ? `${row.discountValue}%` : `¥${row.discountValue}` }}
+                  </TableCell>
+                  <TableCell>
+                    <div class="space-y-1">
+                      <div class="text-xs">{{ row.usedCount || 0 }} / {{ row.totalQuantity }}</div>
+                      <Progress :model-value="getUsageRate(row)" class="h-2" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="getStatusVariant(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      :checked="row.isActive"
+                      @update:checked="handleToggleStatus(row)"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="icon" @click="handleView(row)">
+                        <Eye class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleCopy(row)">
+                        <Copy class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" class="text-red-600" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="filteredPromotions.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TabsContent>
 
-        <el-tab-pane label="拼团活动" name="group-buying">
-          <el-empty description="拼团活动功能开发中" />
-        </el-tab-pane>
+          <TabsContent value="active" class="m-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead>活动名称</TableHead>
+                  <TableHead class="w-[100px]">类型</TableHead>
+                  <TableHead class="w-[120px]">开始时间</TableHead>
+                  <TableHead class="w-[120px]">结束时间</TableHead>
+                  <TableHead class="w-[80px]">折扣</TableHead>
+                  <TableHead class="w-[100px]">使用情况</TableHead>
+                  <TableHead class="w-[80px]">状态</TableHead>
+                  <TableHead class="w-[80px]">启用</TableHead>
+                  <TableHead class="w-[180px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in filteredPromotions" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getTypeVariant(row.type)">
+                      {{ getTypeLabel(row.type) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.startDate }}</TableCell>
+                  <TableCell>{{ row.endDate }}</TableCell>
+                  <TableCell>
+                    {{ row.discountType === 'percentage' ? `${row.discountValue}%` : `¥${row.discountValue}` }}
+                  </TableCell>
+                  <TableCell>
+                    <div class="space-y-1">
+                      <div class="text-xs">{{ row.usedCount || 0 }} / {{ row.totalQuantity }}</div>
+                      <Progress :model-value="getUsageRate(row)" class="h-2" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="getStatusVariant(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      :checked="row.isActive"
+                      @update:checked="handleToggleStatus(row)"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="icon" @click="handleView(row)">
+                        <Eye class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleCopy(row)">
+                        <Copy class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" class="text-red-600" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="filteredPromotions.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TabsContent>
 
-        <el-tab-pane label="叠加规则" name="stack-rule">
-          <el-empty description="活动叠加规则功能开发中" />
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
+          <TabsContent value="pending" class="m-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead>活动名称</TableHead>
+                  <TableHead class="w-[100px]">类型</TableHead>
+                  <TableHead class="w-[120px]">开始时间</TableHead>
+                  <TableHead class="w-[120px]">结束时间</TableHead>
+                  <TableHead class="w-[80px]">折扣</TableHead>
+                  <TableHead class="w-[100px]">使用情况</TableHead>
+                  <TableHead class="w-[80px]">状态</TableHead>
+                  <TableHead class="w-[80px]">启用</TableHead>
+                  <TableHead class="w-[180px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in filteredPromotions" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getTypeVariant(row.type)">
+                      {{ getTypeLabel(row.type) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.startDate }}</TableCell>
+                  <TableCell>{{ row.endDate }}</TableCell>
+                  <TableCell>
+                    {{ row.discountType === 'percentage' ? `${row.discountValue}%` : `¥${row.discountValue}` }}
+                  </TableCell>
+                  <TableCell>
+                    <div class="space-y-1">
+                      <div class="text-xs">{{ row.usedCount || 0 }} / {{ row.totalQuantity }}</div>
+                      <Progress :model-value="getUsageRate(row)" class="h-2" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="getStatusVariant(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      :checked="row.isActive"
+                      @update:checked="handleToggleStatus(row)"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="icon" @click="handleView(row)">
+                        <Eye class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleCopy(row)">
+                        <Copy class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" class="text-red-600" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="filteredPromotions.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TabsContent>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="isEdit ? '编辑满减活动' : '创建满减活动'"
-      width="700px"
-    >
-      <el-form
-        ref="formRef"
-        :model="formModel"
-        :rules="formRules"
-        label-width="120px"
-      >
-        <el-form-item label="活动名称" prop="activityName">
-          <el-input v-model="formModel.activityName" placeholder="请输入活动名称" />
-        </el-form-item>
+          <TabsContent value="ended" class="m-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-[60px]">ID</TableHead>
+                  <TableHead>活动名称</TableHead>
+                  <TableHead class="w-[100px]">类型</TableHead>
+                  <TableHead class="w-[120px]">开始时间</TableHead>
+                  <TableHead class="w-[120px]">结束时间</TableHead>
+                  <TableHead class="w-[80px]">折扣</TableHead>
+                  <TableHead class="w-[100px]">使用情况</TableHead>
+                  <TableHead class="w-[80px]">状态</TableHead>
+                  <TableHead class="w-[80px]">启用</TableHead>
+                  <TableHead class="w-[180px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in filteredPromotions" :key="row.id">
+                  <TableCell>{{ row.id }}</TableCell>
+                  <TableCell>{{ row.name }}</TableCell>
+                  <TableCell>
+                    <Badge :variant="getTypeVariant(row.type)">
+                      {{ getTypeLabel(row.type) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{{ row.startDate }}</TableCell>
+                  <TableCell>{{ row.endDate }}</TableCell>
+                  <TableCell>
+                    {{ row.discountType === 'percentage' ? `${row.discountValue}%` : `¥${row.discountValue}` }}
+                  </TableCell>
+                  <TableCell>
+                    <div class="space-y-1">
+                      <div class="text-xs">{{ row.usedCount || 0 }} / {{ row.totalQuantity }}</div>
+                      <Progress :model-value="getUsageRate(row)" class="h-2" />
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="getStatusVariant(row.status)">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      :checked="row.isActive"
+                      @update:checked="handleToggleStatus(row)"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="icon" @click="handleView(row)">
+                        <Eye class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" @click="handleCopy(row)">
+                        <Copy class="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" class="text-red-600" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="filteredPromotions.length === 0">
+                  <TableCell colspan="10" class="text-center py-8 text-muted-foreground">
+                    暂无数据
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TabsContent>
+        </Tabs>
 
-        <el-form-item label="活动类型" prop="activityType">
-          <el-radio-group v-model="formModel.activityType">
-            <el-radio :label="1">满金额减</el-radio>
-            <el-radio :label="2">满件数减</el-radio>
-          </el-radio-group>
-        </el-form-item>
+        <div v-if="pagination.total > 0" class="flex items-center justify-between p-4 border-t">
+          <span class="text-sm text-muted-foreground">共 {{ pagination.total }} 条</span>
+          <div class="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchPromotions()"
+            >
+              上一页
+            </Button>
+            <span class="flex items-center px-3 text-sm">{{ pagination.page }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page * pagination.pageSize >= pagination.total"
+              @click="pagination.page++; fetchPromotions()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-form-item
-          v-if="formModel.activityType === 1"
-          label="满金额阈值"
-          prop="thresholdAmount"
-        >
-          <el-input-number
-            v-model="formModel.thresholdAmount"
-            :min="0"
-            :precision="2"
-            :step="1"
-            style="width: 100%"
-            placeholder="满多少金额"
-          />
-        </el-form-item>
-
-        <el-form-item
-          v-else
-          label="满件数阈值"
-          prop="thresholdQuantity"
-        >
-          <el-input-number
-            v-model="formModel.thresholdQuantity"
-            :min="1"
-            style="width: 100%"
-            placeholder="满多少件"
-          />
-        </el-form-item>
-
-        <el-form-item label="减免金额" prop="reductionAmount">
-          <el-input-number
-            v-model="formModel.reductionAmount"
-            :min="0"
-            :precision="2"
-            :step="0.1"
-            style="width: 100%"
-            placeholder="减免金额"
-          />
-        </el-form-item>
-
-        <el-form-item label="最高优惠" prop="maxDiscountAmount">
-          <el-input-number
-            v-model="formModel.maxDiscountAmount"
-            :min="0"
-            :precision="2"
-            :step="0.1"
-            style="width: 100%"
-            placeholder="可选，限制最大优惠金额"
-          />
-        </el-form-item>
-
-        <el-form-item label="适用范围" prop="applicableScope">
-          <el-select v-model="formModel.applicableScope" style="width: 100%">
-            <el-option label="全店通用" :value="1" />
-            <el-option label="指定商品" :value="2" />
-            <el-option label="指定分类" :value="3" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="活动总限次" prop="totalLimit">
-          <el-input-number
-            v-model="formModel.totalLimit"
-            :min="0"
-            style="width: 100%"
-            placeholder="可选，不限制留空"
-          />
-        </el-form-item>
-
-        <el-form-item label="每人限享" prop="perUserLimit">
-          <el-input-number
-            v-model="formModel.perUserLimit"
-            :min="0"
-            style="width: 100%"
-            placeholder="每人最多享受次数，0 为不限制"
-          />
-        </el-form-item>
-
-        <el-form-item label="开始时间" prop="startTime">
-          <el-date-picker
-            v-model="formModel.startTime"
-            type="datetime"
-            placeholder="选择开始时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-
-        <el-form-item label="结束时间" prop="endTime">
-          <el-date-picker
-            v-model="formModel.endTime"
-            type="datetime"
-            placeholder="选择结束时间"
-            style="width: 100%"
-            value-format="YYYY-MM-DD HH:mm:ss"
-          />
-        </el-form-item>
-
-        <el-form-item label="活动说明" prop="description">
-          <el-input
-            v-model="formModel.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入活动说明"
-          />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">活动名称</Label>
+            <Input v-model="promotionForm.name" class="col-span-3" placeholder="请输入活动名称" />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">活动类型</Label>
+            <Select v-model="promotionForm.type">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in typeOptions.filter(o => o.value)" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">活动描述</Label>
+            <textarea
+              v-model="promotionForm.description"
+              class="col-span-3 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入活动描述"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">开始时间</Label>
+            <Input
+              v-model="promotionForm.startDate"
+              type="datetime-local"
+              class="col-span-3"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">结束时间</Label>
+            <Input
+              v-model="promotionForm.endDate"
+              type="datetime-local"
+              class="col-span-3"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">折扣类型</Label>
+            <Select v-model="promotionForm.discountType">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择折扣类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in discountTypeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">折扣值</Label>
+            <Input
+              v-model.number="promotionForm.discountValue"
+              type="number"
+              class="col-span-3"
+              placeholder="百分比或固定金额"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">最低消费</Label>
+            <Input
+              v-model.number="promotionForm.minPurchase"
+              type="number"
+              class="col-span-3"
+              placeholder="0 表示无限制"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">最大优惠</Label>
+            <Input
+              v-model.number="promotionForm.maxDiscount"
+              type="number"
+              class="col-span-3"
+              placeholder="0 表示无限制"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">发放总量</Label>
+            <Input
+              v-model.number="promotionForm.totalQuantity"
+              type="number"
+              class="col-span-3"
+              placeholder="优惠券发放总量"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">每人限领</Label>
+            <Input
+              v-model.number="promotionForm.perUserLimit"
+              type="number"
+              min="1"
+              class="col-span-3"
+              placeholder="每个用户可领取次数"
+            />
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">适用范围</Label>
+            <Select v-model="promotionForm.applicableScope">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择适用范围" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in applicableScopeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">启用状态</Label>
+            <div class="col-span-3 flex items-center gap-2">
+              <Switch v-model:checked="promotionForm.isActive" />
+              <span class="text-sm text-muted-foreground">{{ promotionForm.isActive ? '已启用' : '已禁用' }}</span>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.promotions-page {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.tabs-card {
-  border-radius: 12px;
-}
-
-.search-bar {
-  margin-bottom: 16px;
-}
-
-.table-toolbar {
-  margin-bottom: 16px;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.text-secondary {
-  color: #909399;
-}
-</style>

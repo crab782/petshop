@@ -4,6 +4,7 @@ import com.petshop.dto.ServiceRecordDTO;
 import com.petshop.entity.pms.PmsServiceException;
 import com.petshop.entity.pms.PmsServiceFeedback;
 import com.petshop.entity.pms.PmsServiceImprovement;
+import com.petshop.entity.pms.PmsServiceProcess;
 import com.petshop.entity.pms.PmsServiceQualityCheck;
 import com.petshop.exception.BadRequestException;
 import com.petshop.exception.NotFoundException;
@@ -105,6 +106,16 @@ public class PmsServiceProcessServiceImpl implements PmsServiceProcessService {
 
     @Override
     public List<PmsServiceImprovement> getPendingImprovements(Integer merchantId) {
+        return null;
+    }
+
+    @Override
+    public List<PmsServiceProcess> listByServiceItemId(Integer serviceItemId) {
+        return null;
+    }
+
+    @Override
+    public List<PmsServiceProcess> listByMerchantId(Integer merchantId) {
         return null;
     }
 }

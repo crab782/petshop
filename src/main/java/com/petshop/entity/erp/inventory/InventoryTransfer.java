@@ -304,6 +304,54 @@ public class InventoryTransfer implements Serializable {
     private String approveOpinion;
 
     /**
+     * 审核备注
+     */
+    @TableField("approve_remark")
+    private String approveRemark;
+
+    /**
+     * 拒绝原因
+     */
+    @TableField("reject_reason")
+    private String rejectReason;
+
+    /**
+     * 拒绝人 ID
+     */
+    @TableField("rejecter_id")
+    private Integer rejecterId;
+
+    /**
+     * 拒绝时间
+     */
+    @TableField("reject_time")
+    private LocalDateTime rejectTime;
+
+    /**
+     * 完成时间
+     */
+    @TableField("completed_time")
+    private LocalDateTime completedTime;
+
+    /**
+     * 执行人 ID
+     */
+    @TableField("executor_id")
+    private Integer executorId;
+
+    /**
+     * 取消原因
+     */
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    /**
+     * 取消时间
+     */
+    @TableField("cancelled_time")
+    private LocalDateTime cancelledTime;
+
+    /**
      * 备注
      */
     @TableField("remark")

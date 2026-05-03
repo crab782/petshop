@@ -1,7 +1,28 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Plus, Search, Refresh, Edit, Trash2, FlaskConical, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 interface RiskRule {
   id: number
@@ -21,7 +42,6 @@ const loading = ref(false)
 const dialogVisible = ref(false)
 const testDialogVisible = ref(false)
 const editMode = ref(false)
-const formRef = ref<FormInstance>()
 const testResult = ref<any>(null)
 const testLoading = ref(false)
 
@@ -32,7 +52,7 @@ const searchForm = reactive({
 })
 
 const pagination = reactive({
-  page: 0,
+  page: 1,
   pageSize: 10,
   total: 0
 })
@@ -53,33 +73,12 @@ const testFormData = reactive({
   inputData: '{}'
 })
 
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入规则名称', trigger: 'blur' },
-    { max: 100, message: '长度不能超过 100 个字符', trigger: 'blur' }
-  ],
-  type: [
-    { required: true, message: '请选择规则类型', trigger: 'change' }
-  ],
-  expression: [
-    { required: true, message: '请输入规则表达式', trigger: 'blur' },
-    { 
-      validator: (rule, value, callback) => {
-        try {
-          JSON.parse(value)
-          callback()
-        } catch (e) {
-          callback(new Error('请输入有效的 JSON 格式'))
-        }
-      },
-      trigger: 'blur'
-    }
-  ],
-  priority: [
-    { required: true, message: '请输入优先级', trigger: 'blur' },
-    { type: 'number', min: 0, max: 100, message: '优先级范围 0-100', trigger: 'blur' }
-  ]
-}
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
 
 const typeOptions = [
   { value: 'brush_order', label: '刷单检测' },
@@ -95,11 +94,15 @@ const statusOptions = [
   { value: 'disabled', label: '禁用' }
 ]
 
+const totalPages = computed(() => {
+  return Math.ceil(pagination.total / pagination.pageSize)
+})
+
 const fetchRules = async () => {
   loading.value = true
   try {
     const params = new URLSearchParams({
-      page: pagination.page.toString(),
+      page: (pagination.page - 1).toString(),
       pageSize: pagination.pageSize.toString(),
       ...(searchForm.keyword && { keyword: searchForm.keyword }),
       ...(searchForm.type && { type: searchForm.type }),
@@ -114,7 +117,7 @@ const fetchRules = async () => {
       pagination.total = data.data.total || 0
     }
   } catch (error) {
-    ElMessage.error('获取规则列表失败')
+    toast.error('获取规则列表失败')
     console.error('Error fetching rules:', error)
   } finally {
     loading.value = false
@@ -122,7 +125,7 @@ const fetchRules = async () => {
 }
 
 const handleSearch = () => {
-  pagination.page = 0
+  pagination.page = 1
   fetchRules()
 }
 
@@ -130,7 +133,7 @@ const handleReset = () => {
   searchForm.keyword = ''
   searchForm.type = ''
   searchForm.status = ''
-  pagination.page = 0
+  pagination.page = 1
   fetchRules()
 }
 
@@ -159,56 +162,76 @@ const handleEdit = (row: RiskRule) => {
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!formData.name.trim()) {
+    toast.error('请输入规则名称')
+    return
+  }
   
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
+  try {
+    JSON.parse(formData.expression)
+  } catch {
+    toast.error('请输入有效的 JSON 格式规则表达式')
+    return
+  }
+  
+  try {
+    const url = editMode.value 
+      ? `/api/risk-control/rules/${formData.id}`
+      : '/api/risk-control/rules'
     
-    try {
-      const url = editMode.value 
-        ? `/api/risk-control/rules/${formData.id}`
-        : '/api/risk-control/rules'
-      
-      const method = editMode.value ? 'PUT' : 'POST'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      })
-      
-      if (!response.ok) throw new Error('操作失败')
-      
-      ElMessage.success(editMode.value ? '更新成功' : '添加成功')
-      dialogVisible.value = false
-      fetchRules()
-    } catch (error) {
-      ElMessage.error(editMode.value ? '更新失败' : '添加失败')
-      console.error('Error submitting form:', error)
-    }
-  })
+    const method = editMode.value ? 'PUT' : 'POST'
+    
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData)
+    })
+    
+    if (!response.ok) throw new Error('操作失败')
+    
+    toast.success(editMode.value ? '更新成功' : '添加成功')
+    dialogVisible.value = false
+    fetchRules()
+  } catch (error) {
+    toast.error(editMode.value ? '更新失败' : '添加失败')
+    console.error('Error submitting form:', error)
+  }
+}
+
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
+}
+
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
 }
 
 const handleDelete = (row: RiskRule) => {
-  ElMessageBox.confirm('确定要删除该规则吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const response = await fetch(`/api/risk-control/rules/${row.id}`, {
-        method: 'DELETE'
-      })
-      
-      if (!response.ok) throw new Error('删除失败')
-      
-      ElMessage.success('删除成功')
-      fetchRules()
-    } catch (error) {
-      ElMessage.error('删除失败')
-      console.error('Error deleting:', error)
+  showConfirm(
+    '删除确认',
+    '确定要删除该规则吗？',
+    async () => {
+      try {
+        const response = await fetch(`/api/risk-control/rules/${row.id}`, {
+          method: 'DELETE'
+        })
+        
+        if (!response.ok) throw new Error('删除失败')
+        
+        toast.success('删除成功')
+        fetchRules()
+      } catch (error) {
+        toast.error('删除失败')
+        console.error('Error deleting:', error)
+      }
     }
-  })
+  )
 }
 
 const handleStatusChange = async (row: RiskRule) => {
@@ -221,9 +244,9 @@ const handleStatusChange = async (row: RiskRule) => {
     
     if (!response.ok) throw new Error('更新状态失败')
     
-    ElMessage.success('更新状态成功')
+    toast.success('更新状态成功')
   } catch (error) {
-    ElMessage.error('更新状态失败')
+    toast.error('更新状态失败')
     row.status = row.status === 'enabled' ? 'disabled' : 'enabled'
     console.error('Error updating status:', error)
   }
@@ -256,13 +279,13 @@ const handleRunTest = async () => {
     const data = await response.json()
     if (data.code === 200) {
       testResult.value = data.data
-      ElMessage.success('测试完成')
+      toast.success('测试完成')
     }
   } catch (error: any) {
     if (error.message.includes('JSON')) {
-      ElMessage.error('请输入有效的 JSON 格式测试数据')
+      toast.error('请输入有效的 JSON 格式测试数据')
     } else {
-      ElMessage.error('测试失败')
+      toast.error('测试失败')
     }
     console.error('Error running test:', error)
   } finally {
@@ -271,13 +294,13 @@ const handleRunTest = async () => {
 }
 
 const handlePageChange = (page: number) => {
-  pagination.page = page - 1
+  pagination.page = page
   fetchRules()
 }
 
-const handleSizeChange = (size: number) => {
+const handlePageSizeChange = (size: number) => {
   pagination.pageSize = size
-  pagination.page = 0
+  pagination.page = 1
   fetchRules()
 }
 
@@ -286,12 +309,8 @@ const getTypeLabel = (type: string) => {
   return option?.label || type
 }
 
-const getStatusType = (status: string) => {
-  const typeMap: Record<string, string> = {
-    'enabled': 'success',
-    'disabled': 'info'
-  }
-  return typeMap[status] || 'info'
+const getStatusColor = (status: string) => {
+  return status === 'enabled' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
 }
 
 const getStatusLabel = (status: string) => {
@@ -305,268 +324,319 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="rules-page">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">风控规则配置</h2>
-          <div class="header-actions">
-            <el-button type="primary" @click="handleAdd">
-              <i class="fa fa-plus"></i> 添加规则
-            </el-button>
+  <div class="rules-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-xl">风控规则配置</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="h-4 w-4 mr-2" />
+            添加规则
+          </Button>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-6">
+          <div class="flex-1 min-w-[200px]">
+            <Label class="text-sm font-medium mb-2 block">规则名称</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchForm.keyword"
+                placeholder="请输入规则名称"
+                class="pl-10"
+              />
+            </div>
+          </div>
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">规则类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="w-[150px]">
+            <Label class="text-sm font-medium mb-2 block">状态</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
 
-      <div class="search-form">
-        <el-form :inline="true" :model="searchForm">
-          <el-form-item label="规则名称">
-            <el-input 
-              v-model="searchForm.keyword" 
-              placeholder="请输入规则名称" 
-              clearable
-              style="width: 200px"
-            />
-          </el-form-item>
-          <el-form-item label="规则类型">
-            <el-select v-model="searchForm.type" placeholder="请选择类型" clearable style="width: 150px">
-              <el-option
-                v-for="option in typeOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select v-model="searchForm.status" placeholder="请选择状态" clearable style="width: 120px">
-              <el-option
-                v-for="option in statusOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <i class="fa fa-search"></i> 搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <i class="fa fa-redo"></i> 重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="table-container" v-loading="loading">
-        <el-table :data="tableData" style="width: 100%">
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column prop="name" label="规则名称" min-width="150" />
-          <el-table-column prop="type" label="类型" width="120">
-            <template #default="{ row }">
-              <span>{{ getTypeLabel(row.type) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="priority" label="优先级" width="80" />
-          <el-table-column prop="version" label="版本" width="80" />
-          <el-table-column prop="status" label="状态" width="80">
-            <template #default="{ row }">
-              <el-switch
-                v-model="row.status"
-                :active-value="'enabled'"
-                :inactive-value="'disabled'"
-                @change="handleStatusChange(row)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column prop="lastTriggeredAt" label="最后触发" width="160" />
-          <el-table-column prop="createdAt" label="创建时间" width="160" />
-          <el-table-column label="操作" width="220" fixed="right">
-            <template #default="{ row }">
-              <el-button type="primary" link size="small" @click="handleEdit(row)">
-                <i class="fa fa-edit"></i> 编辑
-              </el-button>
-              <el-button type="success" link size="small" @click="handleTest(row)">
-                <i class="fa fa-flask"></i> 测试
-              </el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(row)">
-                <i class="fa fa-trash"></i> 删除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="pagination.page"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
-          />
-        </div>
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="editMode ? '编辑规则' : '添加规则'"
-      width="700px"
-    >
-      <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-        <el-form-item label="规则名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入规则名称" />
-        </el-form-item>
-        <el-form-item label="规则类型" prop="type">
-          <el-select v-model="formData.type" placeholder="请选择规则类型" style="width: 100%">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="规则描述" prop="description">
-          <el-input 
-            v-model="formData.description" 
-            type="textarea" 
-            :rows="3"
-            placeholder="请输入规则描述"
-          />
-        </el-form-item>
-        <el-form-item label="优先级" prop="priority">
-          <el-input-number 
-            v-model="formData.priority" 
-            :min="0" 
-            :max="100" 
-            style="width: 100%"
-          />
-        </el-form-item>
-        <el-form-item label="规则表达式" prop="expression">
-          <el-input 
-            v-model="formData.expression" 
-            type="textarea" 
-            :rows="8"
-            placeholder="请输入 JSON 格式的规则表达式"
-          />
-          <div class="form-tip">
-            提示：规则表达式使用 JSON 格式，定义风控规则的判断条件和动作
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">规则名称</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">描述</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">优先级</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">版本</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">最后触发</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">创建时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[220px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4 font-medium">{{ row.name }}</td>
+                  <td class="p-4">{{ getTypeLabel(row.type) }}</td>
+                  <td class="p-4 text-muted-foreground truncate max-w-[150px]" :title="row.description">{{ row.description || '-' }}</td>
+                  <td class="p-4">{{ row.priority }}</td>
+                  <td class="p-4">{{ row.version }}</td>
+                  <td class="p-4">
+                    <Switch
+                      :model-value="row.status === 'enabled'"
+                      @update:model-value="(val: boolean) => { row.status = val ? 'enabled' : 'disabled'; handleStatusChange(row) }"
+                    />
+                  </td>
+                  <td class="p-4 text-muted-foreground">{{ row.lastTriggeredAt || '-' }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handleEdit(row)">
+                        <Edit class="h-4 w-4 mr-1" />
+                        编辑
+                      </Button>
+                      <Button variant="default" size="sm" class="bg-green-600 hover:bg-green-700" @click="handleTest(row)">
+                        <FlaskConical class="h-4 w-4 mr-1" />
+                        测试
+                      </Button>
+                      <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="10" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio label="enabled">启用</el-radio>
-            <el-radio label="disabled">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
-      </template>
-    </el-dialog>
+        </div>
 
-    <el-dialog 
-      v-model="testDialogVisible" 
-      title="规则测试" 
-      width="800px"
-    >
-      <div class="test-content">
-        <el-form label-width="120px">
-          <el-form-item label="测试数据">
-            <el-input 
-              v-model="testFormData.inputData" 
-              type="textarea" 
-              :rows="8"
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ pagination.total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pagination.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ pagination.page }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>{{ editMode ? '编辑规则' : '添加规则' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
+          <div class="space-y-2">
+            <Label for="name">规则名称</Label>
+            <Input id="name" v-model="formData.name" placeholder="请输入规则名称" />
+          </div>
+          <div class="space-y-2">
+            <Label>规则类型</Label>
+            <Select v-model="formData.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择规则类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <Label for="description">规则描述</Label>
+            <textarea
+              id="description"
+              v-model="formData.description"
+              rows="3"
+              class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入规则描述"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label for="priority">优先级 (0-100)</Label>
+            <Input id="priority" v-model.number="formData.priority" type="number" :min="0" :max="100" />
+          </div>
+          <div class="space-y-2">
+            <Label for="expression">规则表达式</Label>
+            <textarea
+              id="expression"
+              v-model="formData.expression"
+              rows="8"
+              class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"
+              placeholder="请输入 JSON 格式的规则表达式"
+            />
+            <p class="text-xs text-muted-foreground">
+              提示：规则表达式使用 JSON 格式，定义风控规则的判断条件和动作
+            </p>
+          </div>
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="enabled" class="h-4 w-4" />
+                <span>启用</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" v-model="formData.status" value="disabled" class="h-4 w-4" />
+                <span>禁用</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSubmit">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="testDialogVisible">
+      <DialogContent class="sm:max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>规则测试</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
+          <div class="space-y-2">
+            <Label for="testData">测试数据</Label>
+            <textarea
+              id="testData"
+              v-model="testFormData.inputData"
+              rows="8"
+              class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"
               placeholder="请输入 JSON 格式的测试数据"
             />
-          </el-form-item>
-        </el-form>
-
-        <div v-if="testResult" class="test-result">
-          <el-divider content-position="left">测试结果</el-divider>
-          <pre class="result-json">{{ JSON.stringify(testResult, null, 2) }}</pre>
+          </div>
+          <div v-if="testResult" class="space-y-2">
+            <Label>测试结果</Label>
+            <pre class="bg-muted p-4 rounded-md text-sm font-mono overflow-auto max-h-[300px]">{{ JSON.stringify(testResult, null, 2) }}</pre>
+          </div>
         </div>
-      </div>
-      <template #footer>
-        <el-button @click="testDialogVisible = false">关闭</el-button>
-        <el-button 
-          type="primary" 
-          @click="handleRunTest" 
-          :loading="testLoading"
-        >
-          <i class="fa fa-flask"></i> 运行测试
-        </el-button>
-      </template>
-    </el-dialog>
+        <DialogFooter>
+          <Button variant="outline" @click="testDialogVisible = false">关闭</Button>
+          <Button @click="handleRunTest" :disabled="testLoading">
+            <FlaskConical class="h-4 w-4 mr-2" />
+            运行测试
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button variant="destructive" @click="handleConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.rules-page {
-  min-height: 100%;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.table-container {
-  margin-top: 20px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.form-tip {
-  font-size: 12px;
-  color: #999999;
-  margin-top: 4px;
-}
-
-.test-content {
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.test-result {
-  margin-top: 20px;
-}
-
-.result-json {
-  background: #f5f7fa;
-  padding: 16px;
-  border-radius: 4px;
-  font-family: 'Courier New', monospace;
-  font-size: 13px;
-  max-height: 300px;
-  overflow-y: auto;
-  margin: 0;
-}
-</style>

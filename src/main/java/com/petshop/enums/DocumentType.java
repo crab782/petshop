@@ -22,7 +22,42 @@ public enum DocumentType {
     /**
      * 制度
      */
-    REGULATION("制度");
+    REGULATION("制度"),
+
+    /**
+     * 决定
+     */
+    DECISION("决定"),
+
+    /**
+     * 通报
+     */
+    BULLETIN("通报"),
+
+    /**
+     * 报告
+     */
+    REPORT("报告"),
+
+    /**
+     * 请示
+     */
+    REQUEST("请示"),
+
+    /**
+     * 批复
+     */
+    REPLY("批复"),
+
+    /**
+     * 函
+     */
+    LETTER("函"),
+
+    /**
+     * 纪要
+     */
+    MINUTES("纪要");
 
     private final String description;
 }

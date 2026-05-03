@@ -191,7 +191,6 @@ public class BiReportServiceImpl extends ServiceImpl<BiReportMapper, BiReport> i
         return CsvExportUtil.exportToCsv(dataList, clazz);
     }
 
-    @Override
     @Async
     public CompletableFuture<byte[]> exportReportToExcelAsync(Long id) {
         try {
@@ -204,7 +203,6 @@ public class BiReportServiceImpl extends ServiceImpl<BiReportMapper, BiReport> i
         }
     }
 
-    @Override
     @Async
     public CompletableFuture<byte[]> exportReportToPdfAsync(Long id) {
         try {
@@ -217,7 +215,6 @@ public class BiReportServiceImpl extends ServiceImpl<BiReportMapper, BiReport> i
         }
     }
 
-    @Override
     @Async
     public CompletableFuture<byte[]> exportReportToCsvAsync(Long id) {
         try {

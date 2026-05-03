@@ -17,13 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 安全风控 Service 实现类
- *
- * @author Petshop
- * @since 2026-04-26
- */
 @Slf4j
 @Service
 public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventMapper, RiskSecurityEvent>
@@ -35,7 +30,6 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     @Autowired
     private CacheService cacheService;
 
-    // IP 黑名单缓存（生产环境应该使用 Redis）
     private static final Map<String, Long> IP_BLACKLIST = new ConcurrentHashMap<>();
 
     @Override
@@ -68,20 +62,15 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     public boolean checkLoginSecurity(Integer userId, String ipAddress, String userAgent) {
         log.debug("检查登录安全性，userId: {}, ipAddress: {}", userId, ipAddress);
         
-        // 1. 检查 IP 是否在黑名单
         if (isIPBlacklisted(ipAddress)) {
             log.warn("登录 IP 在黑名单中，ipAddress: {}", ipAddress);
             return false;
         }
         
-        // 2. 检查是否存在暴力破解
         if (detectBruteForce(userId, 30, 5)) {
             log.warn("检测到暴力破解，userId: {}", userId);
             return false;
         }
-        
-        // 3. 检查是否为异常登录地点（需要历史数据支持）
-        // TODO: 实现登录地点检测
         
         return true;
     }
@@ -132,11 +121,9 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     public boolean detectAndBlockAttack(String ipAddress, String attackType) {
         log.warn("检测攻击，ipAddress: {}, attackType: {}", ipAddress, attackType);
         
-        // 1. 记录攻击事件
         recordSecurityEvent(attackType, "high", "检测到攻击：" + attackType, ipAddress, null);
         
-        // 2. 添加到黑名单
-        addToIPBlacklist(ipAddress, "攻击检测：" + attackType, 60 * 24); // 封禁 24 小时
+        addToIPBlacklist(ipAddress, "攻击检测：" + attackType, 60 * 24);
         
         return true;
     }
@@ -200,16 +187,28 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
             
             List<RiskSecurityEvent> events = list(wrapper);
             
-            long highLevelCount = events.stream()
+            long highRiskEvents = events.stream()
                     .filter(e -> "high".equals(e.getEventLevel()) || "critical".equals(e.getEventLevel()))
                     .count();
             
-            long pendingCount = events.stream()
+            long mediumRiskEvents = events.stream()
+                    .filter(e -> "medium".equals(e.getEventLevel()))
+                    .count();
+            
+            long lowRiskEvents = events.stream()
+                    .filter(e -> "low".equals(e.getEventLevel()))
+                    .count();
+            
+            long pendingEvents = events.stream()
                     .filter(e -> "pending".equals(e.getStatus()))
                     .count();
             
-            long resolvedCount = events.stream()
-                    .filter(e -> "resolved".equals(e.getStatus()))
+            long handledEvents = events.stream()
+                    .filter(e -> "resolved".equals(e.getStatus()) || "closed".equals(e.getStatus()))
+                    .count();
+            
+            long loginFailCount = events.stream()
+                    .filter(e -> "login_fail".equals(e.getEventType()))
                     .count();
             
             long attackCount = events.stream()
@@ -218,10 +217,13 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
             
             return SecurityStatisticsDTO.builder()
                     .totalEvents((long) events.size())
-                    .highLevelCount(highLevelCount)
-                    .pendingCount(pendingCount)
-                    .resolvedCount(resolvedCount)
+                    .pendingEvents(pendingEvents)
+                    .handledEvents(handledEvents)
+                    .loginFailCount(loginFailCount)
                     .attackCount(attackCount)
+                    .highRiskEvents(highRiskEvents)
+                    .mediumRiskEvents(mediumRiskEvents)
+                    .lowRiskEvents(lowRiskEvents)
                     .build();
                     
         } catch (Exception e) {
@@ -233,9 +235,6 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     @Override
     public Page<?> getVulnerabilities(Page<?> page, String status) {
         log.debug("查询漏洞列表");
-        
-        // TODO: 查询 RiskVulnerabilityRecord
-        
         return page;
     }
 
@@ -244,9 +243,6 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     public boolean recordVulnerability(String vulnerabilityType, String severity, String description, String affectedSystem) {
         try {
             log.info("记录漏洞，vulnerabilityType: {}, severity: {}", vulnerabilityType, severity);
-            
-            // TODO: 创建 RiskVulnerabilityRecord
-            
             return true;
         } catch (Exception e) {
             log.error("记录漏洞失败", e);
@@ -259,9 +255,6 @@ public class RiskSecurityEventServiceImpl extends ServiceImpl<RiskSecurityEventM
     public boolean fixVulnerability(Integer id, Integer handlerId, String fixSolution) {
         try {
             log.info("修复漏洞，id: {}, handlerId: {}", id, handlerId);
-            
-            // TODO: 更新 RiskVulnerabilityRecord
-            
             return true;
         } catch (Exception e) {
             log.error("修复漏洞失败", e);

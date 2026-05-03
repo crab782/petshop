@@ -50,9 +50,9 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         return lambdaQuery()
                 .eq(Coupon::getUserId, userId)
                 .eq(Coupon::getStatus, "unused")
-                .le(Coupon::getValidStart, now)
-                .ge(Coupon::getValidEnd, now)
-                .orderByAsc(Coupon::getValidEnd)
+                .le(Coupon::getValidStartTime, now)
+                .ge(Coupon::getValidEndTime, now)
+                .orderByAsc(Coupon::getValidEndTime)
                 .list();
     }
     
@@ -80,7 +80,7 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         }
         
         Coupon coupon = new Coupon();
-        coupon.setTemplateId(templateId);
+        coupon.setTemplateId(templateId.longValue());
         coupon.setCouponCode(generateCouponCode());
         coupon.setBatchNo(generateBatchNo());
         coupon.setUserId(userId);
@@ -89,12 +89,12 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         coupon.setStatus("unused");
         
         if ("fixed".equals(template.getValidType())) {
-            coupon.setValidStart(template.getValidStart());
-            coupon.setValidEnd(template.getValidEnd());
+            coupon.setValidStartTime(template.getValidStartTime());
+            coupon.setValidEndTime(template.getValidEndTime());
         } else {
             LocalDateTime now = LocalDateTime.now();
-            coupon.setValidStart(now);
-            coupon.setValidEnd(now.plusDays(template.getValidDays()));
+            coupon.setValidStartTime(now);
+            coupon.setValidEndTime(now.plusDays(template.getValidDays()));
         }
         
         boolean saved = save(coupon);
@@ -140,7 +140,7 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         
         boolean updated = updateById(coupon);
         if (updated) {
-            couponTemplateService.updateUsedQuantity(coupon.getTemplateId(), 1);
+            couponTemplateService.updateUsedQuantity(coupon.getTemplateId().intValue(), 1);
         }
         return updated;
     }
@@ -185,7 +185,7 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         }
         
         LocalDateTime now = LocalDateTime.now();
-        return now.isAfter(coupon.getValidStart()) && now.isBefore(coupon.getValidEnd());
+        return now.isAfter(coupon.getValidStartTime()) && now.isBefore(coupon.getValidEndTime());
     }
     
     @Override
@@ -199,7 +199,7 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         LocalDateTime now = LocalDateTime.now();
         List<Coupon> expiredCoupons = lambdaQuery()
                 .eq(Coupon::getStatus, "unused")
-                .lt(Coupon::getValidEnd, now)
+                .lt(Coupon::getValidEndTime, now)
                 .list();
         
         int count = 0;

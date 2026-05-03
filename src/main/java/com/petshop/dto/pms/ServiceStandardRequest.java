@@ -34,6 +34,10 @@ public class ServiceStandardRequest {
     @NotBlank(message = "标准类型不能为空")
     private String standardType;
     
+    private String description;
+    
+    private Integer sort;
+    
     private StandardContent content;
     
     private List<CheckItem> checkItems;

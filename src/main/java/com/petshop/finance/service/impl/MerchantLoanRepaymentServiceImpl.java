@@ -7,8 +7,6 @@ import com.petshop.finance.entity.MerchantLoanRepayment;
 import com.petshop.finance.mapper.MerchantLoanMapper;
 import com.petshop.finance.mapper.MerchantLoanRepaymentMapper;
 import com.petshop.finance.service.MerchantLoanRepaymentService;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,13 +45,12 @@ public class MerchantLoanRepaymentServiceImpl implements MerchantLoanRepaymentSe
     }
 
     @Override
-    public Page<MerchantLoanRepayment> findByLoanId(Integer loanId, Pageable pageable) {
-        Page<MerchantLoanRepayment> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoanRepayment> findByLoanIdPage(Integer loanId, int page, int size) {
+        Page<MerchantLoanRepayment> mpPage = new Page<>(page, size);
         LambdaQueryWrapper<MerchantLoanRepayment> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MerchantLoanRepayment::getLoanId, loanId);
         wrapper.orderByAsc(MerchantLoanRepayment::getRepaymentNo);
-        Page<MerchantLoanRepayment> result = merchantLoanRepaymentMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanRepaymentMapper.selectPage(mpPage, wrapper);
     }
 
     @Override
@@ -206,15 +203,15 @@ public class MerchantLoanRepaymentServiceImpl implements MerchantLoanRepaymentSe
     }
 
     @Override
-    public Page<MerchantLoanRepayment> getMerchantRepayments(Integer merchantId, Pageable pageable) {
-        Page<MerchantLoanRepayment> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoanRepayment> getMerchantRepayments(Integer merchantId, int page, int size) {
+        Page<MerchantLoanRepayment> mpPage = new Page<>(page, size);
 
         LambdaQueryWrapper<MerchantLoan> loanWrapper = new LambdaQueryWrapper<>();
         loanWrapper.eq(MerchantLoan::getMerchantId, merchantId);
         List<MerchantLoan> loans = merchantLoanMapper.selectList(loanWrapper);
 
         if (loans.isEmpty()) {
-            return new PageImpl<>(List.of(), pageable, 0);
+            return new Page<>(page, size, 0);
         }
 
         List<Integer> loanIds = loans.stream().map(MerchantLoan::getId).toList();
@@ -223,8 +220,7 @@ public class MerchantLoanRepaymentServiceImpl implements MerchantLoanRepaymentSe
         wrapper.in(MerchantLoanRepayment::getLoanId, loanIds);
         wrapper.orderByDesc(MerchantLoanRepayment::getCreatedAt);
 
-        Page<MerchantLoanRepayment> result = merchantLoanRepaymentMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanRepaymentMapper.selectPage(mpPage, wrapper);
     }
 
     @Override

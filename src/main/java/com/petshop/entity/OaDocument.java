@@ -29,7 +29,7 @@ public class OaDocument {
      */
     @TableId(type = IdType.AUTO)
     @Schema(description = "主键 ID")
-    private Integer id;
+    private Long id;
 
     /**
      * 公文标题

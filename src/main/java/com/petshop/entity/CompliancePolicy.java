@@ -41,7 +41,11 @@ public class CompliancePolicy {
 
     private LocalDateTime publishTime;
 
+    private LocalDateTime publishedAt;
+
     private Integer publishedBy;
+
+    private Integer sortOrder;
 
     private LocalDateTime auditTime;
 

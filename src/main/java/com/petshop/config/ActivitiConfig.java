@@ -1,7 +1,7 @@
 package com.petshop.config;
 
 import org.activiti.engine.*;
-import org.activiti.engine.impl.cfg.StandaloneProcessEngineConfiguration;
+import org.activiti.engine.impl.history.HistoryLevel;
 import org.activiti.spring.SpringProcessEngineConfiguration;
 import org.activiti.spring.boot.ActivitiProperties;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,12 +34,6 @@ public class ActivitiConfig {
         configuration.setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_TRUE);
         configuration.setAsyncExecutorActivate(true);
         configuration.setHistoryLevel(HistoryLevel.FULL);
-        configuration.setDbHistoryUsed(true);
-        configuration.setJobExecutorActivate(true);
-        configuration.setAsyncExecutorEnabled(true);
-        configuration.setLabelFontName("宋体");
-        configuration.setActivityFontName("宋体");
-        configuration.setAnnotationFontName("宋体");
         return configuration;
     }
 

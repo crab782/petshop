@@ -309,6 +309,24 @@ public class Supplier implements Serializable {
     private String approveOpinion;
 
     /**
+     * 拒绝人 ID
+     */
+    @TableField("rejecter_id")
+    private Integer rejecterId;
+
+    /**
+     * 拒绝时间
+     */
+    @TableField("reject_time")
+    private LocalDateTime rejectTime;
+
+    /**
+     * 拒绝原因
+     */
+    @TableField("reject_reason")
+    private String rejectReason;
+
+    /**
      * 备注
      */
     @TableField("remark")

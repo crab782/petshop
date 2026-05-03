@@ -116,7 +116,9 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public boolean testConnection() {
         try {
-            mailSender.testConnection();
+            if (mailSender instanceof org.springframework.mail.javamail.JavaMailSenderImpl) {
+                ((org.springframework.mail.javamail.JavaMailSenderImpl) mailSender).testConnection();
+            }
             return true;
         } catch (Exception e) {
             logger.error("邮件服务连接测试失败: {}", e.getMessage());

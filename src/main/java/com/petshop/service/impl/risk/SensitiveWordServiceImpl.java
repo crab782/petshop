@@ -41,7 +41,7 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
                 .word(request.getWord())
                 .category(request.getWordType())
                 .level(request.getSensitivityLevel())
-                .status(request.getEnabled() ? "enabled" : "disabled")
+                .status(request.getStatus() != null ? request.getStatus() : "enabled")
                 .build();
 
         sensitiveWordMapper.insert(sensitiveWord);
@@ -70,8 +70,8 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         if (StringUtils.hasText(request.getSensitivityLevel())) {
             sensitiveWord.setLevel(request.getSensitivityLevel());
         }
-        if (request.getEnabled() != null) {
-            sensitiveWord.setStatus(request.getEnabled() ? "enabled" : "disabled");
+        if ("enabled".equalsIgnoreCase(request.getStatus()) || "disabled".equalsIgnoreCase(request.getStatus())) {
+            sensitiveWord.setStatus(request.getStatus().toLowerCase());
         }
 
         sensitiveWordMapper.updateById(sensitiveWord);
@@ -107,7 +107,7 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
                     .word(createRequest.getWord())
                     .category(createRequest.getWordType())
                     .level(createRequest.getSensitivityLevel())
-                    .status(createRequest.getEnabled() ? "enabled" : "disabled")
+                    .status(createRequest.getStatus() != null ? createRequest.getStatus() : "enabled")
                     .build();
             sensitiveWords.add(sensitiveWord);
         }
@@ -170,8 +170,8 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         if (StringUtils.hasText(request.getSensitivityLevel())) {
             wrapper.eq(RiskSensitiveWord::getLevel, request.getSensitivityLevel());
         }
-        if (request.getEnabled() != null) {
-            wrapper.eq(RiskSensitiveWord::getStatus, request.getEnabled() ? "enabled" : "disabled");
+        if (StringUtils.hasText(request.getStatus())) {
+            wrapper.eq(RiskSensitiveWord::getStatus, request.getStatus());
         }
         
         wrapper.orderByDesc(RiskSensitiveWord::getLevel)

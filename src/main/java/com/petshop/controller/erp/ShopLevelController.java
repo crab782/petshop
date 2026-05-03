@@ -63,7 +63,7 @@ public class ShopLevelController {
      */
     @PutMapping("/update")
     @Operation(summary = "更新店铺等级", description = "修改店铺等级信息")
-    public ApiResponse<ShopLevel> update(
+    public ApiResponse<String> update(
             @Parameter(description = "店铺等级信息") @RequestBody ShopLevel shopLevel) {
         return shopLevelService.updateShopLevel(shopLevel);
     }

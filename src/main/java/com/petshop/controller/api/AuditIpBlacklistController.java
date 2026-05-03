@@ -33,7 +33,10 @@ public class AuditIpBlacklistController {
     public ApiResponse<PageResult<AuditIpBlacklistDTO>> pageQuery(AuditIpBlacklistQuery query) {
         List<AuditIpBlacklistDTO> list = auditIpBlacklistService.pageQuery(query);
         Long total = auditIpBlacklistService.countQuery(query);
-        PageResult<AuditIpBlacklistDTO> pageResult = new PageResult<>(list, total);
+        PageResult<AuditIpBlacklistDTO> pageResult = PageResult.<AuditIpBlacklistDTO>builder()
+                .list(list)
+                .total(total)
+                .build();
         return ApiResponse.success(pageResult);
     }
 

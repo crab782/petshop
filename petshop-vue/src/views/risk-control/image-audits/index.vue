@@ -1,6 +1,26 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { toast } from 'sonner'
+import { Search, Refresh, Eye, Check, X, Ban, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 interface ImageAudit {
   id: number
@@ -27,13 +47,20 @@ const searchForm = reactive({
 })
 
 const pagination = reactive({
-  page: 0,
+  page: 1,
   pageSize: 10,
   total: 0
 })
 
 const tableData = ref<ImageAudit[]>([])
 const pendingCount = ref(0)
+
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
 
 const typeOptions = [
   { value: 'avatar', label: '头像' },
@@ -54,11 +81,15 @@ const statusOptions = [
   { value: 'manual', label: '人工审核' }
 ]
 
+const totalPages = computed(() => {
+  return Math.ceil(pagination.total / pagination.pageSize)
+})
+
 const fetchImageAudits = async () => {
   loading.value = true
   try {
     const params = new URLSearchParams({
-      page: pagination.page.toString(),
+      page: (pagination.page - 1).toString(),
       pageSize: pagination.pageSize.toString(),
       ...(searchForm.type && { type: searchForm.type }),
       ...(searchForm.result && { result: searchForm.result }),
@@ -73,7 +104,7 @@ const fetchImageAudits = async () => {
       pagination.total = data.data.total || 0
     }
   } catch (error) {
-    ElMessage.error('获取图片审核列表失败')
+    toast.error('获取图片审核列表失败')
     console.error('Error fetching image audits:', error)
   } finally {
     loading.value = false
@@ -94,7 +125,7 @@ const fetchPendingCount = async () => {
 }
 
 const handleSearch = () => {
-  pagination.page = 0
+  pagination.page = 1
   fetchImageAudits()
 }
 
@@ -102,7 +133,7 @@ const handleReset = () => {
   searchForm.type = ''
   searchForm.result = ''
   searchForm.status = ''
-  pagination.page = 0
+  pagination.page = 1
   fetchImageAudits()
 }
 
@@ -129,12 +160,12 @@ const handleApprove = async () => {
     
     if (!response.ok) throw new Error('审核失败')
     
-    ElMessage.success('审核通过')
+    toast.success('审核通过')
     auditDialogVisible.value = false
     fetchImageAudits()
     fetchPendingCount()
   } catch (error) {
-    ElMessage.error('审核通过失败')
+    toast.error('审核通过失败')
     console.error('Error approving:', error)
   }
 }
@@ -143,7 +174,7 @@ const handleReject = async () => {
   if (!currentAuditId.value) return
   
   if (!auditReason.value.trim()) {
-    ElMessage.warning('请输入拒绝原因')
+    toast.warning('请输入拒绝原因')
     return
   }
   
@@ -156,46 +187,60 @@ const handleReject = async () => {
     
     if (!response.ok) throw new Error('审核失败')
     
-    ElMessage.success('已拒绝')
+    toast.success('已拒绝')
     auditDialogVisible.value = false
     fetchImageAudits()
     fetchPendingCount()
   } catch (error) {
-    ElMessage.error('审核拒绝失败')
+    toast.error('审核拒绝失败')
     console.error('Error rejecting:', error)
   }
 }
 
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
+}
+
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
+}
+
 const handleAddToBlacklist = async (row: ImageAudit) => {
-  ElMessageBox.confirm('确定要将该图片加入黑名单吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  }).then(async () => {
-    try {
-      const response = await fetch(`/api/risk-control/image-audits/${row.id}/blacklist`, {
-        method: 'POST'
-      })
-      
-      if (!response.ok) throw new Error('加入黑名单失败')
-      
-      ElMessage.success('已加入黑名单')
-      fetchImageAudits()
-    } catch (error) {
-      ElMessage.error('加入黑名单失败')
-      console.error('Error adding to blacklist:', error)
+  showConfirm(
+    '加入黑名单',
+    '确定要将该图片加入黑名单吗？',
+    async () => {
+      try {
+        const response = await fetch(`/api/risk-control/image-audits/${row.id}/blacklist`, {
+          method: 'POST'
+        })
+        
+        if (!response.ok) throw new Error('加入黑名单失败')
+        
+        toast.success('已加入黑名单')
+        fetchImageAudits()
+      } catch (error) {
+        toast.error('加入黑名单失败')
+        console.error('Error adding to blacklist:', error)
+      }
     }
-  })
+  )
 }
 
 const handlePageChange = (page: number) => {
-  pagination.page = page - 1
+  pagination.page = page
   fetchImageAudits()
 }
 
-const handleSizeChange = (size: number) => {
+const handlePageSizeChange = (size: number) => {
   pagination.pageSize = size
-  pagination.page = 0
+  pagination.page = 1
   fetchImageAudits()
 }
 
@@ -204,13 +249,13 @@ const getTypeLabel = (type: string) => {
   return option?.label || type
 }
 
-const getResultType = (result: string) => {
-  const typeMap: Record<string, string> = {
-    'passed': 'success',
-    'rejected': 'danger',
-    'pending': 'warning'
+const getResultColor = (result: string) => {
+  const colorMap: Record<string, string> = {
+    'passed': 'bg-green-100 text-green-800',
+    'rejected': 'bg-red-100 text-red-800',
+    'pending': 'bg-yellow-100 text-yellow-800'
   }
-  return typeMap[result] || 'info'
+  return colorMap[result] || 'bg-gray-100 text-gray-800'
 }
 
 const getResultLabel = (result: string) => {
@@ -224,9 +269,9 @@ const getStatusLabel = (status: string) => {
 }
 
 const getConfidenceColor = (confidence: number) => {
-  if (confidence >= 90) return '#67C23A'
-  if (confidence >= 70) return '#E6A23C'
-  return '#F56C6C'
+  if (confidence >= 90) return 'text-green-600'
+  if (confidence >= 70) return 'text-yellow-600'
+  return 'text-red-600'
 }
 
 onMounted(() => {
@@ -236,226 +281,283 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="image-audits-page">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">图片审核管理</h2>
-          <div class="pending-badge" v-if="pendingCount > 0">
-            <el-tag type="danger" effect="dark">
-              待审核：{{ pendingCount }}
-            </el-tag>
+  <div class="image-audits-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-xl">图片审核管理</CardTitle>
+          <Badge v-if="pendingCount > 0" class="bg-red-100 text-red-800 px-3 py-1">
+            待审核：{{ pendingCount }}
+          </Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4 mb-6">
+          <div class="w-[180px]">
+            <Label class="text-sm font-medium mb-2 block">图片类型</Label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="w-[150px]">
+            <Label class="text-sm font-medium mb-2 block">审核结果</Label>
+            <Select v-model="searchForm.result">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择结果" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in resultOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="w-[150px]">
+            <Label class="text-sm font-medium mb-2 block">审核方式</Label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择方式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
 
-      <div class="search-form">
-        <el-form :inline="true" :model="searchForm">
-          <el-form-item label="图片类型">
-            <el-select v-model="searchForm.type" placeholder="请选择类型" clearable style="width: 150px">
-              <el-option
-                v-for="option in typeOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审核结果">
-            <el-select v-model="searchForm.result" placeholder="请选择结果" clearable style="width: 120px">
-              <el-option
-                v-for="option in resultOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="审核方式">
-            <el-select v-model="searchForm.status" placeholder="请选择方式" clearable style="width: 120px">
-              <el-option
-                v-for="option in statusOptions"
-                :key="option.value"
-                :label="option.label"
-                :value="option.value"
-              />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch">
-              <i class="fa fa-search"></i> 搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <i class="fa fa-redo"></i> 重置
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </div>
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">图片</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">结果</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">置信度</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">审核方式</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">原因</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[220px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in tableData"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4">
+                    <img
+                      :src="row.imageUrl"
+                      class="w-14 h-14 object-cover rounded cursor-pointer hover:opacity-80 transition-opacity"
+                      alt=""
+                      @click="handlePreview(row)"
+                    />
+                  </td>
+                  <td class="p-4">{{ getTypeLabel(row.type) }}</td>
+                  <td class="p-4">
+                    <Badge :class="getResultColor(row.result)">
+                      {{ getResultLabel(row.result) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">
+                    <span :class="['font-medium', getConfidenceColor(row.confidence)]">
+                      {{ row.confidence }}%
+                    </span>
+                  </td>
+                  <td class="p-4">
+                    <Badge :class="row.status === 'auto' ? 'bg-gray-100 text-gray-800' : 'bg-blue-100 text-blue-800'">
+                      {{ getStatusLabel(row.status) }}
+                    </Badge>
+                  </td>
+                  <td class="p-4 text-muted-foreground truncate max-w-[150px]" :title="row.reason">
+                    {{ row.reason || '-' }}
+                  </td>
+                  <td class="p-4 text-muted-foreground">{{ row.createdAt }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handlePreview(row)">
+                        <Eye class="h-4 w-4 mr-1" />
+                        预览
+                      </Button>
+                      <Button
+                        v-if="row.result === 'pending'"
+                        class="bg-green-600 hover:bg-green-700"
+                        size="sm"
+                        @click="handleAudit(row)"
+                      >
+                        <Check class="h-4 w-4 mr-1" />
+                        审核
+                      </Button>
+                      <Button variant="destructive" size="sm" @click="handleAddToBlacklist(row)">
+                        <Ban class="h-4 w-4 mr-1" />
+                        黑名单
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="tableData.length === 0 && !loading">
+                  <td colspan="9" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      <div class="table-container" v-loading="loading">
-        <el-table :data="tableData" style="width: 100%">
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column label="图片" width="100">
-            <template #default="{ row }">
-              <el-image
-                :src="row.imageUrl"
-                :preview-src-list="[row.imageUrl]"
-                fit="cover"
-                style="width: 60px; height: 60px; cursor: pointer"
-                @click="handlePreview(row)"
-              >
-                <template #placeholder>
-                  <div style="width: 60px; height: 60px; background: #f5f7fa; display: flex; align-items: center; justify-content: center;">
-                    <i class="fa fa-image" style="color: #909399"></i>
-                  </div>
-                </template>
-              </el-image>
-            </template>
-          </el-table-column>
-          <el-table-column prop="type" label="类型" width="100">
-            <template #default="{ row }">
-              <span>{{ getTypeLabel(row.type) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="result" label="结果" width="100">
-            <template #default="{ row }">
-              <el-tag :type="getResultType(row.result)" size="small">
-                {{ getResultLabel(row.result) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="confidence" label="置信度" width="100">
-            <template #default="{ row }">
-              <span :style="{ color: getConfidenceColor(row.confidence) }">
-                {{ row.confidence }}%
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="status" label="审核方式" width="100">
-            <template #default="{ row }">
-              <el-tag :type="row.status === 'auto' ? 'info' : 'primary'" size="small">
-                {{ getStatusLabel(row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="reason" label="原因" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="createdAt" label="时间" width="160" />
-          <el-table-column label="操作" width="220" fixed="right">
-            <template #default="{ row }">
-              <el-button 
-                type="primary" 
-                link 
-                size="small" 
-                @click="handlePreview(row)"
-              >
-                <i class="fa fa-eye"></i> 预览
-              </el-button>
-              <el-button 
-                v-if="row.result === 'pending'"
-                type="success" 
-                link 
-                size="small" 
-                @click="handleAudit(row)"
-              >
-                <i class="fa fa-check"></i> 审核
-              </el-button>
-              <el-button 
-                type="danger" 
-                link 
-                size="small" 
-                @click="handleAddToBlacklist(row)"
-              >
-                <i class="fa fa-ban"></i> 黑名单
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ pagination.total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="pagination.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(pagination.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page === 1"
+              @click="handlePageChange(pagination.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ pagination.page }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(pagination.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="pagination.page >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <div class="pagination-container">
-          <el-pagination
-            v-model:current-page="pagination.page"
-            v-model:page-size="pagination.pageSize"
-            :page-sizes="[10, 20, 50, 100]"
-            :total="pagination.total"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
+    <Dialog v-model:open="previewVisible">
+      <DialogContent class="sm:max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>图片预览</DialogTitle>
+        </DialogHeader>
+        <div class="flex justify-center py-4">
+          <img
+            :src="currentImage"
+            class="max-w-full max-h-[600px] object-contain"
+            alt=""
           />
         </div>
-      </div>
-    </el-card>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="previewVisible" title="图片预览" width="800px">
-      <div style="text-align: center">
-        <el-image 
-          :src="currentImage" 
-          fit="contain" 
-          style="max-width: 100%; max-height: 600px"
-        />
-      </div>
-    </el-dialog>
+    <Dialog v-model:open="auditDialogVisible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>人工审核</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label for="auditReason">审核意见</Label>
+            <textarea
+              id="auditReason"
+              v-model="auditReason"
+              rows="4"
+              class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入审核意见（选填）"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="auditDialogVisible = false">取消</Button>
+          <Button class="bg-green-600 hover:bg-green-700" @click="handleApprove">
+            <Check class="h-4 w-4 mr-2" />
+            通过
+          </Button>
+          <Button variant="destructive" @click="handleReject">
+            <X class="h-4 w-4 mr-2" />
+            拒绝
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog 
-      v-model="auditDialogVisible" 
-      title="人工审核" 
-      width="500px"
-    >
-      <el-form label-width="100px">
-        <el-form-item label="审核意见">
-          <el-input
-            v-model="auditReason"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入审核意见（选填）"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="auditDialogVisible = false">取消</el-button>
-        <el-button type="success" @click="handleApprove">
-          <i class="fa fa-check"></i> 通过
-        </el-button>
-        <el-button type="danger" @click="handleReject">
-          <i class="fa fa-times"></i> 拒绝
-        </el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button variant="destructive" @click="handleConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.image-audits-page {
-  min-height: 100%;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.pending-badge {
-  margin-left: auto;
-}
-
-.search-form {
-  margin-bottom: 20px;
-}
-
-.table-container {
-  margin-top: 20px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-</style>

@@ -368,11 +368,18 @@ public class AlipayPaymentAdapter implements PaymentAdapter {
         return minutes + "m";
     }
 
-    private LocalDateTime parseAlipayTime(String time) {
-        if (time == null || time.isEmpty()) {
+    private LocalDateTime parseAlipayTime(Object time) {
+        if (time == null) {
             return null;
         }
-        return LocalDateTime.parse(time, ALIPAY_TIME_FORMAT);
+        if (time instanceof java.util.Date) {
+            return ((java.util.Date) time).toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime();
+        }
+        String timeStr = time.toString();
+        if (timeStr.isEmpty()) {
+            return null;
+        }
+        return LocalDateTime.parse(timeStr, ALIPAY_TIME_FORMAT);
     }
 
     private Map<String, String> parseCallbackParams(String callbackData) {

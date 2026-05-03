@@ -15,6 +15,8 @@ interface Appointment {
 }
 
 const loading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(10)
 const searchForm = ref({
   keyword: '',
   status: '',
@@ -190,8 +192,8 @@ onMounted(() => {
       <!-- 分页 -->
       <div class="pagination-container mt-4 flex justify-end">
         <el-pagination
-          v-model:current-page="1"
-          v-model:page-size="10"
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
           :page-sizes="[10, 20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
           :total="100"

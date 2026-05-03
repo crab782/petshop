@@ -50,6 +50,9 @@ public class ServiceTemplateDTO {
     @Schema(description = "更新时间")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "使用次数")
+    private Integer usageCount;
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

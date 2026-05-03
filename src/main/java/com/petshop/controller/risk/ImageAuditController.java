@@ -104,7 +104,7 @@ public class ImageAuditController {
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Page<ImageAuditDTO>> getPage(ImageAuditRequest request) {
         Page<RiskImageAudit> page = imageAuditService.getPage(request);
-        Page<ImageAuditDTO> dtoPage = page.map(this::convertToDTO);
+        Page<ImageAuditDTO> dtoPage = (Page<ImageAuditDTO>) page.convert(this::convertToDTO);
         return ApiResponse.success(dtoPage);
     }
 

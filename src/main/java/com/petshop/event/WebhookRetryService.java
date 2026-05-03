@@ -82,7 +82,7 @@ public class WebhookRetryService {
         long delayMs = BASE_DELAY_MS * (long) Math.pow(2, retryCount);
         delayMs = Math.min(delayMs, 60000);
         
-        return LocalDateTime.now().plusMilliseconds(delayMs);
+        return LocalDateTime.now().plusNanos(delayMs * 1000000);
     }
 
     /**

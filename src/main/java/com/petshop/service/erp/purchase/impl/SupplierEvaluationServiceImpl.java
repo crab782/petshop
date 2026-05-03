@@ -97,7 +97,7 @@ public class SupplierEvaluationServiceImpl extends ServiceImpl<SupplierEvaluatio
         }
 
         double avgScore = evaluations.stream()
-                .mapToDouble(e -> e.getTotalScore() != null ? e.getTotalScore() : 0.0)
+                .mapToDouble(e -> e.getTotalScore() != null ? e.getTotalScore().doubleValue() : 0.0)
                 .average()
                 .orElse(0.0);
 
@@ -127,13 +127,13 @@ public class SupplierEvaluationServiceImpl extends ServiceImpl<SupplierEvaluatio
         List<SupplierEvaluation> evaluations = this.list(wrapper);
 
         Map<String, Long> byLevel = evaluations.stream()
-                .collect(Collectors.groupingBy(SupplierEvaluation::getEvaluationLevel, Collectors.counting()));
+                .collect(Collectors.groupingBy(SupplierEvaluation::getTotalLevel, Collectors.counting()));
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("total", evaluations.size());
         stats.put("byLevel", byLevel);
         stats.put("avgScore", evaluations.stream()
-                .mapToDouble(e -> e.getTotalScore() != null ? e.getTotalScore() : 0.0)
+                .mapToDouble(e -> e.getTotalScore() != null ? e.getTotalScore().doubleValue() : 0.0)
                 .average()
                 .orElse(0.0));
 

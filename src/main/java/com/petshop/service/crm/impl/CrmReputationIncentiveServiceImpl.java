@@ -1,5 +1,6 @@
 package com.petshop.service.crm.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.entity.crm.CrmReputationIncentive;
 import com.petshop.exception.BadRequestException;
@@ -26,7 +27,18 @@ public class CrmReputationIncentiveServiceImpl implements CrmReputationIncentive
     @Override
     public Page<CrmReputationIncentive> getIncentivePage(Integer page, Integer size, String type, String status, String keyword) {
         Page<CrmReputationIncentive> pageParam = new Page<>(page, size);
-        return crmReputationIncentiveMapper.selectPageList(type, status, keyword);
+        LambdaQueryWrapper<CrmReputationIncentive> wrapper = new LambdaQueryWrapper<>();
+        if (type != null && !type.isEmpty()) {
+            wrapper.eq(CrmReputationIncentive::getType, type);
+        }
+        if (status != null && !status.isEmpty()) {
+            wrapper.eq(CrmReputationIncentive::getStatus, status);
+        }
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(CrmReputationIncentive::getName, keyword);
+        }
+        wrapper.orderByDesc(CrmReputationIncentive::getCreatedAt);
+        return crmReputationIncentiveMapper.selectPage(pageParam, wrapper);
     }
 
     @Override

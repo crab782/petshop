@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import {
-  ElCard, ElButton, ElTable, ElTableColumn, ElMessage, ElTag, ElEmpty,
-  ElRadioGroup, ElRadio, ElDescriptions, ElDescriptionsItem, ElRow, ElCol,
-  ElTooltip, ElProgress
-} from 'element-plus'
-import {
-  TrendCharts, ArrowUp, ArrowDown, Money, PieChart, QuestionFilled, Download
-} from '@element-plus/icons-vue'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import { 
+  TrendingUp, ArrowUp, ArrowDown, DollarSign, PieChart, HelpCircle, Download, Loader2
+} from 'lucide-vue-next'
 
 interface ProfitOverview {
   grossProfit: number
@@ -78,12 +78,12 @@ const fetchData = async () => {
     ]
     
     profitCompositionData.value = [
-      { name: '服务利润', value: 52000, percentage: 62.4, color: '#409eff' },
-      { name: '商品利润', value: 21300, percentage: 25.6, color: '#67c23a' },
-      { name: '其他利润', value: 10000, percentage: 12.0, color: '#e6a23c' }
+      { name: '服务利润', value: 52000, percentage: 62.4, color: '#3b82f6' },
+      { name: '商品利润', value: 21300, percentage: 25.6, color: '#22c55e' },
+      { name: '其他利润', value: 10000, percentage: 12.0, color: '#f59e0b' }
     ]
   } catch (error) {
-    ElMessage.error('获取利润数据失败')
+    toast.error('获取利润数据失败')
   } finally {
     loading.value = false
   }
@@ -91,15 +91,15 @@ const fetchData = async () => {
 
 const handleTimeTypeChange = () => {
   fetchData()
-  ElMessage.success('已切换时间维度')
+  toast.success('已切换时间维度')
 }
 
 const handleExport = async () => {
   try {
     await new Promise(resolve => setTimeout(resolve, 800))
-    ElMessage.success('利润分析报告已导出')
+    toast.success('利润分析报告已导出')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   }
 }
 
@@ -131,764 +131,350 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="profit">
-    <el-card shadow="hover" class="title-card">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">利润分析</span>
-          <div class="actions">
-            <el-radio-group v-model="timeType" size="default" @change="handleTimeTypeChange">
-              <el-radio-button
-                v-for="opt in timeOptions"
-                :key="opt.value"
-                :label="opt.value"
-              >
-                {{ opt.label }}
-              </el-radio-button>
-            </el-radio-group>
-            <el-button type="success" :icon="Download" @click="handleExport">
-              导出报告
-            </el-button>
+  <div class="space-y-4">
+    <Card class="rounded-xl">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-xl font-semibold">利润分析</CardTitle>
+        <div class="flex gap-3 items-center">
+          <div class="flex rounded-lg border overflow-hidden">
+            <button
+              v-for="opt in timeOptions"
+              :key="opt.value"
+              @click="timeType = opt.value as 'month' | 'quarter' | 'year'; handleTimeTypeChange()"
+              :class="[
+                'px-4 py-2 text-sm transition-colors',
+                timeType === opt.value 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'bg-background hover:bg-muted'
+              ]"
+            >
+              {{ opt.label }}
+            </button>
           </div>
+          <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出报告
+          </Button>
         </div>
-      </template>
-    </el-card>
+      </CardHeader>
+    </Card>
 
-    <el-row :gutter="16" class="overview-cards" v-loading="loading">
-      <el-col :span="6">
-        <el-card shadow="hover" class="overview-card">
-          <div class="card-header">
-            <span class="label">
-              毛利润
-              <el-tooltip content="毛利润 = 营业收入 - 营业成本">
-                <el-icon class="tooltip-icon"><QuestionFilled /></el-icon>
-              </el-tooltip>
-            </span>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" v-if="!loading">
+      <Card class="rounded-xl">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <span class="text-sm">毛利润</span>
+            <div class="relative group">
+              <HelpCircle class="w-4 h-4 cursor-help" />
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                毛利润 = 营业收入 - 营业成本
+              </div>
+            </div>
           </div>
-          <div class="value">¥{{ (profitData?.grossProfit || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-          <div class="sub-label">毛利率 {{ profitData?.grossMargin || 0 }}%</div>
-        </el-card>
-      </el-col>
+          <div class="text-2xl font-semibold">¥{{ (profitData?.grossProfit || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+          <div class="text-sm text-muted-foreground mt-1">毛利率 {{ profitData?.grossMargin || 0 }}%</div>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="overview-card highlight">
-          <div class="card-header">
-            <span class="label">
-              净利润
-              <el-tooltip content="净利润 = 毛利润 - 费用 - 税金">
-                <el-icon class="tooltip-icon"><QuestionFilled /></el-icon>
-              </el-tooltip>
-            </span>
+      <Card class="rounded-xl bg-gradient-to-br from-blue-50 to-sky-100 dark:from-blue-950 dark:to-sky-900">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <span class="text-sm">净利润</span>
+            <div class="relative group">
+              <HelpCircle class="w-4 h-4 cursor-help" />
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                净利润 = 毛利润 - 费用 - 税金
+              </div>
+            </div>
           </div>
-          <div class="value">¥{{ (profitData?.netProfit || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-          <div class="sub-label">净利率 {{ profitData?.netMargin || 0 }}%</div>
-        </el-card>
-      </el-col>
+          <div class="text-2xl font-semibold">¥{{ (profitData?.netProfit || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+          <div class="text-sm text-muted-foreground mt-1">净利率 {{ profitData?.netMargin || 0 }}%</div>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="overview-card">
-          <div class="card-header">
-            <span class="label">
-              营业收入
-              <el-tooltip content="企业经营活动取得的总收入">
-                <el-icon class="tooltip-icon"><QuestionFilled /></el-icon>
-              </el-tooltip>
-            </span>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <span class="text-sm">营业收入</span>
+            <div class="relative group">
+              <HelpCircle class="w-4 h-4 cursor-help" />
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                企业经营活动取得的总收入
+              </div>
+            </div>
           </div>
-          <div class="value">¥{{ (profitData?.revenue || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-        </el-card>
-      </el-col>
+          <div class="text-2xl font-semibold">¥{{ (profitData?.revenue || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+        </CardContent>
+      </Card>
       
-      <el-col :span="6">
-        <el-card shadow="hover" class="overview-card">
-          <div class="card-header">
-            <span class="label">
-              营业成本
-              <el-tooltip content="与营业收入直接相关的成本">
-                <el-icon class="tooltip-icon"><QuestionFilled /></el-icon>
-              </el-tooltip>
-            </span>
+      <Card class="rounded-xl">
+        <CardContent class="pt-6">
+          <div class="flex items-center gap-2 text-muted-foreground mb-2">
+            <span class="text-sm">营业成本</span>
+            <div class="relative group">
+              <HelpCircle class="w-4 h-4 cursor-help" />
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                与营业收入直接相关的成本
+              </div>
+            </div>
           </div>
-          <div class="value">¥{{ (profitData?.cost || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
-        </el-card>
-      </el-col>
-    </el-row>
+          <div class="text-2xl font-semibold">¥{{ (profitData?.cost || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }}</div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="growth-row">
-      <el-col :span="12">
-        <el-card shadow="hover" class="growth-card">
-          <div class="growth-item">
-            <div class="growth-label">
-              <el-icon class="icon"><ArrowUp /></el-icon>
-              环比增长
+    <div v-else class="flex justify-center py-12">
+      <Loader2 class="w-8 h-8 animate-spin text-muted-foreground" />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <Card class="rounded-xl">
+        <CardContent class="pt-6">
+          <div class="flex items-center justify-around">
+            <div class="text-center">
+              <div class="flex items-center justify-center gap-2 text-muted-foreground mb-2">
+                <ArrowUp class="w-4 h-4 text-blue-500" />
+                <span class="text-sm">环比增长</span>
+              </div>
+              <div class="text-3xl font-semibold" :class="profitData?.monthOverMonth && profitData.monthOverMonth > 0 ? 'text-green-500' : 'text-red-500'">
+                {{ profitData?.monthOverMonth && profitData.monthOverMonth > 0 ? '+' : '' }}{{ profitData?.monthOverMonth || 0 }}%
+              </div>
+              <div class="text-xs text-muted-foreground mt-1">较上月</div>
             </div>
-            <div class="growth-value" :class="profitData?.monthOverMonth && profitData.monthOverMonth > 0 ? 'positive' : 'negative'">
-              {{ profitData?.monthOverMonth && profitData.monthOverMonth > 0 ? '+' : '' }}{{ profitData?.monthOverMonth || 0 }}%
+            <div class="w-px h-16 bg-border"></div>
+            <div class="text-center">
+              <div class="flex items-center justify-center gap-2 text-muted-foreground mb-2">
+                <TrendingUp class="w-4 h-4 text-blue-500" />
+                <span class="text-sm">同比增长</span>
+              </div>
+              <div class="text-3xl font-semibold" :class="profitData?.yearOverYear && profitData.yearOverYear > 0 ? 'text-green-500' : 'text-red-500'">
+                {{ profitData?.yearOverYear && profitData.yearOverYear > 0 ? '+' : '' }}{{ profitData?.yearOverYear || 0 }}%
+              </div>
+              <div class="text-xs text-muted-foreground mt-1">较去年同期</div>
             </div>
-            <div class="growth-sub">较上月</div>
           </div>
-          <el-divider direction="vertical" />
-          <div class="growth-item">
-            <div class="growth-label">
-              <el-icon class="icon"><TrendCharts /></el-icon>
-              同比增长
-            </div>
-            <div class="growth-value" :class="profitData?.yearOverYear && profitData.yearOverYear > 0 ? 'positive' : 'negative'">
-              {{ profitData?.yearOverYear && profitData.yearOverYear > 0 ? '+' : '' }}{{ profitData?.yearOverYear || 0 }}%
-            </div>
-            <div class="growth-sub">较去年同期</div>
-          </div>
-        </el-card>
-      </el-col>
+        </CardContent>
+      </Card>
       
-      <el-col :span="12">
-        <el-card shadow="hover" class="suggestion-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><Money /></el-icon>
-              利润率提升建议
-            </span>
-          </template>
-          <div class="suggestions">
-            <div v-for="(item, index) in suggestions" :key="index" class="suggestion-item">
-              <el-tag :type="index === 0 ? 'danger' : 'warning'" size="small" effect="dark">
+      <Card class="rounded-xl">
+        <CardHeader>
+          <CardTitle class="text-base font-semibold flex items-center gap-2">
+            <DollarSign class="w-5 h-5 text-blue-500" />
+            利润率提升建议
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="space-y-3">
+            <div v-for="(item, index) in suggestions" :key="index" class="flex items-center gap-3">
+              <Badge :variant="index === 0 ? 'destructive' : 'secondary'">
                 {{ index + 1 }}
-              </el-tag>
-              <span class="suggestion-text">{{ item }}</span>
+              </Badge>
+              <span class="text-sm">{{ item }}</span>
             </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-row :gutter="16" class="content-row">
-      <el-col :span="16">
-        <el-card shadow="hover" class="chart-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><TrendCharts /></el-icon>
-              利润趋势分析
-            </span>
-          </template>
-          <div class="trend-chart" v-loading="loading">
-            <div v-if="profitTrendData.length > 0" class="chart-container">
-              <div class="chart-legend">
-                <span class="legend-item">
-                  <span class="legend-dot revenue-dot"></span>
-                  营业收入
-                </span>
-                <span class="legend-item">
-                  <span class="legend-dot cost-dot"></span>
-                  营业成本
-                </span>
-                <span class="legend-item">
-                  <span class="legend-dot gross-dot"></span>
-                  毛利润
-                </span>
-                <span class="legend-item">
-                  <span class="legend-dot net-dot"></span>
-                  净利润
-                </span>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <Card class="rounded-xl lg:col-span-2">
+        <CardHeader>
+          <CardTitle class="text-base font-semibold flex items-center gap-2">
+            <TrendingUp class="w-5 h-5 text-blue-500" />
+            利润趋势分析
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="loading" class="flex justify-center py-12">
+            <Loader2 class="w-8 h-8 animate-spin text-muted-foreground" />
+          </div>
+          <div v-else-if="profitTrendData.length > 0" class="space-y-4">
+            <div class="flex flex-wrap gap-6 justify-center">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded bg-blue-500"></div>
+                <span class="text-sm text-muted-foreground">营业收入</span>
               </div>
-              <div class="chart-bars">
-                <div v-for="(item, index) in profitTrendData" :key="index" class="bar-group">
-                  <div class="bars">
-                    <div 
-                      class="bar revenue-bar" 
-                      :style="{ height: `${(item.revenue / 150000) * 120}px` }"
-                      :title="`营收：¥${item.revenue.toLocaleString()}`"
-                    ></div>
-                    <div 
-                      class="bar cost-bar" 
-                      :style="{ height: `${(item.cost / 150000) * 120}px` }"
-                      :title="`成本：¥${item.cost.toLocaleString()}`"
-                    ></div>
-                    <div 
-                      class="bar gross-bar" 
-                      :style="{ height: `${(item.grossProfit / 150000) * 120}px` }"
-                      :title="`毛利润：¥${item.grossProfit.toLocaleString()}`"
-                    ></div>
-                    <div 
-                      class="bar net-bar" 
-                      :style="{ height: `${(item.netProfit / 150000) * 120}px` }"
-                      :title="`净利润：¥${item.netProfit.toLocaleString()}`"
-                    ></div>
-                  </div>
-                  <div class="bar-label">{{ item.month }}</div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded bg-red-400"></div>
+                <span class="text-sm text-muted-foreground">营业成本</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded bg-green-500"></div>
+                <span class="text-sm text-muted-foreground">毛利润</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded bg-amber-500"></div>
+                <span class="text-sm text-muted-foreground">净利润</span>
+              </div>
+            </div>
+            <div class="flex items-end justify-around h-40 pt-4">
+              <div v-for="(item, index) in profitTrendData" :key="index" class="flex flex-col items-center flex-1 max-w-[60px]">
+                <div class="flex gap-[3px] items-end h-32">
+                  <div 
+                    class="w-3 rounded-t bg-gradient-to-t from-blue-600 to-blue-400 transition-all hover:opacity-80"
+                    :style="{ height: `${(item.revenue / 150000) * 120}px`, minHeight: '4px' }"
+                    :title="`营收：¥${item.revenue.toLocaleString()}`"
+                  ></div>
+                  <div 
+                    class="w-3 rounded-t bg-gradient-to-t from-red-500 to-red-400 transition-all hover:opacity-80"
+                    :style="{ height: `${(item.cost / 150000) * 120}px`, minHeight: '4px' }"
+                    :title="`成本：¥${item.cost.toLocaleString()}`"
+                  ></div>
+                  <div 
+                    class="w-3 rounded-t bg-gradient-to-t from-green-600 to-green-400 transition-all hover:opacity-80"
+                    :style="{ height: `${(item.grossProfit / 150000) * 120}px`, minHeight: '4px' }"
+                    :title="`毛利润：¥${item.grossProfit.toLocaleString()}`"
+                  ></div>
+                  <div 
+                    class="w-3 rounded-t bg-gradient-to-t from-amber-600 to-amber-400 transition-all hover:opacity-80"
+                    :style="{ height: `${(item.netProfit / 150000) * 120}px`, minHeight: '4px' }"
+                    :title="`净利润：¥${item.netProfit.toLocaleString()}`"
+                  ></div>
                 </div>
+                <div class="text-xs text-muted-foreground mt-2">{{ item.month }}</div>
               </div>
             </div>
-            <el-empty v-else description="暂无趋势数据" />
           </div>
-        </el-card>
-      </el-col>
+          <div v-else class="text-center py-12 text-muted-foreground">暂无趋势数据</div>
+        </CardContent>
+      </Card>
 
-      <el-col :span="8">
-        <el-card shadow="hover" class="composition-card">
-          <template #header>
-            <span class="card-title">
-              <el-icon class="title-icon"><PieChart /></el-icon>
+      <div class="space-y-4">
+        <Card class="rounded-xl">
+          <CardHeader>
+            <CardTitle class="text-base font-semibold flex items-center gap-2">
+              <PieChart class="w-5 h-5 text-blue-500" />
               利润构成分析
-            </span>
-          </template>
-          <div class="composition-content">
-            <div v-if="profitCompositionData.length > 0" class="composition-chart">
-              <div class="pie-chart">
-                <div 
-                  v-for="(item, index) in profitCompositionData" 
-                  :key="index"
-                  class="pie-segment"
-                  :style="{
-                    '--color': item.color,
-                    '--percentage': item.percentage + '%'
-                  }"
-                >
-                  <div class="segment-label">
-                    <span class="segment-name">{{ item.name }}</span>
-                    <span class="segment-percent">{{ item.percentage }}%</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div v-if="profitCompositionData.length > 0" class="space-y-4">
+              <div class="flex items-center gap-4">
+                <div class="relative w-32 h-32">
+                  <svg viewBox="0 0 36 36" class="w-full h-full transform -rotate-90">
+                    <circle
+                      v-for="(item, index) in profitCompositionData"
+                      :key="index"
+                      cx="18"
+                      cy="18"
+                      r="15.9"
+                      fill="none"
+                      :stroke="item.color"
+                      stroke-width="3"
+                      :stroke-dasharray="`${item.percentage} ${100 - item.percentage}`"
+                      :stroke-dashoffset="index === 0 ? 0 : -profitCompositionData.slice(0, index).reduce((sum, i) => sum + i.percentage, 0)"
+                    />
+                  </svg>
+                </div>
+                <div class="flex-1 space-y-2">
+                  <div v-for="item in profitCompositionData" :key="item.name" class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded" :style="{ backgroundColor: item.color }"></div>
+                    <span class="text-sm flex-1">{{ item.name }}</span>
+                    <span class="text-sm font-medium">¥{{ item.value.toLocaleString() }}</span>
+                    <span class="text-xs text-muted-foreground w-10 text-right">{{ item.percentage }}%</span>
                   </div>
                 </div>
               </div>
-              <div class="composition-legend">
-                <div 
-                  v-for="item in profitCompositionData" 
-                  :key="item.name"
-                  class="legend-row"
-                >
-                  <span class="legend-color" :style="{ backgroundColor: item.color }"></span>
-                  <span class="legend-name">{{ item.name }}</span>
-                  <span class="legend-value">¥{{ item.value.toLocaleString() }}</span>
-                  <span class="legend-percent">{{ item.percentage }}%</span>
+            </div>
+            <div v-else class="text-center py-8 text-muted-foreground">暂无构成数据</div>
+          </CardContent>
+        </Card>
+
+        <Card class="rounded-xl">
+          <CardHeader>
+            <CardTitle class="text-base font-semibold">利润率指标</CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-6">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm">毛利率</span>
+                  <div class="relative group">
+                    <HelpCircle class="w-4 h-4 cursor-help text-muted-foreground" />
+                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                      毛利润占营业收入的比例
+                    </div>
+                  </div>
                 </div>
+                <span class="text-sm font-medium">{{ profitData?.grossMargin || 0 }}%</span>
               </div>
+              <div class="h-3 bg-muted rounded-full overflow-hidden">
+                <div 
+                  class="h-full rounded-full transition-all"
+                  :class="(profitData?.grossMargin || 0) >= 70 ? 'bg-green-500' : 'bg-amber-500'"
+                  :style="{ width: `${profitData?.grossMargin || 0}%` }"
+                ></div>
+              </div>
+              <div class="text-xs text-muted-foreground">目标：70%</div>
             </div>
-            <el-empty v-else description="暂无构成数据" />
-          </div>
-        </el-card>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm">净利率</span>
+                  <div class="relative group">
+                    <HelpCircle class="w-4 h-4 cursor-help text-muted-foreground" />
+                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-popover text-popover-foreground text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                      净利润占营业收入的比例
+                    </div>
+                  </div>
+                </div>
+                <span class="text-sm font-medium">{{ profitData?.netMargin || 0 }}%</span>
+              </div>
+              <div class="h-3 bg-muted rounded-full overflow-hidden">
+                <div 
+                  class="h-full rounded-full transition-all"
+                  :class="(profitData?.netMargin || 0) >= 60 ? 'bg-green-500' : 'bg-amber-500'"
+                  :style="{ width: `${profitData?.netMargin || 0}%` }"
+                ></div>
+              </div>
+              <div class="text-xs text-muted-foreground">目标：60%</div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
 
-        <el-card shadow="hover" class="margin-card">
-          <template #header>
-            <span class="card-title">利润率指标</span>
-          </template>
-          <div class="margin-items">
-            <div class="margin-item">
-              <div class="margin-label">
-                <span>毛利率</span>
-                <el-tooltip content="毛利润占营业收入的比例">
-                  <el-icon class="tip-icon"><QuestionFilled /></el-icon>
-                </el-tooltip>
-              </div>
-              <div class="margin-content">
-                <el-progress
-                  :percentage="profitData?.grossMargin || 0"
-                  :stroke-width="12"
-                  :color="profitData && profitData.grossMargin >= 70 ? '#67c23a' : '#e6a23c'"
-                />
-                <span class="margin-value">{{ profitData?.grossMargin || 0 }}%</span>
-              </div>
-              <div class="margin-target">目标：70%</div>
-            </div>
-            <div class="margin-item">
-              <div class="margin-label">
-                <span>净利率</span>
-                <el-tooltip content="净利润占营业收入的比例">
-                  <el-icon class="tip-icon"><QuestionFilled /></el-icon>
-                </el-tooltip>
-              </div>
-              <div class="margin-content">
-                <el-progress
-                  :percentage="profitData?.netMargin || 0"
-                  :stroke-width="12"
-                  :color="profitData && profitData.netMargin >= 60 ? '#67c23a' : '#e6a23c'"
-                />
-                <span class="margin-value">{{ profitData?.netMargin || 0 }}%</span>
-              </div>
-              <div class="margin-target">目标：60%</div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-card shadow="hover" class="table-card">
-      <template #header>
-        <span class="card-title">利润明细</span>
-      </template>
-      <el-table
-        :data="profitTrendData"
-        v-loading="loading"
-        style="width: 100%"
-      >
-        <el-table-column prop="month" label="期间" width="100" />
-        <el-table-column label="营业收入" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount revenue-amount">¥{{ row.revenue.toLocaleString() }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="营业成本" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount cost-amount">¥{{ row.cost.toLocaleString() }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="毛利润" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount gross-amount">¥{{ row.grossProfit.toLocaleString() }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="毛利率" width="100" align="right">
-          <template #default="{ row }">
-            <span :class="['rate', ((row.grossProfit / row.revenue) * 100) >= 70 ? 'positive' : 'warning']">
-              {{ ((row.grossProfit / row.revenue) * 100).toFixed(1) }}%
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="净利润" width="140" align="right">
-          <template #default="{ row }">
-            <span class="amount net-amount">¥{{ row.netProfit.toLocaleString() }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="净利率" width="100" align="right">
-          <template #default="{ row }">
-            <span :class="['rate', ((row.netProfit / row.revenue) * 100) >= 60 ? 'positive' : 'warning']">
-              {{ ((row.netProfit / row.revenue) * 100).toFixed(1) }}%
-            </span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+    <Card class="rounded-xl">
+      <CardHeader>
+        <CardTitle class="text-base font-semibold">利润明细</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="text-left py-3 px-4 font-medium text-muted-foreground">期间</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">营业收入</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">营业成本</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">毛利润</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">毛利率</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">净利润</th>
+                <th class="text-right py-3 px-4 font-medium text-muted-foreground">净利率</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="7" class="text-center py-8">
+                  <Loader2 class="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
+                </td>
+              </tr>
+              <tr v-else v-for="(row, index) in profitTrendData" :key="index" class="border-b hover:bg-muted/50">
+                <td class="py-3 px-4">{{ row.month }}</td>
+                <td class="py-3 px-4 text-right font-medium text-blue-500">¥{{ row.revenue.toLocaleString() }}</td>
+                <td class="py-3 px-4 text-right font-medium text-red-400">¥{{ row.cost.toLocaleString() }}</td>
+                <td class="py-3 px-4 text-right font-medium text-green-500">¥{{ row.grossProfit.toLocaleString() }}</td>
+                <td class="py-3 px-4 text-right font-medium" :class="((row.grossProfit / row.revenue) * 100) >= 70 ? 'text-green-500' : 'text-amber-500'">
+                  {{ ((row.grossProfit / row.revenue) * 100).toFixed(1) }}%
+                </td>
+                <td class="py-3 px-4 text-right font-medium text-amber-500">¥{{ row.netProfit.toLocaleString() }}</td>
+                <td class="py-3 px-4 text-right font-medium" :class="((row.netProfit / row.revenue) * 100) >= 60 ? 'text-green-500' : 'text-amber-500'">
+                  {{ ((row.netProfit / row.revenue) * 100).toFixed(1) }}%
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.profit {
-  padding: 0;
-}
-
-.title-card {
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.overview-cards {
-  margin-bottom: 16px;
-}
-
-.overview-card {
-  border-radius: 12px;
-  padding: 20px;
-}
-
-.overview-card.highlight {
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-}
-
-.card-header .label {
-  font-size: 14px;
-  color: #909399;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tooltip-icon {
-  color: #909399;
-  cursor: pointer;
-}
-
-.value {
-  font-size: 26px;
-  font-weight: 600;
-  color: #303133;
-  margin: 12px 0 8px;
-}
-
-.sub-label {
-  font-size: 13px;
-  color: #606266;
-}
-
-.growth-row {
-  margin-bottom: 16px;
-}
-
-.growth-card {
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding: 30px 0;
-}
-
-.growth-item {
-  text-align: center;
-}
-
-.growth-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: #909399;
-  margin-bottom: 8px;
-}
-
-.growth-label .icon {
-  color: #409eff;
-}
-
-.growth-value {
-  font-size: 28px;
-  font-weight: 600;
-}
-
-.growth-value.positive {
-  color: #67c23a;
-}
-
-.growth-value.negative {
-  color: #f56c6c;
-}
-
-.growth-sub {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 4px;
-}
-
-.suggestion-card {
-  border-radius: 12px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.title-icon {
-  color: #409eff;
-}
-
-.suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.suggestion-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.suggestion-text {
-  font-size: 14px;
-  color: #606266;
-}
-
-.content-row {
-  margin-bottom: 16px;
-}
-
-.chart-card,
-.composition-card,
-.margin-card {
-  border-radius: 12px;
-  height: 100%;
-}
-
-.trend-chart {
-  min-height: 240px;
-}
-
-.chart-container {
-  padding: 10px 0;
-}
-
-.chart-legend {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.legend-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.revenue-dot {
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-}
-
-.cost-dot {
-  background: linear-gradient(180deg, #f56c6c 0%, #f78989 100%);
-}
-
-.gross-dot {
-  background: linear-gradient(180deg, #67c23a 0%, #85ce61 100%);
-}
-
-.net-dot {
-  background: linear-gradient(180deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.chart-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 160px;
-  padding-top: 20px;
-}
-
-.bar-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  max-width: 60px;
-}
-
-.bars {
-  display: flex;
-  gap: 3px;
-  align-items: flex-end;
-}
-
-.bar {
-  width: 12px;
-  border-radius: 4px 4px 0 0;
-  transition: height 0.3s ease;
-  min-height: 4px;
-}
-
-.revenue-bar {
-  background: linear-gradient(180deg, #409eff 0%, #66b1ff 100%);
-}
-
-.cost-bar {
-  background: linear-gradient(180deg, #f56c6c 0%, #f78989 100%);
-}
-
-.gross-bar {
-  background: linear-gradient(180deg, #67c23a 0%, #85ce61 100%);
-}
-
-.net-bar {
-  background: linear-gradient(180deg, #e6a23c 0%, #ebb563 100%);
-}
-
-.bar-label {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #909399;
-}
-
-.composition-content {
-  min-height: 200px;
-}
-
-.composition-chart {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.pie-chart {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: conic-gradient(
-    #409eff 0deg calc(var(--percentage, 33.3%) * 3.6),
-    #67c23a calc(var(--percentage, 33.3%) * 3.6) calc((var(--percentage, 33.3%) + 25.6%) * 3.6),
-    #e6a23c calc((var(--percentage, 33.3%) + 25.6%) * 3.6) 360deg
-  );
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pie-chart::before {
-  content: '';
-  position: absolute;
-  width: 100px;
-  height: 100px;
-  background: #fff;
-  border-radius: 50%;
-}
-
-.pie-segment {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-}
-
-.segment-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.segment-name {
-  font-size: 11px;
-  color: #606266;
-}
-
-.segment-percent {
-  font-size: 12px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.composition-legend {
-  flex: 1;
-}
-
-.legend-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-}
-
-.legend-color {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.legend-name {
-  flex: 1;
-  font-size: 13px;
-  color: #606266;
-}
-
-.legend-value {
-  font-size: 13px;
-  font-weight: 600;
-  color: #303133;
-  margin-right: 8px;
-}
-
-.legend-percent {
-  font-size: 13px;
-  color: #909399;
-  width: 40px;
-  text-align: right;
-}
-
-.margin-items {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 10px 0;
-}
-
-.margin-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.margin-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.tip-icon {
-  color: #909399;
-  cursor: pointer;
-}
-
-.margin-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.margin-content :deep(.el-progress) {
-  flex: 1;
-}
-
-.margin-value {
-  width: 60px;
-  text-align: right;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.margin-target {
-  font-size: 12px;
-  color: #909399;
-}
-
-.table-card {
-  border-radius: 12px;
-}
-
-.amount {
-  font-weight: 600;
-}
-
-.revenue-amount {
-  color: #409eff;
-}
-
-.cost-amount {
-  color: #f56c6c;
-}
-
-.gross-amount {
-  color: #67c23a;
-}
-
-.net-amount {
-  color: #e6a23c;
-}
-
-.rate {
-  font-weight: 600;
-}
-
-.rate.positive {
-  color: #67c23a;
-}
-
-.rate.warning {
-  color: #e6a23c;
-}
-</style>

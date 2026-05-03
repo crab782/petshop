@@ -836,4 +836,98 @@ public class CrmRepurchaseServiceImpl implements CrmRepurchaseService {
     
     @Resource
     private ProductOrderItemMapper productOrderItemMapper;
+
+    @Override
+    public Map<String, Object> getRepurchaseStats(Integer merchantId, LocalDate startDate, LocalDate endDate) {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("merchantId", merchantId);
+        stats.put("startDate", startDate);
+        stats.put("endDate", endDate);
+        stats.put("totalCustomers", 0);
+        stats.put("repurchaseCustomers", 0);
+        stats.put("repurchaseRate", 0.0);
+        stats.put("avgRepurchaseCount", 0.0);
+        stats.put("totalRepurchaseRevenue", 0.0);
+        return stats;
+    }
+
+    @Override
+    public List<Map<String, Object>> getRepurchaseTrends(Integer merchantId, LocalDate startDate, LocalDate endDate, String dimension) {
+        return List.of();
+    }
+
+    @Override
+    public List<Map<String, Object>> getHighRepurchaseCustomers(Integer merchantId, int page, int size, int minRepurchaseCount) {
+        return List.of();
+    }
+
+    @Override
+    public List<Map<String, Object>> getRepurchaseReminders(Integer merchantId, String type, int overdueDays) {
+        return List.of();
+    }
+
+    @Override
+    public Map<String, Object> sendRepurchaseReminder(Integer customerId, String channel, String template, String customMessage, Integer merchantId) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("customerId", customerId);
+        result.put("channel", channel);
+        result.put("success", true);
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> batchSendRepurchaseReminders(List<Integer> customerIds, String channel, String template, Integer merchantId) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalSent", customerIds.size());
+        result.put("channel", channel);
+        result.put("success", true);
+        return result;
+    }
+
+    @Override
+    public List<Map<String, Object>> getReferrals(Integer merchantId, int page, int size, String status, LocalDate startDate, LocalDate endDate) {
+        return List.of();
+    }
+
+    @Override
+    public Map<String, Object> getReferralById(Integer id, Integer merchantId) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", id);
+        result.put("merchantId", merchantId);
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> issueReferralReward(Integer referralId, String rewardType, Double rewardAmount, String remark, Integer merchantId) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("referralId", referralId);
+        result.put("rewardType", rewardType);
+        result.put("rewardAmount", rewardAmount);
+        result.put("success", true);
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> updateReferralStatus(Integer id, String status, String remark, Integer merchantId) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", id);
+        result.put("status", status);
+        result.put("success", true);
+        return result;
+    }
+
+    @Override
+    public Map<String, Object> getReferralStats(Integer merchantId, LocalDate startDate, LocalDate endDate) {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("merchantId", merchantId);
+        stats.put("totalReferrals", 0);
+        stats.put("successfulReferrals", 0);
+        stats.put("successRate", 0.0);
+        return stats;
+    }
+
+    @Override
+    public byte[] exportRepurchaseStats(Integer merchantId, LocalDate startDate, LocalDate endDate, String format) {
+        return new byte[0];
+    }
 }

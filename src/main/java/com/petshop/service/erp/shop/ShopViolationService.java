@@ -17,12 +17,13 @@ public interface ShopViolationService extends IService<ShopViolation> {
      * 分页查询店铺违规列表
      *
      * @param shopId     店铺 ID
+     * @param violationType 违规类型
      * @param status     处理状态
      * @param pageNum    页码
      * @param pageSize   每页大小
      * @return 店铺违规分页数据
      */
-    ApiResponse<Map<String, Object>> getShopViolationPage(Long shopId, Integer status, Integer pageNum, Integer pageSize);
+    ApiResponse<Map<String, Object>> getShopViolationPage(Long shopId, Integer violationType, Integer status, Integer pageNum, Integer pageSize);
 
     /**
      * 查询店铺违规详情
@@ -41,15 +42,57 @@ public interface ShopViolationService extends IService<ShopViolation> {
     ApiResponse<ShopViolation> createShopViolation(ShopViolation shopViolation);
 
     /**
+     * 更新店铺违规记录
+     *
+     * @param shopViolation 店铺违规信息
+     * @return 更新后的店铺违规
+     */
+    ApiResponse<ShopViolation> updateShopViolation(ShopViolation shopViolation);
+
+    /**
+     * 删除店铺违规记录
+     *
+     * @param id 违规 ID
+     * @return 删除结果
+     */
+    ApiResponse<String> deleteShopViolation(Long id);
+
+    /**
      * 处理违规
      *
      * @param id         违规 ID
-     * @param status     处理状态
-     * @param penalty    处罚措施
-     * @param remark     备注
+     * @param penaltyType 处罚类型
+     * @param penaltyAmount 处罚金额
+     * @param description 处理说明
      * @return 处理结果
      */
-    ApiResponse<String> handleViolation(Long id, Integer status, String penalty, String remark);
+    ApiResponse<String> processViolation(Long id, Integer penaltyType, Double penaltyAmount, String description);
+
+    /**
+     * 处理申诉
+     *
+     * @param id     违规 ID
+     * @param approved 是否通过申诉
+     * @param opinion 申诉处理意见
+     * @return 处理结果
+     */
+    ApiResponse<String> processAppeal(Long id, Boolean approved, String opinion);
+
+    /**
+     * 查询店铺违规历史
+     *
+     * @param shopId 店铺 ID
+     * @return 违规列表
+     */
+    ApiResponse<List<ShopViolation>> getShopViolationHistory(Long shopId);
+
+    /**
+     * 统计违规数据
+     *
+     * @param shopId 店铺 ID
+     * @return 统计数据
+     */
+    ApiResponse<Map<String, Object>> getViolationStatistics(Long shopId);
 
     /**
      * 撤销违规
@@ -59,27 +102,4 @@ public interface ShopViolationService extends IService<ShopViolation> {
      * @return 撤销结果
      */
     ApiResponse<String> cancelViolation(Long id, String reason);
-
-    /**
-     * 查询店铺所有违规记录
-     *
-     * @param shopId 店铺 ID
-     * @return 违规列表
-     */
-    ApiResponse<List<ShopViolation>> getShopViolations(Long shopId);
-
-    /**
-     * 统计店铺违规次数
-     *
-     * @param shopId 店铺 ID
-     * @return 违规次数
-     */
-    ApiResponse<Integer> countShopViolations(Long shopId);
-
-    /**
-     * 查询待处理的违规记录
-     *
-     * @return 待处理违规列表
-     */
-    ApiResponse<List<ShopViolation>> getPendingViolations();
 }

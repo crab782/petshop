@@ -38,7 +38,7 @@ public class ShopClosureController {
             @Parameter(description = "处理状态：0-待审核，1-审核中，2-已通过，3-已驳回，4-已关闭") @RequestParam(required = false) Integer status,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") Integer pageSize) {
-        return shopClosureService.getShopClosurePage(shopId, closureType, status, pageNum, pageSize);
+        return shopClosureService.getShopClosurePage(shopId, status, pageNum, pageSize);
     }
 
     /**

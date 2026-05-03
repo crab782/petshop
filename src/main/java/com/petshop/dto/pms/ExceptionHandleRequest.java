@@ -12,4 +12,5 @@ public class ExceptionHandleRequest {
     private String handleResult;
     private String remark;
     private Long handlerId;
+    private String reason;
 }

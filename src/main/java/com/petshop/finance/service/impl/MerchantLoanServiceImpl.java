@@ -2,6 +2,8 @@ package com.petshop.finance.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.entity.MerchantUser;
 import com.petshop.finance.entity.MerchantLoan;
 import com.petshop.finance.entity.MerchantLoanApplication;
 import com.petshop.finance.entity.MerchantLoanRepayment;
@@ -9,8 +11,6 @@ import com.petshop.finance.mapper.MerchantLoanApplicationMapper;
 import com.petshop.finance.mapper.MerchantLoanMapper;
 import com.petshop.finance.mapper.MerchantLoanRepaymentMapper;
 import com.petshop.finance.service.MerchantLoanService;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,22 +58,17 @@ public class MerchantLoanServiceImpl implements MerchantLoanService {
     }
 
     @Override
-    public Page<MerchantLoan> findByMerchantId(Integer merchantId, Pageable pageable) {
-        Page<MerchantLoan> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoan> findByMerchantId(Integer merchantId, int page, int size) {
+        Page<MerchantLoan> mpPage = new Page<>(page, size);
         LambdaQueryWrapper<MerchantLoan> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MerchantLoan::getMerchantId, merchantId);
         wrapper.orderByDesc(MerchantLoan::getCreatedAt);
-        Page<MerchantLoan> result = merchantLoanMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanMapper.selectPage(mpPage, wrapper);
     }
 
     @Override
-    public Page<MerchantLoan> searchLoans(
-            Integer merchantId,
-            String status,
-            String loanNo,
-            Pageable pageable) {
-        Page<MerchantLoan> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+    public Page<MerchantLoan> searchLoans(Integer merchantId, String status, String loanNo, int page, int size) {
+        Page<MerchantLoan> mpPage = new Page<>(page, size);
         LambdaQueryWrapper<MerchantLoan> wrapper = new LambdaQueryWrapper<>();
 
         if (merchantId != null) {
@@ -87,8 +82,7 @@ public class MerchantLoanServiceImpl implements MerchantLoanService {
         }
 
         wrapper.orderByDesc(MerchantLoan::getCreatedAt);
-        Page<MerchantLoan> result = merchantLoanMapper.selectPage(page, wrapper);
-        return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
+        return merchantLoanMapper.selectPage(mpPage, wrapper);
     }
 
     @Override
@@ -377,7 +371,7 @@ public class MerchantLoanServiceImpl implements MerchantLoanService {
 
             for (MerchantLoanRepayment repayment : repayments) {
                 if ("pending".equals(repayment.getStatus()) && repayment.getDueDate().isBefore(today)) {
-                    int overdueDays = java.time.temporal.ChronoUnit.DAYS.between(repayment.getDueDate(), today);
+                    int overdueDays = (int) java.time.temporal.ChronoUnit.DAYS.between(repayment.getDueDate(), today);
                     repayment.setOverdueDays(overdueDays);
 
                     BigDecimal dailyRate = loan.getInterestRate().divide(BigDecimal.valueOf(365), 10, RoundingMode.HALF_UP);

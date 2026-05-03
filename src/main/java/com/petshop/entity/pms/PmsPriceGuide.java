@@ -31,6 +31,10 @@ public class PmsPriceGuide implements Serializable {
     @Schema(description = "服务项 ID")
     private Integer serviceItemId;
 
+    @TableField("service_category_id")
+    @Schema(description = "服务分类 ID")
+    private Integer serviceCategoryId;
+
     @TableField("merchant_id")
     @Schema(description = "商家 ID")
     private Integer merchantId;
@@ -54,6 +58,22 @@ public class PmsPriceGuide implements Serializable {
     @TableField("discount_rate")
     @Schema(description = "折扣率")
     private BigDecimal discountRate;
+
+    @TableField("guide_price")
+    @Schema(description = "指导价")
+    private BigDecimal guidePrice;
+
+    @TableField("description")
+    @Schema(description = "描述")
+    private String description;
+
+    @TableField("sort")
+    @Schema(description = "排序")
+    private Integer sort;
+
+    @TableField("market_level")
+    @Schema(description = "市场级别")
+    private Integer marketLevel;
 
     @TableField("region")
     @Schema(description = "适用区域")

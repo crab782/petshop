@@ -12,10 +12,6 @@ import com.petshop.finance.service.MerchantLoanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -88,17 +84,18 @@ public class MerchantLoanController {
 
     @Operation(summary = "获取我的申请列表")
     @GetMapping("/applications")
-    public ApiResponse<Page<MerchantLoanApplication>> getMyApplications(
+    public ApiResponse<List<MerchantLoanApplication>> getMyApplications(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(required = false) String status) {
         String username = userDetails.getUsername();
         Integer merchantId = Integer.parseInt(username);
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<MerchantLoanApplication> applications = merchantLoanApplicationService.searchApplications(
-                merchantId, status, null, pageable);
+        List<MerchantLoanApplication> applications = merchantLoanApplicationService.findByMerchantId(merchantId);
+        if (status != null && !status.isEmpty()) {
+            applications = applications.stream()
+                    .filter(a -> status.equals(a.getStatus()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
         return ApiResponse.success(applications);
     }
 
@@ -160,16 +157,18 @@ public class MerchantLoanController {
 
     @Operation(summary = "获取我的贷款列表")
     @GetMapping("/my-loans")
-    public ApiResponse<Page<MerchantLoan>> getMyLoans(
+    public ApiResponse<List<MerchantLoan>> getMyLoans(
             @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(required = false) String status) {
         String username = userDetails.getUsername();
         Integer merchantId = Integer.parseInt(username);
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<MerchantLoan> loans = merchantLoanService.searchLoans(merchantId, status, null, pageable);
+        List<MerchantLoan> loans = merchantLoanService.findByMerchantId(merchantId);
+        if (status != null && !status.isEmpty()) {
+            loans = loans.stream()
+                    .filter(l -> status.equals(l.getStatus()))
+                    .collect(java.util.stream.Collectors.toList());
+        }
         return ApiResponse.success(loans);
     }
 
@@ -298,15 +297,12 @@ public class MerchantLoanController {
 
     @Operation(summary = "获取还款记录")
     @GetMapping("/repayments")
-    public ApiResponse<Page<MerchantLoanRepayment>> getRepayments(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+    public ApiResponse<List<MerchantLoanRepayment>> getRepayments(
+            @AuthenticationPrincipal UserDetails userDetails) {
         String username = userDetails.getUsername();
         Integer merchantId = Integer.parseInt(username);
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<MerchantLoanRepayment> repayments = merchantLoanRepaymentService.getMerchantRepayments(merchantId, pageable);
+        List<MerchantLoanRepayment> repayments = merchantLoanRepaymentService.getMerchantRepayments(merchantId, 1, 100).getRecords();
         return ApiResponse.success(repayments);
     }
 

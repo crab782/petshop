@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 宠物芯片服务实现类
@@ -28,20 +30,50 @@ public class PetChipServiceImpl extends ServiceImpl<PetChipMapper, PetChip> impl
     private static final String CHIP_CODE_PATTERN = "^\\d{15}$";
 
     @Override
-    public boolean validateChipCode(String chipCode) {
+    public Map<String, Object> validateChipCode(String chipCode) {
+        Map<String, Object> result = new HashMap<>();
+        boolean isValid = true;
         if (!StringUtils.hasText(chipCode)) {
+            isValid = false;
+        } else if (!chipCode.matches(CHIP_CODE_PATTERN)) {
+            isValid = false;
+        }
+        result.put("isValid", isValid);
+        result.put("chipCode", chipCode);
+        return result;
+    }
+
+    @Override
+    public PetChip create(PetChip petChip) {
+        return createChip(petChip);
+    }
+
+    @Override
+    public PetChip findById(Integer id) {
+        return getById(id);
+    }
+
+    @Override
+    public PetChip update(PetChip petChip) {
+        updateById(petChip);
+        return petChip;
+    }
+
+    @Override
+    public boolean activate(Integer chipId) {
+        PetChip petChip = getById(chipId);
+        if (petChip == null) {
             return false;
         }
-        // 验证格式：必须是 15 位数字
-        if (!chipCode.matches(CHIP_CODE_PATTERN)) {
-            return false;
-        }
-        
-        // 验证是否已存在
-        PetChip existing = getChipByCode(chipCode);
-        // 如果芯片已存在，说明编码有效但已被使用
-        // 这里只验证格式，不验证是否被使用
+        petChip.setIsActive(true);
+        updateById(petChip);
         return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Integer id) {
+        removeById(id);
     }
 
     @Override
@@ -64,11 +96,9 @@ public class PetChipServiceImpl extends ServiceImpl<PetChipMapper, PetChip> impl
         return baseMapper.selectOne(wrapper);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetChip createChip(PetChip petChip) {
-        // 验证芯片编码
-        if (!validateChipCode(petChip.getChipCode())) {
+        if (petChip.getChipCode() == null || !petChip.getChipCode().matches(CHIP_CODE_PATTERN)) {
             throw new IllegalArgumentException("芯片编码不符合 GB/T 23771-2009 标准，必须是 15 位数字");
         }
         
@@ -91,7 +121,6 @@ public class PetChipServiceImpl extends ServiceImpl<PetChipMapper, PetChip> impl
         return petChip;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetChip activateChip(String chipCode) {
         PetChip petChip = getChipByCode(chipCode);
@@ -108,7 +137,6 @@ public class PetChipServiceImpl extends ServiceImpl<PetChipMapper, PetChip> impl
         return petChip;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public PetChip bindChipToPet(String chipCode, Integer petId) {
         if (petId == null) {
@@ -130,7 +158,6 @@ public class PetChipServiceImpl extends ServiceImpl<PetChipMapper, PetChip> impl
         return petChip;
     }
 
-    @Override
     public Page<PetChip> pageList(int page, int size, Boolean isActive) {
         Page<PetChip> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<PetChip> wrapper = new LambdaQueryWrapper<>();

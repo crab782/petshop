@@ -1,5 +1,6 @@
 package com.petshop.controller.risk;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.response.ApiResponse;
 import com.petshop.dto.risk.PriceBaselineDTO;
@@ -136,10 +137,9 @@ public class PriceBaselineController {
                 .status(status)
                 .build();
         
-        Page<RiskPriceBaseline> page = priceBaselineService.getPage(request);
-        Page<PriceBaselineDTO> dtoPage = page.convert(this::convertToDTO);
+        IPage<PriceBaselineDTO> dtoPage = priceBaselineService.getPage(request).convert(this::convertToDTO);
         
-        return ApiResponse.success(dtoPage);
+        return ApiResponse.success((Page<PriceBaselineDTO>) dtoPage);
     }
 
     /**

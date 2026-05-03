@@ -33,6 +33,9 @@ public class ProductAudit implements Serializable {
     @TableField("product_id")
     private Long productId;
 
+    @TableField("product_name")
+    private String productName;
+
     /**
      * 商家 ID
      */

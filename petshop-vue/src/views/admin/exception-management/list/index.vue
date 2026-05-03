@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getExceptionList,
   handleException,
@@ -14,15 +13,48 @@ import {
   type ExceptionLevel,
   type ExceptionType
 } from '@/api/admin/exception-management'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Search,
+  Refresh,
+  Eye,
+  Play,
+  CheckCircle,
+  XCircle,
+  Download,
+  Zap,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight
+} from 'lucide-vue-next'
 
 const router = useRouter()
 const loading = ref(false)
 const exceptionList = ref<ExceptionRecord[]>([])
 const total = ref(0)
-const searchFormRef = ref<FormInstance>()
 const batchLoading = ref(false)
 
-// 搜索表单
 const searchForm = reactive<ExceptionQueryParams>({
   page: 1,
   pageSize: 20,
@@ -37,38 +69,44 @@ const searchForm = reactive<ExceptionQueryParams>({
   order: 'desc'
 })
 
-// 异常类型选项
 const exceptionTypeOptions = [
-  { value: 'system', label: '系统异常', type: 'danger' },
-  { value: 'business', label: '业务异常', type: 'warning' },
-  { value: 'data', label: '数据异常', type: 'info' },
-  { value: 'security', label: '安全异常', type: 'danger' },
-  { value: 'performance', label: '性能异常', type: 'warning' },
-  { value: 'other', label: '其他异常', type: 'info' }
+  { value: 'system', label: '系统异常', variant: 'destructive' },
+  { value: 'business', label: '业务异常', variant: 'warning' },
+  { value: 'data', label: '数据异常', variant: 'secondary' },
+  { value: 'security', label: '安全异常', variant: 'destructive' },
+  { value: 'performance', label: '性能异常', variant: 'warning' },
+  { value: 'other', label: '其他异常', variant: 'secondary' }
 ]
 
-// 异常级别选项
 const exceptionLevelOptions = [
-  { value: 'critical', label: '严重', type: 'danger' },
-  { value: 'major', label: '主要', type: 'warning' },
-  { value: 'minor', label: '次要', type: 'info' },
-  { value: 'warning', label: '警告', type: 'warning' },
-  { value: 'info', label: '提示', type: 'info' }
+  { value: 'critical', label: '严重', variant: 'destructive' },
+  { value: 'major', label: '主要', variant: 'warning' },
+  { value: 'minor', label: '次要', variant: 'secondary' },
+  { value: 'warning', label: '警告', variant: 'warning' },
+  { value: 'info', label: '提示', variant: 'secondary' }
 ]
 
-// 异常状态选项
 const exceptionStatusOptions = [
-  { value: 'pending', label: '待处理', type: 'warning' },
-  { value: 'processing', label: '处理中', type: 'primary' },
-  { value: 'resolved', label: '已解决', type: 'success' },
-  { value: 'ignored', label: '已忽略', type: 'info' },
-  { value: 'escalated', label: '已升级', type: 'danger' }
+  { value: 'pending', label: '待处理', variant: 'warning' },
+  { value: 'processing', label: '处理中', variant: 'default' },
+  { value: 'resolved', label: '已解决', variant: 'success' },
+  { value: 'ignored', label: '已忽略', variant: 'secondary' },
+  { value: 'escalated', label: '已升级', variant: 'destructive' }
 ]
 
-// 表格选中项
 const selectedExceptions = ref<number[]>([])
+const promptDialog = ref({
+  visible: false,
+  title: '',
+  placeholder: '',
+  value: '',
+  onConfirm: (value: string) => {}
+})
 
-// 获取异常列表
+const totalPages = computed(() => {
+  return Math.ceil(total.value / searchForm.pageSize)
+})
+
 const fetchExceptionList = async () => {
   loading.value = true
   try {
@@ -76,130 +114,115 @@ const fetchExceptionList = async () => {
     exceptionList.value = data
     total.value = data.length
   } catch (error) {
-    ElMessage.error('获取异常列表失败')
+    toast.error('获取异常列表失败')
     console.error('Error fetching exception list:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 搜索
 const handleSearch = () => {
   searchForm.page = 1
   fetchExceptionList()
 }
 
-// 重置搜索
 const handleReset = () => {
-  searchFormRef.value?.resetFields()
+  searchForm.type = undefined
+  searchForm.level = undefined
+  searchForm.status = undefined
+  searchForm.module = undefined
+  searchForm.keyword = undefined
+  searchForm.startDate = undefined
+  searchForm.endDate = undefined
   searchForm.page = 1
   fetchExceptionList()
 }
 
-// 查看详情
 const handleViewDetail = (row: ExceptionRecord) => {
   router.push(`/admin/exceptions/${row.id}`)
 }
 
-// 处理异常
+const showPrompt = (title: string, placeholder: string, onConfirm: (value: string) => void) => {
+  promptDialog.value = {
+    visible: true,
+    title,
+    placeholder,
+    value: '',
+    onConfirm
+  }
+}
+
+const handlePromptConfirm = () => {
+  promptDialog.value.onConfirm(promptDialog.value.value)
+  promptDialog.value.visible = false
+}
+
 const handleProcess = async (row: ExceptionRecord) => {
-  try {
-    await ElMessageBox.prompt('请输入处理说明', '处理异常', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputPlaceholder: '请输入详细的处理过程和结果...'
-    }).then(async ({ value }) => {
+  showPrompt('处理异常', '请输入详细的处理过程和结果...', async (value) => {
+    try {
       await handleException(row.id, {
         action: 'process',
         comment: value
       })
-      ElMessage.success('处理成功')
+      toast.success('处理成功')
       fetchExceptionList()
-    })
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('处理失败')
+    } catch (error) {
+      toast.error('处理失败')
     }
-  }
+  })
 }
 
-// 解决异常
 const handleResolve = async (row: ExceptionRecord) => {
-  try {
-    await ElMessageBox.prompt('请输入解决方案', '解决异常', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputPlaceholder: '请输入解决方案和预防措施...'
-    }).then(async ({ value }) => {
+  showPrompt('解决异常', '请输入解决方案和预防措施...', async (value) => {
+    try {
       await handleException(row.id, {
         action: 'resolve',
         comment: value
       })
-      ElMessage.success('解决成功')
+      toast.success('解决成功')
       fetchExceptionList()
-    })
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('解决失败')
+    } catch (error) {
+      toast.error('解决失败')
     }
-  }
+  })
 }
 
-// 忽略异常
 const handleIgnore = async (row: ExceptionRecord) => {
-  try {
-    await ElMessageBox.prompt('请输入忽略原因', '忽略异常', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputPlaceholder: '请说明忽略此异常的原因...'
-    }).then(async ({ value }) => {
+  showPrompt('忽略异常', '请说明忽略此异常的原因...', async (value) => {
+    try {
       await handleException(row.id, {
         action: 'ignore',
         comment: value
       })
-      ElMessage.success('忽略成功')
+      toast.success('忽略成功')
       fetchExceptionList()
-    })
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('忽略失败')
+    } catch (error) {
+      toast.error('忽略失败')
     }
-  }
+  })
 }
 
-// 批量处理
 const handleBatchProcess = async () => {
   if (selectedExceptions.value.length === 0) {
-    ElMessage.warning('请至少选择一条记录')
+    toast.warning('请至少选择一条记录')
     return
   }
 
-  try {
-    batchLoading.value = true
-    await ElMessageBox.prompt('请输入处理说明', '批量处理异常', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputType: 'textarea',
-      inputPlaceholder: '请输入批量处理说明...'
-    }).then(async ({ value }) => {
+  showPrompt('批量处理异常', '请输入批量处理说明...', async (value) => {
+    try {
+      batchLoading.value = true
       await batchHandleExceptions(selectedExceptions.value, 'process', { comment: value })
-      ElMessage.success(`批量处理成功 ${selectedExceptions.value.length} 条记录`)
+      toast.success(`批量处理成功 ${selectedExceptions.value.length} 条记录`)
       selectedExceptions.value = []
       fetchExceptionList()
-    })
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('批量处理失败')
+    } catch (error) {
+      toast.error('批量处理失败')
+    } finally {
+      batchLoading.value = false
     }
-  } finally {
-    batchLoading.value = false
-  }
+  })
 }
 
-// 导出数据
 const handleExport = async () => {
   try {
     const data = await exportExceptions(searchForm)
@@ -210,33 +233,60 @@ const handleExport = async () => {
     link.download = `异常数据_${new Date().toISOString().split('T')[0]}.xlsx`
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error) {
-    ElMessage.error('导出失败')
+    toast.error('导出失败')
   }
 }
 
-// 获取级别标签类型
-const getLevelTagType = (level: ExceptionLevel) => {
+const getLevelVariant = (level: ExceptionLevel) => {
   const option = exceptionLevelOptions.find((opt) => opt.value === level)
-  return option?.type || 'info'
+  return option?.variant || 'secondary'
 }
 
-// 获取状态标签类型
-const getStatusTagType = (status: ExceptionStatus) => {
+const getStatusVariant = (status: ExceptionStatus) => {
   const option = exceptionStatusOptions.find((opt) => opt.value === status)
-  return option?.type || 'info'
+  return option?.variant || 'secondary'
 }
 
-// 获取类型标签类型
-const getTypeTagType = (type: ExceptionType) => {
+const getTypeVariant = (type: ExceptionType) => {
   const option = exceptionTypeOptions.find((opt) => opt.value === type)
-  return option?.type || 'info'
+  return option?.variant || 'secondary'
 }
 
-// 格式化日期
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleString('zh-CN')
+}
+
+const handlePageChange = (page: number) => {
+  searchForm.page = page
+  fetchExceptionList()
+}
+
+const handlePageSizeChange = (size: number) => {
+  searchForm.pageSize = size
+  searchForm.page = 1
+  fetchExceptionList()
+}
+
+const isExceptionSelected = (id: number) => {
+  return selectedExceptions.value.includes(id)
+}
+
+const toggleExceptionSelection = (id: number) => {
+  if (isExceptionSelected(id)) {
+    selectedExceptions.value = selectedExceptions.value.filter(i => i !== id)
+  } else {
+    selectedExceptions.value.push(id)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedExceptions.value.length === exceptionList.value.length) {
+    selectedExceptions.value = []
+  } else {
+    selectedExceptions.value = exceptionList.value.map(item => item.id)
+  }
 }
 
 onMounted(() => {
@@ -245,242 +295,309 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="exception-list-page">
-    <el-card shadow="hover" class="search-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">异常搜索</span>
-        </div>
-      </template>
-
-      <el-form ref="searchFormRef" :model="searchForm" :inline="true">
-        <el-form-item label="关键字" prop="keyword">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索标题、描述、错误码"
-            clearable
-            style="width: 240px"
-          />
-        </el-form-item>
-
-        <el-form-item label="异常类型" prop="type">
-          <el-select v-model="searchForm.type" placeholder="全部" clearable style="width: 150px">
-            <el-option
-              v-for="opt in exceptionTypeOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+  <div class="exception-list-page space-y-6">
+    <Card>
+      <CardHeader class="pb-4">
+        <CardTitle class="text-lg">异常搜索</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">关键字</label>
+            <Input
+              v-model="searchForm.keyword"
+              placeholder="搜索标题、描述、错误码"
+              class="w-[240px]"
             />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="异常级别" prop="level">
-          <el-select v-model="searchForm.level" placeholder="全部" clearable style="width: 120px">
-            <el-option
-              v-for="opt in exceptionLevelOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">异常类型</label>
+            <Select v-model="searchForm.type">
+              <SelectTrigger class="w-[150px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in exceptionTypeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">异常级别</label>
+            <Select v-model="searchForm.level">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in exceptionLevelOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="searchForm.status">
+              <SelectTrigger class="w-[120px]">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in exceptionStatusOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">模块</label>
+            <Input v-model="searchForm.module" placeholder="模块名称" class="w-[150px]" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">发生时间</label>
+            <Input
+              v-model="searchForm.startDate"
+              type="date"
+              class="w-[160px]"
             />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 120px">
-            <el-option
-              v-for="opt in exceptionStatusOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
+          </div>
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-medium">至</label>
+            <Input
+              v-model="searchForm.endDate"
+              type="date"
+              class="w-[160px]"
             />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="模块" prop="module">
-          <el-input v-model="searchForm.module" placeholder="模块名称" clearable style="width: 150px" />
-        </el-form-item>
-
-        <el-form-item label="发生时间" prop="startDate">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 160px"
-          />
-        </el-form-item>
-
-        <el-form-item label="至" prop="endDate">
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 160px"
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <i class="fa fa-search"></i>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <i class="fa fa-redo"></i>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card shadow="hover" class="list-card">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">异常列表</span>
-          <div class="header-actions">
-            <el-button
-              type="primary"
-              :loading="batchLoading"
-              @click="handleBatchProcess"
-              :disabled="selectedExceptions.length === 0"
-            >
-              <i class="fa fa-bolt"></i>
-              批量处理
-            </el-button>
-            <el-button type="success" @click="handleExport">
-              <i class="fa fa-download"></i>
-              导出
-            </el-button>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <Refresh class="h-4 w-4 mr-2" />
+              重置
+            </Button>
           </div>
         </div>
-      </template>
+      </CardContent>
+    </Card>
 
-      <el-table
-        v-loading="loading"
-        :data="exceptionList"
-        style="width: 100%"
-        @selection-change="(val: any[]) => (selectedExceptions = val.map((item) => item.id))"
-      >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column label="异常类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getTypeTagType(row.type)" size="small">
-              {{ exceptionTypeOptions.find((opt) => opt.value === row.type)?.label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="级别" width="80">
-          <template #default="{ row }">
-            <el-tag :type="getLevelTagType(row.level)" size="small">
-              {{ exceptionLevelOptions.find((opt) => opt.value === row.level)?.label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ exceptionStatusOptions.find((opt) => opt.value === row.status)?.label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="module" label="模块" width="120" show-overflow-tooltip />
-        <el-table-column prop="errorCode" label="错误码" width="120" />
-        <el-table-column label="发生时间" width="160">
-          <template #default="{ row }">
-            {{ formatDate(row.occurredAt) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="处理人" width="120">
-          <template #default="{ row }">
-            {{ row.assignedToName || '-' }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="handleViewDetail(row)">
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status !== 'resolved'"
-              type="success"
-              link
-              size="small"
-              @click="handleProcess(row)"
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg">异常列表</CardTitle>
+          <div class="flex gap-2">
+            <Button
+              :disabled="selectedExceptions.length === 0"
+              :loading="batchLoading"
+              @click="handleBatchProcess"
             >
-              处理
-            </el-button>
-            <el-button
-              v-if="row.status !== 'resolved'"
-              type="primary"
-              link
-              size="small"
-              @click="handleResolve(row)"
-            >
-              解决
-            </el-button>
-            <el-button
-              v-if="row.status !== 'resolved' && row.status !== 'ignored'"
-              type="info"
-              link
-              size="small"
-              @click="handleIgnore(row)"
-            >
-              忽略
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+              <Zap class="h-4 w-4 mr-2" />
+              批量处理
+            </Button>
+            <Button variant="outline" class="bg-green-600 hover:bg-green-700 text-white" @click="handleExport">
+              <Download class="h-4 w-4 mr-2" />
+              导出
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <Loader2 class="h-4 w-4 animate-spin" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[55px]">
+                    <Checkbox
+                      :model-value="selectedExceptions.length === exceptionList.length && exceptionList.length > 0"
+                      @update:model-value="toggleSelectAll"
+                    />
+                  </th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">异常类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">级别</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[200px]">标题</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">模块</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">错误码</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[160px]">发生时间</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">处理人</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[280px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in exceptionList"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">
+                    <Checkbox
+                      :model-value="isExceptionSelected(row.id)"
+                      @update:model-value="toggleExceptionSelection(row.id)"
+                    />
+                  </td>
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4">
+                    <Badge :variant="getTypeVariant(row.type)">
+                      {{ exceptionTypeOptions.find((opt) => opt.value === row.type)?.label }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">
+                    <Badge :variant="getLevelVariant(row.level)">
+                      {{ exceptionLevelOptions.find((opt) => opt.value === row.level)?.label }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">
+                    <Badge :variant="getStatusVariant(row.status)">
+                      {{ exceptionStatusOptions.find((opt) => opt.value === row.status)?.label }}
+                    </Badge>
+                  </td>
+                  <td class="p-4 font-medium truncate max-w-[200px]" :title="row.title">{{ row.title }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.module || '-' }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.errorCode || '-' }}</td>
+                  <td class="p-4 text-muted-foreground">{{ formatDate(row.occurredAt) }}</td>
+                  <td class="p-4 text-muted-foreground">{{ row.assignedToName || '-' }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handleViewDetail(row)">
+                        <Eye class="h-4 w-4 mr-1" />
+                        详情
+                      </Button>
+                      <Button
+                        v-if="row.status !== 'resolved'"
+                        variant="outline"
+                        size="sm"
+                        class="text-green-600 border-green-600 hover:bg-green-50"
+                        @click="handleProcess(row)"
+                      >
+                        <Play class="h-4 w-4 mr-1" />
+                        处理
+                      </Button>
+                      <Button
+                        v-if="row.status !== 'resolved'"
+                        variant="outline"
+                        size="sm"
+                        @click="handleResolve(row)"
+                      >
+                        <CheckCircle class="h-4 w-4 mr-1" />
+                        解决
+                      </Button>
+                      <Button
+                        v-if="row.status !== 'resolved' && row.status !== 'ignored'"
+                        variant="outline"
+                        size="sm"
+                        class="text-gray-600"
+                        @click="handleIgnore(row)"
+                      >
+                        <XCircle class="h-4 w-4 mr-1" />
+                        忽略
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="exceptionList.length === 0 && !loading">
+                  <td colspan="11" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="searchForm.page"
-          v-model:page-size="searchForm.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="fetchExceptionList"
-          @current-change="fetchExceptionList"
-        />
-      </div>
-    </el-card>
+        <div class="flex items-center justify-between mt-4">
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>共 {{ total }} 条</span>
+            <span>每页</span>
+            <select
+              v-model="searchForm.pageSize"
+              class="h-8 w-16 rounded-md border border-input bg-background px-2 text-sm"
+              @change="handlePageSizeChange(searchForm.pageSize)"
+            >
+              <option :value="10">10</option>
+              <option :value="20">20</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+            <span>条</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="searchForm.page === 1"
+              @click="handlePageChange(1)"
+            >
+              <ChevronsLeft class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="searchForm.page === 1"
+              @click="handlePageChange(searchForm.page - 1)"
+            >
+              <ChevronLeft class="h-4 w-4" />
+            </Button>
+            <div class="flex items-center gap-1 mx-2">
+              <span class="text-sm">{{ searchForm.page }}</span>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm text-muted-foreground">{{ totalPages }}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="searchForm.page >= totalPages"
+              @click="handlePageChange(searchForm.page + 1)"
+            >
+              <ChevronRight class="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              class="h-8 w-8"
+              :disabled="searchForm.page >= totalPages"
+              @click="handlePageChange(totalPages)"
+            >
+              <ChevronsRight class="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="promptDialog.visible">
+      <DialogContent class="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>{{ promptDialog.title }}</DialogTitle>
+        </DialogHeader>
+        <div class="py-4">
+          <textarea
+            v-model="promptDialog.value"
+            class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            :placeholder="promptDialog.placeholder"
+          />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="promptDialog.visible = false">
+            取消
+          </Button>
+          <Button @click="handlePromptConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.exception-list-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.search-card,
-.list-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-</style>

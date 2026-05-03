@@ -64,4 +64,7 @@ public class FinanceReport implements Serializable {
 
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
+
+    @TableField("generated_time")
+    private LocalDateTime generatedTime;
 }

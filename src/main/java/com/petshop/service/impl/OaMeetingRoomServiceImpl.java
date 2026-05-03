@@ -39,7 +39,7 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
     @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = "meetingRoom", allEntries = true)
-    public boolean createMeetingRoom(MeetingRoomRequest request, Long merchantId, Long userId) {
+    public Integer createMeetingRoom(MeetingRoomRequest request, Long merchantId, Long userId) {
         OaMeetingRoom room = OaMeetingRoom.builder()
                 .name(request.getName())
                 .location(request.getLocation())
@@ -51,7 +51,7 @@ public class OaMeetingRoomServiceImpl extends ServiceImpl<OaMeetingRoomMapper, O
                 .build();
         
         save(room);
-        return room.getId() != null;
+        return room.getId();
     }
 
     @Override

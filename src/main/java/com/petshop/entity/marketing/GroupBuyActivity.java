@@ -125,4 +125,10 @@ public class GroupBuyActivity implements Serializable {
     @TableField("deleted")
     @TableLogic
     private Boolean deleted;
+
+    @TableField("joined_count")
+    private Integer joinedCount;
+
+    @TableField("success_count")
+    private Integer successCount;
 }

@@ -80,7 +80,6 @@ public class ConversionFunnelServiceImpl implements ConversionFunnelService {
         FunnelStatisticsDTO statistics = new FunnelStatisticsDTO();
         statistics.setFunnelId(funnelId);
         statistics.setFunnelName(funnel.getName());
-        statistics.setTotalSteps(funnel.getTotalSteps());
         
         LambdaQueryWrapper<FunnelStep> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FunnelStep::getFunnelId, funnelId);

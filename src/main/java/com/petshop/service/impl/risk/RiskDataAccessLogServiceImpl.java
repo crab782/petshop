@@ -136,16 +136,15 @@ public class RiskDataAccessLogServiceImpl extends ServiceImpl<RiskDataAccessLogM
             log.warn("检测到数据访问异常，userId: {}, accessCount: {}", userId, accessCount);
             
             return DataAnomalyDTO.builder()
-                    .isAnomaly(true)
                     .anomalyType("frequency")
-                    .description("用户 1 小时内访问" + accessCount + "次，超过阈值")
-                    .riskLevel("high")
+                    .anomalyDescription("用户 1 小时内访问" + accessCount + "次，超过阈值")
+                    .anomalyLevel("high")
                     .build();
         }
         
         return DataAnomalyDTO.builder()
-                .isAnomaly(false)
-                .riskLevel("low")
+                .anomalyType("none")
+                .anomalyLevel("low")
                 .build();
     }
 

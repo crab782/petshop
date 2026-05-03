@@ -128,7 +128,7 @@ public class WebhookPushService {
         payload.put("eventType", event.getEventType());
         payload.put("eventData", parseEventData(event.getEventData()));
         payload.put("eventTime", event.getCreatedAt());
-        payload.put("subscriptionId", subscription.getSubscriptionId());
+        payload.put("subscriptionId", subscription.getId());
         payload.put("timestamp", System.currentTimeMillis());
         return payload;
     }

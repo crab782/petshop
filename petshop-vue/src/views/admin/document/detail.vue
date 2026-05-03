@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getDocumentDetail,
   getReadStats,
@@ -10,7 +10,12 @@ import {
   type DocumentReadRecord
 } from '@/api/admin/oa'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Download, User, Read } from '@element-plus/icons-vue'
+import { ArrowLeft, Download, Users, BookOpen, FileText } from 'lucide-vue-next'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,42 +26,42 @@ const readStats = ref<any>(null)
 const readRecords = ref<DocumentReadRecord[]>([])
 const activeTab = ref('info')
 
-const typeMap: Record<string, { label: string; type: string }> = {
-  notice: { label: '通知', type: 'primary' },
-  announcement: { label: '公告', type: 'success' },
-  policy: { label: '制度', type: 'warning' },
-  report: { label: '报告', type: 'info' },
-  circular: { label: '通报', type: '' },
-  decision: { label: '决定', type: 'danger' },
-  other: { label: '其他', type: 'info' }
+const typeMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  notice: { label: '通知', variant: 'default' },
+  announcement: { label: '公告', variant: 'default' },
+  policy: { label: '制度', variant: 'outline' },
+  report: { label: '报告', variant: 'secondary' },
+  circular: { label: '通报', variant: 'secondary' },
+  decision: { label: '决定', variant: 'destructive' },
+  other: { label: '其他', variant: 'secondary' }
 }
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  draft: { label: '草稿', type: 'info' },
-  pending: { label: '待发布', type: 'warning' },
-  published: { label: '已发布', type: 'success' },
-  archived: { label: '已归档', type: '' },
-  withdrawn: { label: '已撤回', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  draft: { label: '草稿', variant: 'secondary' },
+  pending: { label: '待发布', variant: 'outline' },
+  published: { label: '已发布', variant: 'default' },
+  archived: { label: '已归档', variant: 'secondary' },
+  withdrawn: { label: '已撤回', variant: 'destructive' }
 }
 
-const secretLevelMap: Record<string, { label: string; type: string }> = {
-  public: { label: '公开', type: '' },
-  internal: { label: '内部', type: 'info' },
-  confidential: { label: '机密', type: 'warning' },
-  secret: { label: '秘密', type: 'danger' },
-  top_secret: { label: '绝密', type: 'danger' }
+const secretLevelMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  public: { label: '公开', variant: 'secondary' },
+  internal: { label: '内部', variant: 'secondary' },
+  confidential: { label: '机密', variant: 'outline' },
+  secret: { label: '秘密', variant: 'destructive' },
+  top_secret: { label: '绝密', variant: 'destructive' }
 }
 
-const priorityMap: Record<string, { label: string; type: string }> = {
-  normal: { label: '普通', type: '' },
-  urgent: { label: '紧急', type: 'warning' },
-  very_urgent: { label: '特急', type: 'danger' }
+const priorityMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  normal: { label: '普通', variant: 'secondary' },
+  urgent: { label: '紧急', variant: 'outline' },
+  very_urgent: { label: '特急', variant: 'destructive' }
 }
 
 const loadDocument = async () => {
   const id = route.query.id as string
   if (!id) {
-    ElMessage.error('公文 ID 不能为空')
+    toast.error('公文 ID 不能为空')
     router.back()
     return
   }
@@ -71,7 +76,7 @@ const loadDocument = async () => {
     loadStats(parseInt(id))
     loadReadRecords(parseInt(id))
   } catch (error) {
-    ElMessage.error('加载公文详情失败')
+    toast.error('加载公文详情失败')
   } finally {
     loading.value = false
   }
@@ -105,7 +110,7 @@ const handleEdit = () => {
 }
 
 const handleDownload = () => {
-  ElMessage.info('下载功能开发中')
+  toast.info('下载功能开发中')
 }
 
 const formatFileSize = (bytes: number) => {
@@ -122,229 +127,228 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="document-detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/admin/document' }">公文管理</el-breadcrumb-item>
-      <el-breadcrumb-item>公文详情</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <router-link to="/admin/document" class="hover:text-foreground">公文管理</router-link>
+      <span>/</span>
+      <span class="text-foreground">公文详情</span>
+    </div>
 
-    <el-card shadow="hover" class="detail-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <el-button type="primary" @click="handleBack">
-            <el-icon><ArrowLeft /></el-icon> 返回
-          </el-button>
-          <div class="header-actions">
-            <el-button
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <Button variant="outline" @click="handleBack">
+            <ArrowLeft class="w-4 h-4 mr-2" />
+            返回
+          </Button>
+          <div class="flex gap-2">
+            <Button
               v-if="document?.status === 'draft'"
-              type="primary"
+              variant="default"
               @click="handleEdit"
             >
               编辑
-            </el-button>
-            <el-button type="success" @click="handleDownload">
-              <el-icon><Download /></el-icon> 下载
-            </el-button>
+            </Button>
+            <Button variant="default" class="bg-green-600 hover:bg-green-700" @click="handleDownload">
+              <Download class="w-4 h-4 mr-2" />
+              下载
+            </Button>
           </div>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="text-center py-10 text-gray-500">加载中...</div>
+        
+        <Tabs v-else-if="document" v-model="activeTab">
+          <TabsList class="mb-4">
+            <TabsTrigger value="info">公文信息</TabsTrigger>
+            <TabsTrigger value="stats">阅读统计</TabsTrigger>
+            <TabsTrigger value="records">阅读记录</TabsTrigger>
+          </TabsList>
 
-      <el-tabs v-model="activeTab" v-if="document">
-        <el-tab-pane label="公文信息" name="info">
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="公文标题" :span="2">{{ document.title }}</el-descriptions-item>
-            <el-descriptions-item label="公文 ID">{{ document.id }}</el-descriptions-item>
-            <el-descriptions-item label="公文类型">
-              <el-tag :type="typeMap[document.type]?.type || 'info'" size="small">
-                {{ typeMap[document.type]?.label || document.type }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="statusMap[document.status]?.type || 'info'" size="small">
-                {{ statusMap[document.status]?.label || document.status }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="密级">
-              <el-tag :type="secretLevelMap[document.secretLevel]?.type || 'info'" size="small">
-                {{ secretLevelMap[document.secretLevel]?.label || document.secretLevel }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="紧急程度">
-              <el-tag :type="priorityMap[document.priority]?.type || 'info'" size="small">
-                {{ priorityMap[document.priority]?.label || document.priority }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="发布部门">{{ document.publisherDepartment || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="发布人">{{ document.publisherName }}</el-descriptions-item>
-            <el-descriptions-item label="发布时间">{{ document.publishedAt || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ document.createdAt }}</el-descriptions-item>
-            <el-descriptions-item label="阅读人数">{{ document.readCount }}</el-descriptions-item>
-            <el-descriptions-item label="归档时间">{{ document.archivedAt || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="阅读范围" :span="2">
-              {{ document.readScopeNames?.join('、') || '全员可见' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="标签" :span="2">
-              <el-tag
-                v-for="tag in document.tags"
-                :key="tag"
-                size="small"
-                style="margin-right: 8px"
-              >
-                {{ tag }}
-              </el-tag>
-              <span v-if="!document.tags || document.tags.length === 0">无</span>
-            </el-descriptions-item>
-          </el-descriptions>
+          <TabsContent value="info">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">公文标题</div>
+                <div class="font-medium" colspan="2">{{ document.title }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">公文 ID</div>
+                <div class="font-medium">{{ document.id }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">公文类型</div>
+                <Badge :variant="typeMap[document.type]?.variant || 'secondary'">
+                  {{ typeMap[document.type]?.label || document.type }}
+                </Badge>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">状态</div>
+                <Badge :variant="statusMap[document.status]?.variant || 'secondary'">
+                  {{ statusMap[document.status]?.label || document.status }}
+                </Badge>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">密级</div>
+                <Badge :variant="secretLevelMap[document.secretLevel]?.variant || 'secondary'">
+                  {{ secretLevelMap[document.secretLevel]?.label || document.secretLevel }}
+                </Badge>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">紧急程度</div>
+                <Badge :variant="priorityMap[document.priority]?.variant || 'secondary'">
+                  {{ priorityMap[document.priority]?.label || document.priority }}
+                </Badge>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">发布部门</div>
+                <div class="font-medium">{{ document.publisherDepartment || '-' }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">发布人</div>
+                <div class="font-medium">{{ document.publisherName }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">发布时间</div>
+                <div class="font-medium">{{ document.publishedAt || '-' }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">创建时间</div>
+                <div class="font-medium">{{ document.createdAt }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">阅读人数</div>
+                <div class="font-medium">{{ document.readCount }}</div>
+              </div>
+              <div class="border rounded-lg p-3">
+                <div class="text-sm text-gray-500 mb-1">归档时间</div>
+                <div class="font-medium">{{ document.archivedAt || '-' }}</div>
+              </div>
+              <div class="border rounded-lg p-3 col-span-2">
+                <div class="text-sm text-gray-500 mb-1">阅读范围</div>
+                <div class="font-medium">{{ document.readScopeNames?.join('、') || '全员可见' }}</div>
+              </div>
+              <div class="border rounded-lg p-3 col-span-2">
+                <div class="text-sm text-gray-500 mb-1">标签</div>
+                <div class="flex flex-wrap gap-2">
+                  <Badge v-for="tag in document.tags" :key="tag" variant="secondary">
+                    {{ tag }}
+                  </Badge>
+                  <span v-if="!document.tags || document.tags.length === 0" class="text-gray-400">无</span>
+                </div>
+              </div>
+            </div>
 
-          <el-divider>公文内容</el-divider>
-          <div class="document-content">
-            <pre>{{ document.content }}</pre>
-          </div>
+            <div class="border-t my-6"></div>
+            <h3 class="font-semibold mb-4">公文内容</h3>
+            <div class="p-5 bg-gray-50 rounded-md">
+              <pre class="whitespace-pre-wrap word-wrap-break-word font-sans m-0">{{ document.content }}</pre>
+            </div>
 
-          <el-divider v-if="document.attachments && document.attachments.length > 0">附件</el-divider>
-          <div class="attachments" v-if="document.attachments && document.attachments.length > 0">
-            <el-card
-              v-for="(attachment, index) in document.attachments"
-              :key="attachment.id"
-              class="attachment-item"
-              shadow="hover"
-            >
-              <div class="attachment-info">
-                <el-icon size="24"><Download /></el-icon>
-                <div class="attachment-detail">
-                  <div class="attachment-name">{{ attachment.name }}</div>
-                  <div class="attachment-meta">
-                    {{ formatFileSize(attachment.size) }} · {{ attachment.type }}
+            <template v-if="document.attachments && document.attachments.length > 0">
+              <div class="border-t my-6"></div>
+              <h3 class="font-semibold mb-4">附件</h3>
+              <div class="space-y-3">
+                <Card v-for="(attachment, index) in document.attachments" :key="attachment.id" class="p-4">
+                  <div class="flex items-center gap-4">
+                    <Download class="w-6 h-6 text-gray-400" />
+                    <div class="flex-1">
+                      <div class="font-medium">{{ attachment.name }}</div>
+                      <div class="text-sm text-gray-500">
+                        {{ formatFileSize(attachment.size) }} · {{ attachment.type }}
+                      </div>
+                    </div>
+                    <Button variant="default" size="sm">下载</Button>
+                  </div>
+                </Card>
+              </div>
+            </template>
+          </TabsContent>
+
+          <TabsContent value="stats">
+            <div v-if="readStats" class="grid grid-cols-2 gap-6 mb-6">
+              <Card class="p-5">
+                <div class="flex items-center gap-4">
+                  <Users class="w-8 h-8 text-blue-500" />
+                  <div>
+                    <div class="text-sm text-gray-500">总阅读人数</div>
+                    <div class="text-2xl font-semibold">{{ readStats.totalReads }}</div>
                   </div>
                 </div>
-                <el-button type="primary" size="small">下载</el-button>
-              </div>
-            </el-card>
-          </div>
-        </el-tab-pane>
+              </Card>
+              <Card class="p-5">
+                <div class="flex items-center gap-4">
+                  <BookOpen class="w-8 h-8 text-green-500" />
+                  <div>
+                    <div class="text-sm text-gray-500">阅读率</div>
+                    <div class="text-2xl font-semibold">{{ readStats.readRate?.toFixed(2) }}%</div>
+                  </div>
+                </div>
+              </Card>
+            </div>
 
-        <el-tab-pane label="阅读统计" name="stats">
-          <el-row :gutter="20" v-if="readStats">
-            <el-col :span="8">
-              <el-statistic title="总阅读人数" :value="readStats.totalReads">
-                <template #prefix>
-                  <el-icon><User /></el-icon>
-                </template>
-              </el-statistic>
-            </el-col>
-            <el-col :span="8">
-              <el-statistic title="阅读率" :value="readStats.readRate" :precision="2" suffix="%">
-                <template #prefix>
-                  <el-icon><Read /></el-icon>
-                </template>
-              </el-statistic>
-            </el-col>
-          </el-row>
+            <h3 class="font-semibold mb-4">部门阅读统计</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">部门</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">总人数</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">已读人数</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">阅读率</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr v-for="(dept, index) in readStats?.departmentReads || []" :key="index" class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ dept.departmentName }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ dept.totalMembers }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ dept.readMembers }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center gap-2">
+                        <Progress
+                          :model-value="dept.readRate"
+                          class="w-24 h-2"
+                        />
+                        <span class="text-sm text-gray-500">{{ dept.readRate }}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
 
-          <el-divider>部门阅读统计</el-divider>
-          <el-table
-            :data="readStats?.departmentReads || []"
-            stripe
-            style="width: 100%"
-          >
-            <el-table-column prop="departmentName" label="部门" min-width="150" />
-            <el-table-column prop="totalMembers" label="总人数" width="100" />
-            <el-table-column prop="readMembers" label="已读人数" width="100" />
-            <el-table-column label="阅读率" width="120">
-              <template #default="{ row }">
-                <el-progress
-                  :percentage="row.readRate"
-                  :color="row.readRate >= 80 ? '#67c23a' : row.readRate >= 50 ? '#e6a23c' : '#f56c6c'"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-
-        <el-tab-pane label="阅读记录" name="records">
-          <el-table
-            :data="readRecords"
-            stripe
-            style="width: 100%"
-          >
-            <el-table-column prop="readerName" label="阅读人" width="120" />
-            <el-table-column prop="readerDepartment" label="部门" width="120" />
-            <el-table-column prop="readAt" label="阅读时间" width="180" />
-            <el-table-column label="阅读时长" width="120">
-              <template #default="{ row }">
-                {{ row.readDuration ? row.readDuration + '秒' : '-' }}
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
+          <TabsContent value="records">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">阅读人</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">部门</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">阅读时间</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">阅读时长</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr v-if="readRecords.length === 0">
+                    <td colspan="4" class="px-6 py-4 text-center text-gray-500">暂无阅读记录</td>
+                  </tr>
+                  <tr v-for="record in readRecords" :key="record.id" class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ record.readerName }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ record.readerDepartment }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ record.readAt }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {{ record.readDuration ? record.readDuration + '秒' : '-' }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.document-detail {
-  padding: 0;
-}
-
-.detail-card {
-  margin-top: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.document-content {
-  padding: 20px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-  margin: 20px 0;
-}
-
-.document-content pre {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  font-family: inherit;
-  margin: 0;
-}
-
-.attachments {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.attachment-item {
-  margin-bottom: 10px;
-}
-
-.attachment-info {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.attachment-detail {
-  flex: 1;
-}
-
-.attachment-name {
-  font-weight: 500;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.attachment-meta {
-  font-size: 12px;
-  color: #909399;
-}
-</style>

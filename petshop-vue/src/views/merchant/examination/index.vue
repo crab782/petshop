@@ -1,459 +1,240 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { Search, Plus, Eye, RefreshCw, Calendar, User, PawPrint, ClipboardList } from 'lucide-vue-next'
+import { getExaminations, type Examination } from '@/api/examination'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import {
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElMessage,
-  ElMessageBox,
-  ElPagination,
-  ElCard,
-  ElTag,
-  ElEmpty,
-  ElDatePicker,
-  ElSelect,
-  ElOption,
-  ElInput,
-  ElDialog,
-  ElUpload,
-  ElUploadFile
-} from 'element-plus'
-import { Plus, Search, Refresh, Eye, Upload as UploadIcon, Download } from 'lucide-vue-next'
-import {
-  getMerchantExaminations,
-  updateExaminationStatus,
-  deleteMerchantExamination,
-  updateMerchantExamination,
-  type Examination,
-  type ExaminationQuery
-} from '@/api/medical'
-import { usePagination } from '@/composables/usePagination'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const router = useRouter()
 
-const examinationList = ref<Examination[]>([])
 const loading = ref(false)
-const uploadDialogVisible = ref(false)
-const currentExamination = ref<Examination | null>(null)
-const uploading = ref(false)
+const examinations = ref<Examination[]>([])
+const searchKeyword = ref('')
+const statusFilter = ref<string>('all')
 
-const searchForm = ref<ExaminationQuery>({
-  keyword: '',
-  recordId: undefined,
-  examinationType: '',
-  status: '',
-  startDate: '',
-  endDate: ''
+const filteredExaminations = computed(() => {
+  let result = examinations.value
+  if (searchKeyword.value) {
+    const keyword = searchKeyword.value.toLowerCase()
+    result = result.filter(exam =>
+      exam.examNo.toLowerCase().includes(keyword) ||
+      exam.petName.toLowerCase().includes(keyword) ||
+      exam.ownerName.toLowerCase().includes(keyword)
+    )
+  }
+  if (statusFilter.value !== 'all') {
+    result = result.filter(exam => exam.status === statusFilter.value)
+  }
+  return result
 })
 
-const { page, pageSize, total, setTotal, setPage, setPageSize, reset: resetPagination } = usePagination(1, 10)
+const statusOptions = [
+  { value: 'all', label: '全部状态' },
+  { value: 'pending', label: '待检查' },
+  { value: 'in_progress', label: '检查中' },
+  { value: 'completed', label: '已完成' },
+  { value: 'cancelled', label: '已取消' }
+]
 
-const fetchExaminations = async () => {
+const getStatusConfig = (status: string) => {
+  const configs: Record<string, { text: string; variant: 'warning' | 'info' | 'success' | 'destructive' | 'outline' }> = {
+    pending: { text: '待检查', variant: 'warning' },
+    in_progress: { text: '检查中', variant: 'info' },
+    completed: { text: '已完成', variant: 'success' },
+    cancelled: { text: '已取消', variant: 'destructive' }
+  }
+  return configs[status] || { text: status, variant: 'outline' }
+}
+
+const formatDate = (date: string) => {
+  return new Date(date).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+const loadExaminations = async () => {
   loading.value = true
   try {
-    const params = {
-      page: page.value - 1,
-      pageSize: pageSize.value,
-      ...searchForm.value
-    }
-    const res = await getMerchantExaminations(params)
-    // request.ts拦截器已解包，res直接是数据
-    examinationList.value = res || []
-    setTotal(prescriptionList.value.length)
+    examinations.value = await getExaminations()
   } catch (error) {
-    console.error('获取检查列表失败:', error)
-    ElMessage.error('获取检查列表失败，请稍后重试')
-    examinationList.value = []
+    toast.error('加载检查记录失败')
+    console.error('加载检查记录失败:', error)
   } finally {
     loading.value = false
   }
 }
 
 const handleSearch = () => {
-  setPage(1)
-  fetchExaminations()
+  // Search is handled by computed property
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    recordId: undefined,
-    examinationType: '',
-    status: '',
-    startDate: '',
-    endDate: ''
-  }
-  resetPagination()
-  fetchExaminations()
+  searchKeyword.value = ''
+  statusFilter.value = 'all'
 }
 
-const handlePageChange = (newPage: number) => {
-  setPage(newPage)
+const goToCreate = () => {
+  router.push('/merchant/examination/new')
 }
 
-const handleSizeChange = (newSize: number) => {
-  setPageSize(newSize)
+const viewDetail = (exam: Examination) => {
+  router.push(`/merchant/examination/${exam.id}`)
 }
 
-const handleViewDetail = (row: Examination) => {
-  router.push({ path: '/merchant/examination/edit', query: { id: row.id, view: 'true' } })
-}
-
-const handleEdit = (row: Examination) => {
-  router.push({ path: '/merchant/examination/edit', query: { id: row.id } })
-}
-
-const handleAdd = () => {
-  router.push('/merchant/examination/edit')
-}
-
-const handleStatusChange = async (row: Examination, status: string) => {
-  try {
-    await updateExaminationStatus(row.id, status)
-    ElMessage.success('状态更新成功')
-    fetchExaminations()
-  } catch (error) {
-    console.error('状态更新失败:', error)
-    ElMessage.error('状态更新失败，请稍后重试')
-  }
-}
-
-const handleDelete = async (row: Examination) => {
-  try {
-    await ElMessageBox.confirm(`确定要删除检查 #${row.id} 吗？`, '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteMerchantExamination(row.id)
-    ElMessage.success('删除成功')
-    fetchExaminations()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      console.error('删除失败:', error)
-      ElMessage.error('删除失败，请稍后重试')
-    }
-  }
-}
-
-const handleUploadReport = (row: Examination) => {
-  currentExamination.value = row
-  uploadDialogVisible.value = true
-}
-
-const handleUploadFile = async (file: ElUploadFile) => {
-  if (!currentExamination.value) return
-
-  uploading.value = true
-  try {
-    // 这里应该调用上传 API，暂时模拟
-    const mockReportUrl = URL.createObjectURL(file.raw as File)
-
-    await updateMerchantExamination(currentExamination.value.id, {
-      reportUrl: mockReportUrl
-    })
-
-    ElMessage.success('上传成功')
-    uploadDialogVisible.value = false
-    fetchExaminations()
-  } catch (error) {
-    console.error('上传失败:', error)
-    ElMessage.error('上传失败，请稍后重试')
-  } finally {
-    uploading.value = false
-  }
-}
-
-const handleDownloadReport = (row: Examination) => {
-  if (row.reportUrl) {
-    window.open(row.reportUrl, '_blank')
-  } else {
-    ElMessage.warning('暂无报告文件')
-  }
-}
-
-const getStatusTagType = (status: string) => {
-  const statusMap: Record<string, any> = {
-    pending: 'warning',
-    completed: 'success',
-    cancelled: 'info'
-  }
-  return statusMap[status] || 'info'
-}
-
-const getStatusLabel = (status: string) => {
-  const statusMap: Record<string, string> = {
-    pending: '待检查',
-    completed: '已完成',
-    cancelled: '已取消'
-  }
-  return statusMap[status] || status
-}
-
-const formatDate = (date: string | undefined) => {
-  if (!date) return '-'
-  return date.split('T')[0] + ' ' + (date.split('T')[1] || '').substring(0, 5)
-}
-
-const examinationTypeMap: Record<string, string> = {
-  lab_test: '实验室检查',
-  imaging: '影像学检查',
-  ultrasound: '超声检查',
-  x_ray: 'X 光检查',
-  blood_test: '血液检查',
-  urine_test: '尿液检查',
-  other: '其他'
+const editExam = (exam: Examination) => {
+  router.push(`/merchant/examination/${exam.id}/edit`)
 }
 
 onMounted(() => {
-  fetchExaminations()
+  loadExaminations()
 })
 </script>
 
 <template>
-  <div class="examination-management">
-    <div class="page-header">
-      <h2 class="page-title">检查管理</h2>
-      <el-button type="primary" @click="handleAdd">
-        <el-icon><Plus /></el-icon>
-        新建检查
-      </el-button>
-    </div>
-
-    <el-card class="search-card">
-      <el-form :model="searchForm" inline>
-        <el-form-item label="关键字">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入宠物名称或检查名称"
-            clearable
-            style="width: 180px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item label="病历号">
-          <el-input-number
-            v-model="searchForm.recordId"
-            placeholder="请输入病历号"
-            controls-position="right"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="检查类型">
-          <el-select v-model="searchForm.examinationType" placeholder="请选择类型" clearable style="width: 140px">
-            <el-option label="全部" value="" />
-            <el-option label="实验室检查" value="lab_test" />
-            <el-option label="影像学检查" value="imaging" />
-            <el-option label="超声检查" value="ultrasound" />
-            <el-option label="X 光检查" value="x_ray" />
-            <el-option label="血液检查" value="blood_test" />
-            <el-option label="尿液检查" value="urine_test" />
-            <el-option label="其他" value="other" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable style="width: 120px">
-            <el-option label="全部" value="" />
-            <el-option label="待检查" value="pending" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-          <span style="margin: 0 8px">-</span>
-          <el-date-picker
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-table
-      :data="examinationList"
-      v-loading="loading"
-      style="width: 100%"
-    >
-      <el-table-column prop="id" label="检查 ID" width="80" />
-      <el-table-column prop="recordId" label="病历号" width="100" />
-      <el-table-column prop="petName" label="宠物名称" width="120" />
-      <el-table-column prop="examinationName" label="检查名称" min-width="150" show-overflow-tooltip />
-      <el-table-column label="检查类型" width="120">
-        <template #default="{ row }">
-          <span>{{ examinationTypeMap[row.examinationType] || row.examinationType }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="examinationDate" label="检查日期" width="160">
-        <template #default="{ row }">
-          {{ formatDate(row.examinationDate) }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="result" label="检查结果" min-width="180" show-overflow-tooltip />
-      <el-table-column label="状态" width="100">
-        <template #default="{ row }">
-          <el-tag :type="getStatusTagType(row.status)" size="small">
-            {{ getStatusLabel(row.status) }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="报告" width="80">
-        <template #default="{ row }">
-          <el-icon
-            v-if="row.reportUrl"
-            style="color: #409EFF; cursor: pointer;"
-            @click="handleDownloadReport(row)"
-          >
-            <Download />
-          </el-icon>
-          <span v-else style="color: #909399; font-size: 12px;">无</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="240" fixed="right">
-        <template #default="{ row }">
-          <el-button type="primary" link @click="handleViewDetail(row)">
-            <el-icon><View /></el-icon>
-            查看
-          </el-button>
-          <el-button
-            v-if="row.status === 'pending'"
-            type="success"
-            link
-            @click="handleStatusChange(row, 'completed')"
-          >
-            完成
-          </el-button>
-          <el-button
-            v-if="!row.reportUrl"
-            type="primary"
-            link
-            @click="handleUploadReport(row)"
-          >
-            <el-icon><UploadIcon /></el-icon>
-            上传报告
-          </el-button>
-          <el-button
-            v-if="row.reportUrl"
-            type="primary"
-            link
-            @click="handleDownloadReport(row)"
-          >
-            <el-icon><Download /></el-icon>
-            下载
-          </el-button>
-          <el-button
-            v-if="row.status !== 'completed'"
-            type="danger"
-            link
-            @click="handleDelete(row)"
-          >
-            <el-icon><Delete /></el-icon>
-            删除
-          </el-button>
-        </template>
-      </el-table-column>
-      <template #empty>
-        <el-empty description="暂无检查数据" />
-      </template>
-    </el-table>
-
-    <div class="pagination-container">
-      <el-pagination
-        v-model:current-page="page"
-        v-model:page-size="pageSize"
-        :page-sizes="[10, 20, 50]"
-        :total="total"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-        @size-change="handleSizeChange"
-      />
-    </div>
-
-    <!-- 上传报告对话框 -->
-    <el-dialog
-      v-model="uploadDialogVisible"
-      title="上传检查报告"
-      width="500px"
-    >
-      <el-upload
-        drag
-        :auto-upload="false"
-        :on-change="handleUploadFile"
-        :show-file-list="false"
-        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-      >
-        <el-icon class="el-icon--upload">
-          <UploadIcon />
-        </el-icon>
-        <div class="el-upload__text">
-          将文件拖到此处，或<em>点击上传</em>
+  <div class="examination p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-semibold">检查管理</h1>
+          <p class="text-muted-foreground mt-1">管理宠物检查记录</p>
         </div>
-        <template #tip>
-          <div class="el-upload__tip">
-            支持 PDF、Word、图片格式，文件大小不超过 10MB
+        <Button @click="goToCreate">
+          <Plus class="w-4 h-4 mr-1" />
+          新建检查
+        </Button>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-lg border bg-card mb-6">
+      <div class="flex flex-wrap gap-4 items-end">
+        <div class="flex-1 min-w-[200px]">
+          <label class="text-sm font-medium mb-2 block">搜索</label>
+          <div class="relative">
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              v-model="searchKeyword"
+              placeholder="搜索检查单号、宠物名、主人名"
+              class="pl-9"
+              @keyup.enter="handleSearch"
+            />
           </div>
-        </template>
-      </el-upload>
-      <template #footer>
-        <el-button @click="uploadDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="uploading" @click="() => {}">上传</el-button>
-      </template>
-    </el-dialog>
+        </div>
+        <div class="w-[160px]">
+          <label class="text-sm font-medium mb-2 block">状态筛选</label>
+          <Select v-model="statusFilter">
+            <SelectTrigger>
+              <SelectValue placeholder="选择状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button variant="outline" @click="handleReset">
+          <RefreshCw class="w-4 h-4 mr-1" />
+          重置
+        </Button>
+      </div>
+    </div>
+
+    <div class="p-4 rounded-lg border bg-card">
+      <div v-if="loading" class="flex justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+
+      <div v-else-if="filteredExaminations.length === 0" class="text-center py-12 text-muted-foreground">
+        暂无检查记录
+      </div>
+
+      <div v-else class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b bg-gray-50/50">
+              <th class="h-10 px-4 text-left font-medium text-gray-500">检查单号</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">宠物信息</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">主人</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">检查项目</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">检查医生</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">状态</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">创建时间</th>
+              <th class="h-10 px-4 text-left font-medium text-gray-500">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="exam in filteredExaminations" :key="exam.id" class="border-b transition-colors hover:bg-gray-50/30">
+              <td class="px-4 py-3 font-mono text-xs">{{ exam.examNo }}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <PawPrint class="w-4 h-4 text-muted-foreground" />
+                  <div>
+                    <div class="font-medium">{{ exam.petName }}</div>
+                    <div class="text-xs text-muted-foreground">{{ exam.petType }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <User class="w-4 h-4 text-muted-foreground" />
+                  {{ exam.ownerName }}
+                </div>
+              </td>
+              <td class="px-4 py-3">{{ exam.examItems }}</td>
+              <td class="px-4 py-3">{{ exam.doctorName }}</td>
+              <td class="px-4 py-3">
+                <Badge :variant="getStatusConfig(exam.status).variant">
+                  {{ getStatusConfig(exam.status).text }}
+                </Badge>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-1 text-muted-foreground">
+                  <Calendar class="w-4 h-4" />
+                  {{ formatDate(exam.createdAt) }}
+                </div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex gap-1">
+                  <Button variant="ghost" size="sm" @click="viewDetail(exam)">
+                    <Eye class="w-4 h-4 mr-1" />
+                    查看
+                  </Button>
+                  <Button
+                    v-if="exam.status !== 'completed' && exam.status !== 'cancelled'"
+                    variant="ghost"
+                    size="sm"
+                    @click="editExam(exam)"
+                  >
+                    <ClipboardList class="w-4 h-4 mr-1" />
+                    编辑
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.examination-management {
-  padding: 0;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.search-card {
-  margin-bottom: 16px;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.el-icon--upload {
-  font-size: 67px;
-  color: #8c939d;
-  margin: 40px 0 16px;
+.examination {
+  max-width: 1400px;
+  margin: 0 auto;
 }
 </style>

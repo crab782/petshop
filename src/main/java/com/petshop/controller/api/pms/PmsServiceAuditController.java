@@ -67,7 +67,7 @@ public class PmsServiceAuditController {
             @Parameter(description = "审核 ID") @PathVariable Long id,
             @Validated @RequestBody ServiceAuditRequest request
     ) {
-        log.info("审核通过服务，id: {}, reason: {}", id, request.getReason());
+        log.info("审核通过服务，id: {}, auditOpinion: {}", id, request.getAuditOpinion());
         try {
             return ApiResponse.success("审核通过成功");
         } catch (Exception e) {
@@ -83,7 +83,7 @@ public class PmsServiceAuditController {
             @Parameter(description = "审核 ID") @PathVariable Long id,
             @Validated @RequestBody ServiceAuditRequest request
     ) {
-        log.info("审核拒绝服务，id: {}, reason: {}", id, request.getReason());
+        log.info("审核拒绝服务，id: {}, auditOpinion: {}", id, request.getAuditOpinion());
         try {
             return ApiResponse.success("审核拒绝成功");
         } catch (Exception e) {

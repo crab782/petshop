@@ -52,6 +52,9 @@ public class CouponTemplate implements Serializable {
     @TableField("issued_quantity")
     private Integer issuedQuantity;
 
+    @TableField("used_quantity")
+    private Integer usedQuantity;
+
     @TableField("per_limit")
     private Integer perLimit;
 

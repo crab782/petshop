@@ -970,4 +970,8 @@ public class AppointmentService {
         wrapper.orderByDesc(Appointment::getCreatedAt);
         return appointmentMapper.selectList(wrapper);
     }
+
+    public void updateAppointment(Appointment appointment) {
+        appointmentMapper.updateById(appointment);
+    }
 }

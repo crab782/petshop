@@ -463,7 +463,7 @@ class PmsAppointmentIntegrationTest {
     }
 
     @Test
-    @DisplayName "验证预约数据完整性")
+    @DisplayName("验证预约数据完整性")
     void testAppointmentDataIntegrity() {
         PmsAppointment saved = appointmentMapper.selectById(testAppointment.getId());
         assertNotNull(saved);

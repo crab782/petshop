@@ -39,4 +39,10 @@ public interface OaMaterialMapper extends BaseMapper<OaMaterial> {
         ORDER BY uploaded_at DESC
         """)
     List<OaMaterial> searchMaterials(@Param("merchantId") Long merchantId, @Param("userId") Long userId, @Param("keyword") String keyword);
+    
+    @Select("SELECT COUNT(*) FROM oa_material WHERE category_id = #{categoryId}")
+    int countMaterials(@Param("categoryId") Integer categoryId);
+    
+    @Select("SELECT COUNT(*) FROM oa_material WHERE category_id = #{categoryId}")
+    int countByCategory(@Param("categoryId") Integer categoryId);
 }

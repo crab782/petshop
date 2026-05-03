@@ -23,6 +23,8 @@ import java.time.LocalDateTime;
 public class AppointmentExceptionRequest {
     private Integer id;
     
+    private Integer merchantId;
+    
     @NotNull(message = "预约 ID 不能为空")
     private Integer appointmentId;
     

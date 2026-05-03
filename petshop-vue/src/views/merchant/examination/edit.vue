@@ -1,477 +1,407 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Save, Search, User, PawPrint, Plus, Trash2 } from 'lucide-vue-next'
+import { searchPets, type Pet } from '@/api/pet'
+import { getExamination, createExamination, updateExamination, type ExaminationRequest, type ExamItem } from '@/api/examination'
+import { getDoctors } from '@/api/staff'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import {
-  ElMessage,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElButton,
-  ElCard,
-  ElDatePicker,
-  ElUpload,
-  ElUploadFile
-} from 'element-plus'
-import { Upload as UploadIcon, Download, Printer } from 'lucide-vue-next'
-import {
-  getMerchantExaminationDetail,
-  createMerchantExamination,
-  updateMerchantExamination,
-  getMerchantMedicalRecords,
-  type Examination,
-  type MedicalRecord
-} from '@/api/medical'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
-const route = useRoute()
 const router = useRouter()
+const route = useRoute()
 
-const examinationId = computed(() => {
-  const id = route.params.id || route.query.id
-  return id ? Number(id) : null
-})
-
-const isViewMode = computed(() => route.query.view === 'true')
-const isEdit = computed(() => !!examinationId.value && !isViewMode.value)
-const pageTitle = computed(() => {
-  if (isViewMode.value) return '查看检查'
-  return isEdit.value ? '编辑检查' : '新建检查'
-})
-
-const formRef = ref<FormInstance>()
 const loading = ref(false)
 const submitting = ref(false)
-const uploading = ref(false)
+const isEdit = computed(() => !!route.params.id)
+const pets = ref<Pet[]>([])
+const doctors = ref<{ id: number; name: string }[]>([])
+const selectedPet = ref<Pet | null>(null)
+const petSearchKeyword = ref('')
+const showPetSearch = ref(false)
 
-const medicalRecords = ref<MedicalRecord[]>([])
-const fetchingRecords = ref(false)
-
-const examinationForm = ref({
-  recordId: undefined as number | undefined,
-  examinationType: '',
-  examinationName: '',
-  examinationDate: new Date().toISOString().split('T')[0],
-  result: '',
-  reportUrl: '',
-  doctorName: '',
-  status: 'pending' as 'pending' | 'completed' | 'cancelled',
-  notes: ''
+const form = ref<ExaminationRequest>({
+  petId: 0,
+  ownerName: '',
+  ownerPhone: '',
+  chiefComplaint: '',
+  presentIllness: '',
+  diagnosis: '',
+  treatmentAdvice: '',
+  doctorId: 0,
+  examItems: []
 })
 
-const formRules = reactive<FormRules>({
-  recordId: [
-    { required: true, message: '请选择病历', trigger: 'change' }
-  ],
-  examinationType: [
-    { required: true, message: '请选择检查类型', trigger: 'change' }
-  ],
-  examinationName: [
-    { required: true, message: '请输入检查名称', trigger: 'blur' }
-  ],
-  examinationDate: [
-    { required: true, message: '请选择检查日期', trigger: 'change' }
-  ],
-  doctorName: [
-    { required: true, message: '请输入医生姓名', trigger: 'blur' }
-  ]
-})
-
-const examinationTypeOptions = [
-  { value: 'lab_test', label: '实验室检查' },
-  { value: 'imaging', label: '影像学检查' },
-  { value: 'ultrasound', label: '超声检查' },
-  { value: 'x_ray', label: 'X 光检查' },
-  { value: 'blood_test', label: '血液检查' },
-  { value: 'urine_test', label: '尿液检查' },
+const examItemOptions = [
+  { value: 'blood_routine', label: '血常规' },
+  { value: 'blood_biochemistry', label: '血液生化' },
+  { value: 'urine', label: '尿常规' },
+  { value: 'feces', label: '粪便检查' },
+  { value: 'xray', label: 'X光检查' },
+  { value: 'ultrasound', label: 'B超检查' },
+  { value: 'ecg', label: '心电图' },
+  { value: 'skin_scraping', label: '皮肤刮片' },
+  { value: 'ear_swab', label: '耳道分泌物检查' },
   { value: 'other', label: '其他' }
 ]
 
-const fetchMedicalRecords = async () => {
-  fetchingRecords.value = true
+const addExamItem = () => {
+  form.value.examItems.push({
+    itemName: '',
+    result: '',
+    reference: '',
+    notes: ''
+  })
+}
+
+const removeExamItem = (index: number) => {
+  form.value.examItems.splice(index, 1)
+}
+
+const searchPetsList = async () => {
+  if (!petSearchKeyword.value) {
+    pets.value = []
+    return
+  }
+  
   try {
-    const res = await getMerchantMedicalRecords({ status: 'completed' })
-    // request.ts拦截器已解包，res直接是数据数组
-    medicalRecords.value = res || []
+    pets.value = await searchPets(petSearchKeyword.value)
   } catch (error) {
-    console.error('获取病历列表失败:', error)
-  } finally {
-    fetchingRecords.value = false
+    console.error('搜索宠物失败:', error)
   }
 }
 
-const fetchExaminationData = async () => {
-  if (!examinationId.value) return
+const selectPet = (pet: Pet) => {
+  selectedPet.value = pet
+  form.value.petId = pet.id
+  form.value.ownerName = pet.ownerName
+  form.value.ownerPhone = pet.ownerPhone
+  showPetSearch.value = false
+}
+
+const loadDoctors = async () => {
+  try {
+    doctors.value = await getDoctors()
+  } catch (error) {
+    console.error('加载医生列表失败:', error)
+  }
+}
+
+const loadExamination = async () => {
+  const id = route.params.id as string
+  if (!id) return
 
   loading.value = true
   try {
-    const data = await getMerchantExaminationDetail(examinationId.value)
-    if (data) {
-      examinationForm.value = {
-        recordId: data.recordId,
-        examinationType: data.examinationType,
-        examinationName: data.examinationName,
-        examinationDate: data.examinationDate.split('T')[0],
-        result: data.result || '',
-        reportUrl: data.reportUrl || '',
-        doctorName: data.doctorName,
-        status: data.status,
-        notes: data.notes || ''
-      }
+    const exam = await getExamination(parseInt(id))
+    form.value = {
+      petId: exam.petId,
+      ownerName: exam.ownerName,
+      ownerPhone: exam.ownerPhone,
+      chiefComplaint: exam.chiefComplaint || '',
+      presentIllness: exam.presentIllness || '',
+      diagnosis: exam.diagnosis || '',
+      treatmentAdvice: exam.treatmentAdvice || '',
+      doctorId: exam.doctorId,
+      examItems: exam.examItems || []
     }
+    selectedPet.value = {
+      id: exam.petId,
+      name: exam.petName,
+      species: exam.petType,
+      breed: '',
+      gender: 'male',
+      age: 0,
+      ownerName: exam.ownerName,
+      ownerPhone: exam.ownerPhone
+    } as Pet
   } catch (error) {
-    console.error('获取检查详情失败:', error)
-    ElMessage.error('获取检查详情失败')
-    router.push('/merchant/examination')
+    toast.error('加载检查记录失败')
+    console.error('加载检查记录失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleUploadFile = async (file: ElUploadFile) => {
-  uploading.value = true
-  try {
-    // 这里应该调用上传 API，暂时模拟
-    const mockReportUrl = URL.createObjectURL(file.raw as File)
-    examinationForm.value.reportUrl = mockReportUrl
-    ElMessage.success('上传成功')
-  } catch (error) {
-    console.error('上传失败:', error)
-    ElMessage.error('上传失败，请稍后重试')
-  } finally {
-    uploading.value = false
-  }
-}
-
-const handleDownloadReport = () => {
-  if (examinationForm.value.reportUrl) {
-    window.open(examinationForm.value.reportUrl, '_blank')
-  } else {
-    ElMessage.warning('暂无报告文件')
-  }
-}
-
-const handlePrintReport = () => {
-  if (!examinationForm.value.result) {
-    ElMessage.warning('暂无检查结果可打印')
+const handleSubmit = async () => {
+  if (!form.value.petId) {
+    toast.error('请选择宠物')
     return
   }
-
-  const printContent = `
-    <html>
-      <head>
-        <title>检查报告 - ${examinationForm.value.examinationName}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 40px; }
-          h1 { color: #333; border-bottom: 2px solid #409EFF; padding-bottom: 10px; }
-          .info { margin: 20px 0; }
-          .info p { margin: 8px 0; }
-          .result { background: #f5f7fa; padding: 20px; border-radius: 4px; margin: 20px 0; }
-          .footer { margin-top: 40px; text-align: right; color: #909399; }
-        </style>
-      </head>
-      <body>
-        <h1>检查报告</h1>
-        <div class="info">
-          <p><strong>检查名称：</strong>${examinationForm.value.examinationName}</p>
-          <p><strong>检查类型：</strong>${examinationTypeOptions.find(o => o.value === examinationForm.value.examinationType)?.label || examinationForm.value.examinationType}</p>
-          <p><strong>检查日期：</strong>${examinationForm.value.examinationDate}</p>
-          <p><strong>医生：</strong>${examinationForm.value.doctorName}</p>
-        </div>
-        <div class="result">
-          <h3>检查结果：</h3>
-          <p>${examinationForm.value.result.replace(/\n/g, '<br>')}</p>
-        </div>
-        ${examinationForm.value.notes ? `<div class="notes"><h3>备注：</h3><p>${examinationForm.value.notes}</p></div>` : ''}
-        <div class="footer">
-          <p>打印时间：${new Date().toLocaleString('zh-CN')}</p>
-        </div>
-      </body>
-    </html>
-  `
-
-  const printWindow = window.open('', '_blank')
-  if (printWindow) {
-    printWindow.document.write(printContent)
-    printWindow.document.close()
-    printWindow.print()
-  }
-}
-
-const handleSave = async () => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
+  if (!form.value.doctorId) {
+    toast.error('请选择检查医生')
     return
   }
 
   submitting.value = true
   try {
-    const data = {
-      recordId: examinationForm.value.recordId!,
-      examinationType: examinationForm.value.examinationType,
-      examinationName: examinationForm.value.examinationName,
-      examinationDate: examinationForm.value.examinationDate,
-      result: examinationForm.value.result,
-      reportUrl: examinationForm.value.reportUrl,
-      doctorName: examinationForm.value.doctorName,
-      status: examinationForm.value.status,
-      notes: examinationForm.value.notes
-    }
-
-    if (isEdit.value && examinationId.value) {
-      await updateMerchantExamination(examinationId.value, data)
-      ElMessage.success('更新成功')
+    if (isEdit.value) {
+      await updateExamination(parseInt(route.params.id as string), form.value)
+      toast.success('检查记录更新成功')
     } else {
-      await createMerchantExamination(data)
-      ElMessage.success('创建成功')
+      await createExamination(form.value)
+      toast.success('检查记录创建成功')
     }
-
     router.push('/merchant/examination')
-  } catch (error) {
-    console.error('保存失败:', error)
-    ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
+  } catch (error: any) {
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
 }
 
-const handleCancel = () => {
-  router.push('/merchant/examination')
+const goBack = () => {
+  router.back()
 }
 
-const handleSelectMedicalRecord = (recordId: number) => {
-  const record = medicalRecords.value.find(r => r.id === recordId)
-  if (record) {
-    examinationForm.value.doctorName = record.doctorName || ''
-  }
-}
-
-onMounted(async () => {
-  await fetchMedicalRecords()
-  if (examinationId.value) {
-    await fetchExaminationData()
+onMounted(() => {
+  loadDoctors()
+  if (isEdit.value) {
+    loadExamination()
   }
 })
 </script>
 
 <template>
-  <div class="examination-edit">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">{{ pageTitle }}</h2>
-          <div class="header-actions">
-            <el-button @click="handlePrintReport" :disabled="isViewMode && !examinationForm.result">
-              <el-icon><Printer /></el-icon>
-              打印报告
-            </el-button>
-            <el-button @click="handleCancel">返回</el-button>
+  <div class="examination-edit p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">{{ isEdit ? '编辑检查' : '新建检查' }}</h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">宠物信息</h3>
+          
+          <div v-if="!selectedPet && !isEdit" class="mb-6">
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="petSearchKeyword"
+                placeholder="搜索宠物名称或主人姓名"
+                class="pl-9"
+                @focus="showPetSearch = true"
+                @input="searchPetsList"
+              />
+            </div>
+            
+            <div v-if="showPetSearch && pets.length > 0" class="mt-2 border rounded-lg overflow-hidden">
+              <div
+                v-for="pet in pets"
+                :key="pet.id"
+                class="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                @click="selectPet(pet)"
+              >
+                <div class="flex items-center gap-2">
+                  <PawPrint class="w-4 h-4 text-muted-foreground" />
+                  <span class="font-medium">{{ pet.name }}</span>
+                  <span class="text-muted-foreground text-sm">{{ pet.species }}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  <User class="w-3 h-3" />
+                  主人: {{ pet.ownerName }} ({{ pet.ownerPhone }})
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="selectedPet" class="mb-6 p-4 rounded-lg bg-gray-50/50">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <PawPrint class="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <div class="font-semibold">{{ selectedPet.name }}</div>
+                <div class="text-sm text-muted-foreground">{{ selectedPet.species }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="grid gap-2">
+              <Label for="ownerName">主人姓名</Label>
+              <Input id="ownerName" v-model="form.ownerName" placeholder="请输入主人姓名" />
+            </div>
+            <div class="grid gap-2">
+              <Label for="ownerPhone">联系电话</Label>
+              <Input id="ownerPhone" v-model="form.ownerPhone" placeholder="请输入联系电话" />
+            </div>
           </div>
         </div>
-      </template>
 
-      <div v-if="loading" class="loading-container">
-        <el-skeleton :rows="10" animated />
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">问诊信息</h3>
+          
+          <div class="space-y-4">
+            <div class="grid gap-2">
+              <Label for="chiefComplaint">主诉</Label>
+              <textarea
+                id="chiefComplaint"
+                v-model="form.chiefComplaint"
+                placeholder="请输入主诉内容"
+                rows="2"
+                class="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+
+            <div class="grid gap-2">
+              <Label for="presentIllness">现病史</Label>
+              <textarea
+                id="presentIllness"
+                v-model="form.presentIllness"
+                placeholder="请输入现病史"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+
+            <div class="grid gap-2">
+              <Label>检查医生</Label>
+              <Select v-model="form.doctorId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择检查医生" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                    {{ doctor.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold">检查项目</h3>
+            <Button variant="outline" size="sm" @click="addExamItem">
+              <Plus class="w-4 h-4 mr-1" />
+              添加项目
+            </Button>
+          </div>
+
+          <div v-if="form.examItems.length === 0" class="text-center py-8 text-muted-foreground">
+            暂无检查项目，请点击「添加项目」添加
+          </div>
+
+          <div v-else class="space-y-4">
+            <div v-for="(item, index) in form.examItems" :key="index" class="p-4 rounded-lg border bg-gray-50/50">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-medium">项目 {{ index + 1 }}</span>
+                <Button variant="ghost" size="sm" @click="removeExamItem(index)">
+                  <Trash2 class="w-4 h-4 text-destructive" />
+                </Button>
+              </div>
+              <div class="grid gap-3">
+                <div class="grid gap-2">
+                  <Label>检查项目</Label>
+                  <Select v-model="item.itemName">
+                    <SelectTrigger>
+                      <SelectValue placeholder="请选择检查项目" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem v-for="option in examItemOptions" :key="option.value" :value="option.value">
+                        {{ option.label }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div class="grid gap-2">
+                  <Label>检查结果</Label>
+                  <Input v-model="item.result" placeholder="请输入检查结果" />
+                </div>
+                <div class="grid gap-2">
+                  <Label>参考范围</Label>
+                  <Input v-model="item.reference" placeholder="请输入参考范围" />
+                </div>
+                <div class="grid gap-2">
+                  <Label>备注</Label>
+                  <Input v-model="item.notes" placeholder="请输入备注" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">诊断与建议</h3>
+          
+          <div class="space-y-4">
+            <div class="grid gap-2">
+              <Label for="diagnosis">诊断结果</Label>
+              <textarea
+                id="diagnosis"
+                v-model="form.diagnosis"
+                placeholder="请输入诊断结果"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+
+            <div class="grid gap-2">
+              <Label for="treatmentAdvice">治疗建议</Label>
+              <textarea
+                id="treatmentAdvice"
+                v-model="form.treatmentAdvice"
+                placeholder="请输入治疗建议"
+                rows="3"
+                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <Button variant="outline" @click="goBack">取消</Button>
+          <Button :loading="submitting" @click="handleSubmit">
+            <Save class="w-4 h-4 mr-1" />
+            保存
+          </Button>
+        </div>
       </div>
 
-      <el-form
-        v-else
-        ref="formRef"
-        :model="examinationForm"
-        :rules="formRules"
-        label-width="120px"
-        class="examination-form"
-        :disabled="isViewMode"
-      >
-        <el-form-item label="选择病历" prop="recordId">
-          <el-select
-            v-model="examinationForm.recordId"
-            placeholder="请选择病历"
-            style="width: 100%"
-            :disabled="isEdit || isViewMode"
-            @change="handleSelectMedicalRecord"
-          >
-            <el-option
-              v-for="record in medicalRecords"
-              :key="record.id"
-              :label="`病历 #${record.id} - ${record.petName} - ${record.doctorName}`"
-              :value="record.id"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="检查类型" prop="examinationType">
-          <el-select
-            v-model="examinationForm.examinationType"
-            placeholder="请选择检查类型"
-            style="width: 100%"
-            :disabled="isViewMode"
-          >
-            <el-option
-              v-for="option in examinationTypeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="检查名称" prop="examinationName">
-          <el-input
-            v-model="examinationForm.examinationName"
-            placeholder="请输入检查名称"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="检查日期" prop="examinationDate">
-          <el-date-picker
-            v-model="examinationForm.examinationDate"
-            type="date"
-            placeholder="请选择检查日期"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="医生姓名" prop="doctorName">
-          <el-input
-            v-model="examinationForm.doctorName"
-            placeholder="请输入医生姓名"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="检查结果" prop="result">
-          <el-input
-            v-model="examinationForm.result"
-            type="textarea"
-            :rows="6"
-            placeholder="请输入检查结果"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="检查报告">
-          <div v-if="examinationForm.reportUrl" class="report-file">
-            <el-link type="primary" @click="handleDownloadReport">
-              <el-icon><Download /></el-icon>
-              下载当前报告
-            </el-link>
-          </div>
-          <el-upload
-            v-if="!isViewMode"
-            drag
-            :auto-upload="false"
-            :on-change="handleUploadFile"
-            :show-file-list="false"
-            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-            style="margin-top: 12px"
-          >
-            <el-icon class="el-icon--upload">
-              <UploadIcon />
-            </el-icon>
-            <div class="el-upload__text">
-              将文件拖到此处，或<em>点击上传</em>
-            </div>
-            <template #tip>
-              <div class="el-upload__tip">
-                支持 PDF、Word、图片格式，文件大小不超过 10MB
-              </div>
-            </template>
-          </el-upload>
-        </el-form-item>
-
-        <el-form-item label="备注说明">
-          <el-input
-            v-model="examinationForm.notes"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注说明（选填）"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="检查状态" v-if="!isViewMode">
-          <el-select v-model="examinationForm.status" style="width: 200px">
-            <el-option label="待检查" value="pending" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item v-if="!isViewMode">
-          <el-button @click="handleCancel">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="submitting"
-            @click="handleSave"
-          >
-            {{ isEdit ? '更新' : '保存' }}
-          </el-button>
-          <el-button
-            v-if="examinationForm.status === 'pending'"
-            type="success"
-            :loading="submitting"
-            @click="async () => {
-              examinationForm.status = 'completed'
-              await handleSave()
-            }"
-          >
-            完成检查
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+      <div class="space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">检查须知</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground">
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请填写完整的主诉和现病史信息
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              检查项目可根据实际情况添加多个
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              诊断结果和治疗建议为必填项
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .examination-edit {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.examination-form {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
-}
-
-.report-file {
-  padding: 12px;
-  background: #f5f7fa;
-  border-radius: 4px;
-}
-
-.el-icon--upload {
-  font-size: 67px;
-  color: #8c939d;
-  margin: 40px 0 16px;
-}
-
-.loading-container {
-  padding: 20px 0;
 }
 </style>

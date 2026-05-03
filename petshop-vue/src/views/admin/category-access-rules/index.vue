@@ -1,21 +1,26 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getCategoryAccessRules,
   deleteCategoryAccessRule,
   toggleCategoryAccessRule
 } from '@/api/categoryAccessRule'
-import {
-  Search,
-  Refresh,
-  Plus,
-  Edit,
-  Delete,
-  Setting,
-  View
-} from '@element-plus/icons-vue'
+import { Search, RefreshCw, Plus, Edit, Trash2, Settings, Eye } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface CategoryAccessRule {
   id: number
@@ -50,11 +55,6 @@ const ruleTypeMap: Record<string, string> = {
   SALES_AMOUNT: '销售金额'
 }
 
-const statusMap: Record<string, any> = {
-  true: { type: 'success', text: '启用' },
-  false: { type: 'info', text: '禁用' }
-}
-
 const loadRulesList = async () => {
   loading.value = true
   try {
@@ -71,7 +71,7 @@ const loadRulesList = async () => {
     rulesList.value = data.records || []
     total.value = data.total || 0
   } catch (error: any) {
-    ElMessage.error(error.message || '加载规则列表失败')
+    toast.error(error.message || '加载规则列表失败')
     console.error('Error loading rules list:', error)
   } finally {
     loading.value = false
@@ -113,33 +113,28 @@ const handleValidate = () => {
 }
 
 const handleDelete = (row: CategoryAccessRule) => {
-  ElMessageBox.confirm(
-    `确定要删除规则"${row.ruleName}"吗？此操作不可恢复！`,
-    '删除确认',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
+  if (!confirm(`确定要删除规则"${row.ruleName}"吗？此操作不可恢复！`)) return
+  
+  const deleteAction = async () => {
     try {
       await deleteCategoryAccessRule(row.id)
-      ElMessage.success('删除成功')
+      toast.success('删除成功')
       loadRulesList()
     } catch (error: any) {
-      ElMessage.error(error.message || '删除失败，请重试')
+      toast.error(error.message || '删除失败，请重试')
       console.error('Error deleting rule:', error)
     }
-  }).catch(() => {})
+  }
+  deleteAction()
 }
 
 const handleToggleEnabled = async (row: CategoryAccessRule) => {
   try {
     await toggleCategoryAccessRule(row.id)
     row.enabled = !row.enabled
-    ElMessage.success(row.enabled ? '启用成功' : '禁用成功')
+    toast.success(row.enabled ? '启用成功' : '禁用成功')
   } catch (error: any) {
-    ElMessage.error(error.message || '操作失败，请重试')
+    toast.error(error.message || '操作失败，请重试')
     console.error('Error toggling rule:', error)
   }
 }
@@ -160,196 +155,187 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="category-access-rules-container">
-    <div class="page-header">
-      <h2 class="page-title">类目准入规则管理</h2>
-      <div class="header-actions">
-        <el-button type="primary" @click="handleAdd">
-          <el-icon><Plus /></el-icon>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-semibold">类目准入规则管理</h2>
+      <div class="flex gap-3">
+        <Button @click="handleAdd">
+          <Plus class="h-4 w-4 mr-2" />
           新建规则
-        </el-button>
-        <el-button type="success" @click="handleValidate">
-          <el-icon><View /></el-icon>
+        </Button>
+        <Button variant="outline" @click="handleValidate">
+          <Eye class="h-4 w-4 mr-2" />
           资质校验
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <el-card shadow="hover" class="filter-card">
-      <el-form inline>
-        <el-form-item label="关键字搜索">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="请输入规则名称"
-            clearable
-            style="width: 200px"
-            @keyup.enter="handleSearch"
-          />
-        </el-form-item>
-        <el-form-item label="规则类型">
-          <el-select
-            v-model="selectedRuleType"
-            placeholder="请选择规则类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="(label, value) in ruleTypeMap"
-              :key="value"
-              :label="label"
-              :value="value"
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex flex-wrap gap-4 items-end">
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">关键字搜索</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="请输入规则名称"
+              class="w-48"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="selectedStatus"
-            placeholder="请选择状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option label="启用" value="true" />
-            <el-option label="禁用" value="false" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon>
-            重置
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">规则类型</label>
+            <Select v-model="selectedRuleType">
+              <SelectTrigger class="w-36">
+                <SelectValue placeholder="请选择规则类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="(label, value) in ruleTypeMap"
+                  :key="value"
+                  :value="value"
+                >
+                  {{ label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">状态</label>
+            <Select v-model="selectedStatus">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="true">启用</SelectItem>
+                <SelectItem value="false">禁用</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        v-loading="loading"
-        :data="rulesList"
-        border
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="规则 ID" width="80" />
-        <el-table-column prop="ruleName" label="规则名称" min-width="180" />
-        <el-table-column prop="categoryNames" label="适用类目" min-width="200">
-          <template #default="{ row }">
-            <el-tag
-              v-for="(name, index) in row.categoryNames"
-              :key="index"
-              size="small"
-              style="margin-right: 5px; margin-bottom: 5px"
-            >
-              {{ name }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="ruleType" label="规则类型" width="120">
-          <template #default="{ row }">
-            {{ ruleTypeMap[row.ruleType] || row.ruleType }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="conditionCount" label="条件数量" width="100" align="center" />
-        <el-table-column prop="conditionCombination" label="组合方式" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.conditionCombination === 'AND' ? 'primary' : 'warning'" size="small">
-              {{ row.conditionCombination }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="enabled" label="状态" width="100" align="center">
-          <template #default="{ row }">
-            <el-switch
-              v-model="row.enabled"
-              :active-value="true"
-              :inactive-value="false"
-              @change="handleToggleEnabled(row)"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="160" />
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              @click="handleEdit(row)"
-            >
-              <el-icon><Edit /></el-icon>
-              编辑
-            </el-button>
-            <el-button
-              type="primary"
-              link
-              @click="handleConfigConditions(row)"
-            >
-              <el-icon><Setting /></el-icon>
-              配置条件
-            </el-button>
-            <el-button
-              type="danger"
-              link
-              @click="handleDelete(row)"
-            >
-              <el-icon><Delete /></el-icon>
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-        />
-      </div>
-    </el-card>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20">规则 ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">规则名称</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">适用类目</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-28">规则类型</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">条件数量</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">组合方式</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">状态</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-40">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-64">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in rulesList" :key="row.id" class="border-b last:border-0 hover:bg-muted/50">
+                <td class="py-3 px-4 text-sm">{{ row.id }}</td>
+                <td class="py-3 px-4 text-sm font-medium">{{ row.ruleName }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex flex-wrap gap-1">
+                    <Badge 
+                      v-for="(name, index) in row.categoryNames" 
+                      :key="index"
+                      variant="secondary"
+                    >
+                      {{ name }}
+                    </Badge>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-sm">{{ ruleTypeMap[row.ruleType] || row.ruleType }}</td>
+                <td class="py-3 px-4 text-sm text-center">{{ row.conditionCount }}</td>
+                <td class="py-3 px-4 text-center">
+                  <Badge :variant="row.conditionCombination === 'AND' ? 'default' : 'warning'">
+                    {{ row.conditionCombination }}
+                  </Badge>
+                </td>
+                <td class="py-3 px-4 text-center">
+                  <Switch 
+                    :model-value="row.enabled"
+                    @update:model-value="handleToggleEnabled(row)"
+                  />
+                </td>
+                <td class="py-3 px-4 text-sm text-center">{{ row.createdAt }}</td>
+                <td class="py-3 px-4">
+                  <div class="flex gap-1">
+                    <Button variant="ghost" size="sm" @click="handleEdit(row)">
+                      <Edit class="h-3 w-3 mr-1" />
+                      编辑
+                    </Button>
+                    <Button variant="ghost" size="sm" @click="handleConfigConditions(row)">
+                      <Settings class="h-3 w-3 mr-1" />
+                      配置条件
+                    </Button>
+                    <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" @click="handleDelete(row)">
+                      <Trash2 class="h-3 w-3 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="rulesList.length === 0">
+                <td colspan="9" class="py-8 text-center text-muted-foreground">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center mt-4">
+          <span class="text-sm text-muted-foreground">共 {{ total }} 条</span>
+          <div class="flex gap-2 items-center">
+            <Select :model-value="pageSize" @update:model-value="handleSizeChange">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="10">10</SelectItem>
+                <SelectItem :value="20">20</SelectItem>
+                <SelectItem :value="50">50</SelectItem>
+                <SelectItem :value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                :disabled="page <= 1" 
+                @click="handleCurrentChange(page - 1)"
+              >
+                上一页
+              </Button>
+              <span class="px-3 py-1 text-sm text-muted-foreground">{{ page }}</span>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                :disabled="page * pageSize >= total" 
+                @click="handleCurrentChange(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.category-access-rules-container {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.filter-card {
-  margin-bottom: 16px;
-}
-
-.table-card {
-  background: #fff;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-</style>

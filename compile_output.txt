@@ -1,1 +1,656 @@
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for com.petshop:pet-management-system:jar:1.0-SNAPSHOT
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: com.github.ben-manes.caffeine:caffeine:jar -> duplicate declaration of version (?) @ line 205, column 21
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] -----------------< com.petshop:pet-management-system >------------------
+[INFO] Building pet-management-system 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ pet-management-system ---
+[INFO] Deleting E:\g\petshop\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ pet-management-system ---
+[INFO] argLine set to -javaagent:C:\\Users\\a\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=E:\\g\\petshop\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ pet-management-system ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 115 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ pet-management-system ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 3153 source files with javac [debug release 17] to target\classes
+[INFO] /E:/g/petshop/src/main/java/com/petshop/service/impl/CrmRepurchaseServiceImpl.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/g/petshop/src/main/java/com/petshop/service/impl/CrmRepurchaseServiceImpl.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/g/petshop/src/main/java/com/petshop/integration/tool/video/VideoEditorAdapter.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /E:/g/petshop/src/main/java/com/petshop/integration/tool/video/VideoEditorAdapter.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeBaseSearchRequest.java:[22,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeBaseSearchRequest.java:[24,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeBaseSearchRequest.java:[26,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeBaseSearchRequest.java:[28,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleSearchRequest.java:[28,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleSearchRequest.java:[30,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleSearchRequest.java:[32,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleSearchRequest.java:[34,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/MaliciousOrderRequest.java:[59,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/MaliciousOrderRequest.java:[64,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/pms/PmsQueryRequest.java:[22,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/pms/PmsQueryRequest.java:[26,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/BrushOrderDetectionRequest.java:[66,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/BrushOrderDetectionRequest.java:[71,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/pms/ResourceScheduleRequest.java:[55,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/pms/ResourceScheduleRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/category/CreateServiceCategoryDTO.java:[23,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/category/CreateServiceCategoryDTO.java:[32,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/category/CreateServiceCategoryDTO.java:[34,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/request/DataExportRequest.java:[27,20] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/RiskRuleRequest.java:[75,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/RiskRuleRequest.java:[80,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ImageAuditRequest.java:[67,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ImageAuditRequest.java:[72,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAnomalyRequest.java:[64,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAnomalyRequest.java:[69,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ContentReportRequest.java:[53,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ContentReportRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/request/SensitiveWordRequest.java:[49,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/request/SensitiveWordRequest.java:[52,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/VulnerabilityRecordRequest.java:[65,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/VulnerabilityRecordRequest.java:[70,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/SecurityEventRequest.java:[53,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/SecurityEventRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ContentAuditRequest.java:[55,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ContentAuditRequest.java:[60,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataComplianceCheckRequest.java:[57,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataComplianceCheckRequest.java:[62,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationAuditRequest.java:[49,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationAuditRequest.java:[54,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationAuditRequest.java:[129,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationAuditRequest.java:[133,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationRecordRequest.java:[49,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationRecordRequest.java:[54,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleRequest.java:[35,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeArticleRequest.java:[37,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/SensitiveWordRequest.java:[44,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/SensitiveWordRequest.java:[49,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/SensitiveWordRequest.java:[72,24] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/RiskQueryRequest.java:[64,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/RiskQueryRequest.java:[69,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AttackRecordRequest.java:[56,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AttackRecordRequest.java:[61,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/KnowledgeBaseRequest.java:[29,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/FakeQualificationRequest.java:[59,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/FakeQualificationRequest.java:[64,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/TransactionWarningRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/TransactionWarningRequest.java:[63,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/oa/MeetingRoomRequest.java:[45,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/oa/MeetingRoomRequest.java:[49,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataExportAuditRequest.java:[55,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataExportAuditRequest.java:[60,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/LoginRecordRequest.java:[62,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/LoginRecordRequest.java:[67,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/LoginRecordRequest.java:[128,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/LoginRecordRequest.java:[132,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/TransactionRiskRequest.java:[74,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/TransactionRiskRequest.java:[79,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ImageBlacklistRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/ImageBlacklistRequest.java:[63,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationExpiryRequest.java:[55,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/QualificationExpiryRequest.java:[60,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAccessLogRequest.java:[59,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAccessLogRequest.java:[64,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAccessLogRequest.java:[121,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/DataAccessLogRequest.java:[125,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AuditLogRequest.java:[53,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AuditLogRequest.java:[58,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AuditLogRequest.java:[116,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/risk/AuditLogRequest.java:[120,25] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/request/RiskRuleRequest.java:[56,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/dto/request/RiskRuleRequest.java:[59,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/integration/logistics/LogisticsConfig.java:[29,5] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/integration/logistics/LogisticsConfig.java:[37,5] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/integration/logistics/LogisticsConfig.java:[45,5] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/integration/logistics/LogisticsConfig.java:[52,5] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /E:/g/petshop/src/main/java/com/petshop/exception/NotFoundException.java:[8,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[INFO] 87 warnings 
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/bi/BiAlertActionController.java:[254,38] 从lambda 表达式引用的本地变量必须是最终变量或实际上的最终变量
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/erp/ShopLevelController.java:[68,48] 不兼容的类型: com.petshop.dto.ApiResponse<java.lang.String>无法转换为com.petshop.dto.ApiResponse<com.petshop.entity.ShopLevel>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskDataAccessLogServiceImpl.java:[256,17] 找不到符号
+  符号:   方法 isCompliant(boolean)
+  位置: 类 com.petshop.dto.risk.DataComplianceCheckDTO.DataComplianceCheckDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/CrmMemberController.java:[332,12] 找不到符号
+  符号:   方法 setName(java.lang.String)
+  位置: 类型为com.petshop.dto.MemberDTO的变量 dto
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[281,53] 找不到符号
+  符号:   类 ArrayList
+  位置: 类 com.petshop.controller.api.PmsServiceItemController
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[283,53] 找不到符号
+  符号:   方法 listByServiceItemId(java.lang.Integer)
+  位置: 类型为com.petshop.service.pms.PmsServiceProcessService的变量 pmsServiceProcessService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[285,53] 找不到符号
+  符号:   方法 listByMerchantId(java.lang.Integer)
+  位置: 类型为com.petshop.service.pms.PmsServiceProcessService的变量 pmsServiceProcessService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/erp/ShopClosureController.java:[41,34] 无法将接口 com.petshop.service.erp.shop.ShopClosureService中的方法 getShopClosurePage应用到给定类型;
+  需要: java.lang.Long,java.lang.Integer,java.lang.Integer,java.lang.Integer
+  找到:    java.lang.Long,java.lang.Integer,java.lang.Integer,java.lang.Integer,java.lang.Integer
+  原因: 实际参数列表和形式参数列表长度不同
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaMaterialCategoryServiceImpl.java:[121,43] 找不到符号
+  符号:   方法 countMaterials(java.lang.Integer)
+  位置: 类型为com.petshop.mapper.OaMaterialMapper的变量 materialMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaMaterialCategoryServiceImpl.java:[197,30] 找不到符号
+  符号:   方法 countByCategory(java.lang.Integer)
+  位置: 类型为com.petshop.mapper.OaMaterialMapper的变量 materialMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[176,91] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[201,98] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[213,68] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[233,95] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[261,85] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[309,81] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[329,72] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[350,89] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[413,79] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[418,83] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[71,45] 找不到符号
+  符号:   变量 petId
+  位置: 类 com.petshop.service.RecommendationServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[483,65] 不兼容的类型: com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.orderhub.OrderItem>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.orderhub.entity.OrderItem>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[487,25] 不兼容的类型: 推论变量 T 具有不兼容的上限
+    等式约束条件：java.lang.Long
+    下限：java.lang.Integer
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/FlashSaleController.java:[192,82] 不兼容的类型: java.util.List<com.petshop.entity.FlashSale>无法转换为java.util.List<com.petshop.dto.FlashSaleDTO>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/FlashSaleController.java:[234,81] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[22,8] com.petshop.service.pms.PmsAppointmentExceptionServiceImpl不是抽象的, 并且未覆盖com.petshop.service.pms.PmsAppointmentExceptionService中的抽象方法getExceptionOverview(java.lang.Integer)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[30,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[34,41] 找不到符号
+  符号:   方法 selectByMerchantAndStatus(java.lang.Integer,java.lang.String)
+  位置: 类型为com.petshop.mapper.pms.PmsAppointmentExceptionMapper的变量 exceptionMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[45,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[54,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[81,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/mobile/MobileServiceController.java:[65,58] 找不到符号
+  符号:   方法 getServiceCategories()
+  位置: 类型为com.petshop.service.ServiceService的变量 serviceService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/mobile/MobileServiceController.java:[77,58] 找不到符号
+  符号:   方法 getRecommendServices()
+  位置: 类型为com.petshop.service.ServiceService的变量 serviceService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskWarningServiceImpl.java:[423,31] 不兼容的类型: boolean无法转换为int
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[58,17] 找不到符号
+  符号:   方法 setJoinedCount(int)
+  位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[59,17] 找不到符号
+  符号:   方法 setSuccessCount(int)
+  位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[141,41] 找不到符号
+  符号:   方法 getJoinedCount()
+  位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[153,53] 找不到符号
+  符号:   方法 getJoinedCount()
+  位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[165,42] 找不到符号
+  符号:   方法 getSuccessCount()
+  位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/AuditOperationLogController.java:[32,55] 无法推断com.petshop.dto.response.PageResult<>的类型参数
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[52,84] 找不到符号
+  符号:   类 ConcurrentHashMap
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[76,53] 找不到符号
+  符号:   方法 getRejectReason()
+  位置: 类型为com.petshop.dto.risk.ContentAuditDTO的变量 textResult
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[77,55] 找不到符号
+  符号:   方法 getSensitiveWords()
+  位置: 类型为com.petshop.dto.risk.ContentAuditDTO的变量 textResult
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[123,21] 找不到符号
+  符号:   方法 rejectReason(java.lang.String)
+  位置: 类 com.petshop.dto.risk.ContentAuditDTO.ContentAuditDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[133,21] 找不到符号
+  符号:   方法 rejectReason(java.lang.String)
+  位置: 类 com.petshop.dto.risk.ContentAuditDTO.ContentAuditDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[180,56] 找不到符号
+  符号:   方法 getHitCount()
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[202,23] 不兼容的类型: com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[211,26] 找不到符号
+  符号:   方法 setSeverity(java.lang.Integer)
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[212,26] 找不到符号
+  符号:   方法 setHitCount(int)
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[215,36] 不兼容的类型: com.petshop.entity.risk.RiskSensitiveWord无法转换为com.petshop.entity.risk.RiskContentAudit
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[294,29] 方法引用无效
+  找不到符号
+    符号:   方法 getHitCount()
+    位置: 类 com.petshop.entity.risk.RiskSensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[296,39] 无法将接口 com.baomidou.mybatisplus.core.mapper.BaseMapper<T>中的方法 selectPage应用到给定类型;
+  需要: P,com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskSensitiveWord>
+  找到:    com.baomidou.mybatisplus.extension.plugins.pagination.Page<capture#1, 共 ?>,com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>
+  原因: 推论变量 P 具有不兼容的上限
+    下限：com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskSensitiveWord>
+    下限：com.baomidou.mybatisplus.extension.plugins.pagination.Page<capture#1, 共 ?>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[304,30] 找不到符号
+  符号:   方法 getContentType()
+  位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[304,58] 找不到符号
+  符号:   方法 getContentId()
+  位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[311,67] 找不到符号
+  符号:   方法 getContentType()
+  位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[312,66] 找不到符号
+  符号:   方法 getContentId()
+  位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[419,13] 找不到符号
+  符号:   类 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[419,59] 找不到符号
+  符号:   变量 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[421,43] 找不到符号
+  符号:   类 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,62] 找不到符号
+  符号:   类 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,93] 找不到符号
+  符号:   变量 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,25] 找不到符号
+  符号:   类 BigDecimal
+  位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[521,24] 方法引用无效
+  找不到符号
+    符号:   方法 getHitCount()
+    位置: 类 com.petshop.entity.risk.RiskSensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[523,45] 对于list(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>), 找不到合适的方法
+    方法 com.baomidou.mybatisplus.extension.service.IService.list(com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>)不适用
+      (参数不匹配; com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>)
+    方法 com.baomidou.mybatisplus.extension.service.IService.list(com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskContentAudit>)不适用
+      (参数不匹配; com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskContentAudit>)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[525,21] 找不到符号
+  符号:   方法 setHitCount(int)
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[528,47] 不兼容的类型: java.util.List<com.petshop.entity.risk.RiskSensitiveWord>无法转换为java.util.Collection<com.petshop.entity.risk.RiskContentAudit>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[544,45] 不兼容的类型: java.util.List<com.petshop.entity.risk.RiskContentAudit>无法转换为java.util.List<com.petshop.entity.risk.RiskSensitiveWord>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[555,33] 找不到符号
+  符号:   方法 getSeverity()
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[556,33] 找不到符号
+  符号:   方法 getHitCount()
+  位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[652,17] 找不到符号
+  符号:   方法 current(long)
+  位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<com.petshop.entity.risk.RiskContent>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[715,17] 找不到符号
+  符号:   方法 current(long)
+  位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<com.petshop.entity.risk.RiskContent>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[783,17] 找不到符号
+  符号:   方法 current(long)
+  位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<java.util.Map<java.lang.String,java.lang.Object>>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/pms/PmsAppointmentOverviewController.java:[69,66] 找不到符号
+  符号:   方法 getDateRange()
+  位置: 类型为com.petshop.dto.pms.AppointmentExportRequest的变量 request
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/pms/PmsAppointmentOverviewController.java:[69,90] 找不到符号
+  符号:   方法 getMerchantIds()
+  位置: 类型为com.petshop.dto.pms.AppointmentExportRequest的变量 request
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/risk/ImageAuditController.java:[107,43] 找不到符号
+  符号:   方法 map(this::convertToDTO)
+  位置: 类型为com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.petshop.entity.risk.RiskImageAudit>的变量 page
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/admin/ServiceCategoryController.java:[179,49] 对于success(java.util.Map<java.lang.String,java.lang.Object>,java.lang.String), 找不到合适的方法
+    方法 com.petshop.dto.ApiResponse.<T>success()不适用
+      (无法推断类型变量 T
+        (实际参数列表和形式参数列表长度不同))
+    方法 com.petshop.dto.ApiResponse.<T>success(T)不适用
+      (无法推断类型变量 T
+        (实际参数列表和形式参数列表长度不同))
+    方法 com.petshop.dto.ApiResponse.<T>success(java.lang.String,T)不适用
+      (无法推断类型变量 T
+        (参数不匹配; java.util.Map<java.lang.String,java.lang.Object>无法转换为java.lang.String))
+    方法 com.petshop.dto.ApiResponse.<T>success(java.lang.String)不适用
+      (无法推断类型变量 T
+        (实际参数列表和形式参数列表长度不同))
+    方法 com.petshop.dto.ApiResponse.success(boolean,java.lang.String)不适用
+      (参数不匹配; java.util.Map<java.lang.String,java.lang.Object>无法转换为boolean)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/api/impl/ApiKeyServiceImpl.java:[60,15] 找不到符号
+  符号:   方法 setSecretKey(java.lang.String)
+  位置: 类型为com.petshop.dto.api.ApiKeyDTO的变量 result
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/api/impl/ApiKeyServiceImpl.java:[129,15] 找不到符号
+  符号:   方法 setSecretKey(java.lang.String)
+  位置: 类型为com.petshop.dto.api.ApiKeyDTO的变量 result
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[58,58] 找不到符号
+  符号:   方法 getList(java.lang.Integer,java.lang.Integer,java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[81,44] 找不到符号
+  符号:   方法 getDetail(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[107,28] 找不到符号
+  符号:   方法 create(@jakarta.validation.Valid com.petshop.dto.request.RiskRuleRequest)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[132,36] 不兼容的类型: java.lang.Long无法转换为com.petshop.entity.risk.RiskRule
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[155,28] 找不到符号
+  符号:   方法 delete(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[178,28] 找不到符号
+  符号:   方法 batchDelete(java.util.List<java.lang.Long>)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[201,28] 找不到符号
+  符号:   方法 enableRule(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[224,28] 找不到符号
+  符号:   方法 disableRule(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[249,60] 找不到符号
+  符号:   方法 getList(java.lang.Integer,java.lang.Integer,java.lang.String,java.lang.String)
+  位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[272,47] 找不到符号
+  符号:   方法 getDetail(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[323,29] 无法将接口 com.petshop.service.risk.RiskModelService中的方法 update应用到给定类型;
+  需要: com.petshop.entity.risk.RiskModel
+  找到:    java.lang.Long,@jakarta.validation.Valid com.petshop.entity.risk.RiskModel
+  原因: 实际参数列表和形式参数列表长度不同
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[369,29] 找不到符号
+  符号:   方法 enableModel(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[392,29] 找不到符号
+  符号:   方法 disableModel(java.lang.Long)
+  位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[413,61] 找不到符号
+  符号:   方法 getStatistics()
+  位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[437,67] 不兼容的类型: java.lang.Long无法转换为java.lang.Integer
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[28,8] com.petshop.service.impl.PetImmunityServiceImpl不是抽象的, 并且未覆盖com.petshop.service.PetImmunityService中的抽象方法getImmunityStats(java.lang.Integer)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[84,26] com.petshop.service.impl.PetImmunityServiceImpl中的getNextImmunityDue(java.lang.Integer)无法实现com.petshop.service.PetImmunityService中的getNextImmunityDue(java.lang.Integer)
+  返回类型java.time.LocalDateTime与java.util.List<com.petshop.entity.PetImmunity>不兼容
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[83,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[88,26] 找不到符号
+  符号:   方法 selectNextImmunityDue(java.lang.Integer)
+  位置: 类型为M的变量 baseMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[141,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[146,26] 找不到符号
+  符号:   方法 selectExpiringImmunity(int)
+  位置: 类型为M的变量 baseMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[149,5] 方法不会覆盖或实现超类型的方法
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:35 min
+[INFO] Finished at: 2026-05-03T00:15:49+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project pet-management-system: Compilation failure: Compilation failure: 
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/bi/BiAlertActionController.java:[254,38] 从lambda 表达式引用的本地变量必须是最终变量或实际上的最终变量
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/erp/ShopLevelController.java:[68,48] 不兼容的类型: com.petshop.dto.ApiResponse<java.lang.String>无法转换为com.petshop.dto.ApiResponse<com.petshop.entity.ShopLevel>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskDataAccessLogServiceImpl.java:[256,17] 找不到符号
+[ERROR]   符号:   方法 isCompliant(boolean)
+[ERROR]   位置: 类 com.petshop.dto.risk.DataComplianceCheckDTO.DataComplianceCheckDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/CrmMemberController.java:[332,12] 找不到符号
+[ERROR]   符号:   方法 setName(java.lang.String)
+[ERROR]   位置: 类型为com.petshop.dto.MemberDTO的变量 dto
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[281,53] 找不到符号
+[ERROR]   符号:   类 ArrayList
+[ERROR]   位置: 类 com.petshop.controller.api.PmsServiceItemController
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[283,53] 找不到符号
+[ERROR]   符号:   方法 listByServiceItemId(java.lang.Integer)
+[ERROR]   位置: 类型为com.petshop.service.pms.PmsServiceProcessService的变量 pmsServiceProcessService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/PmsServiceItemController.java:[285,53] 找不到符号
+[ERROR]   符号:   方法 listByMerchantId(java.lang.Integer)
+[ERROR]   位置: 类型为com.petshop.service.pms.PmsServiceProcessService的变量 pmsServiceProcessService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/erp/ShopClosureController.java:[41,34] 无法将接口 com.petshop.service.erp.shop.ShopClosureService中的方法 getShopClosurePage应用到给定类型;
+[ERROR]   需要: java.lang.Long,java.lang.Integer,java.lang.Integer,java.lang.Integer
+[ERROR]   找到:    java.lang.Long,java.lang.Integer,java.lang.Integer,java.lang.Integer,java.lang.Integer
+[ERROR]   原因: 实际参数列表和形式参数列表长度不同
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaMaterialCategoryServiceImpl.java:[121,43] 找不到符号
+[ERROR]   符号:   方法 countMaterials(java.lang.Integer)
+[ERROR]   位置: 类型为com.petshop.mapper.OaMaterialMapper的变量 materialMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaMaterialCategoryServiceImpl.java:[197,30] 找不到符号
+[ERROR]   符号:   方法 countByCategory(java.lang.Integer)
+[ERROR]   位置: 类型为com.petshop.mapper.OaMaterialMapper的变量 materialMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[176,91] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[201,98] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[213,68] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[233,95] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[261,85] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[309,81] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[329,72] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[350,89] 不兼容的类型: int无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[413,79] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/OaDocumentServiceImpl.java:[418,83] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[71,45] 找不到符号
+[ERROR]   符号:   变量 petId
+[ERROR]   位置: 类 com.petshop.service.RecommendationServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[483,65] 不兼容的类型: com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.orderhub.OrderItem>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.orderhub.entity.OrderItem>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/RecommendationServiceImpl.java:[487,25] 不兼容的类型: 推论变量 T 具有不兼容的上限
+[ERROR]     等式约束条件：java.lang.Long
+[ERROR]     下限：java.lang.Integer
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/FlashSaleController.java:[192,82] 不兼容的类型: java.util.List<com.petshop.entity.FlashSale>无法转换为java.util.List<com.petshop.dto.FlashSaleDTO>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/FlashSaleController.java:[234,81] 不兼容的类型: java.lang.Integer无法转换为java.lang.Long
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[22,8] com.petshop.service.pms.PmsAppointmentExceptionServiceImpl不是抽象的, 并且未覆盖com.petshop.service.pms.PmsAppointmentExceptionService中的抽象方法getExceptionOverview(java.lang.Integer)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[30,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[34,41] 找不到符号
+[ERROR]   符号:   方法 selectByMerchantAndStatus(java.lang.Integer,java.lang.String)
+[ERROR]   位置: 类型为com.petshop.mapper.pms.PmsAppointmentExceptionMapper的变量 exceptionMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[45,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[54,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/pms/PmsAppointmentExceptionServiceImpl.java:[81,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/mobile/MobileServiceController.java:[65,58] 找不到符号
+[ERROR]   符号:   方法 getServiceCategories()
+[ERROR]   位置: 类型为com.petshop.service.ServiceService的变量 serviceService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/mobile/MobileServiceController.java:[77,58] 找不到符号
+[ERROR]   符号:   方法 getRecommendServices()
+[ERROR]   位置: 类型为com.petshop.service.ServiceService的变量 serviceService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskWarningServiceImpl.java:[423,31] 不兼容的类型: boolean无法转换为int
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[58,17] 找不到符号
+[ERROR]   符号:   方法 setJoinedCount(int)
+[ERROR]   位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[59,17] 找不到符号
+[ERROR]   符号:   方法 setSuccessCount(int)
+[ERROR]   位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[141,41] 找不到符号
+[ERROR]   符号:   方法 getJoinedCount()
+[ERROR]   位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[153,53] 找不到符号
+[ERROR]   符号:   方法 getJoinedCount()
+[ERROR]   位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/marketing/impl/GroupBuyActivityServiceImpl.java:[165,42] 找不到符号
+[ERROR]   符号:   方法 getSuccessCount()
+[ERROR]   位置: 类型为com.petshop.entity.marketing.GroupBuyActivity的变量 activity
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/AuditOperationLogController.java:[32,55] 无法推断com.petshop.dto.response.PageResult<>的类型参数
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[52,84] 找不到符号
+[ERROR]   符号:   类 ConcurrentHashMap
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[76,53] 找不到符号
+[ERROR]   符号:   方法 getRejectReason()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentAuditDTO的变量 textResult
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[77,55] 找不到符号
+[ERROR]   符号:   方法 getSensitiveWords()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentAuditDTO的变量 textResult
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[123,21] 找不到符号
+[ERROR]   符号:   方法 rejectReason(java.lang.String)
+[ERROR]   位置: 类 com.petshop.dto.risk.ContentAuditDTO.ContentAuditDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[133,21] 找不到符号
+[ERROR]   符号:   方法 rejectReason(java.lang.String)
+[ERROR]   位置: 类 com.petshop.dto.risk.ContentAuditDTO.ContentAuditDTOBuilder
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[180,56] 找不到符号
+[ERROR]   符号:   方法 getHitCount()
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[202,23] 不兼容的类型: com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[211,26] 找不到符号
+[ERROR]   符号:   方法 setSeverity(java.lang.Integer)
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[212,26] 找不到符号
+[ERROR]   符号:   方法 setHitCount(int)
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 sensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[215,36] 不兼容的类型: com.petshop.entity.risk.RiskSensitiveWord无法转换为com.petshop.entity.risk.RiskContentAudit
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[294,29] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getHitCount()
+[ERROR]     位置: 类 com.petshop.entity.risk.RiskSensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[296,39] 无法将接口 com.baomidou.mybatisplus.core.mapper.BaseMapper<T>中的方法 selectPage应用到给定类型;
+[ERROR]   需要: P,com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskSensitiveWord>
+[ERROR]   找到:    com.baomidou.mybatisplus.extension.plugins.pagination.Page<capture#1, 共 ?>,com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>
+[ERROR]   原因: 推论变量 P 具有不兼容的上限
+[ERROR]     下限：com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskSensitiveWord>
+[ERROR]     下限：com.baomidou.mybatisplus.extension.plugins.pagination.Page<capture#1, 共 ?>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[304,30] 找不到符号
+[ERROR]   符号:   方法 getContentType()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[304,58] 找不到符号
+[ERROR]   符号:   方法 getContentId()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[311,67] 找不到符号
+[ERROR]   符号:   方法 getContentType()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[312,66] 找不到符号
+[ERROR]   符号:   方法 getContentId()
+[ERROR]   位置: 类型为com.petshop.dto.risk.ContentReportDTO的变量 reportDTO
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[419,13] 找不到符号
+[ERROR]   符号:   类 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[419,59] 找不到符号
+[ERROR]   符号:   变量 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[421,43] 找不到符号
+[ERROR]   符号:   类 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,62] 找不到符号
+[ERROR]   符号:   类 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,93] 找不到符号
+[ERROR]   符号:   变量 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[420,25] 找不到符号
+[ERROR]   符号:   类 BigDecimal
+[ERROR]   位置: 类 com.petshop.service.impl.risk.RiskContentServiceImpl
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[521,24] 方法引用无效
+[ERROR]   找不到符号
+[ERROR]     符号:   方法 getHitCount()
+[ERROR]     位置: 类 com.petshop.entity.risk.RiskSensitiveWord
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[523,45] 对于list(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>), 找不到合适的方法
+[ERROR]     方法 com.baomidou.mybatisplus.extension.service.IService.list(com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>)不适用
+[ERROR]       (参数不匹配; com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.conditions.Wrapper<com.petshop.entity.risk.RiskContentAudit>)
+[ERROR]     方法 com.baomidou.mybatisplus.extension.service.IService.list(com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskContentAudit>)不适用
+[ERROR]       (参数不匹配; com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<com.petshop.entity.risk.RiskSensitiveWord>无法转换为com.baomidou.mybatisplus.core.metadata.IPage<com.petshop.entity.risk.RiskContentAudit>)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[525,21] 找不到符号
+[ERROR]   符号:   方法 setHitCount(int)
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[528,47] 不兼容的类型: java.util.List<com.petshop.entity.risk.RiskSensitiveWord>无法转换为java.util.Collection<com.petshop.entity.risk.RiskContentAudit>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[544,45] 不兼容的类型: java.util.List<com.petshop.entity.risk.RiskContentAudit>无法转换为java.util.List<com.petshop.entity.risk.RiskSensitiveWord>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[555,33] 找不到符号
+[ERROR]   符号:   方法 getSeverity()
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[556,33] 找不到符号
+[ERROR]   符号:   方法 getHitCount()
+[ERROR]   位置: 类型为com.petshop.entity.risk.RiskSensitiveWord的变量 word
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[652,17] 找不到符号
+[ERROR]   符号:   方法 current(long)
+[ERROR]   位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<com.petshop.entity.risk.RiskContent>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[715,17] 找不到符号
+[ERROR]   符号:   方法 current(long)
+[ERROR]   位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<com.petshop.entity.risk.RiskContent>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/risk/RiskContentServiceImpl.java:[783,17] 找不到符号
+[ERROR]   符号:   方法 current(long)
+[ERROR]   位置: 类 com.petshop.dto.response.PageResult.PageResultBuilder<java.util.Map<java.lang.String,java.lang.Object>>
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/pms/PmsAppointmentOverviewController.java:[69,66] 找不到符号
+[ERROR]   符号:   方法 getDateRange()
+[ERROR]   位置: 类型为com.petshop.dto.pms.AppointmentExportRequest的变量 request
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/pms/PmsAppointmentOverviewController.java:[69,90] 找不到符号
+[ERROR]   符号:   方法 getMerchantIds()
+[ERROR]   位置: 类型为com.petshop.dto.pms.AppointmentExportRequest的变量 request
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/risk/ImageAuditController.java:[107,43] 找不到符号
+[ERROR]   符号:   方法 map(this::convertToDTO)
+[ERROR]   位置: 类型为com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.petshop.entity.risk.RiskImageAudit>的变量 page
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/admin/ServiceCategoryController.java:[179,49] 对于success(java.util.Map<java.lang.String,java.lang.Object>,java.lang.String), 找不到合适的方法
+[ERROR]     方法 com.petshop.dto.ApiResponse.<T>success()不适用
+[ERROR]       (无法推断类型变量 T
+[ERROR]         (实际参数列表和形式参数列表长度不同))
+[ERROR]     方法 com.petshop.dto.ApiResponse.<T>success(T)不适用
+[ERROR]       (无法推断类型变量 T
+[ERROR]         (实际参数列表和形式参数列表长度不同))
+[ERROR]     方法 com.petshop.dto.ApiResponse.<T>success(java.lang.String,T)不适用
+[ERROR]       (无法推断类型变量 T
+[ERROR]         (参数不匹配; java.util.Map<java.lang.String,java.lang.Object>无法转换为java.lang.String))
+[ERROR]     方法 com.petshop.dto.ApiResponse.<T>success(java.lang.String)不适用
+[ERROR]       (无法推断类型变量 T
+[ERROR]         (实际参数列表和形式参数列表长度不同))
+[ERROR]     方法 com.petshop.dto.ApiResponse.success(boolean,java.lang.String)不适用
+[ERROR]       (参数不匹配; java.util.Map<java.lang.String,java.lang.Object>无法转换为boolean)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/api/impl/ApiKeyServiceImpl.java:[60,15] 找不到符号
+[ERROR]   符号:   方法 setSecretKey(java.lang.String)
+[ERROR]   位置: 类型为com.petshop.dto.api.ApiKeyDTO的变量 result
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/api/impl/ApiKeyServiceImpl.java:[129,15] 找不到符号
+[ERROR]   符号:   方法 setSecretKey(java.lang.String)
+[ERROR]   位置: 类型为com.petshop.dto.api.ApiKeyDTO的变量 result
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[58,58] 找不到符号
+[ERROR]   符号:   方法 getList(java.lang.Integer,java.lang.Integer,java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[81,44] 找不到符号
+[ERROR]   符号:   方法 getDetail(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[107,28] 找不到符号
+[ERROR]   符号:   方法 create(@jakarta.validation.Valid com.petshop.dto.request.RiskRuleRequest)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[132,36] 不兼容的类型: java.lang.Long无法转换为com.petshop.entity.risk.RiskRule
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[155,28] 找不到符号
+[ERROR]   符号:   方法 delete(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[178,28] 找不到符号
+[ERROR]   符号:   方法 batchDelete(java.util.List<java.lang.Long>)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[201,28] 找不到符号
+[ERROR]   符号:   方法 enableRule(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[224,28] 找不到符号
+[ERROR]   符号:   方法 disableRule(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[249,60] 找不到符号
+[ERROR]   符号:   方法 getList(java.lang.Integer,java.lang.Integer,java.lang.String,java.lang.String)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[272,47] 找不到符号
+[ERROR]   符号:   方法 getDetail(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[323,29] 无法将接口 com.petshop.service.risk.RiskModelService中的方法 update应用到给定类型;
+[ERROR]   需要: com.petshop.entity.risk.RiskModel
+[ERROR]   找到:    java.lang.Long,@jakarta.validation.Valid com.petshop.entity.risk.RiskModel
+[ERROR]   原因: 实际参数列表和形式参数列表长度不同
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[369,29] 找不到符号
+[ERROR]   符号:   方法 enableModel(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[392,29] 找不到符号
+[ERROR]   符号:   方法 disableModel(java.lang.Long)
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskModelService的变量 riskModelService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[413,61] 找不到符号
+[ERROR]   符号:   方法 getStatistics()
+[ERROR]   位置: 类型为com.petshop.service.risk.RiskRuleService的变量 riskRuleService
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/controller/api/risk/RiskRuleController.java:[437,67] 不兼容的类型: java.lang.Long无法转换为java.lang.Integer
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[28,8] com.petshop.service.impl.PetImmunityServiceImpl不是抽象的, 并且未覆盖com.petshop.service.PetImmunityService中的抽象方法getImmunityStats(java.lang.Integer)
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[84,26] com.petshop.service.impl.PetImmunityServiceImpl中的getNextImmunityDue(java.lang.Integer)无法实现com.petshop.service.PetImmunityService中的getNextImmunityDue(java.lang.Integer)
+[ERROR]   返回类型java.time.LocalDateTime与java.util.List<com.petshop.entity.PetImmunity>不兼容
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[83,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[88,26] 找不到符号
+[ERROR]   符号:   方法 selectNextImmunityDue(java.lang.Integer)
+[ERROR]   位置: 类型为M的变量 baseMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[141,5] 方法不会覆盖或实现超类型的方法
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[146,26] 找不到符号
+[ERROR]   符号:   方法 selectExpiringImmunity(int)
+[ERROR]   位置: 类型为M的变量 baseMapper
+[ERROR] /E:/g/petshop/src/main/java/com/petshop/service/impl/PetImmunityServiceImpl.java:[149,5] 方法不会覆盖或实现超类型的方法
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

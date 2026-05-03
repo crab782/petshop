@@ -257,7 +257,7 @@ onMounted(() => {
             <Label for="create-name">分类名称 <span class="text-red-500">*</span></Label>
             <Input
               id="create-name"
-              v-model="createForm.name"
+              v-model="createForm.formData.name"
               placeholder="请输入分类名称"
               :class="{ 'border-red-500': formErrors.name }"
             />
@@ -268,7 +268,7 @@ onMounted(() => {
             <Label for="create-description">描述</Label>
             <textarea
               id="create-description"
-              v-model="createForm.description"
+              v-model="createForm.formData.description"
               placeholder="请输入分类描述（可选）"
               rows="3"
               class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -281,7 +281,7 @@ onMounted(() => {
             <Label for="create-icon">图标</Label>
             <Input
               id="create-icon"
-              v-model="createForm.icon"
+              v-model="createForm.formData.icon"
               placeholder="请输入图标名称（可选）"
               :class="{ 'border-red-500': formErrors.icon }"
             />
@@ -292,7 +292,7 @@ onMounted(() => {
             <Label for="create-sort">排序</Label>
             <Input
               id="create-sort"
-              v-model.number="createForm.sort"
+              v-model.number="createForm.formData.sort"
               type="number"
               placeholder="请输入排序值"
             />
@@ -317,7 +317,7 @@ onMounted(() => {
             <Label for="edit-name">分类名称 <span class="text-red-500">*</span></Label>
             <Input
               id="edit-name"
-              v-model="editForm.name"
+              v-model="editForm.formData.name"
               placeholder="请输入分类名称"
               :class="{ 'border-red-500': formErrors.name }"
             />
@@ -328,7 +328,7 @@ onMounted(() => {
             <Label for="edit-description">描述</Label>
             <textarea
               id="edit-description"
-              v-model="editForm.description"
+              v-model="editForm.formData.description"
               placeholder="请输入分类描述（可选）"
               rows="3"
               class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -341,7 +341,7 @@ onMounted(() => {
             <Label for="edit-icon">图标</Label>
             <Input
               id="edit-icon"
-              v-model="editForm.icon"
+              v-model="editForm.formData.icon"
               placeholder="请输入图标名称（可选）"
               :class="{ 'border-red-500': formErrors.icon }"
             />
@@ -352,7 +352,7 @@ onMounted(() => {
             <Label for="edit-sort">排序</Label>
             <Input
               id="edit-sort"
-              v-model.number="editForm.sort"
+              v-model.number="editForm.formData.sort"
               type="number"
               placeholder="请输入排序值"
             />

@@ -1,179 +1,48 @@
-<template>
-  <div class="product-categories-container">
-    <el-card class="box-card">
-      <template #header>
-        <div class="card-header">
-          <span class="title">商品类目管理</span>
-          <div class="actions">
-            <el-button type="primary" @click="handleAddRootCategory">
-              <el-icon><Plus /></el-icon>
-              添加根类目
-            </el-button>
-            <el-button @click="handleBatchImport">
-              <el-icon><Upload /></el-icon>
-              批量导入
-            </el-button>
-            <el-button @click="handleBatchExport">
-              <el-icon><Download /></el-icon>
-              批量导出
-            </el-button>
-          </div>
-        </div>
-      </template>
-
-      <div class="toolbar">
-        <el-input
-          v-model="searchKeyword"
-          placeholder="搜索类目名称或编码"
-          clearable
-          style="width: 300px"
-          @change="handleSearch"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-select
-          v-model="statusFilter"
-          placeholder="状态筛选"
-          clearable
-          style="width: 150px"
-          @change="handleFilter"
-        >
-          <el-option label="启用" value="enabled" />
-          <el-option label="禁用" value="disabled" />
-        </el-select>
-        <el-button type="primary" @click="loadCategoryTree">刷新</el-button>
-      </div>
-
-      <div class="tree-container">
-        <el-tree
-          ref="treeRef"
-          :data="categoryTree"
-          :props="defaultProps"
-          :load="loadNode"
-          lazy
-          show-checkbox
-          node-key="id"
-          default-expand-all
-          :expand-on-click-node="false"
-        >
-          <template #default="{ node, data }">
-            <div class="custom-tree-node">
-              <span class="node-info">
-                <el-icon v-if="data.icon" class="node-icon">
-                  <component :is="data.icon" />
-                </el-icon>
-                <span class="node-name">{{ node.label }}</span>
-                <el-tag v-if="data.status === 'enabled'" size="small" type="success">启用</el-tag>
-                <el-tag v-else size="small" type="info">禁用</el-tag>
-                <span v-if="data.attributeCount" class="attribute-count">
-                  属性：{{ data.attributeCount }}
-                </span>
-              </span>
-              <span class="node-actions">
-                <el-button link type="primary" size="small" @click="handleAddChild(data)">
-                  添加子类
-                </el-button>
-                <el-button link type="primary" size="small" @click="handleEdit(data)">
-                  编辑
-                </el-button>
-                <el-button link type="primary" size="small" @click="handleAttributes(data)">
-                  属性配置
-                </el-button>
-                <el-button
-                  link
-                  type="danger"
-                  size="small"
-                  :disabled="data.hasChildren"
-                  @click="handleDelete(data)"
-                >
-                  删除
-                </el-button>
-              </span>
-            </div>
-          </template>
-        </el-tree>
-      </div>
-
-      <div class="batch-actions" v-if="selectedNodes.length > 0">
-        <el-button type="danger" size="small" @click="handleBatchDelete">
-          批量删除 ({{ selectedNodes.length }})
-        </el-button>
-        <el-dropdown @command="handleBatchStatus">
-          <el-button size="small">
-            批量设置状态
-            <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="enabled">启用</el-dropdown-item>
-              <el-dropdown-item command="disabled">禁用</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
-      </div>
-    </el-card>
-
-    <CategoryEditDialog
-      v-model:visible="editDialogVisible"
-      :category="currentCategory"
-      @success="loadCategoryTree"
-    />
-
-    <ImportDialog v-model:visible="importDialogVisible" @success="loadCategoryTree" />
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
 import {
-  Plus,
-  Upload,
-  Download,
-  Search,
-  ArrowDown
-} from '@element-plus/icons-vue'
-import {
-  getProductCategoryTree,
-  batchDeleteProductCategories,
-  batchUpdateProductCategoryStatus,
-  exportProductCategories
+  getProductCategories,
+  deleteProductCategory,
+  toggleProductCategory
 } from '@/api/productCategory'
-import type { ProductCategory } from '@/api/productCategory'
-import CategoryEditDialog from './edit.vue'
-import ImportDialog from './import.vue'
+import { Plus, Edit, Trash2, Settings, Upload, Download, Search, RefreshCw } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
 
-const treeRef = ref()
+interface Category {
+  id: number
+  name: string
+  icon: string
+  sort: number
+  status: boolean
+  children?: Category[]
+  productCount: number
+  createdAt: string
+}
+
+const router = useRouter()
+const loading = ref(false)
+const categoryTree = ref<Category[]>([])
 const searchKeyword = ref('')
-const statusFilter = ref('')
-const categoryTree = ref<ProductCategory[]>([])
-const editDialogVisible = ref(false)
-const importDialogVisible = ref(false)
-const currentCategory = ref<ProductCategory | null>(null)
-const selectedNodes = ref<ProductCategory[]>([])
-
-const defaultProps = {
-  children: 'children',
-  label: 'name',
-  isLeaf: (data: ProductCategory) => !data.hasChildren
-}
-
-const loadNode = (node: any, resolve: (data: ProductCategory[]) => void) => {
-  if (node.level === 0) {
-    resolve(categoryTree.value)
-    return
-  }
-  resolve(node.data.children || [])
-}
+const expandedKeys = ref<Set<number>>(new Set())
 
 const loadCategoryTree = async () => {
+  loading.value = true
   try {
-    const res = await getProductCategoryTree()
-    categoryTree.value = res.data || []
+    const data = await getProductCategories({ keyword: searchKeyword.value })
+    categoryTree.value = data || []
+    expandedKeys.value = new Set(data.map((c: Category) => c.id))
   } catch (error: any) {
-    ElMessage.error('加载类目树失败：' + error.message)
+    toast.error(error.message || '加载类目列表失败')
+    console.error('Error loading category tree:', error)
+  } finally {
+    loading.value = false
   }
 }
 
@@ -181,119 +50,89 @@ const handleSearch = () => {
   loadCategoryTree()
 }
 
-const handleFilter = () => {
+const handleReset = () => {
+  searchKeyword.value = ''
   loadCategoryTree()
 }
 
-const handleAddRootCategory = () => {
-  currentCategory.value = null
-  editDialogVisible.value = true
+const handleAdd = () => {
+  router.push({ path: '/admin/product-categories/edit' })
 }
 
-const handleAddChild = (data: ProductCategory) => {
-  currentCategory.value = { ...data }
-  editDialogVisible.value = true
+const handleEdit = (row: Category) => {
+  router.push({ path: '/admin/product-categories/edit', query: { id: row.id } })
 }
 
-const handleEdit = (data: ProductCategory) => {
-  currentCategory.value = { ...data }
-  editDialogVisible.value = true
+const handleManageAttributes = (row: Category) => {
+  router.push({ 
+    path: '/admin/product-categories/attributes',
+    query: { categoryId: row.id }
+  })
 }
 
-const handleDelete = (data: ProductCategory) => {
-  ElMessageBox.confirm(
-    `确定要删除类目"${data.name}"吗？删除后无法恢复！`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
-    try {
-      await batchDeleteProductCategories([data.id])
-      ElMessage.success('删除成功')
-      loadCategoryTree()
-    } catch (error: any) {
-      ElMessage.error('删除失败：' + error.message)
-    }
-  }).catch(() => {})
-}
-
-const handleAttributes = (data: ProductCategory) => {
-  currentCategory.value = { ...data }
-  editDialogVisible.value = false
-  setTimeout(() => {
-    window.open(`/admin/product-categories/attributes?id=${data.id}`, '_blank')
-  }, 300)
-}
-
-const handleBatchDelete = async () => {
-  if (selectedNodes.value.length === 0) {
-    ElMessage.warning('请选择要删除的类目')
+const handleDelete = (row: Category) => {
+  if (row.children && row.children.length > 0) {
+    toast.warning('该类目下有子类目，无法删除')
     return
   }
-
-  ElMessageBox.confirm(
-    `确定要删除选中的 ${selectedNodes.value.length} 个类目吗？`,
-    '警告',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  ).then(async () => {
+  
+  if (!confirm(`确定要删除类目"${row.name}"吗？此操作不可恢复！`)) return
+  
+  const deleteAction = async () => {
     try {
-      const ids = selectedNodes.value.map(item => item.id)
-      await batchDeleteProductCategories(ids)
-      ElMessage.success('批量删除成功')
-      selectedNodes.value = []
+      await deleteProductCategory(row.id)
+      toast.success('删除成功')
       loadCategoryTree()
     } catch (error: any) {
-      ElMessage.error('批量删除失败：' + error.message)
+      toast.error(error.message || '删除失败，请重试')
+      console.error('Error deleting category:', error)
     }
-  }).catch(() => {})
+  }
+  deleteAction()
 }
 
-const handleBatchStatus = async (command: 'enabled' | 'disabled') => {
-  if (selectedNodes.value.length === 0) {
-    ElMessage.warning('请选择要设置的类目')
-    return
-  }
-
+const handleToggleStatus = async (row: Category) => {
   try {
-    const ids = selectedNodes.value.map(item => item.id)
-    await batchUpdateProductCategoryStatus(ids, command)
-    ElMessage.success('批量设置状态成功')
-    selectedNodes.value = []
-    loadCategoryTree()
+    await toggleProductCategory(row.id)
+    row.status = !row.status
+    toast.success(row.status ? '启用成功' : '禁用成功')
   } catch (error: any) {
-    ElMessage.error('批量设置状态失败：' + error.message)
+    toast.error(error.message || '操作失败，请重试')
+    console.error('Error toggling category:', error)
   }
 }
 
-const handleBatchImport = () => {
-  importDialogVisible.value = true
+const handleImport = () => {
+  router.push({ path: '/admin/product-categories/import' })
 }
 
-const handleBatchExport = async () => {
+const handleExport = async () => {
   try {
-    const params: any = {}
-    if (searchKeyword.value) params.keyword = searchKeyword.value
-    if (statusFilter.value) params.status = statusFilter.value
-
-    const res = await exportProductCategories(params)
-    const blob = new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const response = await fetch('/api/admin/product-categories/export')
+    const blob = await response.blob()
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `商品类目_${new Date().getTime()}.xlsx`
+    link.download = '商品类目导出.xlsx'
     link.click()
     window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
+    toast.success('导出成功')
   } catch (error: any) {
-    ElMessage.error('导出失败：' + error.message)
+    toast.error(error.message || '导出失败，请重试')
+    console.error('Error exporting categories:', error)
   }
+}
+
+const toggleExpand = (id: number) => {
+  if (expandedKeys.value.has(id)) {
+    expandedKeys.value.delete(id)
+  } else {
+    expandedKeys.value.add(id)
+  }
+}
+
+const isExpanded = (id: number): boolean => {
+  return expandedKeys.value.has(id)
 }
 
 onMounted(() => {
@@ -301,81 +140,160 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.product-categories-container {
-  padding: 20px;
+<template>
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-xl font-semibold">商品类目管理</h2>
+      <div class="flex gap-3">
+        <Button @click="handleAdd">
+          <Plus class="h-4 w-4 mr-2" />
+          新建类目
+        </Button>
+        <Button variant="outline" @click="handleImport">
+          <Upload class="h-4 w-4 mr-2" />
+          导入
+        </Button>
+        <Button variant="outline" @click="handleExport">
+          <Download class="h-4 w-4 mr-2" />
+          导出
+        </Button>
+      </div>
+    </div>
 
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    <Card class="mb-4">
+      <CardContent class="pt-6">
+        <div class="flex gap-4 items-end">
+          <div class="space-y-1">
+            <label class="text-sm text-muted-foreground">关键字搜索</label>
+            <Input
+              v-model="searchKeyword"
+              placeholder="请输入类目名称"
+              class="w-64"
+              @keyup.enter="handleSearch"
+            />
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    .title {
-      font-size: 18px;
-      font-weight: bold;
-    }
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
 
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
-  }
-
-  .toolbar {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  .tree-container {
-    min-height: 500px;
-
-    .custom-tree-node {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-right: 8px;
-
-      .node-info {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-
-        .node-icon {
-          font-size: 16px;
-          color: #409eff;
-        }
-
-        .node-name {
-          font-weight: 500;
-        }
-
-        .attribute-count {
-          color: #909399;
-          font-size: 12px;
-          margin-left: 8px;
-        }
-      }
-
-      .node-actions {
-        display: flex;
-        gap: 5px;
-        opacity: 0;
-        transition: opacity 0.3s;
-      }
-
-      &:hover .node-actions {
-        opacity: 1;
-      }
-    }
-  }
-
-  .batch-actions {
-    margin-top: 20px;
-    padding: 10px;
-    background: #f5f7fa;
-    border-radius: 4px;
-  }
-}
-</style>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b">
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-20">类目 ID</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground">类目名称</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">商品数量</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-20">排序</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-24">状态</th>
+                <th class="py-3 px-4 text-center text-sm font-medium text-muted-foreground w-40">创建时间</th>
+                <th class="py-3 px-4 text-left text-sm font-medium text-muted-foreground w-64">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="category in categoryTree" :key="category.id">
+                <tr class="border-b last:border-0 hover:bg-muted/50">
+                  <td class="py-3 px-4 text-sm">{{ category.id }}</td>
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-2">
+                      <button
+                        v-if="category.children && category.children.length > 0"
+                        @click="toggleExpand(category.id)"
+                        class="text-muted-foreground hover:text-foreground"
+                      >
+                        <span v-if="isExpanded(category.id)">▼</span>
+                        <span v-else>▶</span>
+                      </button>
+                      <span v-else class="w-4"></span>
+                      <span class="font-medium">{{ category.name }}</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-4 text-sm text-center">{{ category.productCount }}</td>
+                  <td class="py-3 px-4 text-sm text-center">{{ category.sort }}</td>
+                  <td class="py-3 px-4 text-center">
+                    <Switch 
+                      :model-value="category.status"
+                      @update:model-value="handleToggleStatus(category)"
+                    />
+                  </td>
+                  <td class="py-3 px-4 text-sm text-center">{{ category.createdAt }}</td>
+                  <td class="py-3 px-4">
+                    <div class="flex gap-1">
+                      <Button variant="ghost" size="sm" @click="handleEdit(category)">
+                        <Edit class="h-3 w-3 mr-1" />
+                        编辑
+                      </Button>
+                      <Button variant="ghost" size="sm" @click="handleManageAttributes(category)">
+                        <Settings class="h-3 w-3 mr-1" />
+                        属性
+                      </Button>
+                      <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" @click="handleDelete(category)">
+                        <Trash2 class="h-3 w-3 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <template v-if="category.children && category.children.length > 0 && isExpanded(category.id)">
+                  <tr 
+                    v-for="child in category.children" 
+                    :key="child.id"
+                    class="border-b last:border-0 hover:bg-muted/50 bg-muted/30"
+                  >
+                    <td class="py-3 px-4 text-sm pl-8">{{ child.id }}</td>
+                    <td class="py-3 px-4 pl-8">
+                      <span class="font-medium">└ {{ child.name }}</span>
+                    </td>
+                    <td class="py-3 px-4 text-sm text-center">{{ child.productCount }}</td>
+                    <td class="py-3 px-4 text-sm text-center">{{ child.sort }}</td>
+                    <td class="py-3 px-4 text-center">
+                      <Switch 
+                        :model-value="child.status"
+                        @update:model-value="handleToggleStatus(child)"
+                      />
+                    </td>
+                    <td class="py-3 px-4 text-sm text-center">{{ child.createdAt }}</td>
+                    <td class="py-3 px-4">
+                      <div class="flex gap-1">
+                        <Button variant="ghost" size="sm" @click="handleEdit(child)">
+                          <Edit class="h-3 w-3 mr-1" />
+                          编辑
+                        </Button>
+                        <Button variant="ghost" size="sm" @click="handleManageAttributes(child)">
+                          <Settings class="h-3 w-3 mr-1" />
+                          属性
+                        </Button>
+                        <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" @click="handleDelete(child)">
+                          <Trash2 class="h-3 w-3 mr-1" />
+                          删除
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </template>
+              <tr v-if="categoryTree.length === 0">
+                <td colspan="7" class="py-8 text-center text-muted-foreground">暂无数据</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+</template>

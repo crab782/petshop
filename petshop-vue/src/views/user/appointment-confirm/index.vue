@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed, watch, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import { Clock, Coins, User, Phone, MapPin, Calendar, CreditCard, Home, School, Car, Phone as PhoneIcon, PhoneFilled, AlertCircle, MapPin as MapPinIcon, Star } from 'lucide-vue-next'
@@ -455,7 +455,7 @@ const renderStars = (rating: number) => {
   const fullStars = Math.floor(rating)
   for (let i = 0; i < 5; i++) {
     stars.push(
-      <Star key={i} class={cn('h-4 w-4', i < fullStars ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300')} />
+      h(Star, { key: i, class: `h-4 w-4 ${i < fullStars ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}` })
     )
   }
   return stars

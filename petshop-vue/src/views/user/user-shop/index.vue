@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
 import { Star, Phone, MapPin, Package, Wrench, MessageSquare, ShoppingCart, ChevronRight, Search, Clock } from 'lucide-vue-next'
@@ -146,7 +146,7 @@ const renderStars = (rating: number, size: 'sm' | 'md' = 'md') => {
   const sizeClass = size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'
   for (let i = 0; i < 5; i++) {
     stars.push(
-      <Star key={i} class={cn(sizeClass, i < fullStars ? 'text-amber-400 fill-amber-400' : 'text-gray-300')} />
+      h(Star, { key: i, class: `${sizeClass} ${i < fullStars ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}` })
     )
   }
   return stars

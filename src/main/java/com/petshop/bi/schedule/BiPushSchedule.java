@@ -166,21 +166,9 @@ public class BiPushSchedule {
         try {
             log.debug("开始推送排行榜数据");
 
-            List<Map<String, Object>> ranking = new ArrayList<>();
-
             LocalDateTime startOfMonth = LocalDate.now().withDayOfMonth(1).atStartOfDay();
 
-            List<Map<String, Object>> merchantRanking = appointmentMapper.selectMaps(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Appointment>()
-                    .ge(Appointment::getCreatedAt, startOfMonth)
-                    .groupBy(Appointment::getMerchantId)
-                    .orderByDesc(Appointment::getMerchantId)
-            );
-
-            Map<Long, Long> merchantOrderCount = new HashMap<>();
-            Map<Long, BigDecimal> merchantRevenue = new HashMap<>();
-
-            merchantOrderCount = appointmentMapper.selectMaps(
+            Map<Long, Long> merchantOrderCount = appointmentMapper.selectMaps(
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Appointment>()
                     .ge(Appointment::getCreatedAt, startOfMonth)
                     .select(Appointment::getMerchantId, Appointment::getId)
@@ -190,14 +178,16 @@ public class BiPushSchedule {
                     Collectors.counting()
                 ));
 
-            merchantRevenue = appointmentMapper.selectMaps(
+            Map<Long, BigDecimal> merchantRevenue = appointmentMapper.selectMaps(
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Appointment>()
                     .ge(Appointment::getCreatedAt, startOfMonth)
                     .select(Appointment::getMerchantId, Appointment::getTotalPrice)
             ).stream()
                 .collect(Collectors.groupingBy(
                     m -> (Long) m.get("merchant_id"),
-                    Collectors.summingDouble(m -> ((BigDecimal) m.get("total_price")).doubleValue())
+                    Collectors.reducing(BigDecimal.ZERO,
+                        m -> m.get("total_price") != null ? (BigDecimal) m.get("total_price") : BigDecimal.ZERO,
+                        BigDecimal::add)
                 ));
 
             List<Map<String, Object>> topMerchants = merchantOrderCount.entrySet().stream()
@@ -209,12 +199,10 @@ public class BiPushSchedule {
                     merchant.put("merchantId", entry.getKey());
                     merchant.put("merchantName", m != null ? m.getName() : "未知商家");
                     merchant.put("orderCount", entry.getValue());
-                    merchant.put("revenue", merchantRevenue.getOrDefault(entry.getKey(), 0.0));
+                    merchant.put("revenue", merchantRevenue.getOrDefault(entry.getKey(), BigDecimal.ZERO));
                     return merchant;
                 })
                 .collect(Collectors.toList());
-
-            ranking.add(topMerchants);
 
             List<Map<String, Object>> topServices = petServiceMapper.selectMaps(
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<PetService>()
@@ -230,14 +218,12 @@ public class BiPushSchedule {
                 })
                 .collect(Collectors.toList());
 
-            ranking.add(topServices);
-
             Map<String, Object> rankingData = new HashMap<>();
             rankingData.put("timestamp", LocalDateTime.now().format(TIME_FORMATTER));
             rankingData.put("merchantRanking", topMerchants);
             rankingData.put("serviceRanking", topServices);
 
-            biPushService.pushRanking((List<Map<String, Object>>) rankingData.get("merchantRanking"));
+            biPushService.pushRanking(topMerchants);
 
             log.debug("排行榜数据推送完成");
         } catch (Exception e) {

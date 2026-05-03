@@ -64,6 +64,12 @@ public class InventoryCheck implements Serializable {
     private String checkScope;
 
     /**
+     * 盘点范围别名
+     */
+    @TableField("scope")
+    private String scope;
+
+    /**
      * 盘点状态：pending-待盘点/in_progress-盘点中/completed-已完成/confirmed-已确认
      */
     @TableField("status")
@@ -76,10 +82,34 @@ public class InventoryCheck implements Serializable {
     private LocalDateTime startTime;
 
     /**
+     * 盘点时间
+     */
+    @TableField("check_time")
+    private LocalDateTime checkTime;
+
+    /**
      * 盘点结束时间
      */
     @TableField("end_time")
     private LocalDateTime endTime;
+
+    /**
+     * 完成时间
+     */
+    @TableField("completed_time")
+    private LocalDateTime completedTime;
+
+    /**
+     * 取消原因
+     */
+    @TableField("cancel_reason")
+    private String cancelReason;
+
+    /**
+     * 取消时间
+     */
+    @TableField("cancelled_time")
+    private LocalDateTime cancelledTime;
 
     /**
      * 盘点人 ID
@@ -116,6 +146,30 @@ public class InventoryCheck implements Serializable {
      */
     @TableField("checked_items")
     private Integer checkedItems;
+
+    /**
+     * 账面数量
+     */
+    @TableField("book_count")
+    private Integer bookCount;
+
+    /**
+     * 实际数量
+     */
+    @TableField("actual_count")
+    private Integer actualCount;
+
+    /**
+     * 差异数量
+     */
+    @TableField("difference")
+    private Integer difference;
+
+    /**
+     * 差异类型：overage-盘盈/shortage-盘亏/balanced-平衡
+     */
+    @TableField("difference_type")
+    private String differenceType;
 
     /**
      * 盘盈商品数

@@ -1,24 +1,48 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getExceptionRules,
   createExceptionRule,
   updateExceptionRule,
   deleteExceptionRule,
   toggleExceptionRule,
-  type ExceptionRule,
-  type ExceptionLevel,
-  type ExceptionType
+  type ExceptionRule
 } from '@/api/admin/exception-management'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Plus, Pencil, Trash2, Loader2, Mail, MessageSquare, Bell } from 'lucide-vue-next'
 
 const loading = ref(false)
 const rules = ref<ExceptionRule[]>([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('新增规则')
-const ruleFormRef = ref<FormInstance>()
 const editingRuleId = ref<number | null>(null)
+const confirmDialog = ref({
+  visible: false,
+  title: '',
+  message: '',
+  onConfirm: () => {}
+})
 
 const ruleForm = reactive<Partial<ExceptionRule>>({
   name: '',
@@ -42,13 +66,6 @@ const ruleForm = reactive<Partial<ExceptionRule>>({
   priority: 0
 })
 
-const formRules: FormRules = {
-  name: [{ required: true, message: '请输入规则名称', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择异常类型', trigger: 'change' }],
-  level: [{ required: true, message: '请选择异常级别', trigger: 'change' }],
-  priority: [{ required: true, message: '请输入优先级', trigger: 'blur' }]
-}
-
 const exceptionTypeOptions = [
   { value: 'system', label: '系统异常' },
   { value: 'business', label: '业务异常' },
@@ -66,20 +83,18 @@ const exceptionLevelOptions = [
   { value: 'info', label: '提示' }
 ]
 
-// 获取规则列表
 const fetchRules = async () => {
   loading.value = true
   try {
     rules.value = await getExceptionRules()
   } catch (error) {
-    ElMessage.error('获取规则列表失败')
+    toast.error('获取规则列表失败')
     console.error('Error fetching rules:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 打开新增对话框
 const handleAdd = () => {
   dialogTitle.value = '新增规则'
   editingRuleId.value = null
@@ -87,7 +102,6 @@ const handleAdd = () => {
   dialogVisible.value = true
 }
 
-// 打开编辑对话框
 const handleEdit = (row: ExceptionRule) => {
   dialogTitle.value = '编辑规则'
   editingRuleId.value = row.id
@@ -95,59 +109,68 @@ const handleEdit = (row: ExceptionRule) => {
   dialogVisible.value = true
 }
 
-// 保存规则
 const handleSave = async () => {
+  if (!ruleForm.name) {
+    toast.error('请输入规则名称')
+    return
+  }
+  
   try {
-    await ruleFormRef.value?.validate()
-    
     if (editingRuleId.value) {
       await updateExceptionRule(editingRuleId.value, ruleForm)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createExceptionRule(ruleForm)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     
     dialogVisible.value = false
     fetchRules()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('保存失败')
-    }
+    toast.error('保存失败')
   }
 }
 
-// 删除规则
+const showConfirm = (title: string, message: string, onConfirm: () => void) => {
+  confirmDialog.value = {
+    visible: true,
+    title,
+    message,
+    onConfirm
+  }
+}
+
+const handleConfirm = () => {
+  confirmDialog.value.onConfirm()
+  confirmDialog.value.visible = false
+}
+
 const handleDelete = async (row: ExceptionRule) => {
-  try {
-    await ElMessageBox.confirm('确定要删除此规则吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    await deleteExceptionRule(row.id)
-    ElMessage.success('删除成功')
-    fetchRules()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+  showConfirm(
+    '删除确认',
+    '确定要删除此规则吗？',
+    async () => {
+      try {
+        await deleteExceptionRule(row.id)
+        toast.success('删除成功')
+        fetchRules()
+      } catch (error) {
+        toast.error('删除失败')
+      }
     }
-  }
+  )
 }
 
-// 切换规则状态
 const handleToggle = async (row: ExceptionRule) => {
   try {
     await toggleExceptionRule(row.id)
-    ElMessage.success('操作成功')
+    toast.success('操作成功')
     fetchRules()
   } catch (error) {
-    ElMessage.error('操作失败')
+    toast.error('操作失败')
   }
 }
 
-// 重置表单
 const resetForm = () => {
   Object.assign(ruleForm, {
     name: '',
@@ -170,7 +193,6 @@ const resetForm = () => {
     enabled: true,
     priority: 0
   })
-  ruleFormRef.value?.clearValidate()
 }
 
 onMounted(() => {
@@ -179,202 +201,227 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="exception-rules-page">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">异常规则配置</span>
-          <el-button type="primary" @click="handleAdd">
-            <i class="fa fa-plus"></i>
+  <div class="exception-rules-page space-y-6">
+    <Card>
+      <CardHeader>
+        <div class="flex justify-between items-center">
+          <CardTitle class="text-lg">异常规则配置</CardTitle>
+          <Button @click="handleAdd">
+            <Plus class="h-4 w-4 mr-2" />
             新增规则
-          </el-button>
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <div class="rounded-md border">
+          <div class="relative">
+            <div v-if="loading" class="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+              <div class="flex items-center gap-2">
+                <Loader2 class="h-4 w-4 animate-spin" />
+                <span class="text-sm text-muted-foreground">加载中...</span>
+              </div>
+            </div>
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b bg-muted/50">
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">ID</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium min-w-[150px]">规则名称</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">类型</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">级别</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[120px]">模块</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">阈值</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[100px]">时间窗口 (秒)</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[150px]">通知方式</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">状态</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[80px]">优先级</th>
+                  <th class="h-12 px-4 text-left align-middle font-medium w-[220px]">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in rules"
+                  :key="row.id"
+                  class="border-b transition-colors hover:bg-muted/50"
+                >
+                  <td class="p-4">{{ row.id }}</td>
+                  <td class="p-4 font-medium">{{ row.name }}</td>
+                  <td class="p-4">
+                    {{ exceptionTypeOptions.find((opt) => opt.value === row.type)?.label }}
+                  </td>
+                  <td class="p-4">
+                    {{ exceptionLevelOptions.find((opt) => opt.value === row.level)?.label }}
+                  </td>
+                  <td class="p-4 text-muted-foreground">{{ row.module || '-' }}</td>
+                  <td class="p-4">{{ row.threshold }}</td>
+                  <td class="p-4">{{ row.timeWindow }}</td>
+                  <td class="p-4">
+                    <div class="flex flex-wrap gap-1">
+                      <Badge v-if="row.notifyEmail" variant="outline" class="text-xs">邮件</Badge>
+                      <Badge v-if="row.notifySms" variant="outline" class="text-xs">短信</Badge>
+                      <Badge v-if="row.notifyDingtalk" variant="outline" class="text-xs">钉钉</Badge>
+                    </div>
+                  </td>
+                  <td class="p-4">
+                    <Badge
+                      :variant="row.enabled ? 'default' : 'secondary'"
+                      :class="row.enabled ? 'bg-green-100 text-green-800 hover:bg-green-100' : ''"
+                    >
+                      {{ row.enabled ? '启用' : '禁用' }}
+                    </Badge>
+                  </td>
+                  <td class="p-4">{{ row.priority }}</td>
+                  <td class="p-4">
+                    <div class="flex items-center gap-2">
+                      <Button variant="outline" size="sm" @click="handleEdit(row)">
+                        <Pencil class="h-4 w-4 mr-1" />
+                        编辑
+                      </Button>
+                      <Switch
+                        :checked="row.enabled"
+                        @update:checked="handleToggle(row)"
+                      />
+                      <Button variant="destructive" size="sm" @click="handleDelete(row)">
+                        <Trash2 class="h-4 w-4 mr-1" />
+                        删除
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="rules.length === 0 && !loading">
+                  <td colspan="11" class="p-8 text-center text-muted-foreground">
+                    暂无数据
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-      <el-table v-loading="loading" :data="rules" style="width: 100%">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="规则名称" min-width="150" />
-        <el-table-column label="类型" width="100">
-          <template #default="{ row }">
-            {{ exceptionTypeOptions.find((opt) => opt.value === row.type)?.label }}
-          </template>
-        </el-table-column>
-        <el-table-column label="级别" width="80">
-          <template #default="{ row }">
-            {{ exceptionLevelOptions.find((opt) => opt.value === row.level)?.label }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="module" label="模块" width="120" />
-        <el-table-column prop="threshold" label="阈值" width="80" />
-        <el-table-column prop="timeWindow" label="时间窗口 (秒)" width="100" />
-        <el-table-column label="通知方式" width="150">
-          <template #default="{ row }">
-            <el-tag v-if="row.notifyEmail" size="small" style="margin-right: 4px">邮件</el-tag>
-            <el-tag v-if="row.notifySms" size="small" style="margin-right: 4px">短信</el-tag>
-            <el-tag v-if="row.notifyDingtalk" size="small">钉钉</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag :type="row.enabled ? 'success' : 'info'" size="small">
-              {{ row.enabled ? '启用' : '禁用' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="priority" label="优先级" width="80" />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="handleEdit(row)">
-              编辑
-            </el-button>
-            <el-switch
-              v-model="row.enabled"
-              :active-value="true"
-              :inactive-value="false"
-              @change="handleToggle(row)"
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+        </DialogHeader>
+        <div class="grid grid-cols-2 gap-4 py-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">规则名称 <span class="text-red-500">*</span></label>
+            <Input v-model="ruleForm.name" placeholder="请输入规则名称" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">优先级 <span class="text-red-500">*</span></label>
+            <Input v-model.number="ruleForm.priority" type="number" :min="0" :max="100" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">异常类型 <span class="text-red-500">*</span></label>
+            <Select v-model="ruleForm.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择异常类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in exceptionTypeOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">异常级别 <span class="text-red-500">*</span></label>
+            <Select v-model="ruleForm.level">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择异常级别" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="opt in exceptionLevelOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="col-span-2 space-y-2">
+            <label class="text-sm font-medium">规则描述</label>
+            <textarea
+              v-model="ruleForm.description"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入规则描述"
+              :rows="3"
             />
-            <el-button type="danger" link size="small" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">模块</label>
+            <Input v-model="ruleForm.module" placeholder="匹配模块，留空匹配所有" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">错误码模式</label>
+            <Input v-model="ruleForm.errorCodePattern" placeholder="错误码正则表达式" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">触发阈值</label>
+            <Input v-model.number="ruleForm.threshold" type="number" :min="1" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">时间窗口 (秒)</label>
+            <Input v-model.number="ruleForm.timeWindow" type="number" :min="1" />
+          </div>
+          <div class="col-span-2 space-y-2">
+            <label class="text-sm font-medium">自动分配</label>
+            <div class="flex items-center gap-3">
+              <Switch v-model:checked="ruleForm.autoAssign" />
+              <span class="text-sm text-muted-foreground">启用后自动分配给指定处理人</span>
+            </div>
+          </div>
+          <div class="col-span-2 space-y-2">
+            <label class="text-sm font-medium">通知方式</label>
+            <div class="flex items-center gap-6">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <Checkbox v-model:checked="ruleForm.notifyEmail" />
+                <Mail class="h-4 w-4" />
+                <span class="text-sm">邮件通知</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <Checkbox v-model:checked="ruleForm.notifySms" />
+                <MessageSquare class="h-4 w-4" />
+                <span class="text-sm">短信通知</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <Checkbox v-model:checked="ruleForm.notifyDingtalk" />
+                <Bell class="h-4 w-4" />
+                <span class="text-sm">钉钉通知</span>
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">升级级别</label>
+            <Input v-model.number="ruleForm.escalationLevel" type="number" :min="1" :max="5" />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">升级阈值</label>
+            <Input v-model.number="ruleForm.escalationThreshold" type="number" :min="1" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSave">确定</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="800px"
-      @close="resetForm"
-    >
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="formRules" label-width="120px">
-        <el-row :gutter="24">
-          <el-col :span="12">
-            <el-form-item label="规则名称" prop="name">
-              <el-input v-model="ruleForm.name" placeholder="请输入规则名称" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="优先级" prop="priority">
-              <el-input-number v-model="ruleForm.priority" :min="0" :max="100" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="异常类型" prop="type">
-              <el-select v-model="ruleForm.type" placeholder="请选择异常类型" style="width: 100%">
-                <el-option
-                  v-for="opt in exceptionTypeOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="异常级别" prop="level">
-              <el-select v-model="ruleForm.level" placeholder="请选择异常级别" style="width: 100%">
-                <el-option
-                  v-for="opt in exceptionLevelOptions"
-                  :key="opt.value"
-                  :label="opt.label"
-                  :value="opt.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="24">
-            <el-form-item label="规则描述" prop="description">
-              <el-input
-                v-model="ruleForm.description"
-                type="textarea"
-                :rows="3"
-                placeholder="请输入规则描述"
-              />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="模块" prop="module">
-              <el-input v-model="ruleForm.module" placeholder="匹配模块，留空匹配所有" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="错误码模式" prop="errorCodePattern">
-              <el-input v-model="ruleForm.errorCodePattern" placeholder="错误码正则表达式" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="触发阈值" prop="threshold">
-              <el-input-number v-model="ruleForm.threshold" :min="1" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="时间窗口 (秒)" prop="timeWindow">
-              <el-input-number v-model="ruleForm.timeWindow" :min="1" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="24">
-            <el-form-item label="自动分配" prop="autoAssign">
-              <el-switch v-model="ruleForm.autoAssign" />
-              <span style="margin-left: 12px; color: #999">启用后自动分配给指定处理人</span>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="24">
-            <el-form-item label="通知方式" prop="notifyEmail">
-              <el-checkbox v-model="ruleForm.notifyEmail">邮件通知</el-checkbox>
-              <el-checkbox v-model="ruleForm.notifySms">短信通知</el-checkbox>
-              <el-checkbox v-model="ruleForm.notifyDingtalk">钉钉通知</el-checkbox>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="升级级别" prop="escalationLevel">
-              <el-input-number v-model="ruleForm.escalationLevel" :min="1" :max="5" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="升级阈值" prop="escalationThreshold">
-              <el-input-number v-model="ruleForm.escalationThreshold" :min="1" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSave">确定</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="confirmDialog.visible">
+      <DialogContent class="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{{ confirmDialog.title }}</DialogTitle>
+          <DialogDescription>{{ confirmDialog.message }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="confirmDialog.visible = false">
+            取消
+          </Button>
+          <Button variant="destructive" @click="handleConfirm">
+            确定
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.exception-rules-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-}
-</style>

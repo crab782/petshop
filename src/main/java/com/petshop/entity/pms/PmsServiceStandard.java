@@ -28,6 +28,9 @@ public class PmsServiceStandard implements Serializable {
     @TableField("name")
     private String name;
 
+    @TableField("description")
+    private String description;
+
     @TableField("code")
     private String code;
 
@@ -48,6 +51,9 @@ public class PmsServiceStandard implements Serializable {
 
     @TableField("is_mandatory")
     private Integer isMandatory;
+
+    @TableField("sort")
+    private Integer sort;
 
     @TableField(value = "created_at", fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

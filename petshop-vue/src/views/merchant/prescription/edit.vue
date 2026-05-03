@@ -1,456 +1,447 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft, Save, Search, User, PawPrint, Plus, Trash2 } from 'lucide-vue-next'
+import { searchPets, type Pet } from '@/api/pet'
+import { getPrescription, createPrescription, updatePrescription, type PrescriptionRequest, type PrescriptionItem } from '@/api/prescription'
+import { getDoctors } from '@/api/staff'
+import { searchMedicines } from '@/api/medicine'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 import {
-  ElMessage,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElInputNumber,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElCard,
-  ElDialog,
-  ElIcon
-} from 'element-plus'
-import { Plus, Trash2, Minus } from 'lucide-vue-next'
-import {
-  getMerchantPrescriptionDetail,
-  createMerchantPrescription,
-  updateMerchantPrescription,
-  getMerchantMedicalRecords,
-  type Prescription,
-  type PrescriptionItem,
-  type MedicalRecord
-} from '@/api/medical'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
-const route = useRoute()
 const router = useRouter()
+const route = useRoute()
 
-const prescriptionId = computed(() => {
-  const id = route.params.id || route.query.id
-  return id ? Number(id) : null
-})
-
-const isViewMode = computed(() => route.query.view === 'true')
-const isEdit = computed(() => !!prescriptionId.value && !isViewMode.value)
-const pageTitle = computed(() => {
-  if (isViewMode.value) return '查看处方'
-  return isEdit.value ? '编辑处方' : '新建处方'
-})
-
-const formRef = ref<FormInstance>()
 const loading = ref(false)
 const submitting = ref(false)
+const isEdit = computed(() => !!route.params.id)
+const pets = ref<Pet[]>([])
+const doctors = ref<{ id: number; name: string }[]>([])
+const medicines = ref<{ id: number; name: string; unit: string; price: number }[]>([])
+const selectedPet = ref<Pet | null>(null)
+const petSearchKeyword = ref('')
+const showPetSearch = ref(false)
+const medicineSearchKeyword = ref('')
+const showMedicineSearch = ref(false)
 
-const medicalRecords = ref<MedicalRecord[]>([])
-const fetchingRecords = ref(false)
-
-const prescriptionForm = ref({
-  recordId: undefined as number | undefined,
+const form = ref<PrescriptionRequest>({
+  petId: 0,
+  ownerName: '',
+  ownerPhone: '',
   diagnosis: '',
+  doctorId: 0,
   notes: '',
-  status: 'pending' as 'pending' | 'dispensed' | 'completed' | 'cancelled'
+  items: []
 })
 
-const prescriptionItems = ref<Array<Partial<PrescriptionItem>>>([])
-
-const formRules = reactive<FormRules>({
-  recordId: [
-    { required: true, message: '请选择病历', trigger: 'change' }
-  ],
-  diagnosis: [
-    { required: true, message: '请输入诊断结果', trigger: 'blur' }
-  ]
+const totalAmount = computed(() => {
+  return form.value.items.reduce((sum, item) => sum + (item.price * item.quantity), 0)
 })
 
-const fetchMedicalRecords = async () => {
-  fetchingRecords.value = true
+const addMedicine = () => {
+  form.value.items.push({
+    medicineId: 0,
+    medicineName: '',
+    specification: '',
+    quantity: 1,
+    unit: '',
+    price: 0,
+    dosage: '',
+    frequency: '',
+    duration: '',
+    notes: ''
+  })
+}
+
+const removeMedicine = (index: number) => {
+  form.value.items.splice(index, 1)
+}
+
+const searchPetsList = async () => {
+  if (!petSearchKeyword.value) {
+    pets.value = []
+    return
+  }
+  
   try {
-    const res = await getMerchantMedicalRecords({ status: 'completed' })
-    // request.ts拦截器已解包，res直接是数据数组
-    medicalRecords.value = res || []
+    pets.value = await searchPets(petSearchKeyword.value)
   } catch (error) {
-    console.error('获取病历列表失败:', error)
-  } finally {
-    fetchingRecords.value = false
+    console.error('搜索宠物失败:', error)
   }
 }
 
-const fetchPrescriptionData = async () => {
-  if (!prescriptionId.value) return
+const selectPet = (pet: Pet) => {
+  selectedPet.value = pet
+  form.value.petId = pet.id
+  form.value.ownerName = pet.ownerName
+  form.value.ownerPhone = pet.ownerPhone
+  showPetSearch.value = false
+}
+
+const searchMedicinesList = async () => {
+  if (!medicineSearchKeyword.value) {
+    medicines.value = []
+    return
+  }
+  
+  try {
+    medicines.value = await searchMedicines(medicineSearchKeyword.value)
+  } catch (error) {
+    console.error('搜索药品失败:', error)
+  }
+}
+
+const selectMedicine = (medicine: { id: number; name: string; unit: string; price: number }, index: number) => {
+  form.value.items[index].medicineId = medicine.id
+  form.value.items[index].medicineName = medicine.name
+  form.value.items[index].unit = medicine.unit
+  form.value.items[index].price = medicine.price
+  showMedicineSearch.value = false
+}
+
+const loadDoctors = async () => {
+  try {
+    doctors.value = await getDoctors()
+  } catch (error) {
+    console.error('加载医生列表失败:', error)
+  }
+}
+
+const loadPrescription = async () => {
+  const id = route.params.id as string
+  if (!id) return
 
   loading.value = true
   try {
-    const data = await getMerchantPrescriptionDetail(prescriptionId.value)
-    if (data) {
-      prescriptionForm.value = {
-        recordId: data.recordId,
-        diagnosis: data.diagnosis || '',
-        notes: data.notes || '',
-        status: data.status
-      }
-      prescriptionItems.value = data.items?.map(item => ({
-        id: item.id,
-        medicineName: item.medicineName,
-        specification: item.specification,
-        dosage: item.dosage,
-        frequency: item.frequency,
-        duration: item.duration,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice
-      })) || []
+    const presc = await getPrescription(parseInt(id))
+    form.value = {
+      petId: presc.petId,
+      ownerName: presc.ownerName,
+      ownerPhone: presc.ownerPhone,
+      diagnosis: presc.diagnosis,
+      doctorId: presc.doctorId,
+      notes: presc.notes || '',
+      items: presc.items || []
     }
+    selectedPet.value = {
+      id: presc.petId,
+      name: presc.petName,
+      species: presc.petType,
+      breed: '',
+      gender: 'male',
+      age: 0,
+      ownerName: presc.ownerName,
+      ownerPhone: presc.ownerPhone
+    } as Pet
   } catch (error) {
-    console.error('获取处方详情失败:', error)
-    ElMessage.error('获取处方详情失败')
-    router.push('/merchant/prescription')
+    toast.error('加载处方详情失败')
+    console.error('加载处方详情失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-const handleAddItem = () => {
-  prescriptionItems.value.push({
-    medicineName: '',
-    specification: '',
-    dosage: '',
-    frequency: '',
-    duration: 7,
-    quantity: 1,
-    unitPrice: 0
-  })
-}
-
-const handleRemoveItem = (index: number) => {
-  prescriptionItems.value.splice(index, 1)
-}
-
-const calculateItemTotal = (item: Partial<PrescriptionItem>) => {
-  return (item.quantity || 0) * (item.unitPrice || 0)
-}
-
-const calculateTotalAmount = () => {
-  return prescriptionItems.value.reduce((sum, item) => sum + calculateItemTotal(item), 0)
-}
-
-const handleSave = async () => {
-  if (!formRef.value) return
-
-  try {
-    const valid = await formRef.value.validate()
-    if (!valid) return
-  } catch {
+const handleSubmit = async () => {
+  if (!form.value.petId) {
+    toast.error('请选择宠物')
     return
   }
-
-  if (prescriptionItems.value.length === 0) {
-    ElMessage.warning('请至少添加一个处方项目')
+  if (!form.value.diagnosis) {
+    toast.error('请输入诊断结果')
+    return
+  }
+  if (!form.value.doctorId) {
+    toast.error('请选择开方医生')
+    return
+  }
+  if (form.value.items.length === 0) {
+    toast.error('请添加至少一种药品')
     return
   }
 
   submitting.value = true
   try {
-    const data = {
-      recordId: prescriptionForm.value.recordId!,
-      diagnosis: prescriptionForm.value.diagnosis,
-      notes: prescriptionForm.value.notes,
-      items: prescriptionItems.value.map(item => ({
-        medicineName: item.medicineName!,
-        specification: item.specification || '',
-        dosage: item.dosage || '',
-        frequency: item.frequency || '',
-        duration: item.duration || 7,
-        quantity: item.quantity || 1,
-        unitPrice: item.unitPrice || 0
-      })),
-      status: prescriptionForm.value.status
-    }
-
-    if (isEdit.value && prescriptionId.value) {
-      await updateMerchantPrescription(prescriptionId.value, data)
-      ElMessage.success('更新成功')
+    if (isEdit.value) {
+      await updatePrescription(parseInt(route.params.id as string), form.value)
+      toast.success('处方更新成功')
     } else {
-      await createMerchantPrescription(data)
-      ElMessage.success('创建成功')
+      await createPrescription(form.value)
+      toast.success('处方开具成功')
     }
-
     router.push('/merchant/prescription')
-  } catch (error) {
-    console.error('保存失败:', error)
-    ElMessage.error(isEdit.value ? '更新失败' : '创建失败')
+  } catch (error: any) {
+    toast.error(error.message || '保存失败')
   } finally {
     submitting.value = false
   }
 }
 
-const handleCancel = () => {
-  router.push('/merchant/prescription')
+const goBack = () => {
+  router.back()
 }
 
-const handleSelectMedicalRecord = (recordId: number) => {
-  const record = medicalRecords.value.find(r => r.id === recordId)
-  if (record) {
-    prescriptionForm.value.diagnosis = record.diagnosis || ''
-  }
-}
-
-onMounted(async () => {
-  await fetchMedicalRecords()
-  if (prescriptionId.value) {
-    await fetchPrescriptionData()
+onMounted(() => {
+  loadDoctors()
+  if (isEdit.value) {
+    loadPrescription()
   }
 })
 </script>
 
 <template>
-  <div class="prescription-edit">
-    <el-card>
-      <template #header>
-        <div class="card-header">
-          <h2 class="page-title">{{ pageTitle }}</h2>
-          <el-button @click="handleCancel">返回</el-button>
-        </div>
-      </template>
+  <div class="prescription-edit p-6">
+    <div class="page-header mb-6">
+      <div class="flex items-center gap-4">
+        <Button variant="ghost" size="sm" @click="goBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <h2 class="text-xl font-semibold">{{ isEdit ? '编辑处方' : '开具处方' }}</h2>
+      </div>
+    </div>
 
-      <div v-if="loading" class="loading-container">
-        <el-skeleton :rows="10" animated />
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">宠物信息</h3>
+          
+          <div v-if="!selectedPet && !isEdit" class="mb-6">
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                v-model="petSearchKeyword"
+                placeholder="搜索宠物名称或主人姓名"
+                class="pl-9"
+                @focus="showPetSearch = true"
+                @input="searchPetsList"
+              />
+            </div>
+            
+            <div v-if="showPetSearch && pets.length > 0" class="mt-2 border rounded-lg overflow-hidden">
+              <div
+                v-for="pet in pets"
+                :key="pet.id"
+                class="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                @click="selectPet(pet)"
+              >
+                <div class="flex items-center gap-2">
+                  <PawPrint class="w-4 h-4 text-muted-foreground" />
+                  <span class="font-medium">{{ pet.name }}</span>
+                  <span class="text-muted-foreground text-sm">{{ pet.species }}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  <User class="w-3 h-3" />
+                  主人: {{ pet.ownerName }} ({{ pet.ownerPhone }})
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="selectedPet" class="mb-6 p-4 rounded-lg bg-gray-50/50">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <PawPrint class="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <div class="font-semibold">{{ selectedPet.name }}</div>
+                <div class="text-sm text-muted-foreground">{{ selectedPet.species }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="grid gap-2">
+              <Label for="ownerName">主人姓名</Label>
+              <Input id="ownerName" v-model="form.ownerName" placeholder="请输入主人姓名" />
+            </div>
+            <div class="grid gap-2">
+              <Label for="ownerPhone">联系电话</Label>
+              <Input id="ownerPhone" v-model="form.ownerPhone" placeholder="请输入联系电话" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">诊断信息</h3>
+          
+          <div class="space-y-4">
+            <div class="grid gap-2">
+              <Label for="diagnosis">诊断结果</Label>
+              <textarea
+                id="diagnosis"
+                v-model="form.diagnosis"
+                placeholder="请输入诊断结果"
+                rows="2"
+                class="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              ></textarea>
+            </div>
+
+            <div class="grid gap-2">
+              <Label>开方医生</Label>
+              <Select v-model="form.doctorId">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择开方医生" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                    {{ doctor.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold">药品清单</h3>
+            <Button variant="outline" size="sm" @click="addMedicine">
+              <Plus class="w-4 h-4 mr-1" />
+              添加药品
+            </Button>
+          </div>
+
+          <div v-if="form.items.length === 0" class="text-center py-8 text-muted-foreground">
+            暂无药品，请点击「添加药品」添加
+          </div>
+
+          <div v-else class="space-y-4">
+            <div v-for="(item, index) in form.items" :key="index" class="p-4 rounded-lg border bg-gray-50/50">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-medium">药品 {{ index + 1 }}</span>
+                <Button variant="ghost" size="sm" @click="removeMedicine(index)">
+                  <Trash2 class="w-4 h-4 text-destructive" />
+                </Button>
+              </div>
+              <div class="grid gap-3">
+                <div class="grid gap-2">
+                  <Label>药品名称</Label>
+                  <div class="relative">
+                    <Input
+                      v-model="item.medicineName"
+                      placeholder="输入药品名称搜索"
+                      @focus="showMedicineSearch = true"
+                      @input="medicineSearchKeyword = item.medicineName; searchMedicinesList()"
+                    />
+                    <div v-if="showMedicineSearch && medicines.length > 0" class="absolute z-10 w-full mt-1 border rounded-lg bg-white shadow-lg">
+                      <div
+                        v-for="med in medicines"
+                        :key="med.id"
+                        class="p-2 hover:bg-gray-50 cursor-pointer border-b last:border-b-0"
+                        @click="selectMedicine(med, index)"
+                      >
+                        <div class="font-medium">{{ med.name }}</div>
+                        <div class="text-xs text-muted-foreground">{{ med.unit }} · ¥{{ med.price }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="grid gap-2">
+                    <Label>规格</Label>
+                    <Input v-model="item.specification" placeholder="规格" />
+                  </div>
+                  <div class="grid gap-2">
+                    <Label>数量</Label>
+                    <Input v-model.number="item.quantity" type="number" min="1" placeholder="数量" />
+                  </div>
+                  <div class="grid gap-2">
+                    <Label>单位</Label>
+                    <Input v-model="item.unit" placeholder="单位" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="grid gap-2">
+                    <Label>用法</Label>
+                    <Input v-model="item.dosage" placeholder="如: 每次1片" />
+                  </div>
+                  <div class="grid gap-2">
+                    <Label>频次</Label>
+                    <Input v-model="item.frequency" placeholder="如: 每日3次" />
+                  </div>
+                  <div class="grid gap-2">
+                    <Label>天数</Label>
+                    <Input v-model="item.duration" placeholder="如: 7天" />
+                  </div>
+                </div>
+                <div class="grid gap-2">
+                  <Label>备注</Label>
+                  <Input v-model="item.notes" placeholder="备注信息" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">备注</h3>
+          <textarea
+            v-model="form.notes"
+            placeholder="请输入备注信息"
+            rows="2"
+            class="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          ></textarea>
+        </div>
+
+        <div class="flex gap-3">
+          <Button variant="outline" @click="goBack">取消</Button>
+          <Button :loading="submitting" @click="handleSubmit">
+            <Save class="w-4 h-4 mr-1" />
+            保存
+          </Button>
+        </div>
       </div>
 
-      <el-form
-        v-else
-        ref="formRef"
-        :model="prescriptionForm"
-        :rules="formRules"
-        label-width="120px"
-        class="prescription-form"
-        :disabled="isViewMode"
-      >
-        <el-form-item label="选择病历" prop="recordId">
-          <el-select
-            v-model="prescriptionForm.recordId"
-            placeholder="请选择病历"
-            style="width: 100%"
-            :disabled="isEdit || isViewMode"
-            @change="handleSelectMedicalRecord"
-          >
-            <el-option
-              v-for="record in medicalRecords"
-              :key="record.id"
-              :label="`病历 #${record.id} - ${record.petName} - ${record.doctorName}`"
-              :value="record.id"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="诊断结果" prop="diagnosis">
-          <el-input
-            v-model="prescriptionForm.diagnosis"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入诊断结果"
-            :disabled="true"
-          />
-        </el-form-item>
-
-        <el-divider content-position="left">处方项目</el-divider>
-
-        <div class="items-table">
-          <el-table :data="prescriptionItems" style="width: 100%" :disabled="isViewMode">
-            <el-table-column label="药品名称" min-width="150">
-              <template #default="{ row, $index }">
-                <el-input
-                  v-model="row.medicineName"
-                  placeholder="请输入药品名称"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="规格" width="120">
-              <template #default="{ row, $index }">
-                <el-input
-                  v-model="row.specification"
-                  placeholder="如：10mg/片"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="用量" width="120">
-              <template #default="{ row, $index }">
-                <el-input
-                  v-model="row.dosage"
-                  placeholder="如：1 片"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="用法" width="120">
-              <template #default="{ row, $index }">
-                <el-input
-                  v-model="row.frequency"
-                  placeholder="如：每日 2 次"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="疗程 (天)" width="100">
-              <template #default="{ row, $index }">
-                <el-input-number
-                  v-model="row.duration"
-                  :min="1"
-                  :max="365"
-                  controls-position="right"
-                  style="width: 100%"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="数量" width="100">
-              <template #default="{ row, $index }">
-                <el-input-number
-                  v-model="row.quantity"
-                  :min="1"
-                  controls-position="right"
-                  style="width: 100%"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="单价 (元)" width="100">
-              <template #default="{ row, $index }">
-                <el-input-number
-                  v-model="row.unitPrice"
-                  :precision="2"
-                  :min="0"
-                  :step="0.01"
-                  controls-position="right"
-                  style="width: 100%"
-                  :disabled="isViewMode"
-                />
-              </template>
-            </el-table-column>
-            <el-table-column label="小计 (元)" width="100">
-              <template #default="{ row }">
-                <span class="item-total">¥{{ calculateItemTotal(row).toFixed(2) }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="80" v-if="!isViewMode">
-              <template #default="{ $index }">
-                <el-button
-                  type="danger"
-                  link
-                  :icon="Minus"
-                  @click="handleRemoveItem($index)"
-                />
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <el-button
-            v-if="!isViewMode"
-            type="primary"
-            plain
-            @click="handleAddItem"
-            style="margin-top: 12px"
-          >
-            <el-icon><Plus /></el-icon>
-            添加项目
-          </el-button>
+      <div class="space-y-6">
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">费用统计</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">药品数量</span>
+              <span class="font-medium">{{ form.items.length }}种</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">合计金额</span>
+              <span class="font-semibold text-lg text-primary">¥{{ totalAmount.toFixed(2) }}</span>
+            </div>
+          </div>
         </div>
 
-        <el-form-item label="备注说明">
-          <el-input
-            v-model="prescriptionForm.notes"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注说明（选填）"
-            :disabled="isViewMode"
-          />
-        </el-form-item>
-
-        <el-form-item label="处方状态" v-if="!isViewMode">
-          <el-select v-model="prescriptionForm.status" style="width: 200px">
-            <el-option label="待处理" value="pending" />
-            <el-option label="已发药" value="dispensed" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
-          </el-select>
-        </el-form-item>
-
-        <el-divider />
-
-        <el-form-item label="总金额">
-          <span class="total-amount">¥{{ calculateTotalAmount().toFixed(2) }}</span>
-        </el-form-item>
-
-        <el-form-item v-if="!isViewMode">
-          <el-button @click="handleCancel">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="submitting"
-            @click="handleSave"
-          >
-            {{ isEdit ? '更新' : '保存' }}
-          </el-button>
-          <el-button
-            v-if="prescriptionForm.status === 'pending'"
-            type="success"
-            :loading="submitting"
-            @click="async () => {
-              prescriptionForm.status = 'dispensed'
-              await handleSave()
-            }"
-          >
-            提交并发性
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+        <div class="p-6 rounded-lg border bg-card">
+          <h3 class="text-base font-semibold mb-4">处方须知</h3>
+          <ul class="space-y-2 text-sm text-muted-foreground">
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              请确保诊断结果准确
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              药品用法用量需填写清楚
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-primary">•</span>
+              处方开具后需等待取药
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .prescription-edit {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.prescription-form {
   max-width: 1200px;
   margin: 0 auto;
-}
-
-.items-table {
-  margin: 20px 0;
-}
-
-.item-total {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.total-amount {
-  font-size: 20px;
-  color: #f56c6c;
-  font-weight: 700;
-}
-
-.loading-container {
-  padding: 20px 0;
 }
 </style>

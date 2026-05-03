@@ -87,6 +87,10 @@ public class ProductOrderService {
         return order;
     }
 
+    public void updateProductOrder(ProductOrder order) {
+        productOrderMapper.updateById(order);
+    }
+
     public void updateById(ProductOrder order) {
         productOrderMapper.updateById(order);
     }

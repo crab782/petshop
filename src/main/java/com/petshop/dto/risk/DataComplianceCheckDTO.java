@@ -81,6 +81,12 @@ public class DataComplianceCheckDTO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
 
+    @Schema(description = "是否合规")
+    private Boolean isCompliant;
+
+    @Schema(description = "数据类型")
+    private String dataType;
+
     /**
      * 检查详情嵌套类
      */

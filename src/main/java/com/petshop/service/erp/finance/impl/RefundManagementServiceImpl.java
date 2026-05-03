@@ -10,11 +10,13 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 退款管理 Service 实现类
@@ -34,7 +36,7 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
             wrapper.eq(RefundManagement::getOrderId, orderId);
         }
         if (status != null) {
-            wrapper.eq(RefundManagement::getStatus, status);
+            wrapper.eq(RefundManagement::getRefundStatus, status);
         }
         if (refundType != null) {
             wrapper.eq(RefundManagement::getRefundType, refundType);
@@ -74,10 +76,11 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
         RefundManagement refundManagement = new RefundManagement();
         refundManagement.setOrderId(orderId);
         refundManagement.setUserId(userId);
-        refundManagement.setAmount(amount);
-        refundManagement.setReason(reason);
+        refundManagement.setApplyRefundAmount(java.math.BigDecimal.valueOf(amount));
+        refundManagement.setRefundReason(0);
         refundManagement.setRefundType(refundType);
-        refundManagement.setStatus(0);
+        refundManagement.setRefundStatus(0);
+        refundManagement.setApplyTime(LocalDateTime.now());
         refundManagement.setCreatedAt(LocalDateTime.now());
         refundManagement.setUpdatedAt(LocalDateTime.now());
         
@@ -93,9 +96,10 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
             return ApiResponse.error("退款记录不存在");
         }
         
-        refundManagement.setStatus(approved ? 1 : 3);
-        refundManagement.setAuditOpinion(opinion);
-        refundManagement.setAuditTime(LocalDateTime.now());
+        refundManagement.setRefundStatus(approved ? 1 : 3);
+        refundManagement.setMerchantAuditOpinion(approved ? 1 : 0);
+        refundManagement.setMerchantAuditRemark(opinion);
+        refundManagement.setMerchantAuditTime(LocalDateTime.now());
         refundManagement.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(refundManagement);
@@ -110,8 +114,8 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
             return ApiResponse.error("退款记录不存在");
         }
         
-        refundManagement.setStatus(2);
-        refundManagement.setTransactionNo(transactionNo);
+        refundManagement.setRefundStatus(2);
+        refundManagement.setReturnLogisticsNo(transactionNo);
         refundManagement.setRefundTime(LocalDateTime.now());
         refundManagement.setUpdatedAt(LocalDateTime.now());
         
@@ -127,9 +131,9 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
             return ApiResponse.error("退款记录不存在");
         }
         
-        refundManagement.setStatus(3);
-        refundManagement.setRejectReason(reason);
-        refundManagement.setRejectTime(LocalDateTime.now());
+        refundManagement.setRefundStatus(3);
+        refundManagement.setMerchantAuditRemark(reason);
+        refundManagement.setMerchantAuditTime(LocalDateTime.now());
         refundManagement.setUpdatedAt(LocalDateTime.now());
         
         this.updateById(refundManagement);
@@ -140,7 +144,7 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
     @Override
     public ApiResponse<List<RefundManagement>> getPendingRefunds() {
         LambdaQueryWrapper<RefundManagement> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(RefundManagement::getStatus, 0)
+        wrapper.eq(RefundManagement::getRefundStatus, 0)
                 .orderByAsc(RefundManagement::getCreatedAt);
         List<RefundManagement> list = this.list(wrapper);
         return ApiResponse.success(list);
@@ -155,14 +159,15 @@ public class RefundManagementServiceImpl extends ServiceImpl<RefundManagementMap
         if (endDate != null) {
             wrapper.le(RefundManagement::getCreatedAt, endDate.atTime(23, 59, 59));
         }
-        wrapper.in(RefundManagement::getStatus, 1, 2);
+        wrapper.in(RefundManagement::getRefundStatus, 1, 2);
         
         List<RefundManagement> list = this.list(wrapper);
-        double total = list.stream()
-                .mapToDouble(RefundManagement::getAmount)
-                .sum();
+        BigDecimal total = list.stream()
+                .map(RefundManagement::getActualRefundAmount)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        return ApiResponse.success(Math.round(total * 100.0) / 100.0);
+        return ApiResponse.success(total.doubleValue());
     }
 
     @Override

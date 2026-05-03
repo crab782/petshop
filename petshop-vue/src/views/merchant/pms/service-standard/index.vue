@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  ElTable, ElTableColumn, ElButton, ElMessage, ElMessageBox, ElDialog,
-  ElForm, ElFormItem, ElInput, ElCard, ElTag, ElSwitch, ElDescriptions,
-  ElDescriptionsItem, ElEmpty, ElRadioGroup, ElRadio
-} from 'element-plus'
-import { Plus, Edit, Delete, ArrowLeft } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { ArrowLeft, Plus } from 'lucide-vue-next'
 import {
   updateServiceStandard,
   getServiceItemDetail,
@@ -14,18 +10,33 @@ import {
   type ServiceStandardUpdateRequest,
   type PmsServiceItem
 } from '@/api/pms/serviceItem'
+import Button from '@/components/ui/button/Button.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { Switch } from '@/components/ui/switch'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
 
 const route = useRoute()
 const router = useRouter()
 
-// 服务 ID
 const serviceItemId = ref<number>(0)
-
-// 服务标准数据
 const standard = ref<PmsServiceStandard | null>(null)
 const loading = ref(false)
-
-// 编辑弹窗
 const dialogVisible = ref(false)
 const dialogTitle = ref('编辑服务标准')
 
@@ -36,19 +47,8 @@ const formData = ref<ServiceStandardUpdateRequest>({
   status: 1
 })
 
-const formRef = ref()
-
-// 表单验证规则
-const rules = {
-  standardName: [{ required: true, message: '请输入标准名称', trigger: 'blur' }],
-  standardType: [{ required: true, message: '请选择标准类型', trigger: 'change' }],
-  standardContent: [{ required: true, message: '请输入标准要求', trigger: 'blur' }]
-}
-
-// 服务项目信息
 const serviceItem = ref<PmsServiceItem | null>(null)
 
-// 标准类型选项
 const standardTypes = [
   { value: 'quality', label: '质量标准' },
   { value: 'hygiene', label: '卫生标准' },
@@ -58,30 +58,24 @@ const standardTypes = [
   { value: 'other', label: '其他标准' }
 ]
 
-// 获取服务标准
 const fetchStandard = async () => {
   if (!serviceItemId.value) return
 
   loading.value = true
   try {
-    // 由于后端 API 没有直接获取标准的接口，我们通过服务 ID 获取
-    // 实际项目中应该有专门的接口获取服务标准
-    // 这里我们模拟从服务项中获取标准 ID，然后获取标准详情
-    // 暂时使用空数据，等待用户编辑时创建
     standard.value = null
   } catch (error) {
-    ElMessage.error('获取服务标准失败')
+    toast.error('获取服务标准失败')
     console.error('获取服务标准失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 加载服务项目信息
 const loadServiceItem = async () => {
   const id = route.query.serviceItemId as string
   if (!id) {
-    ElMessage.warning('未指定服务项目')
+    toast.warning('未指定服务项目')
     router.back()
     return
   }
@@ -90,24 +84,16 @@ const loadServiceItem = async () => {
   loading.value = true
   try {
     serviceItem.value = await getServiceItemDetail(serviceItemId.value)
-
-    // 如果有标准 ID，加载标准数据
-    if (serviceItem.value.standardId) {
-      // TODO: 调用获取标准详情的 API
-      // standard.value = await getServiceStandardDetail(serviceItem.value.standardId)
-    }
   } catch (error) {
-    ElMessage.error('获取服务项目信息失败')
+    toast.error('获取服务项目信息失败')
     console.error('获取服务项目信息失败:', error)
   } finally {
     loading.value = false
   }
 }
 
-// 编辑服务标准
 const handleEdit = () => {
   if (standard.value) {
-    // 编辑现有标准
     formData.value = {
       standardName: standard.value.standardName,
       standardType: standard.value.standardType,
@@ -115,7 +101,6 @@ const handleEdit = () => {
       status: standard.value.status
     }
   } else {
-    // 创建新标准
     formData.value = {
       standardName: '',
       standardType: 'quality',
@@ -127,34 +112,38 @@ const handleEdit = () => {
   dialogVisible.value = true
 }
 
-// 保存服务标准
 const handleSave = async () => {
-  if (!formRef.value) return
+  if (!formData.value.standardName) {
+    toast.error('请输入标准名称')
+    return
+  }
+  if (!formData.value.standardContent) {
+    toast.error('请输入标准要求')
+    return
+  }
 
-  await formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return
-
-    loading.value = true
-    try {
-      await updateServiceStandard(serviceItemId.value, formData.value)
-      ElMessage.success('服务标准保存成功')
-      dialogVisible.value = false
-      fetchStandard()
-    } catch (error) {
-      ElMessage.error('保存服务标准失败')
-      console.error('保存服务标准失败:', error)
-    } finally {
-      loading.value = false
-    }
-  })
+  loading.value = true
+  try {
+    await updateServiceStandard(serviceItemId.value, formData.value)
+    toast.success('服务标准保存成功')
+    dialogVisible.value = false
+    fetchStandard()
+  } catch (error) {
+    toast.error('保存服务标准失败')
+    console.error('保存服务标准失败:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
-// 返回
 const handleBack = () => {
   router.back()
 }
 
-// 初始化
+const getStandardTypeLabel = (type: string) => {
+  return standardTypes.find(t => t.value === type)?.label || type
+}
+
 onMounted(() => {
   loadServiceItem()
   fetchStandard()
@@ -163,128 +152,164 @@ onMounted(() => {
 
 <template>
   <div class="pms-service-standard">
-    <!-- 页面标题 -->
     <div class="page-header">
       <h2 class="page-title">服务标准管理</h2>
       <div class="header-actions">
-        <el-button :icon="ArrowLeft" @click="handleBack">返回</el-button>
-        <el-button type="primary" :icon="Plus" @click="handleEdit">
+        <Button variant="outline" @click="handleBack">
+          <ArrowLeft class="w-4 h-4 mr-1" />
+          返回
+        </Button>
+        <Button @click="handleEdit">
+          <Plus class="w-4 h-4 mr-1" />
           {{ standard ? '编辑标准' : '添加标准' }}
-        </el-button>
+        </Button>
       </div>
     </div>
 
-    <!-- 服务项目信息 -->
-    <el-card v-if="serviceItem" class="service-info-card" shadow="hover">
-      <el-descriptions title="当前服务项目" :column="3" border>
-        <el-descriptions-item label="服务名称">{{ serviceItem.name }}</el-descriptions-item>
-        <el-descriptions-item label="服务编码">{{ serviceItem.code || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="服务价格">¥{{ serviceItem.price }}</el-descriptions-item>
-        <el-descriptions-item label="服务时长">{{ serviceItem.duration }}分钟</el-descriptions-item>
-        <el-descriptions-item label="服务类型">{{ serviceItem.type || '其他' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="serviceItem.status === 1 ? 'success' : 'info'">
+    <div v-if="serviceItem" class="service-info-card mb-4 p-4 rounded-lg border bg-card">
+      <h3 class="text-base font-semibold mb-3">当前服务项目</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+        <div>
+          <span class="text-muted-foreground">服务名称：</span>
+          <span class="font-medium">{{ serviceItem.name }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务编码：</span>
+          <span class="font-medium">{{ serviceItem.code || '-' }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务价格：</span>
+          <span class="font-medium">¥{{ serviceItem.price }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务时长：</span>
+          <span class="font-medium">{{ serviceItem.duration }}分钟</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">服务类型：</span>
+          <span class="font-medium">{{ serviceItem.type || '其他' }}</span>
+        </div>
+        <div>
+          <span class="text-muted-foreground">状态：</span>
+          <Badge :variant="serviceItem.status === 1 ? 'success' : 'secondary'">
             {{ serviceItem.status === 1 ? '启用' : '禁用' }}
-          </el-tag>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-card>
-
-    <!-- 服务标准列表 -->
-    <el-card class="standard-card" shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">质量标准</span>
+          </Badge>
         </div>
-      </template>
-
-      <div v-loading="loading">
-        <div v-if="standard" class="standard-content">
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="标准名称">{{ standard.standardName }}</el-descriptions-item>
-            <el-descriptions-item label="标准类型">
-              <el-tag>
-                {{ standardTypes.find(t => t.value === standard.standardType)?.label || standard.standardType }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="标准要求" :span="2">
-              <div class="standard-detail">{{ standard.standardContent }}</div>
-            </el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <el-tag :type="standard.status === 1 ? 'success' : 'info'">
-                {{ standard.status === 1 ? '启用' : '禁用' }}
-              </el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="更新时间">
-              {{ standard.updatedAt ? new Date(standard.updatedAt).toLocaleString('zh-CN') : '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </div>
-        <el-empty v-else description="暂无服务标准，请点击"添加标准"添加" />
       </div>
-    </el-card>
+    </div>
 
-    <!-- 编辑弹窗 -->
-    <el-dialog
-      v-model="dialogVisible"
-      :title="dialogTitle"
-      width="700px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        label-width="100px"
-      >
-        <el-form-item label="标准名称" prop="standardName">
-          <el-input
-            v-model="formData.standardName"
-            placeholder="请输入标准名称"
-            maxlength="100"
-            show-word-limit
-          />
-        </el-form-item>
+    <div class="standard-card p-4 rounded-lg border bg-card">
+      <div class="card-header flex justify-between items-center mb-4">
+        <span class="text-base font-semibold">质量标准</span>
+      </div>
 
-        <el-form-item label="标准类型" prop="standardType">
-          <el-radio-group v-model="formData.standardType">
-            <el-radio
-              v-for="type in standardTypes"
-              :key="type.value"
-              :label="type.value"
-            >
-              {{ type.label }}
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
+      <div v-if="loading" class="flex justify-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
 
-        <el-form-item label="标准要求" prop="standardContent">
-          <el-input
-            v-model="formData.standardContent"
-            type="textarea"
-            :rows="6"
-            placeholder="请输入标准要求的详细内容"
-            maxlength="2000"
-            show-word-limit
-          />
-        </el-form-item>
+      <div v-else-if="standard" class="standard-content">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-3 rounded-lg bg-gray-50/50">
+            <span class="text-muted-foreground">标准名称：</span>
+            <span class="font-medium">{{ standard.standardName }}</span>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-50/50">
+            <span class="text-muted-foreground">标准类型：</span>
+            <Badge variant="outline">{{ getStandardTypeLabel(standard.standardType) }}</Badge>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-50/50 md:col-span-2">
+            <span class="text-muted-foreground">标准要求：</span>
+            <p class="mt-1 whitespace-pre-wrap">{{ standard.standardContent }}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-50/50">
+            <span class="text-muted-foreground">状态：</span>
+            <Badge :variant="standard.status === 1 ? 'success' : 'secondary'">
+              {{ standard.status === 1 ? '启用' : '禁用' }}
+            </Badge>
+          </div>
+          <div class="p-3 rounded-lg bg-gray-50/50">
+            <span class="text-muted-foreground">更新时间：</span>
+            <span>{{ standard.updatedAt ? new Date(standard.updatedAt).toLocaleString('zh-CN') : '-' }}</span>
+          </div>
+        </div>
+      </div>
 
-        <el-form-item label="启用状态" prop="status">
-          <el-switch
-            v-model="formData.status"
-            :active-value="1"
-            :inactive-value="0"
-            active-text="启用"
-            inactive-text="禁用"
-          />
-        </el-form-item>
-      </el-form>
+      <div v-else class="text-center py-12 text-muted-foreground">
+        暂无服务标准，请点击「添加标准」添加
+      </div>
+    </div>
 
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="loading" @click="handleSave">保存</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{{ dialogTitle }}</DialogTitle>
+          <DialogDescription>
+            请填写服务标准的详细信息
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="grid gap-4 py-4">
+          <div class="grid gap-2">
+            <Label for="standardName">标准名称</Label>
+            <Input
+              id="standardName"
+              v-model="formData.standardName"
+              placeholder="请输入标准名称"
+              maxlength="100"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <Label>标准类型</Label>
+            <div class="flex flex-wrap gap-4">
+              <label
+                v-for="type in standardTypes"
+                :key="type.value"
+                class="flex items-center gap-2 cursor-pointer"
+              >
+                <input
+                  type="radio"
+                  :value="type.value"
+                  v-model="formData.standardType"
+                  class="h-4 w-4"
+                />
+                <span class="text-sm">{{ type.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="standardContent">标准要求</Label>
+            <textarea
+              id="standardContent"
+              v-model="formData.standardContent"
+              placeholder="请输入标准要求的详细内容"
+              maxlength="2000"
+              rows="6"
+              class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <Label for="status">启用状态</Label>
+            <div class="flex items-center gap-2">
+              <Switch
+                :checked="formData.status === 1"
+                @update:checked="formData.status = $event ? 1 : 0"
+              />
+              <span class="text-sm text-muted-foreground">
+                {{ formData.status === 1 ? '启用' : '禁用' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :disabled="loading" @click="handleSave">保存</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
@@ -310,34 +335,5 @@ onMounted(() => {
 .header-actions {
   display: flex;
   gap: 10px;
-}
-
-.service-info-card {
-  margin-bottom: 20px;
-}
-
-.standard-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.standard-content {
-  padding: 10px 0;
-}
-
-.standard-detail {
-  white-space: pre-wrap;
-  line-height: 1.8;
-  color: #606266;
 }
 </style>

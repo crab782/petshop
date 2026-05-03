@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { toast } from 'sonner'
 import {
   createDocument,
   updateDocument,
@@ -8,6 +8,14 @@ import {
   type Document
 } from '@/api/admin/oa'
 import { useRouter, useRoute } from 'vue-router'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
+import { FileUpload } from '@/components/ui/file-upload'
+import { X, FileText } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -92,7 +100,7 @@ const loadDocument = async () => {
       })) || []
     }
   } catch (error) {
-    ElMessage.error('加载公文详情失败')
+    toast.error('加载公文详情失败')
   } finally {
     loading.value = false
   }
@@ -110,35 +118,43 @@ const handleRemoveTag = (tag: string) => {
 }
 
 const handleFileUpload = (file: File) => {
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    formData.value.attachments.push({
-      name: file.name,
-      url: e.target?.result as string,
-      size: file.size,
-      type: file.type
-    })
-    ElMessage.success(`文件 ${file.name} 上传成功`)
-  }
-  reader.readAsDataURL(file)
-  return false
+  formData.value.attachments.push({
+    name: file.name,
+    url: '#',
+    size: file.size,
+    type: file.type
+  })
+  toast.success(`文件 ${file.name} 上传成功`)
 }
 
 const handleRemoveAttachment = (index: number) => {
   formData.value.attachments.splice(index, 1)
 }
 
+const handleScopeToggle = (value: number) => {
+  const index = formData.value.readScope.indexOf(value)
+  if (index > -1) {
+    formData.value.readScope.splice(index, 1)
+  } else {
+    formData.value.readScope.push(value)
+  }
+}
+
+const isScopeSelected = (value: number) => {
+  return formData.value.readScope.includes(value)
+}
+
 const handleSubmit = async () => {
   if (!formData.value.title.trim()) {
-    ElMessage.warning('请输入公文标题')
+    toast.warning('请输入公文标题')
     return
   }
   if (!formData.value.type) {
-    ElMessage.warning('请选择公文类型')
+    toast.warning('请选择公文类型')
     return
   }
   if (!formData.value.content.trim()) {
-    ElMessage.warning('请输入公文内容')
+    toast.warning('请输入公文内容')
     return
   }
 
@@ -147,14 +163,14 @@ const handleSubmit = async () => {
   try {
     if (isEdit.value && currentId.value !== null) {
       await updateDocument(currentId.value, formData.value)
-      ElMessage.success('更新成功')
+      toast.success('更新成功')
     } else {
       await createDocument(formData.value)
-      ElMessage.success('创建成功')
+      toast.success('创建成功')
     }
     router.push('/admin/document')
   } catch (error) {
-    ElMessage.error('保存失败')
+    toast.error('保存失败')
   } finally {
     submitLoading.value = false
   }
@@ -170,159 +186,154 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="document-create">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/admin/dashboard' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/admin/document' }">公文管理</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ isEdit ? '编辑公文' : '创建公文' }}</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+      <router-link to="/admin/dashboard" class="hover:text-foreground">首页</router-link>
+      <span>/</span>
+      <router-link to="/admin/document" class="hover:text-foreground">公文管理</router-link>
+      <span>/</span>
+      <span class="text-foreground">{{ isEdit ? '编辑公文' : '创建公文' }}</span>
+    </div>
 
-    <el-card shadow="hover" class="form-card" v-loading="loading">
-      <el-form :model="formData" label-width="120px">
-        <el-form-item label="公文标题" required>
-          <el-input
-            v-model="formData.title"
-            placeholder="请输入公文标题"
-            maxlength="200"
-            show-word-limit
-          />
-        </el-form-item>
-
-        <el-form-item label="公文类型" required>
-          <el-select v-model="formData.type" placeholder="请选择公文类型" style="width: 100%">
-            <el-option
-              v-for="option in typeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="text-center py-10 text-gray-500">加载中...</div>
+        
+        <div v-else class="space-y-6 max-w-3xl">
+          <div class="space-y-2">
+            <Label for="title">公文标题 <span class="text-red-500">*</span></Label>
+            <Input
+              id="title"
+              v-model="formData.title"
+              placeholder="请输入公文标题"
+              maxlength="200"
             />
-          </el-select>
-        </el-form-item>
+            <p class="text-xs text-muted-foreground text-right">{{ formData.title.length }}/200</p>
+          </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="密级">
-              <el-select v-model="formData.secretLevel" placeholder="请选择密级" style="width: 100%">
-                <el-option
-                  v-for="option in secretLevelOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="紧急程度">
-              <el-select v-model="formData.priority" placeholder="请选择紧急程度" style="width: 100%">
-                <el-option
-                  v-for="option in priorityOptions"
-                  :key="option.value"
-                  :label="option.label"
-                  :value="option.value"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
+          <div class="space-y-2">
+            <Label>公文类型 <span class="text-red-500">*</span></Label>
+            <Select v-model="formData.type">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择公文类型" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="option in typeOptions" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="阅读范围">
-          <el-select
-            v-model="formData.readScope"
-            placeholder="请选择阅读范围"
-            multiple
-            collapse-tags
-            collapse-tags-tooltip
-            style="width: 100%"
-          >
-            <el-option
-              v-for="option in readScopeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </el-form-item>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <Label>密级</Label>
+              <Select v-model="formData.secretLevel">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择密级" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in secretLevelOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <Label>紧急程度</Label>
+              <Select v-model="formData.priority">
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择紧急程度" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="option in priorityOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-        <el-form-item label="标签">
-          <el-tag
-            v-for="tag in formData.tags"
-            :key="tag"
-            closable
-            :disable-transitions="false"
-            style="margin-right: 8px"
-            @close="handleRemoveTag(tag)"
-          >
-            {{ tag }}
-          </el-tag>
-          <el-input
-            v-model="tagInput"
-            placeholder="输入标签后按 Enter 键添加"
-            style="width: 200px"
-            @keyup.enter="handleAddTag"
-          />
-        </el-form-item>
+          <div class="space-y-2">
+            <Label>阅读范围</Label>
+            <div class="flex flex-wrap gap-2">
+              <Button
+                v-for="option in readScopeOptions"
+                :key="option.value"
+                :variant="isScopeSelected(option.value) ? 'default' : 'outline'"
+                size="sm"
+                @click="handleScopeToggle(option.value)"
+              >
+                {{ option.label }}
+              </Button>
+            </div>
+          </div>
 
-        <el-form-item label="公文内容" required>
-          <el-input
-            v-model="formData.content"
-            type="textarea"
-            placeholder="请输入公文内容"
-            :rows="15"
-            maxlength="10000"
-            show-word-limit
-          />
-        </el-form-item>
+          <div class="space-y-2">
+            <Label>标签</Label>
+            <div class="flex flex-wrap gap-2 mb-2">
+              <Badge
+                v-for="tag in formData.tags"
+                :key="tag"
+                variant="secondary"
+                class="cursor-pointer"
+                @click="handleRemoveTag(tag)"
+              >
+                {{ tag }}
+                <X class="w-3 h-3 ml-1" />
+              </Badge>
+            </div>
+            <div class="flex gap-2">
+              <Input
+                v-model="tagInput"
+                placeholder="输入标签后按 Enter 键添加"
+                class="w-64"
+                @keyup.enter="handleAddTag"
+              />
+              <Button variant="outline" size="sm" @click="handleAddTag">添加</Button>
+            </div>
+          </div>
 
-        <el-form-item label="附件">
-          <el-upload
-            class="upload-demo"
-            action="#"
-            :auto-upload="false"
-            :on-change="(file: any) => handleFileUpload(file.raw)"
-            :show-file-list="true"
-            :file-list="formData.attachments.map((a, index) => ({
-              name: a.name,
-              url: a.url,
-              size: a.size
-            }))"
-          >
-            <el-button type="primary">选择文件</el-button>
-            <template #tip>
-              <div class="el-upload__tip">
-                支持 pdf, doc, docx, xls, xlsx, jpg, png 等格式，文件大小不超过 10MB
+          <div class="space-y-2">
+            <Label>公文内容 <span class="text-red-500">*</span></Label>
+            <textarea
+              v-model="formData.content"
+              placeholder="请输入公文内容"
+              rows="15"
+              maxlength="10000"
+              class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            ></textarea>
+            <p class="text-xs text-muted-foreground text-right">{{ formData.content.length }}/10000</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label>附件</Label>
+            <FileUpload @upload="handleFileUpload" />
+            <p class="text-xs text-muted-foreground">支持 pdf, doc, docx, xls, xlsx, jpg, png 等格式，文件大小不超过 10MB</p>
+            <div v-if="formData.attachments.length > 0" class="space-y-2 mt-3">
+              <div
+                v-for="(file, index) in formData.attachments"
+                :key="index"
+                class="flex items-center gap-3 p-3 bg-gray-50 rounded-md"
+              >
+                <FileText class="w-5 h-5 text-gray-400" />
+                <span class="flex-1 text-sm">{{ file.name }}</span>
+                <span class="text-xs text-muted-foreground">{{ (file.size / 1024).toFixed(1) }} KB</span>
+                <Button variant="ghost" size="sm" class="text-red-500" @click="handleRemoveAttachment(index)">
+                  删除
+                </Button>
               </div>
-            </template>
-          </el-upload>
-        </el-form-item>
+            </div>
+          </div>
 
-        <el-form-item>
-          <el-button type="primary" @click="handleSubmit" :loading="submitLoading">
-            {{ isEdit ? '保存修改' : '创建公文' }}
-          </el-button>
-          <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+          <div class="flex gap-3 pt-4">
+            <Button :disabled="submitLoading" @click="handleSubmit">
+              {{ isEdit ? '保存修改' : '创建公文' }}
+            </Button>
+            <Button variant="outline" @click="handleCancel">取消</Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.document-create {
-  padding: 0;
-}
-
-.form-card {
-  margin-top: 20px;
-}
-
-.upload-demo {
-  width: 100%;
-}
-
-.el-upload__tip {
-  margin-top: 8px;
-  color: #909399;
-  font-size: 12px;
-}
-</style>

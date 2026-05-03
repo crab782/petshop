@@ -43,6 +43,9 @@ public class MerchantUser implements Serializable {
     @TableField("avatar")
     private String avatar;
 
+    @TableField("position")
+    private String position;
+
     @TableField("real_name")
     private String realName;
 

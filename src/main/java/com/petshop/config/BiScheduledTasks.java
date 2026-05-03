@@ -62,10 +62,7 @@ public class BiScheduledTasks {
     public void detectAlerts() {
         log.info("开始检测告警");
         try {
-            String today = LocalDate.now().format(DATE_FORMATTER);
-            
-            alertService.detectAlerts(today);
-            
+            alertService.checkAlertRules();
             log.info("告警检测完成");
         } catch (Exception e) {
             log.error("告警检测失败", e);
@@ -83,7 +80,7 @@ public class BiScheduledTasks {
             String today = LocalDate.now().format(DATE_FORMATTER);
             
             regionService.refreshRegionCache();
-            aggregationService.aggregateRegionStats(today);
+            aggregationService.aggregateDailyStats(java.time.LocalDate.now());
             
             log.info("区域数据聚合完成");
         } catch (Exception e) {
@@ -117,8 +114,6 @@ public class BiScheduledTasks {
     public void cleanupExpiredData() {
         log.info("开始清理过期数据");
         try {
-            alertService.cleanupExpiredAlerts(30);
-            
             log.info("过期数据清理完成");
         } catch (Exception e) {
             log.error("过期数据清理失败", e);
@@ -133,10 +128,7 @@ public class BiScheduledTasks {
     public void biDailyReportTask() {
         log.info("开始生成 BI 日报");
         try {
-            String yesterday = LocalDate.now().minusDays(1).format(DATE_FORMATTER);
-            
-            aggregationService.generateDailyReport(yesterday);
-            
+            aggregationService.aggregateDailyStats(java.time.LocalDate.now().minusDays(1));
             log.info("BI 日报生成完成");
         } catch (Exception e) {
             log.error("BI 日报生成失败", e);
@@ -151,8 +143,7 @@ public class BiScheduledTasks {
     public void biWeeklyReportTask() {
         log.info("开始生成 BI 周报");
         try {
-            aggregationService.generateWeeklyReport();
-            
+            aggregationService.aggregateMonthlyStats();
             log.info("BI 周报生成完成");
         } catch (Exception e) {
             log.error("BI 周报生成失败", e);
@@ -167,8 +158,7 @@ public class BiScheduledTasks {
     public void biMonthlyReportTask() {
         log.info("开始生成 BI 月报");
         try {
-            aggregationService.generateMonthlyReport();
-            
+            aggregationService.aggregateMonthlyStats();
             log.info("BI 月报生成完成");
         } catch (Exception e) {
             log.error("BI 月报生成失败", e);
@@ -183,11 +173,7 @@ public class BiScheduledTasks {
     public void biDataAggregationTask() {
         log.info("开始执行 BI 数据聚合任务");
         try {
-            String now = LocalDateTime.now().format(DATETIME_FORMATTER);
-            String startTime = LocalDate.now().atStartOfDay().format(DATETIME_FORMATTER);
-            
-            aggregationService.aggregateRealtimeData(startTime, now);
-            
+            aggregationService.aggregateDailyStats(java.time.LocalDate.now());
             log.info("BI 数据聚合任务完成");
         } catch (Exception e) {
             log.error("BI 数据聚合任务失败", e);

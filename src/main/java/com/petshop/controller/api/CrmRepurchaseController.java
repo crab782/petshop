@@ -58,14 +58,14 @@ public class CrmRepurchaseController {
 
     @Operation(summary = "获取复购统计", description = "获取商家复购统计数据，包括复购率、复购金额等")
     @GetMapping("/repurchase/stats")
-    public ResponseEntity<ApiResponse<RepurchaseStatsDTO>> getRepurchaseStats(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getRepurchaseStats(
             @Parameter(description = "开始日期", example = "2024-01-01") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
             @Parameter(description = "结束日期", example = "2024-12-31") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
         Merchant merchant = getCurrentMerchant();
         try {
             LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
             LocalDate end = endDate != null ? endDate : LocalDate.now();
-            RepurchaseStatsDTO stats = crmRepurchaseService.getRepurchaseStats(merchant.getId(), start, end);
+            Map<String, Object> stats = crmRepurchaseService.getRepurchaseStats(merchant.getId(), start, end);
             return ResponseEntity.ok(ApiResponse.success(stats));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -211,7 +211,7 @@ public class CrmRepurchaseController {
 
     @Operation(summary = "获取推荐记录", description = "获取客户推荐记录列表")
     @GetMapping("/repurchase/referrals")
-    public ResponseEntity<ApiResponse<List<CrmReferral>>> getReferrals(
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getReferrals(
             @Parameter(description = "页码", example = "0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "每页大小", example = "10") @RequestParam(defaultValue = "10") int size,
             @Parameter(description = "推荐状态") @RequestParam(required = false) String status,
@@ -219,7 +219,7 @@ public class CrmRepurchaseController {
             @Parameter(description = "结束日期", example = "2024-12-31") @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
         Merchant merchant = getCurrentMerchant();
         try {
-            List<CrmReferral> referrals = crmRepurchaseService.getReferrals(
+            List<Map<String, Object>> referrals = crmRepurchaseService.getReferrals(
                     merchant.getId(), page, size, status, startDate, endDate);
             return ResponseEntity.ok(ApiResponse.success(referrals));
         } catch (Exception e) {
@@ -230,10 +230,10 @@ public class CrmRepurchaseController {
 
     @Operation(summary = "获取推荐记录详情", description = "根据推荐记录 ID 获取详细信息")
     @GetMapping("/repurchase/referrals/{id}")
-    public ResponseEntity<ApiResponse<CrmReferral>> getReferral(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getReferral(
             @Parameter(description = "推荐记录 ID", example = "1") @PathVariable Integer id) {
         Merchant merchant = getCurrentMerchant();
-        CrmReferral referral = crmRepurchaseService.getReferralById(id, merchant.getId());
+        Map<String, Object> referral = crmRepurchaseService.getReferralById(id, merchant.getId());
         if (referral == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(404, "推荐记录不存在"));
@@ -287,7 +287,7 @@ public class CrmRepurchaseController {
 
     @Operation(summary = "更新推荐记录状态", description = "更新推荐记录的状态（审核/通过/拒绝）")
     @PutMapping("/repurchase/referrals/{id}/status")
-    public ResponseEntity<ApiResponse<CrmReferral>> updateReferralStatus(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> updateReferralStatus(
             @Parameter(description = "推荐记录 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "状态信息") @RequestBody Map<String, String> request) {
         Merchant merchant = getCurrentMerchant();
@@ -305,7 +305,7 @@ public class CrmRepurchaseController {
                         .body(ApiResponse.error(400, "无效的状态，只能是 pending、approved 或 rejected"));
             }
 
-            CrmReferral updatedReferral = crmRepurchaseService.updateReferralStatus(
+            Map<String, Object> updatedReferral = crmRepurchaseService.updateReferralStatus(
                     id, status, remark, merchant.getId());
             
             if (updatedReferral == null) {

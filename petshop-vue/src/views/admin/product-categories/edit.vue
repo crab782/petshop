@@ -1,265 +1,220 @@
-<template>
-  <el-dialog
-    v-model="dialogVisible"
-    :title="isEdit ? '编辑商品类目' : '添加商品类目'"
-    width="600px"
-    :close-on-click-modal="false"
-    @closed="handleClosed"
-  >
-    <el-form
-      ref="formRef"
-      :model="formData"
-      :rules="formRules"
-      label-width="100px"
-      label-position="right"
-    >
-      <el-form-item label="类目名称" prop="name">
-        <el-input
-          v-model="formData.name"
-          placeholder="请输入类目名称"
-          maxlength="100"
-          show-word-limit
-        />
-      </el-form-item>
-
-      <el-form-item label="类目编码" prop="code">
-        <el-input
-          v-model="formData.code"
-          placeholder="请输入类目编码（英文或数字）"
-          maxlength="50"
-          :disabled="isEdit"
-        />
-        <div class="form-tip">类目编码唯一，新增后不可修改</div>
-      </el-form-item>
-
-      <el-form-item label="父级类目" prop="parentId">
-        <el-tree-select
-          v-model="formData.parentId"
-          :data="categoryTreeOptions"
-          placeholder="选择父级类目（不选则为根类目）"
-          check-strictly
-          :render-after-expand="false"
-          clearable
-        />
-      </el-form-item>
-
-      <el-form-item label="类目层级" prop="level">
-        <el-input-number v-model="formData.level" :min="1" :max="5" disabled />
-      </el-form-item>
-
-      <el-form-item label="类目图标" prop="icon">
-        <el-select
-          v-model="formData.icon"
-          placeholder="选择图标"
-          clearable
-          style="width: 100%"
-        >
-          <el-option label="文件夹" value="Folder" />
-          <el-option label="商品" value="ShoppingCart" />
-          <el-option label="服务" value="Service" />
-          <el-option label="宠物" value="Delete" />
-          <el-option label="设置" value="Setting" />
-          <el-option label="星形" value="Star" />
-          <el-option label="心形" value="Heart" />
-          <el-option label="警告" value="Warning" />
-          <el-option label="成功" value="CircleCheck" />
-          <el-option label="信息" value="InfoFilled" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item label="排序" prop="sortOrder">
-        <el-input-number v-model="formData.sortOrder" :min="0" :max="999" />
-        <div class="form-tip">数字越小越靠前</div>
-      </el-form-item>
-
-      <el-form-item label="状态" prop="status">
-        <el-radio-group v-model="formData.status">
-          <el-radio label="enabled">启用</el-radio>
-          <el-radio label="disabled">禁用</el-radio>
-        </el-radio-group>
-      </el-form-item>
-
-      <el-form-item label="描述" prop="description">
-        <el-input
-          v-model="formData.description"
-          type="textarea"
-          :rows="3"
-          placeholder="请输入类目描述"
-          maxlength="500"
-          show-word-limit
-        />
-      </el-form-item>
-    </el-form>
-
-    <template #footer>
-      <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" :loading="loading" @click="handleSubmit">
-        确定
-      </el-button>
-    </template>
-  </el-dialog>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { toast } from 'sonner'
+import { ArrowLeft } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Label from '@/components/ui/label/Label.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  getProductCategoryDetail,
   createProductCategory,
   updateProductCategory,
-  getProductCategoryTree
+  getProductCategories
 } from '@/api/productCategory'
-import type { ProductCategory } from '@/api/productCategory'
 
-interface Props {
-  visible: boolean
-  category?: ProductCategory | null
+interface FormData {
+  name: string
+  parentId: number | null
+  parentName: string
+  icon: string
+  sort: number
+  status: boolean
+  description: string
 }
 
-interface Emits {
-  (e: 'update:visible', value: boolean): void
-  (e: 'success'): void
+interface Category {
+  id: number
+  name: string
+  children?: Category[]
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  category: null
-})
-
-const emit = defineEmits<Emits>()
-
-const formRef = ref<FormInstance>()
+const route = useRoute()
+const router = useRouter()
 const loading = ref(false)
-const categoryTreeOptions = ref<ProductCategory[]>([])
+const submitLoading = ref(false)
+const categoryTree = ref<Category[]>([])
 
-const formData = reactive<Partial<ProductCategory>>({
+const isEdit = computed(() => !!route.query.id)
+
+const formData = reactive<FormData>({
   name: '',
-  code: '',
-  parentId: undefined,
-  level: 1,
+  parentId: null,
+  parentName: '',
   icon: '',
-  sortOrder: 0,
-  status: 'enabled',
+  sort: 0,
+  status: true,
   description: ''
 })
 
-const formRules: FormRules = {
-  name: [
-    { required: true, message: '请输入类目名称', trigger: 'blur' },
-    { min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入类目编码', trigger: 'blur' },
-    {
-      pattern: /^[a-zA-Z0-9_-]+$/,
-      message: '只能包含字母、数字、下划线和横杠',
-      trigger: 'blur'
-    }
-  ],
-  level: [
-    { required: true, message: '请选择类目层级', trigger: 'change' }
-  ],
-  sortOrder: [
-    { required: true, message: '请输入排序', trigger: 'change' }
-  ],
-  status: [
-    { required: true, message: '请选择状态', trigger: 'change' }
-  ]
-}
-
-const dialogVisible = computed({
-  get: () => props.visible,
-  set: (value) => emit('update:visible', value)
-})
-
-const isEdit = computed(() => !!props.category?.id)
-
 const loadCategoryTree = async () => {
   try {
-    const res = await getProductCategoryTree()
-    categoryTreeOptions.value = res.data || []
+    const data = await getProductCategories()
+    categoryTree.value = data || []
   } catch (error: any) {
-    console.error('加载类目树失败:', error)
+    console.error('Error loading category tree:', error)
   }
 }
 
-const resetForm = () => {
-  formData.name = ''
-  formData.code = ''
-  formData.parentId = undefined
-  formData.level = 1
-  formData.icon = ''
-  formData.sortOrder = 0
-  formData.status = 'enabled'
-  formData.description = ''
+const loadCategoryDetail = async () => {
+  const id = route.query.id as string
+  if (!id) return
+
+  loading.value = true
+  try {
+    const data = await getProductCategoryDetail(id)
+    Object.assign(formData, data)
+  } catch (error: any) {
+    toast.error(error.message || '加载类目详情失败')
+    console.error('Error loading category detail:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
-const initForm = () => {
-  if (props.category) {
-    Object.assign(formData, {
-      id: props.category.id,
-      name: props.category.name,
-      code: props.category.code,
-      parentId: props.category.parentId,
-      level: props.category.level || 1,
-      icon: props.category.icon || '',
-      sortOrder: props.category.sortOrder || 0,
-      status: props.category.status || 'enabled',
-      description: props.category.description || ''
-    })
-
-    if (props.category.parentId) {
-      formData.level = (props.category.level || 0) + 1
-    }
-  } else if (props.category?.id) {
-    formData.parentId = props.category.id
-    formData.level = (props.category.level || 0) + 1
-  }
+const handleBack = () => {
+  router.push({ path: '/admin/product-categories' })
 }
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
-
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-
-    loading.value = true
-    try {
-      if (isEdit.value && props.category?.id) {
-        await updateProductCategory(props.category.id, formData)
-        ElMessage.success('更新成功')
-      } else {
-        await createProductCategory(formData)
-        ElMessage.success('创建成功')
-      }
-      dialogVisible.value = false
-      emit('success')
-    } catch (error: any) {
-      ElMessage.error(isEdit.value ? '更新失败：' + error.message : '创建失败：' + error.message)
-    } finally {
-      loading.value = false
-    }
-  })
-}
-
-const handleClosed = () => {
-  formRef.value?.resetFields()
-  resetForm()
-}
-
-watch(() => props.visible, (val) => {
-  if (val) {
-    initForm()
+  if (!formData.name) {
+    toast.warning('请输入类目名称')
+    return
   }
-})
+
+  submitLoading.value = true
+  try {
+    const data = { ...formData }
+
+    if (isEdit.value && route.query.id) {
+      await updateProductCategory(route.query.id, data)
+      toast.success('更新成功')
+    } else {
+      await createProductCategory(data)
+      toast.success('创建成功')
+    }
+
+    handleBack()
+  } catch (error: any) {
+    toast.error(error.message || '保存失败')
+    console.error('Error saving category:', error)
+  } finally {
+    submitLoading.value = false
+  }
+}
 
 onMounted(() => {
   loadCategoryTree()
+  if (isEdit.value) {
+    loadCategoryDetail()
+  }
 })
 </script>
 
-<style scoped lang="scss">
-.form-tip {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 5px;
-}
-</style>
+<template>
+  <div class="p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <Button variant="ghost" @click="handleBack">
+        <ArrowLeft class="h-4 w-4 mr-2" />
+        返回
+      </Button>
+      <h2 class="text-xl font-semibold">{{ isEdit ? '编辑类目' : '新建类目' }}</h2>
+    </div>
+
+    <Card>
+      <CardContent class="pt-6">
+        <div v-if="loading" class="flex items-center justify-center py-20">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+
+        <form v-else class="space-y-6 max-w-[600px]">
+          <div class="space-y-2">
+            <Label required>类目名称</Label>
+            <Input
+              v-model="formData.name"
+              placeholder="请输入类目名称"
+              maxlength="50"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label>上级类目</Label>
+            <Select v-model="formData.parentId">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择上级类目（不选则为一级类目）" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="0">无（一级类目）</SelectItem>
+                <template v-for="category in categoryTree" :key="category.id">
+                  <SelectItem :value="category.id">{{ category.name }}</SelectItem>
+                  <template v-if="category.children && category.children.length > 0">
+                    <SelectItem 
+                      v-for="child in category.children" 
+                      :key="child.id" 
+                      :value="child.id"
+                    >
+                      └ {{ child.name }}
+                    </SelectItem>
+                  </template>
+                </template>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2">
+            <Label>类目图标</Label>
+            <Input
+              v-model="formData.icon"
+              placeholder="请输入图标 URL 或图标类名"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label>排序</Label>
+            <Input
+              v-model.number="formData.sort"
+              type="number"
+              placeholder="请输入排序值（数值越大越靠前）"
+              min="0"
+            />
+          </div>
+
+          <div class="flex items-center justify-between p-4 border rounded-lg w-48">
+            <Label class="cursor-pointer">启用状态</Label>
+            <Switch v-model="formData.status" />
+          </div>
+
+          <div class="space-y-2">
+            <Label>类目描述</Label>
+            <textarea
+              v-model="formData.description"
+              placeholder="请输入类目描述"
+              rows="4"
+              maxlength="200"
+              class="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+
+          <hr class="border-border" />
+
+          <div class="flex gap-3">
+            <Button type="button" :disabled="submitLoading" @click="handleSubmit">
+              {{ submitLoading ? '保存中...' : '保存' }}
+            </Button>
+            <Button type="button" variant="outline" @click="handleBack">取消</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  </div>
+</template>

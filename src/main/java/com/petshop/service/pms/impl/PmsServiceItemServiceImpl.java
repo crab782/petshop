@@ -24,13 +24,20 @@ public class PmsServiceItemServiceImpl implements PmsServiceItemService {
     @Override
     public List<PmsServiceItem> findByMerchantId(Integer merchantId) {
         log.info("查询商家服务项目列表：merchantId={}", merchantId);
-        return pmsServiceItemMapper.selectByMerchantId(merchantId);
+        LambdaQueryWrapper<PmsServiceItem> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceItem::getMerchantId, merchantId);
+        wrapper.orderByDesc(PmsServiceItem::getCreatedAt);
+        return pmsServiceItemMapper.selectList(wrapper);
     }
 
     @Override
     public List<PmsServiceItem> findByMerchantIdAndStatus(Integer merchantId, Integer status) {
         log.info("查询商家服务项目列表：merchantId={}, status={}", merchantId, status);
-        return pmsServiceItemMapper.selectByMerchantIdAndStatus(merchantId, status);
+        LambdaQueryWrapper<PmsServiceItem> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceItem::getMerchantId, merchantId);
+        wrapper.eq(PmsServiceItem::getStatus, status);
+        wrapper.orderByDesc(PmsServiceItem::getCreatedAt);
+        return pmsServiceItemMapper.selectList(wrapper);
     }
 
     @Override
@@ -42,7 +49,7 @@ public class PmsServiceItemServiceImpl implements PmsServiceItemService {
     @Override
     public PmsServiceItem findByIdWithMerchant(Integer id) {
         log.info("查询服务项目（含商家信息）：id={}", id);
-        return pmsServiceItemMapper.selectByIdWithMerchant(id);
+        return pmsServiceItemMapper.selectById(id);
     }
 
     @Override

@@ -13,4 +13,6 @@ public class ReviewExportRequest {
     private Integer minRating;
     private Integer maxRating;
     private String format;
+    private String dateRange;
+    private java.util.List<Long> merchantIds;
 }

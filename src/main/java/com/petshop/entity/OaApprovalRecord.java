@@ -49,6 +49,12 @@ public class OaApprovalRecord {
     private Integer approverId;
 
     /**
+     * 操作人 ID
+     */
+    @Schema(description = "操作人 ID")
+    private Integer operatorId;
+
+    /**
      * 审批人姓名
      */
     @Schema(description = "审批人姓名")
@@ -61,10 +67,16 @@ public class OaApprovalRecord {
     private String action;
 
     /**
-     * 审批意见
+     * 审批意见/评论
      */
     @Schema(description = "审批意见")
     private String opinion;
+
+    /**
+     * 评论
+     */
+    @Schema(description = "评论")
+    private String comment;
 
     /**
      * 审批状态

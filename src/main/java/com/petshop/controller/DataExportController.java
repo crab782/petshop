@@ -365,7 +365,7 @@ public class DataExportController {
             } else if (userId != null) {
                 responses = platformSurveyService.listResponsesByUserId(userId);
             } else {
-                Page<PlatformSurveyResponse> page = platformSurveyService.page(1, 1000);
+                Page<PlatformSatisfactionSurvey> page = platformSurveyService.page(1, 1000);
                 responses = convertToResponses(page.getRecords());
             }
             

@@ -90,4 +90,11 @@ public class MerchantUserDetails {
     public boolean isStaff() {
         return "staff".equalsIgnoreCase(role);
     }
+    
+    /**
+     * 获取用户ID（别名方法）
+     */
+    public Integer getId() {
+        return userId;
+    }
 }

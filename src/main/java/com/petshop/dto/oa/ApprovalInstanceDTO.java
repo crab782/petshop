@@ -108,4 +108,10 @@ public class ApprovalInstanceDTO {
 
     @Schema(description = "总节点数")
     private Integer totalNodes;
+
+    @Schema(description = "审批标题")
+    private String approvalTitle;
+
+    @Schema(description = "审批类型")
+    private ApprovalType approvalType;
 }

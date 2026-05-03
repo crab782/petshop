@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -296,5 +297,15 @@ public class BiAlertActionServiceImpl implements BiAlertActionService {
 
             log.info("解冻商家：merchantId={}", merchantId);
         }
+    }
+
+    @Override
+    public List<BiAlertAction> getAllActions() {
+        return List.of();
+    }
+
+    @Override
+    public BiAlertAction getActionById(Long id) {
+        return null;
     }
 }

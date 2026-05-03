@@ -78,7 +78,7 @@ public class OrderCompletionListener {
             String source = "online".equals(orderType) ? "线上" : "到店";
             if (!source.equals(customer.getSource())) {
                 customer.setSource(source);
-                crmCustomerService.updateCustomer(customer);
+                crmCustomerService.saveOrUpdateCustomer(customer);
             }
             
             log.info("客户数据同步成功：customerId={}, userId={}", customer.getId(), userId);
@@ -103,7 +103,7 @@ public class OrderCompletionListener {
             customer.setSource("到店");
         }
         
-        return crmCustomerService.createCustomer(customer);
+        return crmCustomerService.createCrmCustomer(customer);
     }
 
     private void updateMemberPoints(Integer userId, java.math.BigDecimal amount) {

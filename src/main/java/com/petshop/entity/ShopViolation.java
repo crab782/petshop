@@ -120,6 +120,12 @@ public class ShopViolation implements Serializable {
     private LocalDateTime appealTime;
 
     /**
+     * 状态：0-待审核，1-正常，2-已撤销
+     */
+    @TableField("status")
+    private Integer status;
+
+    /**
      * 创建时间
      */
     @TableField(value = "created_at", fill = FieldFill.INSERT)

@@ -22,9 +22,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -199,7 +201,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             LambdaQueryWrapper<RiskSensitiveWord> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(RiskSensitiveWord::getWord, word);
             
-            if (count(wrapper) > 0) {
+            if (riskSensitiveWordMapper.selectCount(wrapper) > 0) {
                 log.warn("敏感词已存在，word: {}", word);
                 throw new BusinessException("敏感词已存在");
             }
@@ -212,7 +214,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             sensitiveWord.setHitCount(0);
             sensitiveWord.setStatus("enabled");
             
-            boolean success = save(sensitiveWord);
+            boolean success = riskSensitiveWordMapper.insert(sensitiveWord) > 0;
             if (success) {
                 // 3. 更新缓存
                 SENSITIVE_WORD_CACHE.put(word, sensitiveWord);
@@ -293,23 +295,23 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
         
         wrapper.orderByDesc(RiskSensitiveWord::getHitCount);
         
-        return riskSensitiveWordMapper.selectPage(page, wrapper);
+        return riskSensitiveWordMapper.selectPage((Page<RiskSensitiveWord>) page, wrapper);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean handleContentReport(ContentReportDTO reportDTO) {
         try {
-            log.info("处理内容举报，contentType: {}, contentId: {}, reason: {}", 
-                    reportDTO.getContentType(), reportDTO.getContentId(), reportDTO.getReportReason());
+            log.info("处理内容举报，reportType: {}, targetId: {}, reason: {}", 
+                    reportDTO.getReportType(), reportDTO.getTargetId(), reportDTO.getReportReason());
             
             // 1. 创建举报记录
             // TODO: 创建 RiskContentReport 记录
             
             // 2. 将对应内容标记为待审核
             LambdaQueryWrapper<RiskContentAudit> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(RiskContentAudit::getContentType, reportDTO.getContentType())
-                    .eq(RiskContentAudit::getContentId, reportDTO.getContentId());
+            wrapper.eq(RiskContentAudit::getContentType, reportDTO.getReportType())
+                    .eq(RiskContentAudit::getContentId, reportDTO.getTargetId().intValue());
             
             RiskContentAudit audit = getOne(wrapper);
             if (audit != null) {
@@ -520,12 +522,15 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
             LambdaQueryWrapper<RiskSensitiveWord> wrapper = new LambdaQueryWrapper<>();
             wrapper.gt(RiskSensitiveWord::getHitCount, 0);
             
-            List<RiskSensitiveWord> words = list(wrapper);
+            List<RiskSensitiveWord> words = riskSensitiveWordMapper.selectList(wrapper);
             for (RiskSensitiveWord word : words) {
                 word.setHitCount(0);
             }
             
-            boolean success = updateBatchById(words);
+            boolean success = false;
+            for (RiskSensitiveWord word : words) {
+                success = riskSensitiveWordMapper.updateById(word) > 0 || success;
+            }
             if (success) {
                 log.info("敏感词计数重置完成");
             }
@@ -541,7 +546,7 @@ public class RiskContentServiceImpl extends ServiceImpl<RiskContentAuditMapper, 
     public String exportSensitiveWords() {
         log.info("导出敏感词列表");
         
-        List<RiskSensitiveWord> words = list();
+        List<RiskSensitiveWord> words = riskSensitiveWordMapper.selectList(new LambdaQueryWrapper<>());
         StringBuilder csv = new StringBuilder();
         
         // CSV 表头

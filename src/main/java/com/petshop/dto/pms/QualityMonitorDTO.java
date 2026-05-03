@@ -28,6 +28,7 @@ public class QualityMonitorDTO {
     private Integer maxScore;
     private BigDecimal passRate;
     private String result;
+    private String checkResult;
     private String issueDescription;
     private String improvementSuggestion;
     private Integer inspectorId;

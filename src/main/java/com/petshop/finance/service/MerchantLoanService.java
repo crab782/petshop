@@ -1,9 +1,8 @@
 package com.petshop.finance.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.MerchantLoan;
 import com.petshop.finance.entity.MerchantLoanRepayment;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,10 +43,11 @@ public interface MerchantLoanService {
      * 分页查询商户的贷款
      *
      * @param merchantId 商户ID
-     * @param pageable   分页参数
+     * @param page       页码
+     * @param size       每页大小
      * @return 分页结果
      */
-    Page<MerchantLoan> findByMerchantId(Integer merchantId, Pageable pageable);
+    Page<MerchantLoan> findByMerchantId(Integer merchantId, int page, int size);
 
     /**
      * 搜索贷款
@@ -55,14 +55,11 @@ public interface MerchantLoanService {
      * @param merchantId 商户ID（可选）
      * @param status     贷款状态（可选）
      * @param loanNo     贷款编号（可选）
-     * @param pageable   分页参数
+     * @param page       页码
+     * @param size       每页大小
      * @return 分页结果
      */
-    Page<MerchantLoan> searchLoans(
-            Integer merchantId,
-            String status,
-            String loanNo,
-            Pageable pageable);
+    Page<MerchantLoan> searchLoans(Integer merchantId, String status, String loanNo, int page, int size);
 
     /**
      * 发放贷款

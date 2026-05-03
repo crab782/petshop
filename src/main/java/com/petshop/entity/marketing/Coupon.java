@@ -132,4 +132,23 @@ public class Coupon implements Serializable {
     @TableField("deleted")
     @TableLogic
     private Boolean deleted;
+
+    @TableField("user_id")
+    private Integer userId;
+
+    @TableField("batch_no")
+    private String batchNo;
+
+    @TableField("source_type")
+    private String sourceType;
+
+    @TableField("source_id")
+    private Integer sourceId;
+
+    @TableField("used_time")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime usedTime;
+
+    @TableField("used_order_id")
+    private Integer usedOrderId;
 }

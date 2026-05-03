@@ -1,7 +1,7 @@
 package com.petshop.mapper.erp.inventory;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.InventoryTransfer;
+import com.petshop.entity.erp.inventory.InventoryTransfer;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

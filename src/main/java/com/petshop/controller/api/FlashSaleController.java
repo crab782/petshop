@@ -5,14 +5,11 @@ import com.petshop.dto.FlashOrderDTO;
 import com.petshop.dto.FlashSaleDTO;
 import com.petshop.dto.PageResponse;
 import com.petshop.service.FlashSaleService;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,22 +28,19 @@ public class FlashSaleController {
     @Operation(summary = "获取秒杀活动分页列表", description = "获取所有秒杀活动的分页列表，支持分页和排序")
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<FlashSaleDTO>>> getFlashSales(
-            @Parameter(description = "页码，从 0 开始") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "页码，从 1 开始") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int pageSize,
             @Parameter(description = "排序字段") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "排序方向（asc/desc）") @RequestParam(defaultValue = "desc") String sortOrder) {
         try {
-            Sort sort = "asc".equalsIgnoreCase(sortOrder) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
-            Pageable pageable = PageRequest.of(page, pageSize, sort);
-            
-            Page<FlashSaleDTO> flashSalePage = flashSaleService.getFlashSales(pageable);
+            Page<FlashSaleDTO> flashSalePage = flashSaleService.getFlashSales(page, pageSize);
             
             PageResponse<FlashSaleDTO> response = PageResponse.<FlashSaleDTO>builder()
-                    .data(flashSalePage.getContent())
-                    .total(flashSalePage.getTotalElements())
-                    .page(page)
-                    .pageSize(pageSize)
-                    .totalPages(flashSalePage.getTotalPages())
+                    .data(flashSalePage.getRecords())
+                    .total(flashSalePage.getTotal())
+                    .page((int) flashSalePage.getCurrent())
+                    .pageSize((int) flashSalePage.getSize())
+                    .totalPages((int) flashSalePage.getPages())
                     .build();
             
             return ResponseEntity.ok(ApiResponse.success(response));
@@ -62,22 +56,17 @@ public class FlashSaleController {
             @Parameter(description = "商家 ID") @RequestParam(required = false) Integer merchantId,
             @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword,
             @Parameter(description = "状态") @RequestParam(required = false) String status,
-            @Parameter(description = "页码，从 0 开始") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int pageSize,
-            @Parameter(description = "排序字段") @RequestParam(defaultValue = "createdAt") String sortBy,
-            @Parameter(description = "排序方向（asc/desc）") @RequestParam(defaultValue = "desc") String sortOrder) {
+            @Parameter(description = "页码，从 1 开始") @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int pageSize) {
         try {
-            Sort sort = "asc".equalsIgnoreCase(sortOrder) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
-            Pageable pageable = PageRequest.of(page, pageSize, sort);
-            
-            Page<FlashSaleDTO> flashSalePage = flashSaleService.searchFlashSales(merchantId, keyword, status, pageable);
+            Page<FlashSaleDTO> flashSalePage = flashSaleService.searchFlashSales(merchantId, keyword, status, page, pageSize);
             
             PageResponse<FlashSaleDTO> response = PageResponse.<FlashSaleDTO>builder()
-                    .data(flashSalePage.getContent())
-                    .total(flashSalePage.getTotalElements())
-                    .page(page)
-                    .pageSize(pageSize)
-                    .totalPages(flashSalePage.getTotalPages())
+                    .data(flashSalePage.getRecords())
+                    .total(flashSalePage.getTotal())
+                    .page((int) flashSalePage.getCurrent())
+                    .pageSize((int) flashSalePage.getSize())
+                    .totalPages((int) flashSalePage.getPages())
                     .build();
             
             return ResponseEntity.ok(ApiResponse.success(response));
@@ -189,7 +178,7 @@ public class FlashSaleController {
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<List<FlashSaleDTO>>> getActiveFlashSales() {
         try {
-            List<FlashSaleDTO> activeSales = flashSaleService.getActiveFlashSales();
+            List<FlashSaleDTO> activeSales = flashSaleService.getActiveFlashSalesDTO();
             return ResponseEntity.ok(ApiResponse.success(activeSales));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -243,22 +232,17 @@ public class FlashSaleController {
     @GetMapping("/user/{userId}/history")
     public ResponseEntity<ApiResponse<PageResponse<FlashOrderDTO>>> getFlashOrderHistory(
             @Parameter(description = "用户 ID", required = true) @PathVariable Integer userId,
-            @Parameter(description = "页码，从 0 开始") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int pageSize,
-            @Parameter(description = "排序字段") @RequestParam(defaultValue = "createdAt") String sortBy,
-            @Parameter(description = "排序方向（asc/desc）") @RequestParam(defaultValue = "desc") String sortOrder) {
+            @Parameter(description = "页码，从 1 开始") @RequestParam(defaultValue = "1") int page,
+            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int pageSize) {
         try {
-            Sort sort = "asc".equalsIgnoreCase(sortOrder) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
-            Pageable pageable = PageRequest.of(page, pageSize, sort);
-            
-            Page<FlashOrderDTO> orderPage = flashSaleService.getFlashOrderHistory(userId, pageable);
+            Page<FlashOrderDTO> orderPage = flashSaleService.getFlashOrderHistory(userId, page, pageSize);
             
             PageResponse<FlashOrderDTO> response = PageResponse.<FlashOrderDTO>builder()
-                    .data(orderPage.getContent())
-                    .total(orderPage.getTotalElements())
-                    .page(page)
-                    .pageSize(pageSize)
-                    .totalPages(orderPage.getTotalPages())
+                    .data(orderPage.getRecords())
+                    .total(orderPage.getTotal())
+                    .page((int) orderPage.getCurrent())
+                    .pageSize((int) orderPage.getSize())
+                    .totalPages((int) orderPage.getPages())
                     .build();
             
             return ResponseEntity.ok(ApiResponse.success(response));

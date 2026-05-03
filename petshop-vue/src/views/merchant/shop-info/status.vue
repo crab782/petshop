@@ -1,27 +1,24 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import {
-  ElCard,
-  ElSwitch,
-  ElButton,
-  ElMessage,
-  ElInput,
-  ElTag,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElAlert,
-  ElMessageBox,
-  type FormInstance
-} from 'element-plus'
-import { Shop, Clock, Info, Warning } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Store, Clock, Info, AlertTriangle } from 'lucide-vue-next'
 import { useAsync } from '@/composables'
 import {
   getMerchantShopStatus,
   updateMerchantShopStatus,
   type MerchantShopStatus
 } from '@/api/merchant'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Switch from '@/components/ui/switch/Switch.vue'
+import Alert from '@/components/ui/alert/Alert.vue'
+import AlertDescription from '@/components/ui/alert/AlertDescription.vue'
+import AlertTitle from '@/components/ui/alert/AlertTitle.vue'
 
-const formRef = ref<FormInstance>()
 const statusDescription = ref('')
 
 const shopStatusAsync = useAsync<MerchantShopStatus>(async () => {
@@ -29,7 +26,7 @@ const shopStatusAsync = useAsync<MerchantShopStatus>(async () => {
     const result = await getMerchantShopStatus()
     return result
   } catch (error) {
-    ElMessage.error('获取店铺状态失败')
+    toast.error('获取店铺状态失败')
     return {
       isOpen: false,
       status: 'closed',
@@ -55,58 +52,42 @@ const handleToggleStatus = async () => {
   const newStatus = shopStatus.value.isOpen ? 'closed' : 'open'
   const actionText = shopStatus.value.isOpen ? '关闭店铺' : '开启店铺'
 
-  try {
-    await ElMessageBox.confirm(
-      `确定要${actionText}吗？${shopStatus.value.isOpen ? '关闭后顾客将无法下单' : '开启后顾客可以正常下单'}`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm(`确定要${actionText}吗？${shopStatus.value.isOpen ? '关闭后顾客将无法下单' : '开启后顾客可以正常下单'}`)) {
+    return
+  }
 
+  try {
     await updateMerchantShopStatus({
       isOpen: !shopStatus.value.isOpen,
       status: newStatus,
       statusDescription: statusDescription.value
     })
 
-    ElMessage.success(`${actionText}成功`)
+    toast.success(`${actionText}成功`)
     await fetchShopStatus()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败，请稍后重试')
-    }
+    toast.error('操作失败，请稍后重试')
   }
 }
 
 const handleSetPauseStatus = async () => {
   if (!shopStatus.value) return
 
-  try {
-    await ElMessageBox.confirm(
-      '确定要暂停营业吗？暂停营业期间顾客将无法下单，但店铺信息仍然可见。',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm('确定要暂停营业吗？暂停营业期间顾客将无法下单，但店铺信息仍然可见。')) {
+    return
+  }
 
+  try {
     await updateMerchantShopStatus({
       isOpen: false,
       status: 'paused',
       statusDescription: statusDescription.value
     })
 
-    ElMessage.success('已暂停营业')
+    toast.success('已暂停营业')
     await fetchShopStatus()
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败，请稍后重试')
-    }
+    toast.error('操作失败，请稍后重试')
   }
 }
 
@@ -118,19 +99,19 @@ const handleSaveDescription = async () => {
       statusDescription: statusDescription.value
     })
 
-    ElMessage.success('状态说明保存成功')
+    toast.success('状态说明保存成功')
   } catch (error) {
-    ElMessage.error('保存失败，请稍后重试')
+    toast.error('保存失败，请稍后重试')
   }
 }
 
 const getStatusTagType = (status: string) => {
   const statusMap: Record<string, any> = {
     open: 'success',
-    closed: 'info',
+    closed: 'secondary',
     paused: 'warning'
   }
-  return statusMap[status] || 'info'
+  return statusMap[status] || 'secondary'
 }
 
 const getStatusText = (status: string) => {
@@ -169,340 +150,188 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shop-status">
+  <div class="shop-status p-6 space-y-6">
     <div class="page-header">
-      <h2 class="page-title">店铺状态管理</h2>
+      <h2 class="text-2xl font-semibold">店铺状态管理</h2>
     </div>
 
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-card v-loading="loading" class="status-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Shop /></el-icon>
-              <span>当前状态</span>
-            </div>
-          </template>
-
-          <div class="status-display">
-            <div class="status-icon" :class="shopStatus?.isOpen ? 'open' : 'closed'">
-              <el-icon :size="60">
-                <Shop />
-              </el-icon>
-            </div>
-            <div class="status-info">
-              <div class="status-title">
-                <el-tag :type="getStatusTagType(shopStatus?.status || 'closed')" size="large">
-                  {{ getStatusText(shopStatus?.status || 'closed') }}
-                </el-tag>
-              </div>
-              <div class="status-description">
-                {{ shopStatus?.statusDescription || '暂无状态说明' }}
-              </div>
-              <div class="status-time">
-                <el-icon><Clock /></el-icon>
-                <span>上次状态变更：{{ formatDate(shopStatus?.lastStatusChange || '') }}</span>
-              </div>
-            </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <Store class="h-5 w-5" />
+            当前状态
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="loading" class="flex items-center justify-center py-12">
+            <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
           </div>
-
-          <el-divider />
-
-          <div class="status-actions">
-            <el-button
-              v-if="shopStatus?.isOpen"
-              type="danger"
-              size="large"
-              :loading="loading"
-              @click="handleToggleStatus"
-            >
-              关闭店铺
-            </el-button>
-            <el-button
-              v-else
-              type="success"
-              size="large"
-              :loading="loading"
-              @click="handleToggleStatus"
-            >
-              开启店铺
-            </el-button>
-            <el-button
-              v-if="shopStatus?.status !== 'paused'"
-              type="warning"
-              size="large"
-              :loading="loading"
-              @click="handleSetPauseStatus"
-            >
-              暂停营业
-            </el-button>
-            <el-button
-              v-else
-              type="primary"
-              size="large"
-              :loading="loading"
-              @click="handleToggleStatus"
-            >
-              恢复营业
-            </el-button>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="12">
-        <el-card v-loading="loading" class="status-card">
-          <template #header>
-            <div class="card-header">
-              <el-icon><Info /></el-icon>
-              <span>状态说明</span>
-            </div>
-          </template>
-
-          <div class="status-description-form">
-            <el-input
-              v-model="statusDescription"
-              type="textarea"
-              :rows="6"
-              placeholder="请输入状态说明，如：休息中、临时有事等"
-              :disabled="loading"
-              maxlength="200"
-              show-word-limit
-            />
-            <div class="form-actions">
-              <el-button
-                type="primary"
-                :loading="loading"
-                @click="handleSaveDescription"
+          <div v-else class="space-y-6">
+            <div class="flex items-center gap-6">
+              <div
+                class="w-[120px] h-[120px] rounded-full flex items-center justify-center transition-all"
+                :class="shopStatus?.isOpen ? 'bg-blue-50 text-green-600' : 'bg-gray-100 text-gray-400'"
               >
-                保存说明
-              </el-button>
+                <Store class="h-[60px] w-[60px]" />
+              </div>
+              <div class="flex-1 space-y-3">
+                <div>
+                  <Badge :variant="getStatusTagType(shopStatus?.status || 'closed')" class="text-base px-4 py-1">
+                    {{ getStatusText(shopStatus?.status || 'closed') }}
+                  </Badge>
+                </div>
+                <div class="text-muted-foreground">
+                  {{ shopStatus?.statusDescription || '暂无状态说明' }}
+                </div>
+                <div class="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock class="h-4 w-4" />
+                  <span>上次状态变更：{{ formatDate(shopStatus?.lastStatusChange || '') }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t pt-6">
+              <div class="flex gap-3 justify-center">
+                <Button
+                  v-if="shopStatus?.isOpen"
+                  variant="destructive"
+                  size="lg"
+                  :disabled="loading"
+                  @click="handleToggleStatus"
+                >
+                  关闭店铺
+                </Button>
+                <Button
+                  v-else
+                  variant="default"
+                  size="lg"
+                  :disabled="loading"
+                  @click="handleToggleStatus"
+                >
+                  开启店铺
+                </Button>
+                <Button
+                  v-if="shopStatus?.status !== 'paused'"
+                  variant="outline"
+                  size="lg"
+                  :disabled="loading"
+                  @click="handleSetPauseStatus"
+                >
+                  暂停营业
+                </Button>
+                <Button
+                  v-else
+                  variant="secondary"
+                  size="lg"
+                  :disabled="loading"
+                  @click="handleToggleStatus"
+                >
+                  恢复营业
+                </Button>
+              </div>
             </div>
           </div>
+        </CardContent>
+      </Card>
 
-          <el-divider />
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2">
+            <Info class="h-5 w-5" />
+            状态说明
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div v-if="loading" class="flex items-center justify-center py-12">
+            <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
+          </div>
+          <div v-else class="space-y-4">
+            <textarea
+              v-model="statusDescription"
+              :disabled="loading"
+              class="flex min-h-[150px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="请输入状态说明，如：休息中、临时有事等"
+              maxlength="200"
+            />
+            <div class="flex justify-end">
+              <Button :disabled="loading" @click="handleSaveDescription">
+                保存说明
+              </Button>
+            </div>
 
-          <el-alert
-            title="状态说明提示"
-            type="info"
-            :closable="false"
-          >
-            <template #title>
-              <div class="alert-content">
-                <el-icon><Info /></el-icon>
-                <div>
-                  <p>状态说明会在以下场景展示：</p>
-                  <ul>
+            <div class="border-t pt-4">
+              <Alert>
+                <Info class="h-4 w-4" />
+                <AlertTitle>状态说明提示</AlertTitle>
+                <AlertDescription>
+                  <p class="mb-2">状态说明会在以下场景展示：</p>
+                  <ul class="list-disc list-inside space-y-1 text-sm">
                     <li>店铺首页状态提示</li>
                     <li>用户下单前的提醒</li>
                     <li>系统通知中</li>
                   </ul>
-                </div>
-              </div>
-            </template>
-          </el-alert>
-        </el-card>
-      </el-col>
-    </el-row>
+                </AlertDescription>
+              </Alert>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-    <el-card v-loading="loading" class="status-card mt-4">
-      <template #header>
-        <div class="card-header">
-          <el-icon><Warning /></el-icon>
-          <span>状态说明</span>
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <AlertTriangle class="h-5 w-5" />
+          状态说明
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div v-if="loading" class="flex items-center justify-center py-12">
+          <svg class="h-8 w-8 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
         </div>
-      </template>
-
-      <el-descriptions :column="3" border>
-        <el-descriptions-item label="营业中">
-          <el-tag type="success">营业中</el-tag>
-          <div class="status-tip">
-            {{ getStatusTip('open') }}
+        <div v-else class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border rounded-lg p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <Badge variant="success">营业中</Badge>
+              </div>
+              <p class="text-sm text-muted-foreground">{{ getStatusTip('open') }}</p>
+            </div>
+            <div class="border rounded-lg p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <Badge variant="secondary">已关闭</Badge>
+              </div>
+              <p class="text-sm text-muted-foreground">{{ getStatusTip('closed') }}</p>
+            </div>
+            <div class="border rounded-lg p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <Badge variant="warning">暂停营业</Badge>
+              </div>
+              <p class="text-sm text-muted-foreground">{{ getStatusTip('paused') }}</p>
+            </div>
           </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="已关闭">
-          <el-tag type="info">已关闭</el-tag>
-          <div class="status-tip">
-            {{ getStatusTip('closed') }}
-          </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="暂停营业">
-          <el-tag type="warning">暂停营业</el-tag>
-          <div class="status-tip">
-            {{ getStatusTip('paused') }}
-          </div>
-        </el-descriptions-item>
-      </el-descriptions>
 
-      <el-divider />
-
-      <div class="status-notes">
-        <h4>注意事项：</h4>
-        <ul>
-          <li>关闭店铺后，顾客将无法在首页和列表页找到您的店铺</li>
-          <li>暂停营业期间，店铺信息仍然可见，但无法下单</li>
-          <li>状态变更会立即生效，请谨慎操作</li>
-          <li>建议在非营业时间关闭店铺，避免顾客投诉</li>
-        </ul>
-      </div>
-    </el-card>
+          <div class="border-t pt-6">
+            <h4 class="font-semibold mb-3">注意事项：</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-muted-foreground">
+              <li>关闭店铺后，顾客将无法在首页和列表页找到您的店铺</li>
+              <li>暂停营业期间，店铺信息仍然可见，但无法下单</li>
+              <li>状态变更会立即生效，请谨慎操作</li>
+              <li>建议在非营业时间关闭店铺，避免顾客投诉</li>
+            </ul>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   </div>
 </template>
-
-<style scoped>
-.shop-status {
-  padding: 0;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
-}
-
-.status-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 16px;
-  color: #303133;
-}
-
-.status-display {
-  display: flex;
-  gap: 24px;
-  padding: 20px 0;
-}
-
-.status-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: #f5f7fa;
-  color: #909399;
-  transition: all 0.3s;
-}
-
-.status-icon.open {
-  background: #f0f9ff;
-  color: #67c23a;
-}
-
-.status-icon.closed {
-  background: #f4f4f5;
-  color: #909399;
-}
-
-.status-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  justify-content: center;
-}
-
-.status-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.status-description {
-  font-size: 14px;
-  color: #606266;
-}
-
-.status-time {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #909399;
-}
-
-.status-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  padding: 20px 0;
-}
-
-.status-description-form {
-  padding: 20px 0;
-}
-
-.form-actions {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.alert-content {
-  display: flex;
-  gap: 12px;
-}
-
-.alert-content ul {
-  margin: 8px 0 0 20px;
-  padding: 0;
-}
-
-.alert-content li {
-  font-size: 13px;
-  color: #606266;
-  line-height: 1.8;
-}
-
-.status-notes {
-  padding: 20px 0;
-}
-
-.status-notes h4 {
-  margin: 0 0 12px 0;
-  color: #303133;
-  font-size: 15px;
-}
-
-.status-notes ul {
-  margin: 0;
-  padding-left: 20px;
-}
-
-.status-notes li {
-  font-size: 14px;
-  color: #606266;
-  line-height: 2;
-}
-
-.status-tip {
-  margin-top: 8px;
-  font-size: 13px;
-  color: #909399;
-  line-height: 1.6;
-}
-
-.mt-4 {
-  margin-top: 20px;
-}
-
-:deep(.el-alert__content) {
-  width: 100%;
-}
-
-:deep(.el-descriptions__label) {
-  width: 120px;
-}
-</style>

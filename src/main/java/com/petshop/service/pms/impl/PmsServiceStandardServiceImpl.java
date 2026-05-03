@@ -1,11 +1,13 @@
 package com.petshop.service.pms.impl;
 
-import com.petshop.dto.pms.ServiceStandardUpdateRequest;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.petshop.dto.pms.ServiceStandardRequest;
 import com.petshop.entity.pms.PmsServiceStandard;
 import com.petshop.exception.BadRequestException;
 import com.petshop.mapper.pms.PmsServiceStandardMapper;
 import com.petshop.service.pms.PmsServiceStandardService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -18,54 +20,45 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class PmsServiceStandardServiceImpl implements PmsServiceStandardService {
-
-    @Autowired
-    private PmsServiceStandardMapper pmsServiceStandardMapper;
+public class PmsServiceStandardServiceImpl extends ServiceImpl<PmsServiceStandardMapper, PmsServiceStandard> implements PmsServiceStandardService {
 
     @Autowired
     private ObjectMapper objectMapper;
 
     @Override
-    public List<PmsServiceStandard> findByMerchantId(Integer merchantId) {
-        log.info("查询商家服务标准列表：merchantId={}", merchantId);
-        return pmsServiceStandardMapper.selectByMerchantId(merchantId);
+    public Page<PmsServiceStandard> listStandards(Integer merchantId, Integer serviceItemId, String standardType, Integer status, org.springframework.data.domain.Pageable pageable) {
+        Page<PmsServiceStandard> mpPage = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        LambdaQueryWrapper<PmsServiceStandard> wrapper = new LambdaQueryWrapper<>();
+        
+        if (merchantId != null) {
+            wrapper.eq(PmsServiceStandard::getMerchantId, merchantId);
+        }
+        if (serviceItemId != null) {
+            wrapper.eq(PmsServiceStandard::getServiceItemId, serviceItemId);
+        }
+        if (standardType != null) {
+            wrapper.eq(PmsServiceStandard::getStandardType, standardType);
+        }
+        if (status != null) {
+            wrapper.eq(PmsServiceStandard::getStatus, status);
+        }
+        wrapper.orderByDesc(PmsServiceStandard::getCreatedAt);
+        
+        return this.page(mpPage, wrapper);
     }
 
     @Override
-    public List<PmsServiceStandard> findByServiceItemId(Integer serviceItemId) {
-        log.info("查询服务项目标准：serviceItemId={}", serviceItemId);
-        return pmsServiceStandardMapper.selectByServiceItemId(serviceItemId);
-    }
-
-    @Override
-    public PmsServiceStandard findById(Integer id) {
-        log.info("查询服务标准：id={}", id);
-        return pmsServiceStandardMapper.selectById(id);
-    }
-
-    @Override
-    public PmsServiceStandard findByIdWithMerchant(Integer id) {
-        log.info("查询服务标准（含商家信息）：id={}", id);
-        return pmsServiceStandardMapper.selectByIdWithMerchant(id);
+    public PmsServiceStandard getById(Integer id) {
+        return super.getById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsServiceStandard create(Integer serviceItemId, ServiceStandardUpdateRequest request, Integer merchantId) {
-        log.info("创建服务标准：merchantId={}, serviceItemId={}, name={}", merchantId, serviceItemId, request.getName());
-
-        if (request.getName() == null || request.getName().trim().isEmpty()) {
-            throw new BadRequestException("标准名称不能为空");
-        }
-
-        if (request.getStandardType() == null || request.getStandardType().trim().isEmpty()) {
-            throw new BadRequestException("标准类型不能为空");
-        }
+    public PmsServiceStandard create(ServiceStandardRequest request, Integer merchantId) {
+        log.info("创建服务标准：merchantId={}, name={}", merchantId, request.getName());
 
         PmsServiceStandard standard = new PmsServiceStandard();
         standard.setMerchantId(merchantId);
-        standard.setServiceItemId(serviceItemId);
         standard.setName(request.getName());
         standard.setCode(request.getCode());
         standard.setStandardType(request.getStandardType());
@@ -88,13 +81,12 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
             }
         }
         
-        standard.setVersion(request.getVersion() != null ? request.getVersion() : "1.0");
         standard.setStatus(request.getStatus() != null ? request.getStatus() : 1);
         standard.setIsMandatory(request.getIsMandatory() != null ? request.getIsMandatory() : 0);
         standard.setCreatedAt(LocalDateTime.now());
         standard.setUpdatedAt(LocalDateTime.now());
 
-        pmsServiceStandardMapper.insert(standard);
+        this.save(standard);
         log.info("服务标准创建成功：id={}", standard.getId());
 
         return standard;
@@ -102,26 +94,23 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public PmsServiceStandard update(Integer id, ServiceStandardUpdateRequest request, Integer merchantId) {
-        log.info("更新服务标准：id={}, merchantId={}", id, merchantId);
+    public PmsServiceStandard update(Integer id, ServiceStandardRequest request) {
+        log.info("更新服务标准：id={}", id);
 
-        PmsServiceStandard existingStandard = findByIdWithMerchant(id);
+        PmsServiceStandard existingStandard = this.getById(id);
         if (existingStandard == null) {
             throw new BadRequestException("服务标准不存在");
         }
 
-        if (!existingStandard.getMerchantId().equals(merchantId)) {
-            throw new BadRequestException("无权操作此服务标准");
+        if (request.getName() != null) {
+            existingStandard.setName(request.getName());
         }
-
-        if (request.getName() != null && request.getName().trim().isEmpty()) {
-            throw new BadRequestException("标准名称不能为空");
+        if (request.getCode() != null) {
+            existingStandard.setCode(request.getCode());
         }
-
-        existingStandard.setName(request.getName());
-        existingStandard.setCode(request.getCode());
-        existingStandard.setStandardType(request.getStandardType());
-        
+        if (request.getStandardType() != null) {
+            existingStandard.setStandardType(request.getStandardType());
+        }
         if (request.getContent() != null) {
             try {
                 String contentJson = objectMapper.writeValueAsString(request.getContent());
@@ -130,7 +119,6 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
                 throw new BadRequestException("标准内容格式错误");
             }
         }
-        
         if (request.getCheckItems() != null) {
             try {
                 String checkItemsJson = objectMapper.writeValueAsString(request.getCheckItems());
@@ -139,13 +127,15 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
                 throw new BadRequestException("检查项格式错误");
             }
         }
-        
-        existingStandard.setVersion(request.getVersion());
-        existingStandard.setStatus(request.getStatus());
-        existingStandard.setIsMandatory(request.getIsMandatory());
+        if (request.getStatus() != null) {
+            existingStandard.setStatus(request.getStatus());
+        }
+        if (request.getIsMandatory() != null) {
+            existingStandard.setIsMandatory(request.getIsMandatory());
+        }
         existingStandard.setUpdatedAt(LocalDateTime.now());
 
-        pmsServiceStandardMapper.updateById(existingStandard);
+        this.updateById(existingStandard);
         log.info("服务标准更新成功：id={}", id);
 
         return existingStandard;
@@ -153,39 +143,64 @@ public class PmsServiceStandardServiceImpl implements PmsServiceStandardService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void delete(Integer id, Integer merchantId) {
-        log.info("删除服务标准：id={}, merchantId={}", id, merchantId);
+    public void delete(Integer id) {
+        log.info("删除服务标准：id={}", id);
 
-        PmsServiceStandard existingStandard = findByIdWithMerchant(id);
+        PmsServiceStandard existingStandard = this.getById(id);
         if (existingStandard == null) {
             throw new BadRequestException("服务标准不存在");
         }
 
-        if (!existingStandard.getMerchantId().equals(merchantId)) {
-            throw new BadRequestException("无权操作此服务标准");
-        }
-
-        pmsServiceStandardMapper.deleteById(id);
+        this.removeById(id);
         log.info("服务标准删除成功：id={}", id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int batchUpdateStatus(List<Integer> ids, Integer status, Integer merchantId) {
-        log.info("批量更新服务标准状态：ids={}, status={}, merchantId={}", ids, status, merchantId);
+    public void batchDelete(List<Integer> ids) {
+        log.info("批量删除服务标准：ids={}", ids);
+        this.removeByIds(ids);
+        log.info("批量删除服务标准成功");
+    }
 
-        int updatedCount = 0;
-        for (Integer id : ids) {
-            PmsServiceStandard standard = findByIdWithMerchant(id);
-            if (standard != null && standard.getMerchantId().equals(merchantId)) {
-                standard.setStatus(status);
-                standard.setUpdatedAt(LocalDateTime.now());
-                pmsServiceStandardMapper.updateById(standard);
-                updatedCount++;
-            }
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(Integer id, Integer status) {
+        log.info("更新服务标准状态：id={}, status={}", id, status);
+
+        PmsServiceStandard existingStandard = this.getById(id);
+        if (existingStandard == null) {
+            throw new BadRequestException("服务标准不存在");
         }
 
-        log.info("批量更新服务标准状态成功：updatedCount={}", updatedCount);
-        return updatedCount;
+        existingStandard.setStatus(status);
+        existingStandard.setUpdatedAt(LocalDateTime.now());
+        this.updateById(existingStandard);
+        log.info("服务标准状态更新成功：id={}", id);
+    }
+
+    @Override
+    public List<PmsServiceStandard> listByServiceItemId(Integer serviceItemId) {
+        LambdaQueryWrapper<PmsServiceStandard> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceStandard::getServiceItemId, serviceItemId);
+        wrapper.orderByDesc(PmsServiceStandard::getCreatedAt);
+        return this.list(wrapper);
+    }
+
+    @Override
+    public List<PmsServiceStandard> listByMerchantId(Integer merchantId) {
+        LambdaQueryWrapper<PmsServiceStandard> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceStandard::getMerchantId, merchantId);
+        wrapper.orderByDesc(PmsServiceStandard::getCreatedAt);
+        return this.list(wrapper);
+    }
+
+    @Override
+    public List<PmsServiceStandard> listMandatoryStandards(Integer merchantId) {
+        LambdaQueryWrapper<PmsServiceStandard> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PmsServiceStandard::getMerchantId, merchantId);
+        wrapper.eq(PmsServiceStandard::getIsMandatory, 1);
+        wrapper.orderByDesc(PmsServiceStandard::getCreatedAt);
+        return this.list(wrapper);
     }
 }

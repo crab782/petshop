@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petshop.dto.RecommendationRequest;
 import com.petshop.dto.RecommendationResult;
 import com.petshop.entity.*;
+import com.petshop.orderhub.entity.OrderItem;
 import com.petshop.mapper.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,7 +68,7 @@ public class RecommendationServiceImpl implements RecommendationService {
 
         List<PetNutritionRequirement> requirements = findNutritionRequirements(pet);
         if (requirements.isEmpty()) {
-            logger.warn("未找到宠物 {} 的营养需求配置", petId);
+            logger.warn("未找到宠物 {} 的营养需求配置", request.getPetId());
             return Collections.emptyList();
         }
 
@@ -476,12 +477,12 @@ public class RecommendationServiceImpl implements RecommendationService {
         }
 
         LambdaQueryWrapper<OrderItem> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(OrderItem::getProductId, productIds);
+        wrapper.in(OrderItem::getItemId, productIds);
         wrapper.select(OrderItem::getOrderId);
         
         List<OrderItem> orderItems = orderItemMapper.selectList(wrapper);
         
-        Set<Long> similarOrderIds = orderItems.stream()
+        Set<Integer> similarOrderIds = orderItems.stream()
                 .map(OrderItem::getOrderId)
                 .collect(Collectors.toSet());
 

@@ -120,6 +120,18 @@ public class OaMaterial {
     private Integer status;
 
     /**
+     * 权限类型（PUBLIC/PRIVATE/ASSIGNED）
+     */
+    @Schema(description = "权限类型")
+    private String permissionType;
+
+    /**
+     * 可见用户 ID 列表（逗号分隔）
+     */
+    @Schema(description = "可见用户 ID 列表")
+    private String visibleUserIds;
+
+    /**
      * 创建时间
      */
     @Schema(description = "创建时间")

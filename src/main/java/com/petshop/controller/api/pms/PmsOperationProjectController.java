@@ -52,7 +52,7 @@ public class PmsOperationProjectController {
     public ApiResponse<OperationProjectDTO> createProject(
             @Validated @RequestBody OperationProjectRequest request
     ) {
-        log.info("创建运营项目，name: {}, type: {}", request.getName(), request.getType());
+        log.info("创建运营项目，projectName: {}, projectType: {}", request.getProjectName(), request.getProjectType());
         try {
             OperationProjectDTO project = new OperationProjectDTO();
             return ApiResponse.success(project);
@@ -85,7 +85,7 @@ public class PmsOperationProjectController {
             @Parameter(description = "项目 ID") @PathVariable Long id,
             @Validated @RequestBody OperationProjectRequest request
     ) {
-        log.info("更新运营项目，id: {}, name: {}", id, request.getName());
+        log.info("更新运营项目，id: {}, name: {}", id, request.getProjectName());
         try {
             OperationProjectDTO project = new OperationProjectDTO();
             return ApiResponse.success(project);

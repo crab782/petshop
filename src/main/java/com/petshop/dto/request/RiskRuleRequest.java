@@ -28,9 +28,15 @@ public class RiskRuleRequest {
     @NotBlank(message = "规则类型不能为空")
     private String ruleType;
 
+    @Schema(description = "规则编码")
+    private String ruleCode;
+
     @Schema(description = "规则表达式")
     @NotBlank(message = "规则表达式不能为空")
     private String ruleExpression;
+
+    @Schema(description = "规则表达式(别名)")
+    private String expression;
 
     @Schema(description = "风险等级：low-低级，medium-中级，high-高级")
     @NotBlank(message = "风险等级不能为空")

@@ -7,7 +7,8 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
-import java.math.BigDecimal;`nimport java.time.LocalDate;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -56,6 +57,30 @@ public class ShopClosure implements Serializable {
      */
     @TableField("closure_description")
     private String closureDescription;
+
+    @TableField("reason")
+    private String reason;
+
+    @TableField("expected_days")
+    private Integer expectedDays;
+
+    @TableField("expected_reopen_date")
+    private LocalDate expectedReopenDate;
+
+    @TableField("actual_reopen_date")
+    private LocalDate actualReopenDate;
+
+    @TableField("reopen_reason")
+    private String reopenReason;
+
+    @TableField("status")
+    private Integer status;
+
+    @TableField("approval_opinion")
+    private String approvalOpinion;
+
+    @TableField("approval_time")
+    private LocalDateTime approvalTime;
 
     /**
      * 注销申请时间

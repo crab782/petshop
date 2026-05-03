@@ -1,488 +1,260 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { ElCard, ElStatistic, ElRow, ElCol, ElTable, ElTableColumn, ElButton, ElTag, ElEmpty, ElMessage } from 'element-plus'
-import { ShoppingCart, Clock, Coins, TrendingUp, Plus, Edit, FileText, Check, Star } from 'lucide-vue-next'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { toast } from 'sonner'
 import {
-  getMerchantDashboard,
-  getRecentOrders,
-  getRecentReviews,
-  type DashboardStats,
-  type RecentOrder,
-  type RecentReview
-} from '@/api/merchant'
+  ShoppingCart,
+  CalendarCheck,
+  Users,
+  DollarSign,
+  TrendingUp,
+  Clock,
+  ArrowRight,
+  Bell,
+  Package,
+  Stethoscope,
+  ClipboardList,
+  BedDouble,
+  Calendar
+} from 'lucide-vue-next'
+import { getMerchantDashboard, type MerchantDashboardData } from '@/api/merchant'
+import Button from '@/components/ui/button/Button.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
 
 const router = useRouter()
 
 const loading = ref(false)
-const dashboardStats = ref<DashboardStats | null>(null)
-const recentOrders = ref<RecentOrder[]>([])
-const recentReviews = ref<RecentReview[]>([])
+const dashboardData = ref<MerchantDashboardData | null>(null)
 
-const statusMap: Record<string, { label: string; type: string }> = {
-  pending: { label: '待处理', type: 'warning' },
-  confirmed: { label: '已确认', type: 'primary' },
-  completed: { label: '已完成', type: 'success' },
-  cancelled: { label: '已取消', type: 'info' }
+const todayAppointments = computed(() => dashboardData.value?.todayAppointments || [])
+const pendingOrders = computed(() => dashboardData.value?.pendingOrders || [])
+const recentNotifications = computed(() => dashboardData.value?.recentNotifications || [])
+
+const formatMoney = (amount: number) => {
+  if (amount >= 10000) {
+    return (amount / 10000).toFixed(1) + '万'
+  }
+  return amount.toLocaleString()
 }
 
-const getStatusType = (status: string) => statusMap[status]?.type || 'info'
-const getStatusLabel = (status: string) => statusMap[status]?.label || status
-
-const formatDateTime = (dateStr: string) => {
-  const date = new Date(dateStr)
-  return date.toLocaleString('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+const formatTime = (time: string) => {
+  return new Date(time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
-const formatPrice = (price: number) => {
-  return `¥${price.toFixed(2)}`
-}
-
-const fetchDashboardData = async () => {
+const loadDashboard = async () => {
   loading.value = true
   try {
-    const [dashboardRes, ordersRes, reviewsRes] = await Promise.all([
-      getMerchantDashboard(),
-      getRecentOrders(5),
-      getRecentReviews(5)
-    ])
-
-    // request.ts拦截器已解包，直接获取数据
-    dashboardStats.value = dashboardRes
-    recentOrders.value = ordersRes || []
-    recentReviews.value = reviewsRes || []
+    dashboardData.value = await getMerchantDashboard()
   } catch (error) {
-    console.error('获取首页数据失败:', error)
-    ElMessage.error('获取首页数据失败，请稍后重试')
+    console.error('加载仪表盘数据失败:', error)
+    toast.error('加载数据失败')
   } finally {
     loading.value = false
   }
 }
 
-const handleAction = (action: string) => {
-  const routes: Record<string, string> = {
-    'add-service': '/merchant/services/add',
-    'add-product': '/merchant/products/add',
-    'view-appointments': '/merchant/appointments',
-    'view-orders': '/merchant/orders'
-  }
-  if (routes[action]) {
-    router.push(routes[action])
-  }
-}
-
-const viewAppointmentDetail = (row: RecentOrder) => {
-  router.push(`/merchant/appointments?search=${row.id}`)
+const navigateTo = (path: string) => {
+  router.push(path)
 }
 
 onMounted(() => {
-  fetchDashboardData()
+  loadDashboard()
 })
 </script>
 
 <template>
-  <div class="merchant-home" v-loading="loading">
-    <el-row :gutter="20" class="statistics-row">
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="今日订单" :value="dashboardStats?.todayOrders || 0">
-            <template #prefix>
-              <el-icon class="stat-icon order-icon"><ShoppingCart /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="待处理预约" :value="dashboardStats?.pendingAppointments || 0">
-            <template #prefix>
-              <el-icon class="stat-icon pending-icon"><Clock /></el-icon>
-            </template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="今日收入" :value="dashboardStats?.todayRevenue || 0" :precision="2">
-            <template #prefix>
-              <el-icon class="stat-icon revenue-icon"><Money /></el-icon>
-            </template>
-            <template #suffix>元</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-      <el-col :span="6">
-        <el-card shadow="hover" class="stat-card">
-          <el-statistic title="平均评分" :value="dashboardStats?.avgRating || 0">
-            <template #prefix>
-              <el-icon class="stat-icon rating-icon"><Star /></el-icon>
-            </template>
-            <template #suffix>分</template>
-          </el-statistic>
-        </el-card>
-      </el-col>
-    </el-row>
+  <div class="merchant-home p-6">
+    <div class="page-header mb-6">
+      <h1 class="text-2xl font-semibold">商家工作台</h1>
+      <p class="text-muted-foreground mt-1">欢迎回来，祝您工作顺利！</p>
+    </div>
 
-    <el-row :gutter="20" class="content-row">
-      <el-col :span="14">
-        <el-card shadow="hover" class="table-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">最近订单</span>
-              <el-button type="primary" link @click="handleAction('view-appointments')">查看全部</el-button>
-            </div>
-          </template>
-          <el-table :data="recentOrders" style="width: 100%" :show-header="true">
-            <el-table-column prop="id" label="订单号" width="80" />
-            <el-table-column prop="customerName" label="用户名称" width="100" />
-            <el-table-column prop="serviceName" label="服务类型" width="120" />
-            <el-table-column prop="totalPrice" label="金额" width="90">
-              <template #default="{ row }">
-                {{ formatPrice(row.totalPrice) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="appointmentTime" label="预约时间" width="140">
-              <template #default="{ row }">
-                {{ formatDateTime(row.appointmentTime) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="status" label="状态" width="90">
-              <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)" size="small">
-                  {{ getStatusLabel(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="80" fixed="right">
-              <template #default="{ row }">
-                <el-button type="primary" size="small" link @click="viewAppointmentDetail(row)">
-                  详情
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-empty v-if="recentOrders.length === 0" description="暂无订单数据" :image-size="60" />
-        </el-card>
+    <div v-if="loading" class="flex justify-center py-12">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>
 
-        <el-card shadow="hover" class="table-card" style="margin-top: 20px;">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">最新评价</span>
-              <el-button type="primary" link @click="router.push('/merchant/reviews')">查看全部</el-button>
-            </div>
-          </template>
-          <div class="review-list">
-            <div v-for="review in recentReviews" :key="review.id" class="review-item">
-              <div class="review-header">
-                <span class="review-user">{{ review.userName }}</span>
-                <el-rate v-model="review.rating" disabled text-color="#ff9900" />
-              </div>
-              <div class="review-content">{{ review.content }}</div>
-              <div class="review-footer">
-                <span class="review-service">{{ review.serviceName }}</span>
-                <span class="review-time">{{ formatDateTime(review.reviewTime) }}</span>
-              </div>
-            </div>
-            <el-empty v-if="recentReviews.length === 0" description="暂无评价数据" :image-size="60" />
+    <div v-else class="space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer" @click="navigateTo('/merchant/orders')">
+          <div class="flex items-center justify-between mb-3">
+            <ShoppingCart class="w-8 h-8 text-blue-500" />
+            <Badge variant="secondary">{{ dashboardData?.todayOrders || 0 }}</Badge>
           </div>
-        </el-card>
-      </el-col>
+          <div class="text-2xl font-bold">{{ dashboardData?.todayOrders || 0 }}</div>
+          <div class="text-sm text-muted-foreground mt-1">今日订单</div>
+        </div>
 
-      <el-col :span="10">
-        <el-card shadow="hover" class="quick-actions-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">快捷操作</span>
+        <div class="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer" @click="navigateTo('/merchant/appointments')">
+          <div class="flex items-center justify-between mb-3">
+            <CalendarCheck class="w-8 h-8 text-green-500" />
+            <Badge variant="secondary">{{ dashboardData?.todayAppointments?.length || 0 }}</Badge>
+          </div>
+          <div class="text-2xl font-bold">{{ dashboardData?.todayAppointments?.length || 0 }}</div>
+          <div class="text-sm text-muted-foreground mt-1">今日预约</div>
+        </div>
+
+        <div class="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer" @click="navigateTo('/merchant/customers')">
+          <div class="flex items-center justify-between mb-3">
+            <Users class="w-8 h-8 text-purple-500" />
+            <TrendingUp class="w-4 h-4 text-green-500" />
+          </div>
+          <div class="text-2xl font-bold">{{ dashboardData?.totalCustomers || 0 }}</div>
+          <div class="text-sm text-muted-foreground mt-1">累计客户</div>
+        </div>
+
+        <div class="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow cursor-pointer" @click="navigateTo('/merchant/finance')">
+          <div class="flex items-center justify-between mb-3">
+            <DollarSign class="w-8 h-8 text-orange-500" />
+            <TrendingUp class="w-4 h-4 text-green-500" />
+          </div>
+          <div class="text-2xl font-bold">¥{{ formatMoney(dashboardData?.monthlyRevenue || 0) }}</div>
+          <div class="text-sm text-muted-foreground mt-1">本月营收</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="p-6 rounded-lg border bg-card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold flex items-center gap-2">
+                <Calendar class="w-5 h-5" />
+                今日预约
+              </h3>
+              <Button variant="ghost" size="sm" @click="navigateTo('/merchant/appointments')">
+                查看全部
+                <ArrowRight class="w-4 h-4 ml-1" />
+              </Button>
             </div>
-          </template>
-          <div class="quick-actions">
-            <div class="action-item" @click="handleAction('add-service')">
-              <div class="action-icon add-icon">
-                <el-icon><Plus /></el-icon>
-              </div>
-              <span class="action-text">添加服务</span>
+
+            <div v-if="todayAppointments.length === 0" class="text-center py-8 text-muted-foreground">
+              今日暂无预约
             </div>
-            <div class="action-item" @click="handleAction('add-product')">
-              <div class="action-icon edit-icon">
-                <el-icon><Edit /></el-icon>
+
+            <div v-else class="space-y-3">
+              <div
+                v-for="appointment in todayAppointments.slice(0, 5)"
+                :key="appointment.id"
+                class="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-gray-100/50 transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Clock class="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <div class="font-medium">{{ appointment.petName }}</div>
+                    <div class="text-sm text-muted-foreground">{{ appointment.serviceName }}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-medium">{{ formatTime(appointment.appointmentTime) }}</div>
+                  <Badge :variant="appointment.status === 'confirmed' ? 'success' : 'warning'" class="mt-1">
+                    {{ appointment.status === 'confirmed' ? '已确认' : '待确认' }}
+                  </Badge>
+                </div>
               </div>
-              <span class="action-text">添加商品</span>
-            </div>
-            <div class="action-item" @click="handleAction('view-appointments')">
-              <div class="action-icon order-icon">
-                <el-icon><Document /></el-icon>
-              </div>
-              <span class="action-text">查看预约</span>
-            </div>
-            <div class="action-item" @click="handleAction('view-orders')">
-              <div class="action-icon process-icon">
-                <el-icon><Check /></el-icon>
-              </div>
-              <span class="action-text">处理订单</span>
             </div>
           </div>
-        </el-card>
 
-        <el-card shadow="hover" class="chart-card" style="margin-top: 20px;">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">数据趋势</span>
-              <el-icon class="chart-icon"><TrendCharts /></el-icon>
+          <div class="p-6 rounded-lg border bg-card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold flex items-center gap-2">
+                <ClipboardList class="w-5 h-5" />
+                待处理订单
+              </h3>
+              <Button variant="ghost" size="sm" @click="navigateTo('/merchant/orders')">
+                查看全部
+                <ArrowRight class="w-4 h-4 ml-1" />
+              </Button>
             </div>
-          </template>
-          <div class="chart-placeholder">
-            <el-empty description="数据图表展示区域" :image-size="80" />
+
+            <div v-if="pendingOrders.length === 0" class="text-center py-8 text-muted-foreground">
+              暂无待处理订单
+            </div>
+
+            <div v-else class="space-y-3">
+              <div
+                v-for="order in pendingOrders.slice(0, 5)"
+                :key="order.id"
+                class="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-gray-100/50 transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-orange-500/10 flex items-center justify-center">
+                    <Package class="w-5 h-5 text-orange-500" />
+                  </div>
+                  <div>
+                    <div class="font-medium">{{ order.orderNo }}</div>
+                    <div class="text-sm text-muted-foreground">{{ order.customerName }}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-medium">¥{{ order.amount }}</div>
+                  <Badge variant="warning" class="mt-1">{{ order.status }}</Badge>
+                </div>
+              </div>
+            </div>
           </div>
-        </el-card>
-      </el-col>
-    </el-row>
+        </div>
+
+        <div class="space-y-6">
+          <div class="p-6 rounded-lg border bg-card">
+            <h3 class="text-base font-semibold mb-4 flex items-center gap-2">
+              <Stethoscope class="w-5 h-5" />
+              快捷操作
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <Button variant="outline" class="h-auto py-4 flex-col" @click="navigateTo('/merchant/examination/new')">
+                <ClipboardList class="w-6 h-6 mb-2" />
+                <span class="text-sm">新建检查</span>
+              </Button>
+              <Button variant="outline" class="h-auto py-4 flex-col" @click="navigateTo('/merchant/prescription/new')">
+                <Package class="w-6 h-6 mb-2" />
+                <span class="text-sm">开处方</span>
+              </Button>
+              <Button variant="outline" class="h-auto py-4 flex-col" @click="navigateTo('/merchant/hospitalization/admit')">
+                <BedDouble class="w-6 h-6 mb-2" />
+                <span class="text-sm">办理住院</span>
+              </Button>
+              <Button variant="outline" class="h-auto py-4 flex-col" @click="navigateTo('/merchant/appointments/new')">
+                <Calendar class="w-6 h-6 mb-2" />
+                <span class="text-sm">新建预约</span>
+              </Button>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-lg border bg-card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-semibold flex items-center gap-2">
+                <Bell class="w-5 h-5" />
+                系统通知
+              </h3>
+              <Badge variant="secondary">{{ recentNotifications.length }}</Badge>
+            </div>
+
+            <div v-if="recentNotifications.length === 0" class="text-center py-6 text-muted-foreground text-sm">
+              暂无新通知
+            </div>
+
+            <div v-else class="space-y-3">
+              <div
+                v-for="notification in recentNotifications.slice(0, 5)"
+                :key="notification.id"
+                class="p-3 rounded-lg bg-gray-50/50"
+              >
+                <div class="text-sm font-medium">{{ notification.title }}</div>
+                <div class="text-xs text-muted-foreground mt-1">{{ notification.content }}</div>
+                <div class="text-xs text-muted-foreground mt-2">{{ notification.time }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .merchant-home {
-  padding: 0;
-  font-family: Arial, sans-serif;
-}
-
-.statistics-row {
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  border-radius: 8px;
-  transition: transform 0.3s, box-shadow 0.3s;
-  border: 1px solid #e0e0e0;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.stat-icon {
-  font-size: 28px;
-  margin-right: 8px;
-  color: #4CAF50;
-}
-
-.order-icon {
-  color: #4CAF50;
-}
-
-.pending-icon {
-  color: #FF9800;
-}
-
-.revenue-icon {
-  color: #4CAF50;
-}
-
-.content-row {
-  margin-bottom: 20px;
-}
-
-.table-card {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #4CAF50;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-}
-
-.review-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.review-item {
-  padding: 12px;
-  background: #f9f9f9;
-  border-radius: 8px;
-  border: 1px solid #e8e8e8;
-}
-
-.review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.review-user {
-  font-weight: 600;
-  color: #333;
-  font-size: 14px;
-}
-
-.review-content {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 8px;
-}
-
-.review-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: #999;
-}
-
-.review-service {
-  color: #4CAF50;
-}
-
-.rating-icon {
-  color: #FF9800;
-}
-
-.quick-actions-card {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 8px 0;
-}
-
-.action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px 16px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid #e0e0e0;
-}
-
-.action-item:hover {
-  background: #e8f5e8;
-  transform: scale(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.action-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  color: white;
-  background-color: #4CAF50;
-}
-
-.add-icon {
-  background-color: #4CAF50;
-}
-
-.edit-icon {
-  background-color: #FF9800;
-}
-
-.order-icon {
-  background-color: #2196F3;
-}
-
-.process-icon {
-  background-color: #4CAF50;
-}
-
-.action-text {
-  font-size: 14px;
-  color: #333333;
-  font-weight: 500;
-}
-
-.chart-card {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.chart-placeholder {
-  height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chart-icon {
-  font-size: 20px;
-  color: #4CAF50;
-}
-
-:deep(.el-card) {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-:deep(.el-card__body) {
-  padding: 20px;
-}
-
-:deep(.el-button--primary) {
-  color: #4CAF50;
-  border-color: #4CAF50;
-}
-
-:deep(.el-button--primary:hover) {
-  color: #45a049;
-  border-color: #45a049;
-}
-
-:deep(.el-table) {
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-:deep(.el-table th) {
-  background-color: #f5f5f5;
-  color: #333333;
-  font-weight: 600;
-}
-
-:deep(.el-table tr:hover) {
-  background-color: #f5f5f5;
-}
-
-:deep(.el-tag--danger) {
-  background-color: #f44336;
-  border-color: #f44336;
-}
-
-:deep(.el-tag--warning) {
-  background-color: #FF9800;
-  border-color: #FF9800;
-}
-
-:deep(.el-tag--info) {
-  background-color: #2196F3;
-  border-color: #2196F3;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 </style>

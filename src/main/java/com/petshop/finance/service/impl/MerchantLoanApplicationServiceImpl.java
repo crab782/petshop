@@ -1,12 +1,12 @@
 package com.petshop.finance.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.finance.entity.MerchantLoanApplication;
 import com.petshop.finance.entity.MerchantLoanProduct;
 import com.petshop.finance.mapper.MerchantLoanApplicationMapper;
 import com.petshop.finance.mapper.MerchantLoanProductMapper;
 import com.petshop.finance.service.MerchantLoanApplicationService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -57,11 +57,12 @@ public class MerchantLoanApplicationServiceImpl implements MerchantLoanApplicati
 
     @Override
     public Page<MerchantLoanApplication> findByMerchantId(Integer merchantId, Pageable pageable) {
-        Page<MerchantLoanApplication> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<MerchantLoanApplication> mpPage = 
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<MerchantLoanApplication> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MerchantLoanApplication::getMerchantId, merchantId);
         wrapper.orderByDesc(MerchantLoanApplication::getCreatedAt);
-        Page<MerchantLoanApplication> result = merchantLoanApplicationMapper.selectPage(page, wrapper);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<MerchantLoanApplication> result = merchantLoanApplicationMapper.selectPage(mpPage, wrapper);
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 
@@ -71,7 +72,8 @@ public class MerchantLoanApplicationServiceImpl implements MerchantLoanApplicati
             String status,
             String applicationNo,
             Pageable pageable) {
-        Page<MerchantLoanApplication> page = new Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<MerchantLoanApplication> mpPage = 
+            new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageable.getPageNumber() + 1, pageable.getPageSize());
         LambdaQueryWrapper<MerchantLoanApplication> wrapper = new LambdaQueryWrapper<>();
 
         if (merchantId != null) {
@@ -85,7 +87,7 @@ public class MerchantLoanApplicationServiceImpl implements MerchantLoanApplicati
         }
 
         wrapper.orderByDesc(MerchantLoanApplication::getCreatedAt);
-        Page<MerchantLoanApplication> result = merchantLoanApplicationMapper.selectPage(page, wrapper);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<MerchantLoanApplication> result = merchantLoanApplicationMapper.selectPage(mpPage, wrapper);
         return new PageImpl<>(result.getRecords(), pageable, result.getTotal());
     }
 
