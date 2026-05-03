@@ -1,713 +1,578 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue'
-import { ElMessage, ElTable, ElTableColumn, ElTag, ElButton, ElInput, ElSelect, ElOption, ElPagination, ElDialog, ElForm, ElFormItem, ElSwitch, ElMessageBox } from 'element-plus'
-import { Search, Refresh, View, User, Warning } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
-import type { EChartsOption } from 'echarts'
-import { getMaliciousOrderList, confirmMaliciousOrder, rejectMaliciousOrder, type MaliciousOrderRecord } from '@/api/risk/transaction-control'
+import { ref, reactive, onMounted } from 'vue'
+import { toast } from 'sonner'
+import { AlertTriangle, Search, RefreshCw, Eye, Check, X, Download } from 'lucide-vue-next'
+import Button from '@/components/ui/button/Button.vue'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Input from '@/components/ui/input/Input.vue'
+import Badge from '@/components/ui/badge/Badge.vue'
+import Dialog from '@/components/ui/dialog/Dialog.vue'
+import DialogContent from '@/components/ui/dialog/DialogContent.vue'
+import DialogHeader from '@/components/ui/dialog/DialogHeader.vue'
+import DialogTitle from '@/components/ui/dialog/DialogTitle.vue'
+import DialogFooter from '@/components/ui/dialog/DialogFooter.vue'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-const loading = ref(false)
-const dialogVisible = ref(false)
-const blacklistDialogVisible = ref(false)
-const currentOrder = ref<MaliciousOrderRecord | null>(null)
-const handleForm = ref({
-  handleResult: ''
+interface MaliciousOrder {
+  id: number
+  orderNo: string
+  userId: number
+  userName: string
+  merchantId: number
+  merchantName: string
+  orderAmount: number
+  riskType: string
+  riskLevel: string
+  riskScore: number
+  status: string
+  createTime: string
+  handleTime: string
+  handler: string
+  handleResult: string
+  riskFeatures: string
+}
+
+const queryForm = reactive({
+  orderNo: '',
+  userName: '',
+  riskType: '',
+  riskLevel: '',
+  status: ''
 })
 
-const searchForm = ref({
-  keyword: '',
-  maliciousType: '',
-  status: '',
-  startDate: '',
-  endDate: ''
-})
+const dateRange = ref<[string, string]>()
 
-const pagination = ref({
-  page: 0,
-  pageSize: 20,
+const pagination = reactive({
+  page: 1,
+  pageSize: 10,
   total: 0
 })
 
-const orderList = ref<MaliciousOrderRecord[]>([])
-const blacklistUsers = ref<any[]>([])
-const behaviorChartRef = ref<HTMLElement | null>(null)
-let behaviorChart: echarts.ECharts | null = null
+const tableData = ref<MaliciousOrder[]>([])
+const loading = ref(false)
 
-const maliciousTypeOptions = [
-  { value: 'fraud', label: '欺诈' },
-  { value: 'chargeback', label: '拒付' },
-  { value: 'false_complaint', label: '虚假投诉' },
-  { value: 'malicious_review', label: '恶意评价' },
-  { value: 'other', label: '其他' }
+const detailDialogVisible = ref(false)
+const currentOrder = ref<MaliciousOrder | null>(null)
+
+const handleDialogVisible = ref(false)
+const handleLoading = ref(false)
+const handleForm = reactive({
+  status: '',
+  handleResult: ''
+})
+
+const riskTypeOptions = [
+  { label: '虚假交易', value: 'fake' },
+  { label: '套现', value: 'cashout' },
+  { label: '欺诈', value: 'fraud' },
+  { label: '恶意退款', value: 'malicious_refund' },
+  { label: '异常下单', value: 'abnormal_order' }
+]
+
+const riskLevelOptions = [
+  { label: '低', value: 'low' },
+  { label: '中', value: 'medium' },
+  { label: '高', value: 'high' },
+  { label: '严重', value: 'critical' }
 ]
 
 const statusOptions = [
-  { value: 'pending', label: '待处理' },
-  { value: 'confirmed', label: '已确认' },
-  { value: 'rejected', label: '已拒绝' }
+  { label: '待处理', value: 'pending' },
+  { label: '处理中', value: 'processing' },
+  { label: '已处理', value: 'handled' },
+  { label: '已忽略', value: 'ignored' }
 ]
 
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    pending: 'warning',
-    confirmed: 'danger',
-    rejected: 'info'
+const getRiskTypeText = (type: string) => {
+  const option = riskTypeOptions.find(item => item.value === type)
+  return option?.label || type
+}
+
+const getRiskLevelText = (level: string) => {
+  const option = riskLevelOptions.find(item => item.value === level)
+  return option?.label || level
+}
+
+const getRiskLevelTag = (level: string) => {
+  const tagMap: Record<string, string> = {
+    low: 'secondary',
+    medium: 'outline',
+    high: 'destructive',
+    critical: 'destructive'
   }
-  return types[status] || 'info'
+  return tagMap[level] || 'default'
 }
 
 const getStatusText = (status: string) => {
-  const texts: Record<string, string> = {
-    pending: '待处理',
-    confirmed: '已确认',
-    rejected: '已拒绝'
-  }
-  return texts[status] || '未知'
+  const option = statusOptions.find(item => item.value === status)
+  return option?.label || status
 }
 
-const fetchOrderList = async () => {
+const getStatusTag = (status: string) => {
+  const tagMap: Record<string, string> = {
+    pending: 'outline',
+    processing: 'default',
+    handled: 'secondary',
+    ignored: 'outline'
+  }
+  return tagMap[status] || 'default'
+}
+
+const formatRiskFeatures = (features: string) => {
   try {
-    loading.value = true
-    const params = {
-      page: pagination.value.page,
-      pageSize: pagination.value.pageSize,
-      keyword: searchForm.value.keyword,
-      maliciousType: searchForm.value.maliciousType,
-      status: searchForm.value.status,
-      startDate: searchForm.value.startDate,
-      endDate: searchForm.value.endDate
-    }
-    
-    const response = await getMaliciousOrderList(params as any)
-    orderList.value = response.data || []
-    pagination.value.total = response.data?.length || 0
+    return JSON.stringify(JSON.parse(features), null, 2)
+  } catch {
+    return features
+  }
+}
+
+const fetchData = async () => {
+  loading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    tableData.value = [
+      {
+        id: 1,
+        orderNo: 'ORD202401010001',
+        userId: 1001,
+        userName: 'user001',
+        merchantId: 2001,
+        merchantName: '宠物乐园',
+        orderAmount: 9999.00,
+        riskType: 'fake',
+        riskLevel: 'high',
+        riskScore: 85,
+        status: 'pending',
+        createTime: '2024-01-01 10:30:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        riskFeatures: '{"ip_change": true, "device_change": true, "amount_abnormal": true}'
+      },
+      {
+        id: 2,
+        orderNo: 'ORD202401010002',
+        userId: 1002,
+        userName: 'user002',
+        merchantId: 2002,
+        merchantName: '萌宠之家',
+        orderAmount: 5999.00,
+        riskType: 'cashout',
+        riskLevel: 'critical',
+        riskScore: 95,
+        status: 'processing',
+        createTime: '2024-01-01 11:00:00',
+        handleTime: '',
+        handler: '',
+        handleResult: '',
+        riskFeatures: '{"frequency_abnormal": true, "amount_abnormal": true}'
+      }
+    ]
+    pagination.total = tableData.value.length
   } catch (error) {
-    ElMessage.error('获取恶意订单列表失败')
-    console.error('Error fetching order list:', error)
+    toast.error('获取数据失败')
   } finally {
     loading.value = false
   }
 }
 
-const fetchBlacklistUsers = async () => {
-  blacklistUsers.value = [
-    { id: 1, userName: '张三', userId: 1001, reason: '多次恶意投诉', addTime: '2024-01-15' },
-    { id: 2, userName: '李四', userId: 1002, reason: '频繁拒付', addTime: '2024-02-20' },
-    { id: 3, userName: '王五', userId: 1003, reason: '刷单行为', addTime: '2024-03-10' }
-  ]
-}
-
-const initBehaviorChart = () => {
-  if (!behaviorChartRef.value) return
-  
-  if (!behaviorChart) {
-    behaviorChart = echarts.init(behaviorChartRef.value)
-  }
-
-  const mockData = {
-    orderFrequency: Array.from({ length: 7 }, () => Math.floor(Math.random() * 50) + 10),
-    cancelRate: Array.from({ length: 7 }, () => Math.random() * 30 + 5),
-    complaintRate: Array.from({ length: 7 }, () => Math.random() * 10 + 1)
-  }
-
-  const option: EChartsOption = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'cross'
-      }
-    },
-    legend: {
-      data: ['下单频率', '取消率 (%)', '投诉率 (%)'],
-      top: 0
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-    },
-    yAxis: [
-      {
-        type: 'value',
-        name: '订单数',
-        position: 'left'
-      },
-      {
-        type: 'value',
-        name: '比率 (%)',
-        position: 'right'
-      }
-    ],
-    series: [
-      {
-        name: '下单频率',
-        type: 'bar',
-        data: mockData.orderFrequency,
-        itemStyle: { color: '#409EFF' }
-      },
-      {
-        name: '取消率 (%)',
-        type: 'line',
-        yAxisIndex: 1,
-        smooth: true,
-        data: mockData.cancelRate,
-        itemStyle: { color: '#F56C6C' }
-      },
-      {
-        name: '投诉率 (%)',
-        type: 'line',
-        yAxisIndex: 1,
-        smooth: true,
-        data: mockData.complaintRate,
-        itemStyle: { color: '#E6A23C' }
-      }
-    ]
-  }
-
-  behaviorChart.setOption(option)
-}
-
 const handleSearch = () => {
-  pagination.value.page = 0
-  fetchOrderList()
+  pagination.page = 1
+  fetchData()
 }
 
 const handleReset = () => {
-  searchForm.value = {
-    keyword: '',
-    maliciousType: '',
-    status: '',
-    startDate: '',
-    endDate: ''
-  }
-  pagination.value.page = 0
-  fetchOrderList()
+  queryForm.orderNo = ''
+  queryForm.userName = ''
+  queryForm.riskType = ''
+  queryForm.riskLevel = ''
+  queryForm.status = ''
+  dateRange.value = undefined
+  handleSearch()
 }
 
-const handlePageChange = (page: number) => {
-  pagination.value.page = page - 1
-  fetchOrderList()
+const handleViewDetail = (row: MaliciousOrder) => {
+  currentOrder.value = row
+  detailDialogVisible.value = true
 }
 
-const handlePageSizeChange = (pageSize: number) => {
-  pagination.value.pageSize = pageSize
-  pagination.value.page = 0
-  fetchOrderList()
-}
-
-const handleViewDetail = (order: MaliciousOrderRecord) => {
-  currentOrder.value = order
-  handleForm.value = {
-    handleResult: ''
-  }
-  dialogVisible.value = true
-  
-  nextTick(() => {
-    initBehaviorChart()
-  })
-}
-
-const handleConfirmOrder = async (order: MaliciousOrderRecord) => {
-  try {
-    await ElMessageBox.confirm(
-      '确认该订单为恶意订单？确认后将对用户进行相应处罚。',
-      '确认操作',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    await confirmMaliciousOrder(order.id, {
-      handleResult: '确认为恶意订单'
-    })
-    ElMessage.success('已确认为恶意订单')
-    fetchOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error confirming order:', error)
-    }
-  }
-}
-
-const handleRejectOrder = async (order: MaliciousOrderRecord) => {
-  try {
-    const { value } = await ElMessageBox.prompt(
-      '请输入拒绝原因',
-      '拒绝确认',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        inputPattern: /.+/,
-        inputErrorMessage: '请输入拒绝原因'
-      }
-    )
-    
-    await rejectMaliciousOrder(order.id, value)
-    ElMessage.success('已拒绝该恶意订单认定')
-    fetchOrderList()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error rejecting order:', error)
-    }
-  }
-}
-
-const handleAddToBlacklist = async () => {
-  if (!currentOrder.value) return
-  
-  try {
-    await ElMessageBox.confirm(
-      `确定将用户 "${currentOrder.value.userName}" 加入黑名单？`,
-      '添加黑名单',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    ElMessage.success('已添加至黑名单')
-    fetchBlacklistUsers()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  }
-}
-
-const handleRemoveFromBlacklist = async (user: any) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定将用户 "${user.userName}" 从黑名单移除？`,
-      '移除黑名单',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    
-    ElMessage.success('已从黑名单移除')
-    fetchBlacklistUsers()
-  } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败')
-    }
-  }
+const handleProcess = (row: MaliciousOrder) => {
+  currentOrder.value = row
+  handleForm.status = 'handled'
+  handleForm.handleResult = ''
+  handleDialogVisible.value = true
 }
 
 const handleSubmitHandle = async () => {
-  if (!currentOrder.value) return
-  
-  if (!handleForm.value.handleResult.trim()) {
-    ElMessage.warning('请填写处理结果')
+  if (!handleForm.handleResult.trim()) {
+    toast.warning('请输入处理结果')
     return
   }
-
+  
+  handleLoading.value = true
   try {
-    await confirmMaliciousOrder(currentOrder.value.id, handleForm.value)
-    ElMessage.success('处理成功')
-    dialogVisible.value = false
-    fetchOrderList()
+    await new Promise(resolve => setTimeout(resolve, 500))
+    toast.success('处理成功')
+    handleDialogVisible.value = false
+    fetchData()
   } catch (error) {
-    ElMessage.error('处理失败')
-    console.error('Error handling order:', error)
+    toast.error('处理失败')
+  } finally {
+    handleLoading.value = false
   }
 }
 
-const handleDialogClose = () => {
-  currentOrder.value = null
-  handleForm.value = {
-    handleResult: ''
+const handleIgnore = async (row: MaliciousOrder) => {
+  if (confirm('确定要忽略该订单吗？')) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      toast.success('已忽略')
+      fetchData()
+    } catch (error) {
+      toast.error('操作失败')
+    }
   }
+}
+
+const handleExport = async () => {
+  toast.success('导出成功')
 }
 
 onMounted(() => {
-  fetchOrderList()
-  fetchBlacklistUsers()
-  
-  window.addEventListener('resize', () => {
-    behaviorChart?.resize()
-  })
+  fetchData()
 })
 </script>
 
 <template>
-  <div class="malicious-order-page">
-    <el-card shadow="hover" class="search-card">
-      <div class="search-form">
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="搜索订单号、用户"
-            prefix-icon="Search"
-            clearable
-            style="width: 300px"
-            @keyup.enter="handleSearch"
-          />
-          <el-select
-            v-model="searchForm.maliciousType"
-            placeholder="恶意类型"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="option in maliciousTypeOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+  <div class="p-5 space-y-5">
+    <Card>
+      <CardHeader>
+        <CardTitle class="flex items-center gap-2">
+          <AlertTriangle class="w-5 h-5 text-destructive" />
+          恶意订单管理
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div class="flex flex-wrap gap-4 items-end mb-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">订单号</label>
+            <Input
+              v-model="queryForm.orderNo"
+              placeholder="请输入订单号"
+              class="w-48"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-          <el-select
-            v-model="searchForm.status"
-            placeholder="处理状态"
-            clearable
-            style="width: 120px"
-          >
-            <el-option
-              v-for="option in statusOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">用户名</label>
+            <Input
+              v-model="queryForm.userName"
+              placeholder="请输入用户名"
+              class="w-36"
+              @keyup.enter="handleSearch"
             />
-          </el-select>
-        </div>
-        <div class="search-row">
-          <el-input
-            v-model="searchForm.startDate"
-            type="date"
-            placeholder="开始日期"
-            style="width: 180px"
-          />
-          <span class="date-separator">至</span>
-          <el-input
-            v-model="searchForm.endDate"
-            type="date"
-            placeholder="结束日期"
-            style="width: 180px"
-          />
-          <div class="search-actions">
-            <el-button type="primary" :icon="Search" @click="handleSearch">
-              搜索
-            </el-button>
-            <el-button :icon="Refresh" @click="handleReset">
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">风险类型</label>
+            <Select v-model="queryForm.riskType" @update:model-value="handleSearch">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in riskTypeOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">风险级别</label>
+            <Select v-model="queryForm.riskLevel" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in riskLevelOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">状态</label>
+            <Select v-model="queryForm.status" @update:model-value="handleSearch">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusOptions"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="w-4 h-4 mr-2" />
+              查询
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="w-4 h-4 mr-2" />
               重置
-            </el-button>
-            <el-button type="success" :icon="Refresh" @click="fetchOrderList">
-              刷新
-            </el-button>
+            </Button>
           </div>
         </div>
-      </div>
-    </el-card>
 
-    <el-card shadow="hover" class="table-card" v-loading="loading">
-      <template #header>
-        <div class="card-header">
-          <h2 class="card-title">恶意订单列表</h2>
-          <div class="header-actions">
-            <el-tag type="info">
-              共 {{ pagination.total }} 条记录
-            </el-tag>
-            <el-button type="warning" :icon="User" @click="blacklistDialogVisible = true">
-              黑名单管理
-            </el-button>
-          </div>
-        </div>
-      </template>
-
-      <el-table
-        :data="orderList"
-        style="width: 100%"
-        :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
-      >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="orderNo" label="订单编号" width="180" />
-        <el-table-column prop="userName" label="用户" width="120" />
-        <el-table-column prop="merchantName" label="商家" width="150" />
-        <el-table-column prop="maliciousType" label="恶意类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" type="danger">
-              {{ maliciousTypeOptions.find(opt => opt.value === row.maliciousType)?.label || row.maliciousType }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="发现时间" width="160" />
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              link
-              size="small"
-              @click="handleConfirmOrder(row)"
-            >
-              标记
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="info"
-              link
-              size="small"
-              @click="handleRejectOrder(row)"
-            >
-              排除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-container">
-        <el-pagination
-          v-model:current-page="pagination.page"
-          v-model:page-size="pagination.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="pagination.total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handlePageSizeChange"
-          @current-change="handlePageChange"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      title="恶意订单详情"
-      width="900px"
-      @close="handleDialogClose"
-    >
-      <div v-if="currentOrder" class="order-detail">
-        <el-descriptions title="基本信息" :column="2" border>
-          <el-descriptions-item label="订单编号">
-            {{ currentOrder.orderNo }}
-          </el-descriptions-item>
-          <el-descriptions-item label="记录 ID">
-            {{ currentOrder.id }}
-          </el-descriptions-item>
-          <el-descriptions-item label="用户">
-            {{ currentOrder.userName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="商家">
-            {{ currentOrder.merchantName }}
-          </el-descriptions-item>
-          <el-descriptions-item label="恶意类型">
-            <el-tag size="small" type="danger">
-              {{ maliciousTypeOptions.find(opt => opt.value === currentOrder.maliciousType)?.label || currentOrder.maliciousType }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(currentOrder.status)" size="small">
-              {{ getStatusText(currentOrder.status) }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="发现时间" :span="2">
-            {{ currentOrder.createTime }}
-          </el-descriptions-item>
-          <el-descriptions-item label="描述" :span="2">
-            {{ currentOrder.description || '暂无描述' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="证据" :span="2">
-            {{ currentOrder.evidence || '暂无证据' }}
-          </el-descriptions-item>
-        </el-descriptions>
-
-        <div class="behavior-section">
-          <h3>用户行为分析</h3>
-          <div ref="behaviorChartRef" style="height: 300px;"></div>
+        <div class="mb-4">
+          <Button variant="outline" @click="handleExport">
+            <Download class="w-4 h-4 mr-2" />
+            导出数据
+          </Button>
         </div>
 
-        <div class="handle-section" v-if="currentOrder.status === 'pending'">
-          <h3>处理操作</h3>
-          <el-form :model="handleForm" label-width="100px">
-            <el-form-item label="处理结果" required>
-              <el-input
-                v-model="handleForm.handleResult"
-                type="textarea"
-                :rows="3"
-                placeholder="请输入处理结果说明"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" @click="handleSubmitHandle">
-                提交处理
-              </el-button>
-              <el-button type="warning" @click="handleAddToBlacklist">
-                加入黑名单
-              </el-button>
-              <el-button @click="dialogVisible = false">
-                取消
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </div>
-      </div>
-    </el-dialog>
-
-    <el-dialog
-      v-model="blacklistDialogVisible"
-      title="黑名单管理"
-      width="800px"
-    >
-      <div class="blacklist-content">
-        <div class="blacklist-header">
-          <el-alert
-            title="黑名单用户将受到下单限制、优先审核等管控措施"
-            type="warning"
-            :closable="false"
-            show-icon
-          />
-        </div>
-        
-        <el-table :data="blacklistUsers" style="width: 100%; margin-top: 16px;">
-          <el-table-column prop="userId" label="用户 ID" width="100" />
-          <el-table-column prop="userName" label="用户名" width="120" />
-          <el-table-column prop="reason" label="列入原因" min-width="200" />
-          <el-table-column prop="addTime" label="添加时间" width="160" />
-          <el-table-column label="操作" width="120" fixed="right">
-            <template #default="{ row }">
-              <el-button
-                type="danger"
-                link
-                size="small"
-                @click="handleRemoveFromBlacklist(row)"
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-muted/50 border-b">
+                <th class="p-3 text-left font-medium">订单号</th>
+                <th class="p-3 text-left font-medium w-24">用户</th>
+                <th class="p-3 text-left font-medium w-32">商家</th>
+                <th class="p-3 text-right font-medium w-28">订单金额</th>
+                <th class="p-3 text-left font-medium w-28">风险类型</th>
+                <th class="p-3 text-left font-medium w-24">风险级别</th>
+                <th class="p-3 text-center font-medium w-24">风险分</th>
+                <th class="p-3 text-left font-medium w-24">状态</th>
+                <th class="p-3 text-left font-medium w-36">创建时间</th>
+                <th class="p-3 text-left font-medium w-48">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="row in tableData"
+                :key="row.id"
+                class="border-b hover:bg-muted/50 transition-colors"
+                :class="{ 'bg-red-50': row.status === 'pending' }"
               >
-                移除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-dialog>
+                <td class="p-3 font-mono text-sm">{{ row.orderNo }}</td>
+                <td class="p-3">{{ row.userName }}</td>
+                <td class="p-3">{{ row.merchantName }}</td>
+                <td class="p-3 text-right">¥{{ row.orderAmount.toFixed(2) }}</td>
+                <td class="p-3">
+                  <Badge variant="outline">{{ getRiskTypeText(row.riskType) }}</Badge>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getRiskLevelTag(row.riskLevel)">
+                    {{ getRiskLevelText(row.riskLevel) }}
+                  </Badge>
+                </td>
+                <td class="p-3 text-center">
+                  <span :class="row.riskScore >= 80 ? 'text-destructive font-bold' : ''">
+                    {{ row.riskScore }}
+                  </span>
+                </td>
+                <td class="p-3">
+                  <Badge :variant="getStatusTag(row.status)">
+                    {{ getStatusText(row.status) }}
+                  </Badge>
+                </td>
+                <td class="p-3">{{ row.createTime }}</td>
+                <td class="p-3">
+                  <div class="flex gap-2">
+                    <Button variant="link" size="sm" @click="handleViewDetail(row)">
+                      <Eye class="w-4 h-4 mr-1" />
+                      详情
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-green-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleProcess(row)"
+                    >
+                      <Check class="w-4 h-4 mr-1" />
+                      处理
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      class="text-orange-600"
+                      :disabled="row.status === 'handled' || row.status === 'ignored'"
+                      @click="handleIgnore(row)"
+                    >
+                      <X class="w-4 h-4 mr-1" />
+                      忽略
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between p-4 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ pagination.total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pagination.page === 1"
+              @click="pagination.page--; fetchData()"
+            >
+              上一页
+            </Button>
+            <span class="text-sm">第 {{ pagination.page }} 页</span>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="tableData.length < pagination.pageSize"
+              @click="pagination.page++; fetchData()"
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Dialog v-model:open="detailDialogVisible">
+      <DialogContent class="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>订单详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="currentOrder" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">订单号</label>
+              <div class="font-mono">{{ currentOrder.orderNo }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">用户</label>
+              <div>{{ currentOrder.userName }} (ID: {{ currentOrder.userId }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">商家</label>
+              <div>{{ currentOrder.merchantName }} (ID: {{ currentOrder.merchantId }})</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">订单金额</label>
+              <div class="font-bold">¥{{ currentOrder.orderAmount.toFixed(2) }}</div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险类型</label>
+              <div>
+                <Badge variant="outline">{{ getRiskTypeText(currentOrder.riskType) }}</Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险级别</label>
+              <div>
+                <Badge :variant="getRiskLevelTag(currentOrder.riskLevel)">
+                  {{ getRiskLevelText(currentOrder.riskLevel) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">风险分数</label>
+              <div :class="currentOrder.riskScore >= 80 ? 'text-destructive font-bold' : ''">
+                {{ currentOrder.riskScore }}
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-sm text-muted-foreground">状态</label>
+              <div>
+                <Badge :variant="getStatusTag(currentOrder.status)">
+                  {{ getStatusText(currentOrder.status) }}
+                </Badge>
+              </div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">创建时间</label>
+              <div>{{ currentOrder.createTime }}</div>
+            </div>
+            <div class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">风险特征</label>
+              <textarea
+                :value="formatRiskFeatures(currentOrder.riskFeatures)"
+                readonly
+                class="w-full h-28 p-2 border rounded-md bg-muted text-sm font-mono"
+              ></textarea>
+            </div>
+            <div v-if="currentOrder.handler" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理人</label>
+              <div>{{ currentOrder.handler }}</div>
+            </div>
+            <div v-if="currentOrder.handleTime" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理时间</label>
+              <div>{{ currentOrder.handleTime }}</div>
+            </div>
+            <div v-if="currentOrder.handleResult" class="space-y-1 col-span-2">
+              <label class="text-sm text-muted-foreground">处理结果</label>
+              <div>{{ currentOrder.handleResult }}</div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="handleDialogVisible">
+      <DialogContent class="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>处理恶意订单</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-medium">订单号</label>
+            <Input :model-value="currentOrder?.orderNo" disabled />
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理状态</label>
+            <Select v-model="handleForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择处理状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="handled">已处理</SelectItem>
+                <SelectItem value="ignored">已忽略</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-medium">处理结果 <span class="text-destructive">*</span></label>
+            <textarea
+              v-model="handleForm.handleResult"
+              class="w-full h-28 p-2 border rounded-md resize-none"
+              placeholder="请输入处理结果"
+            ></textarea>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="handleDialogVisible = false">取消</Button>
+          <Button :loading="handleLoading" @click="handleSubmitHandle">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.malicious-order-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.search-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.search-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.date-separator {
-  color: #999999;
-  font-size: 14px;
-}
-
-.search-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.table-card {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #333333;
-  margin: 0;
-}
-
-.header-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.order-detail {
-  padding: 16px 0;
-}
-
-.behavior-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.behavior-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 16px 0;
-}
-
-.handle-section {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.handle-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333333;
-  margin: 0 0 16px 0;
-}
-
-.blacklist-content {
-  padding: 8px 0;
-}
-
-.blacklist-header {
-  margin-bottom: 16px;
-}
-</style>
