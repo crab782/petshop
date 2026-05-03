@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElCard, ElTable, ElTableColumn, ElButton, ElTag, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElInputNumber, ElMessage, ElSteps, ElStep } from 'element-plus'
-import { Plus, View, Check } from '@element-plus/icons-vue'
+import { toast } from 'sonner'
+import { Plus, Eye, Check, X } from 'lucide-vue-next'
+import Card from '@/components/ui/card/Card.vue'
+import CardContent from '@/components/ui/card/CardContent.vue'
+import CardHeader from '@/components/ui/card/CardHeader.vue'
+import CardTitle from '@/components/ui/card/CardTitle.vue'
+import Button from '@/components/ui/button/Button.vue'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import Badge from '@/components/ui/badge/Badge.vue'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 interface TransferOrder {
   id: string
@@ -15,7 +24,6 @@ interface TransferOrder {
 
 const orders = ref<TransferOrder[]>([])
 const createDialogVisible = ref(false)
-const approveDialogVisible = ref(false)
 const selectedOrder = ref<TransferOrder | null>(null)
 
 const createForm = ref({
@@ -24,14 +32,14 @@ const createForm = ref({
   products: [] as Array<{ id: number; name: string; quantity: number }>
 })
 
-const { loading } = ref({ loading: false })
+const loading = ref(false)
 
-const statusMap: Record<string, any> = {
-  pending: { label: '待审批', type: 'warning' },
-  approved: { label: '已审批', type: 'success' },
-  in_transfer: { label: '调拨中', type: 'primary' },
-  completed: { label: '已完成', type: 'info' },
-  rejected: { label: '已拒绝', type: 'danger' }
+const statusMap: Record<string, { label: string; variant: 'default' | 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+  pending: { label: '待审批', variant: 'warning' },
+  approved: { label: '已审批', variant: 'success' },
+  in_transfer: { label: '调拨中', variant: 'default' },
+  completed: { label: '已完成', variant: 'secondary' },
+  rejected: { label: '已拒绝', variant: 'destructive' }
 }
 
 const fetchOrders = async () => {
@@ -51,12 +59,12 @@ const handleCreate = () => {
 }
 
 const handleApprove = (row: TransferOrder, approve: boolean) => {
-  ElMessage.success(approve ? '审批通过' : '已拒绝')
+  toast.success(approve ? '审批通过' : '已拒绝')
   fetchOrders()
 }
 
 const handleSubmitCreate = () => {
-  ElMessage.success('调拨申请提交成功')
+  toast.success('调拨申请提交成功')
   createDialogVisible.value = false
   fetchOrders()
 }
@@ -67,115 +75,187 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="inventory-transfer">
-    <el-card shadow="hover">
-      <template #header>
-        <div class="card-header">
-          <span class="page-title">库存调拨</span>
-          <el-button type="primary" :icon="Plus" @click="handleCreate">创建调拨申请</el-button>
+  <div class="p-6">
+    <Card>
+      <CardHeader>
+        <div class="flex items-center justify-between">
+          <CardTitle>库存调拨</CardTitle>
+          <Button @click="handleCreate">
+            <Plus class="w-4 h-4 mr-2" />
+            创建调拨申请
+          </Button>
         </div>
-      </template>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-[180px]">调拨单号</TableHead>
+              <TableHead class="w-[120px]">调出仓库</TableHead>
+              <TableHead class="w-[120px]">调入仓库</TableHead>
+              <TableHead class="w-[120px]">创建时间</TableHead>
+              <TableHead class="w-[100px]">操作人</TableHead>
+              <TableHead class="w-[100px]">商品数量</TableHead>
+              <TableHead class="w-[120px]">状态</TableHead>
+              <TableHead class="w-[220px]">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="row in orders" :key="row.id">
+              <TableCell class="font-medium">{{ row.id }}</TableCell>
+              <TableCell>{{ row.fromWarehouse }}</TableCell>
+              <TableCell>{{ row.toWarehouse }}</TableCell>
+              <TableCell>{{ row.createTime }}</TableCell>
+              <TableCell>{{ row.operator }}</TableCell>
+              <TableCell>{{ row.totalItems }} 项</TableCell>
+              <TableCell>
+                <Badge :variant="statusMap[row.status].variant">
+                  {{ statusMap[row.status].label }}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <div class="flex items-center gap-2">
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="success"
+                    size="sm"
+                    @click="handleApprove(row, true)"
+                  >
+                    <Check class="w-4 h-4 mr-1" />
+                    通过
+                  </Button>
+                  <Button
+                    v-if="row.status === 'pending'"
+                    variant="destructive"
+                    size="sm"
+                    @click="handleApprove(row, false)"
+                  >
+                    拒绝
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="selectedOrder = row"
+                  >
+                    <Eye class="w-4 h-4 mr-1" />
+                    详情
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
 
-      <el-table :data="orders" v-loading="loading" style="width: 100%">
-        <el-table-column prop="id" label="调拨单号" width="180" />
-        <el-table-column prop="fromWarehouse" label="调出仓库" width="120" />
-        <el-table-column prop="toWarehouse" label="调入仓库" width="120" />
-        <el-table-column prop="createTime" label="创建时间" width="120" />
-        <el-table-column prop="operator" label="操作人" width="100" />
-        <el-table-column label="商品数量" width="100">
-          <template #default="{ row }">
-            {{ row.totalItems }} 项
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="statusMap[row.status].type">
-              {{ statusMap[row.status].label }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              v-if="row.status === 'pending'"
-              type="success"
-              size="small"
-              :icon="Check"
-              @click="handleApprove(row, true)"
-            >
-              通过
-            </el-button>
-            <el-button
-              v-if="row.status === 'pending'"
-              type="danger"
-              size="small"
-              @click="handleApprove(row, false)"
-            >
-              拒绝
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              :icon="View"
-              @click="selectedOrder = row"
-            >
-              详情
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+    <Dialog v-model:open="createDialogVisible">
+      <DialogContent class="max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>创建调拨申请</DialogTitle>
+        </DialogHeader>
+        <div class="grid gap-4 py-4">
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">调出仓库</label>
+            <Select v-model="createForm.fromWarehouse">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择调出仓库" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="main">主仓库</SelectItem>
+                <SelectItem value="sub_a">分仓库 A</SelectItem>
+                <SelectItem value="sub_b">分仓库 B</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-center gap-4">
+            <label class="text-right text-sm font-medium">调入仓库</label>
+            <Select v-model="createForm.toWarehouse">
+              <SelectTrigger class="col-span-3">
+                <SelectValue placeholder="请选择调入仓库" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="main">主仓库</SelectItem>
+                <SelectItem value="sub_a">分仓库 A</SelectItem>
+                <SelectItem value="sub_b">分仓库 B</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="grid grid-cols-4 items-start gap-4">
+            <label class="text-right text-sm font-medium pt-2">调拨商品</label>
+            <div class="col-span-3">
+              <Table class="mb-4">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>商品名称</TableHead>
+                    <TableHead class="w-[150px]">调拨数量</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow v-for="(product, index) in createForm.products" :key="index">
+                    <TableCell>{{ product.name }}</TableCell>
+                    <TableCell>
+                      <input
+                        v-model="product.quantity"
+                        type="number"
+                        min="1"
+                        class="w-[120px] px-3 py-2 border rounded-md"
+                      />
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+              <Button size="sm" @click="createForm.products.push({ id: Date.now(), name: '新商品', quantity: 1 })">
+                <Plus class="w-4 h-4 mr-1" />
+                添加商品
+              </Button>
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="createDialogVisible = false">取消</Button>
+          <Button @click="handleSubmitCreate">提交</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <el-dialog v-model="createDialogVisible" title="创建调拨申请" width="700px">
-      <el-form :model="createForm" label-width="120px">
-        <el-form-item label="调出仓库" required>
-          <el-select v-model="createForm.fromWarehouse" placeholder="请选择调出仓库" style="width: 100%">
-            <el-option label="主仓库" value="main" />
-            <el-option label="分仓库 A" value="sub_a" />
-            <el-option label="分仓库 B" value="sub_b" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="调入仓库" required>
-          <el-select v-model="createForm.toWarehouse" placeholder="请选择调入仓库" style="width: 100%">
-            <el-option label="主仓库" value="main" />
-            <el-option label="分仓库 A" value="sub_a" />
-            <el-option label="分仓库 B" value="sub_b" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="调拨商品" required>
-          <el-table :data="createForm.products" style="width: 100%">
-            <el-table-column prop="name" label="商品名称" />
-            <el-table-column label="调拨数量" width="150">
-              <template #default="{ row }">
-                <el-input-number v-model="row.quantity" :min="1" style="width: 120px" />
-              </template>
-            </el-table-column>
-          </el-table>
-          <el-button type="primary" size="small" style="margin-top: 10px">添加商品</el-button>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="createDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmitCreate">提交</el-button>
-      </template>
-    </el-dialog>
+    <Dialog v-model:open="!!selectedOrder" @update:open="(open: boolean) => { if (!open) selectedOrder = null }">
+      <DialogContent class="max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>调拨单详情</DialogTitle>
+        </DialogHeader>
+        <div v-if="selectedOrder" class="grid gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">调拨单号</span>
+              <p class="mt-1">{{ selectedOrder.id }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">调出仓库</span>
+              <p class="mt-1">{{ selectedOrder.fromWarehouse }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">调入仓库</span>
+              <p class="mt-1">{{ selectedOrder.toWarehouse }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">创建时间</span>
+              <p class="mt-1">{{ selectedOrder.createTime }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">操作人</span>
+              <p class="mt-1">{{ selectedOrder.operator }}</p>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-muted-foreground">状态</span>
+              <div class="mt-1">
+                <Badge :variant="statusMap[selectedOrder.status].variant">
+                  {{ statusMap[selectedOrder.status].label }}
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped>
-.inventory-transfer {
-  padding: 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
-}
-</style>
