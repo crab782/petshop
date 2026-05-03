@@ -1,70 +1,77 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { toast } from 'sonner'
 import {
   getServiceStandards,
-  getServiceStandardDetail,
   createServiceStandard,
   updateServiceStandard,
   deleteServiceStandard,
-  publishServiceStandard,
-  archiveServiceStandard,
+  getServiceStandardStatistics,
   type ServiceStandard,
   type ServiceStandardRequest
 } from '@/api/pms/service-control'
 import { usePagination } from '@/composables/usePagination'
 import {
   Search,
-  Refresh,
+  RefreshCw,
   Plus,
   Edit,
-  Delete,
-  View,
-  DocumentChecked,
-  Clock
-} from '@element-plus/icons-vue'
+  Trash2,
+  FileText,
+  CheckCircle,
+  Clock,
+  AlertTriangle
+} from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
 const loading = ref(false)
 const standardList = ref<ServiceStandard[]>([])
 const searchQuery = ref('')
-const selectedStandards = ref<ServiceStandard[]>([])
 
 const { page, pageSize, total, setPage, setPageSize, setTotal } = usePagination(1, 10)
 
 const statusFilter = ref('')
-const serviceTypeFilter = ref('')
+const categoryFilter = ref('')
 
 const dialogVisible = ref(false)
-const detailDialogVisible = ref(false)
-const versionDialogVisible = ref(false)
-const currentStandard = ref<ServiceStandard | null>(null)
-const editingStandard = ref<ServiceStandard | null>(null)
+const isEdit = ref(false)
 const submitting = ref(false)
 
 const standardForm = ref<ServiceStandardRequest>({
-  categoryId: undefined,
-  serviceType: '',
-  standardName: '',
-  content: '',
-  version: '1.0.0',
-  effectiveDate: '',
-  status: 'draft'
+  name: '',
+  category: '',
+  description: '',
+  requirements: '',
+  status: 'active'
 })
 
-const formRef = ref()
-
-const formRules = {
-  serviceType: [
-    { required: true, message: '请选择服务类型', trigger: 'change' }
-  ],
-  standardName: [
-    { required: true, message: '请输入标准名称', trigger: 'blur' },
-    { max: 200, message: '标准名称不能超过 200 个字符', trigger: 'blur' }
-  ],
-  content: [
-    { required: true, message: '请输入标准内容', trigger: 'blur' }
-  ]
-}
+const statistics = ref({
+  totalCount: 0,
+  activeCount: 0,
+  draftCount: 0,
+  archivedCount: 0,
+  complianceRate: 0
+})
 
 const filteredList = computed(() => {
   let result = standardList.value
@@ -73,16 +80,16 @@ const filteredList = computed(() => {
     result = result.filter(item => item.status === statusFilter.value)
   }
 
-  if (serviceTypeFilter.value) {
-    result = result.filter(item => item.serviceType === serviceTypeFilter.value)
+  if (categoryFilter.value) {
+    result = result.filter(item => item.category === categoryFilter.value)
   }
 
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(
       item =>
-        item.standardName?.toLowerCase().includes(query) ||
-        item.categoryName?.toLowerCase().includes(query)
+        item.name?.toLowerCase().includes(query) ||
+        item.description?.toLowerCase().includes(query)
     )
   }
 
@@ -103,204 +110,147 @@ const handleSearch = () => {
 const handleReset = () => {
   searchQuery.value = ''
   statusFilter.value = ''
-  serviceTypeFilter.value = ''
+  categoryFilter.value = ''
   loadStandards()
 }
 
 const handleAdd = () => {
-  editingStandard.value = null
+  isEdit.value = false
   standardForm.value = {
-    categoryId: undefined,
-    serviceType: '',
-    standardName: '',
-    content: '',
-    version: '1.0.0',
-    effectiveDate: '',
-    status: 'draft'
+    name: '',
+    category: '',
+    description: '',
+    requirements: '',
+    status: 'active'
   }
   dialogVisible.value = true
 }
 
-const handleEdit = async (standard: ServiceStandard) => {
-  try {
-    const res = await getServiceStandardDetail(standard.id)
-    if (res.code === 200 && res.data) {
-      editingStandard.value = res.data
-      standardForm.value = {
-        categoryId: res.data.categoryId,
-        serviceType: res.data.serviceType,
-        standardName: res.data.standardName,
-        content: res.data.content,
-        version: res.data.version,
-        effectiveDate: res.data.effectiveDate,
-        status: res.data.status
-      }
-      dialogVisible.value = true
-    }
-  } catch (error) {
-    ElMessage.error('获取标准详情失败')
-    console.error('Error getting standard detail:', error)
+const handleEdit = (standard: ServiceStandard) => {
+  isEdit.value = true
+  standardForm.value = {
+    name: standard.name,
+    category: standard.category,
+    description: standard.description || '',
+    requirements: standard.requirements || '',
+    status: standard.status
   }
+  dialogVisible.value = true
 }
 
 const handleDelete = async (standard: ServiceStandard) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除标准 "${standard.standardName}" 吗？此操作不可恢复！`,
-      '删除确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
+  if (!confirm(`确定要删除标准 "${standard.name}" 吗？`)) {
+    return
+  }
 
+  try {
     const res = await deleteServiceStandard(standard.id)
     if (res.code === 200) {
-      ElMessage.success('删除成功')
+      toast.success('删除成功')
       loadStandards()
     }
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
-      console.error('Error deleting standard:', error)
-    }
-  }
-}
-
-const handleViewDetail = async (standard: ServiceStandard) => {
-  try {
-    const res = await getServiceStandardDetail(standard.id)
-    if (res.code === 200 && res.data) {
-      currentStandard.value = res.data
-      detailDialogVisible.value = true
-    }
-  } catch (error) {
-    ElMessage.error('获取标准详情失败')
-    console.error('Error getting standard detail:', error)
-  }
-}
-
-const handlePublish = async (standard: ServiceStandard) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要发布标准 "${standard.standardName}" 吗？`,
-      '发布确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    const res = await publishServiceStandard(standard.id)
-    if (res.code === 200) {
-      ElMessage.success('发布成功')
-      loadStandards()
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('发布失败')
-      console.error('Error publishing standard:', error)
-    }
-  }
-}
-
-const handleArchive = async (standard: ServiceStandard) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要归档标准 "${standard.standardName}" 吗？`,
-      '归档确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    const res = await archiveServiceStandard(standard.id)
-    if (res.code === 200) {
-      ElMessage.success('归档成功')
-      loadStandards()
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('归档失败')
-      console.error('Error archiving standard:', error)
-    }
+    toast.error('删除失败')
+    console.error('Error deleting standard:', error)
   }
 }
 
 const handleSubmit = async () => {
+  if (!standardForm.value.name) {
+    toast.warning('请输入标准名称')
+    return
+  }
+
+  if (!standardForm.value.category) {
+    toast.warning('请选择标准类别')
+    return
+  }
+
+  submitting.value = true
   try {
-    await formRef.value.validate()
-
-    submitting.value = true
     let res
-
-    if (editingStandard.value) {
-      res = await updateServiceStandard(editingStandard.value.id, standardForm.value)
+    if (isEdit.value) {
+      res = await updateServiceStandard(standardForm.value)
     } else {
       res = await createServiceStandard(standardForm.value)
     }
 
     if (res.code === 200) {
-      ElMessage.success(editingStandard.value ? '更新成功' : '创建成功')
+      toast.success(isEdit.value ? '更新成功' : '创建成功')
       dialogVisible.value = false
       loadStandards()
     }
   } catch (error: any) {
-    if (error.message !== 'cancel') {
-      ElMessage.error('操作失败')
-      console.error('Error saving standard:', error)
-    }
+    toast.error(isEdit.value ? '更新失败' : '创建失败')
+    console.error('Error submitting standard:', error)
   } finally {
     submitting.value = false
   }
 }
 
-const handleViewVersions = (standard: ServiceStandard) => {
-  currentStandard.value = standard
-  versionDialogVisible.value = true
-}
-
 const loadStandards = async () => {
   loading.value = true
   try {
-    const res = await getServiceStandards({
+    const params: any = {
       status: statusFilter.value || undefined,
-      serviceType: serviceTypeFilter.value || undefined,
+      category: categoryFilter.value || undefined,
       page: page.value,
       pageSize: pageSize.value
-    })
+    }
+
+    const res = await getServiceStandards(params)
     if (res.code === 200 && res.data) {
       standardList.value = res.data
       setTotal(res.data.length)
     }
+
+    loadStatistics()
   } catch (error) {
-    ElMessage.error('加载标准列表失败')
+    toast.error('加载服务标准失败')
     console.error('Error loading standards:', error)
   } finally {
     loading.value = false
   }
 }
 
-const getStatusTagType = (status: string) => {
-  const types: Record<string, string> = {
-    draft: 'info',
-    published: 'success',
-    archived: 'warning'
+const loadStatistics = async () => {
+  try {
+    const res = await getServiceStandardStatistics({})
+    if (res.code === 200 && res.data) {
+      statistics.value = res.data
+    }
+  } catch (error) {
+    console.error('Error loading statistics:', error)
   }
-  return types[status] || 'info'
+}
+
+const getStatusBadgeVariant = (status: string) => {
+  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    active: 'default',
+    draft: 'secondary',
+    archived: 'outline'
+  }
+  return variants[status] || 'outline'
 }
 
 const getStatusText = (status: string) => {
   const texts: Record<string, string> = {
+    active: '生效中',
     draft: '草稿',
-    published: '已发布',
     archived: '已归档'
   }
   return texts[status] || status
+}
+
+const getCategoryText = (category: string) => {
+  const texts: Record<string, string> = {
+    grooming: '美容服务',
+    boarding: '寄养服务',
+    medical: '医疗服务',
+    training: '训练服务',
+    other: '其他服务'
+  }
+  return texts[category] || category
 }
 
 onMounted(() => {
@@ -309,320 +259,310 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="service-standard">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/pms/dashboard' }">PMS 首页</el-breadcrumb-item>
-      <el-breadcrumb-item>服务项目管控</el-breadcrumb-item>
-      <el-breadcrumb-item>服务标准管理</el-breadcrumb-item>
-    </el-breadcrumb>
+  <div class="standard-management p-5">
+    <nav class="flex items-center space-x-2 text-sm text-muted-foreground mb-5">
+      <a href="#/pms/dashboard" class="hover:text-foreground">PMS 首页</a>
+      <span>/</span>
+      <span>服务项目管控</span>
+      <span>/</span>
+      <span class="text-foreground font-medium">服务标准管理</span>
+    </nav>
 
-    <el-card shadow="hover" class="search-card">
-      <el-form :inline="true" class="search-form">
-        <el-form-item label="关键词搜索">
-          <el-input
-            v-model="searchQuery"
-            placeholder="请输入标准名称或分类名称"
-            clearable
-            style="width: 250px"
-            @keyup.enter="handleSearch"
-          >
-            <template #prefix>
-              <el-icon><Search /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
+    <div class="grid grid-cols-5 gap-4 mb-5">
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white shrink-0">
+            <FileText :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">标准总数</div>
+            <div class="text-2xl font-bold">{{ statistics.totalCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <el-form-item label="服务类型">
-          <el-select v-model="serviceTypeFilter" placeholder="全部" clearable style="width: 150px">
-            <el-option label="宠物美容" value="grooming" />
-            <el-option label="宠物医疗" value="medical" />
-            <el-option label="宠物训练" value="training" />
-            <el-option label="宠物寄养" value="boarding" />
-          </el-select>
-        </el-form-item>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white shrink-0">
+            <CheckCircle :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">生效中</div>
+            <div class="text-2xl font-bold text-green-500">{{ statistics.activeCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <el-form-item label="状态">
-          <el-select v-model="statusFilter" placeholder="全部" clearable style="width: 120px">
-            <el-option label="草稿" value="draft" />
-            <el-option label="已发布" value="published" />
-            <el-option label="已归档" value="archived" />
-          </el-select>
-        </el-form-item>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0">
+            <Clock :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">草稿</div>
+            <div class="text-2xl font-bold text-amber-500">{{ statistics.draftCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon> 搜索
-          </el-button>
-          <el-button @click="handleReset">
-            <el-icon><Refresh /></el-icon> 重置
-          </el-button>
-          <el-button type="success" @click="handleAdd">
-            <el-icon><Plus /></el-icon> 创建标准
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white shrink-0">
+            <AlertTriangle :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">已归档</div>
+            <div class="text-2xl font-bold">{{ statistics.archivedCount }}</div>
+          </div>
+        </CardContent>
+      </Card>
 
-    <el-card shadow="hover" class="table-card">
-      <el-table
-        :data="paginatedList"
-        v-loading="loading"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="id" label="标准 ID" width="80" />
-        <el-table-column prop="standardName" label="标准名称" min-width="200" />
-        <el-table-column prop="categoryName" label="分类" width="120" />
-        <el-table-column prop="serviceType" label="服务类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">{{ row.serviceType }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="version" label="版本" width="80" />
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="effectiveDate" label="生效日期" width="120" />
-        <el-table-column prop="createdAt" label="创建时间" width="180" />
-        <el-table-column label="操作" width="320" fixed="right">
-          <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              :icon="View"
-              @click="handleViewDetail(row)"
-            >
-              详情
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="primary"
-              size="small"
-              :icon="Edit"
-              @click="handleEdit(row)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="success"
-              size="small"
-              :icon="DocumentChecked"
-              @click="handlePublish(row)"
-            >
-              发布
-            </el-button>
-            <el-button
-              v-if="row.status === 'published'"
-              type="warning"
-              size="small"
-              :icon="Clock"
-              @click="handleArchive(row)"
-            >
-              归档
-            </el-button>
-            <el-button
-              type="info"
-              size="small"
-              @click="handleViewVersions(row)"
-            >
-              版本
-            </el-button>
-            <el-button
-              v-if="row.status === 'draft'"
-              type="danger"
-              size="small"
-              :icon="Delete"
-              @click="handleDelete(row)"
-            >
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <Card class="stat-card hover:shadow-lg transition-shadow">
+        <CardContent class="p-4 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-white shrink-0">
+            <CheckCircle :size="28" />
+          </div>
+          <div>
+            <div class="text-sm text-muted-foreground">合规率</div>
+            <div class="text-2xl font-bold">{{ statistics.complianceRate }}%</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="page"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="total"
-          layout="total, sizes, prev, pager, next, jumper"
-          @current-change="setPage"
-          @size-change="setPageSize"
-        />
-      </div>
-    </el-card>
-
-    <el-dialog
-      v-model="dialogVisible"
-      :title="editingStandard ? '编辑标准' : '创建标准'"
-      width="800px"
-      @close="formRef?.resetFields()"
-    >
-      <el-form
-        ref="formRef"
-        :model="standardForm"
-        :rules="formRules"
-        label-width="120px"
-      >
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="服务类型" prop="serviceType">
-              <el-select v-model="standardForm.serviceType" placeholder="请选择服务类型" style="width: 100%">
-                <el-option label="宠物美容" value="grooming" />
-                <el-option label="宠物医疗" value="medical" />
-                <el-option label="宠物训练" value="training" />
-                <el-option label="宠物寄养" value="boarding" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="标准名称" prop="standardName">
-              <el-input
-                v-model="standardForm.standardName"
-                placeholder="请输入标准名称"
-                maxlength="200"
-                show-word-limit
+    <Card class="search-card mb-5">
+      <CardContent class="p-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">关键词搜索</Label>
+            <div class="relative">
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                v-model="searchQuery"
+                placeholder="请输入标准名称或描述"
+                class="w-72 pl-9"
+                @keyup.enter="handleSearch"
               />
-            </el-form-item>
-          </el-col>
-        </el-row>
+            </div>
+          </div>
 
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="版本号">
-              <el-input
-                v-model="standardForm.version"
-                placeholder="请输入版本号"
-              />
-            </el-form-item>
-          </el-col>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">标准类别</Label>
+            <Select v-model="categoryFilter">
+              <SelectTrigger class="w-32">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="grooming">美容服务</SelectItem>
+                <SelectItem value="boarding">寄养服务</SelectItem>
+                <SelectItem value="medical">医疗服务</SelectItem>
+                <SelectItem value="training">训练服务</SelectItem>
+                <SelectItem value="other">其他服务</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <el-col :span="12">
-            <el-form-item label="生效日期">
-              <el-date-picker
-                v-model="standardForm.effectiveDate"
-                type="date"
-                placeholder="选择生效日期"
-                style="width: 100%"
-                value-format="YYYY-MM-DD"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
+          <div class="flex items-center gap-2">
+            <Label class="whitespace-nowrap">状态</Label>
+            <Select v-model="statusFilter">
+              <SelectTrigger class="w-28">
+                <SelectValue placeholder="全部" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">全部</SelectItem>
+                <SelectItem value="active">生效中</SelectItem>
+                <SelectItem value="draft">草稿</SelectItem>
+                <SelectItem value="archived">已归档</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <el-form-item label="标准内容" prop="content">
-          <el-input
-            v-model="standardForm.content"
-            type="textarea"
-            :rows="10"
-            placeholder="请输入标准内容（支持富文本格式）"
-          />
-        </el-form-item>
+          <div class="flex gap-2">
+            <Button @click="handleSearch">
+              <Search class="h-4 w-4 mr-2" />
+              搜索
+            </Button>
+            <Button variant="outline" @click="handleReset">
+              <RefreshCw class="h-4 w-4 mr-2" />
+              重置
+            </Button>
+            <Button @click="handleAdd">
+              <Plus class="h-4 w-4 mr-2" />
+              新增标准
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-        <el-form-item label="状态" v-if="editingStandard">
-          <el-radio-group v-model="standardForm.status">
-            <el-radio label="draft">草稿</el-radio>
-            <el-radio label="published">已发布</el-radio>
-            <el-radio label="archived">已归档</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
+    <Card class="table-card">
+      <CardContent class="p-0">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 border-b">
+              <tr>
+                <th class="px-4 py-3 text-left font-medium">标准 ID</th>
+                <th class="px-4 py-3 text-left font-medium">标准名称</th>
+                <th class="px-4 py-3 text-left font-medium">标准类别</th>
+                <th class="px-4 py-3 text-left font-medium">标准描述</th>
+                <th class="px-4 py-3 text-left font-medium">状态</th>
+                <th class="px-4 py-3 text-left font-medium">创建时间</th>
+                <th class="px-4 py-3 text-left font-medium">更新时间</th>
+                <th class="px-4 py-3 text-left font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  加载中...
+                </td>
+              </tr>
+              <tr v-else-if="paginatedList.length === 0">
+                <td colspan="8" class="px-4 py-8 text-center text-muted-foreground">
+                  暂无数据
+                </td>
+              </tr>
+              <tr v-else v-for="item in paginatedList" :key="item.id" class="border-b hover:bg-muted/30 transition-colors">
+                <td class="px-4 py-3">{{ item.id }}</td>
+                <td class="px-4 py-3 font-medium">{{ item.name }}</td>
+                <td class="px-4 py-3">
+                  <Badge variant="outline">{{ getCategoryText(item.category) }}</Badge>
+                </td>
+                <td class="px-4 py-3 max-w-xs truncate">{{ item.description }}</td>
+                <td class="px-4 py-3">
+                  <Badge :variant="getStatusBadgeVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </Badge>
+                </td>
+                <td class="px-4 py-3">{{ item.createdAt }}</td>
+                <td class="px-4 py-3">{{ item.updatedAt }}</td>
+                <td class="px-4 py-3">
+                  <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="handleEdit(item)">
+                      <Edit class="h-4 w-4 mr-1" />
+                      编辑
+                    </Button>
+                    <Button size="sm" variant="destructive" @click="handleDelete(item)">
+                      <Trash2 class="h-4 w-4 mr-1" />
+                      删除
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="submitting"
-          @click="handleSubmit"
-        >
-          确定
-        </el-button>
-      </template>
-    </el-dialog>
+        <div class="flex items-center justify-between px-4 py-3 border-t">
+          <div class="text-sm text-muted-foreground">
+            共 {{ total }} 条记录
+          </div>
+          <div class="flex items-center gap-2">
+            <Select :model-value="String(pageSize)" @update:model-value="(v: string) => setPageSize(Number(v))">
+              <SelectTrigger class="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+            <span class="text-sm text-muted-foreground">条/页</span>
+            <div class="flex gap-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                :disabled="page <= 1"
+                @click="setPage(page - 1)"
+              >
+                上一页
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline"
+                :disabled="page >= Math.ceil(total / pageSize)"
+                @click="setPage(page + 1)"
+              >
+                下一页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
 
-    <el-dialog
-      v-model="detailDialogVisible"
-      :title="currentStandard?.standardName"
-      width="800px"
-    >
-      <el-descriptions :column="2" border v-if="currentStandard">
-        <el-descriptions-item label="标准 ID">{{ currentStandard.id }}</el-descriptions-item>
-        <el-descriptions-item label="标准名称">{{ currentStandard.standardName }}</el-descriptions-item>
-        <el-descriptions-item label="服务类型">{{ currentStandard.serviceType }}</el-descriptions-item>
-        <el-descriptions-item label="分类">{{ currentStandard.categoryName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="版本号">{{ currentStandard.version }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="getStatusTagType(currentStandard.status)" size="small">
-            {{ getStatusText(currentStandard.status) }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="生效日期">{{ currentStandard.effectiveDate }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ currentStandard.createdAt }}</el-descriptions-item>
-        <el-descriptions-item label="标准内容" :span="2">
-          <div class="standard-content" v-html="currentStandard.content"></div>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+    <Dialog v-model:open="dialogVisible">
+      <DialogContent class="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ isEdit ? '编辑标准' : '新增标准' }}</DialogTitle>
+        </DialogHeader>
+        <div class="space-y-4 py-4">
+          <div class="space-y-2">
+            <Label>标准名称 <span class="text-red-500">*</span></Label>
+            <Input
+              v-model="standardForm.name"
+              placeholder="请输入标准名称"
+            />
+          </div>
 
-    <el-dialog
-      v-model="versionDialogVisible"
-      title="版本历史"
-      width="600px"
-    >
-      <el-timeline v-if="currentStandard">
-        <el-timeline-item
-          :timestamp="currentStandard.createdAt"
-          placement="top"
-        >
-          <el-card>
-            <h4>版本 {{ currentStandard.version }}</h4>
-            <p>状态：<el-tag :type="getStatusTagType(currentStandard.status)" size="small">
-              {{ getStatusText(currentStandard.status) }}
-            </el-tag></p>
-            <p>生效日期：{{ currentStandard.effectiveDate }}</p>
-          </el-card>
-        </el-timeline-item>
-      </el-timeline>
-    </el-dialog>
+          <div class="space-y-2">
+            <Label>标准类别 <span class="text-red-500">*</span></Label>
+            <Select v-model="standardForm.category">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择标准类别" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="grooming">美容服务</SelectItem>
+                <SelectItem value="boarding">寄养服务</SelectItem>
+                <SelectItem value="medical">医疗服务</SelectItem>
+                <SelectItem value="training">训练服务</SelectItem>
+                <SelectItem value="other">其他服务</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2">
+            <Label>标准描述</Label>
+            <Textarea
+              v-model="standardForm.description"
+              :rows="3"
+              placeholder="请输入标准描述"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label>标准要求</Label>
+            <Textarea
+              v-model="standardForm.requirements"
+              :rows="4"
+              placeholder="请输入标准要求"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <Label>状态</Label>
+            <Select v-model="standardForm.status">
+              <SelectTrigger>
+                <SelectValue placeholder="请选择状态" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">生效中</SelectItem>
+                <SelectItem value="draft">草稿</SelectItem>
+                <SelectItem value="archived">已归档</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="dialogVisible = false">取消</Button>
+          <Button :loading="submitting" @click="handleSubmit">
+            {{ isEdit ? '更新' : '创建' }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
-
-<style scoped lang="scss">
-.service-standard {
-  padding: 20px;
-
-  .el-breadcrumb {
-    margin-bottom: 20px;
-  }
-
-  .search-card {
-    margin-top: 20px;
-
-    .search-form {
-      margin-bottom: 0;
-    }
-  }
-
-  .table-card {
-    margin-top: 20px;
-
-    .pagination-wrapper {
-      margin-top: 20px;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  .standard-content {
-    line-height: 1.8;
-    white-space: pre-wrap;
-  }
-}
-</style>
