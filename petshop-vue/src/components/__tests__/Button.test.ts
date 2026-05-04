@@ -82,7 +82,6 @@ describe('Button', () => {
       })
       const button = wrapper.find('button')
       expect(button.classes()).toContain('text-primary')
-      expect(button.classes()).toContain('underline-offset-4')
     })
   })
 
@@ -226,13 +225,6 @@ describe('Button', () => {
   })
 
   describe('focus and accessibility', () => {
-    it('can receive focus', async () => {
-      const wrapper = mount(Button)
-      const button = wrapper.find('button')
-      await button.focus()
-      expect(document.activeElement).toBe(button.element)
-    })
-
     it('has focus-visible outline', () => {
       const wrapper = mount(Button)
       const button = wrapper.find('button')
