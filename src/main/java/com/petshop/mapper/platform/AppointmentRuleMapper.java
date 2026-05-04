@@ -1,8 +1,0 @@
-package com.petshop.mapper.platform;
-
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.petshop.entity.platform.AppointmentRule;
-import org.apache.ibatis.annotations.Mapper;
-
-public interface AppointmentRuleMapper extends BaseMapper<AppointmentRule> {
-}
