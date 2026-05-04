@@ -342,7 +342,7 @@ VALUES
   (2, 'order_surge', 'restrict', 'merchant', 1001, '某某宠物店', 0.5000, '订单量异常激增，触发限流规则', 'RULE_ORDER_SURGE_001', '限制商家接单量至正常的 50%', 1.0000, 0.5000, TRUE, TRUE, DATE_ADD(NOW(), INTERVAL 24 HOUR), 'SYSTEM', TRUE, '["merchant_1001", "admin_alert"]'),
   (4, 'price_anomaly', 'warn', 'merchant', 1025, '低价宠物用品店', NULL, '客单价异常偏低，发出警告', 'RULE_PRICE_ANOMALY_001', '已发送警告通知，要求商家说明情况', NULL, NULL, TRUE, FALSE, NULL, 'admin001', TRUE, '["merchant_1025"]'),
   (1, 'sales_surge', 'demote', 'merchant', 1008, '异常商家店铺', 0.3000, 'GMV 异常激增，疑似刷单，降低搜索权重', 'RULE_SALES_ANOMALY_001', '搜索权重降至 0.3，推荐权重降至 0.5', 1.0000, 0.3000, TRUE, TRUE, DATE_ADD(NOW(), INTERVAL 72 HOUR), 'SYSTEM', TRUE, '["merchant_1008", "admin_alert"]'),
-  (5, 'order_surge', 'freeze', 'merchant', 1012, '可疑刷单店铺', NULL, '订单量异常激增 351%，冻结店铺待核查', 'RULE_ORDER_SURGE_FREEZE', '店铺已冻结，等待人工核查', 'active', 'frozen', TRUE, FALSE, NULL, 'SYSTEM', TRUE, '["merchant_1012", "admin_urgent"]'),
+  (5, 'order_surge', 'freeze', 'merchant', 1012, '可疑刷单店铺', NULL, '订单量异常激增 351%，冻结店铺待核查', 'RULE_ORDER_SURGE_FREEZE', '店铺已冻结，等待人工核查', NULL, NULL, TRUE, FALSE, NULL, 'SYSTEM', TRUE, '["merchant_1012", "admin_urgent"]'),
   (6, 'price_anomaly', 'warn', 'merchant', 1018, '高价服务店', NULL, '客单价异常偏高，发出警告并要求说明', 'RULE_PRICE_ANOMALY_HIGH', '已发送警告通知，要求提供价格说明', NULL, NULL, TRUE, FALSE, NULL, 'admin001', TRUE, '["merchant_1018"]');
 
 -- ============================================================
