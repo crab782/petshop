@@ -1,11 +1,7 @@
 package com.petshop.config;
 
-import com.petshop.service.bi.BiRealtimeService;
-import com.petshop.service.bi.BiRegionService;
-import com.petshop.service.bi.BiAlertService;
-import com.petshop.service.bi.BiAggregationService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -19,13 +15,19 @@ import java.time.format.DateTimeFormatter;
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class BiScheduledTasks {
     
-    private final BiRealtimeService realtimeService;
-    private final BiAlertService alertService;
-    private final BiRegionService regionService;
-    private final BiAggregationService aggregationService;
+    @Autowired(required = false)
+    private com.petshop.service.bi.BiRealtimeService realtimeService;
+    
+    @Autowired(required = false)
+    private com.petshop.service.bi.BiAlertService alertService;
+    
+    @Autowired(required = false)
+    private com.petshop.service.bi.BiRegionService regionService;
+    
+    @Autowired(required = false)
+    private com.petshop.service.bi.BiAggregationService aggregationService;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -38,6 +40,10 @@ public class BiScheduledTasks {
     public void calculateRealtimeMetrics() {
         log.info("开始计算实时指标");
         try {
+            if (realtimeService == null) {
+                log.warn("BiRealtimeService未启用，跳过实时指标计算");
+                return;
+            }
             String now = LocalDateTime.now().format(DATETIME_FORMATTER);
             String startTime = LocalDate.now().atStartOfDay().format(DATETIME_FORMATTER);
             
@@ -62,6 +68,10 @@ public class BiScheduledTasks {
     public void detectAlerts() {
         log.info("开始检测告警");
         try {
+            if (alertService == null) {
+                log.warn("BiAlertService未启用，跳过告警检测");
+                return;
+            }
             alertService.checkAlertRules();
             log.info("告警检测完成");
         } catch (Exception e) {
@@ -77,6 +87,10 @@ public class BiScheduledTasks {
     public void aggregateRegionData() {
         log.info("开始聚合区域数据");
         try {
+            if (regionService == null || aggregationService == null) {
+                log.warn("BiRegionService或BiAggregationService未启用，跳过区域数据聚合");
+                return;
+            }
             String today = LocalDate.now().format(DATE_FORMATTER);
             
             regionService.refreshRegionCache();
@@ -96,6 +110,10 @@ public class BiScheduledTasks {
     public void detectRegionAnomalies() {
         log.info("开始检测区域异常");
         try {
+            if (regionService == null) {
+                log.warn("BiRegionService未启用，跳过区域异常检测");
+                return;
+            }
             String today = LocalDate.now().format(DATE_FORMATTER);
             
             regionService.detectRegionAnomalies(today);
@@ -128,6 +146,10 @@ public class BiScheduledTasks {
     public void biDailyReportTask() {
         log.info("开始生成 BI 日报");
         try {
+            if (aggregationService == null) {
+                log.warn("BiAggregationService未启用，跳过日报生成");
+                return;
+            }
             aggregationService.aggregateDailyStats(java.time.LocalDate.now().minusDays(1));
             log.info("BI 日报生成完成");
         } catch (Exception e) {
@@ -143,6 +165,10 @@ public class BiScheduledTasks {
     public void biWeeklyReportTask() {
         log.info("开始生成 BI 周报");
         try {
+            if (aggregationService == null) {
+                log.warn("BiAggregationService未启用，跳过周报生成");
+                return;
+            }
             aggregationService.aggregateMonthlyStats();
             log.info("BI 周报生成完成");
         } catch (Exception e) {
@@ -158,6 +184,10 @@ public class BiScheduledTasks {
     public void biMonthlyReportTask() {
         log.info("开始生成 BI 月报");
         try {
+            if (aggregationService == null) {
+                log.warn("BiAggregationService未启用，跳过月报生成");
+                return;
+            }
             aggregationService.aggregateMonthlyStats();
             log.info("BI 月报生成完成");
         } catch (Exception e) {
@@ -173,6 +203,10 @@ public class BiScheduledTasks {
     public void biDataAggregationTask() {
         log.info("开始执行 BI 数据聚合任务");
         try {
+            if (aggregationService == null) {
+                log.warn("BiAggregationService未启用，跳过数据聚合");
+                return;
+            }
             aggregationService.aggregateDailyStats(java.time.LocalDate.now());
             log.info("BI 数据聚合任务完成");
         } catch (Exception e) {

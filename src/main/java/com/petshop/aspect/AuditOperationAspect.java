@@ -33,7 +33,7 @@ public class AuditOperationAspect {
 
     private static final Logger logger = LoggerFactory.getLogger(AuditOperationAspect.class);
 
-    @Autowired
+    @Autowired(required = false)
     private AuditOperationLogService auditOperationLogService;
 
     @Autowired
@@ -157,7 +157,9 @@ public class AuditOperationAspect {
      */
     private void saveLog(AuditOperationLog log) {
         try {
-            auditOperationLogService.logOperation(log);
+            if (auditOperationLogService != null) {
+                auditOperationLogService.logOperation(log);
+            }
         } catch (Exception e) {
             logger.error("保存操作日志失败：{}", e.getMessage(), e);
         }
