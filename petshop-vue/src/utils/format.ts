@@ -28,18 +28,26 @@ export function formatCurrency(amount: number, currency: string = '¥', decimals
   const fixedAmount = Number(amount.toFixed(decimals))
   const parts = fixedAmount.toString().split('.')
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  
+  if (decimals > 0 && !parts[1]) {
+    parts[1] = ''
+  }
+  if (parts[1] && parts[1].length < decimals) {
+    parts[1] = parts[1].padEnd(decimals, '0')
+  }
 
   return `${currency}${parts.join('.')}`
 }
 
 export function formatFileSize(bytes: number, decimals: number = 2): string {
   if (bytes === 0) return '0 B'
+  if (isNaN(bytes)) return 'NaN B'
 
   const k = 1024
   const dm = decimals < 0 ? 0 : decimals
   const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
 
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  const i = Math.min(Math.floor(Math.log(Math.abs(bytes)) / Math.log(k)), sizes.length - 1)
 
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`
 }

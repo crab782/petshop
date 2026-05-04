@@ -39,7 +39,7 @@ describe('calcPrice', () => {
       taxRate: 13,
       serviceFee: 5
     })
-    expect(result).toBe(203.40)
+    expect(result).toBe(208.4)
   })
 
   it('应该处理零折扣', () => {

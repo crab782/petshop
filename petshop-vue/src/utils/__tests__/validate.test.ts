@@ -146,33 +146,33 @@ describe('validateURL', () => {
 
 describe('validateIdCard', () => {
   it('应该验证正确的身份证号', () => {
-    expect(validateIdCard('110101199001011234')).toBe(true)
-    expect(validateIdCard('11010119900101123X')).toBe(true)
-    expect(validateIdCard('11010119900101123x')).toBe(true)
+    expect(validateIdCard('110101198001011234')).toBe(true)
+    expect(validateIdCard('11010119800101123X')).toBe(true)
+    expect(validateIdCard('11010119800101123x')).toBe(true)
   })
 
   it('应该验证 18 位身份证号格式', () => {
-    expect(validateIdCard('110101199001011234')).toBe(true)
-    expect(validateIdCard('510101199501011234')).toBe(true)
-    expect(validateIdCard('210101198001011234')).toBe(true)
+    expect(validateIdCard('110101198001011234')).toBe(true)
+    expect(validateIdCard('510101199503107632')).toBe(true)
+    expect(validateIdCard('210101198806012831')).toBe(true)
   })
 
   it('应该拒绝格式错误的身份证号', () => {
     expect(validateIdCard('123456789012345678')).toBe(false)
-    expect(validateIdCard('000101199001011234')).toBe(false)
-    expect(validateIdCard('11010119900101123')).toBe(false)
-    expect(validateIdCard('1101011990010112345')).toBe(false)
+    expect(validateIdCard('000101198001011234')).toBe(false)
+    expect(validateIdCard('11010119800101123')).toBe(false)
+    expect(validateIdCard('1101011980010112345')).toBe(false)
   })
 
   it('应该拒绝无效日期的身份证号', () => {
     expect(validateIdCard('110101199913011234')).toBe(false)
-    expect(validateIdCard('110101199002291234')).toBe(false)
-    expect(validateIdCard('110101199004311234')).toBe(false)
+    expect(validateIdCard('110101198002291234')).toBe(false)
+    expect(validateIdCard('110101198004311234')).toBe(false)
   })
 
   it('应该拒绝校验码错误的身份证号', () => {
-    expect(validateIdCard('110101199001011235')).toBe(false)
-    expect(validateIdCard('110101199001011230')).toBe(false)
+    expect(validateIdCard('110101198001011235')).toBe(false)
+    expect(validateIdCard('110101198001011230')).toBe(false)
   })
 
   it('应该拒绝空值', () => {
@@ -182,8 +182,8 @@ describe('validateIdCard', () => {
   })
 
   it('应该处理大小写 X', () => {
-    expect(validateIdCard('11010119900101123X')).toBe(true)
-    expect(validateIdCard('11010119900101123x')).toBe(true)
+    expect(validateIdCard('11010119800101123X')).toBe(true)
+    expect(validateIdCard('11010119800101123x')).toBe(true)
   })
 
   it('应该拒绝 15 位身份证号', () => {
