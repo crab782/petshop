@@ -1,15 +1,19 @@
 import type { RouteObject } from '../types'
 import { lazy } from 'react'
 
-const HomePage = lazy(() => import('../../views/user/HomePage'))
+const UserLayout = lazy(() => import('../../views/user/UserLayout'))
+const UserHome = lazy(() => import('../../views/user/UserHome'))
 const ServiceList = lazy(() => import('../../views/user/ServiceList'))
 const ServiceDetail = lazy(() => import('../../views/user/ServiceDetail'))
-const AppointmentList = lazy(() => import('../../views/user/AppointmentList'))
+const UserAppointments = lazy(() => import('../../views/user/UserAppointments'))
 const AppointmentCreate = lazy(() => import('../../views/user/AppointmentCreate'))
 const AppointmentDetail = lazy(() => import('../../views/user/AppointmentDetail'))
-const OrderList = lazy(() => import('../../views/user/OrderList'))
+const UserOrders = lazy(() => import('../../views/user/UserOrders'))
 const OrderDetail = lazy(() => import('../../views/user/OrderDetail'))
-const Profile = lazy(() => import('../../views/user/Profile'))
+const UserProfile = lazy(() => import('../../views/user/UserProfile'))
+const UserPets = lazy(() => import('../../views/user/UserPets'))
+const UserCart = lazy(() => import('../../views/user/UserCart'))
+const ProductDetail = lazy(() => import('../../views/user/ProductDetail'))
 const Settings = lazy(() => import('../../views/user/Settings'))
 const MessageList = lazy(() => import('../../views/user/MessageList'))
 const Favorites = lazy(() => import('../../views/user/Favorites'))
@@ -24,6 +28,7 @@ const Wallet = lazy(() => import('../../views/user/Wallet'))
 
 export const userRoutes: RouteObject = {
   path: '/user',
+  element: <UserLayout />,
   meta: {
     title: '用户端',
     requiresAuth: true,
@@ -32,7 +37,7 @@ export const userRoutes: RouteObject = {
   children: [
     {
       path: '',
-      element: <HomePage />,
+      element: <UserHome />,
       meta: {
         title: '首页',
         icon: 'HomeOutlined',
@@ -57,11 +62,19 @@ export const userRoutes: RouteObject = {
       }
     },
     {
+      path: 'products/:id',
+      element: <ProductDetail />,
+      meta: {
+        title: '商品详情',
+        requiresAuth: false
+      }
+    },
+    {
       path: 'appointments',
       children: [
         {
           path: '',
-          element: <AppointmentList />,
+          element: <UserAppointments />,
           meta: {
             title: '我的预约',
             icon: 'CalendarOutlined'
@@ -88,7 +101,7 @@ export const userRoutes: RouteObject = {
       children: [
         {
           path: '',
-          element: <OrderList />,
+          element: <UserOrders />,
           meta: {
             title: '我的订单',
             icon: 'FileTextOutlined'
@@ -104,8 +117,24 @@ export const userRoutes: RouteObject = {
       ]
     },
     {
+      path: 'cart',
+      element: <UserCart />,
+      meta: {
+        title: '购物车',
+        icon: 'ShoppingCartOutlined'
+      }
+    },
+    {
+      path: 'pets',
+      element: <UserPets />,
+      meta: {
+        title: '我的宠物',
+        icon: 'UserOutlined'
+      }
+    },
+    {
       path: 'profile',
-      element: <Profile />,
+      element: <UserProfile />,
       meta: {
         title: '个人中心',
         icon: 'UserOutlined'
