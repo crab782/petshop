@@ -1,0 +1,677 @@
+spring:
+  application:
+    name: pet-management-system
+  
+  profiles:
+    active: prod
+  
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://prod-db-server:5432/petshop_prod}
+    username: ${SPRING_DATASOURCE_USERNAME:petshop_prod}
+    password: ${SPRING_DATASOURCE_PASSWORD:CHANGE_ME_IN_PRODUCTION}
+    driver-class-name: org.postgresql.Driver
+    
+    hikari:
+      pool-name: PetShopProdHikariCP
+      minimum-idle: ${SPRING_DATASOURCE_MIN_IDLE:20}
+      maximum-pool-size: ${SPRING_DATASOURCE_MAX_POOL_SIZE:100}
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      validation-timeout: 5000
+      login-timeout: 5
+      register-mbeans: true
+      connection-test-query: SELECT 1
+      data-source-properties:
+        serverTimezone: Asia/Shanghai
+        useUnicode: true
+        characterEncoding: utf8
+        ssl: true
+        reWriteBatchedInserts: true
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useLocalCache: true
+  
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          batch_size: 100
+          fetch_size: 100
+        order_inserts: true
+        order_updates: true
+        query:
+          plan_cache_max_size: 4096
+          plan_parameter_metadata:
+            enabled: true
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:prod-redis-server}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:CHANGE_ME_IN_PRODUCTION}
+      database: ${REDIS_DATABASE:0}
+      timeout: 10000
+      ssl:
+        enabled: true
+      
+      lettuce:
+        pool:
+          max-active: ${REDIS_MAX_ACTIVE:50}
+          max-idle: ${REDIS_MAX_IDLE:20}
+          min-idle: ${REDIS_MIN_IDLE:10}
+          max-wait: 5000
+        shutdown-timeout: 100
+      
+      cluster:
+        nodes: ${REDIS_CLUSTER_NODES:}
+        max-redirects: 3
+      
+      sentinel:
+        master: ${REDIS_SENTINEL_MASTER:}
+        nodes: ${REDIS_SENTINEL_NODES:}
+  
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+      cache-null-values: false
+      key-prefix: petshop_prod_
+      use-key-prefix: true
+  
+  thymeleaf:
+    cache: true
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML5
+    encoding: UTF-8
+    servlet:
+      content-type: text/html
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,text/css,text/javascript,application/javascript
+    min-response-size: 1024
+  
+  http2:
+    enabled: true
+  
+  ssl:
+    enabled: ${SSL_ENABLED:true}
+    key-store: ${SSL_KEY_STORE:classpath:keystore.p12}
+    key-store-password: ${SSL_KEY_STORE_PASSWORD:CHANGE_ME_IN_PRODUCTION}
+    key-store-type: PKCS12
+    key-alias: petshop
+    protocol: TLS
+    enabled-protocols: TLSv1.2,TLSv1.3
+    ciphers: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_DHE_RSA_WITH_AES_256_GCM_SHA384,TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
+  
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+  
+  tomcat:
+    max-threads: ${TOMCAT_MAX_THREADS:200}
+    min-spare-threads: ${TOMCAT_MIN_THREADS:20}
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:10000}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:100}
+    connection-timeout: 20000
+    keep-alive-timeout: 60000
+    max-keep-alive-requests: 100
+    accesslog:
+      enabled: true
+      directory: logs
+      prefix: access_log
+      suffix: .log
+      pattern: "%h %l %u %t \"%r\" %s %b %D \"%{Referer}i\" \"%{User-Agent}i\""
+      rotate: true
+      rename-on-rotate: true
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+    base-path: /actuator
+  
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches,env,beans,threaddump,heapdump,logfile,loggers,httpexchanges,scheduledtasks,startup,mappings,configprops
+      base-path: /actuator
+    path-mapping:
+      health: /health
+      info: /info
+      prometheus: /prometheus
+  
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db,redis
+    info:
+      enabled: true
+    env:
+      enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    caches:
+      enabled: true
+    beans:
+      enabled: true
+    threaddump:
+      enabled: true
+    heapdump:
+      enabled: true
+    logfile:
+      enabled: true
+      external-file: logs/petshop.log
+    loggers:
+      enabled: true
+    httpexchanges:
+      enabled: true
+      include-headers: false
+      include-request-body: false
+      include-response-body: false
+    scheduledtasks:
+      enabled: true
+    startup:
+      enabled: true
+    mappings:
+      enabled: true
+    configprops:
+      enabled: true
+      post-processing-enabled: true
+  
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: production
+    
+    export:
+      prometheus:
+        enabled: true
+        step: 1m
+        descriptions: true
+    
+    distribution:
+      percentiles-histogram:
+        http:
+          server:
+            requests: true
+      percentiles:
+        http:
+          server:
+            requests: 0.5, 0.95, 0.99
+      sla:
+        http:
+          server:
+            requests: 50ms, 100ms, 200ms, 500ms, 1s
+    
+    web:
+      server:
+        auto-time-requests: true
+  
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 10MB
+    ping:
+      enabled: true
+    mail:
+      enabled: false
+    mongo:
+      enabled: false
+    elasticsearch:
+      enabled: false
+  
+  info:
+    app:
+      name: PetShop ERP System
+      description: 宠物服务平台 - ERP 系统（生产环境）
+      version: @project.version@
+    build:
+      artifact: @project.artifactId@
+      group: @project.groupId@
+      name: @project.name@
+      version: @project.version@
+    java:
+      version: ${java.version}
+      vendor: ${java.vendor}
+    os:
+      name: ${os.name}
+      version: ${os.version}
+      arch: ${os.arch}
+  
+  observations:
+    key-values:
+      application: pet-management-system
+
+jwt:
+  secret: ${JWT_SECRET:CHANGE_ME_IN_PRODUCTION_MUST_BE_AT_LEAST_256_BITS_LONG_FOR_SECURITY}
+  expiration: ${JWT_EXPIRATION:86400000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://petshop.com,https://www.petshop.com,https://admin.petshop.com}
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+  allowed-headers: Authorization,Content-Type,X-Requested-With,Accept,Origin,X-API-Key
+  allow-credentials: true
+  max-age: 3600
+
+websocket:
+  enabled: true
+  endpoint: /ws
+  allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:https://petshop.com,https://www.petshop.com}
+  message-size-limit: 128KB
+  send-buffer-size-limit: 512KB
+  send-time-limit: 15000
+  heartbeat-time: 25000
+  pool:
+    core-size: 20
+    max-size: 200
+  
+  stomp:
+    broker:
+      enabled: true
+      prefixes: /topic,/queue
+    application-destination-prefix: /app
+    user-destination-prefix: /user
+  
+  sockjs:
+    enabled: true
+    session-cookie-needed: true
+    heartbeat-time: 25000
+    disconnect-delay: 5000
+    client-library-url: https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js
+
+redis:
+  persistence:
+    enabled: ${REDIS_PERSISTENCE_ENABLED:true}
+    rdb:
+      enabled: ${REDIS_RDB_ENABLED:true}
+      snapshot-seconds: ${REDIS_RDB_SECONDS:900}
+      snapshot-changes: ${REDIS_RDB_CHANGES:1}
+    aof:
+      enabled: ${REDIS_AOF_ENABLED:true}
+      fsync: ${REDIS_AOF_FSYNC:everysec}
+  
+  cluster:
+    enabled: ${REDIS_CLUSTER_ENABLED:false}
+    nodes: ${REDIS_CLUSTER_NODES:}
+    max-redirects: 3
+  
+  sentinel:
+    enabled: ${REDIS_SENTINEL_ENABLED:false}
+    master: ${REDIS_SENTINEL_MASTER:mymaster}
+    nodes: ${REDIS_SENTINEL_NODES:}
+    password: ${REDIS_SENTINEL_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.petshop: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+    org.activiti: WARN
+    io.lettuce: WARN
+    org.apache: WARN
+  
+  file:
+    name: logs/petshop.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 10GB
+    clean-history-on-start: true
+  
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+      total-size-cap: 10GB
+      clean-history-on-start: true
+
+audit:
+  enabled: true
+  
+  operation-log:
+    enabled: true
+    retention-days: 365
+    async: true
+    log-request-params: true
+    log-response-data: false
+    log-data-diff: true
+  
+  login-log:
+    enabled: true
+    retention-days: 180
+    log-location: true
+    log-device: true
+    detect-abnormal: true
+    abnormal-threshold: 5
+    abnormal-time-window: 10
+  
+  api-log:
+    enabled: true
+    retention-days: 90
+    slow-query-threshold: 2000
+    log-request-body: false
+    log-response-body: false
+    max-log-length: 5000
+    ignore-paths:
+      - /api/public/**
+      - /api/health/**
+      - /actuator/**
+      - /swagger-ui/**
+      - /v3/api-docs/**
+  
+  security-alert:
+    enabled: true
+    email-notification: true
+    sms-notification: true
+    auto-handle: false
+    handle-timeout: 24h
+  
+  ip-blacklist:
+    enabled: true
+    default-ban-duration: 48
+    permanent-ban-threshold: 5
+    auto-uncheck-interval: 120
+    initial-blacklist: []
+  
+  rate-limit:
+    enabled: true
+    algorithm: SLIDING_WINDOW
+    default-requests-per-second: 200
+    default-burst-size: 400
+    limit-by-ip: true
+    limit-by-user: true
+    limit-by-api: true
+    timeout-ms: 5000
+
+crm:
+  task:
+    member:
+      expiring-check: 0 0 9 * * ?
+      upgrade-check: 0 0 2 * * ?
+      points-expiry: 0 0 3 1 * ?
+    coupon:
+      expiring-check: 0 0 10 * * ?
+    campaign:
+      auto-start: 0 0 * * * ?
+      auto-end: 0 0 * * * ?
+    repurchase:
+      reminder: 0 0 11 * * ?
+      churn-check: 0 0 8 ? * MON
+
+integration:
+  map:
+    default-provider: amap
+    cache-enabled: true
+    cache-expire-seconds: 86400
+    amap:
+      enabled: true
+      key: ${AMAP_KEY:}
+      secret: ${AMAP_SECRET:}
+      base-url: https://restapi.amap.com/v3
+    baidu:
+      enabled: true
+      ak: ${BAIDU_AK:}
+      base-url: https://api.map.baidu.com
+  
+  data:
+    breed:
+      enabled: ${BREED_ENABLED:true}
+      api-url: ${BREED_API_URL:https://api.petbreeds.com}
+      api-key: ${BREED_API_KEY:}
+      timeout: 10000
+      retry-count: 3
+      sync:
+        cron: "0 0 2 * * ?"
+    medical:
+      enabled: ${MEDICAL_ENABLED:true}
+      api-url: ${MEDICAL_API_URL:https://api.petmedical.com}
+      api-key: ${MEDICAL_API_KEY:}
+      timeout: 10000
+      retry-count: 3
+      sync:
+        cron: "0 0 3 * * ?"
+    industry:
+      enabled: ${INDUSTRY_ENABLED:true}
+      api-url: ${INDUSTRY_API_URL:https://api.petindustry.com}
+      api-key: ${INDUSTRY_API_KEY:}
+      timeout: 10000
+      retry-count: 3
+      sync:
+        cron: "0 0 4 * * ?"
+    cache:
+      enabled: true
+      ttl: 3600
+      max-size: 1000
+      cleanup:
+        cron: "0 0 5 * * ?"
+    sync:
+      enabled: true
+      cron: "0 0 2 * * ?"
+      batch-size: 100
+      incremental: true
+    health:
+      check:
+        cron: "0 */30 * * * ?"
+  
+  logistics:
+    sf:
+      enabled: ${SF_ENABLED:true}
+      partner-id: ${SF_PARTNER_ID:}
+      check-word: ${SF_CHECK_WORD:}
+      cust-id: ${SF_CUST_ID:}
+      monthly-card: ${SF_MONTHLY_CARD:}
+      api-url: ${SF_API_URL:https://sfapi.sf-express.com}
+      retry-times: 3
+      timeout: 30000
+    jd:
+      enabled: ${JD_ENABLED:true}
+      app-key: ${JD_APP_KEY:}
+      app-secret: ${JD_APP_SECRET:}
+      customer-id: ${JD_CUSTOMER_ID:}
+      site-code: ${JD_SITE_CODE:}
+      api-url: ${JD_API_URL:https://api.jdl.com}
+      retry-times: 3
+      timeout: 30000
+    zto:
+      enabled: ${ZTO_ENABLED:true}
+      company-id: ${ZTO_COMPANY_ID:}
+      api-key: ${ZTO_API_KEY:}
+      secret: ${ZTO_SECRET:}
+      api-url: ${ZTO_API_URL:http://japi.zto.com}
+      retry-times: 3
+      timeout: 30000
+    yto:
+      enabled: ${YTO_ENABLED:true}
+      user-id: ${YTO_USER_ID:}
+      password: ${YTO_PASSWORD:}
+      client-code: ${YTO_CLIENT_CODE:}
+      api-url: ${YTO_API_URL:https://openapi.yto.net.cn}
+      retry-times: 3
+      timeout: 30000
+  
+  tool:
+    editor:
+      enabled: ${EDITOR_ENABLED:true}
+      provider: ${EDITOR_PROVIDER:online}
+      api-key: ${EDITOR_API_KEY:}
+      api-secret: ${EDITOR_API_SECRET:}
+      endpoint: ${EDITOR_ENDPOINT:https://api.editor.com}
+      timeout: 30000
+      max-file-size: 10485760
+      allowed-formats: doc,docx,pdf,txt,jpg,png
+    collaboration:
+      enabled: ${COLLABORATION_ENABLED:true}
+      provider: ${COLLABORATION_PROVIDER:doc}
+      api-key: ${COLLABORATION_API_KEY:}
+      api-secret: ${COLLABORATION_API_SECRET:}
+      endpoint: ${COLLABORATION_ENDPOINT:https://api.collaboration.com}
+      timeout: 30000
+      max-participants: 50
+      session-timeout: 3600
+    video:
+      enabled: ${VIDEO_ENABLED:true}
+      provider: ${VIDEO_PROVIDER:editor}
+      api-key: ${VIDEO_API_KEY:}
+      api-secret: ${VIDEO_API_SECRET:}
+      endpoint: ${VIDEO_ENDPOINT:https://api.video.com}
+      timeout: 60000
+      max-file-size: 524288000
+      allowed-formats: mp4,avi,mov,mkv
+      max-duration: 3600
+  
+  payment:
+    wechat:
+      enabled: ${WECHAT_PAY_ENABLED:true}
+      app-id: ${WECHAT_APP_ID:}
+      mch-id: ${WECHAT_MCH_ID:}
+      api-key: ${WECHAT_API_KEY:}
+      api-v3-key: ${WECHAT_API_V3_KEY:}
+      cert-path: ${WECHAT_CERT_PATH:}
+      notify-url: ${WECHAT_NOTIFY_URL:https://api.petshop.com/api/payment/callback/wechat}
+      refund-notify-url: ${WECHAT_REFUND_NOTIFY_URL:https://api.petshop.com/api/payment/callback/wechat/refund}
+      connect-timeout: 5000
+      read-timeout: 10000
+    alipay:
+      enabled: ${ALIPAY_ENABLED:true}
+      app-id: ${ALIPAY_APP_ID:}
+      private-key: ${ALIPAY_PRIVATE_KEY:}
+      public-key: ${ALIPAY_PUBLIC_KEY:}
+      alipay-public-key: ${ALIPAY_ALIPAY_PUBLIC_KEY:}
+      gateway-url: ${ALIPAY_GATEWAY_URL:https://openapi.alipay.com/gateway.do}
+      notify-url: ${ALIPAY_NOTIFY_URL:https://api.petshop.com/api/payment/callback/alipay}
+      return-url: ${ALIPAY_RETURN_URL:https://www.petshop.com/payment/result}
+      sign-type: RSA2
+      charset: UTF-8
+      connect-timeout: 5000
+      read-timeout: 10000
+    unionpay:
+      enabled: ${UNIONPAY_ENABLED:false}
+      merchant-id: ${UNIONPAY_MERCHANT_ID:}
+      cert-path: ${UNIONPAY_CERT_PATH:}
+      cert-password: ${UNIONPAY_CERT_PASSWORD:}
+      gateway-url: ${UNIONPAY_GATEWAY_URL:https://gateway.95516.com}
+      notify-url: ${UNIONPAY_NOTIFY_URL:https://api.petshop.com/api/payment/callback/unionpay}
+      return-url: ${UNIONPAY_RETURN_URL:https://www.petshop.com/payment/result}
+      connect-timeout: 5000
+      read-timeout: 10000
+    applepay:
+      enabled: ${APPLEPAY_ENABLED:false}
+      merchant-id: ${APPLEPAY_MERCHANT_ID:}
+      cert-path: ${APPLEPAY_CERT_PATH:}
+      key-path: ${APPLEPAY_KEY_PATH:}
+      notify-url: ${APPLEPAY_NOTIFY_URL:https://api.petshop.com/api/payment/callback/applepay}
+      connect-timeout: 5000
+      read-timeout: 10000
+    googlepay:
+      enabled: ${GOOGLEPAY_ENABLED:false}
+      merchant-id: ${GOOGLEPAY_MERCHANT_ID:}
+      merchant-name: ${GOOGLEPAY_MERCHANT_NAME:PetShop}
+      gateway: ${GOOGLEPAY_GATEWAY:example}
+      gateway-merchant-id: ${GOOGLEPAY_GATEWAY_MERCHANT_ID:}
+      notify-url: ${GOOGLEPAY_NOTIFY_URL:https://api.petshop.com/api/payment/callback/googlepay}
+      connect-timeout: 5000
+      read-timeout: 10000
+
+activiti:
+  history-level: full
+  db-history-used: true
+  database-schema-update: false
+  async-executor-activate: true
+  job-executor-activate: true
+  check-process-definitions: true
+  deployment-mode: default
+  process-definition-location-prefix: classpath*:/processes/
+  process-definition-location-suffixes:
+    - "**.bpmn20.xml"
+    - "**.bpmn"
+  font:
+    activity-font-name: 宋体
+    label-font-name: 宋体
+    annotation-font-name: 宋体
+
+document:
+  preview:
+    enabled: true
+    provider: kkfileview
+    kk-file-view-url: ${KKFILEVIEW_URL:https://preview.petshop.com}
+    default-expire-minutes: 60
+    max-file-size: 104857600
+    allowed-formats: pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,gif,bmp,md
+    watermark:
+      enabled: true
+      default-text: "宠物服务平台 - 内部文档"
+      default-position: center
+      default-opacity: 30
+      default-image-url: ""
+    thumbnail:
+      enabled: true
+      resolutions: small,medium,large
+      small-width: 100
+      medium-width: 200
+      large-width: 400
+    cache:
+      enabled: true
+      ttl-minutes: 60
+      max-size: 1000
+
+api:
+  key:
+    header: X-API-Key
+    secret: ${API_KEY_SECRET:CHANGE_ME_IN_PRODUCTION}
+    enabled: true
+    rate-limit:
+      enabled: true
+      requests-per-minute: 1000
+
+security:
+  headers:
+    content-security-policy: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'self' wss: https:; frame-ancestors 'self';"
+    x-frame-options: DENY
+    x-content-type-options: nosniff
+    x-xss-protection: "1; mode=block"
+    strict-transport-security: "max-age=31536000; includeSubDomains; preload"
+    referrer-policy: strict-origin-when-cross-origin
+  
+  https:
+    enabled: true
+    port: 443
+    redirect-http: true
+  
+  session:
+    timeout: 1800
+    cookie:
+      secure: true
+      http-only: true
+      same-site: strict
