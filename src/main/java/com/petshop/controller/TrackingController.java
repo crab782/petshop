@@ -12,9 +12,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tracking")
@@ -50,5 +53,70 @@ public class TrackingController {
     public ApiResponse<EventStatsDTO> getEventStats(EventStatsQueryDTO queryDTO) {
         EventStatsDTO stats = trackingService.getEventStats(queryDTO);
         return ApiResponse.success(stats);
+    }
+    
+    @GetMapping("/dashboard/stats")
+    @Operation(summary = "Get dashboard statistics", description = "Get aggregated statistics for the dashboard")
+    public ApiResponse<Map<String, Object>> getDashboardStats(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime
+    ) {
+        if (startTime == null) {
+            startTime = LocalDateTime.now().minusDays(7);
+        }
+        if (endTime == null) {
+            endTime = LocalDateTime.now();
+        }
+        Map<String, Object> stats = trackingService.getDashboardStats(startTime, endTime);
+        return ApiResponse.success(stats);
+    }
+    
+    @GetMapping("/dashboard/trends")
+    @Operation(summary = "Get event trends", description = "Get event trends over time")
+    public ApiResponse<Map<String, Object>> getEventTrends(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+        @RequestParam(defaultValue = "day") String groupBy
+    ) {
+        if (startTime == null) {
+            startTime = LocalDateTime.now().minusDays(7);
+        }
+        if (endTime == null) {
+            endTime = LocalDateTime.now();
+        }
+        Map<String, Object> trends = trackingService.getEventTrends(startTime, endTime, groupBy);
+        return ApiResponse.success(trends);
+    }
+    
+    @GetMapping("/dashboard/events")
+    @Operation(summary = "Get event distribution", description = "Get event distribution by name and device type")
+    public ApiResponse<Map<String, Object>> getEventDistribution(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime
+    ) {
+        if (startTime == null) {
+            startTime = LocalDateTime.now().minusDays(7);
+        }
+        if (endTime == null) {
+            endTime = LocalDateTime.now();
+        }
+        Map<String, Object> distribution = trackingService.getEventDistribution(startTime, endTime);
+        return ApiResponse.success(distribution);
+    }
+    
+    @GetMapping("/dashboard/users")
+    @Operation(summary = "Get user activity", description = "Get user activity statistics")
+    public ApiResponse<Map<String, Object>> getUserActivity(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime
+    ) {
+        if (startTime == null) {
+            startTime = LocalDateTime.now().minusDays(7);
+        }
+        if (endTime == null) {
+            endTime = LocalDateTime.now();
+        }
+        Map<String, Object> activity = trackingService.getUserActivity(startTime, endTime);
+        return ApiResponse.success(activity);
     }
 }
