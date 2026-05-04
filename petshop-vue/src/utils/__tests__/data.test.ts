@@ -142,6 +142,22 @@ describe('throttle', () => {
     const result = throttledFunc()
     expect(result).toBeUndefined()
   })
+
+  it('应该在限制时间内保存最后一次调用参数并在结束后执行', () => {
+    vi.useFakeTimers()
+    const func = vi.fn()
+    const throttledFunc = throttle(func, 1000)
+
+    throttledFunc('first')
+    throttledFunc('second')
+    expect(func).toHaveBeenCalledTimes(1)
+    expect(func).toHaveBeenCalledWith('first')
+
+    vi.advanceTimersByTime(1000)
+    expect(func).toHaveBeenCalledTimes(2)
+    expect(func).toHaveBeenCalledWith('second')
+    vi.useRealTimers()
+  })
 })
 
 describe('deepClone', () => {

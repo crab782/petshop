@@ -171,6 +171,8 @@ describe('validateIdCard', () => {
     expect(validateIdCard('110101198002301234')).toBe(false)
     expect(validateIdCard('110101198004311234')).toBe(false)
     expect(validateIdCard('110101198006311234')).toBe(false)
+    expect(validateIdCard('110101198013011234')).toBe(false)
+    expect(validateIdCard('110101198000011234')).toBe(false)
   })
 
   it('应该拒绝空值', () => {
