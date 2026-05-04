@@ -3,56 +3,105 @@ package com.petshop.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.petshop.dto.RiskAuditLogDTO;
 import com.petshop.entity.RiskAuditLog;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public interface RiskAuditLogService {
+@Service
+public class RiskAuditLogService {
 
-    RiskAuditLogDTO getLogById(Integer id);
+    public RiskAuditLogDTO getLogById(Integer id) {
+        return null;
+    }
 
-    List<RiskAuditLogDTO> getLogsByContentType(String contentType);
+    public List<RiskAuditLogDTO> getLogsByContentType(String contentType) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByContentId(Integer contentId);
+    public List<RiskAuditLogDTO> getLogsByContentId(Integer contentId) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByEntityTypeAndEntityId(String contentType, Integer contentId);
+    public List<RiskAuditLogDTO> getLogsByEntityTypeAndEntityId(String contentType, Integer contentId) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByOperatorId(Integer operatorId);
+    public List<RiskAuditLogDTO> getLogsByOperatorId(Integer operatorId) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByOperatorType(String operatorType);
+    public List<RiskAuditLogDTO> getLogsByOperatorType(String operatorType) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByAction(String action);
+    public List<RiskAuditLogDTO> getLogsByAction(String action) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByTimeRange(LocalDateTime startTime, LocalDateTime endTime);
+    public List<RiskAuditLogDTO> getLogsByTimeRange(LocalDateTime startTime, LocalDateTime endTime) {
+        return Collections.emptyList();
+    }
 
-    List<RiskAuditLogDTO> getLogsByContentTypeAndTimeRange(String contentType, LocalDateTime startTime, LocalDateTime endTime);
+    public List<RiskAuditLogDTO> getLogsByContentTypeAndTimeRange(String contentType, LocalDateTime startTime, LocalDateTime endTime) {
+        return Collections.emptyList();
+    }
 
-    Page<RiskAuditLogDTO> getLogsByPage(int page, int size);
+    public Page<RiskAuditLogDTO> getLogsByPage(int page, int size) {
+        return new Page<>();
+    }
 
-    long countByContentType(String contentType);
+    public long countByContentType(String contentType) {
+        return 0;
+    }
 
-    long countByOperatorId(Integer operatorId);
+    public long countByOperatorId(Integer operatorId) {
+        return 0;
+    }
 
-    long countByAction(String action);
+    public long countByAction(String action) {
+        return 0;
+    }
 
-    long countByTimeRange(LocalDateTime startTime, LocalDateTime endTime);
+    public long countByTimeRange(LocalDateTime startTime, LocalDateTime endTime) {
+        return 0;
+    }
 
-    long countByContentTypeAndTimeRange(String contentType, LocalDateTime startTime, LocalDateTime endTime);
+    public long countByContentTypeAndTimeRange(String contentType, LocalDateTime startTime, LocalDateTime endTime) {
+        return 0;
+    }
 
-    RiskAuditLog createLog(RiskAuditLog log);
+    public RiskAuditLog createLog(RiskAuditLog log) {
+        return log;
+    }
 
-    void logAudit(RiskAuditLog log);
+    public void logAudit(RiskAuditLog log) {
+    }
 
-    Map<String, Object> getActionStatistics(LocalDateTime startTime, LocalDateTime endTime);
+    public Map<String, Object> getActionStatistics(LocalDateTime startTime, LocalDateTime endTime) {
+        return new HashMap<>();
+    }
 
-    Map<String, Object> getContentTypeStatistics(LocalDateTime startTime, LocalDateTime endTime);
+    public Map<String, Object> getContentTypeStatistics(LocalDateTime startTime, LocalDateTime endTime) {
+        return new HashMap<>();
+    }
 
-    Map<String, Object> getOperatorTypeStatistics(LocalDateTime startTime, LocalDateTime endTime);
+    public Map<String, Object> getOperatorTypeStatistics(LocalDateTime startTime, LocalDateTime endTime) {
+        return new HashMap<>();
+    }
 
-    Map<String, Object> getDashboardStatistics(LocalDateTime startTime, LocalDateTime endTime);
+    public Map<String, Object> getDashboardStatistics(LocalDateTime startTime, LocalDateTime endTime) {
+        return new HashMap<>();
+    }
 
-    byte[] exportToExcel(LocalDateTime startTime, LocalDateTime endTime) throws Exception;
+    public byte[] exportToExcel(LocalDateTime startTime, LocalDateTime endTime) throws Exception {
+        return new byte[0];
+    }
 
-    int deleteExpiredLogs(LocalDateTime expiryDate);
+    public int deleteExpiredLogs(LocalDateTime expiryDate) {
+        return 0;
+    }
 }
