@@ -21,11 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class TrackingServiceImpl implements TrackingService {
@@ -187,6 +190,178 @@ public class TrackingServiceImpl implements TrackingService {
         statsDTO.setUniqueSessions(uniqueSessions);
 
         return statsDTO;
+    }
+
+    @Override
+    public Map<String, Object> getDashboardStats(LocalDateTime startTime, LocalDateTime endTime) {
+        Map<String, Object> stats = new HashMap<>();
+        
+        Long totalEvents = trackingEventMapper.selectCount(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+        );
+        stats.put("totalEvents", totalEvents);
+        
+        Long uniqueUsers = trackingEventMapper.selectCount(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .isNotNull(TrackingEvent::getUserId)
+                .groupBy(TrackingEvent::getUserId)
+        );
+        stats.put("uniqueUsers", uniqueUsers);
+        
+        Long uniqueSessions = trackingEventMapper.selectCount(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .groupBy(TrackingEvent::getSessionId)
+        );
+        stats.put("uniqueSessions", uniqueSessions);
+        
+        Map<String, Long> eventsByCategory = trackingEventMapper.selectList(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .select(TrackingEvent::getEventCategory)
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .isNotNull(TrackingEvent::getEventCategory)
+                .groupBy(TrackingEvent::getEventCategory)
+        ).stream()
+         .collect(Collectors.groupingBy(
+             TrackingEvent::getEventCategory,
+             Collectors.counting()
+         ));
+        stats.put("eventsByCategory", eventsByCategory);
+        
+        return stats;
+    }
+
+    @Override
+    public Map<String, Object> getEventTrends(LocalDateTime startTime, LocalDateTime endTime, String groupBy) {
+        Map<String, Object> trends = new HashMap<>();
+        List<Map<String, Object>> timeSeries = new ArrayList<>();
+        
+        List<TrackingEvent> events = trackingEventMapper.selectList(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .orderByAsc(TrackingEvent::getTimestamp)
+        );
+        
+        DateTimeFormatter formatter;
+        ChronoUnit truncationUnit;
+        
+        switch (groupBy.toLowerCase()) {
+            case "hour":
+                formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:00");
+                truncationUnit = ChronoUnit.HOURS;
+                break;
+            case "week":
+                formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                truncationUnit = ChronoUnit.DAYS;
+                break;
+            case "day":
+            default:
+                formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                truncationUnit = ChronoUnit.DAYS;
+                break;
+        }
+        
+        Map<String, Long> eventsByTime = events.stream()
+            .collect(Collectors.groupingBy(
+                event -> event.getTimestamp().truncatedTo(truncationUnit).format(formatter),
+                Collectors.counting()
+            ));
+        
+        eventsByTime.forEach((time, count) -> {
+            Map<String, Object> point = new HashMap<>();
+            point.put("time", time);
+            point.put("count", count);
+            timeSeries.add(point);
+        });
+        
+        timeSeries.sort((a, b) -> ((String) a.get("time")).compareTo((String) b.get("time")));
+        
+        trends.put("timeSeries", timeSeries);
+        trends.put("groupBy", groupBy);
+        trends.put("totalPoints", timeSeries.size());
+        
+        return trends;
+    }
+
+    @Override
+    public Map<String, Object> getEventDistribution(LocalDateTime startTime, LocalDateTime endTime) {
+        Map<String, Object> distribution = new HashMap<>();
+        
+        Map<String, Long> eventsByName = trackingEventMapper.selectList(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .select(TrackingEvent::getEventName)
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .groupBy(TrackingEvent::getEventName)
+        ).stream()
+         .collect(Collectors.groupingBy(
+             TrackingEvent::getEventName,
+             Collectors.counting()
+         ));
+        distribution.put("eventsByName", eventsByName);
+        
+        Map<String, Long> eventsByDeviceType = trackingEventMapper.selectList(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .select(TrackingEvent::getDeviceType)
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .isNotNull(TrackingEvent::getDeviceType)
+                .groupBy(TrackingEvent::getDeviceType)
+        ).stream()
+         .collect(Collectors.groupingBy(
+             TrackingEvent::getDeviceType,
+             Collectors.counting()
+         ));
+        distribution.put("eventsByDeviceType", eventsByDeviceType);
+        
+        return distribution;
+    }
+
+    @Override
+    public Map<String, Object> getUserActivity(LocalDateTime startTime, LocalDateTime endTime) {
+        Map<String, Object> activity = new HashMap<>();
+        
+        List<TrackingSession> sessions = trackingSessionMapper.selectList(
+            new LambdaQueryWrapper<TrackingSession>()
+                .between(TrackingSession::getStartTime, startTime, endTime)
+        );
+        
+        long totalSessions = sessions.size();
+        activity.put("totalSessions", totalSessions);
+        
+        long uniqueUsers = sessions.stream()
+            .map(TrackingSession::getUserId)
+            .filter(id -> id != null)
+            .distinct()
+            .count();
+        activity.put("uniqueUsers", uniqueUsers);
+        
+        double avgEventsPerSession = sessions.stream()
+            .mapToInt(TrackingSession::getEventsCount)
+            .average()
+            .orElse(0.0);
+        activity.put("avgEventsPerSession", avgEventsPerSession);
+        
+        double avgPageViewsPerSession = sessions.stream()
+            .mapToInt(TrackingSession::getPageViews)
+            .average()
+            .orElse(0.0);
+        activity.put("avgPageViewsPerSession", avgPageViewsPerSession);
+        
+        Map<String, Long> sessionsByDevice = trackingEventMapper.selectList(
+            new LambdaQueryWrapper<TrackingEvent>()
+                .select(TrackingEvent::getSessionId, TrackingEvent::getDeviceType)
+                .between(TrackingEvent::getTimestamp, startTime, endTime)
+                .isNotNull(TrackingEvent::getDeviceType)
+                .groupBy(TrackingEvent::getSessionId, TrackingEvent::getDeviceType)
+        ).stream()
+         .collect(Collectors.groupingBy(
+             TrackingEvent::getDeviceType,
+             Collectors.counting()
+         ));
+        activity.put("sessionsByDevice", sessionsByDevice);
+        
+        return activity;
     }
 
     @Async
