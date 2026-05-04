@@ -1,7 +1,7 @@
 package com.petshop.security;
 
-import com.petshop.entity.ApiKey;
-import com.petshop.service.ApiKeyService;
+import com.petshop.entity.api.ApiKey;
+import com.petshop.service.api.ApiKeyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

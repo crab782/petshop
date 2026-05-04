@@ -1,7 +1,7 @@
 package com.petshop.interceptor;
 
 import com.petshop.component.ApiRateLimiter;
-import com.petshop.entity.ApiKey;
+import com.petshop.entity.api.ApiKey;
 import com.petshop.security.ApiSignatureValidator;
 import com.petshop.service.ApiCallLogService;
 import jakarta.servlet.http.HttpServletRequest;
