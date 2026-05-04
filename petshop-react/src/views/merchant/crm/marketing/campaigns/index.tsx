@@ -1,0 +1,229 @@
+import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { Input } from '@/components/ui/Input'
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table'
+import { Plus, Edit, Trash2, Search, RefreshCw, Eye, ChevronLeft, ChevronRight } from 'lucide-react'
+import { getCampaigns, deleteCampaign, MarketingCampaign } from '@/api/crm'
+import { toast } from 'sonner'
+import dayjs from 'dayjs'
+
+const CampaignList = () => {
+  const navigate = useNavigate()
+  const [campaignList, setCampaignList] = useState<MarketingCampaign[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+  const [total, setTotal] = useState(0)
+
+  const [searchForm, setSearchForm] = useState({
+    keyword: '',
+    type: '',
+    status: ''
+  })
+
+  const typeMap: Record<string, string> = {
+    discount: '折扣活动',
+    coupon: '优惠券活动',
+    points: '积分活动',
+    gift: '赠品活动',
+    groupbuy: '团购活动',
+    seckill: '秒杀活动'
+  }
+
+  const statusMap: Record<string, { text: string; className: string }> = {
+    draft: { text: '草稿', className: 'bg-gray-100 text-gray-700' },
+    active: { text: '进行中', className: 'bg-green-100 text-green-700' },
+    ended: { text: '已结束', className: 'bg-blue-100 text-blue-700' },
+    disabled: { text: '已禁用', className: 'bg-red-100 text-red-700' }
+  }
+
+  const fetchCampaigns = useCallback(async () => {
+    setLoading(true)
+    try {
+      const res = await getCampaigns({
+        page,
+        pageSize,
+        keyword: searchForm.keyword || undefined,
+        type: searchForm.type || undefined,
+        status: searchForm.status || undefined
+      })
+      setCampaignList(res.data.data || [])
+      setTotal(res.data.total || 0)
+    } catch (error) {
+      console.error('获取活动列表失败:', error)
+      toast.error('获取活动列表失败')
+    } finally {
+      setLoading(false)
+    }
+  }, [page, pageSize, searchForm])
+
+  const handleSearch = () => {
+    setPage(1)
+    fetchCampaigns()
+  }
+
+  const handleReset = () => {
+    setSearchForm({ keyword: '', type: '', status: '' })
+    setPage(1)
+    fetchCampaigns()
+  }
+
+  const handleAdd = () => {
+    navigate('/merchant/crm/marketing/campaigns/edit')
+  }
+
+  const handleEdit = (row: MarketingCampaign) => {
+    navigate(`/merchant/crm/marketing/campaigns/edit?id=${row.id}`)
+  }
+
+  const handleDelete = async (row: MarketingCampaign) => {
+    if (!window.confirm(`确定要删除活动「${row.name}」吗？`)) return
+
+    try {
+      await deleteCampaign(row.id)
+      toast.success('删除成功')
+      fetchCampaigns()
+    } catch (error) {
+      toast.error('删除失败')
+    }
+  }
+
+  useEffect(() => {
+    fetchCampaigns()
+  }, [page, pageSize])
+
+  return (
+    <div className="p-6">
+      <Card>
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <CardTitle>营销活动</CardTitle>
+            <Button onClick={handleAdd}>
+              <Plus className="h-4 w-4 mr-1" />
+              添加活动
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-3 mb-4 p-4 bg-gray-50 rounded-lg">
+            <Input
+              value={searchForm.keyword}
+              onChange={(e) => setSearchForm({ ...searchForm, keyword: e.target.value })}
+              placeholder="搜索活动名称"
+              className="max-w-xs"
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            />
+            <select
+              value={searchForm.type}
+              onChange={(e) => setSearchForm({ ...searchForm, type: e.target.value })}
+              className="px-3 py-2 border rounded-md text-sm"
+            >
+              <option value="">全部类型</option>
+              <option value="discount">折扣活动</option>
+              <option value="coupon">优惠券活动</option>
+              <option value="points">积分活动</option>
+              <option value="gift">赠品活动</option>
+              <option value="groupbuy">团购活动</option>
+              <option value="seckill">秒杀活动</option>
+            </select>
+            <select
+              value={searchForm.status}
+              onChange={(e) => setSearchForm({ ...searchForm, status: e.target.value })}
+              className="px-3 py-2 border rounded-md text-sm"
+            >
+              <option value="">全部状态</option>
+              <option value="draft">草稿</option>
+              <option value="active">进行中</option>
+              <option value="ended">已结束</option>
+              <option value="disabled">已禁用</option>
+            </select>
+            <Button onClick={handleSearch}>
+              <Search className="h-4 w-4 mr-1" />
+              搜索
+            </Button>
+            <Button variant="outline" onClick={handleReset}>
+              <RefreshCw className="h-4 w-4 mr-1" />
+              重置
+            </Button>
+          </div>
+
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>活动名称</TableHead>
+                  <TableHead className="w-[120px]">活动类型</TableHead>
+                  <TableHead className="w-[200px]">活动时间</TableHead>
+                  <TableHead className="w-[100px] text-right">参与人数</TableHead>
+                  <TableHead className="w-[100px] text-right">转化率</TableHead>
+                  <TableHead className="w-[100px]">状态</TableHead>
+                  <TableHead className="w-[150px]">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {campaignList.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell>{row.name}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{typeMap[row.type] || row.type}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {dayjs(row.startTime).format('YYYY-MM-DD')} ~ {dayjs(row.endTime).format('YYYY-MM-DD')}
+                    </TableCell>
+                    <TableCell className="text-right">{row.participantCount || 0}</TableCell>
+                    <TableCell className="text-right">{row.conversionRate ? `${(row.conversionRate * 100).toFixed(1)}%` : '-'}</TableCell>
+                    <TableCell>
+                      <Badge className={statusMap[row.status]?.className}>
+                        {statusMap[row.status]?.text}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button variant="link" size="sm" onClick={() => handleEdit(row)}>
+                          <Edit className="h-4 w-4 mr-1" />
+                          编辑
+                        </Button>
+                        <Button variant="link" size="sm" className="text-red-600" onClick={() => handleDelete(row)}>
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          删除
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {campaignList.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">暂无活动数据</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          )}
+
+          {total > 0 && (
+            <div className="flex justify-end items-center gap-2 mt-4">
+              <span className="text-sm text-gray-500">共 {total} 条</span>
+              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-sm">第 {page} 页</span>
+              <Button variant="outline" size="sm" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default CampaignList

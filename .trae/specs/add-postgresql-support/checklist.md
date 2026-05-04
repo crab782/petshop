@@ -1,0 +1,10 @@
+- [x] PostgreSQL JDBC 驱动已添加到 pom.xml
+- [x] application.yml 中 datasource 配置已修改为 PostgreSQL
+- [x] HikariCP 连接池配置已适配 PostgreSQL
+- [x] JPA Hibernate 方言已修改为 PostgreSQLDialect
+- [x] MybatisPlusConfig 已支持 PostgreSQL 数据库类型识别
+- [x] MybatisPlusConfig 已支持 PostgreSQL 字段和表格式（双引号）
+- [x] ActivitiConfig 已验证支持 PostgreSQL
+- [ ] Maven 编译成功（存在历史遗留编译错误，与 PostgreSQL 配置无关）
+- [ ] 应用启动成功并连接到 PostgreSQL 数据库（需要编译成功后才能测试）
+- [ ] 数据库表结构与后端实体类字段一致（需要执行迁移脚本）

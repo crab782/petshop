@@ -1,0 +1,5 @@
+export { default as Dashboard } from './Dashboard'
+export { default as UserManage } from './UserManage'
+export { default as MerchantManage } from './MerchantManage'
+export { default as RoleManage } from './RoleManage'
+export * from './erp'
