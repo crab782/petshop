@@ -94,7 +94,7 @@ public class ProductionWebSocketConfig implements WebSocketMessageBrokerConfigur
         log.info("Configuring WebSocket transport - Send Time Limit: {}ms, Send Buffer Size: {}, Message Size: {}", 
                 sendTimeLimit, sendBufferSizeLimit, messageSizeLimit);
         
-        registry.setSendTimeLimit(Math.toIntExact(sendTimeLimit))
+        registry.setSendTimeLimit((int) sendTimeLimit)
                 .setSendBufferSizeLimit(parseSize(sendBufferSizeLimit))
                 .setMessageSizeLimit(parseSize(messageSizeLimit));
     }
