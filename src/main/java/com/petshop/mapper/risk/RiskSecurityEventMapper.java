@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +20,8 @@ import java.util.Map;
  * @since 2026-04-26
  */
 @Tag(name = "安全事件 Mapper", description = "用于安全事件的记录和处理")
+@Mapper
+@Component("riskSecurityEventMapper")
 public interface RiskSecurityEventMapper extends BaseMapper<RiskSecurityEvent> {
 
     /**

@@ -6,10 +6,12 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Mapper
+@Component("baseUserSegmentMapper")
 public interface UserSegmentMapper extends BaseMapper<UserSegment> {
 
     @Select("SELECT * FROM user_segment WHERE status = 'active' ORDER BY created_at DESC")

@@ -4,12 +4,14 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.petshop.entity.RiskAuditLog;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 @Mapper
+@Component("baseRiskAuditLogMapper")
 public interface RiskAuditLogMapper extends BaseMapper<RiskAuditLog> {
 
     List<RiskAuditLog> selectByContentType(@Param("contentType") String contentType);

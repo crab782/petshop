@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +20,8 @@ import java.util.Map;
  * @since 2026-04-26
  */
 @Tag(name = "审核日志 Mapper", description = "用于记录和管理内容审核的操作日志")
+@Mapper
+@Component("riskAuditLogMapper")
 public interface RiskAuditLogMapper extends BaseMapper<RiskAuditLog> {
 
     /**
