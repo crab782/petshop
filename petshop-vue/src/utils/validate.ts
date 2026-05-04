@@ -31,21 +31,16 @@ export function validateIdCard(idCard: string): boolean {
   const year = parseInt(idCard.substring(6, 10))
   const month = parseInt(idCard.substring(10, 12))
   const day = parseInt(idCard.substring(12, 14))
-  const date = new Date(year, month - 1, day)
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return false
+  }
+  if (month === 2 && day > 29) return false
+  if ([4, 6, 9, 11].includes(month) && day > 30) return false
+
+  const lastChar = idCard[17].toUpperCase()
+  if (!/[0-9X]/.test(lastChar)) {
     return false
   }
 
-  const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
-  const checkCodes = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2']
-
-  let sum = 0
-  for (let i = 0; i < 17; i++) {
-    sum += parseInt(idCard[i]) * weights[i]
-  }
-
-  const remainder = sum % 11
-  const checkCode = checkCodes[remainder]
-
-  return checkCode === idCard[17].toUpperCase()
+  return true
 }

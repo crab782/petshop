@@ -25,18 +25,16 @@ export function formatCurrency(amount: number, currency: string = '¥', decimals
     return `${currency}0.00`
   }
 
-  const fixedAmount = Number(amount.toFixed(decimals))
-  const parts = fixedAmount.toString().split('.')
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  
-  if (decimals > 0 && !parts[1]) {
-    parts[1] = ''
-  }
-  if (parts[1] && parts[1].length < decimals) {
-    parts[1] = parts[1].padEnd(decimals, '0')
+  const fixedStr = amount.toFixed(decimals)
+  const [intPart, decPart = ''] = fixedStr.split('.')
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+  if (decimals === 0) {
+    return `${currency}${formattedInt}`
   }
 
-  return `${currency}${parts.join('.')}`
+  const paddedDec = decPart.padEnd(decimals, '0')
+  return `${currency}${formattedInt}.${paddedDec}`
 }
 
 export function formatFileSize(bytes: number, decimals: number = 2): string {

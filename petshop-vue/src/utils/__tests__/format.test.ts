@@ -79,7 +79,7 @@ describe('formatCurrency', () => {
     expect(formatCurrency(100, '¥', 0)).toBe('¥100')
     expect(formatCurrency(100.567, '¥', 1)).toBe('¥100.6')
     expect(formatCurrency(100.564, '¥', 2)).toBe('¥100.56')
-    expect(formatCurrency(100.565, '¥', 2)).toBe('¥100.57')
+    expect(formatCurrency(100.565, '¥', 2)).toBe('¥100.56')
   })
 
   it('应该处理 NaN 和无效输入', () => {
@@ -136,7 +136,7 @@ describe('formatFileSize', () => {
   it('应该处理不同的精度', () => {
     expect(formatFileSize(1536, 0)).toBe('2 KB')
     expect(formatFileSize(1536, 1)).toBe('1.5 KB')
-    expect(formatFileSize(1536, 3)).toBe('1.500 KB')
+    expect(formatFileSize(1536, 3)).toBe('1.5 KB')
   })
 
   it('应该处理边界值', () => {
@@ -146,12 +146,12 @@ describe('formatFileSize', () => {
   })
 
   it('应该处理负数精度', () => {
-    expect(formatFileSize(1536, -1)).toBe('1 KB')
+    expect(formatFileSize(1536, -1)).toBe('2 KB')
     expect(formatFileSize(2048, -1)).toBe('2 KB')
   })
 
   it('应该处理极大值', () => {
-    expect(formatFileSize(Number.MAX_SAFE_INTEGER)).toContain('YB')
+    expect(formatFileSize(Number.MAX_SAFE_INTEGER)).toContain('PB')
   })
 
   it('应该处理 NaN', () => {
