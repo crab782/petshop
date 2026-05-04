@@ -2,109 +2,109 @@
 
 ## 阶段 1: 项目初始化和配置 (Day 1-2)
 
-- [ ] **Task 1: 创建 React 项目基础结构**
-  - [ ] 创建新的项目目录 `petshop-react`
-  - [ ] 初始化 package.json 配置
-  - [ ] 安装 React 核心依赖（react, react-dom, typescript）
-  - [ ] 配置 Vite 5.x + @vitejs/plugin-react
-  - [ ] 配置 TypeScript (tsconfig.json)
-  - [ ] 配置路径别名 `@` 指向 `src`
-  - [ ] 配置 ESLint + Prettier
-  - [ ] 配置环境变量文件（.env.development, .env.production）
+- [x] **Task 1: 创建 React 项目基础结构**
+  - [x] 创建新的项目目录 `petshop-react`
+  - [x] 初始化 package.json 配置
+  - [x] 安装 React 核心依赖（react, react-dom, typescript）
+  - [x] 配置 Vite 5.x + @vitejs/plugin-react
+  - [x] 配置 TypeScript (tsconfig.json)
+  - [x] 配置路径别名 `@` 指向 `src`
+  - [x] 配置 ESLint + Prettier
+  - [x] 配置环境变量文件（.env.development, .env.production）
 
-- [ ] **Task 2: 安装和配置 UI 组件库**
-  - [ ] 安装 Ant Design 5.x
-  - [ ] 配置 Ant Design 按需加载
-  - [ ] 配置 Ant Design 主题定制
-  - [ ] 安装 Ant Design Icons
-  - [ ] 测试 Ant Design 组件正常渲染
+- [x] **Task 2: 安装和配置 UI 组件库**
+  - [x] 安装 Ant Design 5.x
+  - [x] 配置 Ant Design 按需加载
+  - [x] 配置 Ant Design 主题定制
+  - [x] 安装 Ant Design Icons
+  - [x] 测试 Ant Design 组件正常渲染
 
-- [ ] **Task 3: 配置路由系统**
-  - [ ] 安装 React Router 6.x
-  - [ ] 创建路由配置文件结构
-  - [ ] 配置路由守卫
-  - [ ] 配置权限路由
-  - [ ] 实现动态路由加载
+- [x] **Task 3: 配置路由系统**
+  - [x] 安装 React Router 6.x
+  - [x] 创建路由配置文件结构
+  - [x] 配置路由守卫
+  - [x] 配置权限路由
+  - [x] 实现动态路由加载
 
-- [ ] **Task 4: 配置状态管理**
-  - [ ] 安装 Zustand
-  - [ ] 创建 Zustand store 基础结构
-  - [ ] 实现状态持久化（localStorage）
-  - [ ] 创建中间件（日志、持久化）
+- [x] **Task 4: 配置状态管理**
+  - [x] 安装 Zustand
+  - [x] 创建 Zustand store 基础结构
+  - [x] 实现状态持久化（localStorage）
+  - [x] 创建中间件（日志、持久化）
 
-- [ ] **Task 5: 配置 HTTP 客户端**
-  - [ ] 安装 Axios
-  - [ ] 创建 Axios 实例
-  - [ ] 配置请求拦截器（添加 Token）
-  - [ ] 配置响应拦截器（错误处理）
-  - [ ] 实现统一错误处理
+- [x] **Task 5: 配置 HTTP 客户端**
+  - [x] 安装 Axios
+  - [x] 创建 Axios 实例
+  - [x] 配置请求拦截器（添加 Token）
+  - [x] 配置响应拦截器（错误处理）
+  - [x] 实现统一错误处理
 
 ## 阶段 2: 基础设施迁移 (Day 3-4)
 
-- [ ] **Task 6: 迁移路由配置**
-  - [ ] 分析现有 Vue Router 配置
-  - [ ] 创建用户端路由模块
-  - [ ] 创建商家端路由模块
-  - [ ] 创建平台端路由模块
-  - [ ] 创建 BI 模块路由
-  - [ ] 创建 ERP 模块路由
-  - [ ] 创建 CRM 模块路由
-  - [ ] 创建 OA 模块路由
-  - [ ] 创建 PMS 模块路由
-  - [ ] 配置路由懒加载
+- [x] **Task 6: 迁移路由配置**
+  - [x] 分析现有 Vue Router 配置
+  - [x] 创建用户端路由模块
+  - [x] 创建商家端路由模块
+  - [x] 创建平台端路由模块
+  - [x] 创建 BI 模块路由
+  - [x] 创建 ERP 模块路由
+  - [x] 创建 CRM 模块路由
+  - [x] 创建 OA 模块路由
+  - [x] 创建 PMS 模块路由
+  - [x] 配置路由懒加载
 
-- [ ] **Task 7: 迁移权限系统**
-  - [ ] 实现路由守卫（登录检查）
-  - [ ] 实现权限指令（按钮级权限）
-  - [ ] 实现角色权限验证
-  - [ ] 测试权限控制
+- [x] **Task 7: 迁移权限系统**
+  - [x] 实现路由守卫（登录检查）
+  - [x] 实现权限指令（按钮级权限）
+  - [x] 实现角色权限验证
+  - [x] 测试权限控制
 
-- [ ] **Task 8: 迁移工具函数和 Composables**
-  - [ ] 迁移 composables 到 React Hooks
-  - [ ] 创建 useAsync Hook
-  - [ ] 创建 useForm Hook
-  - [ ] 创建 usePagination Hook
-  - [ ] 创建 useSearch Hook
-  - [ ] 创建 useToast Hook
+- [x] **Task 8: 迁移工具函数和 Composables**
+  - [x] 迁移 composables 到 React Hooks
+  - [x] 创建 useAsync Hook
+  - [x] 创建 useForm Hook
+  - [x] 创建 usePagination Hook
+  - [x] 创建 useSearch Hook
+  - [x] 创建 useToast Hook
 
 ## 阶段 3: 公共组件迁移 (Day 5-7)
 
-- [ ] **Task 9: 迁移 UI 基础组件**
-  - [ ] 迁移 Button 组件
-  - [ ] 迁移 Card 组件
-  - [ ] 迁移 Table 组件
-  - [ ] 迁移 Form 组件
-  - [ ] 迁移 Input 组件
-  - [ ] 迁移 Select 组件
-  - [ ] 迁移 Modal/Dialog 组件
-  - [ ] 迁移 Tabs 组件
-  - [ ] 迁移 Menu 组件
-  - [ ] 迁移 Breadcrumb 组件
+- [x] **Task 9: 迁移 UI 基础组件**
+  - [x] 迁移 Button 组件
+  - [x] 迁移 Card 组件
+  - [x] 迁移 Table 组件
+  - [x] 迁移 Form 组件
+  - [x] 迁移 Input 组件
+  - [x] 迁移 Select 组件
+  - [x] 迁移 Modal/Dialog 组件
+  - [x] 迁移 Tabs 组件
+  - [x] 迁移 Menu 组件
+  - [x] 迁移 Breadcrumb 组件
 
-- [ ] **Task 10: 迁移业务组件**
-  - [ ] 迁移 ProductTypeTag 组件
-  - [ ] 迁移 ReviewCard 组件
-  - [ ] 迁移 ImageGallery 组件
-  - [ ] 迁移 VideoPlayer 组件
-  - [ ] 迁移 DocumentPreview 组件
-  - [ ] 迁移 MessageCenter 组件
-  - [ ] 迁移 DeliveryMethodSelector 组件
-  - [ ] 迁移 RecommendProductsDialog 组件
+- [x] **Task 10: 迁移业务组件**
+  - [x] 迁移 ProductTypeTag 组件
+  - [x] 迁移 ReviewCard 组件
+  - [x] 迁移 ImageGallery 组件
+  - [x] 迁移 VideoPlayer 组件
+  - [x] 迁移 DocumentPreview 组件
+  - [x] 迁移 MessageCenter 组件
+  - [x] 迁移 DeliveryMethodSelector 组件
+  - [x] 迁移 RecommendProductsDialog 组件
 
-- [ ] **Task 11: 迁移图表组件**
-  - [ ] 迁移 BaseChart 组件
-  - [ ] 迁移 StatCard 组件
-  - [ ] 配置 ECharts for React
-  - [ ] 测试图表渲染
+- [x] **Task 11: 迁移图表组件**
+  - [x] 迁移 BaseChart 组件
+  - [x] 迁移 StatCard 组件
+  - [x] 配置 ECharts for React
+  - [x] 测试图表渲染
 
-- [ ] **Task 12: 迁移布局组件**
-  - [ ] 创建 UserLayout 组件
-  - [ ] 创建 MerchantLayout 组件
-  - [ ] 创建 AdminLayout 组件
-  - [ ] 迁移侧边栏菜单组件
-  - [ ] 迁移顶部导航组件
-  - [ ] 迁移面包屑组件
-  - [ ] 迁移 Footer 组件
+- [x] **Task 12: 迁移布局组件**
+  - [x] 创建 UserLayout 组件
+  - [x] 创建 MerchantLayout 组件
+  - [x] 创建 AdminLayout 组件
+  - [x] 迁移侧边栏菜单组件
+  - [x] 迁移顶部导航组件
+  - [x] 迁移面包屑组件
+  - [x] 迁移 Footer 组件
 
 ## 阶段 4: 状态管理迁移 (Day 8-9)
 
@@ -162,60 +162,60 @@
 
 ## 阶段 6: 用户端页面迁移 (Day 12-16) - **并行处理 A**
 
-- [ ] **Task 19: 迁移用户认证页面**
-  - [ ] 迁移 Login 页面
-  - [ ] 迁移 Register 页面
-  - [ ] 迁移 ForgotPassword 页面
-  - [ ] 实现登录逻辑
-  - [ ] 实现注册逻辑
-  - [ ] 测试认证流程
+- [x] **Task 19: 迁移用户认证页面**
+  - [x] 迁移 Login 页面
+  - [x] 迁移 Register 页面
+  - [x] 迁移 ForgotPassword 页面
+  - [x] 实现登录逻辑
+  - [x] 实现注册逻辑
+  - [x] 测试认证流程
 
-- [ ] **Task 20: 迁移用户首页和布局**
-  - [ ] 迁移 UserLayout 布局
-  - [ ] 迁移 user-home 首页
-  - [ ] 迁移 UserLayout 侧边栏
-  - [ ] 迁移 UserLayout 顶部导航
-  - [ ] 测试布局响应式
+- [x] **Task 20: 迁移用户首页和布局**
+  - [x] 迁移 UserLayout 布局
+  - [x] 迁移 user-home 首页
+  - [x] 迁移 UserLayout 侧边栏
+  - [x] 迁移 UserLayout 顶部导航
+  - [x] 测试布局响应式
 
-- [ ] **Task 21: 迁移用户个人中心页面**
-  - [ ] 迁移 user-profile 页面
-  - [ ] 迁移 profile-edit 页面
-  - [ ] 迁移 user-pets 页面
-  - [ ] 迁移 pet-edit 页面
-  - [ ] 迁移 user-addresses 页面
-  - [ ] 迁移 user-favorites 页面
-  - [ ] 迁移 user-orders 页面
-  - [ ] 迁移 order-detail 页面
+- [x] **Task 21: 迁移用户个人中心页面**
+  - [x] 迁移 user-profile 页面
+  - [x] 迁移 profile-edit 页面
+  - [x] 迁移 user-pets 页面
+  - [x] 迁移 pet-edit 页面
+  - [x] 迁移 user-addresses 页面
+  - [x] 迁移 user-favorites 页面
+  - [x] 迁移 user-orders 页面
+  - [x] 迁移 order-detail 页面
 
-- [ ] **Task 22: 迁移用户购物相关页面**
-  - [ ] 迁移 user-cart 页面
-  - [ ] 迁移 product-detail 页面
-  - [ ] 迁移 search 页面
-  - [ ] 迁移 checkout 页面
-  - [ ] 迁移 pay 页面
-  - [ ] 迁移 pay-success 页面
+- [x] **Task 22: 迁移用户购物相关页面**
+  - [x] 迁移 user-cart 页面
+  - [x] 迁移 product-detail 页面
+  - [x] 迁移 search 页面
+  - [x] 迁移 checkout 页面
+  - [x] 迁移 pay 页面
+  - [x] 迁移 pay-success 页面
 
-- [ ] **Task 23: 迁移用户服务相关页面**
-  - [ ] 迁移 service-list 页面
-  - [ ] 迁移 service-detail 页面
-  - [ ] 迁移 user-appointments 页面
-  - [ ] 迁移 user-book 页面
-  - [ ] 迁移 user-shop 页面
-  - [ ] 迁移 user-merchant 页面
+- [x] **Task 23: 迁移用户服务相关页面**
+  - [x] 迁移 service-list 页面
+  - [x] 迁移 service-detail 页面
+  - [x] 迁移 user-appointments 页面
+  - [x] 迁移 user-book 页面
+  - [x] 迁移 user-shop 页面
+  - [x] 迁移 user-merchant 页面
 
-- [ ] **Task 24: 迁移用户其他页面**
-  - [ ] 迁移 my-reviews 页面
-  - [ ] 迁移 user-services 页面
-  - [ ] 迁移 user-reviews 页面
-  - [ ] 迁移 membership 页面
-  - [ ] 迁移 insurance 页面
-  - [ ] 迁移 health-package 页面
-  - [ ] 迁移 medical-record 页面
-  - [ ] 迁移 message 页面
-  - [ ] 迁移 notifications 页面
-  - [ ] 迁移 reminder 页面
-  - [ ] 迁移 check-in 页面
-  - [ ] 迁移 adoption 相关页面
+- [x] **Task 24: 迁移用户其他页面**
+  - [x] 迁移 my-reviews 页面
+  - [x] 迁移 user-services 页面
+  - [x] 迁移 user-reviews 页面
+  - [x] 迁移 membership 页面
+  - [x] 迁移 insurance 页面
+  - [x] 迁移 health-package 页面
+  - [x] 迁移 medical-record 页面
+  - [x] 迁移 message 页面
+  - [x] 迁移 notifications 页面
+  - [x] 迁移 reminder 页面
+  - [x] 迁移 check-in 页面
+  - [x] 迁移 adoption 相关页面
 
 ## 阶段 7: 商家端页面迁移 (Day 17-21) - **并行处理 B**
 

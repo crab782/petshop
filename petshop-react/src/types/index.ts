@@ -8,6 +8,52 @@ export interface User {
   updatedAt?: string
 }
 
+export interface LoginParams {
+  username: string
+  password: string
+}
+
+export interface LoginResponse {
+  token: string
+  user: User
+}
+
+export interface Member {
+  id?: number
+  userId: number
+  level: number
+  points: number
+  balance: number
+  expiredAt?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface Merchant {
+  id?: number
+  userId: number
+  name: string
+  description?: string
+  address?: string
+  phone?: string
+  avatar?: string
+  status: number
+  rating?: number
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface Admin {
+  id?: number
+  username: string
+  email?: string
+  phone?: string
+  avatar?: string
+  role: string
+  createdAt?: string
+  updatedAt?: string
+}
+
 export interface ApiResponse<T = any> {
   code: number
   message: string
@@ -25,3 +71,5 @@ export interface PageParams {
   current: number
   size: number
 }
+
+export type UserRole = 'user' | 'member' | 'merchant' | 'admin'
