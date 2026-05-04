@@ -22,6 +22,8 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
+    "antd": "^5.12.0",
     "@element-plus/icons-vue": "^2.3.2",
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@fullcalendar/daygrid": "^6.1.20",
