@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS tracking_sessions (
 -- 按日期分区以优化查询性能
 -- =====================================================
 CREATE TABLE IF NOT EXISTS tracking_events (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    id BIGINT AUTO_INCREMENT COMMENT '主键ID',
     event_id VARCHAR(64) NOT NULL COMMENT '事件唯一标识（UUID）',
     event_name VARCHAR(128) NOT NULL COMMENT '事件名称（如 page_view, click, purchase）',
     event_category VARCHAR(64) DEFAULT NULL COMMENT '事件分类（如 engagement, conversion, navigation）',
@@ -71,7 +71,8 @@ CREATE TABLE IF NOT EXISTS tracking_events (
     city VARCHAR(64) DEFAULT NULL COMMENT '城市',
     timestamp DATETIME NOT NULL COMMENT '事件发生时间',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    UNIQUE KEY uk_event_id (event_id),
+    PRIMARY KEY (id, timestamp),
+    UNIQUE KEY uk_event_id (event_id, timestamp),
     INDEX idx_event_name (event_name),
     INDEX idx_user_id (user_id),
     INDEX idx_timestamp (timestamp),
@@ -95,11 +96,7 @@ CREATE TABLE IF NOT EXISTS tracking_event_properties (
     property_type VARCHAR(32) DEFAULT 'string' COMMENT '属性类型（string/number/boolean/json）',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     INDEX idx_event_id (event_id),
-    INDEX idx_property_key (property_key),
-    CONSTRAINT fk_event_properties_event 
-        FOREIGN KEY (event_id) 
-        REFERENCES tracking_events(event_id) 
-        ON DELETE CASCADE
+    INDEX idx_property_key (property_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='事件属性表';
 
 -- =====================================================
@@ -140,17 +137,15 @@ BEGIN
     DECLARE done INT DEFAULT FALSE;
     DECLARE p_name VARCHAR(64);
     DECLARE cutoff_date DATE;
-    
-    SET cutoff_date = DATE_SUB(CURDATE(), INTERVAL days_to_keep DAY);
-    
     DECLARE partition_cursor CURSOR FOR
         SELECT PARTITION_NAME 
         FROM information_schema.PARTITIONS 
         WHERE TABLE_NAME = 'tracking_events' 
         AND PARTITION_NAME != 'p_default'
         AND PARTITION_NAME REGEXP '^p[0-9]{8}$';
-    
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+    
+    SET cutoff_date = DATE_SUB(CURDATE(), INTERVAL days_to_keep DAY);
     
     OPEN partition_cursor;
     
