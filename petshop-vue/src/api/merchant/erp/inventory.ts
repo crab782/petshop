@@ -67,3 +67,26 @@ export function getInventoryLedgers(params?: any) {
     params
   })
 }
+
+export function addInventoryLedger(data: Partial<InventoryLedger>) {
+  return request<InventoryLedger>({
+    url: '/api/merchant/erp/inventory/ledgers',
+    method: 'post',
+    data
+  })
+}
+
+export function updateInventoryLedger(id: number, data: Partial<InventoryLedger>) {
+  return request<InventoryLedger>({
+    url: `/api/merchant/erp/inventory/ledgers/${id}`,
+    method: 'put',
+    data
+  })
+}
+
+export function deleteInventoryLedger(id: number) {
+  return request({
+    url: `/api/merchant/erp/inventory/ledgers/${id}`,
+    method: 'delete'
+  })
+}

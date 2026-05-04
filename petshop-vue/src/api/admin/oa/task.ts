@@ -492,3 +492,7 @@ export const batchAssign = (taskIds: number[], assigneeId: number) => {
 export const batchComplete = (taskIds: number[]) => {
   return request.post('/api/admin/oa/tasks/batch-complete', { taskIds })
 }
+
+export const getMyTask = (taskId: number) => {
+  return request.get<Task>(`/api/admin/oa/tasks/my/${taskId}`)
+}

@@ -602,3 +602,369 @@ export const createRetentionCoupon = (data: {
 }) => {
   return request.post('/api/admin/crm/churn/retention/coupons', data)
 }
+
+// ==================== 会员管理 API ====================
+
+export interface Member {
+  id: number
+  username: string
+  email?: string
+  phone?: string
+  avatar?: string
+  level?: string
+  levelName?: string
+  points: number
+  totalConsumption: number
+  orderCount: number
+  status: 'active' | 'inactive' | 'frozen'
+  joinDate: string
+  lastActiveTime?: string
+  createTime: string
+  updateTime: string
+}
+
+export interface MemberLevel {
+  id: number
+  name: string
+  code: string
+  minPoints: number
+  maxPoints?: number
+  discount: number
+  benefits?: string[]
+  icon?: string
+  color?: string
+  sort: number
+  status: 'active' | 'inactive'
+  createTime: string
+  updateTime: string
+}
+
+export interface MemberStats {
+  totalMembers: number
+  activeMembers: number
+  newMembersThisMonth: number
+  totalPoints: number
+  averagePoints: number
+  levelDistribution: { level: string; count: number }[]
+}
+
+export const getMembers = (params?: {
+  page?: number
+  pageSize?: number
+  level?: string
+  status?: string
+  keyword?: string
+  minPoints?: number
+  maxPoints?: number
+}) => {
+  return request.get<{
+    total: number
+    data: Member[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/members', { params })
+}
+
+export const getMemberStats = () => {
+  return request.get<MemberStats>('/api/admin/crm/members/stats')
+}
+
+export const adjustMemberPoints = (memberId: number, points: number, reason?: string) => {
+  return request.post(`/api/admin/crm/members/${memberId}/points`, { points, reason })
+}
+
+export const adjustMemberLevel = (memberId: number, level: string, reason?: string) => {
+  return request.post(`/api/admin/crm/members/${memberId}/level`, { level, reason })
+}
+
+export const getMemberLevels = () => {
+  return request.get<MemberLevel[]>('/api/admin/crm/members/levels')
+}
+
+export const createMemberLevel = (data: Omit<MemberLevel, 'id' | 'createTime' | 'updateTime'>) => {
+  return request.post<MemberLevel>('/api/admin/crm/members/levels', data)
+}
+
+export const updateMemberLevel = (id: number, data: Partial<MemberLevel>) => {
+  return request.put<MemberLevel>(`/api/admin/crm/members/levels/${id}`, data)
+}
+
+export const deleteMemberLevel = (id: number) => {
+  return request.delete(`/api/admin/crm/members/levels/${id}`)
+}
+
+// ==================== 投诉管理 API ====================
+
+export interface Complaint {
+  id: number
+  complaintNo: string
+  userId: number
+  userName: string
+  orderId?: number
+  type: 'service' | 'product' | 'delivery' | 'other'
+  typeName: string
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  status: 'pending' | 'processing' | 'resolved' | 'closed'
+  title: string
+  content: string
+  attachments?: string[]
+  assignedTo?: number
+  assignedToName?: string
+  resolution?: string
+  resolvedAt?: string
+  createTime: string
+  updateTime: string
+}
+
+export const getComplaints = (params?: {
+  page?: number
+  pageSize?: number
+  status?: string
+  type?: string
+  priority?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: Complaint[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/complaints', { params })
+}
+
+export const processComplaint = (id: number, data: {
+  action: 'assign' | 'resolve' | 'close'
+  assigneeId?: number
+  resolution?: string
+}) => {
+  return request.post(`/api/admin/crm/complaints/${id}/process`, data)
+}
+
+export const getComplaintDetail = (id: number) => {
+  return request.get<Complaint>(`/api/admin/crm/complaints/${id}`)
+}
+
+// ==================== 营销活动 API ====================
+
+export interface Campaign {
+  id: number
+  name: string
+  type: 'discount' | 'coupon' | 'points' | 'referral' | 'seasonal'
+  status: 'draft' | 'active' | 'paused' | 'completed'
+  startDate: string
+  endDate: string
+  description?: string
+  targetAudience?: string
+  budget?: number
+  spent?: number
+  participants?: number
+  conversions?: number
+  createTime: string
+  updateTime: string
+}
+
+export const getCampaigns = (params?: {
+  page?: number
+  pageSize?: number
+  status?: string
+  type?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: Campaign[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/campaigns', { params })
+}
+
+// ==================== 工单管理 API ====================
+
+export interface Ticket {
+  id: number
+  ticketNo: string
+  userId: number
+  userName: string
+  subject: string
+  content: string
+  category: 'consultation' | 'complaint' | 'suggestion' | 'technical' | 'other'
+  categoryName: string
+  priority: 'low' | 'medium' | 'high' | 'urgent'
+  status: 'open' | 'in_progress' | 'pending' | 'resolved' | 'closed'
+  assignedTo?: number
+  assignedToName?: string
+  attachments?: string[]
+  replies?: TicketReply[]
+  resolvedAt?: string
+  closedAt?: string
+  createTime: string
+  updateTime: string
+}
+
+export interface TicketReply {
+  id: number
+  ticketId: number
+  userId: number
+  userName: string
+  content: string
+  isStaff: boolean
+  attachments?: string[]
+  createTime: string
+}
+
+export const getTickets = (params?: {
+  page?: number
+  pageSize?: number
+  status?: string
+  category?: string
+  priority?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: Ticket[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/tickets', { params })
+}
+
+export const replyTicket = (id: number, content: string, attachments?: string[]) => {
+  return request.post<TicketReply>(`/api/admin/crm/tickets/${id}/reply`, { content, attachments })
+}
+
+export const closeTicket = (id: number, reason?: string) => {
+  return request.post(`/api/admin/crm/tickets/${id}/close`, { reason })
+}
+
+export const assignTicket = (id: number, assigneeId: number) => {
+  return request.post(`/api/admin/crm/tickets/${id}/assign`, { assigneeId })
+}
+
+export interface Agent {
+  id: number
+  name: string
+  username: string
+  phone?: string
+  email?: string
+  department?: string
+  role: 'agent' | 'supervisor' | 'manager'
+  status: 'active' | 'inactive' | 'busy'
+  currentTickets: number
+  resolvedTickets: number
+  avgResolutionTime: number
+  satisfaction: number
+  createTime: string
+  updateTime: string
+}
+
+export const getAgents = (params?: {
+  page?: number
+  pageSize?: number
+  status?: string
+  department?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: Agent[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/agents', { params })
+}
+
+export const createAgent = (data: {
+  name: string
+  username: string
+  password: string
+  phone?: string
+  email?: string
+  department?: string
+  role?: string
+}) => {
+  return request.post<Agent>('/api/admin/crm/agents', data)
+}
+
+export const updateCampaignStatus = (id: number, status: string) => {
+  return request.put(`/api/admin/crm/campaigns/${id}/status`, { status })
+}
+
+export const deleteCampaign = (id: number) => {
+  return request.delete(`/api/admin/crm/campaigns/${id}`)
+}
+
+export const getMarketingAnalytics = (params?: {
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get('/api/admin/crm/marketing/analytics', { params })
+}
+
+export interface CampaignDetail {
+  id: number
+  name: string
+  type: 'discount' | 'coupon' | 'points' | 'referral' | 'seasonal'
+  status: 'draft' | 'active' | 'paused' | 'completed'
+  startDate: string
+  endDate: string
+  description?: string
+  targetAudience?: string
+  budget?: number
+  spent?: number
+  participants?: number
+  conversions?: number
+  createTime: string
+  updateTime: string
+}
+
+export interface CouponItem {
+  id: number
+  name: string
+  type: 'discount' | 'reduction' | 'shipping'
+  value: number
+  minPurchase: number
+  totalQuantity: number
+  issuedQuantity: number
+  usedQuantity: number
+  validStart?: string
+  validEnd?: string
+  status: 'draft' | 'active' | 'ended' | 'disabled'
+  createTime: string
+  updateTime: string
+}
+
+export const getCampaignDetail = (id: number) => {
+  return request.get<CampaignDetail>(`/api/admin/crm/campaigns/${id}`)
+}
+
+export const createCampaign = (data: Partial<CampaignDetail>) => {
+  return request.post<CampaignDetail>('/api/admin/crm/campaigns', data)
+}
+
+export const updateCampaign = (id: number, data: Partial<CampaignDetail>) => {
+  return request.put<CampaignDetail>(`/api/admin/crm/campaigns/${id}`, data)
+}
+
+export const getCoupons = (params?: {
+  page?: number
+  pageSize?: number
+  status?: string
+  type?: string
+  keyword?: string
+}) => {
+  return request.get<{
+    total: number
+    data: CouponItem[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/coupons', { params })
+}
+
+export const createCoupon = (data: Partial<CouponItem>) => {
+  return request.post<CouponItem>('/api/admin/crm/coupons', data)
+}

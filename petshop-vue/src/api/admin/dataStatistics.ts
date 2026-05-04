@@ -581,3 +581,102 @@ export function getRevenueDetails(params?: { startDate?: string; endDate?: strin
     params
   })
 }
+
+/**
+ * 获取用户增长趋势
+ */
+export function getUserGrowthTrend(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/growth-trend',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取订单类型分布
+ */
+export function getOrderTypeDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/orders/type-distribution',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取支付方式分布
+ */
+export function getPaymentMethodDistribution(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/orders/payment-method-distribution',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取最近订单
+ */
+export function getRecentOrders(params?: { limit?: number }) {
+  return request({
+    url: '/api/admin/statistics/orders/recent',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取用户活动分析
+ */
+export function getUserActivityAnalysis(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/activity-analysis',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取用户来源渠道
+ */
+export function getUserSourceChannels(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/source-channels',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取用户留存
+ */
+export function getUserRetention(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/retention',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取用户人口统计
+ */
+export function getUserDemographics(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/demographics',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取活跃用户
+ */
+export function getActiveUsers(params?: { startDate?: string; endDate?: string }) {
+  return request({
+    url: '/api/admin/statistics/users/active',
+    method: 'get',
+    params
+  })
+}

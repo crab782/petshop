@@ -45,3 +45,21 @@ export function exportTaskReport(params) {
     responseType: 'blob'
   })
 }
+
+export function exportMeetingReport(params) {
+  return request({
+    url: '/merchant/oa/stats/meetings/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+export function exportComprehensiveReport(params) {
+  return request({
+    url: '/merchant/oa/stats/comprehensive/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}

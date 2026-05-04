@@ -913,3 +913,25 @@ export const updateCustomerTag = (id: number, data: { name?: string; color?: str
 export const deleteCustomerTag = (id: number) => {
   return request.delete(`/api/crm/tags/${id}`)
 }
+
+/**
+ * 获取跟进记录列表
+ * @param params 查询参数
+ * @returns 跟进记录列表
+ */
+export const getFollowups = (params?: {
+  page?: number
+  pageSize?: number
+  customerId?: number
+  type?: string
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get<{
+    total: number
+    data: CustomerFollowup[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/crm/followups', { params })
+}

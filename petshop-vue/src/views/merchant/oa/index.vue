@@ -2,13 +2,13 @@
 import { ref, onMounted, nextTick, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  Document,
+  FileText,
   Calendar,
-  MeetingRoom,
+  CalendarDays,
   Check,
-  FolderOpened,
+  FolderOpen,
   Plus,
-  TrendCharts,
+  TrendingUp,
   List,
   PieChart
 } from 'lucide-vue-next'
@@ -59,19 +59,19 @@ const quickActions = [
   },
   {
     title: '创建任务',
-    icon: Document,
+    icon: FileText,
     color: 'bg-green-500',
     path: '/merchant/oa/tasks'
   },
   {
     title: '安排会议',
-    icon: MeetingRoom,
+    icon: CalendarDays,
     color: 'bg-amber-500',
     path: '/merchant/oa/meetings'
   },
   {
     title: '上传资料',
-    icon: FolderOpened,
+    icon: FolderOpen,
     color: 'bg-red-500',
     path: '/merchant/oa/materials'
   }
@@ -326,7 +326,7 @@ onUnmounted(() => {
         <CardContent class="p-5">
           <div class="flex items-center gap-4">
             <div class="w-[60px] h-[60px] rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
-              <Document class="w-8 h-8 text-white" />
+              <FileText class="w-8 h-8 text-white" />
             </div>
             <div class="flex-1">
               <div class="text-2xl font-bold">{{ stats.pendingTasks }}</div>
@@ -354,7 +354,7 @@ onUnmounted(() => {
         <CardContent class="p-5">
           <div class="flex items-center gap-4">
             <div class="w-[60px] h-[60px] rounded-xl bg-red-500 flex items-center justify-center flex-shrink-0">
-              <FolderOpened class="w-8 h-8 text-white" />
+              <FolderOpen class="w-8 h-8 text-white" />
             </div>
             <div class="flex-1">
               <div class="text-2xl font-bold">{{ stats.totalDocuments }}</div>
@@ -387,7 +387,7 @@ onUnmounted(() => {
       <Card class="shadow-sm">
         <CardHeader class="pb-3">
           <CardTitle class="text-base flex items-center gap-2">
-            <TrendCharts class="w-5 h-5" />
+            <TrendingUp class="w-5 h-5" />
             审批详情
           </CardTitle>
         </CardHeader>
