@@ -20,52 +20,57 @@ public class ApiResponse<T> {
     @Schema(description = "响应数据")
     private T data;
     
+    @SuppressWarnings("unchecked")
+    private static <T> ApiResponse<T> create(int code, String message, T data) {
+        return new ApiResponse<>(code, message, data);
+    }
+    
     public static <T> ApiResponse<T> success() {
-        return success(null);
+        return create(200, "success", null);
     }
     
     public static <T> ApiResponse<T> success(T data) {
-        return new ApiResponse<>(200, "success", data);
+        return create(200, "success", data);
     }
     
     public static <T> ApiResponse<T> success(String message, T data) {
-        return new ApiResponse<>(200, message, data);
+        return create(200, message, data);
     }
     
     public static <T> ApiResponse<T> success(String message) {
-        return new ApiResponse<>(200, message, null);
+        return create(200, message, null);
     }
     
     public static <T> ApiResponse<T> error(String message) {
-        return new ApiResponse<>(500, message, null);
+        return create(500, message, null);
     }
     
     public static <T> ApiResponse<T> error(int code, String message) {
-        return new ApiResponse<>(code, message, null);
+        return create(code, message, null);
     }
     
     public static <T> ApiResponse<T> badRequest(String message) {
-        return new ApiResponse<>(400, message, null);
+        return create(400, message, null);
     }
     
     public static <T> ApiResponse<T> unauthorized(String message) {
-        return new ApiResponse<>(401, message, null);
+        return create(401, message, null);
     }
     
     public static <T> ApiResponse<T> forbidden(String message) {
-        return new ApiResponse<>(403, message, null);
+        return create(403, message, null);
     }
     
     public static <T> ApiResponse<T> notFound(String message) {
-        return new ApiResponse<>(404, message, null);
+        return create(404, message, null);
     }
     
     public static <T> ApiResponse<T> conflict(String message) {
-        return new ApiResponse<>(409, message, null);
+        return create(409, message, null);
     }
     
     public static <T> ApiResponse<T> internalServerError(String message) {
-        return new ApiResponse<>(500, message, null);
+        return create(500, message, null);
     }
     
     public boolean isSuccess() {
