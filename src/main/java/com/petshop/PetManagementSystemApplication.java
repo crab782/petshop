@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@MapperScan({"com.petshop.mapper", "com.petshop.**.mapper"})
+@MapperScan({"com.petshop.mapper", "com.petshop.orderhub.mapper", "com.petshop.finance.mapper"})
 @EnableScheduling
 public class PetManagementSystemApplication {
     public static void main(String[] args) {
