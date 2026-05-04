@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface CrmReputationStatisticsMapper extends BaseMapper<CrmReputationStatistics> {
 
     @Select("SELECT * FROM crm_reputation_statistics WHERE merchant_id = #{merchantId} AND stat_date = #{statDate}")

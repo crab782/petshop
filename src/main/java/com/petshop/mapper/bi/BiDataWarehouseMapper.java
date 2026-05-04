@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Mapper;
  * BI 数据仓库 Mapper 接口
  * 用于操作 BI 数据仓库表
  */
-@Mapper
 public interface BiDataWarehouseMapper extends BaseMapper<BiDataWarehouse> {
 
 }

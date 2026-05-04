@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "数据合规检查 Mapper", description = "用于数据合规性检查和审计")
 public interface RiskDataComplianceCheckMapper extends BaseMapper<RiskDataComplianceCheck> {
 

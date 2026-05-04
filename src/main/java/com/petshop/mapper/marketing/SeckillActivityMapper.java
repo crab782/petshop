@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "秒杀活动 Mapper", description = "用于秒杀活动的管理和查询")
 public interface SeckillActivityMapper extends BaseMapper<SeckillActivity> {
 

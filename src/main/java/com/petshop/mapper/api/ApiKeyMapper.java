@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * API密钥 Mapper 接口
  */
-@Mapper
 public interface ApiKeyMapper extends BaseMapper<ApiKey> {
 }

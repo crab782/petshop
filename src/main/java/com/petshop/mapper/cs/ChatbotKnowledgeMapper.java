@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Update;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface ChatbotKnowledgeMapper extends BaseMapper<ChatbotKnowledge> {
 
     @Select("SELECT COUNT(*) FROM chatbot_knowledge WHERE status = #{status}")

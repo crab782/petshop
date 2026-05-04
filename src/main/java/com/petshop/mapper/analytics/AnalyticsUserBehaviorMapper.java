@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsUserBehaviorMapper extends BaseMapper<AnalyticsUserBehavior> {
 
     @Select("SELECT behavior_date, SUM(page_views) as total_views, " +

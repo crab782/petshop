@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 滞销商品 Mapper 接口
  */
-@Mapper
 public interface SlowMovingProductMapper extends BaseMapper<SlowMovingProduct> {
 }

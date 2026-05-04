@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * HIS 治疗记录 Mapper 接口
  */
-@Mapper
 public interface HisTreatmentRecordMapper extends BaseMapper<HisTreatmentRecord> {
 
     /**

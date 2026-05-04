@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "安全事件 Mapper", description = "用于安全事件的记录和处理")
 public interface RiskSecurityEventMapper extends BaseMapper<RiskSecurityEvent> {
 

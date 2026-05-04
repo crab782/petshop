@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsServiceStatsMapper extends BaseMapper<AnalyticsServiceStats> {
 
     @Select("SELECT service_id, service_name, SUM(booking_count) as total_bookings, " +

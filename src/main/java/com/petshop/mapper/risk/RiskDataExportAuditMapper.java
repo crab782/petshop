@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "数据导出审核 Mapper", description = "用于数据导出申请的审核和管理")
 public interface RiskDataExportAuditMapper extends BaseMapper<RiskDataExportAudit> {
 

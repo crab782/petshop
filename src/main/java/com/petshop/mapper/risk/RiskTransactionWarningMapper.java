@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "交易预警 Mapper", description = "用于交易风险预警的生成和管理")
 public interface RiskTransactionWarningMapper extends BaseMapper<RiskTransactionWarning> {
 

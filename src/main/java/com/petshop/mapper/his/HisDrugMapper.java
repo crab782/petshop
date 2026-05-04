@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Mapper;
  * HIS 药品 Mapper 接口
  * 用于药品数据的数据库访问
  */
-@Mapper
 public interface HisDrugMapper extends BaseMapper<HisDrug> {
 
 }

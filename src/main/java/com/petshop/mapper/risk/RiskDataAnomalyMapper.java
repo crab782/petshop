@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "数据异常 Mapper", description = "用于检测和记录数据异常行为")
 public interface RiskDataAnomalyMapper extends BaseMapper<RiskDataAnomaly> {
 

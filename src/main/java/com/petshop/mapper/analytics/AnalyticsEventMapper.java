@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsEventMapper extends BaseMapper<AnalyticsEvent> {
 
     @Select("SELECT event_type, COUNT(*) as count FROM analytics_event " +

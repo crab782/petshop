@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 退款管理 Mapper 接口
  */
-@Mapper
 public interface RefundManagementMapper extends BaseMapper<RefundManagement> {
 }

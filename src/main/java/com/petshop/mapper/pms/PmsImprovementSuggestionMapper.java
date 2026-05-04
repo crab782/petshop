@@ -13,7 +13,6 @@ import java.util.List;
  * 改进建议 Mapper 接口
  * 用于管理服务改进建议
  */
-@Mapper
 public interface PmsImprovementSuggestionMapper extends BaseMapper<PmsImprovementSuggestion> {
 
     /**

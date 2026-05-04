@@ -12,7 +12,6 @@ import java.util.List;
  * 知识库分类 Mapper 接口
  * 用于管理知识库分类
  */
-@Mapper
 public interface KnowledgeCategoryMapper extends BaseMapper<KnowledgeCategory> {
 
     /**

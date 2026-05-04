@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "拼团活动 Mapper", description = "用于拼团活动的管理和查询")
 public interface GroupBuyActivityMapper extends BaseMapper<GroupBuyActivity> {
 

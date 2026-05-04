@@ -12,7 +12,6 @@ import java.util.List;
  * 培训记录 Mapper 接口
  * 用于记录员工培训情况
  */
-@Mapper
 public interface PmsTrainingRecordMapper extends BaseMapper<PmsTrainingRecord> {
 
     /**

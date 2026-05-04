@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface ComplaintEscalationMapper extends BaseMapper<ComplaintEscalation> {
 
     @Select("SELECT COUNT(*) FROM complaint_escalation WHERE complaint_id = #{complaintId}")

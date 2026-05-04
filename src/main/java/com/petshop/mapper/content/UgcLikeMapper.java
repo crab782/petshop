@@ -12,7 +12,6 @@ import java.util.List;
  * UGC点赞 Mapper 接口
  * 用于管理用户点赞关系
  */
-@Mapper
 public interface UgcLikeMapper extends BaseMapper<UgcLike> {
 
     /**

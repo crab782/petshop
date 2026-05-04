@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "价格监控 Mapper", description = "用于价格监控记录的管理和查询")
 public interface RiskPriceMonitorMapper extends BaseMapper<RiskPriceMonitor> {
 

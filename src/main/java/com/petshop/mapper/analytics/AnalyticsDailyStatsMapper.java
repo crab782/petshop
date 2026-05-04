@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsDailyStatsMapper extends BaseMapper<AnalyticsDailyStats> {
 
     @Select("SELECT dimension_value, SUM(metric_value) as total_value " +

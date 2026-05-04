@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 店铺等级 Mapper 接口
  */
-@Mapper
 public interface ShopLevelMapper extends BaseMapper<ShopLevel> {
 }

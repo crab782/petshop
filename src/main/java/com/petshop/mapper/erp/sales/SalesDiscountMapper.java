@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 销售优惠 Mapper 接口
  */
-@Mapper
 public interface SalesDiscountMapper extends BaseMapper<SalesDiscount> {
 }

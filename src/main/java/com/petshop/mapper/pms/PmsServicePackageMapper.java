@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface PmsServicePackageMapper extends BaseMapper<PmsServicePackage> {
     
     @Select("SELECT * FROM pms_service_package WHERE merchant_id = #{merchantId}")

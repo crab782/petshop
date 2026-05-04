@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 库存预警 Mapper 接口
  */
-@Mapper
 public interface InventoryWarningMapper extends BaseMapper<InventoryWarning> {
 }

@@ -12,7 +12,6 @@ import java.util.List;
  * 宠物知识库 Mapper 接口
  * 用于管理宠物知识文章
  */
-@Mapper
 public interface PetKnowledgeMapper extends BaseMapper<PetKnowledge> {
 
     /**

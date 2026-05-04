@@ -12,7 +12,6 @@ import org.apache.ibatis.annotations.Mapper;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "内容风控 Mapper", description = "用于平台内容审核和风险控制")
 public interface RiskContentMapper extends BaseMapper<RiskContent> {
 }

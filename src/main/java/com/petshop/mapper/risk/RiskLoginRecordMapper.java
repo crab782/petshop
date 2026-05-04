@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "登录记录 Mapper", description = "用于用户登录行为的记录和分析")
 public interface RiskLoginRecordMapper extends BaseMapper<RiskLoginRecord> {
 

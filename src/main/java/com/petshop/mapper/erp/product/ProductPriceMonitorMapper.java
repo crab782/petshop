@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 商品价格监控 Mapper 接口
  */
-@Mapper
 public interface ProductPriceMonitorMapper extends BaseMapper<ProductPriceMonitor> {
 }

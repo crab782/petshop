@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "交易记录风险 Mapper", description = "用于交易风控系统的交易记录查询和统计")
 public interface RiskTransactionRecordMapper extends BaseMapper<RiskTransactionRecord> {
 

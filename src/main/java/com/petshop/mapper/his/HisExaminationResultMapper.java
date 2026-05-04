@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * HIS 检查结果 Mapper 接口
  */
-@Mapper
 public interface HisExaminationResultMapper extends BaseMapper<HisExaminationResult> {
 
     /**

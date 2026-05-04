@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Mapper
 public interface CrmReputationIncentiveMapper extends BaseMapper<CrmReputationIncentive> {
 
     @Select("SELECT * FROM crm_reputation_incentive WHERE status = 'active' AND start_date <= NOW() AND end_date >= NOW()")

@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 药品库存 Mapper 接口
  */
-@Mapper
 public interface InventoryMedicineMapper extends BaseMapper<InventoryMedicine> {
 }

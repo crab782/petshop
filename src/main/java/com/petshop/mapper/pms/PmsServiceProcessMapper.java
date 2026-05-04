@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface PmsServiceProcessMapper extends BaseMapper<PmsServiceProcess> {
 
     @Select("SELECT * FROM pms_service_process WHERE merchant_id = #{merchantId} ORDER BY created_at DESC")

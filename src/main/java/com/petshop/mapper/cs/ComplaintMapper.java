@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface ComplaintMapper extends BaseMapper<Complaint> {
 
     @Select("SELECT COUNT(*) FROM complaint WHERE status = #{status}")

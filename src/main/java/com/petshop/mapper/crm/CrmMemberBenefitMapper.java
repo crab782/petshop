@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface CrmMemberBenefitMapper extends BaseMapper<CrmMemberBenefit> {
     
     @Select("SELECT * FROM `crm_member_benefit` WHERE level_id = #{levelId} AND status = 'active' ORDER BY sort_order")

@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Mapper
 public interface CrmUserBehaviorMapper extends BaseMapper<CrmUserBehavior> {
 
     @Select("SELECT * FROM crm_user_behavior WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT #{limit}")

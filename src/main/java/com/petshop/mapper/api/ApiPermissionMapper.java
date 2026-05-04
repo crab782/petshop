@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * API权限 Mapper 接口
  */
-@Mapper
 public interface ApiPermissionMapper extends BaseMapper<ApiPermission> {
 }

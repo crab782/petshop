@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 供应商信息 Mapper 接口
  */
-@Mapper
 public interface SupplierMapper extends BaseMapper<Supplier> {
 }

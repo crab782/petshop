@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 利润分析 Mapper 接口
  */
-@Mapper
 public interface FinanceProfitMapper extends BaseMapper<FinanceProfit> {
 }

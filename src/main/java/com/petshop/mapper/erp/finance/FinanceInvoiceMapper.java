@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 发票管理 Mapper 接口
  */
-@Mapper
 public interface FinanceInvoiceMapper extends BaseMapper<FinanceInvoice> {
 }

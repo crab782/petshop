@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "攻击记录 Mapper", description = "用于记录和追踪系统攻击行为")
 public interface RiskAttackRecordMapper extends BaseMapper<RiskAttackRecord> {
 

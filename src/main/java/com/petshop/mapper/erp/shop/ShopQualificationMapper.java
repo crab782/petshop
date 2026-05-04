@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 店铺资质 Mapper 接口
  */
-@Mapper
 public interface ShopQualificationMapper extends BaseMapper<ShopQualification> {
 }

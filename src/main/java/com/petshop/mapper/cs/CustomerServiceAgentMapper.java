@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Update;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface CustomerServiceAgentMapper extends BaseMapper<CustomerServiceAgent> {
 
     @Select("SELECT COUNT(*) FROM customer_service_agent WHERE status = #{status}")

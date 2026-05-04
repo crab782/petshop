@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * HIS 处方明细 Mapper 接口
  */
-@Mapper
 public interface HisPrescriptionItemMapper extends BaseMapper<HisPrescriptionItem> {
 
     /**

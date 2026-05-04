@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, watch, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Clock, Coins, User, Phone, MapPin, Calendar, CreditCard, Home, School, Car, Phone as PhoneIcon, PhoneFilled, AlertCircle, MapPin as MapPinIcon, Star } from 'lucide-vue-next'
+import { Clock, Coins, User, Phone, MapPin, Calendar, CreditCard, Home, School, Car, Phone as PhoneIcon, AlertCircle, MapPin as MapPinIcon, Star } from "lucide-vue-next"
 import { getUserPets, getMerchantInfo, type Pet as PetType, type Service, type MerchantInfo } from '@/api/user'
 import { getAvailableSlots, createAppointment, payAppointment, type TimeSlot } from '@/api/appointment'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'

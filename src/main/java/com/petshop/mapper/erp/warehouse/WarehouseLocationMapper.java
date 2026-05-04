@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 仓库库位 Mapper 接口
  */
-@Mapper
 public interface WarehouseLocationMapper extends BaseMapper<WarehouseLocation> {
 }

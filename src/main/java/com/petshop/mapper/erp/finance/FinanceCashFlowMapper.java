@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 现金流量 Mapper 接口
  */
-@Mapper
 public interface FinanceCashFlowMapper extends BaseMapper<FinanceCashFlow> {
 }

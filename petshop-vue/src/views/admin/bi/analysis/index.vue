@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Analysis, TrendCharts, User, Shop, ShoppingCart, Promotion, DataLine } from '@element-plus/icons-vue'
+import { DataAnalysis, TrendCharts as TrendChartsIcon, User, Shop as StoreIcon, ShoppingCart, Promotion, DataLine } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const loading = ref(false)
@@ -17,7 +17,7 @@ const analysisPages = [
   {
     title: '店铺运营分析',
     description: '店铺活动趋势、服务质量评分、健康度仪表盘、店铺对比',
-    icon: Shop,
+    icon: StoreIcon,
     color: '#67C23A',
     path: '/admin/bi/analysis/shops'
   },

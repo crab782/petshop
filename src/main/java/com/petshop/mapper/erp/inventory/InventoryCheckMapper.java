@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 库存盘点 Mapper 接口
  */
-@Mapper
 public interface InventoryCheckMapper extends BaseMapper<InventoryCheck> {
 }

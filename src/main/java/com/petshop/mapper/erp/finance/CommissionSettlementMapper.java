@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 佣金结算 Mapper 接口
  */
-@Mapper
 public interface CommissionSettlementMapper extends BaseMapper<CommissionSettlement> {
 }

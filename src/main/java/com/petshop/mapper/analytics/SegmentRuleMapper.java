@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface SegmentRuleMapper extends BaseMapper<SegmentRule> {
 
     @Select("SELECT * FROM segment_rule WHERE segment_id = #{segmentId} AND status = 'active' ORDER BY priority ASC")

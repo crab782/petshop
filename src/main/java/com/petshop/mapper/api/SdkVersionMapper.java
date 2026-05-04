@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * SDK版本 Mapper 接口
  */
-@Mapper
 public interface SdkVersionMapper extends BaseMapper<SdkVersion> {
 }

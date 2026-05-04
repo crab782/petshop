@@ -17,7 +17,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "图片 AI 审核 Mapper", description = "用于图片 AI 审核记录的管理和查询")
 public interface RiskImageAuditMapper extends BaseMapper<RiskImageAudit> {
 

@@ -4,6 +4,5 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.petshop.entity.platform.PlatformPolicy;
 import org.apache.ibatis.annotations.Mapper;
 
-@Mapper
 public interface PlatformPolicyMapper extends BaseMapper<PlatformPolicy> {
 }

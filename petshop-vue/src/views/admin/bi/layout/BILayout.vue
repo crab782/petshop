@@ -4,17 +4,17 @@ import { useRouter, useRoute } from 'vue-router'
 import {
   DataBoard,
   Collection,
-  Analysis,
+  DataAnalysis,
   Files,
-  LightRain,
+  Notebook,
   Bell,
   Setting,
   List,
   SwitchButton,
   Fold,
   Expand,
-  TrendCharts
-} from '@element-plus/icons-vue'
+  TrendCharts as TrendChartsIcon
+} from "@element-plus/icons-vue"
 import { useAdminStore } from '@/stores/admin'
 
 const router = useRouter()
@@ -27,10 +27,10 @@ const routePath = ref(route.path)
 const menuItems = [
   { key: '/admin/bi/dashboard', icon: DataBoard, label: 'BI 首页' },
   { key: '/admin/bi/collection', icon: Collection, label: '数据采集' },
-  { key: '/admin/bi/analysis', icon: Analysis, label: '数据分析' },
+  { key: '/admin/bi/analysis', icon: DataAnalysis, label: '数据分析' },
   { key: '/admin/bi/reports', icon: Files, label: '报表中心' },
-  { key: '/admin/bi/recommendations', icon: LightRain, label: '决策支持' },
-  { key: '/admin/bi/predictions', icon: TrendCharts, label: '预测分析' },
+  { key: '/admin/bi/recommendations', icon: Notebook, label: '决策支持' },
+  { key: '/admin/bi/predictions', icon: TrendChartsIcon, label: '预测分析' },
   { key: '/admin/bi/alerts', icon: Bell, label: '预警中心' }
 ]
 

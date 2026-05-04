@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { toast } from 'sonner'
-import { User, Shop, Lock, Clock, Bell, Eye, EyeOff } from 'lucide-vue-next'
+import { User, Store, Lock, Clock, Bell, Eye, EyeOff } from 'lucide-vue-next'
 import {
   getMerchantSettings,
   updateMerchantSettings,

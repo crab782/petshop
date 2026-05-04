@@ -742,6 +742,19 @@ export const processComplaint = (id: number, data: {
   return request.post(`/api/admin/crm/complaints/${id}/process`, data)
 }
 
+export const getComplaintStats = () => {
+  return request.get<{
+    total: number
+    byStatus: Record<string, number>
+    byType: Record<string, number>
+    avgResolutionTime: number
+  }>('/api/admin/crm/complaints/stats')
+}
+
+export const updateMemberLevelStatus = (id: number, status: 'active' | 'inactive') => {
+  return request.put(`/api/admin/crm/member-levels/${id}/status`, { status })
+}
+
 export const getComplaintDetail = (id: number) => {
   return request.get<Complaint>(`/api/admin/crm/complaints/${id}`)
 }
@@ -967,4 +980,285 @@ export const getCoupons = (params?: {
 
 export const createCoupon = (data: Partial<CouponItem>) => {
   return request.post<CouponItem>('/api/admin/crm/coupons', data)
+}
+
+export const updateCoupon = (id: number, data: Partial<CouponItem>) => {
+  return request.put<CouponItem>(`/api/admin/crm/coupons/${id}`, data)
+}
+
+export const deleteCoupon = (id: number) => {
+  return request.delete(`/api/admin/crm/coupons/${id}`)
+}
+
+export const updateAgent = (id: number, data: Partial<Agent>) => {
+  return request.put<Agent>(`/api/admin/crm/agents/${id}`, data)
+}
+
+export const deleteAgent = (id: number) => {
+  return request.delete(`/api/admin/crm/agents/${id}`)
+}
+
+// ==================== 口碑管理 API ====================
+
+export interface Review {
+  id: number
+  userId: number
+  userName: string
+  orderId?: number
+  type: 'service' | 'product'
+  rating: number
+  content: string
+  images?: string[]
+  reply?: string
+  replyTime?: string
+  status: 'pending' | 'replied' | 'hidden'
+  createTime: string
+  updateTime: string
+}
+
+export interface ReviewListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  rating?: number
+  status?: string
+  type?: string
+}
+
+export interface ReputationStats {
+  avgRating: number
+  totalReviews: number
+  positiveRate: number
+  responseRate: number
+  ratingDistribution: {
+    five: number
+    four: number
+    three: number
+    two: number
+    one: number
+  }
+  reviewTrend: {
+    date: string
+    count: number
+    avgRating: number
+  }[]
+  merchantRanking: {
+    id: number
+    name: string
+    avgRating: number
+    reviewCount: number
+    positiveRate: number
+    responseRate: number
+  }[]
+}
+
+export const getReviews = (params?: ReviewListParams) => {
+  return request.get<{
+    total: number
+    data: Review[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/reviews', { params })
+}
+
+export const replyReview = (id: number, content: string) => {
+  return request.post(`/api/admin/crm/reviews/${id}/reply`, { content })
+}
+
+export const getReputationStats = (timeRange?: string) => {
+  return request.get<ReputationStats>('/api/admin/crm/reputation/stats', { params: { timeRange } })
+}
+
+// ==================== 激励管理 API ====================
+
+export interface Incentive {
+  id: number
+  name: string
+  type: 'points' | 'coupon' | 'cash'
+  value: number
+  condition: {
+    minRating?: number
+    minOrders?: number
+  }
+  description?: string
+  status: 'active' | 'inactive'
+  createTime: string
+  updateTime: string
+}
+
+export interface IncentiveListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  type?: string
+  status?: string
+}
+
+export interface IncentiveParams {
+  name: string
+  type: 'points' | 'coupon' | 'cash'
+  value: number
+  condition: {
+    minRating?: number
+    minOrders?: number
+  }
+  description?: string
+  status: 'active' | 'inactive'
+}
+
+export const getIncentives = (params?: IncentiveListParams) => {
+  return request.get<{
+    total: number
+    data: Incentive[]
+    totalPages: number
+    pageSize: number
+    page: number
+  }>('/api/admin/crm/incentives', { params })
+}
+
+export const createIncentive = (data: IncentiveParams) => {
+  return request.post<Incentive>('/api/admin/crm/incentives', data)
+}
+
+export const updateIncentive = (id: number, data: Partial<IncentiveParams>) => {
+  return request.put<Incentive>(`/api/admin/crm/incentives/${id}`, data)
+}
+
+export const deleteIncentive = (id: number) => {
+  return request.delete(`/api/admin/crm/incentives/${id}`)
+}
+
+// ==================== 营销分析 API ====================
+
+export interface MarketingAnalytics {
+  totalCampaigns: number
+  totalParticipants: number
+  totalConversions: number
+  totalRevenue: number
+  campaignTrend: {
+    date: string
+    participants: number
+    conversions: number
+  }[]
+  couponTrend: {
+    date: string
+    claimed: number
+    used: number
+  }[]
+  conversionTrend: {
+    date: string
+    rate: number
+  }[]
+  campaignRanking: {
+    id: number
+    name: string
+    type: string
+    participants: number
+    conversions: number
+    conversionRate: number
+    revenue: number
+  }[]
+}
+
+// ==================== 别名导出 ====================
+
+export type Coupon = CouponItem
+
+export interface CouponListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  type?: string
+  status?: string
+}
+
+export interface CouponParams {
+  name: string
+  type: string
+  value: number
+  minAmount: number
+  totalCount: number
+  perUserLimit: number
+  startTime: string
+  endTime: string
+  status: string
+}
+
+export interface AgentListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  status?: string
+  department?: string
+}
+
+export interface AgentParams {
+  name: string
+  email: string
+  phone: string
+  avatar: string
+  status: string
+  maxTickets: number
+  skills: string[]
+}
+
+export interface CampaignListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  type?: string
+  status?: string
+}
+
+export interface CampaignParams {
+  name: string
+  type: string
+  status: string
+  startDate: string
+  endDate: string
+  description?: string
+  targetAudience?: string
+  budget?: number
+}
+
+export interface MemberListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  level?: string
+  status?: string
+  minPoints?: number
+  maxPoints?: number
+}
+
+export interface MemberLevelParams {
+  name: string
+  code: string
+  minPoints: number
+  maxPoints?: number
+  discount: number
+  benefits?: string[]
+  icon?: string
+  color?: string
+  sort: number
+  status: 'active' | 'inactive'
+}
+
+export interface ComplaintListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  type?: string
+  priority?: string
+  status?: string
+}
+
+export interface TicketListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  category?: string
+  priority?: string
+  status?: string
 }

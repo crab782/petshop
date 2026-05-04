@@ -13,7 +13,6 @@ import java.util.List;
  * 配置历史 Mapper 接口
  * 用于管理配置变更历史记录
  */
-@Mapper
 public interface ConfigHistoryMapper extends BaseMapper<ConfigHistory> {
 
     /**

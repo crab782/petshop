@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "用户会员 Mapper", description = "用于用户会员的管理和查询")
 public interface UserMemberMapper extends BaseMapper<UserMember> {
 

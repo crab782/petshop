@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface CustomerServiceSessionMapper extends BaseMapper<CustomerServiceSession> {
 
     @Select("SELECT COUNT(*) FROM customer_service_session WHERE status = #{status}")

@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 折扣活动 Mapper
  */
-@Mapper
 public interface PromotionDiscountMapper extends BaseMapper<PromotionDiscount> {
 
     @Select("SELECT * FROM promotion_discount WHERE merchant_id = #{merchantId}")

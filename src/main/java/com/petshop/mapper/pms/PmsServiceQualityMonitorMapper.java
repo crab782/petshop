@@ -13,7 +13,6 @@ import java.util.List;
  * 服务质量监控 Mapper 接口
  * 用于监控服务质量指标
  */
-@Mapper
 public interface PmsServiceQualityMonitorMapper extends BaseMapper<PmsServiceQualityMonitor> {
 
     /**

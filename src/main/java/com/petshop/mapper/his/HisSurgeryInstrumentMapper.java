@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Mapper;
  * HIS 手术器械 Mapper 接口
  * 用于手术器械数据的数据库访问
  */
-@Mapper
 public interface HisSurgeryInstrumentMapper extends BaseMapper<HisSurgeryInstrument> {
 
 }

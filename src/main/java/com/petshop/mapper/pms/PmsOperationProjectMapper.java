@@ -14,7 +14,6 @@ import java.util.List;
  * 运营项目 Mapper 接口
  * 用于管理运营项目
  */
-@Mapper
 public interface PmsOperationProjectMapper extends BaseMapper<PmsOperationProject> {
 
     /**

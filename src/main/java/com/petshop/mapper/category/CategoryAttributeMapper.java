@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-@Mapper
 public interface CategoryAttributeMapper extends BaseMapper<CategoryAttribute> {
 
     List<CategoryAttribute> selectByCategoryId(@Param("categoryType") String categoryType, @Param("categoryId") Integer categoryId);

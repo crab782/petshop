@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Mapper
 public interface PmsAppointmentReminderMapper extends BaseMapper<PmsAppointmentReminder> {
 
     @Select("SELECT * FROM pms_appointment_reminder WHERE merchant_id = #{merchantId} AND appointment_id = #{appointmentId}")

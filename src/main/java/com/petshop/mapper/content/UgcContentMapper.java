@@ -12,7 +12,6 @@ import java.util.List;
  * UGC内容 Mapper 接口
  * 用于管理用户生成的内容
  */
-@Mapper
 public interface UgcContentMapper extends BaseMapper<UgcContent> {
 
     /**

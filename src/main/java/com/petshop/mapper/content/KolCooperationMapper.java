@@ -12,7 +12,6 @@ import java.util.List;
  * KOL合作 Mapper 接口
  * 用于管理KOL合作信息
  */
-@Mapper
 public interface KolCooperationMapper extends BaseMapper<KolCooperation> {
 
     /**

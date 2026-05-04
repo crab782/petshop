@@ -17,7 +17,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "价格基准库 Mapper", description = "用于价格基准库的管理和查询")
 public interface PriceBaselineMapper extends BaseMapper<RiskPriceBaseline> {
 

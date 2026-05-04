@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface CrmMemberPointsLogMapper extends BaseMapper<CrmMemberPointsLog> {
     
     @Select("SELECT * FROM `crm_member_points_log` WHERE member_id = #{memberId} ORDER BY created_at DESC LIMIT #{limit}")

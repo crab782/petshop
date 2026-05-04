@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 秒杀活动 Mapper
  */
-@Mapper
 public interface PromotionFlashSaleMapper extends BaseMapper<PromotionFlashSale> {
 
     @Select("SELECT * FROM promotion_flash_sale WHERE merchant_id = #{merchantId}")

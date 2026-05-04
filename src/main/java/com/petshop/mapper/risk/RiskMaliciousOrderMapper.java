@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "恶意订单 Mapper", description = "用于识别和记录恶意订单行为的风险控制")
 public interface RiskMaliciousOrderMapper extends BaseMapper<RiskMaliciousOrder> {
 

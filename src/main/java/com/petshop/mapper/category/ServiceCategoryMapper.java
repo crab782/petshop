@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-@Mapper
 public interface ServiceCategoryMapper extends BaseMapper<ServiceCategory> {
 
     List<ServiceCategory> selectChildren(@Param("parentId") Integer parentId);

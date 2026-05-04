@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
 
-@Mapper
 public interface CrmMemberPointsMapper extends BaseMapper<CrmMemberPoints> {
     
     @Select("SELECT * FROM `crm_member_points` WHERE user_id = #{userId} LIMIT 1")

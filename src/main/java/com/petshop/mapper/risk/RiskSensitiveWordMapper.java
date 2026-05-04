@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "敏感词 Mapper", description = "用于敏感词库的管理和查询")
 public interface RiskSensitiveWordMapper extends BaseMapper<RiskSensitiveWord> {
 

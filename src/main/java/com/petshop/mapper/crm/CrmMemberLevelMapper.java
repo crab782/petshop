@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface CrmMemberLevelMapper extends BaseMapper<CrmMemberLevel> {
     
     @Select("SELECT * FROM `crm_member_level` WHERE level_code = #{levelCode}")

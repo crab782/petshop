@@ -12,7 +12,6 @@ import java.util.List;
  * KOL Mapper 接口
  * 用于管理关键意见领袖信息
  */
-@Mapper
 public interface KolMapper extends BaseMapper<Kol> {
 
     /**

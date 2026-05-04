@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 采购订单明细 Mapper 接口
  */
-@Mapper
 public interface PurchaseOrderItemMapper extends BaseMapper<PurchaseOrderItem> {
 }

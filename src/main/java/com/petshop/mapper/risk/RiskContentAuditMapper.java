@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "内容审核 Mapper", description = "用于平台内容审核和风险控制")
 public interface RiskContentAuditMapper extends BaseMapper<RiskContentAudit> {
 

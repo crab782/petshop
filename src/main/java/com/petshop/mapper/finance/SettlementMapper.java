@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 结算单 Mapper 接口
  */
-@Mapper
 public interface SettlementMapper extends BaseMapper<Settlement> {
 
     /**

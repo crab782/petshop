@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 满减活动 Mapper
  */
-@Mapper
 public interface PromotionFullReductionMapper extends BaseMapper<PromotionFullReduction> {
 
     @Select("SELECT * FROM promotion_full_reduction WHERE merchant_id = #{merchantId}")

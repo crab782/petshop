@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 财务对账 Mapper 接口
  */
-@Mapper
 public interface FinanceReconciliationMapper extends BaseMapper<FinanceReconciliation> {
 }

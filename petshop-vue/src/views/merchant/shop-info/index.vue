@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Shop, User, MapPin, Clock, Phone, Mail } from 'lucide-vue-next'
+import { Store, User, MapPin, Clock, Phone, Mail } from 'lucide-vue-next'
 import { useAsync, useForm } from '@/composables'
 import {
   getMerchantShopInfo,

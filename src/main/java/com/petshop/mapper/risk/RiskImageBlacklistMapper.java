@@ -17,7 +17,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "图片审核黑名单 Mapper", description = "用于图片审核黑名单的管理和查询")
 public interface RiskImageBlacklistMapper extends BaseMapper<RiskImageBlacklist> {
 

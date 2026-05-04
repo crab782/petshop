@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 出库记录 Mapper 接口
  */
-@Mapper
 public interface InventoryOutRecordMapper extends BaseMapper<InventoryOutRecord> {
 }

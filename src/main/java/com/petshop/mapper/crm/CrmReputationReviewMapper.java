@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface CrmReputationReviewMapper extends BaseMapper<CrmReputationReview> {
 
     @Select("SELECT * FROM crm_reputation_review WHERE id = #{id}")

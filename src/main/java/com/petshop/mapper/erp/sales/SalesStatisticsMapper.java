@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 销售统计 Mapper 接口
  */
-@Mapper
 public interface SalesStatisticsMapper extends BaseMapper<SalesStatistics> {
 }

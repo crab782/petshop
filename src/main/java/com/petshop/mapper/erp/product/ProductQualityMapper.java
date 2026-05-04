@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 商品质量 Mapper 接口
  */
-@Mapper
 public interface ProductQualityMapper extends BaseMapper<ProductQuality> {
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { Calendar, Clock, Check, X, TrendCharts, PieChart, Star, Download, ArrowUp, ArrowDown } from 'lucide-vue-next'
+import { Calendar, Clock, Check, X, TrendingUp, PieChart, Star, Download, ArrowUp, ArrowDown } from 'lucide-vue-next'
 import { useAsync } from '@/composables'
 import { getMerchantAppointmentStats, exportAppointmentStats, type AppointmentStats } from '@/api/merchant'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'

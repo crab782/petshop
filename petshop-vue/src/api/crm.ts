@@ -935,3 +935,26 @@ export const getFollowups = (params?: {
     page: number
   }>('/api/crm/followups', { params })
 }
+
+export interface Followup {
+  id: number
+  customerId: number
+  customerName: string
+  type: 'phone' | 'visit' | 'wechat' | 'email'
+  content: string
+  followUpTime: string
+  nextFollowUpTime?: string
+  status: 'pending' | 'completed' | 'cancelled'
+  createTime: string
+}
+
+export interface FollowupListParams {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  status?: string
+}
+
+export const createFollowup = (data: Partial<Followup>) => {
+  return request.post<Followup>('/api/crm/followups', data)
+}

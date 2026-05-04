@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
-@Mapper
 public interface CustomerServiceMessageMapper extends BaseMapper<CustomerServiceMessage> {
 
     @Select("SELECT COUNT(*) FROM customer_service_message WHERE session_id = #{sessionId}")

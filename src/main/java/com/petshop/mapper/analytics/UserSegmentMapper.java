@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
-@Mapper
 public interface UserSegmentMapper extends BaseMapper<UserSegment> {
 
     @Select("SELECT * FROM user_segment WHERE status = 'active' ORDER BY sort_order ASC")

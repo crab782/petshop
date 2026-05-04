@@ -28,3 +28,10 @@ export function clearReadReminders() {
     method: 'delete'
   })
 }
+
+export function deleteReminder(id) {
+  return request({
+    url: `/merchant/oa/reminders/${id}`,
+    method: 'delete'
+  })
+}

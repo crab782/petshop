@@ -14,7 +14,6 @@ import java.util.List;
  * 价格指导 Mapper 接口
  * 用于管理服务价格指导体系
  */
-@Mapper
 public interface PmsPriceGuideMapper extends BaseMapper<PmsPriceGuide> {
 
     /**

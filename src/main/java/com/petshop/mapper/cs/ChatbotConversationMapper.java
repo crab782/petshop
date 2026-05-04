@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;
 
-@Mapper
 public interface ChatbotConversationMapper extends BaseMapper<ChatbotConversation> {
 
     @Select("SELECT COUNT(*) FROM chatbot_conversation WHERE user_id = #{userId}")

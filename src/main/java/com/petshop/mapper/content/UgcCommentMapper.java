@@ -12,7 +12,6 @@ import java.util.List;
  * UGC评论 Mapper 接口
  * 用于管理用户评论
  */
-@Mapper
 public interface UgcCommentMapper extends BaseMapper<UgcComment> {
 
     /**

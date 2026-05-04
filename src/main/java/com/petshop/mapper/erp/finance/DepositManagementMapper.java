@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 保证金管理 Mapper 接口
  */
-@Mapper
 public interface DepositManagementMapper extends BaseMapper<DepositManagement> {
 }

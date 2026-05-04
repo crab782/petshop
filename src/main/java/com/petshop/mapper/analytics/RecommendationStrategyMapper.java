@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface RecommendationStrategyMapper extends BaseMapper<RecommendationStrategy> {
 
     @Select("SELECT * FROM recommendation_strategy WHERE status = 'active' ORDER BY priority DESC")

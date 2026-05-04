@@ -1,8 +1,8 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Plus, Edit, Trash2, Search, RefreshCw, Settings, Operation, FileText, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
+import { Plus, Edit, Trash2, Search, RefreshCw, Settings, Settings2, FileText, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, AlertCircle } from 'lucide-vue-next'
 import {
   getServiceItems,
   deleteServiceItem,
@@ -464,7 +464,7 @@ onMounted(() => {
                       编辑
                     </Button>
                     <Button variant="link" size="sm" class="h-auto p-0 text-yellow-600" @click="handleManageProcess(item)">
-                      <Operation class="h-4 w-4 mr-1" />
+                      <Settings2 class="h-4 w-4 mr-1" />
                       流程
                     </Button>
                     <Button variant="link" size="sm" class="h-auto p-0 text-green-600" @click="handleManageStandard(item)">

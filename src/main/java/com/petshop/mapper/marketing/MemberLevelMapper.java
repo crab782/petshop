@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "会员等级 Mapper", description = "用于会员等级的管理和查询")
 public interface MemberLevelMapper extends BaseMapper<MemberLevel> {
 

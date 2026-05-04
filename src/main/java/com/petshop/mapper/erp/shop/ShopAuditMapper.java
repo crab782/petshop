@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 店铺审核 Mapper 接口
  */
-@Mapper
 public interface ShopAuditMapper extends BaseMapper<ShopAudit> {
 }

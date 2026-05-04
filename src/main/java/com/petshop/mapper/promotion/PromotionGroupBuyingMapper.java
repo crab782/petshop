@@ -13,7 +13,6 @@ import java.util.List;
 /**
  * 拼团活动 Mapper
  */
-@Mapper
 public interface PromotionGroupBuyingMapper extends BaseMapper<PromotionGroupBuying> {
 
     @Select("SELECT * FROM promotion_group_buying WHERE merchant_id = #{merchantId}")

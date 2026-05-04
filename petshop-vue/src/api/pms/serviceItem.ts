@@ -237,6 +237,25 @@ export function addServiceProcess(serviceItemId: number, data: ServiceProcessCre
 }
 
 /**
+ * 更新服务流程
+ */
+export function updateServiceProcess(serviceItemId: number, id: number, data: ServiceProcessCreateRequest) {
+  return request.put<PmsServiceProcess>(
+    `/api/merchant/pms/service-items/${serviceItemId}/processes/${id}`,
+    data
+  )
+}
+
+/**
+ * 删除服务流程
+ */
+export function deleteServiceProcess(serviceItemId: number, id: number) {
+  return request.delete(
+    `/api/merchant/pms/service-items/${serviceItemId}/processes/${id}`
+  )
+}
+
+/**
  * 更新服务标准
  */
 export function updateServiceStandard(serviceItemId: number, data: ServiceStandardUpdateRequest) {

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * HIS 病历权限 Mapper 接口
  */
-@Mapper
 public interface HisMedicalRecordPermissionMapper extends BaseMapper<HisMedicalRecordPermission> {
 
     /**

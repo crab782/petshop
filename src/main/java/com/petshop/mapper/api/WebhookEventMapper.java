@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * Webhook事件 Mapper 接口
  */
-@Mapper
 public interface WebhookEventMapper extends BaseMapper<WebhookEvent> {
 }

@@ -12,7 +12,6 @@ import java.util.List;
  * 服务审核 Mapper 接口
  * 用于平台管理员对商家提交的服务进行审核管理
  */
-@Mapper
 public interface PmsServiceAuditMapper extends BaseMapper<PmsServiceAudit> {
 
     /**

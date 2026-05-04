@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Mapper;
  * @author Petshop
  * @since 2026-04-26
  */
-@Mapper
 public interface RiskWarningMapper extends BaseMapper<RiskWarning> {
 
 }

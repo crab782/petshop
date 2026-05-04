@@ -14,7 +14,6 @@ import java.util.List;
  * 服务培训 Mapper 接口
  * 用于管理服务培训项目
  */
-@Mapper
 public interface PmsServiceTrainingMapper extends BaseMapper<PmsServiceTraining> {
 
     /**

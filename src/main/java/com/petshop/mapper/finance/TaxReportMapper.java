@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 税务报表 Mapper 接口
  */
-@Mapper
 public interface TaxReportMapper extends BaseMapper<TaxReport> {
 
     TaxReport selectByReportNo(@Param("reportNo") String reportNo);

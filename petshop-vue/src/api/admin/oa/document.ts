@@ -162,6 +162,10 @@ export const getDocumentList = (params?: DocumentQuery) => {
   return request.get<DocumentListResponse>('/api/admin/oa/documents', { params })
 }
 
+export const getDocuments = (params?: DocumentQuery) => {
+  return request.get<DocumentListResponse>('/api/admin/oa/documents', { params })
+}
+
 /**
  * 获取公文详情
  * @param id 公文 ID
@@ -321,4 +325,16 @@ export const batchDelete = (ids: number[]) => {
  */
 export const batchArchive = (ids: number[]) => {
   return request.post('/api/admin/oa/documents/batch-archive', { ids })
+}
+
+export const saveDocument = (id: number, data: Partial<Document>) => {
+  return request.put<Document>(`/api/admin/oa/documents/${id}`, data)
+}
+
+export const uploadAttachment = (file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post<DocumentAttachment>('/api/admin/oa/documents/attachments/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
 }

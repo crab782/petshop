@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsFunnelStatsMapper extends BaseMapper<AnalyticsFunnelStats> {
 
     @Select("SELECT step_name, step_order, SUM(user_count) as user_count, " +

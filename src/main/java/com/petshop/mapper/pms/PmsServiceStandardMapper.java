@@ -12,7 +12,6 @@ import java.util.List;
  * 服务标准 Mapper 接口
  * 用于管理服务标准体系
  */
-@Mapper
 public interface PmsServiceStandardMapper extends BaseMapper<PmsServiceStandard> {
 
     /**

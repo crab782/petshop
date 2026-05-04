@@ -14,7 +14,6 @@ import java.util.List;
  * 项目指标 Mapper 接口
  * 用于管理运营项目指标
  */
-@Mapper
 public interface PmsProjectMetricsMapper extends BaseMapper<PmsProjectMetrics> {
 
     /**

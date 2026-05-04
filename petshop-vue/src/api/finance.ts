@@ -328,3 +328,51 @@ export const rejectClaim = (id: number, reviewerId: number, reviewComment: strin
 export const getHighRiskUsers = () => {
   return request.get<HighRiskUser[]>('/api/admin/finance/high-risk-users')
 }
+
+export interface FinanceReport {
+  period: string
+  revenue: number
+  revenueGrowth: number
+  orders: number
+  ordersGrowth: number
+  customers: number
+  customersGrowth: number
+  profit: number
+  profitMargin: number
+  profitMarginGrowth: number
+  revenueByCategory: Array<{
+    name: string
+    revenue: number
+    orders: number
+  }>
+  revenueByService: Array<{
+    name: string
+    revenue: number
+    orders: number
+  }>
+  revenueByProduct: Array<{
+    name: string
+    revenue: number
+    orders: number
+  }>
+  dailyRevenue: Array<{
+    date: string
+    serviceRevenue: number
+    productRevenue: number
+    totalRevenue: number
+  }>
+  topMerchants: Array<{
+    name: string
+    revenue: number
+    orders: number
+    growth: number
+  }>
+}
+
+export const getFinanceReports = (params?: {
+  period?: string
+  startDate?: string
+  endDate?: string
+}) => {
+  return request.get<FinanceReport>('/api/admin/finance/reports', { params })
+}

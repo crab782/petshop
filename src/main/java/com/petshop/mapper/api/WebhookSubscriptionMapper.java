@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * Webhook订阅 Mapper 接口
  */
-@Mapper
 public interface WebhookSubscriptionMapper extends BaseMapper<WebhookSubscription> {
 }

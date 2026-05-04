@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface AnalyticsPredictionMapper extends BaseMapper<AnalyticsPrediction> {
 
     @Select("SELECT target_date, predicted_value, confidence_lower, confidence_upper " +

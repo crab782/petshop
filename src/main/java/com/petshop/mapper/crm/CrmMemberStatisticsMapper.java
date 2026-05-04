@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Select;
 import java.time.LocalDate;
 import java.util.List;
 
-@Mapper
 public interface CrmMemberStatisticsMapper extends BaseMapper<CrmMemberStatistics> {
     
     @Select("SELECT * FROM `crm_member_statistics` WHERE stat_date = #{statDate} LIMIT 1")

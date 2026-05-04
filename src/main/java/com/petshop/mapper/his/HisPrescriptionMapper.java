@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * HIS 处方 Mapper 接口
  */
-@Mapper
 public interface HisPrescriptionMapper extends BaseMapper<HisPrescription> {
 
     /**

@@ -19,7 +19,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-27
  */
-@Mapper
 @Tag(name = "刷单风险用户 Mapper", description = "用于刷单风险用户的管理和查询")
 public interface RiskBrushUserMapper extends BaseMapper<RiskBrushUser> {
 

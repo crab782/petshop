@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 分析报表配置 Mapper 接口
  */
-@Mapper
 public interface AnalyticsReportConfigMapper extends BaseMapper<AnalyticsReportConfig> {
 }

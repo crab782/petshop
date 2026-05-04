@@ -12,7 +12,6 @@ import java.util.List;
  * 配置项 Mapper 接口
  * 用于管理配置项数据
  */
-@Mapper
 public interface ConfigItemMapper extends BaseMapper<ConfigItem> {
 
     /**

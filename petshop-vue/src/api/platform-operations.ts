@@ -1,5 +1,5 @@
 import request from '@/api/request'
-import { ApiResponse } from '@/types/api'
+import { type ApiResponse } from "@/types/api"
 
 // ==================== 类型定义 ====================
 

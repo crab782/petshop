@@ -13,7 +13,6 @@ import java.util.List;
  * 项目任务 Mapper 接口
  * 用于管理运营项目任务
  */
-@Mapper
 public interface PmsProjectTaskMapper extends BaseMapper<PmsProjectTask> {
 
     /**

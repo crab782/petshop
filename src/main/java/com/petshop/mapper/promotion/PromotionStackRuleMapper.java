@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 活动叠加规则 Mapper
  */
-@Mapper
 public interface PromotionStackRuleMapper extends BaseMapper<PromotionStackRule> {
 
     @Select("SELECT * FROM promotion_stack_rule WHERE merchant_id = #{merchantId} AND status = 1 ORDER BY priority DESC")

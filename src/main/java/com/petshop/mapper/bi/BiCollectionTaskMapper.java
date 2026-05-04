@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Mapper;
  * BI 数据采集任务 Mapper 接口
  * 用于操作 BI 数据采集任务表
  */
-@Mapper
 public interface BiCollectionTaskMapper extends BaseMapper<BiCollectionTask> {
 
 }

@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
-@Mapper
 public interface CrmUserRiskMapper extends BaseMapper<CrmUserRisk> {
 
     @Select("SELECT * FROM crm_user_risk WHERE user_id = #{userId}")

@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 public interface RecommendationResultMapper extends BaseMapper<RecommendationResult> {
 
     @Select("SELECT * FROM recommendation_result WHERE user_id = #{userId} ORDER BY score DESC LIMIT #{limit}")

@@ -12,7 +12,6 @@ import java.util.List;
  * 服务分类 Mapper 接口
  * 用于管理服务分类体系
  */
-@Mapper
 public interface PmsServiceCategoryMapper extends BaseMapper<PmsServiceCategory> {
 
     /**

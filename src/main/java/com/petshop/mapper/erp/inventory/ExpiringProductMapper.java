@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 临期商品 Mapper 接口
  */
-@Mapper
 public interface ExpiringProductMapper extends BaseMapper<ExpiringProduct> {
 }

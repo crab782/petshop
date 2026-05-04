@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 拼团成员 Mapper
  */
-@Mapper
 public interface PromotionGroupMemberMapper extends BaseMapper<PromotionGroupMember> {
 
     @Select("SELECT * FROM promotion_group_member WHERE group_no = #{groupNo}")

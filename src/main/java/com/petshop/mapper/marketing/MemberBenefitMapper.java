@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "会员权益 Mapper", description = "用于会员权益的管理和查询")
 public interface MemberBenefitMapper extends BaseMapper<MemberBenefit> {
 

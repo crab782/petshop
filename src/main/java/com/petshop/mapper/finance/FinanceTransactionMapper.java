@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 财务流水 Mapper 接口
  */
-@Mapper
 public interface FinanceTransactionMapper extends BaseMapper<FinanceTransaction> {
 
     /**

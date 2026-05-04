@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "直播活动 Mapper", description = "用于直播活动的管理和查询")
 public interface LiveActivityMapper extends BaseMapper<LiveActivity> {
 

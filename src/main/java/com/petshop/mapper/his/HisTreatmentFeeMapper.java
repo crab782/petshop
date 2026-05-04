@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * HIS 费用明细 Mapper 接口
  */
-@Mapper
 public interface HisTreatmentFeeMapper extends BaseMapper<HisTreatmentFee> {
 
     /**

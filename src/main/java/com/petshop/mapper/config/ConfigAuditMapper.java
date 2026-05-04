@@ -13,7 +13,6 @@ import java.util.List;
  * 配置审核 Mapper 接口
  * 用于管理配置审核记录
  */
-@Mapper
 public interface ConfigAuditMapper extends BaseMapper<ConfigAudit> {
 
     /**

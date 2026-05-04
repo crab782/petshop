@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 促销活动使用记录 Mapper
  */
-@Mapper
 public interface PromotionUsageLogMapper extends BaseMapper<PromotionUsageLog> {
 
     @Select("SELECT * FROM promotion_usage_log WHERE promotion_type = #{promotionType} AND promotion_id = #{promotionId}")

@@ -2722,3 +2722,39 @@ export const batchDeleteSkus = (ids: number[]) => {
 export const updateSkuStatus = (id: number, status: 'enabled' | 'disabled') => {
   return request.put(`/api/merchant/product-specs/skus/${id}/status`, { status })
 }
+
+// ==================== 服务分类 API ====================
+
+export interface ServiceCategory {
+  id: number
+  name: string
+  code?: string
+  icon?: string
+  description?: string
+  parentId?: number
+  sort?: number
+  status: 'enabled' | 'disabled'
+  children?: ServiceCategory[]
+  createdAt?: string
+  updatedAt?: string
+}
+
+export const getAllServiceCategories = () => {
+  return request.get<ServiceCategory[]>('/api/merchant/service-categories')
+}
+
+export const getServiceCategories = () => {
+  return request.get<ServiceCategory[]>('/api/merchant/service-categories/tree')
+}
+
+export const createServiceCategory = (data: Omit<ServiceCategory, 'id' | 'createdAt' | 'updatedAt'>) => {
+  return request.post<ServiceCategory>('/api/merchant/service-categories', data)
+}
+
+export const updateServiceCategory = (id: number, data: Partial<ServiceCategory>) => {
+  return request.put<ServiceCategory>(`/api/merchant/service-categories/${id}`, data)
+}
+
+export const deleteServiceCategory = (id: number) => {
+  return request.delete(`/api/merchant/service-categories/${id}`)
+}

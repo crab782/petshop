@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "资质过期 Mapper", description = "用于资质过期预警和提醒的管理")
 public interface RiskQualificationExpiryMapper extends BaseMapper<RiskQualificationExpiry> {
 

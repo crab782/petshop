@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-@Mapper
 public interface ServiceTemplateItemMapper extends BaseMapper<ServiceTemplateItem> {
 
     List<ServiceTemplateItem> selectByTemplateId(@Param("templateId") Integer templateId);

@@ -13,7 +13,6 @@ import java.util.List;
  * @author Petshop
  * @since 2026-04-26
  */
-@Mapper
 public interface HisExaminationReportMapper extends BaseMapper<HisExaminationReport> {
 
     /**

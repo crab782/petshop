@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 成本核算 Mapper 接口
  */
-@Mapper
 public interface FinanceCostMapper extends BaseMapper<FinanceCost> {
 }

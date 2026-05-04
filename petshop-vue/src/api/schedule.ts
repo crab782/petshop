@@ -71,40 +71,63 @@ export interface BatchCreateSchedulesParams {
   slotsPerHour: number
 }
 
+export interface ScheduleRequest {
+  doctorId: number
+  scheduleDate: string
+  startTime: string
+  endTime: string
+  maxAppointments: number
+  status: number
+  notes?: string
+}
+
+export const getSchedules = (params: ScheduleQuery) =>
+  request.get<ScheduleListResponse>('/api/merchant/schedules', { params })
+
+export const getSchedule = (id: number) =>
+  request.get<Schedule>(`/api/merchant/schedules/${id}`)
+
+export const createSchedule = (data: CreateScheduleData) =>
+  request.post<Schedule>('/api/merchant/schedules', data)
+
+export const updateSchedule = (id: number, data: UpdateScheduleData) =>
+  request.put<Schedule>(`/api/merchant/schedules/${id}`, data)
+
+export const deleteSchedule = (id: number) =>
+  request.delete(`/api/merchant/schedules/${id}`)
+
+export const createTimeSlots = (scheduleId: number, timeSlots: CreateTimeSlotData[]) =>
+  request.post<TimeSlot[]>(`/api/merchant/schedules/${scheduleId}/time-slots`, timeSlots)
+
+export const generateTimeSlots = (scheduleId: number, params: GenerateTimeSlotsParams) =>
+  request.post<TimeSlot[]>(`/api/merchant/schedules/${scheduleId}/generate-slots`, null, { params })
+
+export const updateTimeSlot = (id: number, totalSlots: number) =>
+  request.put<TimeSlot>(`/api/merchant/time-slots/${id}`, null, { params: { totalSlots } })
+
+export const deleteTimeSlot = (id: number) =>
+  request.delete(`/api/merchant/time-slots/${id}`)
+
+export const batchCreateSchedules = (params: BatchCreateSchedulesParams) =>
+  request.post<Schedule[]>('/api/merchant/schedules/batch', null, { params })
+
+export const getSchedulesByDateRange = (startDate: string, endDate: string) =>
+  request.get<Schedule[]>('/api/merchant/schedules/date-range', { params: { startDate, endDate } })
+
+export const getScheduleByDate = (date: string) =>
+  request.get<Schedule[]>('/api/merchant/schedules/by-date', { params: { date } })
+
 export const scheduleApi = {
-  getSchedules: (params: ScheduleQuery) =>
-    request.get<ScheduleListResponse>('/api/merchant/schedules', { params }),
-
-  getSchedule: (id: number) =>
-    request.get<Schedule>(`/api/merchant/schedules/${id}`),
-
-  createSchedule: (data: CreateScheduleData) =>
-    request.post<Schedule>('/api/merchant/schedules', data),
-
-  updateSchedule: (id: number, data: UpdateScheduleData) =>
-    request.put<Schedule>(`/api/merchant/schedules/${id}`, data),
-
-  deleteSchedule: (id: number) =>
-    request.delete(`/api/merchant/schedules/${id}`),
-
-  createTimeSlots: (scheduleId: number, timeSlots: CreateTimeSlotData[]) =>
-    request.post<TimeSlot[]>(`/api/merchant/schedules/${scheduleId}/time-slots`, timeSlots),
-
-  generateTimeSlots: (scheduleId: number, params: GenerateTimeSlotsParams) =>
-    request.post<TimeSlot[]>(`/api/merchant/schedules/${scheduleId}/generate-slots`, null, { params }),
-
-  updateTimeSlot: (id: number, totalSlots: number) =>
-    request.put<TimeSlot>(`/api/merchant/time-slots/${id}`, null, { params: { totalSlots } }),
-
-  deleteTimeSlot: (id: number) =>
-    request.delete(`/api/merchant/time-slots/${id}`),
-
-  batchCreateSchedules: (params: BatchCreateSchedulesParams) =>
-    request.post<Schedule[]>('/api/merchant/schedules/batch', null, { params }),
-
-  getSchedulesByDateRange: (startDate: string, endDate: string) =>
-    request.get<Schedule[]>('/api/merchant/schedules/date-range', { params: { startDate, endDate } }),
-
-  getScheduleByDate: (date: string) =>
-    request.get<Schedule[]>('/api/merchant/schedules/by-date', { params: { date } }),
+  getSchedules,
+  getSchedule,
+  createSchedule,
+  updateSchedule,
+  deleteSchedule,
+  createTimeSlots,
+  generateTimeSlots,
+  updateTimeSlot,
+  deleteTimeSlot,
+  batchCreateSchedules,
+  getSchedulesByDateRange,
+  getScheduleByDate,
 }

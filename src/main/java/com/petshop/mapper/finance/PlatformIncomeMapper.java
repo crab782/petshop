@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * 平台收入 Mapper 接口
  */
-@Mapper
 public interface PlatformIncomeMapper extends BaseMapper<PlatformIncome> {
 
     PlatformIncome selectByIncomeNo(@Param("incomeNo") String incomeNo);

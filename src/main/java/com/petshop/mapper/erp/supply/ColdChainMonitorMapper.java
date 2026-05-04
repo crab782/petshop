@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * 冷链监控 Mapper 接口
  */
-@Mapper
 public interface ColdChainMonitorMapper extends BaseMapper<ColdChainMonitor> {
 }

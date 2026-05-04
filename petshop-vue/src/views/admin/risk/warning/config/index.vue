@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { toast } from 'sonner'
-import { Bell, Plus, Edit, Trash2, Check, Close, Search, RefreshCw } from 'lucide-vue-next'
+import { Bell, Plus, Edit, Trash2, Check, X, Search, RefreshCw } from 'lucide-vue-next'
 import {
   getWarningConfigList,
   createWarningConfig,

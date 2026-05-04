@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-@Mapper
 @Tag(name = "优惠券模板 Mapper", description = "用于优惠券模板的管理和查询")
 public interface CouponTemplateMapper extends BaseMapper<CouponTemplate> {
 

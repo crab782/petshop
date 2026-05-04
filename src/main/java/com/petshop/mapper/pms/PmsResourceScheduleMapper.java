@@ -13,7 +13,6 @@ import java.util.List;
  * 资源排班 Mapper 接口
  * 用于管理服务资源排班
  */
-@Mapper
 public interface PmsResourceScheduleMapper extends BaseMapper<PmsResourceSchedule> {
 
     /**

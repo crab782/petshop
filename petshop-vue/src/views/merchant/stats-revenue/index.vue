@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { Download, TrendCharts, Money, ShoppingCart, Package, ArrowUp, ArrowDown, Trophy, Star } from 'lucide-vue-next'
+import { Download, TrendingUp, Banknote, ShoppingCart, Package, ArrowUp, ArrowDown, Trophy, Star } from 'lucide-vue-next'
 import { getMerchantRevenueStats, exportRevenueStats, type RevenueStats, type RevenueQuery, type RevenueOrderItem, type TopServiceItem, type TopProductItem } from '@/api/merchant'
 import { useAsync } from '@/composables'
 import dayjs from 'dayjs'
@@ -197,7 +197,7 @@ onMounted(() => {
       <Card class="stat-card">
         <CardContent class="p-4 flex items-start gap-4">
           <div class="stat-icon-wrapper revenue-icon">
-            <Money class="stat-icon" />
+            <Banknote class="stat-icon" />
           </div>
           <div class="flex-1">
             <div class="stat-label">本月总收入</div>
@@ -297,7 +297,7 @@ onMounted(() => {
       <Card class="chart-card lg:col-span-2">
         <CardHeader>
           <div class="flex items-center gap-2 text-base font-semibold">
-            <Money class="w-5 h-5 text-blue-500" />
+            <Banknote class="w-5 h-5 text-blue-500" />
             营收构成
           </div>
         </CardHeader>

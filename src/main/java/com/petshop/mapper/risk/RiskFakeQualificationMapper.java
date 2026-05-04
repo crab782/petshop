@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "虚假资质 Mapper", description = "用于识别和记录虚假资质的风险控制")
 public interface RiskFakeQualificationMapper extends BaseMapper<RiskFakeQualification> {
 

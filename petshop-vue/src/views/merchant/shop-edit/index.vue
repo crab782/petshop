@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'sonner'
-import { Upload, Shop, ImagePlus } from 'lucide-vue-next'
+import { Upload, Store, ImagePlus } from 'lucide-vue-next'
 import { useAsync, useForm } from '@/composables'
 import { getMerchantInfo, updateMerchantInfo, type MerchantInfo } from '@/api/merchant'
 import Button from '@/components/ui/button/Button.vue'

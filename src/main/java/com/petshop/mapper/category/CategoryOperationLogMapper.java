@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-@Mapper
 public interface CategoryOperationLogMapper extends BaseMapper<CategoryOperationLog> {
 
     List<CategoryOperationLog> selectByTargetId(@Param("targetType") String targetType, @Param("targetId") Integer targetId);

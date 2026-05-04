@@ -19,7 +19,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-27
  */
-@Mapper
 @Tag(name = "刷单检测 Mapper", description = "用于刷单检测记录的管理和查询")
 public interface BrushOrderDetectionMapper extends BaseMapper<RiskBrushOrderDetection> {
 

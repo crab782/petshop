@@ -15,7 +15,6 @@ import java.util.Map;
  * 违规记录 Mapper 接口
  * 用于记录商家服务违规行为
  */
-@Mapper
 public interface PmsViolationRecordMapper extends BaseMapper<PmsViolationRecord> {
 
     /**

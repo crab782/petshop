@@ -7,6 +7,5 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * HIS 接诊记录 Mapper 接口
  */
-@Mapper
 public interface HisConsultationRecordMapper extends BaseMapper<HisConsultationRecord> {
 }

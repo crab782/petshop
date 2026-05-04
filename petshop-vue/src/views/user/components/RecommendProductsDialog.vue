@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { toast } from 'sonner'
 import { ShoppingCart, X, Info } from 'lucide-vue-next'
-import { Product, addToCart } from '@/api/user'
+import { type Product, addToCart } from "@/api/user"
 
 interface RecommendProductsDialogProps {
   modelValue: boolean

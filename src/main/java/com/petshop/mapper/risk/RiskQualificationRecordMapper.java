@@ -18,7 +18,6 @@ import java.util.Map;
  * @author PetShop
  * @since 2026-04-26
  */
-@Mapper
 @Tag(name = "资质记录 Mapper", description = "用于商家资质的管理和查询")
 public interface RiskQualificationRecordMapper extends BaseMapper<RiskQualificationRecord> {
 

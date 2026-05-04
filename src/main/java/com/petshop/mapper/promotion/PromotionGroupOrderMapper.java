@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * 拼团订单 Mapper
  */
-@Mapper
 public interface PromotionGroupOrderMapper extends BaseMapper<PromotionGroupOrder> {
 
     @Select("SELECT * FROM promotion_group_order WHERE group_buying_id = #{groupBuyingId}")
