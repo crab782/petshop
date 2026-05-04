@@ -9,26 +9,26 @@
  *    app.use(Antd);
  * 
  * 2. 在组件中使用:
- *    import { Button, Card, Table } from '@/components/ui/antd';
+ *    import { AntButton, AntCard, AntTable } from '@/components/ui/antd';
  * 
  * 3. 在模板中使用:
- *    <Button type="primary">点击</Button>
- *    <Card title="卡片标题">内容</Card>
- *    <Table :columns="columns" :data-source="data" />
+ *    <AntButton type="primary">点击</AntButton>
+ *    <AntCard title="卡片标题">内容</AntCard>
+ *    <AntTable :columns="columns" :data-source="data" />
  */
 
 // 组件导入示例
 // import {
-//   Button,
-//   Card,
-//   Table,
-//   Form,
-//   Input,
-//   Select,
-//   Modal,
-//   Tabs,
-//   Menu,
-//   Breadcrumb
+//   AntButton,
+//   AntCard,
+//   AntTable,
+//   AntForm,
+//   AntInput,
+//   AntSelect,
+//   AntModal,
+//   AntTabs,
+//   AntMenu,
+//   AntBreadcrumb
 // } from '@/components/ui/antd';
 
 // 主题导入示例
