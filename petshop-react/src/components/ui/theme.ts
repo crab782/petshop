@@ -17,11 +17,9 @@ export const theme: ThemeConfig = {
       colorPrimaryHover: '#4096ff',
       colorPrimaryActive: '#0958d9',
       borderRadius: 6,
-      algorithm: true,
     },
     Card: {
       borderRadius: 8,
-      boxShadowSecondary: '0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02)',
     },
     Table: {
       borderRadius: 6,
@@ -39,7 +37,6 @@ export const theme: ThemeConfig = {
     },
     Modal: {
       borderRadiusLG: 8,
-      boxShadowTertiary: '0 4px 12px 0 rgba(0, 0, 0, 0.08), 0 8px 24px 0 rgba(0, 0, 0, 0.12), 0 16px 32px 0 rgba(0, 0, 0, 0.12)',
     },
     Menu: {
       borderRadius: 6,

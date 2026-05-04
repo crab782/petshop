@@ -1,10 +1,9 @@
 import React from 'react';
 import { Table as AntTable } from 'antd';
-import type { TableProps as AntTableProps } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableProps } from 'antd';
 
-export interface TableProps<T extends object = any> extends AntTableProps<T> {
-  columns?: ColumnsType<T>;
+export interface TableProps<T extends object = any> extends TableProps<T> {
+  children?: React.ReactNode;
 }
 
 export function Table<T extends object = any>({ ...props }: TableProps<T>) {

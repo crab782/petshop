@@ -1,7 +1,6 @@
 import React from 'react';
 import { Menu as AntMenu } from 'antd';
-import type { MenuProps as AntMenuProps, MenuItemProps as AntMenuItemProps, MenuDividerProps as AntMenuDividerProps, MenuDividerType as AntMenuDividerType, MenuItemType as AntMenuItemType, SubMenuProps as AntSubMenuProps } from 'antd';
-import type { MenuItemType } from 'antd/es/menu/interface';
+import type { MenuProps as AntMenuProps, MenuItemProps as AntMenuItemProps, MenuDividerProps as AntMenuDividerProps, SubMenuProps as AntSubMenuProps } from 'antd';
 
 export interface MenuProps extends AntMenuProps {
   children?: React.ReactNode;
@@ -21,8 +20,6 @@ export const Menu: React.FC<MenuProps> & {
   Item: React.FC<MenuItemProps>;
   SubMenu: React.FC<SubMenuProps>;
   Divider: React.FC<MenuDividerProps>;
-  DividerType: typeof AntMenuDividerType;
-  ItemType: typeof AntMenuItemType;
 } = ({ children, ...props }) => {
   return <AntMenu {...props}>{children}</AntMenu>;
 };
@@ -38,8 +35,5 @@ Menu.SubMenu = ({ children, ...props }: SubMenuProps) => {
 Menu.Divider = ({ ...props }: MenuDividerProps) => {
   return <AntMenu.Divider {...props} />;
 };
-
-Menu.DividerType = AntMenuDividerType;
-Menu.ItemType = AntMenuItemType;
 
 export default Menu;
