@@ -8,7 +8,7 @@ import com.petshop.exception.BadRequestException;
 import com.petshop.service.MerchantService;
 import com.petshop.service.ShopQualificationService;
 import com.petshop.mapper.MerchantMapper;
-import com.petshop.mapper.erp.shop.ShopQualificationMapper;
+import com.petshop.mapper.ShopQualificationMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
