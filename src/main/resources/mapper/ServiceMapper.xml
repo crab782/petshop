@@ -3,7 +3,7 @@
 <mapper namespace="com.petshop.mapper.ServiceMapper">
 
     <!-- 结果映射：Service 带 Merchant -->
-    <resultMap id="ServiceWithMerchantMap" type="com.petshop.entity.Service">
+    <resultMap id="ServiceWithMerchantMap" type="com.petshop.entity.PetService">
         <id property="id" column="id"/>
         <result property="merchantId" column="merchant_id"/>
         <result property="name" column="name"/>
