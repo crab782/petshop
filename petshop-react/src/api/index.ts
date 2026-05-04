@@ -1,36 +1,35 @@
-import axios from 'axios'
+import axiosInstance from './axios'
+import './interceptors'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081'
+export const api = axiosInstance
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+export function get<T = any>(url: string, config?: any) {
+  return axiosInstance.get<T>(url, config)
+}
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
-  }
-)
+export function post<T = any>(url: string, data?: any, config?: any) {
+  return axiosInstance.post<T>(url, data, config)
+}
 
-api.interceptors.response.use(
-  (response) => {
-    return response.data
-  },
-  (error) => {
-    console.error('API Error:', error)
-    return Promise.reject(error)
-  }
-)
+export function put<T = any>(url: string, data?: any, config?: any) {
+  return axiosInstance.put<T>(url, data, config)
+}
+
+export function del<T = any>(url: string, config?: any) {
+  return axiosInstance.delete<T>(url, config)
+}
+
+export function patch<T = any>(url: string, data?: any, config?: any) {
+  return axiosInstance.patch<T>(url, data, config)
+}
+
+export * from './auth'
+export * from './user'
+export * from './merchant'
+export * from './admin'
+export * from './appointment'
+export * from './product'
+export * from './order'
+export * from './payment'
 
 export default api
