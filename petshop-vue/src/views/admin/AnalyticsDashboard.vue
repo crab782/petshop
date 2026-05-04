@@ -6,14 +6,34 @@
           <template #header>
             <div class="card-header">
               <span>分析追踪仪表板</span>
-              <el-date-picker
-                v-model="dateRange"
-                type="datetimerange"
-                range-separator="至"
-                start-placeholder="开始时间"
-                end-placeholder="结束时间"
-                @change="fetchData"
-              />
+              <div class="header-controls">
+                <span class="last-update">上次更新: {{ timeSinceUpdate }}</span>
+                <el-switch
+                  v-model="autoRefresh"
+                  active-text="自动刷新"
+                  inactive-text=""
+                  @change="toggleAutoRefresh"
+                  style="margin-left: 15px"
+                />
+                <el-button
+                  type="primary"
+                  icon="Refresh"
+                  :loading="loading"
+                  @click="manualRefresh"
+                  style="margin-left: 15px"
+                >
+                  手动刷新
+                </el-button>
+                <el-date-picker
+                  v-model="dateRange"
+                  type="datetimerange"
+                  range-separator="至"
+                  start-placeholder="开始时间"
+                  end-placeholder="结束时间"
+                  @change="fetchData"
+                  style="margin-left: 15px"
+                />
+              </div>
             </div>
           </template>
         </el-card>
@@ -90,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { queryEvents, getEventStats } from '@/api/tracking'
 import EventTrendChart from '@/components/analytics/EventTrendChart.vue'
 import EventDistributionChart from '@/components/analytics/EventDistributionChart.vue'
@@ -108,9 +128,26 @@ const events = ref<any[]>([])
 const loading = ref(false)
 const searchEventName = ref('')
 
+const autoRefresh = ref(true)
+const autoRefreshInterval = ref<number | null>(null)
+const lastUpdateTime = ref<Date>(new Date())
+
 const avgEventsPerSession = computed(() => {
   if (stats.value.uniqueSessions === 0) return 0
   return stats.value.totalEvents / stats.value.uniqueSessions
+})
+
+const timeSinceUpdate = computed(() => {
+  const seconds = Math.floor((Date.now() - lastUpdateTime.value.getTime()) / 1000)
+  if (seconds < 60) {
+    return `${seconds} 秒前`
+  } else if (seconds < 3600) {
+    const minutes = Math.floor(seconds / 60)
+    return `${minutes} 分钟前`
+  } else {
+    const hours = Math.floor(seconds / 3600)
+    return `${hours} 小时前`
+  }
 })
 
 const fetchData = async () => {
@@ -160,9 +197,48 @@ const fetchEvents = async () => {
   }
 }
 
+const startAutoRefresh = () => {
+  if (autoRefreshInterval.value) {
+    clearInterval(autoRefreshInterval.value)
+  }
+  autoRefreshInterval.value = window.setInterval(() => {
+    fetchData()
+    fetchEvents()
+    lastUpdateTime.value = new Date()
+  }, 10000)
+}
+
+const stopAutoRefresh = () => {
+  if (autoRefreshInterval.value) {
+    clearInterval(autoRefreshInterval.value)
+    autoRefreshInterval.value = null
+  }
+}
+
+const toggleAutoRefresh = () => {
+  if (autoRefresh.value) {
+    startAutoRefresh()
+  } else {
+    stopAutoRefresh()
+  }
+}
+
+const manualRefresh = () => {
+  fetchData()
+  fetchEvents()
+  lastUpdateTime.value = new Date()
+}
+
 onMounted(() => {
   fetchData()
   fetchEvents()
+  if (autoRefresh.value) {
+    startAutoRefresh()
+  }
+})
+
+onUnmounted(() => {
+  stopAutoRefresh()
 })
 </script>
 
@@ -175,5 +251,15 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+}
+
+.last-update {
+  color: #909399;
+  font-size: 14px;
 }
 </style>
