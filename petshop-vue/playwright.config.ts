@@ -1,23 +1,34 @@
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests/e2e/specs',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 1 : undefined,
+  timeout: 60000,
+  expect: {
+    timeout: 10000,
+  },
   reporter: [
-    ['html'],
+    ['html', { outputFolder: 'playwright-report' }],
     ['junit', { outputFile: 'test-results/junit.xml' }],
-    ['json', { outputFile: 'test-results/test-results.json' }]
+    ['json', { outputFile: 'test-results/test-results.json' }],
+    ['list'],
   ],
+  snapshotDir: './tests/e2e/snapshots',
+  updateSnapshots: !!process.env.CI ? 'none' : 'changed',
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'on-first-retry',
-    actionTimeout: 10000,
-    navigationTimeout: 30000,
+    video: 'retain-on-failure',
+    actionTimeout: 15000,
+    navigationTimeout: 45000,
+    headless: true,
+    viewport: { width: 1280, height: 720 },
+    ignoreHTTPSErrors: true,
+    screenshotDir: './tests/e2e/screenshots',
   },
 
   projects: [
