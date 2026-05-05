@@ -22,7 +22,11 @@ public class ApiResponse<T> {
     
     @SuppressWarnings("unchecked")
     private static <T> ApiResponse<T> create(int code, String message, T data) {
-        return new ApiResponse<>(code, message, data);
+        ApiResponse<T> response = new ApiResponse<>();
+        response.setCode(code);
+        response.setMessage(message);
+        response.setData(data);
+        return response;
     }
     
     public static <T> ApiResponse<T> success() {
