@@ -320,6 +320,173 @@
   ],
   "subPackages": [
     {
+      "root": "pages/admin",
+      "pages": [
+        {
+          "path": "index/index",
+          "style": {
+            "navigationBarTitleText": "管理后台",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "login/index",
+          "style": {
+            "navigationBarTitleText": "管理员登录",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "profile/index",
+          "style": {
+            "navigationBarTitleText": "个人中心",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "manage/index",
+          "style": {
+            "navigationBarTitleText": "系统管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "users/index",
+          "style": {
+            "navigationBarTitleText": "用户管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "merchants/index",
+          "style": {
+            "navigationBarTitleText": "商家管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "products/index",
+          "style": {
+            "navigationBarTitleText": "商品管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "services/index",
+          "style": {
+            "navigationBarTitleText": "服务管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "reviews/index",
+          "style": {
+            "navigationBarTitleText": "评价管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "announcements/index",
+          "style": {
+            "navigationBarTitleText": "公告管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "audit/index",
+          "style": {
+            "navigationBarTitleText": "审核管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "finance/index",
+          "style": {
+            "navigationBarTitleText": "财务管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "finance/loan-audit",
+          "style": {
+            "navigationBarTitleText": "贷款审核",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "finance/claim-audit",
+          "style": {
+            "navigationBarTitleText": "理赔审核",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "finance/insurance-products",
+          "style": {
+            "navigationBarTitleText": "保险产品管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "finance/installment-plans",
+          "style": {
+            "navigationBarTitleText": "分期方案管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "finance/risk-dashboard",
+          "style": {
+            "navigationBarTitleText": "风控仪表盘",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        },
+        {
+          "path": "collection/index",
+          "style": {
+            "navigationBarTitleText": "催收管理",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "collection/detail",
+          "style": {
+            "navigationBarTitleText": "催收详情",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
+        }
+      ]
+    },
+    {
       "root": "pages/merchant",
       "pages": [
         {
