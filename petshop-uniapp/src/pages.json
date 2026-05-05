@@ -483,6 +483,14 @@
             "navigationBarBackgroundColor": "#2d8cf0",
             "navigationBarTextStyle": "white"
           }
+        },
+        {
+          "path": "api-test/index",
+          "style": {
+            "navigationBarTitleText": "API 测试工具",
+            "navigationBarBackgroundColor": "#2d8cf0",
+            "navigationBarTextStyle": "white"
+          }
         }
       ]
     },
